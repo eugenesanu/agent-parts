@@ -63,21 +63,22 @@
   letter-spacing: -0.01em;
   line-height: 24px;
 }
+/* 6px of air under the title's line, so the pill at its end never crowds the line under it. */
 .ev-sub {
-  margin-top: 1px;
+  margin-top: 6px;
   color: var(--ev-soft);
   line-height: 20px;
 }
 .ev-pill {
   flex-shrink: 0;
-  height: 24px;
-  padding: 0 9px;
-  border-radius: 8px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 7px;
   background: rgba(255, 255, 255, 0.07);
   font-size: 12px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
-  line-height: 24px;
+  line-height: 22px;
   white-space: nowrap;
   transition: color 300ms ease;
 }
@@ -262,23 +263,24 @@
   outline: 2px solid rgba(255, 255, 255, 0.5);
   outline-offset: 2px;
 }
-/* The house done card, sized for the column: a check in a circle, a title, one line under it. */
+/* Sent: one quiet row in the key's place, a small check in a circle beside a title and one line under it. */
 .ev-done {
-  display: flex;
+  display: grid;
   flex: 1 1 0;
-  flex-direction: column;
-  align-items: center;
-  padding: 12px 0 6px;
+  grid-template-columns: 32px minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: start;
+  padding: 2px 0;
   outline: none;
-  text-align: center;
 }
 .ev-done-icon {
   display: inline-flex;
+  grid-row: span 2;
   align-items: center;
   justify-content: center;
-  width: 64px;
-  height: 64px;
-  margin-bottom: 16px;
+  width: 32px;
+  height: 32px;
+  margin-top: 2px;
   border-radius: 50%;
   background-image: linear-gradient(
     180deg,
@@ -289,8 +291,8 @@
   animation: ev-blur-reveal 400ms var(--kit-select) backwards;
 }
 .ev-done-icon svg {
-  width: 22px;
-  height: 22px;
+  width: 16px;
+  height: 16px;
 }
 .ev-done-title,
 .ev-done-body {
@@ -298,17 +300,16 @@
   animation: ev-in 300ms var(--ev-drawer) 60ms backwards;
 }
 .ev-done-title {
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 22px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
 }
 .ev-done-body {
-  max-width: 220px;
-  margin-top: 6px;
-  text-wrap: balance;
+  margin-top: 1px;
+  text-wrap: pretty;
   color: var(--ev-soft);
   font-size: 13px;
-  line-height: 19px;
+  line-height: 18px;
 }
 .ev[data-sent='true'] .ev-list,
 .ev[data-sent='true'] .ev-doc {

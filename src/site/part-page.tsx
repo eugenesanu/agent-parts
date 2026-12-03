@@ -116,6 +116,7 @@ export function PartPage({
               <button
                 key={item.id}
                 type="button"
+                data-state-id={item.id}
                 aria-pressed={view === item.id}
                 onClick={() => {
                   setView(item.id);

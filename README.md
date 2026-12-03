@@ -79,7 +79,9 @@ npm run lint
 npm run smoke
 ```
 
-`smoke` opens every part in every state in a headless Chrome and fails on a console error. It also reads the file behind every part's install line. It runs against the dev server by default, or any address with `--base`. It needs Google Chrome on a Mac and Node 22.
+`smoke` opens every part in every state in a headless Chrome and fails on a console error. It also reads the file behind every part's install line. It runs against the dev server by default, or any address with `--base`, and `--only <name>,<name>` checks just those parts. It needs Google Chrome on a Mac and Node 22.
+
+It also draws every state still and measures every word against the pixels under it: text needs 4.5 to 1 (3 to 1 from 24px), and words on a chip, a badge, a pill or a highlight need 7 to 1. Text that is covered, in a switched-off control or hidden is left out. A part that dims text on purpose, to say it no longer counts, names it with its reason in `scripts/readability.mjs`.
 
 The install files in `public/r` are written by `npm run registry` from the list of parts, before every build and every start of the dev server. A new part needs nothing written by hand.
 

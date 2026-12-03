@@ -28,11 +28,13 @@ export function HomePage() {
             <SiteLink href="/parts/" className="site-key" data-lit="true">
               Explore all parts
             </SiteLink>
-            <a href={REPO_URL} target="_blank" rel="noreferrer" className="site-key">
-              <GitHubMark />
-              GitHub
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>
+            {REPO_URL && (
+              <a href={REPO_URL} target="_blank" rel="noreferrer" className="site-key">
+                <GitHubMark />
+                GitHub
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            )}
           </div>
         </section>
       </div>

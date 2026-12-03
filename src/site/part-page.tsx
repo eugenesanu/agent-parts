@@ -1,11 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Check, Copy, RotateCcw } from 'lucide-react';
 
 import type { Run } from './highlight';
 import { PARTS } from './parts';
-import { Segmented } from './segmented';
+import { Segmented, tabId } from './segmented';
 
 const PREVIEW = 'Preview';
 const PROMPT = 'Prompt';
@@ -51,6 +51,7 @@ export function PartPage({
   const part = PARTS[slug];
   const tabs = [PREVIEW, ...files.map((file) => file.label), PROMPT];
   const [tab, setTab] = useState(PREVIEW);
+  const panel = useId();
   const [view, setView] = useState('play');
   // Only a state from the address bar is frozen. One picked on the stage keeps its motion.
   const [frozen, setFrozen] = useState(false);
@@ -84,6 +85,7 @@ export function PartPage({
       <div className="mt-7 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <Segmented
           tabs
+          panel={panel}
           fill
           label="View"
           items={tabs.map((label) => ({ id: label, label }))}
@@ -95,6 +97,9 @@ export function PartPage({
 
       {tab === PREVIEW ? (
         <div
+          id={panel}
+          role="tabpanel"
+          aria-labelledby={tabId(panel, tab)}
           // On a phone the part stands on the page itself: a frame round it would only take width from it.
           className={`relative mt-4 flex flex-col ${part.variants ? 'pt-14' : 'pt-6'} sm:rounded-[20px] sm:bg-stage sm:px-6 sm:pb-6 sm:pt-16 sm:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.03)]`}
           style={{ minHeight: part.stage ?? 580 }}
@@ -142,11 +147,23 @@ export function PartPage({
           </div>
         </div>
       ) : (
-        <div className="relative mt-4 rounded-[20px] bg-stage shadow-[inset_0_0_0_1px_rgba(255,255,255,0.03)]">
+        <div
+          id={panel}
+          role="tabpanel"
+          aria-labelledby={tabId(panel, tab)}
+          className="relative mt-4 rounded-[20px] bg-stage shadow-[inset_0_0_0_1px_rgba(255,255,255,0.03)] has-[pre:focus-visible]:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.03),0_0_0_2px_rgba(255,255,255,0.5)]"
+        >
           <div className="absolute right-4 top-4">
             <CopyButton text={code} label="Copy" />
           </div>
-          <pre className="site-scroll code-block max-h-[580px] overflow-auto p-6 pr-28">
+          {/* A stop for the keyboard, so the arrow keys can scroll a long file. Its ring is drawn round the whole box.
+              Keyed on the tab, so each file opens at its first line. */}
+          <pre
+            key={tab}
+            tabIndex={0}
+            role="region"
+            aria-label={runs ? `${tab} file` : tab}
+            className="site-scroll code-block max-h-[580px] overflow-auto p-6 pr-28 outline-none">
             <code>
               {runs
                 ? runs.map(([kind, text], index) => (kind ? <span key={index} className={kind}>{text}</span> : text))

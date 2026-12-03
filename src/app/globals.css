@@ -219,6 +219,10 @@ body {
     transform 340ms var(--kit-quint),
     width 340ms var(--kit-quint);
 }
+.site-seg-item:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
 .site-seg-item:active {
   transform: var(--kit-press-chip);
 }

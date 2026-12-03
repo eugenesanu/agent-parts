@@ -6,21 +6,30 @@ import { usePathname } from 'next/navigation';
 
 import { PlayIcon } from '@/parts/kit/icons';
 import { FLOWS, flowHref } from './flows';
+import { preloadPart } from './preload';
 import { SHELVES, type Shelf } from './shelves';
 import { AUTHOR } from './site';
 
 // True after a press on a link inside the site, so the next page starts at its top. Back and forward keep their place.
 let fromLink = false;
 
+const PART_SLUGS = new Set(SHELVES.flatMap((shelf) => shelf.items.map((item) => item.slug)));
+
 /** A link to another page of the site. That page is fetched when the pointer or the keyboard reaches the link, not before. */
 export function SiteLink(props: Omit<ComponentProps<typeof Link>, 'prefetch'>) {
   const [near, setNear] = useState(false);
+  // A link to a part also starts loading the part's own code, so its page draws at once, on pages that already hold the list of parts.
+  const warm = () => {
+    setNear(true);
+    const slug = typeof props.href === 'string' ? bare(props.href).slice(1) : '';
+    if (PART_SLUGS.has(slug)) preloadPart(slug);
+  };
   return (
     <Link
       {...props}
       prefetch={near ? null : false}
-      onMouseEnter={() => setNear(true)}
-      onFocus={() => setNear(true)}
+      onMouseEnter={warm}
+      onFocus={warm}
       onClick={(event) => {
         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         // A link to the page that is already open has nowhere to go, so it takes the page back to its top.
@@ -114,8 +123,9 @@ function Sidebar({ path }: { path: string }) {
   }, [path]);
 
   return (
-    <aside
+    <nav
       ref={list}
+      aria-label="Parts"
       className="site-scroll sticky top-16 hidden h-[calc(100vh-64px)] w-[248px] flex-shrink-0 overflow-y-auto px-4 pb-10 pt-6 lg:block"
     >
       <div className="px-3 pb-2 text-xs text-faint">Getting started</div>
@@ -128,7 +138,6 @@ function Sidebar({ path }: { path: string }) {
       >
         Introduction
       </SiteLink>
-      <div className="px-3 py-[7px] text-[13px] text-faint">Installation</div>
 
       <div aria-hidden className="h-6" />
       {/* Whole stories built from the parts. */}
@@ -143,20 +152,28 @@ function Sidebar({ path }: { path: string }) {
       {SHELVES.map((shelf) => (
         <div key={shelf.name} className="pb-3">
           <GroupLabel icon={shelf.icon}>{shelf.name}</GroupLabel>
-          {shelf.items.map((item) =>
-            item.slug ? (
-              <ItemLink key={item.name} href={`/${item.slug}/`} path={path}>
-                {item.name}
-              </ItemLink>
-            ) : (
-              <div key={item.name} className="ml-9 px-3 py-[7px] text-[13px] text-faint">
-                {item.name}
-              </div>
-            ),
-          )}
+          {shelf.items.map((item) => (
+            <ItemLink key={item.name} href={`/${item.slug}/`} path={path}>
+              {item.name}
+            </ItemLink>
+          ))}
         </div>
       ))}
-    </aside>
+    </nav>
+  );
+}
+
+/** Out of sight until the keyboard reaches it: the first stop on every page, so the list of parts can be passed in one press. */
+function SkipLink() {
+  return (
+    <a
+      href="#main"
+      className="site-key sr-only focus:fixed focus:left-4 focus:top-[14px] focus:z-50 focus:m-0 focus:w-auto focus:overflow-visible focus:[clip:auto]"
+      data-size="small"
+      data-lit="true"
+    >
+      Skip to content
+    </a>
   );
 }
 
@@ -203,12 +220,14 @@ function Footer() {
  */
 export function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const first = pathname.split('/').filter(Boolean)[0];
-  // The home page and About stand alone; every other page belongs to the library and gets its list.
-  const about = first === 'about';
+  const path = bare(pathname);
+  // The home page and About stand alone; every other address belongs to the library and gets its list.
+  // Only real addresses pick another frame: a missing page gets the library's, as its prerendered 404 has it.
+  const about = path === '/about';
   // A flow is a small app of its own and takes the whole page, with its own way back.
-  const flow = first === 'flows';
-  const library = Boolean(first) && !about;
+  const flow = FLOWS.some((item) => bare(flowHref(item.slug)) === path);
+  const library = path !== '/' && !about;
+  const shelf = path === '/parts' || path === '/introduction' || PART_SLUGS.has(path.slice(1));
   const scrolled = useScrolled();
 
   useEffect(() => {
@@ -225,16 +244,24 @@ export function Shell({ children }: { children: ReactNode }) {
     window.scrollTo(0, 0);
   }, [pathname]);
 
-  if (flow) return <>{children}</>;
+  if (flow) {
+    return (
+      <>
+        <SkipLink />
+        {children}
+      </>
+    );
+  }
 
   return (
     <div className="flex min-h-screen flex-col">
+      <SkipLink />
       {/* See-through over the top of the page; once the page scrolls it gets its own ground and a line under it. */}
       <header data-scrolled={scrolled} className="site-bar sticky top-0 z-10 flex-shrink-0">
         <div className="mx-auto flex h-16 max-w-[1296px] items-center justify-between px-5 sm:px-7">
           <Wordmark />
           <nav aria-label="Site" className="flex items-center gap-2">
-            <NavKey href="/parts/" on={library}>
+            <NavKey href="/parts/" on={shelf}>
               See parts
             </NavKey>
             <NavKey href="/about/" on={about}>
@@ -247,11 +274,11 @@ export function Shell({ children }: { children: ReactNode }) {
       {library ? (
         <div className="mx-auto flex w-full max-w-[1296px]">
           <Sidebar path={pathname} />
-          <main className="min-w-0 flex-1 px-7 pb-24 pt-8 lg:pl-6 lg:pr-10">{children}</main>
+          <main id="main" className="min-w-0 flex-1 scroll-mt-16 px-7 pb-24 pt-8 lg:pl-6 lg:pr-10">{children}</main>
         </div>
       ) : (
         <>
-          <main className="min-w-0 flex-1 px-5 pb-24 sm:px-7">{children}</main>
+          <main id="main" className="min-w-0 flex-1 scroll-mt-16 px-5 pb-24 sm:px-7">{children}</main>
           <Footer />
         </>
       )}

@@ -8,7 +8,7 @@ import { Shell } from '@/site/shell';
 import { SITE_BLURB, SITE_NAME, SITE_URL } from '@/site/site';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
-const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap' });
+const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap', preload: false });
 /** Only for the name in the logo. */
 const brand = Funnel_Display({ subsets: ['latin'], weight: '600', variable: '--font-brand', display: 'swap' });
 
@@ -17,7 +17,6 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: SITE_NAME,
   description: SITE_BLURB,
-  robots: { index: false, follow: false },
 };
 
 export const viewport: Viewport = { width: 'device-width', initialScale: 1 };

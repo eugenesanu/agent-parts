@@ -1,7 +1,9 @@
-import Image, { type StaticImageData } from 'next/image';
+import type { StaticImageData } from 'next/image';
 
 import home from './boards/agent-parts-home.webp';
+import homeSmall from './boards/agent-parts-home-1920.webp';
 import parts from './boards/agent-parts-parts.webp';
+import partsSmall from './boards/agent-parts-parts-1920.webp';
 import { FLOWS, flowHref } from './flows';
 import { SiteLink } from './shell';
 import { SHELVES } from './shelves';
@@ -37,25 +39,41 @@ const RULES = [
 ];
 
 /**
- * A board between two sections, wider than the text. The file is 3840px wide and the board is never drawn wider
- * than 960px, so it stays sharp on any screen.
+ * A board between two sections, wider than the text. Each file is four times the widest the board is drawn with
+ * it: the 3840px one up to 960px, the 1920px one up to 480px, which is as wide as it gets on a screen up to 536px.
  */
-function Board({ picture, alt, first = false }: { picture: StaticImageData; alt: string; first?: boolean }) {
+function Board({
+  picture,
+  small,
+  alt,
+  first = false,
+}: {
+  picture: StaticImageData;
+  small: StaticImageData;
+  alt: string;
+  first?: boolean;
+}) {
   return (
     <figure className="mt-12 overflow-hidden rounded-[20px] shadow-[0_0_0_1px_rgba(255,255,255,0.06)]">
-      <Image
-        src={picture}
-        alt={alt}
-        sizes="(min-width: 1296px) 960px, (min-width: 1024px) calc(100vw - 336px), calc(100vw - 56px)"
-        priority={first}
-        className="block h-auto w-full"
-      />
+      <picture>
+        <source media="(max-width: 536px)" srcSet={small.src} width={small.width} height={small.height} />
+        <img
+          src={picture.src}
+          width={picture.width}
+          height={picture.height}
+          alt={alt}
+          loading={first ? 'eager' : 'lazy'}
+          fetchPriority={first ? 'high' : undefined}
+          decoding="async"
+          className="block h-auto w-full"
+        />
+      </picture>
     </figure>
   );
 }
 
 export function IntroPage() {
-  const count = SHELVES.reduce((sum, shelf) => sum + shelf.items.filter((item) => item.slug).length, 0);
+  const count = SHELVES.reduce((sum, shelf) => sum + shelf.items.length, 0);
   const flow = FLOWS[0];
 
   return (
@@ -75,6 +93,7 @@ export function IntroPage() {
 
       <Board
         picture={home}
+        small={homeSmall}
         alt="Three parts side by side: the autonomy dial, a large knob with a ring of ticks, and tool permissions."
         first
       />
@@ -106,7 +125,7 @@ export function IntroPage() {
       <dl className="mt-6 max-w-[800px] space-y-6">
         {SHELVES.map((shelf) => {
           const Icon = shelf.icon;
-          const size = shelf.items.filter((item) => item.slug).length;
+          const size = shelf.items.length;
           return (
             <div key={shelf.name} className="grid gap-x-6 gap-y-1 sm:grid-cols-[160px_minmax(0,1fr)]">
               <dt className="flex items-center gap-3 self-start">
@@ -143,9 +162,9 @@ export function IntroPage() {
           it are the part’s states, and Replay plays it again from the start.
         </p>
         <p className={`mt-4 ${TEXT}`}>
-          The next tabs hold the code: one React file and one CSS file. A part imports React and lucide-react (for a
-          few line icons). It brings no design system with it and it does not call a model, so you pass in your own
-          data as props.
+          The next tabs hold the code: one React file, one CSS file and, for some parts, an icons file. A part imports
+          React and lucide-react (for a few line icons). It brings no design system with it and it does not call a
+          model, so you pass in your own data as props.
         </p>
         <p className={`mt-4 ${TEXT}`}>
           The last tab is a prompt. It describes the part in plain words, with every state and how it moves. Paste it
@@ -156,17 +175,20 @@ export function IntroPage() {
 
       <Board
         picture={parts}
+        small={partsSmall}
         alt="A board of parts: a bar chart answer, connected tools, a contract checklist, a run timeline and a handover to a person."
       />
 
       <div className="max-w-[640px]">
         <h2 className={HEADING}>Using a part</h2>
         <p className={`mt-3 ${TEXT}`}>
-          There is nothing to install yet. Open a part, copy its React and CSS into your project, and import it. Or
-          copy the prompt and let your coding agent write it.
+          There is no package to install yet. A part needs only React and lucide-react. Open a part, copy every code
+          tab into your project, and import it. Or copy the prompt and let your coding agent write it. A part expects
+          the usual CSS reset (border-box sizing, no default margins, buttons that take the page’s font), which
+          Tailwind’s preflight or any modern reset gives.
         </p>
         <p className={`mt-4 ${TEXT}`}>
-          The colours of a part are a few variables at the top of its CSS. Change them there and the whole part
+          The accent colours of a part are variables at the top of its CSS. Change them there and every tint
           follows.
         </p>
 

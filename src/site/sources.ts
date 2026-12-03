@@ -377,7 +377,7 @@ An agent has read a document into fields. Most are right. Checking all of them t
 - Under the keys, in the same amber as the marks, why it is not sure, in a few words ("The month is smudged in the scan."), so the note reads as belonging to the marked part.
 - A click on a reading settles the field: the keys fade into the plain value in place, a small green check draws itself beside it, the reason folds away and the count drops.
 - The pencil swaps the keys for a text field with the agent's guess selected, a confirm button and a way back, small 24px icons named "Use this" and "Back to the choices" under the pointer. Enter confirms, Escape goes back.
-- A settled value is a quiet button. A click opens the choices again, so a slip is not final.
+- A settled value is a quiet button. Until it is saved, a click opens the choices again, so a slip is not final.
 - "Save" is one wide key under the fields: quiet grey while something waits, a lit white key once nothing does. Pressed too early it does not save: the fields that still wait light up once and the keyboard goes to the first of them. Nothing shakes.
 - After a choice the keyboard focus stays on the row, on whatever took the pressed key's place.
 - On a card narrower than 340px (a phone, a side panel) the label goes over its value, so both readings and a long value keep the whole width and nothing is cut short. Size it by the width of the card, with a container query, not by the screen.

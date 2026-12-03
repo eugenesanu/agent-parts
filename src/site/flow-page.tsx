@@ -30,23 +30,25 @@ export function FlowPage({ slug }: { slug: string }) {
 
   return (
     <>
-      {STAGES[slug]?.({
-        lead: (
-          <>
-            <SiteLink href="/parts/" className="site-chip" aria-label="Back to all parts">
-              <ChevronLeft aria-hidden />
-              <span className="hidden sm:inline">All parts</span>
-            </SiteLink>
-            <h1 className="hidden truncate text-[13px] font-medium text-soft md:block">{flow.name}</h1>
-          </>
-        ),
-        aside: (
-          <button type="button" className="site-chip" aria-label="About this flow" onClick={() => setAbout(true)}>
-            <Info aria-hidden />
-            <span className="hidden sm:inline">About this flow</span>
-          </button>
-        ),
-      })}
+      <main id="main">
+        {STAGES[slug]?.({
+          lead: (
+            <>
+              <SiteLink href="/parts/" className="site-chip" aria-label="Back to all parts">
+                <ChevronLeft aria-hidden />
+                <span className="hidden sm:inline">All parts</span>
+              </SiteLink>
+              <h1 className="sr-only text-[13px] font-medium text-soft md:not-sr-only md:truncate">{flow.name}</h1>
+            </>
+          ),
+          aside: (
+            <button type="button" className="site-chip" aria-label="About this flow" onClick={() => setAbout(true)}>
+              <Info aria-hidden />
+              <span className="hidden sm:inline">About this flow</span>
+            </button>
+          ),
+        })}
+      </main>
 
       <SidePanel open={about} onClose={close} title={flow.name} sub={flow.blurb}>
         <h3 className="text-[15px] font-semibold leading-6 text-ink">Why it is built this way</h3>

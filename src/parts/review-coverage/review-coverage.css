@@ -116,21 +116,38 @@
 }
 .rc-cell {
   position: relative;
-  height: 6px;
-  border-radius: 3px;
+  align-self: center;
+  height: 8px;
+  border-radius: 4px;
   background: rgba(255, 255, 255, 0.09);
   cursor: pointer;
+  transition:
+    height 220ms var(--rc-out),
+    margin 220ms var(--rc-out),
+    background-color 160ms ease,
+    opacity 160ms ease;
 }
-/* A taller hit area than the cell, so a 10px cell is easy to land on. */
+/* A taller hit area than the cell, so an 8px cell is easy to land on. */
 .rc-cell::before {
   content: '';
   position: absolute;
   inset: -8px -1.5px;
 }
+/* The cell under the pointer grows up and down by 3px and lights; the others step back. The bar keeps its height. */
+@media (hover: hover) {
+  .rc-cell:hover {
+    height: 14px;
+    margin-block: -3px;
+    background-color: rgba(255, 255, 255, 0.26);
+  }
+  .rc-cells:hover .rc-cell:not(:hover) {
+    opacity: 0.45;
+  }
+}
 .rc-cell i {
   position: absolute;
   inset: 0;
-  border-radius: 3px;
+  border-radius: inherit;
   background: rgba(255, 255, 255, 0.88);
   transform: scaleX(0);
   transform-origin: left;
@@ -149,35 +166,57 @@
 .rc-cell[data-state='held'] i {
   background: var(--rc-red);
 }
-/* The small label over a cell: whose it is. Near black with a solid edge, so it stands clear of everything under it. */
-.rc-cell::after {
-  content: attr(data-tip);
+/* The small label over a cell: whose it is and, if the agent flagged it, why. Near black with a solid edge, so it
+   stands clear of everything under it. */
+.rc-tip {
+  --rc-x: -50%;
   position: absolute;
   bottom: calc(100% + 9px);
   left: 50%;
   z-index: 3;
+  display: grid;
   padding: 4px 9px;
   border-radius: 8px;
   background: #0c0c0c;
   box-shadow:
     0 0 0 1px #3a3a3a,
     0 10px 22px -8px rgba(0, 0, 0, 0.9);
-  color: var(--rc-text);
   font-size: 12px;
-  font-weight: 500;
   line-height: 18px;
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
-  transform: translate(-50%, 3px);
+  transform: translate(var(--rc-x), 3px);
   transition:
     opacity 110ms ease,
     transform 110ms ease;
 }
+.rc-cell[data-edge='start'] .rc-tip {
+  --rc-x: 0px;
+  left: -4px;
+}
+.rc-cell[data-edge='end'] .rc-tip {
+  --rc-x: 0px;
+  right: -4px;
+  left: auto;
+}
+.rc-tip-name {
+  color: var(--rc-text);
+  font-weight: 500;
+}
+.rc-tip-why {
+  color: var(--rc-soft);
+}
+.rc-cell[data-state='flagged'] .rc-tip-why {
+  color: var(--rc-amber);
+}
+.rc-cell[data-state='held'] .rc-tip-why {
+  color: var(--rc-red);
+}
 @media (hover: hover) {
-  .rc-cell:hover::after {
+  .rc-cell:hover .rc-tip {
     opacity: 1;
-    transform: translate(-50%, 0);
+    transform: translate(var(--rc-x), 0);
     transition:
       opacity 180ms var(--rc-out) 120ms,
       transform 220ms var(--rc-out) 120ms;

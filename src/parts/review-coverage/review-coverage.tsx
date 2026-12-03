@@ -23,6 +23,8 @@ export interface CoverageItem {
   detail: { label: string; value: string }[];
   /** What the agent was not sure of. A flagged item waits for a person's call: it is not paid by default. */
   flag?: string;
+  /** The flag in a few words, under the name in the label over its cell: "€40.00 over the order". */
+  reason?: string;
 }
 
 export interface ReviewCoverageProps {
@@ -401,20 +403,28 @@ export function ReviewCoverage({
 
       {/* One cell for each item. The bar is a reading, not a control: nothing in it is raised. */}
       <div className="rc-cells" aria-hidden>
-        {items.map((item) => (
-          <span
-            key={item.id}
-            className="rc-cell"
-            data-state={stateOf(item)}
-            data-tip={item.name}
-            onClick={() => {
-              if (!open.has(item.id)) openRows([item.id]);
-              else setReveal(item.id);
-            }}
-          >
-            <i />
-          </span>
-        ))}
+        {items.map((item, index) => {
+          // The label over a cell near either end of the bar grows inward, so it stays on the card.
+          const at = index / Math.max(items.length - 1, 1);
+          return (
+            <span
+              key={item.id}
+              className="rc-cell"
+              data-state={stateOf(item)}
+              data-edge={at < 0.2 ? 'start' : at > 0.8 ? 'end' : undefined}
+              onClick={() => {
+                if (!open.has(item.id)) openRows([item.id]);
+                else setReveal(item.id);
+              }}
+            >
+              <i />
+              <span className="rc-tip">
+                <span className="rc-tip-name">{item.name}</span>
+                {item.reason && <span className="rc-tip-why">{item.reason}</span>}
+              </span>
+            </span>
+          );
+        })}
       </div>
       <div className="rc-legend" role="status">
         <Digits text={words.opened(seen.size, items.length)} />

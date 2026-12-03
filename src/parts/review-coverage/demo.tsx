@@ -38,10 +38,15 @@ const SUPPLIERS: [string, number][] = [
   ['Pebble Payroll', 340],
 ];
 
-const FLAGS: Record<string, { flag: string; match: string }> = {
-  'Fenwick Print': { flag: 'The invoice is €40.00 over the order.', match: 'Amount differs' },
+const FLAGS: Record<string, { flag: string; reason: string; match: string }> = {
+  'Fenwick Print': {
+    flag: 'The invoice is €40.00 over the order.',
+    reason: '€40.00 over the order',
+    match: 'Amount differs',
+  },
   'Juniper Hosting': {
     flag: 'Same amount as JH-0412, paid on 4 Nov. It may be billed twice.',
+    reason: 'May be billed twice',
     match: 'Lines agree',
   },
 };
@@ -51,6 +56,7 @@ const ITEMS: CoverageItem[] = SUPPLIERS.map(([name, amount], index) => ({
   name,
   amount: money(amount),
   flag: FLAGS[name]?.flag,
+  reason: FLAGS[name]?.reason,
   detail: [
     { label: 'Order', value: `PO-${2231 + index * 7}` },
     { label: 'Received', value: `${1 + ((index * 5) % 27)} Nov` },

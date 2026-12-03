@@ -789,8 +789,8 @@
   animation: pc-pin-in 420ms var(--kit-quint) both;
 }
 .pc-pin svg {
-  width: 13px;
-  height: 13px;
+  width: 15px;
+  height: 15px;
 }
 .pc-pin path,
 .pc-measure path {

@@ -66,8 +66,8 @@ function StepIcon({ status }: { status: StepStatus }) {
       {status === 'failed' && (
         <>
           <circle className="rs-i-disc" cx="9" cy="9" r="8" />
-          <path className="rs-i-mark" d="M9 5.4v4.4" />
-          <path className="rs-i-mark" d="M9 12.5v.01" />
+          <path className="rs-i-mark" d="M9 4.9v4.7" />
+          <path className="rs-i-mark" d="M8.7 12.4a.3.3 0 1 0 .6 0a.3.3 0 1 0 -.6 0" />
         </>
       )}
       {status === 'skipped' && (

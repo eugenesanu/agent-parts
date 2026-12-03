@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useId, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { RotateCcw } from 'lucide-react';
 
 import { CodeLine } from './code-box';
@@ -11,6 +12,9 @@ import { Segmented, tabId } from './segmented';
 import { Mono, TEXT_LINK } from './prose';
 import { SiteLink } from './shell';
 import { INSTALL_FOLDER } from './site';
+
+// Only a part with a flow draws its card, so the flow's app loads on that page alone.
+const FlowCard = dynamic(() => import('./flow-card').then((mod) => mod.FlowCard));
 
 const PREVIEW = 'Preview';
 const PROMPT = 'Prompt';
@@ -187,6 +191,16 @@ export function PartPage({
           </ul>
         </section>
       </div>
+
+      {part.flow && (
+        <section className="mt-12">
+          <h2 className="text-[13px] font-medium text-ink">See it in a flow</h2>
+          <p className="mt-2 text-sm leading-6 text-soft">The same part inside a whole app.</p>
+          <div className="mt-4">
+            <FlowCard slug={part.flow} />
+          </div>
+        </section>
+      )}
     </div>
   );
 }

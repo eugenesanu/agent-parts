@@ -31,6 +31,7 @@ import {
 import { OnboardingFlow } from '@/flows/onboarding/flow';
 import { PlanCheckFlow } from '@/flows/plan-check/flow';
 import { FLOWS } from './flows';
+import { PARTS } from './parts';
 import { SiteLink } from './shell';
 import { SidePanel } from './side-panel';
 
@@ -107,6 +108,9 @@ const NOTES: Record<string, ReactNode> = {
           ]}
         />
       </Block>
+      <Block title="Built from">
+        <PartLinks items={[{ icon: ListChecks, slug: 'checklist-review' }]} />
+      </Block>
     </>
   ),
 };
@@ -171,6 +175,26 @@ function Tests({ items }: { items: { icon: LucideIcon; name: string; a: string; 
               {item.a} <span className="px-0.5 text-faint">vs</span> {item.b}
             </p>
           </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** The parts a flow is built from, each a link to its own page. */
+function PartLinks({ items }: { items: { icon: LucideIcon; slug: string }[] }) {
+  return (
+    <ul className="space-y-1">
+      {items.map((item) => (
+        <li key={item.slug}>
+          <SiteLink
+            href={`/${item.slug}/`}
+            className="-mx-2 flex items-center gap-3 rounded-[10px] px-2 py-1.5 text-sm leading-6 text-ink transition-colors hover:bg-white/[0.04]"
+          >
+            <Mark icon={item.icon} />
+            <span className="min-w-0 flex-1">{PARTS[item.slug]?.name}</span>
+            <ArrowRight aria-hidden className="size-3.5 text-faint" />
+          </SiteLink>
         </li>
       ))}
     </ul>

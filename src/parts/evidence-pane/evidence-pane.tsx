@@ -110,8 +110,8 @@ const WORDS = {
 /** One small drawing for each verdict, on a 12 by 12 grid. */
 const ICONS: Record<EvidenceVerdict, string> = {
   pass: 'M2.6 6.4l2.2 2.2 4.6-5',
-  fail: 'M6 2.9v3.9M6 9.1v.01',
-  ask: 'M4.2 4.5a1.8 1.8 0 1 1 2.7 1.55c-.55.32-.9.7-.9 1.25M6 9.3v.01',
+  fail: 'M6 2.3v5M5.75 9.8a.25.25 0 1 0 .5 0a.25.25 0 1 0 -.5 0',
+  ask: 'M3.9 4.4a2.1 2.1 0 1 1 3.15 1.8c-.6.35-1.05.75-1.05 1.15M5.75 9.8a.25.25 0 1 0 .5 0a.25.25 0 1 0 -.5 0',
   na: 'M3.2 6h5.6',
 };
 

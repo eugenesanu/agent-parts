@@ -156,6 +156,8 @@ export interface Part {
   centered?: boolean;
   /** Ways to stage the part, switched on the stage. The last one is shown first. */
   variants?: { id: string; label: string }[];
+  /** A flow built round the part: its page ends on that flow's card. */
+  flow?: string;
   /** How the part sits on its card on the home page. */
   tile: Tile;
 }
@@ -434,6 +436,7 @@ export const PARTS: Record<string, Part> = {
     ],
     autos: ['run'],
     useWhen: 'An agent checks something against a list of rules, and a person signs off on the result.',
+    flow: 'plan-check-beside-the-drawing',
     does: [
       'Names the four verdicts once, as columns, with how many rules stand under each.',
       'Puts each rule’s mark in its column, so the fails and the questions stand out at a glance.',

@@ -614,7 +614,8 @@ export function OnboardingFlow({
     nonce: 0,
   });
   const [still, setStill] = useState(tile);
-  const [film, setFilm] = useState(true);
+  // A page opens with the film paused: the visitor tries the app first and presses Play to watch. A card plays it.
+  const [film, setFilm] = useState(tile);
   const [world, setWorld] = useState<World>(tile ? STILLS.person[TILE_STEP] : START);
   const now = useRef(world);
   const timers = useRef<Map<string, number[]>>(new Map());
@@ -978,11 +979,10 @@ export function OnboardingFlow({
   const enterRef = useRef(enter);
   enterRef.current = enter;
 
-  // ?step=<id> draws one step still, &mode=agent the other side, for a picture. Asked for less motion, the film
-  // waits for Play; decided after mount, so the server and the first frame agree.
+  // ?step=<id> draws one step still, &mode=agent the other side, for a picture. Decided after mount, so the server
+  // and the first frame agree.
   useEffect(() => {
     if (tile) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setFilm(false);
     const params = new URLSearchParams(window.location.search);
     const step = params.get('step');
     const wanted = params.get('mode') === 'agent' ? 'agent' : 'person';

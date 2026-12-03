@@ -1,13 +1,20 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import { OnboardingFlow } from '@/flows/onboarding/flow';
+import { PlanCheckFlow } from '@/flows/plan-check/flow';
 import { FLOWS, flowHref } from './flows';
 import { SiteLink } from './shell';
 
 // A flow is a whole app, so its card is as wide as the grid and draws the app on a wide canvas, 1200 by 500. On a
 // phone the card is the size of a part's card and the app draws in its narrow layout, on a canvas of 488 by 366.
+
+/** Each flow's app, drawn as a picture: still on one step, or playing from the start. */
+const TILES: Record<string, (playing: boolean) => ReactNode> = {
+  'onboarding-that-fills-itself': (playing) => <OnboardingFlow tile playing={playing} />,
+  'plan-check-beside-the-drawing': (playing) => <PlanCheckFlow tile playing={playing} />,
+};
 
 /** A card for a flow: the app itself as a picture, still on one step, playing while the pointer is on it. */
 export function FlowCard({ slug }: { slug: string }) {
@@ -34,7 +41,7 @@ export function FlowCard({ slug }: { slug: string }) {
             containerType: 'inline-size',
           }}
         >
-          <OnboardingFlow tile playing={playing} />
+          {TILES[slug]?.(playing)}
         </div>
         {/* On a phone the app runs past the card's foot and fades out there. */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#151515] to-transparent sm:hidden" />

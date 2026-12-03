@@ -1,0 +1,1131 @@
+/* A permit reviewer's screen: the rules at the left, the drawing at the right. The page holds the app between two
+   strips of the site, as Onboarding that fills itself does. */
+.pc-page {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 560px;
+  background: #0c0c0c;
+}
+
+.pc-strip {
+  display: grid;
+  flex-shrink: 0;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  padding: 0 12px;
+}
+.pc-strip-lead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.pc-strip-aside {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+}
+.pc-film {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.pc-film-rule {
+  flex-shrink: 0;
+  width: 1px;
+  height: 16px;
+  margin: 0 4px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.pc-film-steps {
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.pc-film-steps::-webkit-scrollbar {
+  display: none;
+}
+.pc-film-steps > * {
+  width: max-content;
+}
+
+/* The scale of the drawing, as a number that can glide: the pins and the light keep their size on screen while the
+   sheet zooms under them. */
+@property --pc-s {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+/* The app ------------------------------------------------------------------------------------------------------ */
+
+.pc-window {
+  --pc-text: #f2f2f2;
+  --pc-soft: rgba(214, 214, 214, 0.62);
+  --pc-faint: rgba(255, 255, 255, 0.36);
+  --pc-hair: rgba(255, 255, 255, 0.06);
+  --pc-ground: #141414;
+  --pc-red: #ff8a7e;
+  --pc-amber: #f5b544;
+  --pc-mono: var(--font-mono), ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace;
+
+  container-type: inline-size;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  margin: 0 12px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--pc-ground);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07);
+  color: var(--pc-text);
+  font-size: 14px;
+  text-align: left;
+}
+.pc-window[data-tile] {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* The app's own bar: the product, the project, and the round under review. */
+.pc-head {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  height: 52px;
+  padding: 0 16px 0 18px;
+  border-bottom: 1px solid var(--pc-hair);
+  white-space: nowrap;
+}
+.pc-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+.pc-mark {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background-color: rgba(255, 255, 255, 0.09);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 1px 2px rgba(0, 0, 0, 0.3);
+  color: #fff;
+}
+.pc-mark svg {
+  width: 14px;
+  height: 14px;
+}
+.pc-crumb {
+  color: rgba(255, 255, 255, 0.18);
+}
+.pc-project {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+.pc-id {
+  color: var(--pc-faint);
+  font-family: var(--pc-mono);
+  font-size: 12px;
+}
+.pc-round {
+  flex-shrink: 0;
+  height: 24px;
+  margin-left: auto;
+  padding: 0 9px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--pc-soft);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.pc-body {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 424px minmax(0, 1fr);
+  min-height: 0;
+}
+
+/* The sidebar ---------------------------------------------------------------------------------------------------- */
+
+.pc-side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--pc-hair);
+}
+.pc-tabs {
+  flex-shrink: 0;
+  padding: 14px 16px 0;
+}
+/* The three tabs share the width of the sidebar evenly. */
+.pc-tabs .site-seg {
+  width: 100%;
+}
+.pc-tabs .site-seg-item {
+  flex: 1;
+}
+.pc-panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.pc-panel-in {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.pc-panel-in[hidden] {
+  display: none;
+}
+.pc-scroll {
+  overflow-y: auto;
+  padding: 14px 16px 20px;
+  scrollbar-width: none;
+}
+
+.pc-search {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  margin: 12px 16px 6px;
+  padding: 0 5px 0 11px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.24);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  transition:
+    box-shadow var(--kit-hover) ease,
+    background-color var(--kit-hover) ease;
+}
+@media (hover: hover) {
+  .pc-search:hover {
+    background-color: rgba(0, 0, 0, 0.16);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  }
+}
+.pc-search:focus-within {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24);
+}
+.pc-search-glyph {
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  color: var(--pc-faint);
+}
+.pc-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--pc-text);
+  font: inherit;
+  font-size: 13.5px;
+}
+.pc-search input::placeholder {
+  color: var(--pc-faint);
+}
+.pc-clear {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--pc-faint);
+  cursor: pointer;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    transform 160ms var(--kit-quint);
+}
+.pc-clear svg {
+  width: 14px;
+  height: 14px;
+}
+@media (hover: hover) {
+  .pc-clear:hover {
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--pc-text);
+  }
+}
+.pc-clear:active {
+  transform: var(--kit-press-icon);
+}
+.pc-clear:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 1px;
+}
+
+.pc-list {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 16px 0;
+  scrollbar-width: none;
+}
+.pc-list::-webkit-scrollbar,
+.pc-scroll::-webkit-scrollbar,
+.pc-body::-webkit-scrollbar {
+  display: none;
+}
+
+/* Checklist review, laid flat: in a sidebar it is the list itself, not a card on top of one. */
+.pc-list .cr {
+  /* An open row: the sidebar with the row's 4.5% of white on it, as one solid colour. */
+  --cr-open: #1f1f1f;
+  max-width: none;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+/* The key stays at the foot of the sidebar while the list scrolls under it. */
+.pc-list .cr-keys {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  height: auto;
+  margin: 6px -16px 0;
+  padding: 18px 16px 16px;
+  background: linear-gradient(180deg, rgba(20, 20, 20, 0), var(--pc-ground) 18px);
+  transition:
+    opacity 360ms var(--kit-quint),
+    transform 420ms var(--kit-quint);
+}
+/* While the agent still checks, there is nothing to send yet. */
+.pc-side[data-checking] .pc-list .cr-keys {
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+}
+.pc-list .cr-done {
+  padding-top: 48px;
+}
+
+/* A search that finds nothing: the house empty state, small. */
+.pc-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 16px 24px;
+  text-align: center;
+}
+.pc-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--pc-soft);
+  animation: pc-rise 360ms var(--kit-quint) both;
+}
+.pc-empty-icon svg {
+  width: 20px;
+  height: 20px;
+}
+.pc-empty-title {
+  max-width: 100%;
+  margin: 12px 0 0;
+  overflow: hidden;
+  font-weight: 500;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  animation: pc-rise 360ms var(--kit-quint) 60ms both;
+}
+.pc-empty-link {
+  margin: 4px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pc-soft);
+  font: inherit;
+  font-size: 13px;
+  line-height: 18px;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.25);
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition:
+    color var(--kit-hover) ease,
+    text-decoration-color var(--kit-hover) ease;
+  animation: pc-rise 360ms var(--kit-quint) 120ms both;
+}
+@media (hover: hover) {
+  .pc-empty-link:hover {
+    color: var(--pc-text);
+    text-decoration-color: currentColor;
+  }
+}
+.pc-empty-link:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+/* The project: one grey box of label and value rows. */
+.pc-facts {
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  animation: pc-rise 360ms var(--kit-quint) both;
+}
+.pc-fact {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 12px;
+  padding: 8px 0;
+  font-size: 13px;
+  line-height: 19px;
+}
+.pc-fact dt {
+  color: var(--pc-faint);
+}
+.pc-fact dd {
+  margin: 0;
+  color: var(--pc-text);
+}
+
+/* The sheets of the set, each with a small picture of itself. */
+.pc-sheets {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 -8px;
+  padding: 0;
+  list-style: none;
+}
+.pc-sheet-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    transform 160ms var(--kit-quint);
+  animation: pc-rise 360ms var(--kit-quint) both;
+}
+.pc-sheets li:nth-child(2) .pc-sheet-row {
+  animation-delay: 36ms;
+}
+.pc-sheets li:nth-child(3) .pc-sheet-row {
+  animation-delay: 72ms;
+}
+@media (hover: hover) {
+  .pc-sheet-row:hover {
+    background-color: rgba(255, 255, 255, 0.045);
+  }
+}
+.pc-sheet-row[aria-current='true'] {
+  background-color: rgba(255, 255, 255, 0.07);
+}
+.pc-sheet-row:active {
+  transform: var(--kit-press-row);
+}
+.pc-sheet-row:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: -2px;
+}
+.pc-thumb {
+  flex-shrink: 0;
+  width: 84px;
+  height: 56px;
+  overflow: hidden;
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.pc-thumb svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.pc-sheet-words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.pc-sheet-number {
+  color: var(--pc-faint);
+  font-family: var(--pc-mono);
+  font-size: 11.5px;
+  line-height: 16px;
+}
+.pc-sheet-name {
+  font-weight: 500;
+  line-height: 20px;
+}
+.pc-sheet-flag {
+  flex-shrink: 0;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.pc-sheet-flag[data-tone='fail'] {
+  color: var(--pc-red);
+}
+.pc-sheet-flag[data-tone='ask'] {
+  color: var(--pc-amber);
+}
+
+/* The drawing ------------------------------------------------------------------------------------------------- */
+
+.pc-view {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  background: #0d0d0d;
+}
+.pc-room {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.pc-room:active {
+  cursor: grabbing;
+}
+
+.pc-sheet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1200px;
+  height: 800px;
+  border-radius: 4px;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 40px 80px -40px rgba(0, 0, 0, 0.95);
+  transform-origin: 0 0;
+  transition:
+    transform 720ms var(--kit-drawer),
+    --pc-s 720ms var(--kit-drawer);
+  animation: pc-fade 420ms var(--kit-quint) both;
+}
+.pc-room[data-instant] .pc-sheet {
+  transition: none;
+}
+.pc-art-svg {
+  display: block;
+  width: 1200px;
+  height: 800px;
+}
+
+/* The drawing's own lines and words. */
+.pc-paper {
+  fill: #1b1b1b;
+}
+.pc-frame {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.16);
+  stroke-width: 1;
+}
+.pc-art {
+  animation: pc-fade 380ms var(--kit-quint) both;
+}
+.pc-art text {
+  font-family: var(--pc-mono, ui-monospace, monospace);
+}
+.pc-art .pc-title,
+.pc-art .pc-lede,
+.pc-art .pc-block,
+.pc-art .pc-number {
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
+.pc-title {
+  fill: rgba(255, 255, 255, 0.92);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.pc-lede {
+  fill: rgba(255, 255, 255, 0.5);
+  font-size: 14px;
+}
+.pc-block {
+  fill: rgba(255, 255, 255, 0.82);
+  font-size: 12px;
+  font-weight: 600;
+}
+.pc-number {
+  fill: rgba(255, 255, 255, 0.92);
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.pc-label {
+  fill: rgba(255, 255, 255, 0.46);
+  font-size: 8.5px;
+  letter-spacing: 0.05em;
+}
+.pc-label.pc-faint {
+  fill: rgba(255, 255, 255, 0.28);
+}
+.pc-name {
+  fill: rgba(255, 255, 255, 0.78);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+.pc-street {
+  fill: rgba(255, 255, 255, 0.36);
+  font-size: 11px;
+  letter-spacing: 0.32em;
+}
+
+.pc-own {
+  fill: rgba(255, 255, 255, 0.075);
+  stroke: rgba(255, 255, 255, 0.85);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.pc-near {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.28);
+  stroke-width: 1;
+}
+.pc-fill-near {
+  fill: rgba(255, 255, 255, 0.03);
+  stroke: rgba(255, 255, 255, 0.34);
+}
+.pc-pl {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 1.1;
+  stroke-dasharray: 16 4 3 4;
+}
+.pc-dash {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.32);
+  stroke-width: 1;
+  stroke-dasharray: 5 4;
+}
+.pc-dim path {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.42);
+  stroke-width: 0.8;
+}
+.pc-dim text {
+  fill: rgba(255, 255, 255, 0.62);
+  font-size: 8.5px;
+  letter-spacing: 0.03em;
+}
+.pc-thin {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.4);
+  stroke-width: 0.8;
+}
+.pc-solid {
+  fill: rgba(255, 255, 255, 0.62);
+  stroke: none;
+}
+.pc-tree path {
+  fill: rgba(255, 255, 255, 0.04);
+  stroke: rgba(255, 255, 255, 0.46);
+  stroke-width: 0.9;
+}
+.pc-tree circle {
+  fill: rgba(255, 255, 255, 0.5);
+}
+.pc-tree[data-gone] path {
+  fill: none;
+  stroke-dasharray: 3 2.5;
+}
+.pc-tree .pc-cross {
+  stroke: rgba(255, 255, 255, 0.72);
+  stroke-width: 1.2;
+  stroke-dasharray: none;
+}
+.pc-wall-in {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.62);
+  stroke-width: 1.3;
+}
+.pc-gap {
+  stroke: #232323;
+  stroke-width: 3.4;
+}
+.pc-glass {
+  stroke: rgba(255, 255, 255, 0.2);
+  stroke-width: 4;
+}
+.pc-window {
+  fill: rgba(255, 255, 255, 0.05);
+  stroke: rgba(255, 255, 255, 0.5);
+  stroke-width: 0.9;
+}
+.pc-ground {
+  stroke: rgba(255, 255, 255, 0.85);
+  stroke-width: 2.2;
+}
+.pc-limit {
+  stroke: rgba(255, 255, 255, 0.5);
+  stroke-width: 1;
+  stroke-dasharray: 10 5;
+}
+.pc-bar-dark {
+  fill: rgba(255, 255, 255, 0.6);
+}
+.pc-bar-light {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.6);
+  stroke-width: 0.8;
+}
+
+/* The light on the place a rule rests on. Its ring keeps 1.5px on screen at any zoom, and its shadow dims the rest
+   of the sheet: lightly while the agent looks, more under the pointer, most for the open rule. */
+.pc-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 4px;
+  pointer-events: none;
+}
+.pc-spot {
+  --pc-tone: rgba(255, 255, 255, 0.78);
+  --pc-dim: 0.5;
+  position: absolute;
+  border-radius: calc(10px / var(--pc-s));
+  background-color: color-mix(in srgb, var(--pc-tone) 7%, transparent);
+  box-shadow:
+    0 0 0 calc(1.5px / var(--pc-s)) var(--pc-tone),
+    0 0 0 4000px rgba(10, 10, 10, var(--pc-dim));
+  opacity: 0;
+  animation: pc-fade 260ms ease backwards;
+  transition:
+    left 460ms var(--kit-drawer),
+    top 460ms var(--kit-drawer),
+    width 460ms var(--kit-drawer),
+    height 460ms var(--kit-drawer),
+    opacity 240ms ease,
+    box-shadow 260ms ease,
+    background-color 260ms ease;
+}
+.pc-spot[data-on='true'] {
+  opacity: 1;
+}
+.pc-spot[data-depth='look'] {
+  --pc-dim: 0.34;
+}
+.pc-spot[data-depth='open'] {
+  --pc-dim: 0.62;
+}
+.pc-spot[data-tone='fail'] {
+  --pc-tone: var(--pc-red);
+}
+.pc-spot[data-tone='ask'] {
+  --pc-tone: var(--pc-amber);
+}
+.pc-spot[data-tone='na'] {
+  --pc-tone: rgba(214, 214, 214, 0.5);
+}
+
+/* A pin for a flagged rule, at the corner of its place. Same mark as in the list, so the two read as one. */
+.pc-pin {
+  --pc-tone: rgba(255, 255, 255, 0.82);
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #121212;
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in srgb, var(--pc-tone) 55%, transparent),
+    0 0 0 3px rgba(18, 18, 18, 0.55),
+    0 6px 14px -4px rgba(0, 0, 0, 0.7);
+  color: var(--pc-tone);
+  cursor: pointer;
+  transform: scale(calc(1 / var(--pc-s)));
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    box-shadow 220ms ease,
+    color 220ms ease,
+    background-color 220ms ease,
+    scale 160ms var(--kit-quint);
+  animation: pc-pin-in 420ms var(--kit-quint) both;
+}
+.pc-pin svg {
+  width: 13px;
+  height: 13px;
+}
+.pc-pin path,
+.pc-measure path {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pc-pin path {
+  stroke-width: 1.6;
+}
+.pc-pin[data-verdict='fail'] {
+  --pc-tone: var(--pc-red);
+}
+.pc-pin[data-verdict='ask'] {
+  --pc-tone: var(--pc-amber);
+}
+.pc-pin[data-verdict='na'] {
+  --pc-tone: var(--pc-soft);
+}
+@media (hover: hover) {
+  .pc-pin:hover {
+    background-color: #1c1c1c;
+  }
+}
+.pc-pin:active {
+  scale: 0.92;
+}
+.pc-pin:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+/* The rule's name over the pin, as the bar's keys name themselves. */
+.pc-pin::after,
+.pc-step::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 7px);
+  left: 50%;
+  z-index: 5;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #0c0c0c;
+  box-shadow:
+    0 0 0 1px #3a3a3a,
+    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  color: var(--pc-text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 3px);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pc-pin:hover::after,
+  .pc-step:hover::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    transition:
+      opacity 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
+      transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms);
+  }
+}
+.pc-pin:focus-visible::after,
+.pc-step:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* What the agent measured for the open rule: a line drawn on, and what it says beside it. */
+.pc-measure {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1200px;
+  height: 800px;
+  overflow: visible;
+  color: var(--pc-tone);
+  pointer-events: none;
+}
+.pc-measure[data-tone='fail'],
+.pc-measure-label[data-tone='fail'] {
+  --pc-tone: var(--pc-red);
+}
+.pc-measure[data-tone='ask'],
+.pc-measure-label[data-tone='ask'] {
+  --pc-tone: var(--pc-amber);
+}
+.pc-measure path {
+  stroke-width: calc(1.8px / var(--pc-s));
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: pc-draw 560ms var(--kit-quint) 320ms forwards;
+}
+.pc-measure .pc-measure-end {
+  stroke-dasharray: none;
+  stroke-dashoffset: 0;
+  animation: pc-fade 300ms ease 320ms both;
+}
+/* A size the agent looked for and did not find: the line is dashed and simply fades in. */
+.pc-measure[data-missing] path:first-child {
+  stroke-dasharray: 0.07 0.06;
+  stroke-dashoffset: 0;
+  animation: pc-fade 360ms ease 320ms both;
+}
+.pc-measure-label {
+  --pc-tone: rgba(255, 255, 255, 0.82);
+  position: absolute;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #0c0c0c;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--pc-tone) 45%, transparent),
+    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  color: var(--pc-tone);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: scale(calc(1 / var(--pc-s))) translate(14px, -50%);
+  transform-origin: 0 0;
+  animation: pc-label-in 380ms var(--kit-quint) 520ms both;
+}
+.pc-measure-label[data-side='below'] {
+  transform: scale(calc(1 / var(--pc-s))) translate(-50%, 12px);
+}
+
+/* The bar at the foot of the drawing. */
+.pc-bar-float {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 36px;
+  padding: 0 3px;
+  border-radius: 12px;
+  background: #1c1c1c;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 12px 26px -12px rgba(0, 0, 0, 0.9);
+  transform: translateX(-50%);
+  transition: --kit-tip-wait 0s 300ms;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pc-bar-float:hover {
+    --kit-tip-wait: 0ms;
+    transition-delay: 400ms;
+  }
+}
+.pc-where {
+  min-width: 150px;
+  padding: 0 6px;
+  overflow: hidden;
+  color: var(--pc-soft);
+  font-size: 13px;
+  text-align: center;
+  white-space: nowrap;
+}
+.pc-where > span {
+  display: inline-block;
+  animation: pc-rise 280ms var(--kit-quint) backwards;
+}
+.pc-where b {
+  margin-right: 7px;
+  color: var(--pc-faint);
+  font-family: var(--pc-mono);
+  font-size: 12px;
+  font-weight: 400;
+}
+.pc-bar-rule {
+  width: 1px;
+  height: 16px;
+  margin: 0 3px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.pc-step {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--pc-soft);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    transform 160ms var(--kit-quint);
+}
+.pc-step svg {
+  width: 16px;
+  height: 16px;
+}
+@media (hover: hover) {
+  .pc-step:hover {
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--pc-text);
+  }
+}
+.pc-step:active {
+  transform: var(--kit-press-icon);
+}
+.pc-step:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 1px;
+}
+
+@keyframes pc-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pc-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes pc-pin-in {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+@keyframes pc-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes pc-label-in {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+
+/* A narrow screen: the drawing goes first, the sidebar follows under it, and the page scrolls as one. */
+@container (max-width: 760px) {
+  .pc-body {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .pc-view {
+    flex: 0 0 auto;
+    order: -1;
+    height: min(360px, 52vh);
+    border-bottom: 1px solid var(--pc-hair);
+  }
+  .pc-side {
+    flex: none;
+    border-right: 0;
+  }
+  .pc-panel,
+  .pc-panel-in,
+  .pc-list,
+  .pc-scroll {
+    flex: none;
+    min-height: auto;
+    overflow: visible;
+  }
+  .pc-where {
+    min-width: 0;
+  }
+}
+@container (max-width: 480px) {
+  .pc-id,
+  .pc-crumb {
+    display: none;
+  }
+  .pc-where b {
+    display: none;
+  }
+}
+
+@media (max-width: 639px) {
+  .pc-window {
+    margin: 0;
+    border-radius: 0;
+  }
+  .pc-strip {
+    height: 52px;
+  }
+  .pc-film {
+    justify-content: flex-start;
+  }
+  .pc-film-word {
+    display: none;
+  }
+  /* The four steps fit a phone in full once the rule before them goes. */
+  .pc-film {
+    gap: 6px;
+  }
+  .pc-film-rule {
+    display: none;
+  }
+}
+
+.pc-window[data-still='true'] .pc-sheet,
+.pc-window[data-still='true'] .pc-art,
+.pc-window[data-still='true'] .pc-pin,
+.pc-window[data-still='true'] .pc-measure path,
+.pc-window[data-still='true'] .pc-measure-label,
+.pc-window[data-still='true'] .pc-spot {
+  animation: none;
+  transition: none;
+}
+.pc-window[data-still='true'] .pc-measure path:not(.pc-measure-end) {
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pc-window *,
+  .pc-window *::before,
+  .pc-window *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}

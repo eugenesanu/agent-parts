@@ -43,6 +43,10 @@
     "name": "Decide first, then reveal",
     "blurb": "You make your call before you see the agent’s. Then the two sit side by side."
   },
+  "document-annotations": {
+    "name": "Document annotations",
+    "blurb": "The agent’s notes stand in the margin, level with the words they are about. Select any words to add your own, or to ask about them."
+  },
   "dry-run-preview": {
     "name": "Dry-run preview",
     "blurb": "The agent rehearses a big action on your real data and shows what would change. Nothing happens until you say so."

@@ -48,6 +48,9 @@ const ConfidenceFaderDemo = dynamic(
 const DecideFirstDemo = dynamic(
   loader('decide-first', () => import('@/parts/decide-first/demo').then((mod) => mod.DecideFirstDemo)),
 );
+const DocNotesDemo = dynamic(
+  loader('document-annotations', () => import('@/parts/doc-notes/demo').then((mod) => mod.DocNotesDemo)),
+);
 const DryRunDemo = dynamic(
   loader('dry-run-preview', () => import('@/parts/dry-run/demo').then((mod) => mod.DryRunDemo)),
 );
@@ -255,6 +258,38 @@ export const PARTS: Record<string, Part> = {
     ],
     stage: 680,
     tile: { view: 'fail', auto: 'walk', variant: 'tile', top: true },
+  },
+  'document-annotations': {
+    name: 'Document annotations',
+    blurb:
+      'The agent’s notes stand in the margin, level with the words they are about. Select any words to add your own, or to ask about them.',
+    Demo: DocNotesDemo,
+    states: [
+      { id: 'reading', label: 'Reading' },
+      { id: 'notes', label: 'Notes' },
+      { id: 'open', label: 'Note open' },
+      { id: 'picked', label: 'Words picked' },
+      { id: 'asking', label: 'Asking' },
+      { id: 'answered', label: 'Answered' },
+    ],
+    autos: ['ask', 'note', 'read'],
+    useWhen:
+      'An agent reads a contract, a report or any long document for someone, and that person wants to answer on the page, not in a chat beside it.',
+    does: [
+      'Shows how far the agent has read: a line grows down the edge of the pages. Nothing is dimmed, so every word stays readable.',
+      'A note lands as the agent passes its words. The words turn white on a solid dark mark, painted like a highlighter goes over a line, and the note stands in the margin, level with them.',
+      'At rest a note is one quiet line. Open, it is a card with why, and the notes round it give way. A ring is the agent’s, a filled dot is yours, an amber ring with a point in it is the one to read first.',
+      'Note and words light each other up under the pointer. A press on either opens the note.',
+      'Select any words and two keys appear over them: “Add note” and “Ask”. The note is written in the margin, beside the words, not in a box over the page.',
+      'The same without a pointer: with the keyboard on the pages, Up and Down pick a paragraph and Enter goes to the two keys. The keyboard always lands somewhere: the new note, the pages, or Undo.',
+      'Checked for contrast: white words on a mark stand at 7 to 1 or more, and the quietest text at 4.5 to 1.',
+      'A question stays where it was asked. The agent’s answer is typed under it, next to the clause it is about.',
+      'Under the pages, where it covers none of them: the page in view and two arrows that walk the notes. A removed note can be put back from there for six seconds.',
+      'The pages take any real text: your own markup or the text layer of a PDF renderer. A note finds its words by quoting them.',
+      'On a narrow card the margin goes, and the open note stands over the foot of the pages.',
+    ],
+    stage: 700,
+    tile: { view: 'answered', auto: 'ask', variant: 'tile', top: true },
   },
   'run-timeline': {
     name: 'Run timeline',

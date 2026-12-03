@@ -58,6 +58,7 @@ export const SHELVES: Shelf[] = [
       { name: 'Review findings', slug: 'review-findings' },
       { name: 'Checklist review', slug: 'checklist-review' },
       { name: 'Evidence beside verdict', slug: 'evidence-beside-verdict' },
+      { name: 'Document annotations', slug: 'document-annotations' },
       { name: 'Review coverage', slug: 'review-coverage' },
       { name: 'Approval inbox', slug: 'approval-inbox' },
       { name: 'While you were away', slug: 'while-you-were-away' },

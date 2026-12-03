@@ -1,7 +1,6 @@
 // Plain values, kept out of the client files so pages rendered on the server can read them too.
 
-// Empty while the repo is private. Set its address and the GitHub button on the home page comes back.
-export const REPO_URL: string = '';
+export const REPO_URL: string = 'https://github.com/eugenesanu/agent-parts';
 
 export const AUTHOR = { name: 'Eugen Eşanu', url: 'https://eugenesanu.com', github: 'https://github.com/eugenesanu' };
 

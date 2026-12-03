@@ -60,6 +60,7 @@ export const SHELVES: Shelf[] = [
       { name: 'Evidence beside verdict', slug: 'evidence-beside-verdict' },
       { name: 'Document annotations', slug: 'document-annotations' },
       { name: 'Fill from a file', slug: 'fill-from-a-file' },
+      { name: 'Read a receipt', slug: 'read-a-receipt' },
       { name: 'Review coverage', slug: 'review-coverage' },
       { name: 'Approval inbox', slug: 'approval-inbox' },
       { name: 'While you were away', slug: 'while-you-were-away' },

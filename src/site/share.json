@@ -93,6 +93,10 @@
     "name": "Prompt box",
     "blurb": "Where you tell the agent what to do. It keeps taking messages while the agent works, and lines them up."
   },
+  "read-a-receipt": {
+    "name": "Read a receipt",
+    "blurb": "Drop a photo of a receipt and the agent squares it, reads it and fills the expense. Each value lights its words on the photo, with a lens to read them, and what the print left unclear waits for you."
+  },
   "review-coverage": {
     "name": "Review coverage",
     "blurb": "A batch the agent prepared, with a bar of what you actually opened. Flagged ones first, then a spot check, then approve."

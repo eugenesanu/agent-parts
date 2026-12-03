@@ -24,6 +24,10 @@ export const DIMMED_ON_PURPOSE = [
     selector: '.ah-side:not([data-holds="true"])',
     why: 'Agent handoff: the side that does not hold the work',
   },
+  {
+    selector: '.rr-photo:has(.rr-hole[data-on="true"]) .rr-picture',
+    why: 'Read a receipt: a field is lit, so the photo goes dark round its words and the lens shows them',
+  },
 ];
 
 const CHIP_HEIGHT = 30;

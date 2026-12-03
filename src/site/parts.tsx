@@ -76,6 +76,9 @@ const PlanDemo = dynamic(loader('plan-that-ticks-off', () => import('@/parts/pla
 const PromptBoxDemo = dynamic(
   loader('prompt-box', () => import('@/parts/prompt-box/demo').then((mod) => mod.PromptBoxDemo)),
 );
+const ReceiptReadDemo = dynamic(
+  loader('read-a-receipt', () => import('@/parts/receipt-read/demo').then((mod) => mod.ReceiptReadDemo)),
+);
 const ReviewCoverageDemo = dynamic(
   loader('review-coverage', () => import('@/parts/review-coverage/demo').then((mod) => mod.ReviewCoverageDemo)),
 );
@@ -190,6 +193,38 @@ export interface Tile {
 }
 
 export const PARTS: Record<string, Part> = {
+  'read-a-receipt': {
+    name: 'Read a receipt',
+    blurb:
+      'Drop a photo of a receipt and the agent squares it, reads it and fills the expense. Each value lights its words on the photo, with a lens to read them, and what the print left unclear waits for you.',
+    Demo: ReceiptReadDemo,
+    states: [
+      { id: 'empty', label: 'Empty' },
+      { id: 'over', label: 'Photo over it' },
+      { id: 'edges', label: 'Edges found' },
+      { id: 'reading', label: 'Reading' },
+      { id: 'filled', label: 'Filled' },
+      { id: 'source', label: 'Words lit' },
+      { id: 'ready', label: 'Ready' },
+      { id: 'added', label: 'Sent' },
+    ],
+    autos: ['read', 'check'],
+    useWhen:
+      'An agent fills a form from a photo: a receipt for an expense, a meter, a label, a handwritten note. A person signs it off before it is used.',
+    does: [
+      'Takes a photo dropped anywhere on the card, or chosen. Held over the card, the place to drop it lights up.',
+      'Shows the photo as it was taken, a little turned. Four white corners close in on the receipt’s edges, and it turns straight.',
+      'Reads it from the top: a fine line goes down the paper, and each value it finds gets four corners on the photo as it is typed into its field.',
+      'Every value keeps a dotted line under its words. Point at a field and the photo goes dark round its words, with a lens that shows them larger; point at words and their field lights. The lens glides from one field to the next.',
+      'A value it could not read for sure says why and offers its readings as keys (“28 Nov 2026”, “23 Nov 2026”). A guess, like the category, says what it is based on, with one key: “Looks right”.',
+      'A field the receipt does not have stays empty, with a dashed edge and what to add: “Who was it with, and why?”.',
+      'The main key counts what is left (“See the 3 left”) and goes to the next one with each press. When nothing is left it sends.',
+      'Takes any photo: an img cut to the receipt, with the boxes an OCR service hands back, as shares of the photo.',
+      'On a narrow card the photo stands over the form.',
+    ],
+    stage: 720,
+    tile: { view: 'filled', auto: 'read', variant: 'tile', top: true },
+  },
   'fill-from-a-file': {
     name: 'Fill from a file',
     blurb:

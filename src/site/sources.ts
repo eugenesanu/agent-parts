@@ -13,6 +13,40 @@ const MOTION =
   'Motion: text, rows and pills fade in with a 6px slide. No scale, no blur, no glow. Honour prefers-reduced-motion.';
 
 const SOURCES: Record<string, Source> = {
+  'read-a-receipt': {
+    folder: 'receipt-read',
+    files: [
+      { label: 'React', file: 'receipt-read.tsx' },
+      { label: 'CSS', file: 'receipt-read.css' },
+    ],
+    prompt: `Build "read a receipt" for an AI agent product: a person drops a photo of a receipt on an expense form, the agent squares the photo, reads it and fills the form, and the person checks it before the expense is added.
+
+The usual way is a form that fills itself from a photo and gives the photo back as a thumbnail. Nobody can tell which value came from which line, the print on a receipt is small and often faded, and what the receipt never says (who the lunch was with) gets guessed or left out without a word. Keep the photo beside the form, light the words each value was read from, give a lens to read them, and leave what the print left unclear, or the receipt does not have, for the person.
+
+- One dark card with large round corners, up to 820px wide. At the top what the form is in white ("New expense"), what it is for under it in grey ("To claim it back"), and in the corner a quiet grey pill once there is a photo: "Reading" with a soft band of light crossing it while the agent reads, then the photo's name with a small receipt icon ("IMG_2184.jpg").
+- Under the head two panes side by side: the photo on the left, a little narrower, in a darker sunk pane with a faint light from above, like a desk under a lamp; the form on the right, on the card itself. Under both, a foot with one line on the left and the main key on the right.
+- Before there is a photo, the left pane is the place to drop one: a dashed edge with round corners inset from the pane, a receipt icon, "Drop a photo of the receipt" in white, one grey line under it ("Or take one with your phone. The agent fills the expense from it."), and a small raised key, "Choose a photo". A photo dropped anywhere on the card counts, not only on that box. While a photo is held over the card, the edge turns solid and brighter, the icon lifts 3px, and the words swap to "Drop it to fill the expense". The form can still be filled by hand.
+- Once dropped, the photo stands in the pane as large as the pane lets it, at its own shape, with a soft shadow under the paper. It arrives as it was taken: turned a few degrees and a little smaller. Four white corners close in on the paper's edges, then the photo turns straight and grows to its place, the corners riding with it, and the corners go.
+- A value says where it was read as a box on the photo, in fractions of the photo's width and height (x, y, width, height), the way OCR services return them, so it holds at any size. A value the agent worked out from several lines (the category, from what was bought) points at the block they stand in.
+- The form: a label in grey over each field, a mark at the right of the label, and a 36px box a little darker than the card with a fine edge. Short fields share a row two by two (Merchant and Category, Total and VAT), long ones take the whole row (Date, What it was for).
+- While the agent reads, a fine dark line goes down the paper, under the last words it took a value from, with a faint wash above it. Each value lands in its field as the line passes its words: it is typed in, one letter after another, with a thin caret, and its words on the photo get four small corners and a light wash, the way a camera locks onto what it sees. Fields fill in the order their words stand on the receipt, not the order of the form. When the agent is done the line runs to the foot of the paper and fades, and the corners settle.
+- After the read every value keeps a dotted line under its words, dark, or amber for a value to check, so the photo shows where the agent read. Point at a field and the photo goes dark round its words, with a fine edge round them, white, or amber for a value to check. Over the photo, above the words or under them when there is no room, a lens shows the same words larger (up to 2.4 times, as wide as the pane allows), with a little of what stands at either side, on a light paper ground with a soft ring. Point at words on the photo and their field lights up; a press on them puts the keyboard in their field. The opening and the lens glide from one field to the next.
+- Each field has one of four marks beside its label, so its state is not told by colour alone: a ring for a value read from the receipt, an amber ring with a point in it for a value to check, a dashed ring for one the receipt does not have, a filled dot for one a person typed or checked. Amber is the only colour on the card besides one small green check once it is sent.
+- A value to check has an amber edge, and under it, in grey, why. A reading the print left unclear says so and offers each reading as a small raised key: "The print is faded here. It could be the 28th or the 23rd." with "28 Nov 2026" and "23 Nov 2026". A press puts that reading in the field and checks it. A guess says what it is based on, with one key, a check and "Looks right": "Not printed on it. Guessed from what was bought." Once checked the reason folds away and the mark becomes a filled dot. That dot is a key: its name, "Back to check", shows over it, and a press puts the check back.
+- A field the receipt does not have stays empty, with a dashed edge and one faint line under it that says what to add: "Not on the receipt. Who was it with, and why?" Typing in any field makes it the person's: a filled dot.
+- The foot: on the left, once the photo is read, one faint line: "Point at a field to see it on the receipt". On the right a lit white key that counts what still needs the person: "See the 3 left". Each press puts the keyboard in the next field that needs them, in the order of the form. When nothing is left it says what the form does ("Add expense") and sends. It is never disabled. While the agent reads it is away and takes no press, but keeps its room.
+- Sent: the key goes, the line on the left becomes a green check and "Expense added", and the fields take no more typing.
+- Quiet text is still text: the faintest type on the card stands at 4.5 to 1 against what it is on. Every key shows a ring when the keyboard is on it.
+- On a card narrower than 620px, size it by the width of the card with a container query, not by the screen: the photo stands over the form in a pane 340px tall, and under 460px every field takes a whole row. Fields use 16px type there, so a phone does not zoom in.
+
+Motion:
+- What arrives eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1)). Nothing bounces.
+- The card rises in 6px. The photo lands with a 14px rise in 560ms. The four corners fly in from 12px outside, 50ms apart, in 460ms. The photo turns straight and grows on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 820ms), and the corners fade 600ms after.
+- The line glides to the next words in 600ms. Each value is typed in a little over half a second at most. The four corners on its words close in from 1.3 times their size in 420ms.
+- The dark round lit words fades in 220ms; the opening and the lens glide to the next field in 380ms, and the lens comes in with a 5px rise.
+- A reason opens and closes on the drawer curve (440ms open, 320ms closed).
+- Hover effects only on devices that hover. With prefers-reduced-motion everything changes at once: the photo turns straight in one step and nothing glides.`,
+  },
   'fill-from-a-file': {
     folder: 'form-fill',
     files: [

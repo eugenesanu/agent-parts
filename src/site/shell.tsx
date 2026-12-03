@@ -157,7 +157,7 @@ function Sidebar({ path }: { path: string }) {
         <GroupLabel icon={PlayIcon}>Flows</GroupLabel>
         {FLOWS.map((flow) => (
           <ItemLink key={flow.slug} href={flowHref(flow.slug)} path={path}>
-            {flow.name}
+            {flow.nav}
           </ItemLink>
         ))}
       </div>

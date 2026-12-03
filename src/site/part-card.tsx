@@ -40,7 +40,8 @@ const FIRST = [
 
 export const PART_ORDER = [...FIRST, ...Object.keys(PARTS).filter((slug) => !FIRST.includes(slug))];
 
-export function PartCard({ slug }: { slug: string }) {
+/** `view` stands a card still in another state than the part's own pick. Under the pointer it plays the same. */
+export function PartCard({ slug, view }: { slug: string; view?: string }) {
   const part: Part = PARTS[slug];
   const { Demo, tile } = part;
   const [playing, setPlaying] = useState(false);
@@ -102,7 +103,7 @@ export function PartCard({ slug }: { slug: string }) {
             }}
           >
             <Demo
-              view={playing ? 'play' : tile.view}
+              view={playing ? 'play' : (view ?? tile.view)}
               nonce={nonce}
               auto={playing ? tile.auto : undefined}
               variant={tile.variant}

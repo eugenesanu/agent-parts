@@ -9,6 +9,9 @@ import { PART_ORDER, PartCard } from './part-card';
 import { GitHubMark, SiteLink } from './shell';
 import { REPO_URL } from './site';
 
+// On this page a card may stand still in a calmer state than on the Parts page.
+const HOME_VIEW: Record<string, string> = { 'tool-permissions': 'resting' };
+
 export function HomePage() {
   return (
     <>
@@ -45,7 +48,7 @@ export function HomePage() {
       <div className="mx-auto grid max-w-[1240px] gap-x-7 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
         {PART_ORDER.slice(0, 6).map((slug, index) => (
           <div key={slug} className={index >= 4 ? 'hidden lg:block' : undefined}>
-            <PartCard slug={slug} />
+            <PartCard slug={slug} view={HOME_VIEW[slug]} />
           </div>
         ))}
       </div>

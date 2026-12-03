@@ -7,7 +7,7 @@ export const AUTHOR = { name: 'Eugen Eşanu', url: 'https://eugenesanu.com', git
 /** Where the site lives. Page addresses and share pictures are built on it: the one line to change with the domain. */
 export const SITE_URL = 'https://ai-agents-ui-iota.vercel.app';
 export const SITE_NAME = 'Agent Parts';
-export const SITE_BLURB = 'Free human-in-the-loop parts for AI agent products.';
+export const SITE_BLURB = 'Free UI components for human-in-the-loop AI.';
 
 /** Where a part's install file is served. scripts/registry.mjs writes one for every part, and one for the kit. */
 export const registryUrl = (name: string) => `${SITE_URL}/r/${name}.json`;

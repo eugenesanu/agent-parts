@@ -65,7 +65,7 @@ const SHEET = `<!doctype html><html><head><meta charset="utf-8">
   .home .words { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
   .home .lockup { gap: 14px; font-size: 28px; line-height: 34px; }
   .home .lockup svg { width: 34px; height: 34px; }
-  .home .name { margin-top: 44px; font-size: 76px; line-height: 80px; letter-spacing: -0.04em; }
+  .home .name { margin-top: 44px; font-size: 80px; line-height: 84px; letter-spacing: -0.04em; }
 </style></head><body></body></html>`;
 
 // A flow's card shows its app on one telling step, shot on the flow's own page without the strips round it. A new

@@ -4,8 +4,11 @@
   "private": true,
   "license": "MIT",
   "scripts": {
+    "predev": "npm run registry",
     "dev": "next dev -p 3470",
+    "prebuild": "npm run registry",
     "build": "next build",
+    "registry": "node scripts/registry.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src scripts",
     "format": "prettier --write src scripts",

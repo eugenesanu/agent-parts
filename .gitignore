@@ -10,5 +10,8 @@ next-env.d.ts
 
 .DS_Store
 
+# Written by npm run registry, before every build and dev start.
+/public/r
+
 # Screen recordings are kept with the other media, outside this repo.
 shots/*.mp4

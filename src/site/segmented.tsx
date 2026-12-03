@@ -32,6 +32,8 @@ export function Segmented({
   fill?: boolean;
 }) {
   const track = useRef<HTMLDivElement>(null);
+  // Six choices only fit the width of a phone with less air round each.
+  const tight = fill && items.length > 5;
   const [pill, setPill] = useState<{ left: number; width: number } | null>(null);
   // The pill is put in place first and only moves with a transition after that.
   const [ready, setReady] = useState(false);
@@ -80,7 +82,7 @@ export function Segmented({
       aria-label={label}
       onKeyDown={tabs ? move : undefined}
       data-ready={ready && pill !== null}
-      className={`site-seg relative flex gap-1 p-1 ${small ? 'rounded-[12px]' : 'rounded-[14px]'} ${fill ? 'w-full sm:w-auto' : ''}`}
+      className={`site-seg relative flex ${tight ? 'gap-0.5 sm:gap-1' : 'gap-1'} p-1 ${small ? 'rounded-[12px]' : 'rounded-[14px]'} ${fill ? 'w-full sm:w-auto' : ''}`}
     >
       {pill && (
         <span
@@ -108,7 +110,7 @@ export function Segmented({
             className={`site-seg-item relative z-[1] font-medium transition-colors ${
               small
                 ? 'h-7 rounded-[8px] px-2.5 text-[12.5px]'
-                : `h-8 rounded-[10px] text-[13px] ${fill ? 'px-2 sm:px-3.5' : 'px-3.5'}`
+                : `h-8 rounded-[10px] text-[13px] ${tight ? 'px-1 sm:px-3.5' : fill ? 'px-2 sm:px-3.5' : 'px-3.5'}`
             } ${fill ? 'flex-1 sm:flex-none' : ''} ${on ? 'text-ink' : 'text-soft hover:text-ink'}`}
           >
             {item.label}

@@ -27,14 +27,32 @@ Every part shows each of its states on its page. All of them work with a keyboar
 
 ## Use one
 
-Open a part on the site and try it. Then take it one of two ways:
+Open a part on the site and try it. Then take it one of three ways:
 
-1. **Prompt**: copy the prompt and paste it into your coding agent. It describes the part in plain words, with every state and how it moves, so the agent can build it in your own stack.
-2. **Code**: copy every code tab into your project and import the part. That is the React file, the CSS file and, for some parts, an icons file.
+1. **One line**: copy the line on the part's Install tab and run it in your project's folder. This one adds the undo window:
+
+   ```bash
+   npx shadcn@latest add https://ai-agents-ui-iota.vercel.app/r/undo-window.json
+   ```
+
+   It copies the part's React file and CSS file into `components/agent-parts` (inside `src` if your project has one), with two shared files, `kit.css` and `icons.tsx`. The line uses the shadcn CLI only to copy files: your project does not need shadcn or Tailwind.
+
+2. **Prompt**: copy the prompt and paste it into your coding agent. It describes the part in plain words, with every state and how it moves, so the agent can build it in your own stack.
+3. **Code**: copy every code tab into your project and import the part. That is the React file, the CSS file and, for some parts, an icons file.
+
+Then import the part and pass in your data as props:
+
+```tsx
+import { UndoWindow } from '@/components/agent-parts/undo-window';
+
+<UndoWindow title="Refund sent to Anna Keller" state="counting" onUndo={undoRefund} />;
+```
+
+The path starts with `@/`, which a Next.js project sets up. In a project without it, write the path from your own file.
 
 A part needs React 19 and `lucide-react`, and nothing else. It does not use Tailwind: its styles are plain CSS in its own file, every class carries the part's prefix, and its accent colours are variables at the top of that file. It does expect the usual CSS reset (border-box sizing, no default margins, buttons that take the page's font), which Tailwind's preflight or any modern reset gives. The text of a part is a `words` prop, so you can translate it or change one label.
 
-There is no package to install yet.
+A coding agent can also install parts by name, through shadcn's MCP server. The [Installation page](https://ai-agents-ui-iota.vercel.app/installation/) has the two lines that set it up.
 
 ## The shelves in pictures
 
@@ -61,7 +79,9 @@ npm run lint
 npm run smoke
 ```
 
-`smoke` opens every part in every state in a headless Chrome and fails on a console error. It runs against the dev server by default, or any address with `--base`. It needs Google Chrome on a Mac and Node 22.
+`smoke` opens every part in every state in a headless Chrome and fails on a console error. It also reads the file behind every part's install line. It runs against the dev server by default, or any address with `--base`. It needs Google Chrome on a Mac and Node 22.
+
+The install files in `public/r` are written by `npm run registry` from the list of parts, before every build and every start of the dev server. A new part needs nothing written by hand.
 
 ## Licence
 

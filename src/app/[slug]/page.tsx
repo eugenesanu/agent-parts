@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 
 import { PartPage } from '@/site/part-page';
 import { shareCard, shareMeta } from '@/site/share';
-import { SITE_BLURB } from '@/site/site';
+import { installLine, SITE_BLURB } from '@/site/site';
 import { readPart, SLUGS } from '@/site/sources';
 
 export const dynamicParams = false;
@@ -23,5 +23,5 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const { slug } = await params;
   const part = await readPart(slug);
   if (!part) notFound();
-  return <PartPage key={slug} slug={slug} files={part.files} prompt={part.prompt} />;
+  return <PartPage key={slug} slug={slug} files={part.files} prompt={part.prompt} install={installLine(slug)} />;
 }

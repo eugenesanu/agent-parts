@@ -5,12 +5,11 @@ import homeSmall from './boards/agent-parts-home-1920.webp';
 import parts from './boards/agent-parts-parts.webp';
 import partsSmall from './boards/agent-parts-parts-1920.webp';
 import { FLOWS, flowHref } from './flows';
+import { TEXT_LINK } from './prose';
 import { SiteLink } from './shell';
 import { SHELVES } from './shelves';
 import { AUTHOR } from './site';
 
-const TEXT_LINK =
-  'text-ink underline decoration-white/25 decoration-1 underline-offset-[3px] transition-colors hover:decoration-white';
 const TEXT = 'text-pretty text-base leading-[26px] text-soft';
 const HEADING = 'mt-14 text-[22px] font-medium leading-[30px] tracking-[-0.015em] text-ink';
 
@@ -166,10 +165,11 @@ export function IntroPage() {
           model, so you pass in your own data as props.
         </p>
         <p className={`mt-4 ${TEXT}`}>
-          The last tab is a prompt. It describes the part in plain words, with every state and how it moves. Paste it
-          into your coding agent and it can build the part in your own stack. The Copy prompt button at the top right
-          copies it in one click.
+          The Prompt tab describes the part in plain words, with every state and how it moves. Paste it into your coding
+          agent and it can build the part in your own stack. The Copy prompt button at the top right copies it in one
+          click.
         </p>
+        <p className={`mt-4 ${TEXT}`}>The last tab, Install, has one line that adds the part to your project.</p>
       </div>
 
       <Board
@@ -181,10 +181,16 @@ export function IntroPage() {
       <div className="max-w-[640px]">
         <h2 className={HEADING}>Using a part</h2>
         <p className={`mt-3 ${TEXT}`}>
-          There is no package to install yet. A part needs only React and lucide-react. Open a part, copy every code tab
-          into your project, and import it. Or copy the prompt and let your coding agent write it. A part expects the
-          usual CSS reset (border-box sizing, no default margins, buttons that take the page’s font), which Tailwind’s
-          preflight or any modern reset gives.
+          There are three ways to put a part in your project. Run the line on its Install tab. Or copy the prompt and
+          let your coding agent write it. Or copy every code tab by hand. The{' '}
+          <SiteLink href="/installation/" className={TEXT_LINK}>
+            Installation
+          </SiteLink>{' '}
+          page explains each one.
+        </p>
+        <p className={`mt-4 ${TEXT}`}>
+          A part needs only React and lucide-react. It expects the usual CSS reset (border-box sizing, no default
+          margins, buttons that take the page’s font), which Tailwind’s preflight or any modern reset gives.
         </p>
         <p className={`mt-4 ${TEXT}`}>
           The accent colours of a part are variables at the top of its CSS. Change them there and every tint follows.

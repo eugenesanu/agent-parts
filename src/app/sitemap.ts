@@ -12,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/parts/',
     '/about/',
     '/introduction/',
+    '/installation/',
     ...SLUGS.map((slug) => `/${slug}/`),
     ...FLOWS.map((flow) => flowHref(flow.slug)),
   ];

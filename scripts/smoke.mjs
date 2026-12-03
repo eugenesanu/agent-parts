@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Opens every page of the site and presses every state of every part, the way a visitor would, and fails on what
-// a visitor would see break: an uncaught error, an error in the console, or a stage left empty. Node 22 and
-// Google Chrome, no packages.
+// a visitor would see break: an uncaught error, an error in the console, or a stage left empty. It also reads the
+// file behind every part's install line. Node 22 and Google Chrome, no packages.
 //
 //   node scripts/smoke.mjs                      against the dev server on :3470
 //   node scripts/smoke.mjs --base https://…     against another copy of the site
@@ -13,7 +13,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const PAGES = ['/', '/parts/', '/about/', '/introduction/'];
+const PAGES = ['/', '/parts/', '/about/', '/introduction/', '/installation/'];
 // Long enough for a state's first motion to start and for anything it throws to surface.
 const SETTLE_MS = 900;
 const STATE_MS = 700;
@@ -91,6 +91,7 @@ for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => c
 const problems = [];
 let pages = 0;
 let states = 0;
+let installs = 0;
 
 try {
   const portFile = path.join(profile, 'DevToolsActivePort');
@@ -252,6 +253,55 @@ try {
       states += 1;
     }
   }
+
+  // 4. The one-line install. scripts/registry.mjs writes a file for every part; the line on the part's Install tab
+  // must point at it, and the file must read as JSON and carry the part's code and everything it asks for.
+  const readJson = async (file) => {
+    const answer = await fetch(`${BASE}${file}`).catch(() => null);
+    if (!answer?.ok) {
+      problems.push(`${file}: missing (npm run registry writes it)`);
+      return null;
+    }
+    try {
+      return await answer.json();
+    } catch {
+      problems.push(`${file}: does not read as JSON`);
+      return null;
+    }
+  };
+  const holdsCode = (item, ending) =>
+    item.files?.some((file) => file.path?.endsWith(ending) && file.target && file.content?.trim());
+  const registry = await readJson('/r/registry.json');
+  const asked = new Set();
+  for (const href of parts) {
+    const slug = href.replace(/\//g, '');
+    const file = `/r/${slug}.json`;
+    const item = await readJson(file);
+    if (!item) continue;
+    if (item.name !== slug) problems.push(`${file}: named "${item.name}"`);
+    if (!holdsCode(item, '.tsx') || !holdsCode(item, '.css'))
+      problems.push(`${file}: its React or CSS file is missing`);
+    if (registry && !registry.items?.some((entry) => entry.name === slug)) {
+      problems.push(`/r/registry.json: does not list ${slug}`);
+    }
+    // What an item asks for is named by its full address on the live site: the same file is read from this copy.
+    for (const address of item.registryDependencies ?? []) asked.add(new URL(address).pathname);
+
+    await open(`${BASE}${href}`, `${STATES}.length`);
+    await run(
+      `[...document.querySelectorAll('[role="tab"]')].find((tab) => tab.textContent.trim() === 'Install')?.click()`,
+    );
+    await sleep(150);
+    const line = await run(`document.querySelector('[role="tabpanel"] pre')?.textContent ?? ''`);
+    if (!line.endsWith(file)) problems.push(`${where}: the Install tab does not point at ${file}`);
+    installs += 1;
+  }
+  for (const file of asked) {
+    const item = await readJson(file);
+    if (item && !item.files?.every((entry) => entry.target && entry.content?.trim())) {
+      problems.push(`${file}: a file in it is empty`);
+    }
+  }
 } catch (error) {
   problems.push(`smoke test stopped: ${error.message}`);
 } finally {
@@ -262,5 +312,7 @@ if (problems.length) {
   console.log(`\n${problems.length} problem${problems.length === 1 ? '' : 's'}:`);
   for (const problem of problems) console.log(`  ${problem}`);
 }
-console.log(`\n${pages} pages, ${states} states: ${problems.length ? 'FAILED' : 'all fine'}`);
+console.log(
+  `\n${pages} pages, ${states} states, ${installs} install files: ${problems.length ? 'FAILED' : 'all fine'}`,
+);
 process.exit(problems.length ? 1 : 0);

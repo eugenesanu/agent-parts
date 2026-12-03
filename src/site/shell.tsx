@@ -106,8 +106,23 @@ function ItemLink({ href, path, children }: { href: string; path: string; childr
   );
 }
 
+/** A page of the guide, above the groups: its line starts at the list's edge, since it stands under no tile. */
+function GuideLink({ href, path, children }: { href: string; path: string; children: ReactNode }) {
+  const current = bare(href) === bare(path);
+  return (
+    <SiteLink
+      href={href}
+      aria-current={current ? 'page' : undefined}
+      className={`block rounded-[10px] px-3 py-[7px] text-[13px] font-medium transition-colors ${
+        current ? 'bg-chip text-ink' : 'text-gray-700 hover:bg-chip hover:text-ink'
+      }`}
+    >
+      {children}
+    </SiteLink>
+  );
+}
+
 function Sidebar({ path }: { path: string }) {
-  const intro = bare(path) === '/introduction';
   const list = useRef<HTMLElement>(null);
 
   // The list keeps its own scroll between pages. It only moves when the open page's line is out of sight.
@@ -129,15 +144,12 @@ function Sidebar({ path }: { path: string }) {
       className="site-scroll sticky top-16 hidden h-[calc(100vh-64px)] w-[248px] flex-shrink-0 overflow-y-auto px-4 pb-10 pt-6 lg:block"
     >
       <div className="px-3 pb-2 text-xs text-faint">Getting started</div>
-      <SiteLink
-        href="/introduction/"
-        aria-current={intro ? 'page' : undefined}
-        className={`block rounded-[10px] px-3 py-[7px] text-[13px] font-medium transition-colors ${
-          intro ? 'bg-chip text-ink' : 'text-gray-700 hover:bg-chip hover:text-ink'
-        }`}
-      >
+      <GuideLink href="/introduction/" path={path}>
         Introduction
-      </SiteLink>
+      </GuideLink>
+      <GuideLink href="/installation/" path={path}>
+        Installation
+      </GuideLink>
 
       <div aria-hidden className="h-6" />
       {/* Whole stories built from the parts. */}
@@ -227,7 +239,8 @@ export function Shell({ children }: { children: ReactNode }) {
   // A flow is a small app of its own and takes the whole page, with its own way back.
   const flow = FLOWS.some((item) => bare(flowHref(item.slug)) === path);
   const library = path !== '/' && !about;
-  const shelf = path === '/parts' || path === '/introduction' || PART_SLUGS.has(path.slice(1));
+  const shelf =
+    path === '/parts' || path === '/introduction' || path === '/installation' || PART_SLUGS.has(path.slice(1));
   const scrolled = useScrolled();
 
   useEffect(() => {

@@ -1,55 +1,35 @@
 'use client';
 
 import { useEffect, useId, useState } from 'react';
-import { Check, Copy, RotateCcw } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
 
+import { CodeLine } from './code-box';
+import { CopyButton } from './copy-button';
 import type { Run } from './highlight';
 import { PARTS } from './parts';
 import { Segmented, tabId } from './segmented';
+import { Mono, TEXT_LINK } from './prose';
+import { SiteLink } from './shell';
+import { INSTALL_FOLDER } from './site';
 
 const PREVIEW = 'Preview';
 const PROMPT = 'Prompt';
-
-function CopyButton({ text, label }: { text: string; label: string }) {
-  const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    if (!copied) return;
-    const timer = window.setTimeout(() => setCopied(false), 1600);
-    return () => window.clearTimeout(timer);
-  }, [copied]);
-
-  // Like the parts' own copy buttons: the words stay, the icon turns into a tick, and a screen reader hears "Copied".
-  return (
-    <>
-      <button
-        type="button"
-        className="site-chip"
-        onClick={() => {
-          void navigator.clipboard.writeText(text).then(() => setCopied(true));
-        }}
-      >
-        {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
-        {label}
-      </button>
-      <span className="sr-only" role="status">
-        {copied ? 'Copied' : ''}
-      </span>
-    </>
-  );
-}
+const INSTALL = 'Install';
 
 export function PartPage({
   slug,
   files,
   prompt,
+  install,
 }: {
   slug: string;
   files: { label: string; runs: Run[] }[];
   prompt: string;
+  /** The one line that adds the part to a project. */
+  install: string;
 }) {
   const part = PARTS[slug];
-  const tabs = [PREVIEW, ...files.map((file) => file.label), PROMPT];
+  const tabs = [PREVIEW, ...files.map((file) => file.label), PROMPT, INSTALL];
   const [tab, setTab] = useState(PREVIEW);
   const panel = useId();
   const [view, setView] = useState('play');
@@ -145,6 +125,17 @@ export function PartPage({
               </button>
             ))}
           </div>
+        </div>
+      ) : tab === INSTALL ? (
+        <div id={panel} role="tabpanel" aria-labelledby={tabId(panel, tab)} className="mt-4">
+          <CodeLine line={install} label="Install command" />
+          <p className="mt-4 text-pretty text-sm leading-6 text-soft">
+            Run it in your project’s folder. It saves the part in <Mono>{INSTALL_FOLDER}</Mono>, with the two shared
+            files it needs.{' '}
+            <SiteLink href="/installation/" className={TEXT_LINK}>
+              How installing works
+            </SiteLink>
+          </p>
         </div>
       ) : (
         <div

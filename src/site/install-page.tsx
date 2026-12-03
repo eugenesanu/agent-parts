@@ -1,0 +1,161 @@
+import { CodeBox, CodeLine } from './code-box';
+import { colour } from './highlight';
+import { Mono, TEXT_LINK } from './prose';
+import { SiteLink } from './shell';
+import { SHELVES } from './shelves';
+import { INSTALL_FOLDER, installLine, registryUrl } from './site';
+
+const TEXT = 'max-w-[640px] text-pretty text-base leading-[26px] text-soft';
+const HEADING = 'mt-14 text-[22px] font-medium leading-[30px] tracking-[-0.015em] text-ink';
+
+/** The part every example on the page uses. */
+const EXAMPLE = 'undo-window';
+
+const USAGE = `'use client';
+
+import { useState } from 'react';
+
+import { UndoWindow, type UndoState } from '@/${INSTALL_FOLDER}/undo-window';
+
+export function RefundNotice() {
+  const [state, setState] = useState<UndoState>('counting');
+
+  return (
+    <UndoWindow
+      title="Refund sent to Anna Keller"
+      detail="€48.00 to Visa ending 4421"
+      undoneTitle="Refund undone"
+      state={state}
+      onUndo={() => setState('undone')}
+      onKeep={() => setState('kept')}
+    />
+  );
+}
+`;
+
+const EXPECTS = [
+  'A dark page. The parts are drawn for a dark background.',
+  'The usual CSS reset: border-box sizing, no default margins, and buttons that take the page’s font. Tailwind’s preflight gives it, and so does any modern reset.',
+  'Your font. A part uses the font of the page it is on.',
+];
+
+export async function InstallPage() {
+  const count = SHELVES.reduce((sum, shelf) => sum + shelf.items.length, 0);
+  const usage = await colour(USAGE, 'tsx');
+
+  return (
+    <div className="mx-auto max-w-[880px]">
+      <h1 className="text-[36px] font-medium leading-[44px] tracking-[-0.025em]">Installation</h1>
+      <p className="mt-4 max-w-[640px] text-pretty text-[17px] leading-[28px] text-ink">
+        There are three ways to put a part in your project: one line, a prompt, or the files copied by hand. Every
+        part’s page has all three.
+      </p>
+
+      <h2 className={HEADING}>With one line</h2>
+      <p className={`mt-3 ${TEXT}`}>
+        Open a part and go to its Install tab. Copy the line and run it in your project’s folder. This is the line for
+        the{' '}
+        <SiteLink href={`/${EXAMPLE}/`} className={TEXT_LINK}>
+          undo window
+        </SiteLink>
+        :
+      </p>
+      <CodeLine line={installLine(EXAMPLE)} label="Install command" className="mt-4" />
+      <p className={`mt-4 ${TEXT}`}>
+        The line copies the part’s React file and its CSS file into <Mono>{INSTALL_FOLDER}</Mono>. If your project has a{' '}
+        <Mono>src</Mono> folder, they go inside it.
+      </p>
+      <p className={`mt-4 ${TEXT}`}>
+        The first part also brings two shared files, <Mono>kit.css</Mono> and <Mono>icons.tsx</Mono>. A part that draws
+        line icons installs <Mono>lucide-react</Mono> too.
+      </p>
+      <p className={`mt-4 ${TEXT}`}>
+        The line uses the shadcn CLI only to copy the files. Your project does not need shadcn or Tailwind. It was
+        tested in a Next.js project with both, and in a plain Vite project with neither.
+      </p>
+
+      <h2 className={HEADING}>With a prompt</h2>
+      <p className={`mt-3 ${TEXT}`}>
+        Every part has a Prompt tab, and a Copy prompt button at the top of its page. The prompt describes the part in
+        plain words, with every state and how it moves.
+      </p>
+      <p className={`mt-4 ${TEXT}`}>
+        Paste it into your coding agent, and the agent builds the part in your own stack. Use this way when your project
+        is not React, or when the part should follow your own design system.
+      </p>
+
+      <h2 className={HEADING}>By hand</h2>
+      <p className={`mt-3 ${TEXT}`}>
+        Open the React tab and the CSS tab, and copy each file into one folder of your project. Some parts have an Icons
+        tab too. If the React file imports <Mono>lucide-react</Mono>, install it:
+      </p>
+      <CodeLine line="npm install lucide-react" label="Command to install lucide-react" className="mt-4" />
+
+      <h2 className={HEADING}>Use a part</h2>
+      <p className={`mt-3 ${TEXT}`}>
+        Import the part and pass in your data as props. A part does not call a model. It only shows what you give it.
+      </p>
+      <CodeBox runs={usage} label="Example: the undo window in a component" className="mt-4" />
+      <p className={`mt-4 ${TEXT}`}>
+        The path starts with <Mono>@/</Mono>, which a Next.js project sets up. In a project without it, write the path
+        from your own file, for example <Mono>{`./${INSTALL_FOLDER}/${EXAMPLE}`}</Mono>. The props are listed at the top
+        of the part’s React file.
+      </p>
+      <p className={`mt-4 ${TEXT}`}>A part expects three things from your page:</p>
+      <ul className={`mt-3 list-disc space-y-2 pl-5 marker:text-faint ${TEXT}`}>
+        {EXPECTS.map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ul>
+      <p className={`mt-4 ${TEXT}`}>
+        The files are yours, so change anything. The words on a part come from its <Mono>words</Mono> prop. Its accent
+        colours are variables at the top of its CSS file.
+      </p>
+      <p className={`mt-4 ${TEXT}`}>
+        To get a newer version of a part, run its line again with <Mono>--overwrite</Mono> at the end. This replaces the
+        files, and your edits with them.
+      </p>
+
+      <h2 className={HEADING}>Let your coding agent install parts</h2>
+      <p className={`mt-3 ${TEXT}`}>
+        A coding agent can find a part by its name and install it for you. It does this through shadcn’s MCP server. Set
+        it up once per project, in two steps.
+      </p>
+      <p className={`mt-4 ${TEXT}`}>First, give your project the name of this library:</p>
+      <CodeLine
+        line={`npx shadcn@latest registry add @agent-parts=${registryUrl('{name}')}`}
+        label="Command to add the Agent Parts registry"
+        className="mt-4"
+      />
+      <p className={`mt-4 ${TEXT}`}>
+        Then connect the MCP server to your agent. This line is for Claude Code. For Cursor, VS Code, Codex or OpenCode,
+        write <Mono>cursor</Mono>, <Mono>vscode</Mono>, <Mono>codex</Mono> or <Mono>opencode</Mono> in place of{' '}
+        <Mono>claude</Mono>.
+      </p>
+      <CodeLine
+        line="npx shadcn@latest mcp init --client claude"
+        label="Command to set up the MCP server"
+        className="mt-4"
+      />
+      <p className={`mt-4 ${TEXT}`}>
+        Now ask in your own words, for example “Add the undo window from Agent Parts”. The agent looks the part up and
+        runs the install.
+      </p>
+      <p className={`mt-4 ${TEXT}`}>After the first step you can also add a part by name yourself:</p>
+      <CodeLine
+        line={`npx shadcn@latest add @agent-parts/${EXAMPLE}`}
+        label="Command to add a part by name"
+        className="mt-4"
+      />
+
+      <div className="mt-10 flex flex-wrap items-center gap-3">
+        <SiteLink href="/parts/" className="site-key" data-lit="true">
+          See all {count} parts
+        </SiteLink>
+        <SiteLink href="/introduction/" className="site-key">
+          Read the introduction
+        </SiteLink>
+      </div>
+    </div>
+  );
+}

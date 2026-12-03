@@ -59,6 +59,10 @@
     "name": "Failed step",
     "blurb": "A run stops at the step that broke, says why, and picks up from there."
   },
+  "fill-from-a-file": {
+    "name": "Fill from a file",
+    "blurb": "Drop a file on a form and the agent fills it in. Every value points at the words it came from, and what it could not find or is unsure of waits for you."
+  },
   "found-for-you": {
     "name": "Found for you",
     "blurb": "What the agent found in a connected tool, one finding at a time, with the words it read and why it picked them. Use it, skip it, or say which doc wins."

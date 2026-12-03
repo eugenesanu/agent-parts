@@ -54,6 +54,9 @@ const DocNotesDemo = dynamic(
 const DryRunDemo = dynamic(
   loader('dry-run-preview', () => import('@/parts/dry-run/demo').then((mod) => mod.DryRunDemo)),
 );
+const FormFillDemo = dynamic(
+  loader('fill-from-a-file', () => import('@/parts/form-fill/demo').then((mod) => mod.FormFillDemo)),
+);
 const FoundForYouDemo = dynamic(
   loader('found-for-you', () => import('@/parts/found-for-you/demo').then((mod) => mod.FoundForYouDemo)),
 );
@@ -185,6 +188,37 @@ export interface Tile {
 }
 
 export const PARTS: Record<string, Part> = {
+  'fill-from-a-file': {
+    name: 'Fill from a file',
+    blurb:
+      'Drop a file on a form and the agent fills it in. Every value points at the words it came from, and what it could not find or is unsure of waits for you.',
+    Demo: FormFillDemo,
+    states: [
+      { id: 'empty', label: 'Empty' },
+      { id: 'over', label: 'File over it' },
+      { id: 'reading', label: 'Reading' },
+      { id: 'filled', label: 'Filled' },
+      { id: 'source', label: 'Words lit' },
+      { id: 'ready', label: 'Ready' },
+      { id: 'added', label: 'Sent' },
+    ],
+    autos: ['fill', 'check'],
+    useWhen:
+      'An agent fills a form from a document someone already has: an invoice, a quote, an ID, a payslip. A person signs it off before it is used.',
+    does: [
+      'Takes a file dropped anywhere on the card, or chosen. Held over the card, the place to drop it lights up.',
+      'Shows the file beside the form while the agent reads it. A fine line goes down the page, and each value is typed into its field as the line passes the words it came from.',
+      'Every value keeps a dotted line under its words on the page. Point at a field and its words are painted, in white on a dark mark; point at words and their field lights. A press on the words goes to the field.',
+      'A value to check gets an amber edge and says why under it, with one key: “Looks right”. A second press on its mark puts the check back.',
+      'A field the file does not have stays empty, with a dashed edge and one line: “Not in the file. Add it yourself.”',
+      'A mark beside each label says where the value came from, not by colour alone: a ring for the file, an amber ring with a point to check, a dashed ring for not found, a filled dot for you.',
+      'The main key counts what is left (“See the 2 left”) and goes to the next one with each press. When nothing is left it sends.',
+      'The page takes any real text: your own markup, or the text layer of a PDF renderer. A value finds its words by quoting them.',
+      'On a narrow card the file stands over the form, as a strip that scrolls to the words.',
+    ],
+    stage: 720,
+    tile: { view: 'filled', auto: 'fill', variant: 'tile', top: true },
+  },
   'show-the-math': {
     name: 'Show the math',
     blurb:

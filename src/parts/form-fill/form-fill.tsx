@@ -298,6 +298,14 @@ function Mark({ status, label, onUncheck }: { status: Status; label: string; onU
       </button>
     );
   }
+  if (status === 'missing') {
+    // Drawn, not a dashed border: six even dashes, one at the top, so the ring never looks cut.
+    return (
+      <svg className="fm-dot" data-kind="missing" viewBox="0 0 10 10" aria-hidden>
+        <circle cx="5" cy="5" r="4.25" transform="rotate(-106.5 5 5)" />
+      </svg>
+    );
+  }
   return <span className="fm-dot" data-kind={status} aria-hidden />;
 }
 

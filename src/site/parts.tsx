@@ -214,7 +214,8 @@ export const PARTS: Record<string, Part> = {
     does: [
       'Takes a photo dropped anywhere on the card, or chosen. Held over the card, the place to drop it lights up.',
       'Shows the photo as it was taken, a little turned. Four white corners close in on the receipt’s edges, and it turns straight.',
-      'Reads it from the top: a fine line goes down the paper, and each value it finds gets four corners on the photo as it is typed into its field.',
+      'Scans it first: a fine line sweeps down the paper, top to bottom, while every field holds a soft bar that says a value is on its way.',
+      'Then the values land, top to bottom, one after the other: each is typed into its field as its words on the photo get four corners.',
       'Every value keeps a dotted line under its words. Point at a field and the photo goes dark round its words, with a lens that shows them larger; point at words and their field lights. The lens glides from one field to the next.',
       'A value it could not read for sure says why and offers its readings as keys (“28 Nov 2026”, “23 Nov 2026”). A guess, like the category, says what it is based on, with one key: “Looks right”.',
       'A field the receipt does not have stays empty, with a dashed edge and what to add: “Who was it with, and why?”.',

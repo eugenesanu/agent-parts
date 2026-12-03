@@ -70,7 +70,10 @@ export interface ReceiptReadProps {
   onPhoto?: (file: File) => void;
   /** False while the agent finds the receipt's edges: the photo stands as it was taken. True once it is squared. */
   squared?: boolean;
-  /** True while the agent reads the photo. Fields fill as their values come in. */
+  /**
+   * True while the agent reads the photo. Until its first value comes, a line sweeps down the photo and the empty
+   * fields wait. Hand the values over one by one or all at once: those that come together land one after the other.
+   */
   reading?: boolean;
   /** The field shown on the photo. Leave out to let the part keep it. */
   lit?: string | null;
@@ -148,7 +151,13 @@ interface Lens {
   shiftY: number;
   photoW: number;
   photoH: number;
+  /** The photo inside is drawn once at its largest and scaled down to the zoom, so a glide never draws it again. */
+  scale: number;
 }
+
+const LENS_MOST = 2.4;
+/** One value lands this long after the one above it, when several come at once. */
+const LAND_STEP = 130;
 
 const clamp = (value: number, low: number, high: number) => Math.min(Math.max(value, low), Math.max(low, high));
 
@@ -167,7 +176,7 @@ function lensOf(box: PhotoBox, geo: Geo): Lens {
   const ry = by - my;
   const rw = bw + mx * 2;
   const rh = bh + my * 2;
-  const zoom = clamp((geo.tw - 24) / rw, 1.2, 2.4);
+  const zoom = clamp((geo.tw - 24) / rw, 1.2, LENS_MOST);
   const width = rw * zoom;
   const height = rh * zoom;
   const above = by - height - 10;
@@ -179,39 +188,71 @@ function lensOf(box: PhotoBox, geo: Geo): Lens {
     height: Math.round(height),
     shiftX: Math.round((rx - geo.x) * zoom),
     shiftY: Math.round((ry - geo.y) * zoom),
-    photoW: Math.round(geo.w * zoom),
-    photoH: Math.round(geo.h * zoom),
+    photoW: Math.round(geo.w * LENS_MOST),
+    photoH: Math.round(geo.h * LENS_MOST),
+    scale: zoom / LENS_MOST,
   };
 }
 
 const share = (value: number) => `${(value * 100).toFixed(3)}%`;
 
-/** Types a value in, one letter after the other, with a caret, in a little over half a second at most. */
-function Typed({ text, onDone }: { text: string; onDone: () => void }) {
+/** A sheet over the whole photo with an opening at a box: the outline of the photo, then the box the other way round. */
+function cut(box: PhotoBox) {
+  const [left, top, right, bottom] = [box[0], box[1], box[0] + box[2], box[1] + box[3]].map(share);
+  return `polygon(evenodd, 0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 0%, ${left} ${top}, ${left} ${bottom}, ${right} ${bottom}, ${right} ${top}, ${left} ${top})`;
+}
+
+/**
+ * Types a value in, one letter after the other, with a caret, in a little over half a second at most. It waits its
+ * turn first, so values that come together land one after the other.
+ */
+function Typed({
+  text,
+  wait,
+  onStart,
+  onDone,
+}: {
+  text: string;
+  wait: number;
+  onStart: () => void;
+  onDone: () => void;
+}) {
   const [count, setCount] = useState(0);
-  const done = useRef(onDone);
+  const [begun, setBegun] = useState(false);
+  const calls = useRef({ onStart, onDone });
   useLayoutEffect(() => {
-    done.current = onDone;
+    calls.current = { onStart, onDone };
   });
+  const delay = useRef(wait);
 
   useEffect(() => {
     if (reducedMotion()) {
-      done.current();
+      calls.current.onStart();
+      calls.current.onDone();
       return;
     }
     const tick = Math.min(30, 560 / Math.max(text.length, 1));
     let shown = 0;
-    const timer = window.setInterval(() => {
-      shown += 1;
-      setCount(shown);
-      if (shown >= text.length) {
-        window.clearInterval(timer);
-        done.current();
-      }
-    }, tick);
-    return () => window.clearInterval(timer);
+    let timer = 0;
+    const start = window.setTimeout(() => {
+      setBegun(true);
+      calls.current.onStart();
+      timer = window.setInterval(() => {
+        shown += 1;
+        setCount(shown);
+        if (shown >= text.length) {
+          window.clearInterval(timer);
+          calls.current.onDone();
+        }
+      }, tick);
+    }, delay.current);
+    return () => {
+      window.clearTimeout(start);
+      window.clearInterval(timer);
+    };
   }, [text]);
 
+  if (!begun) return null;
   return (
     <span className="rr-typed" aria-hidden>
       {text.slice(0, count)}
@@ -251,12 +292,22 @@ function Mark({ status, label, onUncheck }: { status: Status; label: string; onU
       </button>
     );
   }
+  if (status === 'missing') {
+    // Drawn, not a dashed border: six even dashes, one at the top, so the ring never looks cut.
+    return (
+      <svg className="rr-dot" data-kind="missing" viewBox="0 0 10 10" aria-hidden>
+        <circle cx="5" cy="5" r="4.25" transform="rotate(-106.5 5 5)" />
+      </svg>
+    );
+  }
   return <span className="rr-dot" data-kind={status} aria-hidden />;
 }
 
 function Field({
   field,
-  status,
+  status: real,
+  loading,
+  wait,
   lit,
   still,
   sent,
@@ -270,6 +321,10 @@ function Field({
 }: {
   field: ReceiptField;
   status: Status;
+  /** The agent is still reading: a field with no value yet shows that one is on its way. */
+  loading: boolean;
+  /** How long its value waits before it is typed in, when several came at once. */
+  wait: number;
   lit: boolean;
   still: boolean;
   sent: boolean;
@@ -285,8 +340,15 @@ function Field({
   // A value is typed in only if it came while the field was on the page. One that was there already just stands.
   const [waited] = useState(!field.value);
   const [typed, setTyped] = useState(false);
+  const [started, setStarted] = useState(false);
   const typing = waited && !typed && Boolean(field.value) && field.by !== 'you' && !still;
-  const why = status === 'check' ? (field.check ?? '') : status === 'missing' ? (field.ask ?? words.missing) : '';
+  // Its value has come but its turn has not: it still waits, and says nothing about the value yet.
+  const pending = typing && !started;
+  const status: Status = pending ? 'empty' : real;
+  const waiting = pending || (loading && !field.value && field.by !== 'you');
+  // Why to check a value opens once the value is all there, not while it is typed.
+  const why =
+    status === 'check' ? (typing ? '' : (field.check ?? '')) : status === 'missing' ? (field.ask ?? words.missing) : '';
   const picks = status === 'check' && !sent && field.options?.length ? field.options : null;
   const said =
     status === 'you'
@@ -328,7 +390,10 @@ function Field({
           onBlur={() => onFocusChange(false)}
           onChange={(event: ChangeEvent<HTMLInputElement>) => onValue(event.target.value)}
         />
-        {typing && <Typed text={field.value} onDone={() => setTyped(true)} />}
+        {waiting && <span className="rr-wait" aria-hidden />}
+        {typing && (
+          <Typed text={field.value} wait={wait} onStart={() => setStarted(true)} onDone={() => setTyped(true)} />
+        )}
       </div>
       {said && !why && (
         <span id={`${id}-said`} className="rr-sr">
@@ -385,8 +450,9 @@ export function ReceiptRead({
   // The fields as last given, and as a person has changed them since.
   const [given, setGiven] = useState(fields);
   const [list, setList] = useState(fields);
-  // What the agent found in this read: each keeps its corners on the photo until the read is over.
-  const [found, setFound] = useState<string[]>([]);
+  // What the agent found in this read, with each one's turn to land: they keep their corners on the photo until the
+  // read is over.
+  const [found, setFound] = useState<{ id: string; wait: number }[]>([]);
   if (given !== fields) {
     const arrived = fields.filter(
       (field) =>
@@ -394,7 +460,13 @@ export function ReceiptRead({
     );
     setGiven(fields);
     setList(fields);
-    if (arrived.length && !still) setFound((now) => [...now, ...arrived.map((field) => field.id)]);
+    if (arrived.length && !still) {
+      // Values that come together land in the order their words stand on the photo, top to bottom.
+      const turns = [...arrived]
+        .sort((a, b) => a.box![1] - b.box![1] || a.box![0] - b.box![0])
+        .map((field, index) => ({ id: field.id, wait: index * LAND_STEP }));
+      setFound((now) => [...now.filter((item) => !turns.some((turn) => turn.id === item.id)), ...turns]);
+    }
   }
 
   const [sentOwn, setSentOwn] = useState(false);
@@ -517,13 +589,8 @@ export function ReceiptRead({
     onSend?.(list);
   };
 
-  // While the agent reads, a fine line goes down the receipt, under the last words it took a value from.
-  const scanAt = (() => {
-    if (!reading) return 1;
-    const bottoms = list.filter((field) => field.value && field.box).map((field) => field.box![1] + field.box![3]);
-    return bottoms.length ? Math.min(1, Math.max(...bottoms) + 0.012) : 0.02;
-  })();
-  const scanOn = reading && squared;
+  // While the agent reads, a fine line sweeps down the receipt, again and again, until its first value comes.
+  const scanOn = reading && squared && !list.some((field) => field.value && field.box && field.by !== 'you');
   const [scanning, setScanning] = useState(scanOn);
   if (scanOn && !scanning) setScanning(true);
   useEffect(() => {
@@ -624,8 +691,9 @@ export function ReceiptRead({
                           key={field.id}
                           className="rr-mark"
                           data-tone={statuses.get(field.id) === 'check' ? 'check' : 'plain'}
-                          data-fresh={found.includes(field.id) || (still && reading)}
+                          data-fresh={found.some((item) => item.id === field.id)}
                           style={{
+                            animationDelay: `${found.find((item) => item.id === field.id)?.wait ?? 0}ms`,
                             left: share(box[0]),
                             top: share(box[1]),
                             width: share(box[2]),
@@ -635,18 +703,17 @@ export function ReceiptRead({
                       );
                     })}
                 </div>
-                <div
-                  className="rr-scan"
-                  data-on={scanOn}
-                  data-shown={scanning}
-                  style={{ top: share(scanAt) }}
-                  aria-hidden
-                />
+                <div className="rr-scan" data-on={scanOn} data-shown={scanning} aria-hidden>
+                  <span className="rr-scan-bar" />
+                </div>
                 <span className="rr-edges" aria-hidden>
                   {['tl', 'tr', 'bl', 'br'].map((corner) => (
                     <span key={corner} className="rr-edge" data-at={corner} />
                   ))}
                 </span>
+                {hole && (
+                  <span className="rr-dim" data-on={Boolean(litBox)} style={{ clipPath: cut(hole) }} aria-hidden />
+                )}
                 {hole && (
                   <span
                     className="rr-hole"
@@ -661,7 +728,11 @@ export function ReceiptRead({
                 <div
                   className="rr-lens"
                   data-on={Boolean(lens)}
-                  style={{ left: glass.left, top: glass.top, width: glass.width, height: glass.height }}
+                  style={{
+                    width: glass.width,
+                    height: glass.height,
+                    transform: `translate(${glass.left}px, ${glass.top + (lens ? 0 : 5)}px)`,
+                  }}
                   aria-hidden
                 >
                   <div
@@ -669,7 +740,7 @@ export function ReceiptRead({
                     style={{
                       width: glass.photoW,
                       height: glass.photoH,
-                      transform: `translate(${-glass.shiftX}px, ${-glass.shiftY}px)`,
+                      transform: `translate(${-glass.shiftX}px, ${-glass.shiftY}px) scale(${glass.scale})`,
                     }}
                   >
                     {children}
@@ -707,6 +778,8 @@ export function ReceiptRead({
               key={field.id}
               field={field}
               status={statuses.get(field.id) ?? 'empty'}
+              loading={reading}
+              wait={found.find((item) => item.id === field.id)?.wait ?? 0}
               lit={lit === field.id}
               still={still}
               sent={sent}

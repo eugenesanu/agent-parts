@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 
 import { ReceiptRead, type PhotoBox, type ReceiptField, type ReceiptPhoto } from './receipt-read';
 
@@ -113,12 +113,17 @@ const STATES: Record<string, Frame> = {
   empty: EMPTY,
   over: { ...EMPTY, dragging: true },
   edges: { ...EMPTY, photo: PHOTO, reading: true },
-  reading: { ...EMPTY, photo: PHOTO, squared: true, reading: true, fields: filled(ORDER.slice(0, 3)) },
+  reading: { ...EMPTY, photo: PHOTO, squared: true, reading: true },
   filled: FILLED,
   source: { ...FILLED, lit: 'date' },
   ready: { ...FILLED, fields: READY },
   added: { ...FILLED, fields: READY, sent: true },
 };
+
+/** Paper grain, as a small picture laid edge to edge. A noise filter would be worked out again with every frame the
+ *  photo moves; a picture is drawn once. */
+const GRAIN =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABAAgMAAADXB5lNAAAADFBMVEUAAAAAAAAAAAAAAAA16TeWAAAABHRSTlMECxEZBxaV/AAABB5JREFUeNoN0u9PE2ccAPCvSySTxWQvKNJu8mKzMCrywkQztsxkjBKom4bau/aeAo7Cc7RX6o9sdLNMF42tWCdbWZ8rd1gF0ufoXUNNNuhol7lonBOMMRCtaReTuayMYvTVTHRZlvk3fD6gOjpWmOfFUvnYPEpaMy+DK/I5P557lnla601k9eUiePD5uqQsk+a3nZTQuxmo5q+WLIFTKtWc4sYtETN0u/5WK3H+iJVheTxXKoMSH5HkIbVigi3c/xpPvQ+OIvZZbJPsHOvmjUzEAijvzje7y/4D56buy9ZYDtTJi2ifRWEjuJt8s9RxFCa8RBh7EAtFQvGUuD0hwe5J3LjvES8WW6yB/xQbB2fdUk1QRRI7JIVTbQ1x6C4wDFYToXaL/T3ONaxAV/1ln4O5uMYmTiZ5F38B6JWLMTf9lRKta7Z99MAi+G0YnxG1x4E8T5fvzSAg6djOhgtkRZi2S2qkYII9Jh5FM+F+E/YEdbRpH9zu4XDMibUdrP4Sl2NlOC8fsX/7B20YvqZJomdcgHWDzviz54ThMzuvIMmWhhT/itN/3YtQX6yUFNkEPAx/dJ3EBY58Ke6yiXoHUOwLu7m6DvKsXtI8nABr/W9qOrLr1izLBGsCNgzOO1lF1qhzdlFzkt9wC6g9cjRzUiOXyMAPEipyEOwrmQ1acor3zRzKTdA1sJl1yubduaNSvNq5hBkPLMz70RjJqAmb8DEK+xXYO11RR79aajjsPJciQrsNGKy12i3OcrU+ujUeJOswKLtEhOQVaZRty/aST4CMTgfF2tMRvtdpVC+sMIBT2cFsbkLRTrQflb6bV8DUTSfS5ltb/nmnYdOGyzc3QGCKreTiV+l+fjaOR61fwO9ixxkU31ipDzJ6ZDUoQBcDucJWda8xJPr0UroO7Cjx/CSvR/962B+tt164OPioSS/30r9aDmeIWs1C8gPefOjdrp6x5mmO6//QCdt4RIhQfXZkOJRs8ggI7NPygL5VpFyWPHgxNw1dUUNe6ecQVoRUYPuACVSPNPhSZ8CRyVwL1mtIgLaYQDHnJqFZyVSFz2vwVOZnXl8X/azK31DFmbuwFeVbzWN6iqtaQq0q5WGFdY3zhXmPlaouVEnGgCMLptxCNRncLK2rf7YNgFdFaK0xV6ccK2+6Nj5mhuz+CVp1unbkBnbMcI1sEUbu5NeRHOnsbWCJQTMOAVp+6/hcNvUkeSoovtofXQJx8SeJl3p9unt7OKUztAJuH4OUh7qa7az/IGvsVkBzrz6SfeiN450FU/h7zgF9nE7oyHi1+tGBJ7JB/QVwkmU+vdktiqZlMr1asQrUk96RSMUZzB0ULmnCJDxPVPkyQ5n6XqvlsWc59xq4HSrjKNaK2/izBsk7fBvSOWZ2U0wtRZscenmdXvkfM8v1pzhN1UEAAAAASUVORK5CYII=';
 
 /** The width the part is drawn at on a home card, and how tall it is there, before the card shrinks it. */
 const TILE_WIDE = 820;
@@ -210,8 +215,9 @@ const BARS = (() => {
   return bars;
 })();
 
-/** A photo of a till receipt from a café: thermal print on thin paper, the date half faded, a crease across it. */
-function Receipt() {
+/** A photo of a till receipt from a café: thermal print on thin paper, the date half faded, a crease across it. It
+ *  never changes, so it is drawn once however often the form round it is. */
+const Receipt = memo(function Receipt() {
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
   return (
     <svg className="rr-receipt" viewBox={`0 0 ${W} ${H}`} aria-hidden>
@@ -233,15 +239,14 @@ function Receipt() {
         <clipPath id={`${id}k`}>
           <path d={EDGE} />
         </clipPath>
-        <filter id={`${id}g`} x="0" y="0" width="100%" height="100%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" stitchTiles="stitch" />
-          <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.1 0 0 0 0" />
-        </filter>
+        <pattern id={`${id}g`} width="64" height="64" patternUnits="userSpaceOnUse">
+          <image href={GRAIN} width="64" height="64" />
+        </pattern>
       </defs>
 
       <path d={EDGE} fill={`url(#${id}p)`} />
       <g clipPath={`url(#${id}k)`}>
-        <rect width={W} height={H} filter={`url(#${id}g)`} />
+        <rect width={W} height={H} fill={`url(#${id}g)`} />
         <rect y={265} width={W} height={7} fill={`url(#${id}c)`} />
         <rect width={W} height={H} fill={`url(#${id}s)`} />
       </g>
@@ -275,7 +280,7 @@ function Receipt() {
       </g>
     </svg>
   );
-}
+});
 
 export function ReceiptReadDemo({
   view,
@@ -328,18 +333,17 @@ export function ReceiptReadDemo({
     timers.current.push(window.setTimeout(run, ms));
   }, []);
 
-  /** The agent finds the receipt's edges, squares it, then reads it: the values come in as it goes down. There is no
-   *  agent behind the demo, so any photo a person drops is read as this one. */
+  /** The agent finds the receipt's edges, squares it, scans it once from the top, and then its values come, all at
+   *  once: the part lands them one after the other. There is no agent behind the demo, so any photo a person drops is
+   *  read as this one. */
   const readFrom = useCallback(
     (at: number) => {
       later(at, () =>
         put({ ...now.current, photo: PHOTO, dragging: false, squared: false, reading: true, fields: BLANK }),
       );
       later(at + 1300, () => put({ ...now.current, squared: true }));
-      ORDER.forEach((_, index) => {
-        later(at + 2200 + index * 600, () => put({ ...now.current, fields: filled(ORDER.slice(0, index + 1)) }));
-      });
-      later(at + 2200 + ORDER.length * 600 + 200, () => put({ ...now.current, reading: false }));
+      later(at + 3560, () => put({ ...now.current, fields: FULL }));
+      later(at + 4800, () => put({ ...now.current, reading: false }));
     },
     [later, put],
   );

@@ -13,6 +13,36 @@ const MOTION =
   'Motion: text, rows and pills fade in with a 6px slide. No scale, no blur, no glow. Honour prefers-reduced-motion.';
 
 const SOURCES: Record<string, Source> = {
+  'critical-alert': {
+    folder: 'critical-alert',
+    files: [
+      { label: 'React', file: 'critical-alert.tsx' },
+      { label: 'CSS', file: 'critical-alert.css' },
+    ],
+    prompt: `Build a "critical alert" card for an AI agent product.
+
+An agent finds something that cannot wait for the next review: a payment about to leave for an account that changed this morning. It holds the payment and needs a person now. The card says what was held and why, pages the next person if nobody answers, and makes the way out that cannot be taken back a key you hold down.
+
+- One dark card, 420px wide at most, in two columns: a 36px column for marks at the left and a column for words, 12px apart. Keep it bare: an alert is read in seconds.
+- Head: a round red mark (#ff8a7e, 36px) with a dark "!" on it, then the title in white ("Payment held") and under it, in grey, the size of it ("€18,460.00 to Okapi Print"). The title says what the agent already did, so nobody decides in a rush.
+- Under the head, two or three short facts in white, the strongest first ("Bank details changed today", "New account name: OK Print Trading", "First payment to this account"). They stand in the words' column, under the title. No bullets, no box round them and nothing else: no status pill, no paragraph.
+- Then one row that says who is next: a small ring in the marks' column that drains like a clock, and in grey "I page Dana Whitlock in 0:11", the time in white with tabular digits. The clock never stops for a pointer resting on the card: reading an alert is not answering it. When it runs out the ring turns into an amber bell and the row reads "Paged Dana Whitlock at 15:13".
+- At the foot one full-width white key: "I’m on it".
+- Red means one thing: nobody has it yet. While that is so the card has a fine red edge, a little red light behind the mark, and a ring that leaves the mark and fades every two seconds. When someone takes it all three go, and only the mark stays red.
+- "I’m on it": the clock row folds away and the key gives its place to the two ways out, side by side. The one that can be taken back is a white key, one press ("Cancel the payment"). The one that cannot is a dark key with red words ("Hold to release"): it is held down for 1.2 seconds while a red fill with a bright front line crosses it from the left. Let go early and the fill drains back, and the key says "Press and hold" for a moment. A slip of the finger never fires it.
+- When someone else takes it there are no keys: one line says "Dana Whitlock took it at 15:14".
+- Decided: the mark turns into a green check on a soft green disc, the title changes ("Payment cancelled" or "Payment released"), the facts and the keys fold away, and one grey line says who decided and when ("Decided by you at 15:14"). The card is three lines tall and quiet.
+- Keyboard: Space or Enter holds the key the same way, and letting go early drains it. A screen reader cannot hold a key, so there the first press arms it ("Press again to confirm") and the second confirms. The alert is read out once when it is raised and once each time it changes hands; the ticking clock is never read out.
+- On a narrow card each key is as wide as its words need. Narrower still, the two stand one over the other.
+
+Motion, the part that matters here:
+- The card rises 6px and fades in (460ms, cubic-bezier(0.23, 1, 0.32, 1)). The facts, the clock row and the key follow 45 to 60ms apart, all in place within half a second: an alert is not slow.
+- The ring round the mark only scales and fades (2s, from 1 to 1.9, gone by 70%). The red edge and the light are one layer that only fades (600ms). Nothing with a shadow or a filter moves.
+- The clock's arc moves at an even speed. The held key's fill is a transform, linear over the hold; draining takes 260ms.
+- Each block that comes or goes first makes its own room on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms), then rises 6px into it. Leaving, it fades in 140ms and the room closes after. The two sets of keys swap in the same place: the old one leaves upward as the new one rises.
+- The check draws itself in 380ms. A press answers at once: a key sinks 1px. Nothing bounces or runs past its place.
+- Hover tints only on devices that hover. With prefers-reduced-motion everything changes at once, but the key is still held for its full time.`,
+  },
   'read-a-receipt': {
     folder: 'receipt-read',
     files: [

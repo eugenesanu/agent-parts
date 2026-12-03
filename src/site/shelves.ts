@@ -52,6 +52,7 @@ export const SHELVES: Shelf[] = [
     icon: ClipboardCheckIcon,
     items: [
       { name: 'Risk-tiered approval', slug: 'risk-tiered-approval' },
+      { name: 'Critical alert', slug: 'critical-alert' },
       { name: 'Dry-run preview', slug: 'dry-run-preview' },
       { name: 'Undo window', slug: 'undo-window' },
       { name: 'What changed', slug: 'what-changed' },

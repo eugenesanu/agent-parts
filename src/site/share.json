@@ -39,6 +39,10 @@
     "name": "Connect a source",
     "blurb": "One row per tool the agent can read, with what it will look for there. Connecting turns the key into Cancel, then a check, and the agent starts looking."
   },
+  "critical-alert": {
+    "name": "Critical alert",
+    "blurb": "The agent stopped something that cannot wait. The card says what it held and why, pages the next person if nobody answers, and makes the way out that cannot be taken back a key you hold down."
+  },
   "decide-first": {
     "name": "Decide first, then reveal",
     "blurb": "You make your call before you see the agent’s. Then the two sit side by side."

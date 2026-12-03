@@ -1,0 +1,523 @@
+.al {
+  --al-surface: #1b1b1b;
+  --al-text: #f2f2f2;
+  --al-soft: rgba(214, 214, 214, 0.62);
+  /* Red is kept for one thing: this needs a person now. Once someone has it, the red light goes. */
+  --al-red: #ff8a7e;
+  --al-amber: #f5b544;
+  --al-green: #6ee7a0;
+  /* The card has two columns: one for the marks, 36px wide, and one for the words. */
+  --al-marks: 36px;
+  --al-gap: 12px;
+  /* What arrives or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
+  --al-out: var(--kit-quint);
+  /* Height: the curve of a drawer. */
+  --al-drawer: var(--kit-drawer);
+  /* What leaves is short and starts at once. */
+  --al-leave: var(--kit-exit);
+
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  width: 100%;
+  max-width: 420px;
+  padding: 20px;
+  box-sizing: border-box;
+  border-radius: 20px;
+  background: var(--al-surface);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  color: var(--al-text);
+  font-size: 14px;
+  text-align: left;
+  animation: al-in 460ms var(--al-out) backwards;
+}
+/* While nobody has it, the card keeps a fine red edge and a little red light behind its mark.
+   One layer that only fades, so nothing is painted again when it goes. */
+.al::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(
+    220px 130px at 38px 38px,
+    color-mix(in srgb, var(--al-red) 13%, transparent),
+    transparent 100%
+  );
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--al-red) 36%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 600ms ease;
+}
+.al[data-open='true']::before {
+  opacity: 1;
+}
+
+/* The head ----------------------------------------------------------------- */
+
+.al-head {
+  display: flex;
+  align-items: center;
+  gap: var(--al-gap);
+}
+.al-mark {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: var(--al-marks);
+  height: var(--al-marks);
+  border-radius: 50%;
+  background-color: var(--al-red);
+  transition: background-color 400ms ease;
+}
+.al-mark svg {
+  grid-area: 1 / 1;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition:
+    opacity 240ms ease,
+    transform 360ms var(--al-out);
+}
+/* A dark "!" on the red: 8 to 1. */
+.al-bang {
+  stroke: #141414;
+  stroke-width: 2.3;
+}
+.al-bang circle {
+  fill: #141414;
+  stroke: none;
+}
+.al-tick {
+  stroke: var(--al-green);
+  stroke-width: 1.9;
+  stroke-dasharray: 14;
+  stroke-dashoffset: 14;
+  opacity: 0;
+}
+.al-mark[data-kind='done'] {
+  background-color: color-mix(in srgb, var(--al-green) 13%, transparent);
+}
+.al-mark[data-kind='done'] .al-bang {
+  opacity: 0;
+  transform: scale(0.6);
+}
+.al-mark[data-kind='done'] .al-tick {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition:
+    opacity 200ms ease 160ms,
+    stroke-dashoffset 380ms var(--al-out) 200ms;
+}
+/* A ring leaves the mark and fades, again and again, until someone has it. It only moves and fades. */
+.al-halo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--al-red);
+  opacity: 0;
+  pointer-events: none;
+}
+.al[data-open='true'] .al-halo {
+  animation: al-halo 2000ms cubic-bezier(0.2, 0.6, 0.35, 1) 500ms infinite;
+}
+
+.al-heading {
+  flex: 1;
+  min-width: 0;
+}
+.al-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 20px;
+}
+.al-detail {
+  color: var(--al-soft);
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Text that changes ------------------------------------------------------- */
+
+.al-swap {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+  white-space: nowrap;
+}
+.al-swap-now {
+  display: inline-block;
+}
+.al-swap-now[data-fresh='true'],
+.al-rise {
+  animation: al-in 340ms var(--al-out) 60ms backwards;
+}
+.al-rise {
+  display: inline-block;
+}
+.al-swap-gone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  user-select: none;
+  animation: al-out 170ms var(--al-leave) forwards;
+}
+
+/* Blocks that come and go --------------------------------------------------
+   Each block makes its own room, then rises into it. Leaving, it fades first and the room closes after. */
+
+.al-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--al-drawer);
+}
+.al-fold[data-open='true'] {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+.al-fold-in {
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease;
+}
+.al-fold[data-open='true'] > .al-fold-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 320ms var(--al-out) 70ms,
+    transform 440ms var(--al-out) 70ms;
+}
+/* Room at the sides for the keys' focus ring and shadow, which the fold would cut off. */
+.al-fold[data-wide='true'] {
+  margin: 0 -6px;
+}
+.al-fold[data-wide='true'] > .al-fold-in {
+  padding: 0 6px;
+}
+
+/* Why -----------------------------------------------------------------------
+   Two or three short facts, the strongest first: what a person reads before deciding.
+   They stand in the words' column, under the title, with no bullets and no box. */
+
+.al-why {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 14px 0 0;
+  list-style: none;
+}
+.al-why li {
+  padding-left: calc(var(--al-marks) + var(--al-gap));
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  animation: al-in 420ms var(--al-out) backwards;
+  animation-delay: calc(90ms + var(--al-k) * 45ms);
+}
+
+/* How it ended, and who has it when that is someone else: one line in the words' column. */
+.al-outcome {
+  display: grid;
+  gap: 2px;
+  padding: 2px 0 0 calc(var(--al-marks) + var(--al-gap));
+  color: var(--al-soft);
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.al-outcome p,
+.al-owner {
+  margin: 0;
+}
+.al-owner {
+  padding: 14px 0 0 calc(var(--al-marks) + var(--al-gap));
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Who is next ------------------------------------------------------------------
+   A small clock that drains, in the marks' column, and the name of the person it pages. */
+
+.al-next {
+  display: flex;
+  align-items: center;
+  gap: var(--al-gap);
+  padding: 14px 0 0;
+  animation: al-in 420ms var(--al-out) 240ms backwards;
+}
+.al-dial {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: var(--al-marks);
+  height: 20px;
+}
+.al-dial > * {
+  grid-area: 1 / 1;
+  transition:
+    opacity 220ms ease,
+    transform 320ms var(--al-out);
+}
+.al-ring {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke-width: 2.5;
+  transform: rotate(-90deg);
+}
+.al-track {
+  stroke: rgba(255, 255, 255, 0.12);
+}
+.al-arc {
+  stroke: var(--al-text);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 120ms linear;
+}
+/* Once the next person is paged the clock becomes a bell, in amber: now the card waits on them. */
+.al-bell {
+  width: 18px;
+  height: 18px;
+  color: var(--al-amber);
+  opacity: 0;
+  transform: scale(0.6);
+}
+.al-next[data-paged='true'] .al-ring {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.6);
+}
+.al-next[data-paged='true'] .al-bell {
+  opacity: 1;
+  transform: none;
+}
+.al-next-words {
+  flex: 1;
+  min-width: 0;
+  color: var(--al-soft);
+  line-height: 20px;
+}
+.al-clock {
+  color: var(--al-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.al-next[data-paged='true'] .al-next-words {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The keys -------------------------------------------------------------------
+   One key until someone has it, then the two ways out in its place. The set that is off takes no room. */
+
+.al-keys {
+  position: relative;
+  /* Room for the keys' shadow inside the fold. */
+  margin-bottom: -6px;
+  padding: 18px 0 6px;
+  animation: al-in 420ms var(--al-out) 300ms backwards;
+}
+.al-set {
+  display: flex;
+  gap: 8px;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease;
+}
+.al-set[data-on='true'] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 320ms var(--al-out) 110ms,
+    transform 440ms var(--al-out) 110ms;
+}
+.al-set:not([data-on='true']) {
+  position: absolute;
+  right: 0;
+  bottom: 6px;
+  left: 0;
+  pointer-events: none;
+  transform: translateY(-6px);
+}
+.al-key {
+  position: relative;
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease,
+    transform 160ms var(--al-out);
+}
+/* A lit white key: the answer the card asks for, and the way out that can be taken back. */
+.al-key-lit {
+  background-color: #ececec;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 4px 10px -6px rgba(0, 0, 0, 0.5);
+  color: #121212;
+}
+.al-key:active {
+  transform: var(--kit-press-key);
+}
+/* The key that is held: a dark raised key with red words, so it never reads as the easy one. */
+.al-hold {
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  color: var(--al-red);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+/* It fills from the left at an even speed for as long as it is held. Let go early and it drains, fast. */
+.al-hold-fill {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--al-red) 30%, transparent);
+  /* A bright line at its front, so the eye sees how far it is. */
+  box-shadow: inset -2px 0 0 var(--al-red);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 260ms var(--al-leave);
+}
+.al-hold[data-phase='holding'],
+.al-hold[data-phase='done'] {
+  color: var(--al-text);
+  transform: var(--kit-press-key);
+}
+.al-hold[data-phase='holding'] .al-hold-fill,
+.al-hold[data-phase='done'] .al-hold-fill {
+  transform: scaleX(1);
+  transition: transform var(--al-hold) linear;
+}
+.al-hold-words {
+  position: relative;
+}
+.al-key:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .al-key-lit:hover {
+    background-color: #d2d2d2;
+  }
+  .al-hold:hover {
+    background-color: rgba(255, 255, 255, 0.13);
+  }
+}
+
+/* A narrow card: each key is as wide as its words need, and the room left over is shared. */
+@container (max-width: 319px) {
+  .al-key {
+    flex: 1 1 auto;
+    padding: 0 10px;
+  }
+}
+/* Narrower still: the two ways out stand one over the other, the one that can be taken back first. */
+@container (max-width: 269px) {
+  .al-set {
+    flex-direction: column;
+  }
+  .al-key {
+    flex: none;
+  }
+}
+
+.al-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes al-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes al-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes al-halo {
+  0% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+/* A picture: no motion, with the ring caught a little way out. */
+.al[data-still='true'],
+.al[data-still='true'] *,
+.al[data-still='true']::before,
+.al[data-still='true'] *::before {
+  animation: none !important;
+  transition: none !important;
+}
+.al[data-still='true'] .al-swap-gone {
+  display: none;
+}
+.al[data-still='true'][data-open='true'] .al-halo {
+  opacity: 0.22;
+  transform: scale(1.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .al,
+  .al *,
+  .al::before,
+  .al *::before {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+  /* The key is still held for its full time: only the fill stops moving. */
+  .al-hold[data-phase='holding'] .al-hold-fill {
+    transition-duration: var(--al-hold) !important;
+  }
+}

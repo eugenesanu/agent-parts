@@ -82,6 +82,8 @@ const WORDS = {
   note: 'Note to the supplier',
   notePlaceholder: 'Say what needs to change',
 };
+  /** What the label over a mark a person set says. A press there puts the agent's verdict back: "Back to Pass". */
+  back: (verdict: string) => `Back to ${verdict}`,
 
 /** One small drawing for each verdict, on a 12 by 12 grid. */
 const ICONS: Record<ChecklistVerdict, string> = {
@@ -390,15 +392,16 @@ export function ChecklistReview({
 
   const give = (check: ChecklistItem, verdict: ChecklistVerdict) => {
     if (sent) return;
-    // From the latest map, so two quick presses both count. The agent's own verdict is not a change.
+    // From the latest map, so two quick presses both count. The agent's own verdict is not a change,
+    // and a second press on a verdict a person gave takes it back.
     const next = { ...latest.current };
-    if (verdict === check.verdict) delete next[check.id];
+    if (verdict === check.verdict || next[check.id] === verdict) delete next[check.id];
     else next[check.id] = verdict;
     latest.current = next;
     if (verdicts === undefined) setOwn(next);
     onVerdictsChange?.(next);
     // A fail or a question has something to say, so its row opens on the note.
-    if (flags(verdict)) setOpen(check.id);
+    if (flags(next[check.id] ?? check.verdict)) setOpen(check.id);
   };
 
   const send = () => {
@@ -561,7 +564,13 @@ export function ChecklistReview({
                         aria-label={words[option]}
                         data-at={at?.place === true && at.id === check.id && at.verdict === option}
                         data-option={option}
-                        data-tip={option === verdict ? words[option] : words.change(words[option])}
+                        data-tip={
+                          option !== verdict
+                            ? words.change(words[option])
+                            : check.id in changed
+                              ? words.back(words[check.verdict])
+                              : words[option]
+                        }
                         onFocus={(event) => {
                           if (!event.currentTarget.matches(':focus-visible')) return;
                           keyed.current = true;

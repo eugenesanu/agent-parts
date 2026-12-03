@@ -17,7 +17,7 @@
   --tc-soft: rgba(214, 214, 214, 0.62);
   --tc-dim: rgba(255, 255, 255, 0.46);
   --tc-faint: rgba(255, 255, 255, 0.36);
-  --tc-red: #f29a9a;
+  --tc-red: #ff8a7e;
   --tc-peak: #ffffff;
   /* What enters or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
   --tc-out: var(--kit-quint);

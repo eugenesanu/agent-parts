@@ -4,12 +4,12 @@
   --ev-soft: rgba(214, 214, 214, 0.62);
   --ev-faint: rgba(255, 255, 255, 0.36);
   --ev-green: #6ee7a0;
-  /* The only two colours in the part, both quiet: a fail and a question. */
-  --ev-red: #f29a9a;
-  --ev-amber: #e6c27a;
+  /* The only two colours in the part: a fail and a question. */
+  --ev-red: #ff8a7e;
+  --ev-amber: #f5b544;
   /* Their pale forms, for the words a highlight lights up. */
-  --ev-red-lit: #ffe2e2;
-  --ev-amber-lit: #fbeed2;
+  --ev-red-lit: color-mix(in srgb, var(--ev-red) 25%, #fff);
+  --ev-amber-lit: color-mix(in srgb, var(--ev-amber) 25%, #fff);
   /* A floating note: lighter than the page it stands on, with a solid edge. */
   --ev-float: #262626;
   --ev-float-edge: #3a3a3a;
@@ -574,7 +574,7 @@
   color: #121212;
 }
 .ev-choice[aria-pressed='true'][data-verdict='fail'] {
-  background-color: color-mix(in srgb, var(--ev-red) 20%, transparent);
+  background-color: color-mix(in srgb, var(--ev-red) 12%, transparent);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0));
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.08),

@@ -11,9 +11,9 @@
   --rc-soft: rgba(214, 214, 214, 0.62);
   --rc-faint: rgba(255, 255, 255, 0.36);
   --rc-green: #6ee7a0;
-  /* The only two colours in the part, both quiet: held back, and flagged by the agent. */
-  --rc-red: #f29a9a;
-  --rc-amber: #e6c27a;
+  /* The only two colours in the part: held back, and flagged by the agent. */
+  --rc-red: #ff8a7e;
+  --rc-amber: #f5b544;
   /* What arrives or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
   --rc-out: var(--kit-quint);
   --rc-drawer: var(--kit-drawer);

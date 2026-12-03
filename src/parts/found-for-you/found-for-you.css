@@ -4,7 +4,7 @@
   --ff-soft: rgba(214, 214, 214, 0.62);
   --ff-faint: rgba(255, 255, 255, 0.36);
   /* The one accent: the words two docs disagree on. */
-  --ff-amber: #e6c27a;
+  --ff-amber: #f5b544;
   --ff-green: #6ee7a0;
   --ff-out: var(--kit-quint);
   --ff-drawer: var(--kit-drawer);

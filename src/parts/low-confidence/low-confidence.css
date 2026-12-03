@@ -419,6 +419,11 @@
   .lc-save[data-ready='false']:hover {
     background-color: rgba(255, 255, 255, 0.13);
   }
+  /* The key gets lighter under the pointer, so the mark gives a little: the amber letters stay readable. */
+  .lc-key:hover .lc-part {
+    background: color-mix(in srgb, var(--lc-amber) 12%, transparent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--lc-amber) 12%, transparent);
+  }
   .lc-key-icon:hover {
     color: var(--lc-text);
   }

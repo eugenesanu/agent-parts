@@ -5,10 +5,8 @@
   --sp-faint: rgba(255, 255, 255, 0.36);
   --sp-green: #6ee7a0;
   /* The one accent: a step that waits for a person. */
-  --sp-amber: #e6c27a;
-  --sp-red: #f29a9a;
-  /* The failed disc is tinted with a deeper red than its cross. */
-  --sp-red-fill: #ff6b5e;
+  --sp-amber: #f5b544;
+  --sp-red: #ff8a7e;
   /* What arrives or settles: quick off the mark, then a long soft landing. */
   --sp-out: var(--kit-quint);
   /* Height: the curve of a drawer. */
@@ -369,7 +367,7 @@
   stroke-width: 1.8;
 }
 .sp-mark[data-state='failed'] .sp-disc {
-  fill: color-mix(in srgb, var(--sp-red-fill) 17%, transparent);
+  fill: color-mix(in srgb, var(--sp-red) 17%, transparent);
 }
 .sp-mark[data-state='failed'] .sp-draw {
   stroke: var(--sp-red);

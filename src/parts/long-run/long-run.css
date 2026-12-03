@@ -5,7 +5,7 @@
   --lr-faint: rgba(255, 255, 255, 0.36);
   --lr-green: #6ee7a0;
   /* The one accent, for a run that has slowed down. */
-  --lr-amber: #e6c27a;
+  --lr-amber: #f5b544;
   /* What arrives or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
   --lr-out: var(--kit-quint);
   /* Height: the curve of a drawer. */

@@ -11,10 +11,10 @@
   --cs-soft: rgba(214, 214, 214, 0.62);
   --cs-faint: rgba(255, 255, 255, 0.36);
   /* The one accent: a source that waits for a person, the admin. */
-  --cs-amber: #e6c27a;
+  --cs-amber: #f5b544;
   --cs-green: #6ee7a0;
-  --cs-red: #f29a9a;
-  --cs-red-light: #f7b4b4;
+  --cs-red: #ff8a7e;
+  --cs-red-light: color-mix(in srgb, var(--cs-red) 74%, #fff);
   --cs-out: var(--kit-quint);
   --cs-drawer: var(--kit-drawer);
   --cs-leave: var(--kit-exit);

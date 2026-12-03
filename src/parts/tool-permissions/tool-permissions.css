@@ -4,7 +4,7 @@
   --tp-soft: rgba(214, 214, 214, 0.62);
   --tp-faint: rgba(255, 255, 255, 0.36);
   /* The one accent: the agent waits for an answer. */
-  --tp-amber: #e6c27a;
+  --tp-amber: #f5b544;
   /* What arrives or settles: quick off the mark, then a long soft landing. */
   --tp-out: var(--kit-quint);
   /* Height: the curve of a drawer. */

@@ -4,9 +4,9 @@
   --cr-soft: rgba(214, 214, 214, 0.62);
   --cr-faint: rgba(255, 255, 255, 0.36);
   --cr-green: #6ee7a0;
-  /* The only two colours in the part, both quiet: a fail and a question. */
-  --cr-red: #f29a9a;
-  --cr-amber: #e6c27a;
+  /* The only two colours in the part: a fail and a question. */
+  --cr-red: #ff8a7e;
+  --cr-amber: #f5b544;
   /* The width of one verdict column. */
   --cr-col: 44px;
   /* An open row: the surface with the row's 4.5% of white on it, as one solid colour. */

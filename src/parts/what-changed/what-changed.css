@@ -7,7 +7,7 @@
   --wc-faint: rgba(255, 255, 255, 0.36);
   --wc-hair: rgba(255, 255, 255, 0.07);
   --wc-green: #6ee7a0;
-  --wc-red: #ff8f8f;
+  --wc-red: #ff8a7e;
   /* What arrives or settles: quick off the mark, then a long soft landing. */
   --wc-out: var(--kit-quint);
   /* The panel itself, and height: the curve of a drawer. */
@@ -389,10 +389,12 @@ button.wc-pick {
   background: color-mix(in srgb, var(--wc-red) 7%, transparent);
 }
 .wc-line[data-kind='old'] .wc-sign {
-  color: color-mix(in srgb, var(--wc-red) 70%, transparent);
+  color: color-mix(in srgb, var(--wc-red) 85%, transparent);
 }
 .wc-line[data-kind='old'] mark {
   background: color-mix(in srgb, var(--wc-red) 20%, transparent);
+  /* Grey words on the red mark need a lighter grey to stay readable. */
+  color: rgba(214, 214, 214, 0.8);
 }
 .wc-line[data-kind='new'] {
   background: color-mix(in srgb, var(--wc-green) 7%, transparent);

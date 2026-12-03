@@ -5,8 +5,8 @@
   --rt-faint: rgba(255, 255, 255, 0.36);
   --rt-green: #6ee7a0;
   /* The one accent: time spent waiting for a person. */
-  --rt-amber: #e6c27a;
-  --rt-red: #f29a9a;
+  --rt-amber: #f5b544;
+  --rt-red: #ff8a7e;
   /* What arrives or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
   --rt-out: var(--kit-quint);
   /* Height: the curve of a drawer. */

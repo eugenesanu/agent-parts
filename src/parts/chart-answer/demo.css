@@ -1,0 +1,45 @@
+/* A question, the answer in words, and under it the chart the words rest on. */
+.cad {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  max-width: 440px;
+  /* Room for the chart before it arrives, so nothing under the scene moves when it does. */
+  min-height: 528px;
+  text-align: left;
+}
+
+.cad[data-alone='true'] {
+  min-height: 0;
+}
+
+.cad-user {
+  align-self: flex-end;
+  max-width: 82%;
+  padding: 9px 14px;
+  border-radius: 18px 18px 6px 18px;
+  background: rgba(255, 255, 255, 0.09);
+  color: #f2f2f2;
+  font-size: 15px;
+  line-height: 22px;
+  overflow-wrap: anywhere;
+  animation: cad-rise 420ms var(--kit-quint) backwards;
+}
+
+@keyframes cad-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.cad[data-still='true'] * {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cad * {
+    animation-duration: 1ms !important;
+  }
+}

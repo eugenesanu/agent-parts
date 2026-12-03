@@ -1,0 +1,149 @@
+{
+  "agent-handoff": {
+    "name": "Agent handoff",
+    "blurb": "The agent hands a job to a person with a short packet: why it stopped, what it found, what it would do. Then it takes the job back."
+  },
+  "answer-actions": {
+    "name": "Answer actions",
+    "blurb": "The few things to do with an answer, in one quiet row under it. Each button says what it did, right where you pressed."
+  },
+  "approval-inbox": {
+    "name": "Approval inbox",
+    "blurb": "Everything that waits for you, in one stack. Decide the top one and the next moves up."
+  },
+  "autonomy-dial": {
+    "name": "Autonomy dial",
+    "blurb": "One knob sets how much the agent does alone. The list under it shows what that means."
+  },
+  "autonomy-rail": {
+    "name": "Autonomy rail",
+    "blurb": "A knob rolls along a rail to set how much the agent does alone. The list under it shows what that means."
+  },
+  "chart-answer": {
+    "name": "Chart answer",
+    "blurb": "A question about numbers, answered with a chart. It lights the bars the answer is about and says how they were counted."
+  },
+  "checklist-review": {
+    "name": "Checklist review",
+    "blurb": "The agent checks a document against your rules. Every verdict sits in a grid: change the ones you disagree with, then send."
+  },
+  "clarifying-question": {
+    "name": "Clarifying question",
+    "blurb": "The agent stops before it acts and asks one thing, with three answers at most."
+  },
+  "confidence-threshold": {
+    "name": "Confidence threshold",
+    "blurb": "A fader sets how sure the agent must be to act alone. Its past decisions stand above it as dots, and every one answers as you drag."
+  },
+  "connect-a-source": {
+    "name": "Connect a source",
+    "blurb": "One row per tool the agent can read, with what it will look for there. Connecting turns the key into Cancel, then a check, and the agent starts looking."
+  },
+  "decide-first": {
+    "name": "Decide first, then reveal",
+    "blurb": "You make your call before you see the agent’s. Then the two sit side by side."
+  },
+  "dry-run-preview": {
+    "name": "Dry-run preview",
+    "blurb": "The agent rehearses a big action on your real data and shows what would change. Nothing happens until you say so."
+  },
+  "evidence-beside-verdict": {
+    "name": "Evidence beside verdict",
+    "blurb": "The agent’s verdicts on one side, the document on the other. Pick a rule and the page glides to the words it rests on."
+  },
+  "failed-step": {
+    "name": "Failed step",
+    "blurb": "A run stops at the step that broke, says why, and picks up from there."
+  },
+  "found-for-you": {
+    "name": "Found for you",
+    "blurb": "What the agent found in a connected tool, one finding at a time, with the words it read and why it picked them. Use it, skip it, or say which doc wins."
+  },
+  "hand-over": {
+    "name": "Hand over to a person",
+    "blurb": "Inside a chat, the agent offers a person for what it should not decide alone, passes on a short brief, and steps back while they talk."
+  },
+  "long-run-progress": {
+    "name": "Long-run progress",
+    "blurb": "A job that takes minutes, not seconds. One card says what it is doing, how far it is and how long still, and that it is safe to leave."
+  },
+  "low-confidence-highlight": {
+    "name": "Low-confidence highlight",
+    "blurb": "The agent marks what it is not sure of. You settle each one with a click and leave the rest alone."
+  },
+  "onboarding-that-fills-itself": {
+    "name": "Onboarding that fills itself"
+  },
+  "plan-that-ticks-off": {
+    "name": "Plan that ticks off",
+    "blurb": "The agent’s plan, ticking off as it goes. When it needs you, the question opens inside the step it holds up."
+  },
+  "prompt-box": {
+    "name": "Prompt box",
+    "blurb": "Where you tell the agent what to do. It keeps taking messages while the agent works, and lines them up."
+  },
+  "review-coverage": {
+    "name": "Review coverage",
+    "blurb": "A batch the agent prepared, with a bar of what you actually opened. Flagged ones first, then a spot check, then approve."
+  },
+  "review-findings": {
+    "name": "Review findings",
+    "blurb": "What the agent found, as a list in the chat. Pick what to fix, press once, and watch the fixes go in one by one."
+  },
+  "risk-tiered-approval": {
+    "name": "Risk-tiered approval",
+    "blurb": "Small actions run on their own. Only the risky one stops and waits for you."
+  },
+  "run-timeline": {
+    "name": "Run timeline",
+    "blurb": "A run laid out along time. Every step is a bar on its own lane, so you see where the time went and what waited for a person."
+  },
+  "show-the-math": {
+    "name": "Show the math",
+    "blurb": "A figure the agent worked out, with the working under it and what it ruled out folded away. Count a line back in and the figure rolls."
+  },
+  "source-linked-claims": {
+    "name": "Source-linked claims",
+    "blurb": "Every claim in an answer opens the passage it came from. A line with no source says so."
+  },
+  "step-states": {
+    "name": "Step states",
+    "blurb": "Every run as a row of small marks, one for each step, so a list of runs reads at a glance: what is done, what runs, what waits for you."
+  },
+  "stop-to-a-safe-state": {
+    "name": "Stop to a safe state",
+    "blurb": "Stop does not cut the agent off mid-item. It finishes the one in hand, shows where things stand, and lets you go on or go back."
+  },
+  "streamed-answer": {
+    "name": "Streamed answer",
+    "blurb": "The answer as it arrives: at an even pace, never half-formatted, and the page follows only while you are at the end."
+  },
+  "suggestion-chips": {
+    "name": "Suggestion chips",
+    "blurb": "A few things to ask, as chips over the box. A press writes the prompt into the box and leaves the sending to you."
+  },
+  "thinking-line": {
+    "name": "Thinking line",
+    "blurb": "One line says what the agent is doing right now. Open it to follow every step."
+  },
+  "tool-call": {
+    "name": "Tool call",
+    "blurb": "One row for each tool the agent uses. It says in plain words what the tool is doing, then what came back."
+  },
+  "tool-permissions": {
+    "name": "Tool permissions",
+    "blurb": "Each tool the agent can use is set to Allow, Ask or Off. When it asks, the answer can change the panel right where you see it."
+  },
+  "undo-window": {
+    "name": "Undo window",
+    "blurb": "The agent acts on its own, tells you, and gives you ten seconds to take it back."
+  },
+  "what-changed": {
+    "name": "What changed",
+    "blurb": "A side panel with every change the agent made, a few lines each. Read them, step through them, undo the one you do not want."
+  },
+  "while-you-were-away": {
+    "name": "While you were away",
+    "blurb": "What the agent did while you were gone, in one sentence and three tiers of risk. Open a tier to see each change, undo what you still can, and answer what waits."
+  }
+}

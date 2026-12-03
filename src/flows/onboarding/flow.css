@@ -1,0 +1,522 @@
+/* The flow takes the whole page: a small app of its own between two strips of the site. The strip over it says who
+   sets it up, the strip under it runs the film. Everything inside the app is a part of the library, drawn through its
+   props. */
+.of-page {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 560px;
+  background: #0c0c0c;
+}
+
+.of-strip {
+  display: grid;
+  flex-shrink: 0;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  padding: 0 12px;
+}
+.of-strip-lead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.of-strip-aside {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+/* The film's own keys, in the middle under the app. */
+.of-film {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.of-film-rule {
+  flex-shrink: 0;
+  width: 1px;
+  height: 16px;
+  margin: 0 4px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.of-film-steps {
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.of-film-steps::-webkit-scrollbar {
+  display: none;
+}
+.of-film-steps > * {
+  width: max-content;
+}
+
+/* The app: one screen with round corners and a fine edge. No shadow under it, it does not float. */
+.of-window {
+  --of-text: #f2f2f2;
+  --of-soft: rgba(214, 214, 214, 0.62);
+  --of-faint: rgba(255, 255, 255, 0.36);
+  --of-hair: rgba(255, 255, 255, 0.06);
+  --of-ground: #151515;
+  --of-side: #111111;
+
+  container-type: inline-size;
+  flex: 1;
+  min-height: 0;
+  margin: 0 12px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--of-ground);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07);
+  color: var(--of-text);
+  text-align: left;
+}
+
+/* As a picture on a card it fills the card's canvas, with no frame of its own. */
+.of-window[data-tile] {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.of-window[data-tile] .of-hand {
+  padding-top: 48px;
+}
+
+.of-body {
+  display: grid;
+  grid-template-columns: 288px minmax(0, 1fr);
+  height: 100%;
+}
+
+/* The sidebar: the product's name, the setup as a plain list, and a person to call at its foot. */
+.of-side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--of-hair);
+  background: var(--of-side);
+}
+
+.of-head {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  height: 60px;
+  padding: 0 20px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.of-head-sub {
+  overflow: hidden;
+  color: var(--of-faint);
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+
+.of-mark {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background-color: rgba(255, 255, 255, 0.09);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 1px 2px rgba(0, 0, 0, 0.3);
+  color: #fff;
+}
+.of-mark svg {
+  width: 14px;
+  height: 14px;
+}
+
+.of-plan {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 12px 16px;
+  scrollbar-width: none;
+}
+
+/* The Plan part, laid flat: in a sidebar it is a list, not a card on top of one. */
+.of-plan .pl {
+  max-width: none;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  animation: none;
+}
+.of-plan .pl-head {
+  margin: 0 0 6px;
+  padding: 0 8px;
+}
+.of-plan .pl-title {
+  font-size: 13px;
+}
+/* A step and the line it leaves under itself are one group: the line sits right under its step, and the next step
+   keeps its distance. */
+.of-plan .pl-step + .pl-step {
+  margin-top: 8px;
+}
+.of-plan .pl-step-row {
+  padding: 6px 8px;
+  border-radius: 10px;
+  transition: background-color 300ms ease;
+}
+.of-plan .pl-step > .pl-fold {
+  margin-top: -6px;
+}
+/* The step in hand is lit like the open page of any sidebar. */
+.of-plan .pl-step[data-state='waiting'] > .pl-step-row,
+.of-plan .pl-step[data-state='running'] > .pl-step-row {
+  background-color: rgba(255, 255, 255, 0.06);
+}
+.of-plan .pl-note {
+  padding: 0 8px 4px 34px;
+}
+
+.of-foot {
+  flex-shrink: 0;
+  padding: 12px;
+}
+
+/* Quiet on purpose: always there, never the loudest thing on the screen. */
+.of-person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 36px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: rgba(214, 214, 214, 0.82);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    transform 160ms var(--kit-quint);
+}
+.of-person svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--of-soft);
+}
+@media (hover: hover) {
+  .of-person:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+  }
+}
+.of-person[data-on='true'] {
+  background: rgba(255, 255, 255, 0.09);
+  color: #fff;
+}
+.of-person:active {
+  transform: var(--kit-press-row);
+}
+.of-person:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+.of-hand {
+  display: flex;
+  justify-content: center;
+  min-height: 0;
+  overflow-y: auto;
+  padding: clamp(32px, 9vh, 88px) 32px 56px;
+  scrollbar-width: none;
+}
+.of-plan::-webkit-scrollbar,
+.of-hand::-webkit-scrollbar,
+.of-body::-webkit-scrollbar {
+  display: none;
+}
+
+/* The step in hand. The old one leaves quickly; the new one arrives with its parts' own motion. */
+.of-scene {
+  width: 100%;
+  max-width: 420px;
+  transition:
+    opacity var(--of-leave, 180ms) var(--kit-exit),
+    transform var(--of-leave, 180ms) var(--kit-exit);
+}
+.of-scene[data-leaving='true'] {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+.of-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+}
+.of-col > * {
+  width: 100%;
+}
+
+/* What a typed sentence leads to. It keeps its room while the sentence is typed, and arrives once it is said. */
+.of-next {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+}
+.of-next > * {
+  width: 100%;
+}
+.of-next[data-held] {
+  visibility: hidden;
+}
+.of-next[data-held] *,
+.of-next[data-held] *::before,
+.of-next[data-held] *::after {
+  animation-play-state: paused !important;
+}
+
+.of-work {
+  gap: 20px;
+  padding-top: 8px;
+}
+.of-calls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* The question the first answer is about, as a person would have asked it. */
+.of-col > .of-ask {
+  align-self: flex-end;
+  width: auto;
+  max-width: 82%;
+  padding: 9px 14px;
+  border-radius: 18px 18px 6px 18px;
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--of-text);
+  font-size: 15px;
+  line-height: 22px;
+  overflow-wrap: anywhere;
+}
+.of-answer {
+  gap: 18px;
+}
+
+/* The agent's one line after an answer. */
+.of-said {
+  margin: 0;
+  color: var(--of-soft);
+  font-size: 15px;
+  line-height: 22px;
+}
+
+/* The step's own key, where its part has none: the same light key Connect a source ends with. */
+.of-go {
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  background-color: #ececec;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 4px 10px -6px rgba(0, 0, 0, 0.5);
+  color: #121212;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  animation: of-rise 420ms var(--kit-quint) 200ms backwards;
+  transition:
+    background-color var(--kit-hover) ease,
+    opacity 200ms ease,
+    transform 160ms var(--kit-quint);
+}
+@media (hover: hover) {
+  .of-go:hover {
+    background-color: #d2d2d2;
+  }
+}
+.of-go:active {
+  transform: var(--kit-press-key);
+}
+.of-go:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+.of-go[data-done='true'] {
+  opacity: 0;
+  transform: translateY(1px) scale(0.985);
+  pointer-events: none;
+}
+@keyframes of-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.of-lead {
+  max-width: 420px;
+  margin: 0;
+  color: var(--of-text);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 28px;
+  letter-spacing: -0.012em;
+  text-wrap: pretty;
+}
+.of-untyped {
+  opacity: 0;
+}
+.of-caret {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 1.1em;
+  vertical-align: -0.18em;
+}
+.of-caret::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 1px;
+  width: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.of-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* A narrow screen: the sidebar comes apart. The name and the person to call make a bar that stays on top, the step in
+   hand follows, the setup list closes the page. */
+@container (max-width: 760px) {
+  .of-body {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto;
+    align-content: start;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .of-side {
+    display: contents;
+  }
+  .of-head,
+  .of-foot {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    height: 52px;
+    border-bottom: 1px solid var(--of-hair);
+    background: var(--of-side);
+  }
+  .of-head {
+    grid-area: 1 / 1;
+    padding: 0 0 0 16px;
+  }
+  .of-foot {
+    grid-area: 1 / 2;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+  }
+  .of-person {
+    width: auto;
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .of-person svg {
+    display: none;
+  }
+  .of-hand,
+  .of-window[data-tile] .of-hand {
+    grid-area: 2 / 1 / 3 / -1;
+    min-height: auto;
+    overflow: visible;
+    padding: 24px 16px 28px;
+  }
+  .of-plan {
+    grid-area: 3 / 1 / 4 / -1;
+    min-height: auto;
+    overflow: visible;
+    padding: 16px 12px 20px;
+    border-top: 1px solid var(--of-hair);
+    background: var(--of-side);
+  }
+  .of-lead {
+    font-size: 18px;
+    line-height: 26px;
+  }
+}
+
+/* A phone: the app runs edge to edge, the strips keep only their keys. */
+@media (max-width: 639px) {
+  .of-window {
+    margin: 0;
+    border-radius: 0;
+  }
+  .of-strip {
+    height: 52px;
+  }
+  .of-film {
+    justify-content: flex-start;
+  }
+  .of-film-word {
+    display: none;
+  }
+}
+@container (max-width: 400px) {
+  .of-head-sub {
+    display: none;
+  }
+}
+
+.of-window[data-still='true'] .of-scene {
+  transition: none;
+}
+.of-window[data-still='true'] .of-go {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .of-scene {
+    transition-duration: 1ms;
+  }
+  .of-go {
+    animation: none;
+  }
+}

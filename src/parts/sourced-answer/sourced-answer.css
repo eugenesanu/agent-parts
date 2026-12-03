@@ -1,0 +1,290 @@
+.sa {
+  --sa-text: #f2f2f2;
+  --sa-soft: rgba(214, 214, 214, 0.62);
+  --sa-faint: rgba(255, 255, 255, 0.36);
+  --sa-amber: #f5b544;
+  --sa-ease: var(--kit-quint);
+
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  color: var(--sa-text);
+  font-size: 15px;
+  text-align: left;
+}
+
+.sa-text {
+  margin: 0;
+  line-height: 26px;
+}
+.sa-untyped {
+  opacity: 0;
+}
+.sa-caret {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 1.1em;
+  vertical-align: -0.18em;
+}
+.sa-caret::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 1px;
+  width: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+/* A claim lights up while its source is open, so the eye ties the sentence to the proof. */
+.sa-claim {
+  border-radius: 5px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition:
+    background-color 200ms ease,
+    box-shadow 200ms ease;
+}
+.sa-claim[data-ready='true'] {
+  cursor: pointer;
+}
+.sa-claim[data-open='true'] {
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.1);
+}
+.sa-claim[data-guess='true'] .sa-words {
+  text-decoration: underline dashed color-mix(in srgb, var(--sa-amber) 55%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+.sa-claim[data-guess='true'][data-open='true'] {
+  background: color-mix(in srgb, var(--sa-amber) 12%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--sa-amber) 12%, transparent);
+}
+
+.sa-chip {
+  position: relative;
+  top: -1px;
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  margin: 0 0 0 5px;
+  padding: 0 5px;
+  border: 0;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.11);
+  color: rgba(255, 255, 255, 0.78);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    opacity 260ms ease;
+}
+.sa-chip[data-shown='false'] {
+  opacity: 0;
+  pointer-events: none;
+}
+.sa-chip[aria-expanded='true'] {
+  background: #f2f2f2;
+  color: #121212;
+}
+@media (hover: hover) {
+  .sa-claim[data-ready='true']:hover .sa-chip {
+    background: #f2f2f2;
+    color: #121212;
+  }
+}
+.sa-chip:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+.sa-chip[data-guess='true'] {
+  padding: 0 6px;
+  background: color-mix(in srgb, var(--sa-amber) 15%, transparent);
+  color: var(--sa-amber);
+}
+.sa-chip[data-guess='true'][aria-expanded='true'] {
+  background: var(--sa-amber);
+  color: #121212;
+}
+@media (hover: hover) {
+  .sa-claim[data-ready='true']:hover .sa-chip[data-guess='true'] {
+    background: var(--sa-amber);
+    color: #121212;
+  }
+}
+
+.sa-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-top: 12px;
+  color: var(--sa-soft);
+  font-size: 13px;
+  line-height: 20px;
+  animation: sa-rise 380ms var(--sa-ease) both;
+}
+.sa-foot-guess {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sa-amber);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--sa-amber) 25%, transparent);
+  text-underline-offset: 3px;
+  transition: text-decoration-color var(--kit-hover) ease;
+}
+@media (hover: hover) {
+  .sa-foot-guess:hover {
+    text-decoration-color: var(--sa-amber);
+  }
+}
+.sa-foot-guess:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.sa-card {
+  position: absolute;
+  z-index: 5;
+  width: min(100%, 320px);
+  padding: 12px;
+  border-radius: 16px;
+  background: #212121;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 28px 56px -20px rgba(0, 0, 0, 0.85);
+  font-size: 13px;
+  animation: sa-drop 240ms var(--sa-ease) both;
+}
+.sa-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sa-card-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--sa-tint, #ffffff) 15%, transparent);
+  color: var(--sa-tint, #e3e3e3);
+}
+.sa-card-icon svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+.sa-card-names {
+  flex: 1;
+  min-width: 0;
+}
+.sa-card-name {
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sa-card-where {
+  overflow: hidden;
+  color: var(--sa-soft);
+  font-size: 12.5px;
+  line-height: 17px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sa-quote {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--sa-soft);
+  line-height: 20px;
+}
+.sa-quote mark {
+  margin: 0 -1px;
+  padding: 1px 3px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+.sa-card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 10px 0 0 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sa-text);
+  font: inherit;
+  font-size: 13px;
+  line-height: 18px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.25);
+  text-underline-offset: 3px;
+  transition: text-decoration-color var(--kit-hover) ease;
+}
+@media (hover: hover) {
+  .sa-card-link:hover {
+    text-decoration-color: #fff;
+  }
+}
+.sa-card-link:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.sa-card-link svg {
+  display: block;
+  width: 13px;
+  height: 13px;
+}
+
+@keyframes sa-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes sa-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.sa[data-still='true'] *,
+.sa[data-still='true'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sa *,
+  .sa *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+}

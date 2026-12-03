@@ -1,0 +1,902 @@
+'use client';
+
+import type { ComponentType } from 'react';
+
+import { AgentHandoffDemo } from '@/parts/agent-handoff/demo';
+import { AnswerActionsDemo } from '@/parts/answer-actions/demo';
+import { ApprovalInboxDemo } from '@/parts/approval-inbox/demo';
+import { AutonomyDialDemo, AutonomyRailDemo } from '@/parts/autonomy-dial/demo';
+import { ChartAnswerDemo } from '@/parts/chart-answer/demo';
+import { ChecklistReviewDemo } from '@/parts/checklist-review/demo';
+import { ClarifyingQuestionDemo } from '@/parts/clarifying-question/demo';
+import { ConnectSourcesDemo } from '@/parts/connect-sources/demo';
+import { ConfidenceFaderDemo } from '@/parts/confidence-fader/demo';
+import { DecideFirstDemo } from '@/parts/decide-first/demo';
+import { DryRunDemo } from '@/parts/dry-run/demo';
+import { FoundForYouDemo } from '@/parts/found-for-you/demo';
+import { HandOverDemo } from '@/parts/hand-over/demo';
+import { EvidencePaneDemo } from '@/parts/evidence-pane/demo';
+import { LongRunDemo } from '@/parts/long-run/demo';
+import { LowConfidenceDemo } from '@/parts/low-confidence/demo';
+import { PlanDemo } from '@/parts/plan/demo';
+import { PromptBoxDemo } from '@/parts/prompt-box/demo';
+import { ReviewCoverageDemo } from '@/parts/review-coverage/demo';
+import { ReviewFindingsDemo } from '@/parts/review-findings/demo';
+import { RiskTiersDemo } from '@/parts/risk-tiers/demo';
+import { RunStepsDemo } from '@/parts/run-steps/demo';
+import { RunTimelineDemo } from '@/parts/run-timeline/demo';
+import { SafeStopDemo } from '@/parts/safe-stop/demo';
+import { ShowTheMathDemo } from '@/parts/show-the-math/demo';
+import { StepStatesDemo } from '@/parts/step-states/demo';
+import { SourcedAnswerDemo } from '@/parts/sourced-answer/demo';
+import { StreamedAnswerDemo } from '@/parts/streamed-answer/demo';
+import { SuggestionChipsDemo } from '@/parts/suggestion-chips/demo';
+import { ThinkingLineDemo } from '@/parts/thinking-line/demo';
+import { ToolCallDemo } from '@/parts/tool-call/demo';
+import { ToolPermissionsDemo } from '@/parts/tool-permissions/demo';
+import { UndoWindowDemo } from '@/parts/undo-window/demo';
+import { WhatChangedDemo } from '@/parts/what-changed/demo';
+import { WhileAwayDemo } from '@/parts/while-away/demo';
+
+export interface DemoProps {
+  /** "play", or the id of one state to show. */
+  view: string;
+  /** True when the state came from ?state=: it is drawn with no motion, for a picture. A state picked on the stage stays alive. */
+  frozen?: boolean;
+  nonce: number;
+  auto?: string;
+  /** The id of the staging picked on the stage, for a part that has more than one. */
+  variant?: string;
+}
+
+export interface Part {
+  name: string;
+  blurb: string;
+  Demo: ComponentType<DemoProps>;
+  states: { id: string; label: string }[];
+  /** Values ?auto= takes: each presses one button by itself, for a recording. */
+  autos: string[];
+  useWhen: string;
+  does: string[];
+  /** Height of the stage in px when the part needs more room than the usual 580. */
+  stage?: number;
+  /** Sets a small part in the middle of the stage instead of at its top. */
+  centered?: boolean;
+  /** Ways to stage the part, switched on the stage. The last one is shown first. */
+  variants?: { id: string; label: string }[];
+  /** How the part sits on its card on the home page. */
+  tile: Tile;
+}
+
+export interface Tile {
+  /** The state the card rests in. */
+  view: string;
+  /** What plays by itself while the pointer is on the card. */
+  auto?: string;
+  variant?: string;
+  /** Hangs the part from the top of the card and lets its foot fade out. Without it the part sits in the middle. */
+  top?: boolean;
+  /** With top: the part fits whole, so its foot gets no fade. */
+  whole?: boolean;
+  /** Draws the part smaller, for one that would lose its point if cut. */
+  scale?: number;
+}
+
+export const PARTS: Record<string, Part> = {
+  'show-the-math': {
+    name: 'Show the math',
+    blurb: 'A figure the agent worked out, with the working under it and what it ruled out folded away. Count a line back in and the figure rolls.',
+    Demo: ShowTheMathDemo,
+    states: [
+      { id: 'math', label: 'Working' },
+      { id: 'open', label: 'Line open' },
+      { id: 'ruled', label: 'Ruled out' },
+      { id: 'changed', label: 'Changed' },
+    ],
+    autos: ['count'],
+    useWhen: 'An agent works out a number someone will pay, charge or sign: a fee, an invoice, a refund, a quote.',
+    does: [
+      'Shows the figure big, and under it every line that adds up to it: what it is, what it adds, how it was worked out, and the rule it comes from.',
+      'Keeps what the agent ruled out folded away at the foot, each with why in one line. A wrong figure hides in what was left out more often than in what was counted.',
+      'A line opens on its rule, quoted in the type of the document it comes from, and one key: “Leave it out”, or “Count it”.',
+      'A line that moves folds out of one list and into the other, and only the digits of the figure that change roll.',
+      'Once a person has changed the working, one quiet line says what the agent’s figure was, with a way back to it.',
+      'Lines a person moved say so: “Added by you”, “Left out by you”.',
+    ],
+    tile: { view: 'math', auto: 'count', top: true, whole: true, scale: 0.84 },
+  },
+  'review-coverage': {
+    name: 'Review coverage',
+    blurb: 'A batch the agent prepared, with a bar of what you actually opened. Flagged ones first, then a spot check, then approve.',
+    Demo: ReviewCoverageDemo,
+    states: [
+      { id: 'start', label: 'Start' },
+      { id: 'flagged', label: 'Flagged open' },
+      { id: 'sampled', label: 'Spot checked' },
+      { id: 'paid', label: 'Paid' },
+    ],
+    autos: ['run'],
+    useWhen: 'An agent prepares many small actions at once, and a person approves them in one press.',
+    does: [
+      'Draws the batch as one slim bar, a cell for each item. A cell fills in white once you have opened it, so the bar shows what you looked at, not what the agent did.',
+      'Says it once, under the bar: “You opened 4 of 28”.',
+      'Flagged items are amber and have no call yet. The main key opens them first (“See the 2 flagged”) and turns into “Pay 27” once each has a call.',
+      'Pay or hold sits on a small switch in the open row. Held, the row’s dot and cell turn red and its amount is struck through.',
+      'A quiet key opens three at random from the ones nobody opened: a cheap check, not a read of all 28.',
+      'The success line keeps the coverage with the decision: “You opened 9 of 28, 3 of them at random.”',
+      'A cell names its item under the pointer, and a press opens that row.',
+    ],
+    tile: { view: 'start', auto: 'run', top: true, scale: 0.84 },
+  },
+  'evidence-beside-verdict': {
+    name: 'Evidence beside verdict',
+    blurb: 'The agent’s verdicts on one side, the document on the other. Pick a rule and the page glides to the words it rests on.',
+    Demo: EvidencePaneDemo,
+    states: [
+      { id: 'fail', label: 'Fail' },
+      { id: 'looked', label: 'Not found' },
+      { id: 'nowhere', label: 'Not in the document' },
+      { id: 'changed', label: 'Changed' },
+      { id: 'sent', label: 'Sent' },
+    ],
+    autos: ['walk'],
+    useWhen: 'An agent checks a long document against rules, and a person signs off on what it found.',
+    does: [
+      'Lists the rules on the left, each with the agent’s verdict as a ring and the clause it rests on in small type.',
+      'A pick glides the document to that clause and paints the exact words in the colour of the verdict, the way a highlighter goes over a line.',
+      'Opens a note right under those words: why, and the four verdicts to change it to. You disagree where you read.',
+      'When the agent looked for something and did not find it, a dashed edge goes round everything it read, so “not found” has a place too.',
+      'A rule that rests on nothing in the document says so in the bar, and the pages step back.',
+      'Every word a rule rests on keeps a faint dotted line, so the page shows where the agent read. A click on the words picks their rule.',
+      'A bar at the foot of the pages says the page in view and walks the rules. So do the arrow keys; 1 to 4 give the verdict.',
+      'On a narrow card the document goes, and the row opens on the clause, quoted.',
+    ],
+    stage: 680,
+    tile: { view: 'fail', auto: 'walk', variant: 'tile', top: true },
+  },
+  'run-timeline': {
+    name: 'Run timeline',
+    blurb: 'A run laid out along time. Every step is a bar on its own lane, so you see where the time went and what waited for a person.',
+    Demo: RunTimelineDemo,
+    states: [
+      { id: 'running', label: 'Running' },
+      { id: 'waiting', label: 'Waiting' },
+      { id: 'done', label: 'Done' },
+      { id: 'open', label: 'Row open' },
+    ],
+    autos: ['open'],
+    useWhen: 'A run is over or stuck, and somebody asks what took so long.',
+    does: [
+      'Gives each step its own slim lane, as long as the whole run. The step is the part of it that is lit.',
+      'Puts one axis over the lanes, with round marks: every minute, not every 47 seconds.',
+      'Draws waiting for a person in striped amber, the one accent, and says under the title how much of the run it was.',
+      'Shows a try that failed as a short red bar, with the retry right after it on the same lane.',
+      'While it runs, a fine line marks now. The step in hand grows with the clock.',
+      'A line follows the pointer across every lane and reads the moment it stands on.',
+      'A row opens to what happened, in a sentence or two, with the tool’s name in small type.',
+    ],
+    centered: true,
+    tile: { view: 'done', auto: 'open', top: true, whole: true, scale: 0.84 },
+  },
+  'chart-answer': {
+    name: 'Chart answer',
+    blurb: 'A question about numbers, answered with a chart. It lights the bars the answer is about and says how they were counted.',
+    Demo: ChartAnswerDemo,
+    states: [
+      { id: 'chart', label: 'Chart' },
+      { id: 'bar', label: 'Bar picked' },
+      { id: 'table', label: 'Table' },
+      { id: 'method', label: 'How it was counted' },
+    ],
+    autos: ['hover', 'table', 'method'],
+    useWhen: 'People ask the agent about numbers, and will act on what the chart seems to say.',
+    does: [
+      'Says the finding in words first. The chart is the proof under it, not the answer.',
+      'Lights the bars the answer is about and leaves the rest dim, so the eye lands where the words point.',
+      'Marks the one thing that happened, as a fine dotted line with a few words: “Sizing guide live”.',
+      'Reads one figure in one place: the total at rest, and the bar under the pointer while you move across.',
+      'Starts the scale at zero and draws a week that is still running striped, so nothing looks like a drop that is not one.',
+      'Turns into a table of the same numbers in the same room, so the card does not jump.',
+      'Opens to how it was counted: what was counted, how it was grouped, what was left out, how many rows.',
+      'The chart is one stop for the Tab key. The arrow keys walk the bars.',
+    ],
+    tile: { view: 'chart', auto: 'hover', variant: 'card', top: true, whole: true, scale: 0.84 },
+  },
+  'suggestion-chips': {
+    name: 'Suggestion chips',
+    blurb: 'A few things to ask, as chips over the box. A press writes the prompt into the box and leaves the sending to you.',
+    Demo: SuggestionChipsDemo,
+    states: [
+      { id: 'start', label: 'Empty chat' },
+      { id: 'picked', label: 'In the box' },
+      { id: 'follow', label: 'After an answer' },
+    ],
+    autos: ['pick'],
+    useWhen: 'People open the chat and do not know what to ask, or what to ask next.',
+    does: [
+      'Shows a few chips over the box: a few words each, with a small icon to tell them apart.',
+      'On a press the chip drops onto the box’s border and melts into it like a drop, then the full prompt appears, with the caret at its end. It never sends for you.',
+      'Steps aside. The chips fold away while there is text in the box and while the agent works, and come back for an empty box.',
+      'Offers follow-ups after an answer in the same place, so the next question is one press away.',
+      'Comes in one chip after the other, and answers a press at once.',
+      'Is one stop for the Tab key. The arrow keys move between the chips.',
+      'On a phone or a narrow card the chips stay one row that scrolls sideways, with a soft edge where there are more.',
+    ],
+    tile: { view: 'follow', auto: 'pick', top: true, scale: 0.84 },
+  },
+  'long-run-progress': {
+    name: 'Long-run progress',
+    blurb: 'A job that takes minutes, not seconds. One card says what it is doing, how far it is and how long still, and that it is safe to leave.',
+    Demo: LongRunDemo,
+    states: [
+      { id: 'running', label: 'Running' },
+      { id: 'open', label: 'Phases open' },
+      { id: 'slow', label: 'Slowed down' },
+      { id: 'done', label: 'Done' },
+    ],
+    autos: ['open', 'notify'],
+    useWhen: 'An agent runs a job long enough that people will switch to something else while it works.',
+    does: [
+      'Names the phase in hand in one line, with a soft band of light across the words while it works.',
+      'Draws the run as one slim bar cut into its phases, each as wide as its share of the time.',
+      'Says under the bar where the phase stands and how long still: “31 of 86 articles”, “About 4 min left”.',
+      'Opens right under that line to every phase: done with its time, in hand, still to come.',
+      'Says it keeps going if you close it, on a strip that hangs under the card. One key asks to be told at the end, and stays down once pressed.',
+      'Is honest when it slows down: the bar breathes and the estimate gives way to “Slower than usual”, the one amber on the card.',
+      'Ends on what there is now, how long it took under the green “Done”, and one lit key to the result. The bar is gone: a finished run needs none.',
+    ],
+    centered: true,
+    tile: { view: 'running', auto: 'open', scale: 0.88 },
+  },
+  'answer-actions': {
+    name: 'Answer actions',
+    blurb: 'The few things to do with an answer, in one quiet row under it. Each button says what it did, right where you pressed.',
+    Demo: AnswerActionsDemo,
+    states: [
+      { id: 'resting', label: 'At rest' },
+      { id: 'liked', label: 'Thumbs up' },
+      { id: 'asking', label: 'Asks why' },
+      { id: 'retried', label: 'Second try' },
+    ],
+    autos: ['copy', 'down', 'retry'],
+    useWhen: 'People copy answers, ask for another try, or tell you an answer was bad.',
+    does: [
+      'Keeps to four buttons: copy, try again, thumbs up, thumbs down. They show once the answer is whole.',
+      'Names each button in a small label. The first one waits a moment; move to the next button and the label glides there at once.',
+      'Answers a press in place. Copy swaps its icon for a green check for a moment, and nothing in the row moves.',
+      'Fills the thumb you gave. A second press takes it back.',
+      'After a thumbs down it asks why right under the row, not in a pop-up. One press on a reason sends it.',
+      'Lets you type your own reason, or close the question and leave it at the thumb.',
+      'Keeps every try. After “Try again” a small pager shows “2 of 2” and steps back to the earlier answer.',
+      'On a touch screen the buttons get more room to be hit.',
+    ],
+    tile: { view: 'asking', auto: 'down', top: true, scale: 0.88 },
+  },
+  'streamed-answer': {
+    name: 'Streamed answer',
+    blurb: 'The answer as it arrives: at an even pace, never half-formatted, and the page follows only while you are at the end.',
+    Demo: StreamedAnswerDemo,
+    states: [
+      { id: 'streaming', label: 'Streaming' },
+      { id: 'away', label: 'Scrolled up' },
+      { id: 'done', label: 'Done' },
+      { id: 'stopped', label: 'Stopped' },
+      { id: 'failed', label: 'Connection lost' },
+    ],
+    autos: ['scroll', 'stop', 'drop'],
+    useWhen: 'An answer takes more than a second or two to arrive, and people start to read before it is done.',
+    does: [
+      'Evens out the pace. The network delivers in bursts and gaps. The words come at a steady rate, each one fading in.',
+      'Shows whole words only, with bold, lists and code already formatted. No stray asterisks, no half-built list.',
+      'Follows the text only while you are at the end. Scroll up to read, and the page stays where you put it.',
+      'Offers “Jump to latest” once you are away from the end.',
+      'Stopped or cut off, it keeps what arrived and offers one way on: “Continue” or “Try again”.',
+      'Is read out by a screen reader once, when the answer is complete, not word by word.',
+    ],
+    tile: { view: 'done', auto: 'scroll', top: true, scale: 0.84 },
+  },
+  'tool-call': {
+    name: 'Tool call',
+    blurb: 'One row for each tool the agent uses. It says in plain words what the tool is doing, then what came back.',
+    Demo: ToolCallDemo,
+    states: [
+      { id: 'running', label: 'Running' },
+      { id: 'done', label: 'Done' },
+      { id: 'open', label: 'Row open' },
+      { id: 'failed', label: 'Failed' },
+    ],
+    autos: ['open', 'retry'],
+    useWhen: 'The agent looks things up or acts in other systems, and people want to see what it touched.',
+    does: [
+      'Says what each tool does as a sentence, in the tense of its state: “Checking stock”, then “Checked stock”.',
+      'Gives each tool its own small tile. While the tool runs, a light travels round the tile and across the words.',
+      'Puts the one thing that came back at the end of the row: “All in stock”.',
+      'Opens to what was sent and what came back, as plain labels and values, not raw code.',
+      'Keeps the tool’s real name and the time it took in small type, for the people who build with it.',
+      'A failed call says why in one sentence under its row, and offers one more try.',
+      'On a phone or a narrow card the result drops under the words.',
+    ],
+    tile: { view: 'open', auto: 'open', top: true, scale: 0.9 },
+  },
+  'checklist-review': {
+    name: 'Checklist review',
+    blurb: 'The agent checks a document against your rules. Every verdict sits in a grid: change the ones you disagree with, then send.',
+    Demo: ChecklistReviewDemo,
+    states: [
+      { id: 'review', label: 'To review' },
+      { id: 'open', label: 'Rule open' },
+      { id: 'changed', label: 'Two changed' },
+      { id: 'sent', label: 'Sent' },
+    ],
+    autos: ['run'],
+    useWhen: 'An agent checks something against a list of rules, and a person signs off on the result.',
+    does: [
+      'Names the four verdicts once, as columns, with how many rules stand under each.',
+      'Puts each rule’s mark in its column, so the fails and the questions stand out at a glance.',
+      'Lights the row and the column under the pointer together, and says in a small label what a place holds.',
+      'Lets the agent’s verdicts stand. A press on another column changes one, and the mark fills to show it is yours.',
+      'Opens a rule to say why, where in the document, and the note the agent drafted, which you can edit.',
+      'Has one button, never greyed out. It says what goes with the review: “Send with 2 notes”.',
+      'Ends on a success state: the grid gives way to a check, a title and one line.',
+      'On a phone or a narrow card the columns fold into the rows, and an open row gets four named buttons.',
+    ],
+    stage: 700,
+    tile: { view: 'review', auto: 'run', top: true, scale: 0.84 },
+  },
+  'what-changed': {
+    name: 'What changed',
+    blurb: 'A side panel with every change the agent made, a few lines each. Read them, step through them, undo the one you do not want.',
+    Demo: WhatChangedDemo,
+    states: [
+      { id: 'applied', label: 'After the fixes' },
+      { id: 'undone', label: 'One undone' },
+      { id: 'proposed', label: 'Before the fixes' },
+      { id: 'left-out', label: 'One left out' },
+    ],
+    autos: ['undo'],
+    useWhen: 'An agent changed several things, and you want to see exactly what before you move on.',
+    does: [
+      'Slides in from the right as a floating panel over a dimmed page. Escape, the cross or a press outside closes it.',
+      'Gives each change its own block: what was wrong, the file, and only the lines that changed.',
+      'Marks the exact words that differ inside the old and the new line.',
+      'Walks through the changes with two arrows and a count, the one being read lit a little.',
+      'After the fixes each block has one Undo. Before them the same panel shows what would change, with a box to tick.',
+    ],
+    stage: 800,
+    tile: { view: 'applied', auto: 'undo', top: true, scale: 0.84 },
+  },
+  'review-findings': {
+    name: 'Review findings',
+    blurb: 'What the agent found, as a list in the chat. Pick what to fix, press once, and watch the fixes go in one by one.',
+    Demo: ReviewFindingsDemo,
+    states: [
+      { id: 'choosing', label: 'Findings' },
+      { id: 'picked', label: 'One left out' },
+      { id: 'fixing', label: 'Fixing' },
+      { id: 'stopped', label: 'Stopped' },
+      { id: 'done', label: 'All fixed' },
+    ],
+    autos: ['fix', 'stop'],
+    useWhen: 'An agent reviews work and comes back with several things it can fix itself.',
+    does: [
+      'Lists each finding in one line, with its file under it and the reasoning one click away.',
+      'Starts with every finding ticked. Untick what the agent should leave alone, and the button counts along.',
+      'Never greys the button out. Fix turns into Stop while the fixes run, then into “Fix the other 2”.',
+      'Fixes one at a time: the row in hand is lit, its box turns into a spinner, then a drawn check and what changed.',
+      'Folds away what was not picked, and says how many were left as they are.',
+    ],
+    stage: 700,
+    tile: { view: 'choosing', auto: 'fix', top: true, scale: 0.84 },
+  },
+  'stop-to-a-safe-state': {
+    name: 'Stop to a safe state',
+    blurb: 'Stop does not cut the agent off mid-item. It finishes the one in hand, shows where things stand, and lets you go on or go back.',
+    Demo: SafeStopDemo,
+    states: [
+      { id: 'running', label: 'Running' },
+      { id: 'stopping', label: 'Stopping' },
+      { id: 'stopped', label: 'Stopped' },
+      { id: 'undone', label: 'Undone' },
+      { id: 'done', label: 'Done' },
+    ],
+    autos: ['stop', 'resume', 'undo'],
+    useWhen: 'An agent works through a batch, and a stop halfway could leave a record half-changed.',
+    does: [
+      'Gives each item its own cell of a slim bar, so the run reads at a glance: done, in hand, not started.',
+      'On Stop, finishes the item in hand first, and the key says "Stopping" until it has.',
+      'Then says where things stand, right under the cells: how many are done, how many were never touched.',
+      'Makes one promise in words: nothing was left half-done.',
+      'Turns Stop into Resume and opens Undo beside it. Undo drains the cells back, the last one first.',
+    ],
+    tile: { view: 'stopped', auto: 'stop', scale: 0.88 },
+  },
+  'plan-that-ticks-off': {
+    name: 'Plan that ticks off',
+    blurb: 'The agent’s plan, ticking off as it goes. When it needs you, the question opens inside the step it holds up.',
+    Demo: PlanDemo,
+    states: [
+      { id: 'running', label: 'Running' },
+      { id: 'asking', label: 'Asks you' },
+      { id: 'second', label: 'Second question' },
+      { id: 'resumed', label: 'Goes on' },
+      { id: 'done', label: 'Done' },
+    ],
+    autos: ['answer'],
+    useWhen: 'An agent works through several steps and sometimes cannot go on without a decision from you.',
+    does: [
+      'Lists the steps and ticks them off, with the one in progress lit.',
+      'Puts the question inside the step that waits, in the same card, not in a second one.',
+      'Keeps colour to one small amber ring on that step. The corner says “Waiting for you” in plain white.',
+      'Makes each choice a whole row to press. One click answers and brings the next question.',
+      'Names the agent’s own pick in a whisper, offers a row to type your own, and one way to skip.',
+      'Leaves your answers under the step, and goes on.',
+    ],
+    stage: 640,
+    tile: { view: 'asking', auto: 'answer', top: true, scale: 0.88 },
+  },
+  'low-confidence-highlight': {
+    name: 'Low-confidence highlight',
+    blurb: 'The agent marks what it is not sure of. You settle each one with a click and leave the rest alone.',
+    Demo: LowConfidenceDemo,
+    states: [
+      { id: 'checking', label: 'Two to check' },
+      { id: 'one-left', label: 'One left' },
+      { id: 'checked', label: 'All checked' },
+      { id: 'saved', label: 'Saved' },
+    ],
+    autos: ['check'],
+    useWhen: 'An agent reads or fills many fields, most of them right, and a person checks the result.',
+    does: [
+      'Leaves what it is sure of as plain text, so the eye goes only where it is needed.',
+      'Offers both readings as keys of the same weight, and a way to type a third.',
+      'Lights only what is in doubt: the one digit or the one word where the two readings differ. Nobody has to compare them letter by letter.',
+      'Says why it is not sure in a few grey words under the keys. No tinted box round the row.',
+      'Counts what is left in the corner, and lights Save once nothing is.',
+      'A settled value can be opened again with a click, so a slip is not final.',
+      'On a phone or a narrow card the label goes over its value, so both readings stay whole.',
+    ],
+    tile: { view: 'checking', auto: 'check', top: true, scale: 0.88 },
+  },
+  'prompt-box': {
+    name: 'Prompt box',
+    blurb: 'Where you tell the agent what to do. It keeps taking messages while the agent works, and lines them up.',
+    Demo: PromptBoxDemo,
+    states: [
+      { id: 'empty', label: 'Empty' },
+      { id: 'typing', label: 'Ready to send' },
+      { id: 'running', label: 'Agent working' },
+      { id: 'queued', label: 'One queued' },
+    ],
+    autos: ['send'],
+    useWhen: 'People talk to an agent that takes a while, and think of the next thing before it is done.',
+    does: [
+      'Grows with the text, up to six lines, then scrolls inside.',
+      'Lights the send button once there is something to send. Enter sends, Shift and Enter makes a new line.',
+      'Shows the shortcut once you type: “Enter ↵” comes out from behind the button and settles beside it.',
+      'Shows attached files as chips in the box, each with a way to remove it.',
+      'While the agent works, Stop splits off from Send like a drop and settles beside it. Send never moves.',
+      'Or, with one setting, Stop takes Send’s place while there is nothing to send.',
+      'Takes a message sent in the meantime and holds it above the box as “Next”, until its turn.',
+    ],
+    variants: [
+      { id: 'replace', label: 'Replace' },
+      { id: 'beside', label: 'Droplet' },
+    ],
+    tile: { view: 'typing', auto: 'send' },
+  },
+  'dry-run-preview': {
+    name: 'Dry-run preview',
+    blurb: 'The agent rehearses a big action on your real data and shows what would change. Nothing happens until you say so.',
+    Demo: DryRunDemo,
+    states: [
+      { id: 'rehearsing', label: 'Rehearsing' },
+      { id: 'ready', label: 'Ready' },
+      { id: 'running', label: 'Running' },
+      { id: 'done', label: 'Done' },
+      { id: 'cancelled', label: 'Cancelled' },
+    ],
+    autos: ['run', 'cancel'],
+    useWhen: 'One instruction touches hundreds of records, and a mistake would be slow to undo.',
+    does: [
+      'Says how many records would change, as one large number.',
+      'Shows two real records, before and after, and how many more there are. While it rehearses, a skeleton holds their place.',
+      'Points out what it would leave alone, and why.',
+      'Keeps “Nothing changed yet” in the corner until you run it for real.',
+      'Run for real counts the same number up again, this time as it happens.',
+    ],
+    tile: { view: 'ready', auto: 'run', top: true, scale: 0.88 },
+  },
+  'approval-inbox': {
+    name: 'Approval inbox',
+    blurb: 'Everything that waits for you, in one stack. Decide the top one and the next moves up.',
+    Demo: ApprovalInboxDemo,
+    states: [
+      { id: 'stack', label: 'Stack' },
+      { id: 'list', label: 'List' },
+      { id: 'decided', label: 'One decided' },
+      { id: 'empty', label: 'All clear' },
+    ],
+    autos: ['approve', 'clear'],
+    useWhen: 'Several agents ask for a yes through the day, and the requests would otherwise be scattered.',
+    does: [
+      'Piles every request in one place and counts them beside the title.',
+      'Shows one at a time: what it is, and why it waits.',
+      'Gives Approve and Decline the same weight. No swipe: a risky action should take a deliberate click.',
+      'Lifts a decided card off the pile and moves the next one up.',
+      'Spreads into a list to decide in any order, and keeps the last decision in a line with Undo.',
+    ],
+    tile: { view: 'stack', auto: 'clear', scale: 0.88 },
+  },
+  'thinking-line': {
+    name: 'Thinking line',
+    blurb: 'One line says what the agent is doing right now. Open it to follow every step.',
+    Demo: ThinkingLineDemo,
+    states: [
+      { id: 'thinking', label: 'Thinking' },
+      { id: 'open', label: 'Trail open' },
+      { id: 'done', label: 'Done' },
+      { id: 'trail', label: 'Done, trail open' },
+      { id: 'stopped', label: 'Stopped' },
+    ],
+    autos: ['open', 'stop'],
+    useWhen: 'The agent needs more than a second or two before it answers.',
+    does: [
+      'Names the step in progress in a few words, and swaps the words as the work moves on.',
+      'Counts the seconds, so a long wait still looks alive.',
+      'Opens into a trail: the live step, the one before it, and the earlier ones tucked behind one row.',
+      'Folds into “Thought for 7s” when the answer starts. The trail stays one click away.',
+      'Keeps a Stop button at the far end of the row, where it never moves, and says how far it got when stopped.',
+    ],
+    tile: { view: 'open', auto: 'open' },
+  },
+  'decide-first': {
+    name: 'Decide first, then reveal',
+    blurb: 'You make your call before you see the agent’s. Then the two sit side by side.',
+    Demo: DecideFirstDemo,
+    states: [
+      { id: 'deciding', label: 'Deciding' },
+      { id: 'agree', label: 'You agree' },
+      { id: 'differ', label: 'You differ' },
+      { id: 'settled', label: 'Settled' },
+    ],
+    autos: ['agree', 'differ'],
+    useWhen: 'A person reviews what an agent decided, and seeing its answer first would pull them toward it.',
+    does: [
+      'Keeps the agent’s call off the card until you have made yours.',
+      'Asks for your call first, with every choice at the same weight.',
+      'Shows both calls once you have made yours, and says plainly when they differ.',
+      'On a difference it asks once more, then records whose call stood.',
+    ],
+    tile: { view: 'deciding', auto: 'differ', scale: 0.88 },
+  },
+  'autonomy-dial': {
+    name: 'Autonomy dial',
+    blurb: 'One knob sets how much the agent does alone. The list under it shows what that means.',
+    Demo: AutonomyDialDemo,
+    states: [
+      { id: 'suggest', label: 'Suggest' },
+      { id: 'ask-first', label: 'Ask first' },
+      { id: 'act-and-tell', label: 'Act and tell' },
+      { id: 'on-its-own', label: 'On its own' },
+      { id: 'by-hand', label: 'Set by hand' },
+    ],
+    autos: ['raise', 'lower'],
+    useWhen: 'People want different amounts of help, and trust grows over time.',
+    does: [
+      'Puts every level on one scale, from suggesting to acting alone.',
+      'Shows what each level means for real actions, so nobody has to guess.',
+      'Keeps asking before what cannot be undone, at the highest level too.',
+      'Lets one action be set by hand from a menu at the end of its row. It keeps that when the dial turns.',
+      'Turns by drag, by a click on a level’s name, and by the arrow keys.',
+    ],
+    tile: { view: 'act-and-tell', auto: 'raise', top: true, scale: 0.88 },
+  },
+  'autonomy-rail': {
+    name: 'Autonomy rail',
+    blurb: 'A knob rolls along a rail to set how much the agent does alone. The list under it shows what that means.',
+    Demo: AutonomyRailDemo,
+    states: [
+      { id: 'suggest', label: 'Suggest' },
+      { id: 'ask-first', label: 'Ask first' },
+      { id: 'act-and-tell', label: 'Act and tell' },
+      { id: 'on-its-own', label: 'On its own' },
+      { id: 'by-hand', label: 'Set by hand' },
+    ],
+    autos: ['raise', 'lower'],
+    useWhen: 'The same choice as the autonomy dial, in a panel or a sidebar with little height to spare.',
+    does: [
+      'Puts every level on one rail, from suggesting to acting alone, in a third of the dial’s height.',
+      'Rolls the knob one full turn from stop to stop, so its mark always lands on the level’s name.',
+      'Shows what each level means for real actions, and keeps asking before what cannot be undone.',
+      'Lets one action be set by hand from a menu at the end of its row. It keeps that when the knob moves.',
+      'Moves by drag, by a press on the rail or a level’s name, and by the arrow keys.',
+    ],
+    tile: { view: 'act-and-tell', auto: 'raise', top: true, scale: 0.88 },
+  },
+  'source-linked-claims': {
+    name: 'Source-linked claims',
+    blurb: 'Every claim in an answer opens the passage it came from. A line with no source says so.',
+    Demo: SourcedAnswerDemo,
+    states: [
+      { id: 'thinking', label: 'Thinking' },
+      { id: 'answer', label: 'Answer' },
+      { id: 'source', label: 'Source open' },
+      { id: 'no-source', label: 'No source' },
+    ],
+    autos: ['open'],
+    useWhen: 'An answer carries numbers or names somebody will act on.',
+    does: [
+      'Puts a numbered chip after each claim. Hover the words or the chip to peek, click to keep the card open.',
+      'Shows the passage word for word, with the part that carries the claim lit up.',
+      'Marks a line the agent could not back, and counts those lines under the answer.',
+    ],
+    tile: { view: 'source', auto: 'open' },
+  },
+  'risk-tiered-approval': {
+    name: 'Risk-tiered approval',
+    blurb: 'Small actions run on their own. Only the risky one stops and waits for you.',
+    Demo: RiskTiersDemo,
+    states: [
+      { id: 'running', label: 'Running' },
+      { id: 'waiting', label: 'Waits for you' },
+      { id: 'approved', label: 'Approved' },
+      { id: 'declined', label: 'Declined' },
+    ],
+    autos: ['approve', 'decline'],
+    useWhen: 'An agent does many things a day and people have stopped reading what they approve.',
+    does: [
+      'Sorts every action into a tier, so most never ask.',
+      'Names the rule that stopped the one that waits.',
+      'Gives Approve and Decline the same weight, so the layout never pushes toward yes.',
+    ],
+    tile: { view: 'waiting', auto: 'approve', top: true, whole: true, scale: 0.88 },
+  },
+  'undo-window': {
+    name: 'Undo window',
+    blurb: 'The agent acts on its own, tells you, and gives you ten seconds to take it back.',
+    Demo: UndoWindowDemo,
+    states: [
+      { id: 'counting', label: 'Counting' },
+      { id: 'undone', label: 'Undone' },
+      { id: 'kept', label: 'Kept' },
+    ],
+    autos: ['undo'],
+    useWhen: 'An action is cheap to reverse for a moment, so asking first would cost more than it saves.',
+    does: [
+      'Says what was done, in the past tense, with the one detail that matters.',
+      'Counts down on a dial and stops the clock while your pointer is on it.',
+      'After the window the button leaves, so nothing promises an undo that no longer works.',
+    ],
+    centered: true,
+    variants: [
+      { id: 'alone', label: 'Alone' },
+      { id: 'stack', label: 'Stack' },
+    ],
+    tile: { view: 'counting', auto: 'undo', variant: 'stack' },
+  },
+  'clarifying-question': {
+    name: 'Clarifying question',
+    blurb: 'The agent stops before it acts and asks one thing, with three answers at most.',
+    Demo: ClarifyingQuestionDemo,
+    states: [
+      { id: 'thinking', label: 'Thinking' },
+      { id: 'asking', label: 'Asking' },
+      { id: 'searching', label: 'Searching' },
+      { id: 'no-match', label: 'No match' },
+      { id: 'picked', label: 'Picked' },
+    ],
+    autos: ['pick', 'search'],
+    useWhen: 'A request can mean two things and a wrong guess costs more than one question.',
+    does: [
+      'Asks one question, in the agent’s own line.',
+      'Gives two real choices and a search, never more than three rows.',
+      'Shows the one detail that tells the choices apart.',
+      'The third row searches everyone else: type, and a panel drops with matches.',
+      'The two choices stay clickable while you search.',
+    ],
+    stage: 700,
+    tile: { view: 'asking', auto: 'pick', scale: 0.88 },
+  },
+  'failed-step': {
+    name: 'Failed step',
+    blurb: 'A run stops at the step that broke, says why, and picks up from there.',
+    Demo: RunStepsDemo,
+    states: [
+      { id: 'running', label: 'Running' },
+      { id: 'needs-you', label: 'Needs you' },
+      { id: 'done', label: 'Done' },
+      { id: 'skipped', label: 'Skipped' },
+    ],
+    autos: ['retry', 'skip'],
+    useWhen: 'An agent runs several steps and one can fail without undoing the rest.',
+    does: [
+      'Says why in one plain sentence, and what is safe.',
+      'Asks once, with two ways forward.',
+      'Keeps the finished steps. Retry starts at the broken one.',
+    ],
+    tile: { view: 'needs-you', auto: 'retry', top: true, scale: 0.88 },
+  },
+  'step-states': {
+    name: 'Step states',
+    blurb: 'Every run as a row of small marks, one for each step, so a list of runs reads at a glance: what is done, what runs, what waits for you.',
+    Demo: StepStatesDemo,
+    states: [
+      { id: 'mixed', label: 'Mixed' },
+      { id: 'approved', label: 'Approved' },
+      { id: 'done', label: 'Done' },
+    ],
+    autos: ['approve'],
+    useWhen: 'An agent runs the same steps over many items, and a person watches several runs at once.',
+    does: [
+      'Gives each state its own mark: not started, running, waits for you, failed, skipped, done.',
+      'Lines the marks up in one column, so the eye reads down the list, not across each row.',
+      'Says where each run stands in one line under its name, typed in as it changes.',
+      'Saves amber for the one thing a person must do, and puts an Approve key right there.',
+      'Counts the runs that wait for you in the corner, then turns green when all are through.',
+    ],
+    tile: { view: 'mixed', auto: 'approve', top: true, scale: 0.88 },
+  },
+  'agent-handoff': {
+    name: 'Agent handoff',
+    blurb: 'The agent hands a job to a person with a short packet: why it stopped, what it found, what it would do. Then it takes the job back.',
+    Demo: AgentHandoffDemo,
+    states: [
+      { id: 'waiting', label: 'Waiting' },
+      { id: 'picked', label: 'Picked up' },
+      { id: 'back', label: 'Back with agent' },
+      { id: 'done', label: 'Done' },
+    ],
+    autos: ['pickup', 'approve', 'decline'],
+    useWhen: 'An agent reaches a step it may not take alone, like a refund over its limit, and a named person has to decide.',
+    does: [
+      'Says why it stopped in one line, with the limit it hit.',
+      'Hands over a packet of the facts the person needs, so they decide without opening anything else.',
+      'Shows who holds the job right now, and moves a dot along the line when it changes hands.',
+      'Puts the agent\'s pick on the light key, and keeps the other way out one tap away.',
+      'Takes the job back, then folds the whole card into one line: what it did and who was told.',
+      'Keeps the details one tap away under that line, and lets you dismiss it.',
+    ],
+    tile: { view: 'picked', auto: 'approve', top: true, whole: true, scale: 0.88 },
+  },
+  'hand-over': {
+    name: 'Hand over to a person',
+    blurb: 'Inside a chat, the agent offers a person for what it should not decide alone, passes on a short brief, and steps back while they talk.',
+    Demo: HandOverDemo,
+    stage: 680,
+    states: [
+      { id: 'offered', label: 'Offered' },
+      { id: 'brief', label: 'Brief' },
+      { id: 'waiting', label: 'Waiting' },
+      { id: 'joined', label: 'Joined' },
+      { id: 'back', label: 'Back with agent' },
+      { id: 'offline', label: 'Nobody online' },
+    ],
+    autos: ['handoff', 'back'],
+    useWhen: 'A chat agent reaches a call it should not make alone, like who owns a team, and a person from your side should step in and talk.',
+    does: [
+      'Asks once, with two equal keys: bring in a person, or keep going.',
+      'Opens into who is coming and the brief they get, three short lines you read and edit before it goes, so nobody asks you again.',
+      'Keeps working on what it can while the person is on the way, and says so in one quiet line.',
+      'Gives the person their name and mark in the chat, and steps back to a strip with Hand back.',
+      'Takes the job back with one line on what the person did.',
+      'Says plainly when nobody is online and when the team will reply, and leaves it for them.',
+    ],
+    tile: { view: 'joined', auto: 'handoff', top: true, scale: 0.8 },
+  },
+  'tool-permissions': {
+    name: 'Tool permissions',
+    blurb: 'Each tool the agent can use is set to Allow, Ask or Off. When it asks, the answer can change the panel right where you see it.',
+    Demo: ToolPermissionsDemo,
+    stage: 720,
+    states: [
+      { id: 'resting', label: 'Resting' },
+      { id: 'asking', label: 'Asking' },
+      { id: 'allowed', label: 'Always allowed' },
+    ],
+    autos: ['always', 'once', 'deny'],
+    useWhen: 'An agent works with tools that read, change or send things, and people need a say in which it may use alone.',
+    does: [
+      'Groups the tools by what they touch: looking up, changing, talking to people.',
+      'Gives every tool the same three-way switch, so the panel reads down one column.',
+      'Opens the agent\'s request in the panel itself, with the thing it wants to send.',
+      'Makes Allow once the light key, the safe pick, and keeps Always allow one step away.',
+      'Shows what Always allow changed: the row\'s switch slides and the row lights up for a moment.',
+    ],
+    tile: { view: 'asking', auto: 'always', top: true, scale: 0.88 },
+  },
+  'confidence-threshold': {
+    name: 'Confidence threshold',
+    blurb: 'A fader sets how sure the agent must be to act alone. Its past decisions stand above it as dots, and every one answers as you drag.',
+    Demo: ConfidenceFaderDemo,
+    states: [
+      { id: 'default', label: '85%' },
+      { id: 'strict', label: 'Strict' },
+      { id: 'loose', label: 'Loose' },
+    ],
+    autos: ['sweep'],
+    useWhen: 'An agent scores how sure it is, and a person decides where it may act alone and where it must ask.',
+    does: [
+      'Shows the cost of a setting on real past decisions, not on a promise.',
+      'Colours each decision by where it would go: white on its own, amber to you.',
+      'Marks the calls that turned out wrong, and turns them red where they would slip through.',
+      'Counts all three under the fader, rolling like a mechanical counter.',
+      'Answers a drag at once, and a click or a key with a glide and a ripple up each column.',
+    ],
+    tile: { view: 'default', auto: 'sweep', top: true, scale: 0.88 },
+  },
+  'connect-a-source': {
+    name: 'Connect a source',
+    blurb: 'One row per tool the agent can read, with what it will look for there. Connecting turns the key into Cancel, then a check, and the agent starts looking.',
+    Demo: ConnectSourcesDemo,
+    stage: 640,
+    states: [
+      { id: 'empty', label: 'Empty' },
+      { id: 'connecting', label: 'Connecting' },
+      { id: 'connected', label: 'Connected' },
+      { id: 'asking', label: 'Asking an admin' },
+      { id: 'asked-admin', label: 'Asked admin' },
+      { id: 'failed', label: 'Failed' },
+    ],
+    autos: ['connect', 'ask', 'retry'],
+    useWhen: 'An agent needs a team\'s tools before it can work, and some of them only an admin may connect.',
+    does: [
+      'Says on every row what the agent will look for there, before anyone connects it.',
+      'Turns one key into the next thing it can do: Connect, Cancel, a drawn check. Never a greyed copy of itself.',
+      'Shows what a source opened up the moment it is in, then what the agent is looking for there.',
+      'Keeps what it reads and what it never does one press away, under the name.',
+      'Lets a person ask the admin with a ready line they can change, then shows the ask and what is missing until it lands.',
+      'Lets Continue work from one source on; pressed with none, it lights the rows instead of going grey.',
+    ],
+    tile: { view: 'empty', auto: 'connect', top: true, whole: true, scale: 0.88 },
+  },
+  'found-for-you': {
+    name: 'Found for you',
+    blurb: 'What the agent found in a connected tool, one finding at a time, with the words it read and why it picked them. Use it, skip it, or say which doc wins.',
+    Demo: FoundForYouDemo,
+    stage: 640,
+    states: [
+      { id: 'found', label: 'Found' },
+      { id: 'asking', label: 'Keep in sync?' },
+      { id: 'synced', label: 'Synced' },
+      { id: 'conflict', label: 'Conflict' },
+      { id: 'none', label: 'Nothing found' },
+      { id: 'searching', label: 'Pointing to it' },
+    ],
+    autos: ['use', 'pick'],
+    useWhen: 'An agent pulls facts from a team’s docs, and a person should see each source before the agent relies on it.',
+    does: [
+      'Leads each finding with why the agent picked it, then the doc’s words with its name and age under them. Where it lives is one press away.',
+      'Gives Use this and Not this the same weight. The pressed key takes the row, then asks once whether to keep it in sync.',
+      'When two docs disagree, marks only the words that differ and lets one press pick the source of truth.',
+      'Folds a settled finding to one line with a Change key that brings it back, and the next one rises in.',
+      'When nothing is found, offers to search for the doc in place or to skip it for now.',
+    ],
+    tile: { view: 'found', auto: 'use', top: true, scale: 0.88 },
+  },
+  'while-you-were-away': {
+    name: 'While you were away',
+    blurb: 'What the agent did while you were gone, in one sentence and three tiers of risk. Open a tier to see each change, undo what you still can, and answer what waits.',
+    Demo: WhileAwayDemo,
+    stage: 680,
+    states: [
+      { id: 'summary', label: 'Summary' },
+      { id: 'open', label: 'Open' },
+      { id: 'undone', label: 'Undone' },
+      { id: 'waiting', label: 'Waits for you' },
+      { id: 'caught-up', label: 'Caught up' },
+      { id: 'quiet', label: 'Quiet' },
+    ],
+    autos: ['open', 'undo'],
+    useWhen: 'An agent keeps working while people are away, and they need to know what changed when they come back, without reading a log.',
+    does: [
+      'Leads with one sentence from the agent on what matters, typed in.',
+      'Sorts everything else into three tiers by risk: what it did on its own, what can still be undone, and what waits for you. Each says how many and the latest one. Only what waits is amber.',
+      'Opens a tier to its list: what changed, what set it off, and when. Undo sits on every change that can still be taken back.',
+      'Folds an undone change to its first line, with Redo in the same place.',
+      'Gives Approve and Decline the same weight. The answer takes the row, and the tier says what you decided.',
+      'Marks it all as seen in one press. What still waits stays on the card; once nothing does, the card eases down to “All caught up”.',
+      'When nothing happened, says so in one line and nothing else.',
+    ],
+    tile: { view: 'summary', auto: 'undo', top: true, scale: 0.88 },
+  },
+};

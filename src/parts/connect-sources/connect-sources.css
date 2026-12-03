@@ -1,0 +1,913 @@
+/* How far the light has come on its way round a tile that is connecting. */
+@property --cs-turn {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.cs {
+  --cs-surface: #1b1b1b;
+  --cs-text: #f2f2f2;
+  --cs-soft: rgba(214, 214, 214, 0.62);
+  --cs-faint: rgba(255, 255, 255, 0.36);
+  /* The one accent: a source that waits for a person, the admin. */
+  --cs-amber: #e6c27a;
+  --cs-green: #6ee7a0;
+  --cs-red: #f29a9a;
+  --cs-red-light: #f7b4b4;
+  --cs-out: var(--kit-quint);
+  --cs-drawer: var(--kit-drawer);
+  --cs-leave: var(--kit-exit);
+
+  width: 100%;
+  max-width: 420px;
+  padding: 20px;
+  box-sizing: border-box;
+  border-radius: 20px;
+  background: var(--cs-surface);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  color: var(--cs-text);
+  font-size: 14px;
+  text-align: left;
+  animation: cs-in 460ms var(--cs-out) backwards;
+  container-type: inline-size;
+}
+
+.cs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cs-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 24px;
+}
+/* The corner counts what is connected. Only the digit that changes moves. */
+.cs-pill {
+  flex-shrink: 0;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--cs-soft);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* The sources -----------------------------------------------------------------------
+   One row each: the tool's icon, its name with a chevron, one line under it, and one key at the far end. */
+
+.cs-list {
+  display: grid;
+  margin-top: 10px;
+}
+.cs-item {
+  animation: cs-in 420ms var(--cs-out) backwards;
+}
+.cs-item:nth-child(2) {
+  animation-delay: 36ms;
+}
+.cs-item:nth-child(3) {
+  animation-delay: 72ms;
+}
+.cs-item:nth-child(4) {
+  animation-delay: 108ms;
+}
+.cs-row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+}
+/* The row's hover: the whole row lights while the pointer is on its name. */
+.cs-row::before {
+  content: '';
+  position: absolute;
+  inset: 2px -8px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.045);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--kit-hover) ease;
+}
+@media (hover: hover) {
+  .cs-row:has(.cs-open:hover)::before {
+    opacity: 1;
+  }
+}
+/* Continue pressed with nothing connected: the rows light one after the other, top to bottom. */
+.cs-light {
+  position: absolute;
+  inset: 2px -8px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  opacity: 0;
+  pointer-events: none;
+  animation: cs-nudge 760ms ease calc(var(--cs-i) * 70ms) backwards;
+}
+
+/* The tile: the tool's icon on a soft square. Grey until connected; white once it is. */
+.cs-tile {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--cs-soft);
+  transition:
+    color 300ms ease,
+    background-color 300ms ease;
+}
+.cs-tile svg {
+  width: 18px;
+  height: 18px;
+}
+/* While it connects, one soft light travels round the edge of the tile. */
+.cs-tile::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  padding: 1.5px;
+  border-radius: 11px;
+  background: conic-gradient(
+    from var(--cs-turn),
+    rgba(255, 255, 255, 0) 0deg,
+    rgba(255, 255, 255, 0) 190deg,
+    rgba(255, 255, 255, 0.92) 340deg,
+    rgba(255, 255, 255, 0) 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 320ms ease;
+  animation: cs-turn 1500ms linear infinite paused;
+}
+.cs-row[data-status='connecting'] .cs-tile {
+  color: var(--cs-text);
+}
+.cs-row[data-status='connecting'] .cs-tile::before {
+  opacity: 1;
+  animation-play-state: running;
+}
+.cs-row[data-status='connected'] .cs-tile {
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--cs-text);
+}
+.cs-row[data-status='failed'] .cs-tile {
+  background: color-mix(in srgb, var(--cs-red) 15%, transparent);
+  color: var(--cs-red);
+}
+
+.cs-main {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  justify-items: start;
+}
+/* The name is the button that opens what the agent reads there. The chevron is always there and turns over when open. */
+.cs-open {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cs-text);
+  font: inherit;
+  font-weight: 500;
+  line-height: 20px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* A bigger target than the words, without moving them. */
+.cs-open::after {
+  content: '';
+  position: absolute;
+  inset: -10px -12px -6px -60px;
+}
+.cs-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.cs-chev {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  color: var(--cs-faint);
+  transition:
+    transform 340ms var(--cs-out),
+    color var(--kit-hover) ease;
+}
+.cs-item[data-open='true'] .cs-chev {
+  transform: rotate(180deg);
+}
+@media (hover: hover) {
+  .cs-open:hover .cs-chev {
+    color: var(--cs-text);
+  }
+}
+.cs-open:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* The line under the name. It hands over the way the house skeleton does: both layers fade across each
+   other in place, the one leaving going a touch soft. Nothing slides. */
+.cs-line {
+  position: relative;
+  display: grid;
+  min-height: 18px;
+  max-width: 100%;
+  color: var(--cs-faint);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+.cs-line-now,
+.cs-line-gone {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.cs-line-now[data-fresh='true'] {
+  animation: cs-reveal 250ms ease-in-out backwards;
+}
+.cs-line-gone {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  pointer-events: none;
+  user-select: none;
+  animation: cs-conceal 250ms ease-in-out forwards;
+}
+.cs-row[data-status='connected'] .cs-line,
+.cs-row[data-status='failed'] .cs-line {
+  color: var(--cs-soft);
+}
+/* Waiting for the admin: the card's one amber mark. */
+.cs-waits {
+  color: var(--cs-amber);
+}
+/* The house skeleton: a round bar with a slow light through it, where the words will be. */
+.cs-bone {
+  display: block;
+  height: 12px;
+  margin-top: 3px;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.08) 25%,
+    rgba(255, 255, 255, 0.15) 50%,
+    rgba(255, 255, 255, 0.08) 75%
+  );
+  background-size: 200% 100%;
+  animation: cs-bone 2.4s ease-in-out infinite;
+}
+
+/* The third line: what the agent looks for right now, or what is missed while the admin has not answered. */
+.cs-third {
+  padding-top: 2px;
+  color: var(--cs-faint);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+.cs-letter {
+  animation: cs-letter 1ms linear backwards;
+  animation-delay: calc(var(--cs-k) * var(--cs-tick));
+}
+/* While the agent looks, a soft band of light crosses its words. */
+.cs-typed[data-shine='true'] {
+  background-image: linear-gradient(100deg, var(--cs-soft) 36%, #fff 50%, var(--cs-soft) 64%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: cs-shimmer 2200ms linear infinite;
+}
+
+/* The far end --------------------------------------------------------------------
+   One key that turns into the next thing it can do: Connect, Cancel, a drawn check. Ask an admin, Cancel, Remind.
+   It sits at the middle of the name and its line. */
+
+.cs-end {
+  display: grid;
+  flex-shrink: 0;
+  align-items: center;
+  justify-items: end;
+  margin-top: 4px;
+  margin-left: auto;
+}
+.cs-end > * {
+  grid-area: 1 / 1;
+}
+/* A raised key at the small size: lit from above, a fine edge, a soft shadow under it. */
+.cs-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  padding: 0 11px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 9px;
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  color: var(--cs-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    background-image var(--kit-hover) ease,
+    box-shadow 260ms ease,
+    color var(--kit-hover) ease,
+    opacity 160ms ease,
+    padding 340ms var(--cs-out),
+    transform 160ms var(--cs-out);
+}
+@media (hover: hover) {
+  .cs-key:hover {
+    background-color: rgba(255, 255, 255, 0.13);
+  }
+}
+.cs-key:active {
+  transform: var(--kit-press-key);
+}
+/* Remind: a text button, no box until the pointer is on it. */
+.cs-key[data-look='quiet'] {
+  margin-right: -8px;
+  padding: 0 8px;
+  border-radius: 8px;
+  background-color: rgba(255, 255, 255, 0);
+  background-image: none;
+  box-shadow: none;
+  color: var(--cs-soft);
+}
+@media (hover: hover) {
+  .cs-key[data-look='quiet']:hover {
+    background-color: rgba(255, 255, 255, 0.06);
+    color: var(--cs-text);
+  }
+}
+.cs-key[data-look='quiet']:active {
+  transform: var(--kit-press-chip);
+}
+/* Connected: the key closes its own width and fades, and the check grows in where it stood. */
+.cs-key[data-gone='true'] {
+  padding: 0;
+  opacity: 0;
+  box-shadow: none;
+  pointer-events: none;
+}
+.cs-words {
+  display: inline-block;
+  transition: width 340ms var(--cs-out);
+}
+.cs-words-now {
+  display: inline-block;
+}
+.cs-words-now[data-fresh='true'] {
+  animation: cs-in 340ms var(--cs-out) 60ms backwards;
+}
+.cs-done {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--cs-green) 13%, transparent);
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease;
+  pointer-events: none;
+}
+.cs-done svg,
+.cs-started-check svg {
+  width: 18px;
+  height: 18px;
+}
+.cs-done path,
+.cs-started-check path {
+  fill: none;
+  stroke: var(--cs-green);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.cs-done[data-on='true'] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 300ms var(--cs-out) 140ms,
+    transform 360ms var(--cs-out) 140ms;
+}
+.cs-done[data-on='true'] path,
+.cs-started-check path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 360ms var(--cs-out) 320ms;
+}
+.cs-started-check path {
+  transition: none;
+  animation: cs-draw 360ms var(--cs-out) 200ms backwards;
+}
+.cs-key:focus-visible,
+.cs-quiet:focus-visible,
+.cs-send:focus-visible,
+.cs-go:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+/* Blocks that come and go ---------------------------------------------------------
+   Each block makes its own room, then rises into it. Leaving, it fades first and the room closes after. */
+
+.cs-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--cs-drawer);
+}
+.cs-fold[data-open='true'] {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+.cs-fold-in {
+  min-height: 0;
+  /* Room at the sides for focus rings and the keys' shadows, which the fold would cut off. */
+  margin: 0 -6px;
+  padding: 0 6px;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease;
+}
+.cs-fold[data-open='true'] > .cs-fold-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 320ms var(--cs-out) 70ms,
+    transform 440ms var(--cs-out) 70ms;
+}
+.cs-main .cs-fold {
+  width: 100%;
+}
+
+/* The request to the admin -------------------------------------------------------
+   Opens under the row: who it goes to, and the agent's ready line in a field to edit, with a round send. */
+
+.cs-ask {
+  margin: 2px 0 10px;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+}
+.cs-to {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 18px;
+}
+.cs-badge {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--cs-text);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.cs-to-name {
+  font-weight: 500;
+  white-space: nowrap;
+}
+.cs-to-role {
+  overflow: hidden;
+  color: var(--cs-faint);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* The field: sunk into the box, its edge brightening under the pointer and more so while it is typed in. */
+.cs-field {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 5px 5px 5px 12px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.22);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  transition:
+    box-shadow var(--kit-hover) ease,
+    background-color var(--kit-hover) ease;
+}
+@media (hover: hover) {
+  .cs-field:hover {
+    background-color: rgba(0, 0, 0, 0.16);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  }
+}
+.cs-field:focus-within {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+.cs-field textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 19px;
+  margin: 0;
+  padding: 4px 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--cs-text);
+  font: inherit;
+  font-size: 13px;
+  line-height: 19px;
+  resize: none;
+  field-sizing: content;
+}
+/* Send: quiet while the field is empty, a lit white key once there is something to send. Never greyed out. */
+.cs-send {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--cs-soft);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease,
+    transform 160ms var(--cs-out);
+}
+.cs-send svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 2.2;
+}
+.cs-send[data-lit='true'] {
+  background: #ececec;
+  color: #121212;
+}
+@media (hover: hover) {
+  .cs-send:hover {
+    background: rgba(255, 255, 255, 0.13);
+    color: var(--cs-text);
+  }
+  .cs-send[data-lit='true']:hover {
+    background: #d2d2d2;
+    color: #121212;
+  }
+}
+.cs-send:active {
+  transform: var(--kit-press-icon);
+}
+
+/* What it reads and what it never does ----------------------------------------
+   A grey box with no border under the row: two labels, their lines in one column. */
+
+.cs-about {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  margin: 2px 0 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+}
+.cs-facts {
+  display: grid;
+  flex: 1;
+  grid-template-columns: auto 1fr;
+  column-gap: 24px;
+  row-gap: 10px;
+  min-width: 0;
+  margin: 0;
+  font-size: 13px;
+  line-height: 19px;
+}
+.cs-facts dt {
+  color: var(--cs-faint);
+}
+.cs-facts dd {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  color: var(--cs-soft);
+}
+/* Disconnect: a red text button, no box until the pointer is on it. */
+.cs-quiet {
+  flex-shrink: 0;
+  height: 28px;
+  margin: 0 -6px -4px 0;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--cs-red);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    transform 160ms var(--cs-out);
+}
+@media (hover: hover) {
+  .cs-quiet:hover {
+    background-color: color-mix(in srgb, var(--cs-red) 12%, transparent);
+    color: var(--cs-red-light);
+  }
+}
+.cs-quiet:active {
+  transform: var(--kit-press-chip);
+}
+
+/* The foot -------------------------------------------------------------------------
+   One white key. With a source connected it goes on; with none it lights the rows. Pressed, it gives way
+   in place to a line that names what the agent starts with. */
+
+.cs-foot {
+  display: grid;
+  margin-top: 12px;
+}
+.cs-foot > * {
+  grid-area: 1 / 1;
+}
+.cs-go {
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  background-color: #ececec;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 4px 10px -6px rgba(0, 0, 0, 0.5);
+  color: #121212;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    opacity 200ms ease,
+    transform 160ms var(--cs-out);
+}
+@media (hover: hover) {
+  .cs-go:hover {
+    background-color: #d2d2d2;
+  }
+}
+.cs-go:active {
+  transform: var(--kit-press-key);
+}
+.cs-foot[data-continued='true'] .cs-go {
+  opacity: 0;
+  transform: translateY(1px) scale(0.985);
+  pointer-events: none;
+}
+.cs-started {
+  display: flex;
+  outline: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--cs-soft);
+  font-size: 13px;
+  line-height: 18px;
+  pointer-events: none;
+}
+.cs-foot[data-continued='true'] .cs-started {
+  animation: cs-in 340ms var(--cs-out) 120ms backwards;
+}
+.cs-started-check {
+  display: grid;
+  place-items: center;
+}
+
+.cs-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A number that changes inside a text: only the digit moves, in from above when it falls and from below when it rises. */
+.cs-roll {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+  font-variant-numeric: tabular-nums;
+}
+.cs-roll-now {
+  display: inline-block;
+}
+.cs-roll-now[data-fresh='true'] {
+  animation: cs-roll-in 320ms var(--cs-out) backwards;
+}
+.cs-roll-gone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  user-select: none;
+  animation: cs-roll-out 180ms var(--cs-leave) forwards;
+}
+
+/* A phone, or any narrow card: a smaller tile, and a long line breaks rather than being cut. */
+@container (max-width: 340px) {
+  .cs-row {
+    gap: 10px;
+  }
+  .cs-tile {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+  }
+  .cs-tile::before {
+    border-radius: 10px;
+  }
+  .cs-line-now {
+    white-space: normal;
+    text-wrap: balance;
+  }
+  .cs-end {
+    margin-top: 2px;
+  }
+  .cs-facts {
+    column-gap: 16px;
+  }
+}
+@media (pointer: coarse) {
+  .cs-key {
+    height: 32px;
+  }
+  .cs-send {
+    width: 31px;
+    height: 31px;
+  }
+}
+
+@keyframes cs-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes cs-reveal {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+@keyframes cs-conceal {
+  to {
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+@keyframes cs-nudge {
+  30% {
+    opacity: 1;
+  }
+}
+@keyframes cs-letter {
+  from {
+    visibility: hidden;
+  }
+}
+@keyframes cs-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes cs-turn {
+  to {
+    --cs-turn: 360deg;
+  }
+}
+@keyframes cs-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+@keyframes cs-bone {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes cs-roll-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--cs-way) * 60%));
+  }
+}
+@keyframes cs-roll-out {
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--cs-way) * -60%));
+  }
+}
+
+/* A picture: no motion, with the band of light and the light round the tile caught halfway. */
+.cs[data-still='true'],
+.cs[data-still='true'] *,
+.cs[data-still='true'] *::before,
+.cs[data-still='true'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.cs[data-still='true'] .cs-typed[data-shine='true'] {
+  background-position: 50% 0;
+}
+.cs[data-still='true'] .cs-tile::before {
+  --cs-turn: 40deg;
+}
+.cs[data-still='true'] .cs-line-gone,
+.cs[data-still='true'] .cs-roll-gone {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs,
+  .cs *,
+  .cs *::before,
+  .cs *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+  .cs-typed[data-shine='true'] {
+    background-image: none;
+    color: inherit;
+  }
+  .cs-tile::before {
+    --cs-turn: 40deg;
+  }
+}

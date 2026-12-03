@@ -1,0 +1,737 @@
+.rf {
+  --rf-surface: #1b1b1b;
+  --rf-text: #f2f2f2;
+  --rf-soft: rgba(214, 214, 214, 0.62);
+  --rf-faint: rgba(255, 255, 255, 0.36);
+  --rf-green: #6ee7a0;
+  /* What arrives or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
+  --rf-out: var(--kit-quint);
+  /* Height: the curve of a drawer. */
+  --rf-drawer: var(--kit-drawer);
+  /* What leaves is short and starts at once. */
+  --rf-leave: var(--kit-exit);
+  --rf-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+
+  width: 100%;
+  max-width: 440px;
+  padding: 18px 20px 20px;
+  box-sizing: border-box;
+  border-radius: 20px;
+  background: var(--rf-surface);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  color: var(--rf-text);
+  font-size: 14px;
+  text-align: left;
+  animation: rf-in 460ms var(--rf-out) backwards;
+}
+
+.rf-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.rf-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 24px;
+}
+/* The corner counts: what was found, then how far the fixes are, then how many are done. */
+.rf-pill {
+  flex-shrink: 0;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--rf-soft);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 24px;
+  white-space: nowrap;
+  transition:
+    background-color 300ms ease,
+    color 300ms ease;
+}
+/* No ring: it is not a control. Focus reaches it from code, when the main key leaves and there is no review key, or from a click. */
+.rf-pill:focus {
+  outline: none;
+}
+.rf[data-phase='fixing'] .rf-pill,
+.rf[data-phase='stopping'] .rf-pill,
+.rf[data-phase='stopped'] .rf-pill {
+  color: var(--rf-text);
+}
+.rf[data-phase='done'] .rf-pill {
+  background: color-mix(in srgb, var(--rf-green) 13%, transparent);
+  color: var(--rf-green);
+}
+
+/* Text that changes ------------------------------------------------------- */
+
+.rf-swap {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+  white-space: nowrap;
+  transition: width 340ms var(--rf-out);
+}
+.rf-swap-now {
+  display: inline-block;
+}
+.rf-swap-now[data-fresh='true'] {
+  animation: rf-in 340ms var(--rf-out) 60ms backwards;
+}
+.rf-swap-gone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  user-select: none;
+  animation: rf-out 170ms var(--rf-leave) forwards;
+}
+
+/* As wide as the list of findings, so what is in it lines up with the rows and its hover is not cut off. */
+.rf-fold[data-wide='true'] {
+  margin: 0 -8px;
+}
+
+/* A number that changes inside a text: only the digit moves. It rolls like a counter,
+   in from above when the number falls and in from below when it rises. */
+.rf-roll {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+  font-variant-numeric: tabular-nums;
+}
+.rf-roll-now {
+  display: inline-block;
+}
+.rf-roll-now[data-fresh='true'] {
+  animation: rf-roll-in 320ms var(--rf-out) backwards;
+}
+.rf-roll-gone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  user-select: none;
+  animation: rf-roll-out 180ms var(--rf-leave) forwards;
+}
+/* A word that comes and goes inside a text ("all") opens and closes its own width, so its neighbours glide. */
+.rf-word {
+  display: inline-grid;
+  grid-template-columns: 0fr;
+  vertical-align: top;
+  opacity: 0;
+  transition:
+    grid-template-columns 320ms var(--rf-out),
+    opacity 170ms var(--rf-leave);
+}
+.rf-word[data-on='true'] {
+  grid-template-columns: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-columns 320ms var(--rf-out),
+    opacity 340ms var(--rf-out) 60ms;
+}
+.rf-word > span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: pre;
+}
+
+/* Blocks that come and go: each makes its own room, then rises into it. */
+.rf-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--rf-drawer);
+}
+.rf-fold[data-open='true'] {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+.rf-fold-in {
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease;
+}
+.rf-fold[data-open='true'] > .rf-fold-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 320ms var(--rf-out) 70ms,
+    transform 440ms var(--rf-out) 70ms;
+}
+
+/* The findings ---------------------------------------------------------------
+   One row each: a mark, what is wrong, and where. A row that was not picked folds away once the fixes start. */
+
+.rf-list {
+  margin: 10px -8px 0;
+  padding: 0;
+  list-style: none;
+}
+.rf-item {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows 320ms var(--rf-drawer),
+    opacity 200ms ease;
+  animation: rf-in 420ms var(--rf-out) backwards;
+  animation-delay: calc(var(--rf-i) * 40ms + 100ms);
+}
+.rf-item[data-gone='true'] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+.rf-item-in {
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  transition: background-color 300ms ease;
+}
+/* The fix in hand: its row is lit a little, and the light moves down the list as the fixes go. */
+.rf-item[data-mark='fixing'] > .rf-item-in {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+.rf-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding-right: 6px;
+}
+.rf-pick {
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 2px 8px 8px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.rf-pick:focus-visible,
+.rf-more:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: -2px;
+}
+@media (hover: hover) {
+  .rf-item-in:hover {
+    background-color: rgba(255, 255, 255, 0.04);
+  }
+  .rf-more:hover {
+    background-color: rgba(255, 255, 255, 0.06);
+    color: var(--rf-text);
+  }
+}
+
+/* The mark. Before the fixes start it is a box to tick: filled when picked, hollow when not.
+   Once they start it turns round and shows where the fix stands: a ring, a spinner, a drawn check. */
+.rf-mark {
+  position: relative;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  border-radius: 5px;
+  background-color: rgba(255, 255, 255, 0);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.2);
+  transition:
+    border-radius 340ms var(--rf-out),
+    background-color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease,
+    transform 340ms var(--rf-out);
+}
+.rf-pick:active .rf-mark {
+  transform: scale(0.9);
+  transition-duration: 120ms;
+}
+.rf-tick,
+.rf-spin {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+.rf-tick {
+  width: 12px;
+  height: 12px;
+  color: var(--rf-text);
+  transition: color var(--kit-hover) ease;
+}
+.rf-tick path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0s 160ms;
+}
+.rf-spin {
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  border-top-color: var(--rf-text);
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+/* Ticked is a quiet grey box with a white check, so the findings stay the loudest thing in the row. */
+.rf-item[data-mark='on'] .rf-mark {
+  background-color: rgba(255, 255, 255, 0.13);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0);
+}
+.rf-item[data-mark='on'] .rf-tick path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 260ms var(--rf-out);
+}
+.rf-item[data-mark='waiting'] .rf-mark,
+.rf-item[data-mark='fixing'] .rf-mark,
+.rf-item[data-mark='fixed'] .rf-mark {
+  border-radius: 50%;
+  transform: scale(0.875);
+}
+.rf-item[data-mark='waiting'] .rf-mark {
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.2);
+}
+.rf-item[data-mark='fixing'] .rf-mark,
+.rf-item[data-mark='fixed'] .rf-mark {
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0);
+}
+.rf-item[data-mark='fixing'] .rf-spin {
+  opacity: 1;
+  animation: rf-spin 800ms linear infinite;
+}
+.rf-item[data-mark='fixed'] .rf-tick {
+  width: 14px;
+  height: 14px;
+  color: var(--rf-soft);
+}
+.rf-item[data-mark='fixed'] .rf-tick path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 420ms var(--rf-out) 100ms;
+}
+
+.rf-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.rf-name {
+  line-height: 20px;
+  transition: color 300ms ease;
+}
+.rf-file {
+  align-self: flex-start;
+  margin-top: 1px;
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--rf-faint);
+  font-family: var(--rf-mono);
+  font-size: 12px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* A finished finding is struck through. The line is drawn from the left, and follows the words onto a second line. */
+.rf-name-in {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 calc(50% + 1px);
+  background-size: 0% 1px;
+  transition: background-size 480ms var(--rf-out) 140ms;
+}
+.rf-item[data-mark='fixed'] .rf-name-in {
+  background-size: 100% 1px;
+}
+/* Not picked, or done with: the row steps back. */
+.rf-item[data-mark='off'] .rf-name,
+.rf-item[data-mark='fixed'] .rf-name {
+  color: var(--rf-soft);
+}
+/* While a fix is in hand, a band of light crosses the name of its file. */
+.rf-item[data-mark='fixing'] .rf-file {
+  background-image: linear-gradient(100deg, var(--rf-soft) 36%, #fff 50%, var(--rf-soft) 64%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: rf-shimmer 2200ms linear infinite;
+}
+
+/* What the fix changed, once it is in. */
+.rf-result {
+  flex-shrink: 0;
+  margin-top: 9px;
+  color: var(--rf-faint);
+  font-family: var(--rf-mono);
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease;
+}
+.rf-result[data-on='true'] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 340ms var(--rf-out) 160ms,
+    transform 340ms var(--rf-out) 160ms;
+}
+.rf-result:empty {
+  display: none;
+}
+.rf-more {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: 6px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--rf-faint);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    transform 160ms var(--kit-quint);
+}
+.rf-more:active {
+  transform: var(--kit-press-icon);
+}
+.rf-more svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 260ms var(--rf-out);
+}
+.rf-more svg[data-open='true'] {
+  transform: rotate(180deg);
+}
+/* Its name, beside it: after a rest of 400ms under a mouse, at once from the keyboard, never under a finger. */
+.rf-more::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 6px);
+  z-index: 5;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #0c0c0c;
+  box-shadow:
+    0 0 0 1px #3a3a3a,
+    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  color: var(--rf-text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(3px, -50%);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rf-more:hover::after {
+    opacity: 1;
+    transform: translate(0, -50%);
+    transition:
+      opacity 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
+      transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms);
+  }
+}
+.rf-more:focus-visible::after {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+.rf-detail {
+  padding: 0 36px 10px 36px;
+  color: var(--rf-soft);
+  font-size: 13px;
+  line-height: 19px;
+}
+/* What was left out: one quiet line with a chevron where the marks stand. A press opens the list of them. */
+.rf-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin: 2px 0 0;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--rf-faint);
+  font: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease;
+}
+.rf-left:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: -2px;
+}
+@media (hover: hover) {
+  .rf-left:hover {
+    background-color: rgba(255, 255, 255, 0.04);
+    color: var(--rf-soft);
+  }
+}
+.rf-left-chev {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+}
+.rf-left-chev svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 260ms var(--rf-out);
+}
+.rf-left-chev svg[data-open='true'] {
+  transform: rotate(180deg);
+}
+.rf-left-list {
+  margin: 0;
+  padding: 2px 8px 2px 34px;
+  list-style: none;
+}
+.rf-left-item {
+  display: flex;
+  flex-direction: column;
+  padding: 5px 0;
+}
+.rf-left-name {
+  color: var(--rf-soft);
+  line-height: 20px;
+}
+
+/* A press on the main button with nothing picked: the boxes light up once. */
+.rf-list[data-nudge='a'] .rf-item[data-mark='off'] .rf-mark {
+  animation: rf-nudge-a 700ms ease;
+}
+.rf-list[data-nudge='b'] .rf-item[data-mark='off'] .rf-mark {
+  animation: rf-nudge-b 700ms ease;
+}
+
+/* The keys -------------------------------------------------------------------
+   The main one is never greyed out. It starts the fixes, turns into Stop while they run,
+   and takes up what is left after a stop. The second one folds away while the fixes run. */
+
+.rf-keys {
+  display: flex;
+  margin: 14px -4px 0;
+  /* They come in after the last row, so the card fills from the top down. */
+  animation: rf-in 420ms var(--rf-out) backwards;
+  animation-delay: calc(var(--rf-n, 0) * 40ms + 160ms);
+}
+.rf-key {
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 40px;
+  margin: 0 4px;
+  padding: 0 12px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 12px;
+  /* A raised key: lit from above, a fine edge, and a soft shadow under it. */
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  color: var(--rf-text);
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 220ms ease,
+    box-shadow 220ms ease,
+    color 220ms ease,
+    opacity 160ms ease,
+    transform 160ms var(--rf-out),
+    flex-grow 460ms var(--rf-out),
+    margin 460ms var(--rf-out),
+    padding 460ms var(--rf-out);
+}
+/* The one that starts the work is a lit white key. */
+.rf-key[data-lit='true'] {
+  background-color: #ececec;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 4px 10px -6px rgba(0, 0, 0, 0.5);
+  color: #121212;
+}
+@media (hover: hover) {
+  .rf-key:hover:not([data-held='true']) {
+    background-color: rgba(255, 255, 255, 0.13);
+  }
+  .rf-key[data-lit='true']:hover {
+    background-color: #d2d2d2;
+  }
+}
+/* A press is answered at once: the key sinks a little and its shadow closes up. */
+.rf-key:active {
+  transform: var(--kit-press-key);
+}
+/* While the agent finishes the fix in hand, the key keeps its look and only its words change. */
+.rf-key[data-held='true'] {
+  cursor: default;
+}
+.rf-key[data-gone='true'] {
+  flex-grow: 0;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.rf-key:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+/* The square that says Stop. It takes its room only while the key is Stop. */
+.rf-key-icon {
+  flex-shrink: 0;
+  width: 0;
+  height: 9px;
+  margin-right: 0;
+  border-radius: 2.5px;
+  background: currentColor;
+  opacity: 0;
+  transform: scale(0.5);
+  transition:
+    width 340ms var(--rf-out),
+    margin-right 340ms var(--rf-out),
+    opacity 200ms ease,
+    transform 300ms var(--rf-out);
+}
+.rf-key-icon[data-on='true'] {
+  width: 9px;
+  margin-right: 8px;
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes rf-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes rf-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes rf-roll-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--rf-way) * 60%));
+  }
+}
+@keyframes rf-roll-out {
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--rf-way) * -60%));
+  }
+}
+@keyframes rf-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+@keyframes rf-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes rf-nudge-a {
+  30% {
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.8);
+  }
+}
+@keyframes rf-nudge-b {
+  30% {
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.8);
+  }
+}
+
+/* A picture: no motion, with the band of light caught halfway. */
+.rf[data-still='true'],
+.rf[data-still='true'] *,
+.rf[data-still='true'] *::before {
+  animation: none !important;
+  transition: none !important;
+}
+.rf[data-still='true'] .rf-swap-gone,
+.rf[data-still='true'] .rf-roll-gone {
+  display: none;
+}
+.rf[data-still='true'] .rf-item[data-mark='fixing'] .rf-file {
+  background-position: 50% 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rf,
+  .rf *,
+  .rf *::before {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+  .rf-item[data-mark='fixing'] .rf-file {
+    background-image: none;
+    color: var(--rf-soft);
+  }
+}

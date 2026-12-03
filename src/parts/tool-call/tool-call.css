@@ -1,0 +1,562 @@
+/* The bright band of the shimmer. Registered as a colour so it can fade out when the tool is back,
+   instead of the shimmer being cut off. */
+@property --tc-peak {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ffffff;
+}
+/* How far the light has come on its way round the tile. */
+@property --tc-turn {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.tc {
+  --tc-text: #f2f2f2;
+  --tc-soft: rgba(214, 214, 214, 0.62);
+  --tc-dim: rgba(255, 255, 255, 0.46);
+  --tc-faint: rgba(255, 255, 255, 0.36);
+  --tc-red: #f29a9a;
+  --tc-peak: #ffffff;
+  /* What enters or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
+  --tc-out: var(--kit-quint);
+  /* Height: the curve of a drawer, so a row starts to open the moment it is asked to. */
+  --tc-drawer: var(--kit-drawer);
+  /* What leaves goes faster than what arrives. */
+  --tc-leave: var(--kit-exit);
+  /* Where the words start: the tile and the gap after it. */
+  --tc-inset: 36px;
+
+  /* The row sizes itself by its own width, not by the screen. */
+  container-type: inline-size;
+  width: 100%;
+  color: var(--tc-text);
+  font-size: 15px;
+  line-height: 22px;
+  text-align: left;
+  animation: tc-in 380ms var(--tc-out) backwards;
+}
+
+.tc-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The row at the left, the button of a failed call at the far end. Under them, the reason and the open row. */
+.tc-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+/* The row --------------------------------------------------------------- */
+
+/* The whole row is one button. Its tint reaches past the tile, the tile stays on the column of the chat. */
+.tc-line {
+  display: grid;
+  grid-row: 1;
+  grid-column: 1;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 10px;
+  margin: -5px -8px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    transform 160ms var(--tc-out);
+}
+.tc-line:disabled {
+  cursor: default;
+}
+@media (hover: hover) {
+  .tc-line:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.05);
+  }
+  .tc-line:hover:not(:disabled) .tc-text,
+  .tc-line:hover:not(:disabled) .tc-chev {
+    color: var(--tc-text);
+  }
+  .tc-retry:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+  }
+}
+/* A press is answered at once, before anything else moves. */
+.tc-line:active:not(:disabled) {
+  transform: var(--kit-press-row);
+}
+.tc-line:focus-visible,
+.tc-retry:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+/* The tile: the tool's own mark on a small raised key, lit a little from above. */
+.tc-tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background-color: rgba(255, 255, 255, 0.07);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.28);
+  color: var(--tc-soft);
+  transition:
+    background-color 260ms ease,
+    color 260ms ease;
+}
+.tc-tile svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+  stroke-width: 1.8;
+}
+/* While the tool runs, one soft light travels round the edge of the tile. */
+.tc-tile::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  padding: 1.5px;
+  border-radius: 9px;
+  background: conic-gradient(
+    from var(--tc-turn),
+    rgba(255, 255, 255, 0) 0deg,
+    rgba(255, 255, 255, 0) 190deg,
+    rgba(255, 255, 255, 0.92) 340deg,
+    rgba(255, 255, 255, 0) 360deg
+  );
+  /* Only the edge is drawn: the middle is cut out. */
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 320ms ease;
+  animation: tc-turn 1500ms linear infinite paused;
+}
+.tc[data-status='running'] .tc-tile {
+  color: var(--tc-text);
+}
+.tc[data-status='running'] .tc-tile::before {
+  opacity: 1;
+  animation-play-state: running;
+}
+.tc[data-status='failed'] .tc-tile {
+  background-color: color-mix(in srgb, var(--tc-red) 15%, transparent);
+  color: var(--tc-red);
+}
+
+/* The words, and the chevron right after them. */
+.tc-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+/* Room above and under the words, so a line on its way in or out is not cut. */
+.tc-text {
+  min-width: 0;
+  margin: -6px 0;
+  padding: 6px 0;
+  overflow: hidden;
+  color: var(--tc-soft);
+  white-space: nowrap;
+  transition: color 200ms ease;
+}
+.tc[data-status='failed'] .tc-text {
+  color: var(--tc-text);
+}
+
+.tc-swap {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+  white-space: nowrap;
+}
+.tc-swap[data-fit='true'] {
+  transition: width 340ms var(--tc-out);
+}
+.tc-swap-now {
+  display: inline-block;
+}
+.tc-swap-now[data-fresh='true'] {
+  animation: tc-in 340ms var(--tc-out) 60ms backwards;
+}
+.tc-swap-gone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  user-select: none;
+  animation: tc-out 170ms var(--tc-leave) forwards;
+}
+
+/* A soft band of light that crosses the words, then rests for as long as it took to cross. */
+.tc-shine {
+  background-image: linear-gradient(100deg, var(--tc-soft) 36%, var(--tc-peak, #fff) 50%, var(--tc-soft) 64%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.tc-swap-now[data-shine='true'] {
+  animation: tc-shimmer 2200ms linear infinite;
+}
+.tc-swap-now[data-shine='true'][data-fresh='true'] {
+  animation:
+    tc-in 340ms var(--tc-out) 60ms backwards,
+    tc-shimmer 2200ms linear infinite;
+}
+.tc-swap-gone[data-shine='true'] {
+  animation:
+    tc-out 170ms var(--tc-leave) forwards,
+    tc-shimmer 2200ms linear infinite;
+}
+/* A status line types its new words in, one letter after the other, and the old ones go at once. */
+.tc-swap-now[data-typed='true'] {
+  animation: none;
+}
+.tc-swap-now[data-typed='true'][data-shine='true'] {
+  animation: tc-shimmer 2200ms linear infinite;
+}
+.tc-letter {
+  animation: tc-letter 1ms linear backwards;
+  animation-delay: calc(var(--tc-k) * var(--tc-tick));
+}
+
+/* The chevron says the row opens. It is always there on a row that opens, points down, and turns over while open. */
+.tc-chev {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  color: var(--tc-faint);
+  opacity: 0;
+  transition:
+    transform 260ms var(--tc-out),
+    opacity 200ms ease,
+    color var(--kit-hover) ease;
+}
+.tc-chev[data-on='true'] {
+  opacity: 1;
+}
+.tc-chev[data-open='true'] {
+  transform: rotate(180deg);
+}
+
+/* What came back, at the far end of the row. It keeps its room while the tool runs, so nothing shifts when it lands. */
+.tc-detail {
+  max-width: 15em;
+  color: var(--tc-dim);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  line-height: 20px;
+  text-align: right;
+  white-space: nowrap;
+  transition:
+    opacity 260ms ease 80ms,
+    transform 380ms var(--tc-out) 80ms;
+}
+.tc-detail[data-on='false'] {
+  opacity: 0;
+  transform: translateY(5px);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+.tc-detail-in {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* One more try: a real button with its words on it, a raised key at the far end of the row. */
+.tc-retry {
+  grid-row: 1;
+  grid-column: 2;
+  height: 28px;
+  margin: -1px 0 -1px 12px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 9px;
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  color: var(--tc-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease,
+    transform 200ms var(--tc-out);
+  animation: tc-in 340ms var(--tc-out) 120ms backwards;
+}
+.tc-retry:active {
+  transform: var(--kit-press-key);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 1px rgba(0, 0, 0, 0.25),
+    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+}
+
+/* What folds open ------------------------------------------------------- */
+
+.tc-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--tc-drawer);
+}
+.tc-fold[data-open='true'] {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+.tc-fold-in {
+  min-height: 0;
+  overflow: hidden;
+}
+/* Opening, the words follow the room. Closing, they go first and fast. */
+.tc-fold > .tc-fold-in > * {
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+.tc-fold[data-open='true'] > .tc-fold-in > * {
+  opacity: 1;
+  transition: opacity 320ms var(--tc-out) 70ms;
+}
+
+/* Why it failed: one plain sentence, on the column of the words. */
+.tc-why {
+  grid-row: 2;
+  grid-column: 1 / -1;
+}
+.tc-reason {
+  margin: 0;
+  padding: 5px 0 1px var(--tc-inset);
+  color: var(--tc-soft);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* The open row: what was sent, and what came back. One quiet box, no border. */
+.tc-more {
+  grid-row: 3;
+  grid-column: 1 / -1;
+}
+.tc-panel {
+  /* Labels in one column, values in the next. Both halves share the two columns, so every value starts on one line. */
+  display: grid;
+  grid-template-columns: fit-content(46%) minmax(0, 1fr);
+  column-gap: 32px;
+  margin: 11px 0 6px var(--tc-inset);
+  padding: 12px 14px 13px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.045);
+  font-size: 13px;
+  line-height: 20px;
+}
+.tc-panel .tc-fold,
+.tc-panel .tc-fold-in,
+.tc-got,
+.tc-half,
+.tc-fields {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+/* Air between the two halves, no line: the titles do the dividing. */
+.tc-got {
+  padding-top: 18px;
+}
+.tc-got[data-first='true'] {
+  padding-top: 0;
+}
+/* The name of the half is its title: white and a weight up, so it stands over the grey labels under it.
+   At the far end, faint, the tool's real name or the time it took. */
+.tc-half-head {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+  color: var(--tc-text);
+  font-weight: 600;
+}
+.tc-half-side {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--tc-faint);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tc-half-side[data-mono='true'] {
+  font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+}
+.tc-fields {
+  row-gap: 3px;
+  margin: 0;
+}
+.tc-field {
+  display: contents;
+}
+.tc-field dt {
+  color: var(--tc-soft);
+}
+.tc-field dd {
+  min-width: 0;
+  margin: 0;
+  color: var(--tc-text);
+  overflow-wrap: anywhere;
+}
+
+/* A narrow card: a phone, a side panel --------------------------------- */
+
+/* No room for the result beside the words: it drops under them. The button of a failed call goes under its reason. */
+@container (max-width: 400px) {
+  .tc-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tc-line {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+  }
+  .tc-head {
+    min-height: 26px;
+  }
+  .tc-detail {
+    display: grid;
+    grid-column: 2;
+    grid-template-rows: 0fr;
+    max-width: none;
+    text-align: left;
+    white-space: normal;
+    transition:
+      grid-template-rows 440ms var(--tc-drawer),
+      opacity 320ms var(--tc-out) 70ms;
+  }
+  .tc-detail[data-on='true'] {
+    grid-template-rows: 1fr;
+  }
+  .tc-detail[data-on='false'] {
+    transform: none;
+    transition:
+      grid-template-rows 320ms var(--tc-drawer),
+      opacity 140ms ease;
+  }
+  .tc-detail-in {
+    min-height: 0;
+  }
+  .tc-retry {
+    grid-row: 3;
+    grid-column: 1;
+    justify-self: start;
+    height: 36px;
+    margin: 10px 0 2px var(--tc-inset);
+    padding: 0 14px;
+  }
+  .tc-more {
+    grid-row: 4;
+  }
+  .tc-panel {
+    margin-left: 0;
+  }
+}
+
+@keyframes tc-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes tc-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes tc-letter {
+  from {
+    visibility: hidden;
+  }
+}
+@keyframes tc-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+@keyframes tc-turn {
+  to {
+    --tc-turn: 360deg;
+  }
+}
+
+/* A picture: no motion, with the shimmer caught halfway and the light caught on its way round. */
+.tc[data-still='true'],
+.tc[data-still='true'] *,
+.tc[data-still='true'] *::before {
+  animation: none !important;
+  transition: none !important;
+}
+.tc[data-still='true'] .tc-swap-gone {
+  display: none;
+}
+.tc[data-still='true'] .tc-shine {
+  background-position: 50% 0;
+}
+.tc[data-still='true'] .tc-tile::before {
+  --tc-turn: 40deg;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tc,
+  .tc *,
+  .tc *::before {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+  .tc-shine {
+    background-image: none;
+    color: var(--tc-text);
+  }
+  /* The light stands still on the tile. */
+  .tc-tile::before {
+    --tc-turn: 40deg;
+  }
+}

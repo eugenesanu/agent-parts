@@ -1,0 +1,951 @@
+.ff {
+  --ff-surface: #1b1b1b;
+  --ff-text: #f2f2f2;
+  --ff-soft: rgba(214, 214, 214, 0.62);
+  --ff-faint: rgba(255, 255, 255, 0.36);
+  /* The one accent: the words two docs disagree on. */
+  --ff-amber: #e6c27a;
+  --ff-green: #6ee7a0;
+  --ff-out: var(--kit-quint);
+  --ff-drawer: var(--kit-drawer);
+  --ff-leave: var(--kit-exit);
+
+  width: 100%;
+  max-width: 420px;
+  padding: 20px;
+  box-sizing: border-box;
+  border-radius: 20px;
+  background: var(--ff-surface);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  color: var(--ff-text);
+  font-size: 14px;
+  text-align: left;
+  animation: ff-in 460ms var(--ff-out) backwards;
+  container-type: inline-size;
+}
+
+.ff-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ff-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 24px;
+}
+/* The corner says which finding is on show. Only the digit that changes moves. */
+.ff-pill {
+  flex-shrink: 0;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--ff-soft);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.ff-list {
+  display: grid;
+  margin-top: 10px;
+}
+/* The next finding rises in under the ones already settled. */
+.ff-item,
+.ff-body {
+  animation: ff-in 460ms var(--ff-out) backwards;
+}
+.ff-body {
+  padding: 6px 0 2px;
+}
+.ff-item:not(:first-child) .ff-body {
+  padding-top: 12px;
+}
+
+/* A tool's icon on a soft square. */
+.ff-tile {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ff-text);
+}
+.ff-tile svg {
+  width: 18px;
+  height: 18px;
+}
+.ff-tile-small {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+.ff-tile-small svg {
+  width: 15px;
+  height: 15px;
+}
+.ff-tile-line {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--ff-soft);
+}
+.ff-tile-line svg {
+  width: 13px;
+  height: 13px;
+}
+
+.ff-tile-tiny {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--ff-soft);
+}
+.ff-tile-tiny svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* A finding ---------------------------------------------------------------------------
+   What it is and why the agent picked it come first. Then the words from the doc, with the doc under them. */
+
+.ff-kind {
+  display: block;
+  color: var(--ff-faint);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+.ff-lead {
+  margin: 2px 0 0;
+  color: var(--ff-text);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 22px;
+  text-wrap: pretty;
+}
+.ff-lead .ff-line-now,
+.ff-lead .ff-line-gone {
+  white-space: normal;
+}
+.ff-lead .ff-bone {
+  margin: 5px 0;
+}
+
+/* The words, as they stand in the doc, and the doc they come from: one grey box with no border. */
+.ff-excerpt {
+  margin-top: 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+}
+.ff-quote {
+  display: block;
+  padding: 12px 14px 4px;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 14px;
+  line-height: 22px;
+}
+.ff-quote .ff-line,
+.ff-quote .ff-line-now,
+.ff-quote .ff-line-gone {
+  white-space: normal;
+}
+.ff-quote mark {
+  margin: 0 -1px;
+  padding: 1px 3px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--ff-amber) 16%, transparent);
+  color: var(--ff-amber);
+}
+.ff-bones {
+  display: grid;
+  grid-auto-rows: 22px;
+  align-items: center;
+}
+/* The doc's name and age under the words. Pressed, it opens where the doc lives and who edited it last. */
+.ff-source {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 38px;
+  padding: 6px 12px 8px 14px;
+  border: 0;
+  border-radius: 0 0 14px 14px;
+  background: none;
+  color: var(--ff-faint);
+  font: inherit;
+  font-size: 12.5px;
+  line-height: 18px;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--kit-hover) ease;
+}
+button.ff-source {
+  cursor: pointer;
+}
+button.ff-source::before {
+  content: '';
+  position: absolute;
+  inset: 2px 6px 5px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.05);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--kit-hover) ease;
+}
+@media (hover: hover) {
+  button.ff-source:hover {
+    color: var(--ff-soft);
+  }
+  button.ff-source:hover::before {
+    opacity: 1;
+  }
+  button.ff-source:hover .ff-chev {
+    color: var(--ff-text);
+  }
+}
+.ff-source > * {
+  position: relative;
+}
+.ff-source-words {
+  flex: 1;
+  min-width: 0;
+}
+.ff-source-name {
+  color: var(--ff-soft);
+  font-weight: 500;
+}
+.ff-chev {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  color: var(--ff-faint);
+  transition:
+    transform 340ms var(--ff-out),
+    color var(--kit-hover) ease;
+}
+.ff-source[aria-expanded='true'] .ff-chev {
+  transform: rotate(180deg);
+}
+.ff-details {
+  display: grid;
+  padding: 0 14px 12px 42px;
+  color: var(--ff-faint);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+
+/* The keys ------------------------------------------------------------------------------
+   Two equal keys. The pressed one takes the whole row; the other gives its room up. */
+
+.ff-keys {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 8px;
+  margin-top: 14px;
+  transition:
+    grid-template-columns 420ms var(--ff-out),
+    column-gap 420ms var(--ff-out);
+}
+.ff-keys[data-pick='first'] {
+  grid-template-columns: 1fr 0fr;
+  column-gap: 0;
+}
+.ff-keys[data-pick='second'] {
+  grid-template-columns: 0fr 1fr;
+  column-gap: 0;
+}
+.ff-slot {
+  min-width: 0;
+  transition: opacity 160ms ease;
+}
+.ff-keys[data-pick='first'] > .ff-slot:nth-child(2),
+.ff-keys[data-pick='second'] > .ff-slot:nth-child(1) {
+  opacity: 0;
+  pointer-events: none;
+}
+/* A raised key: lit from above, a fine edge, a soft shadow under it. The first key's look sits on its slab,
+   so the slab can open into the box that takes its place. */
+.ff-key,
+.ff-slab {
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  transition:
+    background-color var(--kit-hover) ease,
+    box-shadow 260ms ease,
+    border-radius 300ms var(--ff-out),
+    transform 160ms var(--ff-out);
+}
+.ff-key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  overflow: hidden;
+  border: 0;
+  color: var(--ff-text);
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* A small line icon leads each key. It is quieter than the words. */
+.ff-key > svg {
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  color: var(--ff-soft);
+}
+.ff-key-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ff-slab .ff-key {
+  background: none;
+  box-shadow: none;
+  transition: none;
+}
+@media (hover: hover) {
+  .ff-key:hover,
+  .ff-slab:has(> .ff-key:hover) {
+    background-color: rgba(255, 255, 255, 0.13);
+  }
+}
+.ff-slot > .ff-key:active,
+.ff-slab:has(> .ff-key:active) {
+  transform: var(--kit-press-key);
+}
+/* The key, pressed, opens into a grey box with no border that holds what comes next. */
+.ff-slab[data-box='true'] {
+  border-radius: 14px;
+  background-color: rgba(255, 255, 255, 0.05);
+  background-image: none;
+  box-shadow:
+    inset 0 0 0 rgba(255, 255, 255, 0),
+    inset 0 0 0 0 rgba(255, 255, 255, 0),
+    0 0 0 rgba(0, 0, 0, 0),
+    0 0 0 0 rgba(0, 0, 0, 0);
+  transition:
+    background-color 300ms ease 120ms,
+    box-shadow 300ms ease 120ms,
+    border-radius 300ms var(--ff-out) 120ms;
+}
+.ff-slab-head {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 16px;
+  font-weight: 500;
+}
+.ff-slab-head:has(.ff-search-box) {
+  padding: 0;
+}
+
+/* Rows to press: a word on top, a quiet line under it, and a check that draws itself at the far end. */
+.ff-choices {
+  display: grid;
+  gap: 2px;
+  padding: 0 6px 6px;
+}
+.ff-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 7px 8px 7px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0);
+  color: var(--ff-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    transform 160ms var(--ff-out);
+}
+@media (hover: hover) {
+  .ff-choice:hover {
+    background: rgba(255, 255, 255, 0.06);
+  }
+}
+.ff-choice:active {
+  transform: var(--kit-press-row);
+}
+.ff-choice-words {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.ff-choice-label {
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 19px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ff-choice-note {
+  color: var(--ff-faint);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+.ff-check {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ff-green) 13%, transparent);
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease;
+}
+.ff-check svg {
+  width: 16px;
+  height: 16px;
+}
+.ff-check path {
+  fill: none;
+  stroke: var(--ff-green);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.ff-check[data-on='true'] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 260ms var(--ff-out),
+    transform 320ms var(--ff-out);
+}
+.ff-check[data-on='true'] path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 360ms var(--ff-out) 120ms;
+}
+
+/* Two docs disagree ---------------------------------------------------------------------
+   Both as equal rows to press. Only the exact words that differ are marked. */
+
+.ff-picks {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.ff-pick {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  color: var(--ff-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    box-shadow 240ms ease,
+    opacity 300ms ease,
+    transform 160ms var(--ff-out);
+}
+@media (hover: hover) {
+  .ff-pick:hover {
+    background: rgba(255, 255, 255, 0.07);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  }
+}
+.ff-pick:active {
+  transform: var(--kit-press-row);
+}
+.ff-pick[data-on='true'] {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+.ff-pick[data-off='true'] {
+  opacity: 0.5;
+}
+.ff-pick-source {
+  padding-bottom: 10px;
+}
+
+/* Nothing found ---------------------------------------------------------------------------- */
+
+.ff-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 0 2px;
+  text-align: center;
+}
+.ff-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--ff-soft);
+}
+.ff-empty-icon svg {
+  width: 20px;
+  height: 20px;
+}
+.ff-empty-title {
+  margin: 12px 0 0;
+  font-weight: 500;
+  line-height: 20px;
+}
+/* "Point me to it" opens into a search, in the key's place. */
+.ff-search-box {
+  width: 100%;
+  padding: 6px;
+}
+.ff-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 6px 0 11px;
+  border-radius: 11px;
+  background: rgba(0, 0, 0, 0.22);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  transition:
+    box-shadow var(--kit-hover) ease,
+    background-color var(--kit-hover) ease;
+}
+@media (hover: hover) {
+  .ff-search:hover {
+    background-color: rgba(0, 0, 0, 0.16);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  }
+}
+.ff-search:focus-within {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+.ff-search-glyph {
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  color: var(--ff-faint);
+}
+.ff-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ff-text);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 400;
+}
+.ff-search input::placeholder {
+  color: var(--ff-faint);
+}
+.ff-close {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0);
+  color: var(--ff-faint);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    transform 160ms var(--ff-out);
+}
+.ff-close svg {
+  width: 15px;
+  height: 15px;
+}
+@media (hover: hover) {
+  .ff-close:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--ff-text);
+  }
+}
+.ff-close:active {
+  transform: var(--kit-press-icon);
+}
+.ff-results {
+  display: block;
+  margin-top: 4px;
+}
+.ff-results > .ff-line {
+  display: grid;
+}
+.ff-results .ff-line-now,
+.ff-results .ff-line-gone {
+  display: grid;
+  gap: 2px;
+  white-space: normal;
+}
+.ff-result {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 8px 6px 6px;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0);
+  color: var(--ff-text);
+  font: inherit;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    transform 160ms var(--ff-out);
+}
+@media (hover: hover) {
+  .ff-result:hover {
+    background: rgba(255, 255, 255, 0.06);
+  }
+}
+.ff-result:active {
+  transform: var(--kit-press-row);
+}
+.ff-result-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ff-result-place {
+  flex-shrink: 0;
+  color: var(--ff-faint);
+  font-size: 12.5px;
+}
+.ff-no-match {
+  display: block;
+  padding: 10px 8px;
+  color: var(--ff-faint);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+/* Settled ---------------------------------------------------------------------------------------
+   One quiet line that says what happened, and one key that brings the finding back. */
+
+.ff-settled {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  color: var(--ff-soft);
+  font-size: 13px;
+}
+.ff-settled-words {
+  flex: 1;
+  min-width: 0;
+  line-height: 18px;
+}
+.ff-settled-kind {
+  color: var(--ff-text);
+  font-weight: 500;
+}
+.ff-redo {
+  flex-shrink: 0;
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--ff-soft);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    transform 160ms var(--ff-out);
+}
+@media (hover: hover) {
+  .ff-redo:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--ff-text);
+  }
+}
+.ff-redo:active {
+  transform: var(--kit-press-chip);
+}
+
+/* Lines that hand over in place, like the house skeleton: both layers fade across each other. Nothing slides. */
+.ff-line {
+  position: relative;
+  display: grid;
+  max-width: 100%;
+}
+.ff-line-now,
+.ff-line-gone {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ff-line-now[data-fresh='true'] {
+  animation: ff-reveal 250ms ease-in-out backwards;
+}
+.ff-line-gone {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  pointer-events: none;
+  user-select: none;
+  animation: ff-conceal 250ms ease-in-out forwards;
+}
+/* The house skeleton: a round bar with a slow light through it, where the words will be. */
+.ff-bone {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.08) 25%,
+    rgba(255, 255, 255, 0.15) 50%,
+    rgba(255, 255, 255, 0.08) 75%
+  );
+  background-size: 200% 100%;
+  animation: ff-bone 2.4s ease-in-out infinite;
+}
+.ff-source .ff-bone {
+  margin: 3px 0;
+}
+.ff-letter {
+  animation: ff-letter 1ms linear backwards;
+  animation-delay: calc(var(--ff-k) * var(--ff-tick) + var(--ff-wait));
+}
+
+/* Blocks that come and go: each makes its own room, then rises into it. Leaving, it fades first and the room closes after. */
+.ff-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--ff-drawer);
+}
+.ff-fold[data-open='true'] {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+.ff-fold-in {
+  min-height: 0;
+  /* Room at the sides for focus rings and the keys' shadows, which the fold would cut off. */
+  margin: 0 -6px;
+  padding: 0 6px;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease;
+}
+.ff-fold[data-open='true'] > .ff-fold-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 320ms var(--ff-out) 70ms,
+    transform 440ms var(--ff-out) 70ms;
+}
+/* Inside the key's box the fold waits for the key to take the row first. */
+.ff-slab .ff-fold-in {
+  margin: 0;
+  padding: 0;
+}
+.ff-slab[data-box='true'] > .ff-fold {
+  transition-delay: 160ms;
+}
+.ff-slab[data-box='true'] > .ff-fold > .ff-fold-in {
+  transition-delay: 230ms;
+}
+
+.ff-key:focus-visible,
+.ff-choice:focus-visible,
+.ff-pick:focus-visible,
+.ff-close:focus-visible,
+.ff-result:focus-visible,
+.ff-redo:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+.ff-source:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: -4px;
+}
+
+.ff-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A number that changes inside a text: only the digit moves, in from above when it falls and from below when it rises. */
+.ff-roll {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+  font-variant-numeric: tabular-nums;
+}
+.ff-roll-now {
+  display: inline-block;
+}
+.ff-roll-now[data-fresh='true'] {
+  animation: ff-roll-in 320ms var(--ff-out) backwards;
+}
+.ff-roll-gone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  user-select: none;
+  animation: ff-roll-out 180ms var(--ff-leave) forwards;
+}
+
+/* A phone, or any narrow card: smaller tiles, and long lines break rather than being cut. */
+@container (max-width: 340px) {
+  .ff-quote {
+    font-size: 13.5px;
+    line-height: 21px;
+  }
+  .ff-settled-words .ff-line-now,
+  .ff-source-words .ff-line-now {
+    white-space: normal;
+    text-wrap: pretty;
+  }
+  .ff-settled-words .ff-line-now {
+    padding: 8px 0;
+  }
+  .ff-result-place {
+    display: none;
+  }
+}
+@media (pointer: coarse) {
+  .ff-key,
+  .ff-slab-head,
+  .ff-source {
+    min-height: 44px;
+  }
+  .ff-redo {
+    height: 36px;
+  }
+}
+
+@keyframes ff-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes ff-reveal {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+@keyframes ff-conceal {
+  to {
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+@keyframes ff-letter {
+  from {
+    visibility: hidden;
+  }
+}
+@keyframes ff-bone {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes ff-roll-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--ff-way) * 60%));
+  }
+}
+@keyframes ff-roll-out {
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--ff-way) * -60%));
+  }
+}
+
+/* A picture: no motion. */
+.ff[data-still='true'],
+.ff[data-still='true'] *,
+.ff[data-still='true'] *::before,
+.ff[data-still='true'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.ff[data-still='true'] .ff-line-gone,
+.ff[data-still='true'] .ff-roll-gone {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ff,
+  .ff *,
+  .ff *::before,
+  .ff *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}

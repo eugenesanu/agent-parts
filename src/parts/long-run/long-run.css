@@ -1,0 +1,601 @@
+.lr {
+  --lr-surface: #1b1b1b;
+  --lr-text: #f2f2f2;
+  --lr-soft: rgba(214, 214, 214, 0.62);
+  --lr-faint: rgba(255, 255, 255, 0.36);
+  --lr-green: #6ee7a0;
+  /* The one accent, for a run that has slowed down. */
+  --lr-amber: #e6c27a;
+  /* What arrives or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
+  --lr-out: var(--kit-quint);
+  /* Height: the curve of a drawer. */
+  --lr-drawer: var(--kit-drawer);
+  /* What leaves is short and starts at once. */
+  --lr-leave: var(--kit-exit);
+
+  /* The shell: the card, and under it a strip of the same shape that hangs from it. */
+  width: 100%;
+  max-width: 420px;
+  border-radius: 20px;
+  background: #161616;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.05),
+    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  color: var(--lr-text);
+  font-size: 14px;
+  text-align: left;
+  animation: lr-in 460ms var(--lr-out) backwards;
+}
+/* The card itself sits on the shell, a shade lighter, with its own fine edge. */
+.lr-card {
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--lr-surface);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 10px 20px -16px rgba(0, 0, 0, 0.8);
+}
+
+.lr-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.lr-title {
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 24px;
+}
+/* The corner says where the run stands. No colour until it is done. */
+.lr-pill {
+  flex-shrink: 0;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--lr-soft);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  white-space: nowrap;
+  transition:
+    background-color 300ms ease,
+    color 300ms ease;
+}
+.lr[data-status='done'] .lr-pill {
+  background: color-mix(in srgb, var(--lr-green) 13%, transparent);
+  color: var(--lr-green);
+}
+
+/* The phase in hand -------------------------------------------------------- */
+
+/* The line under the title, and at its far end, once done, how long the run took: it stands under the pill. */
+.lr-now-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.lr-total {
+  flex-shrink: 0;
+  color: var(--lr-soft);
+  font-variant-numeric: tabular-nums;
+  line-height: 20px;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(5px);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+.lr-total[data-on='true'] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 260ms ease 120ms,
+    transform 380ms var(--lr-out) 120ms;
+}
+/* The line is a button: its tint reaches past the words, the words stay on the edge of the card's text. */
+.lr-now {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0 -8px;
+  padding: 3px 8px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    transform 160ms var(--lr-out);
+}
+.lr-now:active {
+  transform: var(--kit-press-chip);
+}
+.lr-now:focus-visible,
+.lr-key:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+/* Room above and under the words, so a line on its way in or out is not cut. */
+.lr-now-text {
+  min-width: 0;
+  margin: -6px 0;
+  padding: 6px 0;
+  overflow: hidden;
+  color: var(--lr-soft);
+  white-space: nowrap;
+  transition: color 300ms ease;
+}
+/* Done, the line is a step brighter than while it ran, and still a step under the title. */
+.lr[data-status='done'] .lr-now-text {
+  color: rgba(226, 226, 226, 0.78);
+}
+/* The chevron says the line opens. It is always there, points down, and turns over while the phases are open. */
+.lr-chev {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  color: var(--lr-faint);
+  transition:
+    transform 260ms var(--lr-out),
+    color var(--kit-hover) ease;
+}
+.lr-chev[data-open='true'] {
+  transform: rotate(180deg);
+}
+@media (hover: hover) {
+  .lr-now:hover {
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .lr-now:hover .lr-now-text,
+  .lr-now:hover .lr-chev {
+    color: var(--lr-text);
+  }
+  .lr-key:hover:not([data-held='true']) {
+    background-color: rgba(255, 255, 255, 0.13);
+  }
+  .lr-key[data-lit='true']:hover {
+    background-color: #d2d2d2;
+  }
+}
+
+/* Text that changes -------------------------------------------------------- */
+
+.lr-swap {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+  white-space: nowrap;
+}
+.lr-swap[data-fit='true'] {
+  transition: width 340ms var(--lr-out);
+}
+.lr-swap-now {
+  display: inline-block;
+}
+.lr-swap-now[data-fresh='true'] {
+  animation: lr-in 340ms var(--lr-out) 60ms backwards;
+}
+.lr-swap-gone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  user-select: none;
+  animation: lr-out 170ms var(--lr-leave) forwards;
+}
+/* While the agent works, a soft band of light crosses the words of the phase in hand. */
+.lr-shine {
+  background-image: linear-gradient(100deg, var(--lr-soft) 36%, #fff 50%, var(--lr-soft) 64%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.lr-swap-now[data-shine='true'] {
+  animation: lr-shimmer 2200ms linear infinite;
+}
+.lr-swap-now[data-shine='true'][data-fresh='true'] {
+  animation:
+    lr-in 340ms var(--lr-out) 60ms backwards,
+    lr-shimmer 2200ms linear infinite;
+}
+.lr-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.lr-swap-gone[data-shine='true'] {
+  animation:
+    lr-out 170ms var(--lr-leave) forwards,
+    lr-shimmer 2200ms linear infinite;
+}
+/* A status line types its new words in, one letter after the other, and the old ones go at once. */
+.lr-swap-now[data-typed='true'] {
+  animation: none;
+}
+.lr-swap-now[data-typed='true'][data-shine='true'] {
+  animation: lr-shimmer 2200ms linear infinite;
+}
+.lr-letter {
+  animation: lr-letter 1ms linear backwards;
+  animation-delay: calc(var(--lr-k) * var(--lr-tick));
+}
+
+/* The bar ------------------------------------------------------------------ */
+
+/* One slim bar, cut into the phases of the run, each as wide as its share. It is a reading, not a key:
+   flat, no gradient, no shadow. */
+.lr-progress {
+  padding-top: 16px;
+}
+.lr-bar {
+  display: flex;
+  gap: 4px;
+}
+.lr-seg {
+  flex: 1 1 0;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.09);
+}
+.lr-seg i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.88);
+  /* The piece in hand is dimmer than a finished one, and lights up when it is whole.
+     Its width is eased by the part itself, from one number for the whole bar, so no piece starts before the last is whole. */
+  opacity: 0.55;
+  transition: opacity 400ms ease;
+}
+.lr-seg[data-full='true'] i {
+  opacity: 1;
+}
+/* Slowed down: nothing moves, so the piece in hand breathes to say the run is still alive. */
+.lr[data-status='slow'] .lr-seg[data-live='true'] i {
+  animation: lr-breathe 1500ms ease-in-out infinite;
+}
+
+/* Under the bar: where the phase in hand stands, and how long still. */
+.lr-legend {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 10px;
+  color: var(--lr-soft);
+  font-variant-numeric: tabular-nums;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.lr-stands {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lr-ahead {
+  flex-shrink: 0;
+  transition: color 300ms ease;
+}
+.lr[data-status='slow'] .lr-ahead {
+  color: var(--lr-amber);
+}
+
+/* Blocks that come and go --------------------------------------------------- */
+
+.lr-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--lr-drawer);
+}
+.lr-fold[data-open='true'] {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+.lr-fold-in {
+  min-height: 0;
+  overflow: hidden;
+}
+.lr-fold > .lr-fold-in > * {
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+.lr-fold[data-open='true'] > .lr-fold-in > * {
+  opacity: 1;
+  transition: opacity 320ms var(--lr-out) 70ms;
+}
+
+/* The phases: what is done, what is in hand, what is still to come. */
+.lr-phases {
+  margin: 10px 0 0;
+  padding: 10px 12px 10px 6px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.045);
+  list-style: none;
+  font-size: 13px;
+  line-height: 20px;
+}
+.lr-phase {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 3px 0;
+  color: var(--lr-faint);
+  transition: color 300ms ease;
+}
+.lr-phase[data-status='running'] {
+  color: var(--lr-text);
+}
+.lr-phase[data-status='done'] {
+  color: var(--lr-soft);
+}
+.lr-phase-text {
+  flex: 1;
+  min-width: 0;
+}
+.lr-took {
+  flex-shrink: 0;
+  color: var(--lr-faint);
+  font-variant-numeric: tabular-nums;
+  animation: lr-in 340ms var(--lr-out) 120ms backwards;
+}
+
+.lr-mark {
+  position: relative;
+  flex-shrink: 0;
+  width: 24px;
+  height: 20px;
+}
+.lr-mark > * {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  opacity: 0;
+  transform: scale(0.5);
+  transition:
+    opacity 200ms ease,
+    transform 340ms var(--lr-out);
+}
+.lr-mark-wait {
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border: 1.5px solid var(--lr-faint);
+  border-radius: 50%;
+}
+.lr-mark-live {
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+}
+.lr-mark-live i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--lr-text);
+  animation: lr-pulse 1500ms ease-in-out infinite;
+}
+.lr-mark-check {
+  display: block;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  color: var(--lr-soft);
+}
+.lr-mark-check path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 420ms var(--lr-out) 140ms;
+}
+.lr-phase[data-status='waiting'] .lr-mark-wait,
+.lr-phase[data-status='running'] .lr-mark-live,
+.lr-phase[data-status='done'] .lr-mark-check {
+  opacity: 1;
+  transform: none;
+}
+.lr-phase[data-status='done'] .lr-mark-check path {
+  stroke-dashoffset: 0;
+}
+
+/* The foot ------------------------------------------------------------------ */
+
+.lr-foot {
+  /* Room for the key's shadow inside the fold. */
+  margin: 0 -4px -6px;
+  padding: 16px 4px 6px;
+}
+/* The strip under the card: one quiet sentence, centred. */
+.lr-leave {
+  margin: 0;
+  padding: 10px 20px 12px;
+  color: var(--lr-soft);
+  font-size: 13px;
+  line-height: 20px;
+  text-align: center;
+}
+/* A raised key: lit from above, a fine edge, and a soft shadow under it. */
+.lr-key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  color: var(--lr-text);
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    transform 160ms var(--lr-out);
+}
+.lr-key svg {
+  display: block;
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.9;
+}
+/* The bell gives its room back when the key turns into the way to the result, so the words stay centred. */
+.lr-key-icon {
+  display: grid;
+  width: 15px;
+  overflow: hidden;
+  transition:
+    width 420ms var(--lr-out),
+    margin 420ms var(--lr-out),
+    opacity 200ms ease;
+}
+.lr-key-icon[data-on='false'] {
+  width: 0;
+  margin-right: -8px;
+  opacity: 0;
+}
+.lr-key:active {
+  transform: var(--kit-press-key);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 1px rgba(0, 0, 0, 0.25),
+    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+}
+/* Asked to be told: the key stays down until it is pressed again. */
+.lr-key[data-held='true'] {
+  background-color: rgba(255, 255, 255, 0.04);
+  background-image: none;
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.4),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.03),
+    0 1px 1px rgba(0, 0, 0, 0),
+    0 1px 2px -1px rgba(0, 0, 0, 0);
+  color: var(--lr-soft);
+  transform: translateY(1px);
+}
+/* The way to the result is the one lit key. It lights up slowly: the light comes on, it does not flash. */
+.lr-key[data-lit='true'] {
+  background-color: #ececec;
+  background-image: none;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 6px 14px -8px rgba(0, 0, 0, 0.6);
+  color: #111111;
+  transition:
+    background-color 520ms ease,
+    box-shadow 520ms ease,
+    color 320ms ease 120ms,
+    transform 160ms var(--lr-out);
+}
+
+@keyframes lr-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes lr-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes lr-letter {
+  from {
+    visibility: hidden;
+  }
+}
+@keyframes lr-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+@keyframes lr-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.75);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes lr-breathe {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+/* A picture: no motion, with the shimmer caught halfway. */
+.lr[data-still='true'],
+.lr[data-still='true'] * {
+  animation: none !important;
+  transition: none !important;
+}
+.lr[data-still='true'] .lr-swap-gone {
+  display: none;
+}
+.lr[data-still='true'] .lr-shine {
+  background-position: 50% 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lr,
+  .lr * {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+  .lr-shine {
+    background-image: none;
+    color: var(--lr-soft);
+  }
+}

@@ -1,0 +1,98 @@
+'use client';
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+
+import { UndoWindow, type UndoState } from './undo-window';
+
+import './demo.css';
+
+/** Actions the agent took earlier. Their windows have run out. */
+const OLDER = [
+  { title: 'Ticket 4821 closed', detail: 'The customer confirmed the fix', when: '2 min ago' },
+  { title: 'Invoice 1042 marked paid', detail: 'Matched to a payment of €320.00', when: '9 min ago' },
+];
+
+/** One state drawn still, with the seconds left on the dial. */
+const STILLS: Record<string, { state: UndoState; at?: number }> = {
+  counting: { state: 'counting', at: 7 },
+  undone: { state: 'undone' },
+  kept: { state: 'kept' },
+};
+
+export function UndoWindowDemo({
+  view,
+  nonce,
+  auto,
+  variant,
+  frozen = false,
+}: {
+  /** "play", or one state drawn still: "counting", "undone", "kept". */
+  view: string;
+  /** Change it to play again from the start. */
+  nonce: number;
+  /** "undo" presses Undo by itself, for a recording. */
+  auto?: string;
+  /** "alone" shows the bar by itself, "stack" sets two older actions under it. */
+  variant?: string;
+  /** True when the state came from ?state=: draw it with no motion, for a picture. A state picked on the stage stays alive. */
+  frozen?: boolean;
+}) {
+  const stacked = variant !== 'alone';
+  const stillView = STILLS[view] ?? null;
+  const [shown, setShown] = useState(Boolean(stillView));
+  const [state, setState] = useState<UndoState>(stillView?.state ?? 'counting');
+  const timers = useRef<number[]>([]);
+
+  const clear = useCallback(() => {
+    timers.current.forEach((timer) => window.clearTimeout(timer));
+    timers.current = [];
+  }, []);
+
+  useEffect(() => {
+    clear();
+    if (stillView) {
+      setShown(true);
+      setState(stillView.state);
+      return clear;
+    }
+    setShown(false);
+    setState('counting');
+    timers.current.push(window.setTimeout(() => setShown(true), 500));
+    if (auto === 'undo') timers.current.push(window.setTimeout(() => setState('undone'), 4900));
+    return clear;
+  }, [stillView, nonce, auto, clear]);
+
+  return (
+    <div className="uwd">
+      <div className="uwd-slot">
+        {shown && (
+          <UndoWindow
+            key={`${view}-${nonce}`}
+            title="Refund sent to Anna Keller"
+            detail="€48.00 to Visa ending 4421"
+            undoneTitle="Refund undone"
+            undoneDetail="Nothing left the account"
+            keptNote="Just now"
+            seconds={10}
+            state={state}
+            onUndo={() => {
+              clear();
+              setState('undone');
+            }}
+            onRedo={() => setState('counting')}
+            onKeep={() => setState('kept')}
+            still={Boolean(stillView) && frozen}
+            stillAt={frozen ? stillView?.at : undefined}
+          />
+        )}
+      </div>
+
+      {stacked &&
+        OLDER.map((row) => (
+          <div key={row.title} className="uwd-older">
+            <UndoWindow title={row.title} keptDetail={row.detail} keptNote={row.when} state="kept" quiet still />
+          </div>
+        ))}
+    </div>
+  );
+}

@@ -1,0 +1,856 @@
+.au {
+  --ad-surface: #1b1b1b;
+  --ad-text: #f2f2f2;
+  --ad-soft: rgba(214, 214, 214, 0.62);
+  --ad-faint: rgba(255, 255, 255, 0.34);
+  --ad-hair: rgba(255, 255, 255, 0.07);
+  --ad-amber: #f5b544;
+  --ad-ease: var(--kit-quint);
+
+  position: relative;
+  z-index: 1;
+  container-type: inline-size;
+  width: 100%;
+  max-width: 420px;
+  padding: 20px 20px 10px;
+  border-radius: 20px;
+  background: var(--ad-surface);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  color: var(--ad-text);
+  font-size: 14px;
+  text-align: left;
+  animation: au-rise 460ms var(--ad-ease) both;
+}
+
+.au-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.au-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 24px;
+}
+.au-head-note {
+  color: var(--ad-soft);
+  font-size: 13px;
+  line-height: 24px;
+}
+
+.au-stage {
+  position: relative;
+  height: 190px;
+  margin-top: 10px;
+}
+
+.au-dial {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 200px;
+  height: 200px;
+  margin-left: -100px;
+  border-radius: 50%;
+  outline: none;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.au-dial[data-dragging='true'] {
+  cursor: grabbing;
+}
+.au-dial:focus-visible .au-knob {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+/* The light comes from above and stays put: only the mark and the grip turn. */
+.au-knob {
+  position: absolute;
+  inset: 28px;
+  border-radius: 50%;
+  background:
+    conic-gradient(
+      from 0deg,
+      rgba(255, 255, 255, 0.07),
+      transparent 14%,
+      transparent 36%,
+      rgba(255, 255, 255, 0.035) 50%,
+      transparent 64%,
+      transparent 86%,
+      rgba(255, 255, 255, 0.07)
+    ),
+    radial-gradient(120% 120% at 50% 0%, #303030 0%, #232323 46%, #1a1a1a 100%);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.17),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+    0 18px 28px -12px rgba(0, 0, 0, 0.95),
+    0 3px 6px rgba(0, 0, 0, 0.32);
+  transition:
+    box-shadow var(--kit-hover) ease,
+    filter 180ms ease;
+}
+/* Under the pointer the knob wakes up. Held, it sinks a little and its edge, grip and mark light up. */
+@media (hover: hover) {
+  .au-dial:hover .au-knob {
+    filter: brightness(1.07);
+  }
+}
+.au-dial[data-held='true'] .au-knob {
+  box-shadow:
+    0 0 0 1.5px rgba(255, 255, 255, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.17),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+    0 8px 14px -8px rgba(0, 0, 0, 0.95),
+    0 1px 3px rgba(0, 0, 0, 0.4);
+  filter: brightness(1.16);
+}
+.au-face {
+  position: absolute;
+  inset: 24px;
+  border-radius: 50%;
+  background: #161616;
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.7),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.35),
+    0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.au-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.au-ticks {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.16);
+  stroke-width: 10;
+}
+.au-scale line {
+  stroke: #4a4a4a;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.au-scale[data-lit='true'] .au-ticks {
+  stroke: rgba(255, 255, 255, 0.92);
+}
+.au-scale[data-lit='true'] line {
+  stroke: #fff;
+}
+.au-sweep {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 28;
+  transition: stroke-dasharray 640ms var(--ad-ease);
+}
+.au-turn {
+  transition: transform 640ms var(--ad-ease);
+}
+/* In a drag the mark sits under the pointer with no delay at all.
+   Only the first moment eases, so it does not jump from its stop to the pointer. */
+.au-dial[data-dragging='true'] .au-sweep,
+.au-dial[data-dragging='true'] .au-turn {
+  transition: none;
+}
+.au-dial[data-dragging='true'][data-catching='true'] .au-sweep {
+  transition: stroke-dasharray 110ms ease-out;
+}
+.au-dial[data-dragging='true'][data-catching='true'] .au-turn {
+  transition: transform 110ms ease-out;
+}
+.au-grip {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.09);
+  stroke-width: 6;
+  transition: stroke var(--kit-hover) ease;
+}
+@media (hover: hover) {
+  .au-dial:hover .au-grip {
+    stroke: rgba(255, 255, 255, 0.17);
+  }
+}
+.au-dial[data-held='true'] .au-grip {
+  stroke: rgba(255, 255, 255, 0.42);
+}
+.au-notch {
+  fill: #fff;
+  transform-box: fill-box;
+  transform-origin: left center;
+  transition: transform 220ms var(--ad-ease);
+}
+.au-dial[data-held='true'] .au-notch {
+  transform: scaleX(1.5);
+}
+
+.au-read {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.au-cap {
+  color: var(--ad-soft);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 14px;
+}
+/* The number rolls like a counter, through every level on the way and in step with the knob.
+   Its window fades at the top and bottom, so a digit never gets cut by a hard edge. */
+.au-num-box {
+  display: block;
+  height: 46px;
+  margin: -4px 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
+}
+.au-num-strip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateY(calc(var(--ad-at, 0) * -46px));
+  transition: transform 640ms var(--ad-ease);
+}
+.au-dial[data-dragging='true'] .au-num-strip {
+  transition-duration: 220ms;
+}
+.au-num {
+  display: block;
+  height: 46px;
+  font-size: 36px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 46px;
+  font-variant-numeric: tabular-nums;
+}
+
+.au-stop {
+  position: absolute;
+  margin: 0;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ad-soft);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color 220ms ease,
+    background-color var(--kit-hover) ease;
+}
+.au-stop[data-side='left'] {
+  transform: translate(-100%, -50%);
+}
+.au-stop[data-side='right'] {
+  transform: translate(0, -50%);
+}
+.au-stop[data-side='top'] {
+  transform: translate(-50%, -100%);
+}
+/* On a narrow card the names leave the sides of the ring: the upper ones sit above it, the end ones under its ends. */
+@container (max-width: 330px) {
+  .au-stop[data-side='left'] {
+    transform: translate(-75%, -100%);
+  }
+  .au-stop[data-side='right'] {
+    transform: translate(-25%, -100%);
+  }
+  .au-stop[data-low='true'] {
+    transform: translate(-50%, 0);
+  }
+}
+@media (hover: hover) {
+  .au-stop:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--ad-text);
+  }
+}
+.au-stop[data-on='true'] {
+  color: var(--ad-text);
+}
+
+/* The rail ----------------------------------------------------------------- */
+
+/* The same knob, laid on a rail. It takes a third of the height and rolls from stop to stop. */
+.au-line {
+  /* The carrier reaches past the rail, and unclipped a phone page scrolls sideways. The line spans the card to its
+     edges, so the clip never cuts the knob or its ring. */
+  margin: 22px -20px 0;
+  padding: 0 20px;
+  overflow-x: clip;
+}
+.au-rail {
+  position: relative;
+  height: 56px;
+  outline: none;
+  cursor: grab;
+  /* A drag along the rail is ours. A drag across it still scrolls the page. */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.au-rail[data-dragging='true'] {
+  cursor: grabbing;
+}
+.au-rail:focus-visible .au-wheel {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+/* The groove is cut into the card: dark, with the light catching its lower lip. */
+.au-groove {
+  position: absolute;
+  inset: 8px 0;
+  border-radius: 20px;
+  background: #141414;
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.7),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.35),
+    0 1px 0 rgba(255, 255, 255, 0.07);
+}
+/* The scale runs from the middle of the knob at the first stop to its middle at the last. */
+.au-rule {
+  position: absolute;
+  inset: 0 27px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.au-rule i {
+  display: block;
+  width: 1.5px;
+  height: 10px;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.16);
+}
+.au-rule i[data-stop='true'] {
+  width: 2px;
+  height: 18px;
+  background: #4a4a4a;
+}
+.au-rule[data-lit='true'] {
+  clip-path: inset(0 calc(100% - 100% * var(--ad-along)) 0 0);
+  transition: clip-path 640ms var(--ad-ease);
+}
+.au-rule[data-lit='true'] i {
+  background: rgba(255, 255, 255, 0.92);
+}
+.au-rule[data-lit='true'] i[data-stop='true'] {
+  background: #fff;
+}
+/* What carries the knob is as wide as the rail, so a share of its own width is a share of the way. */
+.au-run {
+  position: absolute;
+  inset: 0;
+  transform: translateX(calc((100% - 56px) * var(--ad-along)));
+  transition: transform 640ms var(--ad-ease);
+  pointer-events: none;
+}
+.au-wheel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background:
+    conic-gradient(
+      from 0deg,
+      rgba(255, 255, 255, 0.07),
+      transparent 14%,
+      transparent 36%,
+      rgba(255, 255, 255, 0.035) 50%,
+      transparent 64%,
+      transparent 86%,
+      rgba(255, 255, 255, 0.07)
+    ),
+    radial-gradient(120% 120% at 50% 0%, #343434 0%, #262626 46%, #1c1c1c 100%);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+    0 10px 16px -8px rgba(0, 0, 0, 0.95),
+    0 2px 4px rgba(0, 0, 0, 0.35);
+  transition:
+    box-shadow var(--kit-hover) ease,
+    filter 180ms ease;
+}
+.au-rail[data-held='true'] .au-wheel {
+  box-shadow:
+    0 0 0 1.5px rgba(255, 255, 255, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+    0 5px 9px -6px rgba(0, 0, 0, 0.95),
+    0 1px 2px rgba(0, 0, 0, 0.4);
+  filter: brightness(1.16);
+}
+/* The light on the knob stays put. Only its grip and its mark roll. */
+.au-roll {
+  transform: rotate(calc(var(--ad-along) * var(--ad-turns) * 360deg));
+  transition: transform 640ms var(--ad-ease);
+}
+.au-wheel .au-grip {
+  stroke-width: 4;
+}
+.au-rail[data-held='true'] .au-grip {
+  stroke: rgba(255, 255, 255, 0.42);
+}
+.au-wheel .au-notch {
+  transform-origin: center top;
+}
+.au-rail[data-held='true'] .au-notch {
+  transform: scaleY(1.4);
+}
+.au-wheel .au-face {
+  display: grid;
+  inset: 14px;
+  place-items: center;
+}
+.au-wheel .au-num-box {
+  height: 22px;
+  margin: 0;
+}
+.au-wheel .au-num-strip {
+  transform: translateY(calc(var(--ad-at, 0) * -22px));
+}
+.au-wheel .au-num {
+  height: 22px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 22px;
+}
+.au-rail[data-dragging='true'] .au-num-strip {
+  transition-duration: 220ms;
+}
+/* In a drag the knob sits under the pointer with no delay. Only the first moment eases. */
+.au-rail[data-dragging='true'] .au-run,
+.au-rail[data-dragging='true'] .au-roll,
+.au-rail[data-dragging='true'] .au-rule {
+  transition: none;
+}
+.au-rail[data-dragging='true'][data-catching='true'] .au-run,
+.au-rail[data-dragging='true'][data-catching='true'] .au-roll {
+  transition: transform 110ms ease-out;
+}
+.au-rail[data-dragging='true'][data-catching='true'] .au-rule {
+  transition: clip-path 110ms ease-out;
+}
+@media (hover: hover) {
+  .au-rail:hover .au-wheel {
+    filter: brightness(1.07);
+  }
+  .au-rail:hover:not([data-held='true']) .au-grip {
+    stroke: rgba(255, 255, 255, 0.17);
+  }
+}
+
+/* Under the rail each name stands under its stop. The first and the last keep to the ends of the rail. */
+.au-marks {
+  position: relative;
+  height: 24px;
+  margin-top: 6px;
+}
+.au-stop[data-rail] {
+  top: 0;
+  left: calc(28px + (100% - 56px) * var(--ad-spot));
+  transform: translateX(-50%);
+}
+.au-stop[data-rail='start'] {
+  left: -6px;
+  transform: none;
+}
+.au-stop[data-rail='end'] {
+  right: -6px;
+  left: auto;
+  transform: none;
+}
+.au-line + .au-say-box {
+  margin-top: 12px;
+}
+.au[data-shape='rail'] .au-say b {
+  display: none;
+}
+/* A narrow card has no room for four names in a row: the name leads the sentence, as it does round the knob. */
+@container (max-width: 330px) {
+  .au-marks {
+    display: none;
+  }
+  .au-line + .au-say-box {
+    margin-top: 16px;
+  }
+  .au[data-shape='rail'] .au-say b {
+    display: inline;
+  }
+}
+
+.au-say-box {
+  display: grid;
+  min-height: 42px;
+  place-items: start center;
+}
+.au-say {
+  max-width: 320px;
+  margin: 0;
+  color: var(--ad-soft);
+  font-size: 14px;
+  line-height: 21px;
+  text-align: center;
+  text-wrap: balance;
+  animation: au-tick 360ms var(--ad-ease) both;
+}
+.au-say b {
+  color: var(--ad-text);
+  font-weight: 500;
+}
+
+.au-rows {
+  margin-top: 14px;
+}
+.au-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  animation: au-tick 420ms var(--ad-ease) both;
+}
+.au-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--ad-hair);
+}
+.au-row:nth-child(1) {
+  animation-delay: 380ms;
+}
+.au-row:nth-child(2) {
+  animation-delay: 440ms;
+}
+.au-row:nth-child(3) {
+  animation-delay: 500ms;
+}
+.au-row:nth-child(n + 4) {
+  animation-delay: 560ms;
+}
+.au-disc {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--ad-soft);
+}
+.au-disc svg {
+  display: block;
+  width: 15px;
+  height: 15px;
+}
+.au-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 500;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.au-row:has(.au-menu) {
+  z-index: 3;
+}
+.au-end {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+}
+.au-yours {
+  color: var(--ad-faint);
+  font-size: 12px;
+  line-height: 20px;
+  white-space: nowrap;
+  animation: au-tick 320ms var(--ad-ease) both;
+}
+/* The words at the end of a row are a button: one action can be set by hand. */
+.au-mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 -6px 0 0;
+  padding: 4px 6px 4px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  cursor: pointer;
+  transition: background-color var(--kit-hover) ease;
+}
+.au-mode[aria-expanded='true'] {
+  background: rgba(255, 255, 255, 0.07);
+}
+@media (hover: hover) {
+  .au-mode:hover {
+    background: rgba(255, 255, 255, 0.07);
+  }
+}
+.au-mode:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 1px;
+}
+.au-mode-words {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  animation: au-tick 340ms var(--ad-ease) both;
+}
+.au-mode-words svg {
+  display: block;
+  width: 13px;
+  height: 13px;
+}
+.au-mode[data-mode='you'] .au-mode-words {
+  color: var(--ad-faint);
+}
+.au-mode[data-mode='ask'] .au-mode-words {
+  color: var(--ad-amber);
+}
+.au-mode[data-mode='tell'] .au-mode-words {
+  color: rgba(226, 226, 226, 0.74);
+}
+.au-mode[data-mode='own'] .au-mode-words {
+  color: var(--ad-text);
+}
+.au-chevron {
+  display: block;
+  width: 14px;
+  height: 14px;
+  color: var(--ad-faint);
+  transition:
+    transform 260ms var(--kit-quint),
+    color var(--kit-hover) ease;
+}
+.au-mode[aria-expanded='true'] .au-chevron {
+  color: var(--ad-soft);
+}
+@media (hover: hover) {
+  .au-mode:hover .au-chevron {
+    color: var(--ad-soft);
+  }
+}
+.au-mode[aria-expanded='true'] .au-chevron {
+  transform: rotate(180deg);
+}
+
+/* The panel grows from the corner at its button and leaves the same way, as the house Select does. */
+.au-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: -6px;
+  z-index: 5;
+  width: 236px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #212121;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 28px 56px -20px rgba(0, 0, 0, 0.85);
+  transform-origin: right top;
+  animation: au-menu-show 150ms var(--kit-select) both;
+}
+.au-menu[data-up='true'] {
+  top: auto;
+  bottom: calc(100% + 6px);
+  transform-origin: right bottom;
+}
+.au-menu[data-open='false'] {
+  pointer-events: none;
+  animation: au-menu-hide 150ms ease-in forwards;
+}
+.au-options {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.au-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 20px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background-color var(--kit-hover) ease;
+}
+/* The pointer, the arrow keys and the choice in force share one tint. Only the keys draw a ring. */
+.au-option[data-active='true'],
+.au-option[data-selected='true'] {
+  background: rgba(255, 255, 255, 0.07);
+}
+.au-option[data-keys='true'] {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: -2px;
+}
+.au-option-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 16px;
+  color: var(--ad-soft);
+}
+.au-option-icon svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+.au-option[data-mode='ask'] .au-option-icon {
+  color: var(--ad-amber);
+}
+.au-option-name {
+  flex: 1;
+  min-width: 0;
+}
+.au-option-note {
+  color: var(--ad-faint);
+  font-size: 12px;
+}
+.au-option-mark {
+  display: block;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  opacity: 0;
+}
+.au-option[data-selected='true'] .au-option-mark,
+.au-option[data-locked='true'] .au-option-mark {
+  opacity: 1;
+}
+.au-option[data-locked='true'] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.au-option[data-locked='true'] .au-option-icon {
+  color: inherit;
+}
+.au-menu-note {
+  position: relative;
+  margin-top: 4px;
+  padding: 10px 12px 8px;
+  color: var(--ad-soft);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+.au-menu-note::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 12px;
+  left: 12px;
+  height: 1px;
+  background: var(--ad-hair);
+}
+
+/* On a narrow card each row says what happens under the action, so neither is cut short. */
+@container (max-width: 330px) {
+  .au-row {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 0 12px;
+  }
+  .au-disc {
+    grid-row: span 2;
+    align-self: center;
+    width: 40px;
+    height: 40px;
+  }
+  .au-disc svg {
+    width: 18px;
+    height: 18px;
+  }
+  .au-end {
+    flex-direction: row-reverse;
+    grid-column: 2;
+    justify-self: start;
+  }
+  .au-mode {
+    margin: 0 0 0 -8px;
+  }
+  .au-menu {
+    right: auto;
+    left: -8px;
+    transform-origin: left top;
+  }
+  .au-menu[data-up='true'] {
+    transform-origin: left bottom;
+  }
+}
+
+@keyframes au-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes au-tick {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+@keyframes au-menu-show {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+@keyframes au-menu-hide {
+  to {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
+.au[data-still='true'],
+.au[data-still='true'] * {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .au,
+  .au * {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+}

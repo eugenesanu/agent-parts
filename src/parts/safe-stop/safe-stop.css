@@ -1,0 +1,463 @@
+.ss {
+  --ss-surface: #1b1b1b;
+  --ss-text: #f2f2f2;
+  --ss-soft: rgba(214, 214, 214, 0.62);
+  --ss-faint: rgba(255, 255, 255, 0.36);
+  --ss-green: #6ee7a0;
+  /* What arrives or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
+  --ss-out: var(--kit-quint);
+  /* Height: the curve of a drawer. */
+  --ss-drawer: var(--kit-drawer);
+  /* What leaves is short and starts at once. */
+  --ss-leave: var(--kit-exit);
+
+  width: 100%;
+  max-width: 420px;
+  padding: 20px;
+  box-sizing: border-box;
+  border-radius: 20px;
+  background: var(--ss-surface);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  color: var(--ss-text);
+  font-size: 14px;
+  text-align: left;
+  animation: ss-in 460ms var(--ss-out) backwards;
+}
+
+.ss-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ss-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 24px;
+}
+/* The corner says where the run stands. No colour until it is done: a stop is not an alarm. */
+.ss-pill {
+  flex-shrink: 0;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--ss-soft);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  white-space: nowrap;
+  transition:
+    background-color 300ms ease,
+    color 300ms ease;
+}
+.ss[data-phase='stopped'] .ss-pill,
+.ss[data-phase='undoing'] .ss-pill {
+  color: var(--ss-text);
+}
+.ss[data-phase='done'] .ss-pill {
+  background: color-mix(in srgb, var(--ss-green) 13%, transparent);
+  color: var(--ss-green);
+}
+.ss-action {
+  margin-top: 2px;
+  color: var(--ss-soft);
+  line-height: 20px;
+}
+
+/* Text that changes ------------------------------------------------------- */
+
+.ss-swap {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+  white-space: nowrap;
+}
+.ss-swap[data-fit='true'] {
+  transition: width 340ms var(--ss-out);
+}
+.ss-swap-now {
+  display: inline-block;
+}
+.ss-swap-now[data-fresh='true'] {
+  animation: ss-in 340ms var(--ss-out) 60ms backwards;
+}
+.ss-swap-gone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  user-select: none;
+  animation: ss-out 170ms var(--ss-leave) forwards;
+}
+/* While the agent has an item in hand, a soft band of light crosses its name. */
+.ss-swap [data-shine='true'] {
+  background-image: linear-gradient(100deg, var(--ss-soft) 36%, #fff 50%, var(--ss-soft) 64%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.ss-swap-now[data-shine='true'] {
+  animation: ss-shimmer 2200ms linear infinite;
+}
+.ss-swap-now[data-shine='true'][data-fresh='true'] {
+  animation:
+    ss-in 340ms var(--ss-out) 60ms backwards,
+    ss-shimmer 2200ms linear infinite;
+}
+.ss-swap-gone[data-shine='true'] {
+  animation:
+    ss-out 170ms var(--ss-leave) forwards,
+    ss-shimmer 2200ms linear infinite;
+}
+/* A status line types its new words in, one letter after the other, and the old ones go at once. */
+.ss-swap-now[data-typed='true'] {
+  animation: none;
+}
+.ss-swap-now[data-typed='true'][data-shine='true'] {
+  animation: ss-shimmer 2200ms linear infinite;
+}
+.ss-letter {
+  animation: ss-letter 1ms linear backwards;
+  animation-delay: calc(var(--ss-k) * var(--ss-tick));
+}
+
+/* Blocks that come and go --------------------------------------------------
+   Each block makes its own room, then rises into it. Leaving, it fades first and the room closes after. */
+
+.ss-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--ss-drawer);
+}
+.ss-fold[data-open='true'] {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+.ss-fold-in {
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease;
+}
+.ss-fold[data-open='true'] > .ss-fold-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 320ms var(--ss-out) 70ms,
+    transform 440ms var(--ss-out) 70ms;
+}
+/* Room at the sides for the keys' focus ring, which the fold would cut off. */
+.ss-fold[data-wide='true'] {
+  margin: 0 -6px;
+}
+.ss-fold[data-wide='true'] > .ss-fold-in {
+  padding: 0 6px;
+}
+
+/* The cells -----------------------------------------------------------------
+   One for each item, as the segments of one slim bar. The bar is a reading, not a control, so nothing in it is
+   raised: a cell that is not started is a faint track, the one in hand fills from the left, a finished one is flat
+   soft white. Putting an item back drains its cell the way it filled. */
+
+.ss-cells {
+  display: grid;
+  grid-template-columns: repeat(var(--ss-n), minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 20px;
+}
+.ss-cell {
+  position: relative;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.09);
+}
+.ss-cell i {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.88);
+  opacity: 0.55;
+  transform: translateX(calc((var(--ss-p, 0) - 1) * 101%));
+  /* Even speed between two reports of progress, so the fill glides instead of stepping. */
+  transition:
+    transform 200ms linear,
+    opacity 300ms ease;
+}
+.ss-cell[data-state='done'] i {
+  opacity: 1;
+  transform: none;
+}
+/* No progress reported for the item in hand: its cell breathes, so the run still looks alive. */
+.ss-cell[data-breathe='true'] i {
+  transform: none;
+  animation: ss-breathe 1500ms ease-in-out infinite;
+}
+
+/* Under the cells ------------------------------------------------------------ */
+
+.ss-legend {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.ss-now {
+  min-width: 0;
+  color: var(--ss-soft);
+  transition: color 300ms ease;
+}
+/* Once it has stopped, the words under the lit cells are a fact, and read like one. */
+.ss[data-phase='stopped'] .ss-now,
+.ss[data-phase='undone'] .ss-now,
+.ss[data-phase='done'] .ss-now {
+  color: var(--ss-text);
+}
+/* The count and the words that take its place share one cell, so the row keeps its height. */
+.ss-right {
+  display: grid;
+  flex-shrink: 0;
+  justify-items: end;
+  color: var(--ss-soft);
+  font-variant-numeric: tabular-nums;
+}
+.ss-right > span {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translateY(6px);
+  visibility: hidden;
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease,
+    visibility 0s linear 140ms;
+}
+.ss-right > span[data-on='true'] {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  transition:
+    opacity 340ms var(--ss-out) 60ms,
+    transform 340ms var(--ss-out) 60ms,
+    visibility 0s;
+}
+
+.ss-safe {
+  padding-top: 14px;
+  color: var(--ss-soft);
+  line-height: 20px;
+}
+
+/* The keys -------------------------------------------------------------------
+   One key while it runs. Once it has stopped, that key gives half the row to Undo.
+   Whichever is pressed takes the row back and the other folds away under it. */
+
+.ss-keys {
+  display: flex;
+  /* Room for the keys' shadow inside the fold. */
+  margin: 0 -4px -6px;
+  padding: 16px 0 6px;
+}
+.ss-key {
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  height: 40px;
+  margin: 0 4px;
+  padding: 0 12px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 12px;
+  /* A raised key: lit from above, a fine edge, and a soft shadow under it. */
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  color: var(--ss-text);
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    opacity 160ms ease,
+    transform 160ms var(--ss-out),
+    flex-grow 460ms var(--ss-out),
+    margin 460ms var(--ss-out),
+    padding 460ms var(--ss-out);
+}
+@media (hover: hover) {
+  .ss-key:hover:not([data-held='true']) {
+    background-color: rgba(255, 255, 255, 0.13);
+  }
+}
+/* A press is answered at once: the key sinks a little and its shadow closes up. */
+.ss-key:active {
+  transform: var(--kit-press-key);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 1px rgba(0, 0, 0, 0.25),
+    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+}
+/* While the agent does what the key asked, the key keeps its look and only its words change. */
+.ss-key[data-held='true'] {
+  cursor: default;
+}
+.ss-key[data-gone='true'] {
+  flex-grow: 0;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.ss-key:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+/* The mark on the key: a square for Stop that turns into a triangle for Resume. */
+.ss-icon {
+  position: relative;
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+}
+.ss-icon i,
+.ss-icon svg {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  transition:
+    opacity 200ms ease,
+    transform 260ms var(--ss-out);
+}
+.ss-icon i {
+  width: 9px;
+  height: 9px;
+  border-radius: 2.5px;
+  background: currentColor;
+}
+.ss-icon svg {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  opacity: 0;
+  transform: scale(0.6);
+}
+.ss-icon[data-kind='play'] i {
+  opacity: 0;
+  transform: scale(0.6);
+}
+.ss-icon[data-kind='play'] svg {
+  opacity: 1;
+  transform: none;
+}
+.ss-undo {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+}
+
+.ss-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes ss-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes ss-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes ss-letter {
+  from {
+    visibility: hidden;
+  }
+}
+@keyframes ss-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+@keyframes ss-breathe {
+  0%,
+  100% {
+    opacity: 0.16;
+  }
+  50% {
+    opacity: 0.42;
+  }
+}
+
+/* A picture: no motion, with the band of light caught halfway. */
+.ss[data-still='true'],
+.ss[data-still='true'] *,
+.ss[data-still='true'] *::before {
+  animation: none !important;
+  transition: none !important;
+}
+.ss[data-still='true'] .ss-swap-gone {
+  display: none;
+}
+.ss[data-still='true'] [data-shine='true'] {
+  background-position: 50% 0;
+}
+.ss[data-still='true'] .ss-cell[data-breathe='true'] i {
+  opacity: 0.3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ss,
+  .ss *,
+  .ss *::before {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+  .ss-swap [data-shine='true'] {
+    background-image: none;
+    color: inherit;
+  }
+  .ss-cell[data-breathe='true'] i {
+    opacity: 0.3;
+  }
+}

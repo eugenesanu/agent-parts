@@ -1,0 +1,494 @@
+.rs {
+  --rs-surface: #1b1b1b;
+  --rs-text: #f2f2f2;
+  --rs-soft: rgba(214, 214, 214, 0.62);
+  --rs-faint: rgba(255, 255, 255, 0.36);
+  --rs-line: rgba(255, 255, 255, 0.09);
+  --rs-line-on: rgba(255, 255, 255, 0.32);
+  --rs-red: #ff6b5e;
+  --rs-amber: #f5b544;
+  --rs-green: #6ee7a0;
+  --rs-ease: var(--kit-quint);
+  --rs-drawer: var(--kit-drawer);
+
+  width: 100%;
+  max-width: 420px;
+  padding: 20px 20px 8px;
+  border-radius: 20px;
+  background: var(--rs-surface);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  color: var(--rs-text);
+  font-size: 14px;
+  text-align: left;
+}
+
+.rs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 18px;
+}
+
+.rs-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 24px;
+}
+
+.rs-pill {
+  position: relative;
+  flex-shrink: 0;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--rs-soft);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition:
+    background-color 300ms ease,
+    color 300ms ease;
+}
+.rs-pill[data-status='needs-you'] {
+  background: color-mix(in srgb, var(--rs-amber) 14%, transparent);
+  color: var(--rs-amber);
+}
+.rs-pill[data-status='done'] {
+  background: color-mix(in srgb, var(--rs-green) 12%, transparent);
+  color: var(--rs-green);
+}
+.rs-pill-text {
+  display: block;
+  animation: rs-rise 320ms var(--rs-ease) both;
+}
+
+.rs-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rs-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  column-gap: 12px;
+  padding-bottom: 18px;
+  animation: rs-rise 420ms var(--rs-ease) both;
+  animation-delay: calc(var(--rs-i, 0) * 50ms + 60ms);
+}
+.rs-step:last-child {
+  padding-bottom: 12px;
+}
+/* A step takes focus from the key that folded away; its new icon and words are the cue. */
+.rs-step:focus {
+  outline: none;
+}
+
+.rs-rail {
+  position: relative;
+}
+.rs-icon {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+.rs-line {
+  position: absolute;
+  top: 23px;
+  bottom: -13px;
+  left: 8.25px;
+  width: 1.5px;
+  border-radius: 1px;
+  background: var(--rs-line);
+  overflow: hidden;
+}
+.rs-line::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--rs-line-on);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 460ms var(--rs-ease);
+}
+.rs-step[data-status='done'] .rs-line::after,
+.rs-step[data-status='skipped'] .rs-line::after {
+  transform: scaleY(1);
+}
+.rs-step:last-child .rs-line {
+  display: none;
+}
+
+.rs-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  line-height: 18px;
+}
+.rs-label {
+  font-weight: 500;
+  color: var(--rs-text);
+  transition: color 300ms ease;
+}
+.rs-step[data-status='queued'] .rs-label,
+.rs-step[data-status='skipped'] .rs-label {
+  color: var(--rs-faint);
+}
+.rs-step[data-status='running'] .rs-label {
+  background: linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0.5) 0%,
+    rgba(255, 255, 255, 0.5) 40%,
+    #fff 50%,
+    rgba(255, 255, 255, 0.5) 60%,
+    rgba(255, 255, 255, 0.5) 100%
+  );
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: rs-shimmer 2200ms linear infinite;
+}
+
+.rs-time {
+  flex-shrink: 0;
+  color: var(--rs-faint);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  animation: rs-fade 400ms ease both;
+}
+
+.rs-detail {
+  margin-top: 3px;
+  min-height: 18px;
+  color: var(--rs-soft);
+  font-size: 13px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.rs-step[data-status='queued'] .rs-detail,
+.rs-step[data-status='skipped'] .rs-detail {
+  color: var(--rs-faint);
+}
+.rs-detail-text {
+  display: block;
+  animation: rs-rise 300ms var(--rs-ease) both;
+}
+
+.rs-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--rs-drawer);
+}
+.rs-fold[data-open='true'] {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+.rs-fold-in {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.rs-issue {
+  margin-top: 10px;
+  padding: 14px 14px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+}
+.rs-reason {
+  margin: 0;
+  color: #ededed;
+  font-size: 13.5px;
+  line-height: 20px;
+}
+.rs-untyped {
+  opacity: 0;
+}
+.rs-caret {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 1.1em;
+  vertical-align: -0.18em;
+}
+.rs-caret::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 1px;
+  width: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+}
+.rs-note {
+  margin: 4px 0 0;
+  color: var(--rs-soft);
+  font-size: 13px;
+  line-height: 19px;
+}
+.rs-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+/* A raised key: lit from above, a fine edge, and a soft shadow under it. Light only for the step the agent recommends. */
+.rs-key {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  color: var(--rs-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease,
+    transform 160ms var(--kit-quint);
+}
+.rs-key svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+.rs-key[data-lit='true'] {
+  background-color: #ececec;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 4px 10px -6px rgba(0, 0, 0, 0.5);
+  color: #121212;
+}
+@media (hover: hover) {
+  .rs-key:hover {
+    background-color: rgba(255, 255, 255, 0.13);
+  }
+  .rs-key[data-lit='true']:hover {
+    background-color: #d2d2d2;
+  }
+}
+.rs-key:active {
+  transform: var(--kit-press-key);
+}
+.rs-key:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+.rs-note,
+.rs-actions {
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 320ms ease,
+    transform 420ms var(--rs-ease);
+}
+.rs-issue[data-ready='true'] .rs-note,
+.rs-issue[data-ready='true'] .rs-actions {
+  opacity: 1;
+  transform: none;
+}
+.rs-issue[data-ready='true'] .rs-actions {
+  transition-delay: 90ms;
+}
+
+/* Icons */
+.rs-icon circle,
+.rs-icon path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rs-i-ring {
+  stroke: rgba(255, 255, 255, 0.22);
+  stroke-width: 1.5;
+}
+.rs-i-track {
+  stroke: rgba(255, 255, 255, 0.14);
+  stroke-width: 1.5;
+}
+.rs-i-arc {
+  stroke: #fff;
+  stroke-width: 1.5;
+  stroke-dasharray: 12 33.55;
+  transform-origin: 9px 9px;
+  animation: rs-spin 800ms linear infinite;
+}
+.rs-icon .rs-i-disc {
+  fill: rgba(255, 255, 255, 0.13);
+  animation: rs-fade 260ms ease 140ms both;
+}
+.rs-i-close {
+  stroke: rgba(255, 255, 255, 0.6);
+  stroke-width: 1.5;
+  stroke-dasharray: 45.55;
+  transform-origin: 9px 9px;
+  transform: rotate(-90deg);
+  animation: rs-close 460ms ease-out both;
+}
+.rs-i-mark {
+  stroke: #fff;
+  stroke-width: 1.6;
+  stroke-dasharray: 12;
+  animation: rs-draw 320ms var(--rs-ease) 200ms both;
+}
+.rs-icon[data-status='failed'] .rs-i-disc {
+  fill: color-mix(in srgb, var(--rs-red) 17%, transparent);
+  animation-delay: 0ms;
+}
+.rs-icon[data-status='failed'] .rs-i-mark {
+  stroke: var(--rs-red);
+  stroke-dasharray: 8;
+  animation-name: rs-draw-x;
+  animation-delay: 60ms;
+}
+.rs-icon[data-status='failed'] .rs-i-mark + .rs-i-mark {
+  animation-delay: 160ms;
+}
+.rs-i-dash {
+  stroke: rgba(255, 255, 255, 0.5);
+  stroke-width: 1.6;
+}
+.rs-icon[data-status='failed'],
+.rs-step[data-status='failed'] .rs-label {
+  animation: rs-shake 400ms ease-in-out both;
+}
+.rs-step[data-status='failed'] .rs-label {
+  display: inline-block;
+}
+
+.rs-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes rs-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes rs-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rs-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+@keyframes rs-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes rs-close {
+  0% {
+    stroke-dashoffset: 33.5;
+    opacity: 1;
+  }
+  60% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+@keyframes rs-draw {
+  from {
+    stroke-dashoffset: 12;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes rs-draw-x {
+  from {
+    stroke-dashoffset: 8;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes rs-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-3px);
+  }
+  40% {
+    transform: translateX(3px);
+  }
+  60% {
+    transform: translateX(-2px);
+  }
+  80% {
+    transform: translateX(1px);
+  }
+}
+
+.rs[data-still='true'] *,
+.rs[data-still='true'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.rs[data-still='true'] .rs-i-arc {
+  transform: rotate(40deg);
+}
+.rs[data-still='true'] .rs-i-close {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rs *,
+  .rs *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+  .rs-step[data-status='running'] .rs-label {
+    background: none;
+    color: var(--rs-text);
+  }
+}

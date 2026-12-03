@@ -1,0 +1,260 @@
+'use client';
+
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+
+import { PlayIcon } from '@/parts/kit/icons';
+import { FLOWS, flowHref } from './flows';
+import { SHELVES, type Shelf } from './shelves';
+import { AUTHOR } from './site';
+
+// True after a press on a link inside the site, so the next page starts at its top. Back and forward keep their place.
+let fromLink = false;
+
+/** A link to another page of the site. That page is fetched when the pointer or the keyboard reaches the link, not before. */
+export function SiteLink(props: Omit<ComponentProps<typeof Link>, 'prefetch'>) {
+  const [near, setNear] = useState(false);
+  return (
+    <Link
+      {...props}
+      prefetch={near ? null : false}
+      onMouseEnter={() => setNear(true)}
+      onFocus={() => setNear(true)}
+      onClick={(event) => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        // A link to the page that is already open has nowhere to go, so it takes the page back to its top.
+        if (props.href === window.location.pathname) {
+          const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+          return;
+        }
+        fromLink = true;
+      }}
+    />
+  );
+}
+
+export function GitHubMark({ size = 16 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="currentColor" aria-hidden>
+      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
+    </svg>
+  );
+}
+
+function Wordmark() {
+  return (
+    <SiteLink
+      href="/"
+      className="flex items-center gap-[10px] text-ink transition-transform duration-[160ms] ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97]"
+    >
+      <svg width="22" height="22" viewBox="0 0 40 40" fill="currentColor" aria-hidden>
+        <path
+          fillRule="evenodd"
+          d="M9 0a9 9 0 1 0 0 18A9 9 0 0 0 9 0Zm0 5.6a3.4 3.4 0 1 1 0 6.8 3.4 3.4 0 0 1 0-6.8ZM31 0a9 9 0 1 1 0 18 9 9 0 0 1 0-18ZM5.1 22.3h7.8a4.8 4.8 0 0 1 4.8 4.8v7.8a4.8 4.8 0 0 1-4.8 4.8H5.1a4.8 4.8 0 0 1-4.8-4.8v-7.8a4.8 4.8 0 0 1 4.8-4.8ZM37 22a2.7 2.7 0 0 1 2.7 2.7V37a2.7 2.7 0 0 1-2.7 2.7H24.7A2.7 2.7 0 0 1 22 37 15 15 0 0 1 37 22Z"
+        />
+      </svg>
+      {/* One pixel up: Funnel Display sits low in its line, so the letters centre on the mark. */}
+      <span className="relative -top-px font-[family-name:var(--font-brand)] text-[16px] font-semibold leading-none">
+        Agent Parts
+      </span>
+    </SiteLink>
+  );
+}
+
+/** A path without its last slash, so "/parts/" and "/parts" are the same page. */
+const bare = (path: string) => path.replace(/\/+$/, '') || '/';
+
+/** A group's name: a label, not a link, in small capitals beside a raised tile. */
+function GroupLabel({ icon: Icon, children }: { icon: Shelf['icon']; children: ReactNode }) {
+  return (
+    <div className="mb-1 flex items-center gap-3 px-3 py-[5px] text-[11px] font-semibold uppercase tracking-[0.09em] text-faint">
+      <span
+        aria-hidden
+        className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-[7px] bg-chip bg-gradient-to-b from-white/[0.06] to-white/0 text-soft shadow-[inset_0_1px_0_rgba(255,255,255,0.08),inset_0_0_0_1px_rgba(255,255,255,0.04),0_1px_2px_rgba(0,0,0,0.3)]"
+      >
+        <Icon width={14} height={14} />
+      </span>
+      {children}
+    </div>
+  );
+}
+
+/** One page in the list. Its line starts where its group's name does. */
+function ItemLink({ href, path, children }: { href: string; path: string; children: ReactNode }) {
+  const current = bare(href) === bare(path);
+  return (
+    <SiteLink
+      href={href}
+      aria-current={current ? 'page' : undefined}
+      className={`ml-9 block rounded-[10px] px-3 py-[7px] text-[13px] font-medium transition-colors ${
+        current ? 'bg-chip text-ink' : 'text-gray-700 hover:bg-chip hover:text-ink'
+      }`}
+    >
+      {children}
+    </SiteLink>
+  );
+}
+
+function Sidebar({ path }: { path: string }) {
+  const intro = bare(path) === '/introduction';
+  const list = useRef<HTMLElement>(null);
+
+  // The list keeps its own scroll between pages. It only moves when the open page's line is out of sight.
+  useEffect(() => {
+    const box = list.current;
+    const line = box?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!box || !line) return;
+    const frame = box.getBoundingClientRect();
+    const at = line.getBoundingClientRect();
+    if (at.top < frame.top || at.bottom > frame.bottom) {
+      box.scrollTop += at.top - frame.top - (box.clientHeight - at.height) / 2;
+    }
+  }, [path]);
+
+  return (
+    <aside
+      ref={list}
+      className="site-scroll sticky top-16 hidden h-[calc(100vh-64px)] w-[248px] flex-shrink-0 overflow-y-auto px-4 pb-10 pt-6 lg:block"
+    >
+      <div className="px-3 pb-2 text-xs text-faint">Getting started</div>
+      <SiteLink
+        href="/introduction/"
+        aria-current={intro ? 'page' : undefined}
+        className={`block rounded-[10px] px-3 py-[7px] text-[13px] font-medium transition-colors ${
+          intro ? 'bg-chip text-ink' : 'text-gray-700 hover:bg-chip hover:text-ink'
+        }`}
+      >
+        Introduction
+      </SiteLink>
+      <div className="px-3 py-[7px] text-[13px] text-faint">Installation</div>
+
+      <div aria-hidden className="h-6" />
+      {/* Whole stories built from the parts. */}
+      <div className="pb-3">
+        <GroupLabel icon={PlayIcon}>Flows</GroupLabel>
+        {FLOWS.map((flow) => (
+          <ItemLink key={flow.slug} href={flowHref(flow.slug)} path={path}>
+            {flow.name}
+          </ItemLink>
+        ))}
+      </div>
+      {SHELVES.map((shelf) => (
+        <div key={shelf.name} className="pb-3">
+          <GroupLabel icon={shelf.icon}>{shelf.name}</GroupLabel>
+          {shelf.items.map((item) =>
+            item.slug ? (
+              <ItemLink key={item.name} href={`/${item.slug}/`} path={path}>
+                {item.name}
+              </ItemLink>
+            ) : (
+              <div key={item.name} className="ml-9 px-3 py-[7px] text-[13px] text-faint">
+                {item.name}
+              </div>
+            ),
+          )}
+        </div>
+      ))}
+    </aside>
+  );
+}
+
+function NavKey({ href, on, children }: { href: string; on: boolean; children: ReactNode }) {
+  return (
+    <SiteLink href={href} aria-current={on ? 'page' : undefined} className="site-key" data-size="small">
+      {children}
+    </SiteLink>
+  );
+}
+
+/** True once the page has scrolled away from its top. */
+function useScrolled() {
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const check = () => setScrolled(window.scrollY > 4);
+    check();
+    window.addEventListener('scroll', check, { passive: true });
+    return () => window.removeEventListener('scroll', check);
+  }, []);
+  return scrolled;
+}
+
+function Footer() {
+  return (
+    <footer className="mx-auto flex w-full max-w-[1296px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 pb-10 pt-8 text-[13px] text-faint sm:px-7">
+      <span>
+        Designed and built by{' '}
+        <a href={AUTHOR.url} target="_blank" rel="noreferrer" className="text-soft transition-colors hover:text-ink">
+          {AUTHOR.name}
+        </a>
+      </span>
+      <SiteLink href="/about/" className="text-soft transition-colors hover:text-ink">
+        About
+      </SiteLink>
+    </footer>
+  );
+}
+
+/**
+ * The frame every page shares: the top bar and, on the pages of the library, the list of parts at the left.
+ * It sits in the root layout, so moving between pages swaps only the page and leaves the frame as it is.
+ * A flow gets no frame.
+ */
+export function Shell({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const first = pathname.split('/').filter(Boolean)[0];
+  // The home page and About stand alone; every other page belongs to the library and gets its list.
+  const about = first === 'about';
+  // A flow is a small app of its own and takes the whole page, with its own way back.
+  const flow = first === 'flows';
+  const library = Boolean(first) && !about;
+  const scrolled = useScrolled();
+
+  useEffect(() => {
+    const back = () => {
+      fromLink = false;
+    };
+    window.addEventListener('popstate', back);
+    return () => window.removeEventListener('popstate', back);
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!fromLink) return;
+    fromLink = false;
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
+  if (flow) return <>{children}</>;
+
+  return (
+    <div className="flex min-h-screen flex-col">
+      {/* See-through over the top of the page; once the page scrolls it gets its own ground and a line under it. */}
+      <header data-scrolled={scrolled} className="site-bar sticky top-0 z-10 flex-shrink-0">
+        <div className="mx-auto flex h-16 max-w-[1296px] items-center justify-between px-5 sm:px-7">
+          <Wordmark />
+          <nav aria-label="Site" className="flex items-center gap-2">
+            <NavKey href="/parts/" on={library}>
+              See parts
+            </NavKey>
+            <NavKey href="/about/" on={about}>
+              About
+            </NavKey>
+          </nav>
+        </div>
+      </header>
+
+      {library ? (
+        <div className="mx-auto flex w-full max-w-[1296px]">
+          <Sidebar path={pathname} />
+          <main className="min-w-0 flex-1 px-7 pb-24 pt-8 lg:pl-6 lg:pr-10">{children}</main>
+        </div>
+      ) : (
+        <>
+          <main className="min-w-0 flex-1 px-5 pb-24 sm:px-7">{children}</main>
+          <Footer />
+        </>
+      )}
+    </div>
+  );
+}

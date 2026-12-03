@@ -1,0 +1,9 @@
+import { HomePage } from '@/site/home-page';
+import { shareMeta } from '@/site/share';
+import { SITE_BLURB } from '@/site/site';
+
+export const metadata = shareMeta({ description: SITE_BLURB, path: '/' });
+
+export default function Page() {
+  return <HomePage />;
+}

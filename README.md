@@ -1,0 +1,70 @@
+# Agent Parts
+
+Free parts for AI agent products. Small, finished pieces for the moments an agent asks, acts, fails and answers. Each one comes with its states, its code and a prompt.
+
+**[ai-agents-ui-iota.vercel.app](https://ai-agents-ui-iota.vercel.app)**
+
+<a href="https://ai-agents-ui-iota.vercel.app">
+  <img src=".github/readme/board-home.webp" width="100%" alt="Agent Parts: an autonomy dial, tool permissions and a knob under the headline Interface body parts for AI agents">
+</a>
+
+## What's inside
+
+36 parts on six shelves, free and MIT licensed:
+
+- **Chat**: prompt box, suggestion chips, clarifying question, streamed answer, answer actions.
+- **Working**: thinking line, plan that ticks off, tool call, long-run progress.
+- **Answers**: source-linked claims, low-confidence highlight, decide first then reveal, chart answer, show the math, found for you.
+- **Checks**: risk-tiered approval, dry-run preview, undo window, what changed, review findings, checklist review, evidence beside verdict, review coverage, approval inbox, while you were away.
+- **Workflows**: failed step, step states, run timeline, agent handoff, hand over to a person, stop to a safe state.
+- **Control**: autonomy dial, autonomy rail, tool permissions, confidence threshold, connect a source.
+
+Every part shows each of its states on its page. All of them work with a keyboard and a screen reader, and stand still when the visitor asks for reduced motion.
+
+<a href="https://ai-agents-ui-iota.vercel.app/parts/">
+  <img src=".github/readme/board-parts.webp" width="100%" alt="Nine parts on one board: a chart answer, a run timeline, a contract checklist, a handoff to a person and a list of tools to connect">
+</a>
+
+## Use one
+
+Open a part on the site and try it. Then take it one of two ways:
+
+1. **Prompt**: copy the prompt and paste it into your coding agent. It describes the part in plain words, with every state and how it moves, so the agent can build it in your own stack.
+2. **Code**: copy the two files from the React and CSS tabs into your project and import the part.
+
+A part needs React 19 and `lucide-react`, and nothing else. It does not use Tailwind: its styles are plain CSS in its own file, every class carries the part's prefix, and its accent colours are variables at the top of that file. The text of a part is a `words` prop, so you can translate it or change one label.
+
+There is no package to install yet.
+
+## The shelves in pictures
+
+<img src=".github/readme/board-asks.webp" width="100%" alt="Parts where the agent asks: a clarifying question, an autonomy rail, an approval inbox, a workspace move that offers a person, and an undo window">
+
+<img src=".github/readme/board-answers.webp" width="100%" alt="Parts that answer: an invoice with two fields to check, an answer with its sources, a total with the math behind it and a code review">
+
+<img src=".github/readme/board-work.webp" width="100%" alt="Parts that show work: a plan that ticks off, tool calls, a dry run, invoice runs with a step waiting for approval, and a summary of what happened while you were away">
+
+<img src=".github/readme/board-objects.webp" width="100%" alt="The knob and the logo beside a confidence threshold, a stop button and the autonomy dial">
+
+## Run the site
+
+```bash
+npm install
+npm run dev
+```
+
+The site opens on `http://localhost:3470`. Each part lives in `src/parts/<name>/` as one `.tsx` and one `.css`, with a `demo.tsx` that only the site uses.
+
+```bash
+npm run typecheck
+npm run lint
+npm run smoke
+```
+
+`smoke` opens every part in every state in a headless Chrome and fails on a console error. It needs the dev server running.
+
+## Licence
+
+MIT. Use it in anything, paid work included.
+
+Designed and built by [Eugen Eşanu](https://eugenesanu.com).

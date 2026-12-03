@@ -1,0 +1,710 @@
+/* A length the list can ease, so its fade goes and comes back softly. */
+@property --rc-fade {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 28px;
+}
+
+.rc {
+  --rc-surface: #1b1b1b;
+  --rc-text: #f2f2f2;
+  --rc-soft: rgba(214, 214, 214, 0.62);
+  --rc-faint: rgba(255, 255, 255, 0.36);
+  --rc-green: #6ee7a0;
+  /* The only two colours in the part, both quiet: held back, and flagged by the agent. */
+  --rc-red: #f29a9a;
+  --rc-amber: #e6c27a;
+  /* What arrives or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
+  --rc-out: var(--kit-quint);
+  --rc-drawer: var(--kit-drawer);
+  --rc-leave: var(--kit-exit);
+
+  /* What is inside lays itself out by the width of the card, not of the screen. */
+  container-type: inline-size;
+  width: 100%;
+  max-width: 440px;
+  padding: 18px 20px 20px;
+  box-sizing: border-box;
+  border-radius: 20px;
+  background: var(--rc-surface);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  color: var(--rc-text);
+  font-size: 14px;
+  text-align: left;
+  transition: height 420ms var(--rc-drawer);
+  animation: rc-in 460ms var(--rc-out) backwards;
+}
+.rc[data-moving='true'] {
+  overflow: hidden;
+}
+.rc[data-leaving='true'] > * {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 170ms var(--rc-leave);
+}
+
+.rc-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 24px;
+}
+.rc-sub {
+  margin-top: 1px;
+  color: var(--rc-soft);
+  font-variant-numeric: tabular-nums;
+  line-height: 20px;
+}
+
+/* Text that changes ------------------------------------------------------- */
+
+.rc-swap {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+  white-space: nowrap;
+  transition: width 340ms var(--rc-out);
+}
+.rc-swap-now {
+  display: inline-block;
+}
+.rc-swap-now[data-fresh='true'] {
+  animation: rc-in 340ms var(--rc-out) 60ms backwards;
+}
+.rc-swap-gone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  user-select: none;
+  animation: rc-out 170ms var(--rc-leave) forwards;
+}
+.rc-roll {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+  font-variant-numeric: tabular-nums;
+}
+.rc-roll-now {
+  display: inline-block;
+}
+.rc-roll-now[data-fresh='true'] {
+  animation: rc-roll-in 320ms var(--rc-out) backwards;
+}
+.rc-roll-gone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  user-select: none;
+  animation: rc-roll-out 180ms var(--rc-leave) forwards;
+}
+
+/* The cells ---------------------------------------------------------------------
+   One for each item, as the segments of one slim bar. A cell nobody opened is a faint track. Opened, it fills
+   from the left in flat soft white. Flagged by the agent and still waiting for a call, it is amber; held back, red. */
+
+.rc-cells {
+  display: grid;
+  grid-template-columns: repeat(var(--rc-n), minmax(0, 1fr));
+  gap: 3px;
+  margin-top: 18px;
+  animation: rc-in 420ms var(--rc-out) 60ms backwards;
+}
+.rc-cell {
+  position: relative;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.09);
+  cursor: pointer;
+}
+/* A taller hit area than the cell, so a 10px cell is easy to land on. */
+.rc-cell::before {
+  content: '';
+  position: absolute;
+  inset: -8px -1.5px;
+}
+.rc-cell i {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.88);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition:
+    transform 460ms var(--rc-out),
+    background-color 300ms ease;
+}
+.rc-cell[data-state='seen'] i,
+.rc-cell[data-state='flagged'] i,
+.rc-cell[data-state='held'] i {
+  transform: none;
+}
+.rc-cell[data-state='flagged'] i {
+  background: var(--rc-amber);
+}
+.rc-cell[data-state='held'] i {
+  background: var(--rc-red);
+}
+/* The small label over a cell: whose it is. Near black with a solid edge, so it stands clear of everything under it. */
+.rc-cell::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 9px);
+  left: 50%;
+  z-index: 3;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #0c0c0c;
+  box-shadow:
+    0 0 0 1px #3a3a3a,
+    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  color: var(--rc-text);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 3px);
+  transition:
+    opacity 110ms ease,
+    transform 110ms ease;
+}
+@media (hover: hover) {
+  .rc-cell:hover::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    transition:
+      opacity 180ms var(--rc-out) 120ms,
+      transform 220ms var(--rc-out) 120ms;
+  }
+}
+.rc-legend {
+  padding-top: 10px;
+  color: var(--rc-soft);
+  font-variant-numeric: tabular-nums;
+  line-height: 20px;
+  white-space: nowrap;
+  animation: rc-in 420ms var(--rc-out) 90ms backwards;
+}
+
+/* The list ------------------------------------------------------------------------ */
+
+.rc-list {
+  /* Rows measure their place from the list, so the list can glide to one. */
+  position: relative;
+  max-height: 272px;
+  margin: 10px -8px 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  scrollbar-width: none;
+  /* A soft foot while the list runs on out of sight. At its end there is nothing more to hint at, so the fade goes
+     and the last row reads in full. */
+  --rc-fade: 28px;
+  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - var(--rc-fade)), transparent);
+  mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - var(--rc-fade)), transparent);
+  transition: --rc-fade 200ms ease;
+}
+.rc-list[data-more='false'] {
+  --rc-fade: 0px;
+}
+/* The mark the list watches to know it has reached its end. It takes no room. */
+.rc-end {
+  height: 1px;
+  margin-top: -1px;
+  pointer-events: none;
+}
+.rc-list::-webkit-scrollbar {
+  display: none;
+}
+.rc-item {
+  border-radius: 12px;
+  transition:
+    background-color var(--kit-hover) ease,
+    margin-top 320ms var(--rc-drawer);
+  animation: rc-in 420ms var(--rc-out) backwards;
+  animation-delay: calc(var(--rc-i) * var(--kit-stagger) + 120ms);
+}
+.rc-item[data-open='true'] {
+  background-color: rgba(255, 255, 255, 0.045);
+}
+/* Two open rows in a row keep a little air between them, or they read as one block. */
+.rc-item[data-open='true'] + .rc-item[data-open='true'] {
+  margin-top: 6px;
+}
+@media (hover: hover) {
+  .rc-item:hover {
+    background-color: rgba(255, 255, 255, 0.045);
+  }
+}
+.rc-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 36px;
+  margin: 0;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: 20px;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.rc-row:focus-visible,
+.rc-switch button:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: -2px;
+}
+/* The row's one mark: the same state as its cell in the bar. */
+.rc-dot {
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.24);
+  transition:
+    background-color 300ms ease,
+    box-shadow 300ms ease;
+}
+.rc-dot[data-state='seen'] {
+  background-color: rgba(255, 255, 255, 0.88);
+  box-shadow: none;
+}
+.rc-dot[data-state='flagged'] {
+  background-color: var(--rc-amber);
+  box-shadow: none;
+}
+.rc-dot[data-state='held'] {
+  background-color: var(--rc-red);
+  box-shadow: none;
+}
+.rc-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rc-random {
+  flex-shrink: 0;
+  color: var(--rc-faint);
+  font-size: 12px;
+  animation: rc-in 320ms var(--rc-out) backwards;
+}
+/* A small chevron after the name says the row opens. It is always there, points down, and turns over while open. */
+.rc-chev {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  margin-left: -5px;
+  color: var(--rc-faint);
+  transition: transform 260ms var(--rc-out);
+}
+.rc-chev[data-open='true'] {
+  transform: rotate(180deg);
+}
+.rc-amount {
+  position: relative;
+  flex-shrink: 0;
+  margin-left: auto;
+  color: var(--rc-soft);
+  font-variant-numeric: tabular-nums;
+  transition: color 240ms ease;
+}
+/* Held: a line is drawn through the amount from its first digit to its last, and pulls back the same way. */
+.rc-amount::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: -2px;
+  left: -2px;
+  height: 1px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--rc-red) 70%, transparent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 360ms var(--rc-out);
+}
+.rc-amount[data-held='true'] {
+  color: var(--rc-faint);
+}
+.rc-amount[data-held='true']::after {
+  transform: scaleX(1);
+}
+
+/* An open row: what the agent matched the invoice to, and the call. One even inset on every side. */
+.rc-body {
+  padding: 0 8px 8px;
+}
+.rc-box {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  padding: 10px 10px 10px 12px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.18);
+}
+.rc-facts {
+  flex: 1;
+  min-width: 0;
+}
+.rc-flag {
+  margin: 0 0 6px;
+  color: var(--rc-amber);
+  font-size: 13px;
+  line-height: 19px;
+  text-wrap: pretty;
+}
+.rc-detail {
+  display: grid;
+  grid-template-columns: fit-content(46%) minmax(0, 1fr);
+  gap: 2px 20px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 19px;
+}
+.rc-field {
+  display: contents;
+}
+.rc-field dt {
+  color: var(--rc-soft);
+}
+.rc-field dd {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Pay or hold, on a sunk track. The raised piece slides under the call in force; with no call it is not there. */
+.rc-switch {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  gap: 4px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.18);
+  box-shadow:
+    inset 0 1px 1px rgba(0, 0, 0, 0.4),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 0 rgba(255, 255, 255, 0.025);
+}
+/* Two equal halves, so the pill is half the track less the padding and the gap, and moves its own width and the gap. */
+.rc-switch::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 6px);
+  border-radius: 8px;
+  background: linear-gradient(180deg, #343434, #2d2d2d);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    0 2px 6px -3px rgba(0, 0, 0, 0.45);
+  transition: transform 340ms var(--rc-out),
+    opacity 200ms ease,
+    background 240ms ease;
+}
+.rc-switch button {
+  position: relative;
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--rc-soft);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color var(--kit-hover) ease,
+    background-color var(--kit-hover) ease,
+    transform 160ms var(--rc-out);
+}
+.rc-switch button:active {
+  transform: var(--kit-press-chip);
+}
+.rc-switch[data-at='none']::before {
+  opacity: 0;
+}
+/* Hold keeps its red: the pill takes a red tint under it. */
+.rc-switch[data-at='hold']::before {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--rc-red) 20%, transparent),
+    color-mix(in srgb, var(--rc-red) 15%, transparent)
+  );
+  transform: translateX(calc(100% + 4px));
+}
+.rc-switch button[aria-pressed='true'] {
+  color: var(--rc-text);
+}
+.rc-switch button[data-option='hold'][aria-pressed='true'] {
+  color: var(--rc-red);
+}
+@media (hover: hover) {
+  .rc-switch button[aria-pressed='false']:hover {
+    background-color: rgba(255, 255, 255, 0.06);
+    color: var(--rc-text);
+  }
+}
+
+.rc-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--rc-drawer);
+}
+.rc-fold[data-open='true'] {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+.rc-fold-in {
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease;
+}
+.rc-fold[data-open='true'] > .rc-fold-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 320ms var(--rc-out) 70ms,
+    transform 440ms var(--rc-out) 70ms;
+}
+
+/* The keys ------------------------------------------------------------------------ */
+
+.rc-keys {
+  display: flex;
+  margin: 0 -4px;
+  padding-top: 14px;
+  animation: rc-in 420ms var(--rc-out) 360ms backwards;
+}
+.rc-key {
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 40px;
+  margin: 0 4px;
+  padding: 0 12px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease,
+    opacity 160ms ease,
+    transform 160ms var(--rc-out),
+    flex-grow 460ms var(--rc-out),
+    margin 460ms var(--rc-out),
+    padding 460ms var(--rc-out);
+}
+/* A raised grey key: lit from above, a fine edge, and a soft shadow under it. */
+.rc-key-quiet {
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  color: var(--rc-text);
+}
+@media (hover: hover) {
+  .rc-key-quiet:hover {
+    background-color: rgba(255, 255, 255, 0.13);
+  }
+}
+/* A lit white key. */
+.rc-key-main {
+  background-color: #ececec;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 4px 10px -6px rgba(0, 0, 0, 0.5);
+  color: #121212;
+}
+@media (hover: hover) {
+  .rc-key-main:hover {
+    background-color: #d2d2d2;
+  }
+}
+.rc-key:active {
+  transform: var(--kit-press-key);
+}
+.rc-key:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+/* Nothing left to spot check: the quiet key gives its room to the main one. */
+.rc-key[data-gone='true'] {
+  flex-grow: 0;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Paid ----------------------------------------------------------------------------
+   The house empty state, in the dark: an 80px circle with a 24px check, 24px under it the title
+   (18 on 24, bold), and 8px under that one line (14 on 20), in a column no wider than 320px. */
+.rc-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 22px 0 18px;
+  outline: none;
+  text-align: center;
+}
+.rc-done-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  margin-bottom: 24px;
+  border-radius: 50%;
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--rc-green) 22%, transparent),
+    color-mix(in srgb, var(--rc-green) 7%, transparent)
+  );
+  color: var(--rc-green);
+  animation: rc-blur-reveal 400ms var(--kit-select) backwards;
+}
+.rc-done-icon svg {
+  width: 24px;
+  height: 24px;
+}
+.rc-done-text {
+  max-width: 320px;
+  animation: rc-in 300ms var(--rc-drawer) 60ms backwards;
+}
+.rc-done-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+}
+.rc-done-body {
+  margin: 8px 0 0;
+  text-wrap: balance;
+  color: var(--rc-soft);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* A narrow card: the keys stand one over the other, the main one on top. */
+@container (max-width: 339px) {
+  .rc-keys {
+    flex-direction: column-reverse;
+    gap: 8px;
+  }
+  .rc-key {
+    flex: none;
+  }
+  .rc-key[data-gone='true'] {
+    display: none;
+  }
+}
+
+/* Any card narrower than its full width, so every phone: the call goes under the facts and takes the whole line. */
+@container (max-width: 399px) {
+  .rc-box {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 12px;
+  }
+  .rc-switch button {
+    height: 36px;
+    font-size: 13.5px;
+  }
+}
+
+@keyframes rc-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes rc-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes rc-roll-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--rc-way) * 60%));
+  }
+}
+@keyframes rc-roll-out {
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--rc-way) * -60%));
+  }
+}
+@keyframes rc-blur-reveal {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(6px) scale(0.94);
+  }
+}
+
+/* A picture: no motion. */
+.rc[data-still='true'],
+.rc[data-still='true'] *,
+.rc[data-still='true'] *::before,
+.rc[data-still='true'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.rc[data-still='true'] .rc-swap-gone,
+.rc[data-still='true'] .rc-roll-gone {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rc,
+  .rc *,
+  .rc *::before,
+  .rc *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}

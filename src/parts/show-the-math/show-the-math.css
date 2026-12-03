@@ -1,0 +1,458 @@
+.sm {
+  --sm-surface: #1b1b1b;
+  --sm-text: #f2f2f2;
+  --sm-soft: rgba(214, 214, 214, 0.62);
+  --sm-faint: rgba(255, 255, 255, 0.36);
+  --sm-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  /* What arrives or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
+  --sm-out: var(--kit-quint);
+  --sm-drawer: var(--kit-drawer);
+  --sm-leave: var(--kit-exit);
+
+  /* What is inside lays itself out by the width of the card, not of the screen. */
+  container-type: inline-size;
+  width: 100%;
+  max-width: 440px;
+  padding: 18px 20px 14px;
+  box-sizing: border-box;
+  border-radius: 20px;
+  background: var(--sm-surface);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  color: var(--sm-text);
+  font-size: 14px;
+  text-align: left;
+  animation: sm-in 460ms var(--sm-out) backwards;
+}
+
+.sm-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 24px;
+}
+.sm-sub {
+  margin-top: 1px;
+  color: var(--sm-soft);
+  line-height: 20px;
+}
+
+/* The figure: the one big number on the card. Only the digits that change roll. */
+.sm-figure {
+  margin-top: 14px;
+  font-size: 32px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 40px;
+  white-space: nowrap;
+  outline: none;
+  animation: sm-in 420ms var(--sm-out) 60ms backwards;
+}
+.sm-roll {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+  font-variant-numeric: tabular-nums;
+}
+.sm-roll-now {
+  display: inline-block;
+}
+.sm-roll-now[data-fresh='true'] {
+  animation: sm-roll-in 320ms var(--sm-out) backwards;
+}
+.sm-roll-gone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  user-select: none;
+  animation: sm-roll-out 180ms var(--sm-leave) forwards;
+}
+/* Once a person has changed the working: what the agent's figure was, and a way back to it. */
+.sm-was {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0 8px;
+  color: var(--sm-faint);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  line-height: 20px;
+}
+/* The way back is the library's one undo: the small raised key with its icon. */
+.sm-reset {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 9px;
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  color: var(--sm-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease,
+    transform 160ms var(--kit-quint);
+}
+.sm-reset svg {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+}
+.sm-reset[data-lit='true'] {
+  background-color: #ececec;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 4px 10px -6px rgba(0, 0, 0, 0.5);
+  color: #121212;
+}
+@media (hover: hover) {
+  .sm-reset:hover {
+    background-color: rgba(255, 255, 255, 0.13);
+  }
+  .sm-reset[data-lit='true']:hover {
+    background-color: #d2d2d2;
+  }
+}
+.sm-reset:active {
+  transform: var(--kit-press-key);
+}
+.sm-reset:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+/* The working -------------------------------------------------------------------- */
+
+.sm-list {
+  margin: 12px -8px 0;
+  padding: 0;
+  list-style: none;
+}
+/* The ruled-out lines open in a fold as wide as the list, so the tint under the pointer keeps its round ends. */
+.sm-fold-out {
+  margin: 0 -8px;
+}
+.sm-list-out {
+  margin: 2px 0 0;
+}
+.sm-item {
+  border-radius: 12px;
+  transition: background-color var(--kit-hover) ease;
+  animation: sm-in 420ms var(--sm-out) backwards;
+  animation-delay: calc(var(--sm-i) * var(--kit-stagger) + 100ms);
+}
+.sm-item[data-open='true'] {
+  background-color: rgba(255, 255, 255, 0.045);
+}
+@media (hover: hover) {
+  .sm-item:hover {
+    background-color: rgba(255, 255, 255, 0.045);
+  }
+}
+/* A line is two lines: what it is and what it adds, then how it was worked out and the rule it comes from. */
+.sm-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 16px;
+  width: 100%;
+  margin: 0;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: 20px;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.sm-row:focus-visible,
+.sm-ruled:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: -2px;
+}
+.sm-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.sm-amount {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.sm-working {
+  grid-column: 1 / -1;
+  margin-top: 2px;
+  color: var(--sm-soft);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  line-height: 19px;
+}
+.sm-rule {
+  margin-left: 7px;
+  color: var(--sm-faint);
+  font-family: var(--sm-mono);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.sm-yours {
+  margin-left: 7px;
+  color: var(--sm-text);
+  font-size: 12px;
+  white-space: nowrap;
+}
+/* A ruled-out line is the same line, stepped back: its amount is what it would add. */
+.sm-row[data-place='out'] .sm-label,
+.sm-row[data-place='out'] .sm-amount {
+  color: var(--sm-soft);
+}
+.sm-row[data-place='out'] .sm-amount {
+  color: var(--sm-faint);
+}
+
+/* A small chevron after the name says the line opens. It is always there, points down, and turns over while open. */
+.sm-chev {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  color: var(--sm-faint);
+  transition: transform 260ms var(--sm-out);
+}
+.sm-chev[data-open='true'] {
+  transform: rotate(180deg);
+}
+
+/* An open line: the rule, quoted word for word, and one key. */
+.sm-body {
+  padding: 0 8px 8px;
+}
+.sm-box {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.18);
+}
+.sm-quote {
+  margin: 0;
+  color: rgba(222, 222, 222, 0.66);
+  font-size: 13px;
+  line-height: 20px;
+  text-wrap: pretty;
+}
+.sm-num {
+  margin-right: 7px;
+  color: rgba(255, 255, 255, 0.32);
+  font-family: var(--sm-mono);
+  font-size: 10.5px;
+}
+.sm-box-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+}
+/* What a ruled-out line would add, if counted. */
+.sm-would {
+  min-width: 0;
+  color: var(--sm-soft);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  line-height: 19px;
+}
+/* A small raised grey key. */
+.sm-key {
+  flex-shrink: 0;
+  height: 28px;
+  margin: 0 0 0 auto;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  color: var(--sm-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    transform 160ms var(--sm-out);
+}
+@media (hover: hover) {
+  .sm-key:hover {
+    background-color: rgba(255, 255, 255, 0.13);
+  }
+}
+.sm-key:active {
+  transform: var(--kit-press-key);
+}
+.sm-key:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+/* Ruled out ------------------------------------------------------------------------
+   Folded away at the foot. The chevron is always there, points down, and turns over while open. */
+.sm-ruled {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  margin: 10px -8px 0 -8px;
+  padding: 0 6px 0 8px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--sm-soft);
+  font: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    transform 160ms var(--sm-out);
+  animation: sm-in 420ms var(--sm-out) 260ms backwards;
+}
+.sm-ruled:active {
+  transform: var(--kit-press-chip);
+}
+.sm-ruled-count {
+  color: var(--sm-faint);
+  font-variant-numeric: tabular-nums;
+}
+.sm-ruled-chev {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  color: var(--sm-faint);
+  transition:
+    transform 260ms var(--sm-out),
+    color var(--kit-hover) ease;
+}
+.sm-ruled-chev[data-open='true'] {
+  transform: rotate(180deg);
+}
+@media (hover: hover) {
+  .sm-ruled:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--sm-text);
+  }
+  .sm-ruled:hover .sm-ruled-chev {
+    color: var(--sm-text);
+  }
+}
+
+.sm-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--sm-drawer);
+}
+.sm-fold[data-open='true'] {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+.sm-fold-in {
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease;
+}
+.sm-fold[data-open='true'] > .sm-fold-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 320ms var(--sm-out) 70ms,
+    transform 440ms var(--sm-out) 70ms;
+}
+
+/* A narrow card: the figure gives up a little size, and the working wraps under its line. */
+@container (max-width: 339px) {
+  .sm-figure {
+    font-size: 28px;
+    line-height: 36px;
+  }
+  .sm-box-foot {
+    flex-wrap: wrap;
+  }
+}
+
+@keyframes sm-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes sm-roll-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--sm-way) * 60%));
+  }
+}
+@keyframes sm-roll-out {
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--sm-way) * -60%));
+  }
+}
+
+/* A picture: no motion. */
+.sm[data-still='true'],
+.sm[data-still='true'] *,
+.sm[data-still='true'] *::before,
+.sm[data-still='true'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.sm[data-still='true'] .sm-roll-gone {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm,
+  .sm *,
+  .sm *::before,
+  .sm *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}

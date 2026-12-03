@@ -1,0 +1,37 @@
+/* The stack around the part: the live action on top, two older ones the agent kept under it. */
+.uwd {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 440px;
+}
+
+/* The live bar's place is held from the start, so the older rows never jump when it arrives. */
+.uwd-slot {
+  min-height: 64px;
+}
+
+.uwd-older {
+  animation: uwd-in 380ms var(--kit-quint) both;
+}
+.uwd-older + .uwd-older {
+  animation-delay: 60ms;
+}
+.uwd-older:last-child .uw {
+  opacity: 0.6;
+}
+
+@keyframes uwd-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uwd-older {
+    animation-duration: 1ms;
+    animation-delay: 0ms;
+  }
+}

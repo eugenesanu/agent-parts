@@ -1,0 +1,175 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { Check, Copy, RotateCcw } from 'lucide-react';
+
+import type { Run } from './highlight';
+import { PARTS } from './parts';
+import { Segmented } from './segmented';
+
+const PREVIEW = 'Preview';
+const PROMPT = 'Prompt';
+
+function CopyButton({ text, label }: { text: string; label: string }) {
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = window.setTimeout(() => setCopied(false), 1600);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
+
+  // Like the parts' own copy buttons: the words stay, the icon turns into a tick, and a screen reader hears "Copied".
+  return (
+    <>
+      <button
+        type="button"
+        className="site-chip"
+        onClick={() => {
+          void navigator.clipboard.writeText(text).then(() => setCopied(true));
+        }}
+      >
+        {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
+        {label}
+      </button>
+      <span className="sr-only" role="status">
+        {copied ? 'Copied' : ''}
+      </span>
+    </>
+  );
+}
+
+export function PartPage({
+  slug,
+  files,
+  prompt,
+}: {
+  slug: string;
+  files: { label: string; runs: Run[] }[];
+  prompt: string;
+}) {
+  const part = PARTS[slug];
+  const tabs = [PREVIEW, ...files.map((file) => file.label), PROMPT];
+  const [tab, setTab] = useState(PREVIEW);
+  const [view, setView] = useState('play');
+  // Only a state from the address bar is frozen. One picked on the stage keeps its motion.
+  const [frozen, setFrozen] = useState(false);
+  const [nonce, setNonce] = useState(0);
+  const [auto, setAuto] = useState<string | undefined>();
+  const [variant, setVariant] = useState(part.variants?.at(-1)?.id);
+
+  // ?state=<id> draws one state with no motion, for a picture; ?auto=<name> presses a button by itself; ?variant=<id> picks the staging.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const state = params.get('state');
+    const press = params.get('auto');
+    const staging = params.get('variant');
+    if (state && part.states.some((item) => item.id === state)) {
+      setView(state);
+      setFrozen(true);
+    }
+    if (press && part.autos.includes(press)) setAuto(press);
+    if (staging && part.variants?.some((item) => item.id === staging)) setVariant(staging);
+  }, [part]);
+
+  const runs = files.find((file) => file.label === tab)?.runs;
+  const code = runs ? runs.map(([, text]) => text).join('') : prompt;
+  const Demo = part.Demo;
+
+  return (
+    <div className="mx-auto max-w-[880px]">
+      <h1 className="text-[36px] font-medium leading-[44px] tracking-[-0.025em]">{part.name}</h1>
+      <p className="mt-2 text-base text-soft">{part.blurb}</p>
+
+      <div className="mt-7 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <Segmented
+          tabs
+          fill
+          label="View"
+          items={tabs.map((label) => ({ id: label, label }))}
+          value={tab}
+          onChange={setTab}
+        />
+        <CopyButton text={prompt} label="Copy prompt" />
+      </div>
+
+      {tab === PREVIEW ? (
+        <div
+          // On a phone the part stands on the page itself: a frame round it would only take width from it.
+          className={`relative mt-4 flex flex-col ${part.variants ? 'pt-14' : 'pt-6'} sm:rounded-[20px] sm:bg-stage sm:px-6 sm:pb-6 sm:pt-16 sm:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.03)]`}
+          style={{ minHeight: part.stage ?? 580 }}
+        >
+          {part.variants && (
+            <div className="absolute left-0 top-2 sm:left-4 sm:top-4">
+              <Segmented small label="Staging" items={part.variants} value={variant} onChange={setVariant} />
+            </div>
+          )}
+
+          <div className={`flex flex-1 flex-col items-center ${part.centered ? 'justify-center' : ''}`}>
+            <Demo view={view} nonce={nonce} auto={auto} variant={variant} frozen={frozen} />
+          </div>
+
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
+            <button
+              type="button"
+              className="site-chip"
+              onClick={() => {
+                setView('play');
+                setFrozen(false);
+                setNonce((value) => value + 1);
+              }}
+            >
+              <RotateCcw aria-hidden />
+              Replay
+            </button>
+            <span className="mx-1 h-4 w-px bg-hair" aria-hidden />
+            {part.states.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={view === item.id}
+                onClick={() => {
+                  setView(item.id);
+                  setFrozen(false);
+                }}
+                className={`h-8 rounded-[10px] px-3 text-[13px] font-medium transition-colors ${
+                  view === item.id ? 'bg-chip-on text-ink' : 'text-soft hover:bg-chip hover:text-ink'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div className="relative mt-4 rounded-[20px] bg-stage shadow-[inset_0_0_0_1px_rgba(255,255,255,0.03)]">
+          <div className="absolute right-4 top-4">
+            <CopyButton text={code} label="Copy" />
+          </div>
+          <pre className="site-scroll code-block max-h-[580px] overflow-auto p-6 pr-28">
+            <code>
+              {runs
+                ? runs.map(([kind, text], index) => (kind ? <span key={index} className={kind}>{text}</span> : text))
+                : code}
+            </code>
+          </pre>
+        </div>
+      )}
+
+      <div className="mt-10 grid gap-10 sm:grid-cols-2">
+        <section>
+          <h2 className="text-[13px] font-medium text-ink">Use when</h2>
+          <p className="mt-2 text-sm leading-6 text-soft">{part.useWhen}</p>
+        </section>
+        <section>
+          <h2 className="text-[13px] font-medium text-ink">What it does</h2>
+          <ul className="mt-2 space-y-3 text-sm leading-6 text-soft">
+            {part.does.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </div>
+  );
+}

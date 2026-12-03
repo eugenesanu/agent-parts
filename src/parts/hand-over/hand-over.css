@@ -1,0 +1,897 @@
+.ho {
+  --ho-surface: #1b1b1b;
+  --ho-text: #f2f2f2;
+  --ho-soft: rgba(214, 214, 214, 0.62);
+  --ho-faint: rgba(255, 255, 255, 0.36);
+  --ho-green: #6ee7a0;
+  --ho-out: var(--kit-quint);
+  --ho-drawer: var(--kit-drawer);
+  --ho-leave: var(--kit-exit);
+
+  width: 100%;
+  max-width: 420px;
+  padding: 20px;
+  box-sizing: border-box;
+  border-radius: 20px;
+  background: var(--ho-surface);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  color: var(--ho-text);
+  font-size: 14px;
+  text-align: left;
+  animation: ho-in 460ms var(--ho-out) backwards;
+  container-type: inline-size;
+}
+
+.ho-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ho-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 24px;
+}
+/* The corner says how far the job has got. Only the digit that changes moves. */
+.ho-pill {
+  flex-shrink: 0;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--ho-soft);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* The chat ------------------------------------------------------------------------------
+   The person's request on the right, the agent's words plain on the left, a person's in bubbles with their mark. */
+
+.ho-thread {
+  display: grid;
+  margin-top: 14px;
+}
+.ho-user {
+  justify-self: end;
+  max-width: 82%;
+  padding: 8px 13px;
+  border-radius: 16px 16px 6px 16px;
+  background: rgba(255, 255, 255, 0.09);
+  font-size: 14px;
+  line-height: 21px;
+}
+.ho-agent {
+  margin: 14px 0 0;
+  color: var(--ho-text);
+  font-size: 14px;
+  line-height: 21px;
+  text-wrap: pretty;
+}
+.ho-ask {
+  margin: 12px 0 0;
+  color: var(--ho-soft);
+  font-size: 14px;
+  line-height: 21px;
+}
+
+/* The keys ------------------------------------------------------------------------------
+   Two equal keys. The pressed one takes the whole row; the other gives its room up. */
+
+.ho-keys {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 8px;
+  margin-top: 12px;
+  transition:
+    grid-template-columns 420ms var(--ho-out),
+    column-gap 420ms var(--ho-out);
+}
+.ho-keys[data-pick='first'] {
+  grid-template-columns: 1fr 0fr;
+  column-gap: 0;
+}
+.ho-slot {
+  min-width: 0;
+  transition: opacity 160ms ease;
+}
+.ho-keys[data-pick='first'] > .ho-slot:nth-child(2) {
+  opacity: 0;
+  pointer-events: none;
+}
+/* A raised key: lit from above, a fine edge, a soft shadow under it. The first key's look sits on its slab,
+   so the slab can open into the box that takes its place. */
+.ho-key,
+.ho-slab {
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  transition:
+    background-color var(--kit-hover) ease,
+    box-shadow 260ms ease,
+    border-radius 300ms var(--ho-out),
+    transform 160ms var(--ho-out);
+}
+.ho-key {
+  display: block;
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  overflow: hidden;
+  border: 0;
+  color: var(--ho-text);
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ho-slab > .ho-key {
+  background: none;
+  box-shadow: none;
+  transition: none;
+}
+@media (hover: hover) {
+  .ho-key:hover,
+  .ho-slab:has(> .ho-key:hover) {
+    background-color: rgba(255, 255, 255, 0.13);
+  }
+}
+.ho-slot > .ho-key:active,
+.ho-slab:has(> .ho-key:active),
+.ho-send:active {
+  transform: var(--kit-press-key);
+}
+/* The key, pressed, opens into a grey box with no border that holds who gets the job and what they get. */
+.ho-slab[data-box='true'] {
+  border-radius: 14px;
+  background-color: rgba(255, 255, 255, 0.05);
+  background-image: none;
+  box-shadow:
+    inset 0 0 0 rgba(255, 255, 255, 0),
+    inset 0 0 0 0 rgba(255, 255, 255, 0),
+    0 0 0 rgba(0, 0, 0, 0),
+    0 0 0 0 rgba(0, 0, 0, 0);
+  transition:
+    background-color 300ms ease 120ms,
+    box-shadow 300ms ease 120ms,
+    border-radius 300ms var(--ho-out) 120ms;
+}
+/* Who gets it stays in the key's place while the rest opens under it, so the box never folds shut first. */
+.ho-box-head {
+  padding: 10px 12px 0;
+}
+.ho-box-in {
+  padding: 0 12px 12px;
+}
+
+/* Who gets it --------------------------------------------------------------------------- */
+
+.ho-who {
+  display: block;
+  outline: none;
+  padding: 0 2px;
+}
+.ho-who-line .ho-line-now,
+.ho-who-line .ho-line-gone {
+  white-space: normal;
+}
+.ho-who-in {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+}
+.ho-who-words {
+  display: grid;
+  min-width: 0;
+}
+.ho-who-name {
+  min-width: 0;
+  font-weight: 500;
+  line-height: 19px;
+}
+.ho-who-note {
+  color: var(--ho-faint);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+/* A person's mark: initials on their own colour. The agent never has one. */
+.ho-mark {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ho-tint) 16%, transparent);
+  color: var(--ho-tint);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.ho-mark[data-size='small'] {
+  width: 20px;
+  height: 20px;
+  font-size: 8.5px;
+}
+.ho-mark-bone {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.08) 25%,
+    rgba(255, 255, 255, 0.15) 50%,
+    rgba(255, 255, 255, 0.08) 75%
+  );
+  background-size: 200% 100%;
+  animation: ho-bone 2.4s ease-in-out infinite;
+}
+/* On the way: a soft ring breathes round the mark. */
+.ho-mark-wait {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+}
+.ho-mark-wait::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.22);
+  animation: ho-breathe 1800ms ease-in-out infinite;
+}
+.ho-away {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--ho-soft);
+}
+.ho-away svg {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+}
+
+/* The brief ------------------------------------------------------------------------------
+   Three short lines the person reads and may edit before it goes. Once sent, they fold behind one line. */
+
+.ho-brief {
+  margin-top: 10px;
+}
+.ho-brief-head {
+  display: grid;
+  min-height: 28px;
+}
+.ho-caption {
+  display: block;
+  padding: 5px 2px;
+  color: var(--ho-faint);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+.ho-brief-head .ho-line-now {
+  white-space: normal;
+}
+.ho-peek {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  margin-left: -6px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0);
+  color: var(--ho-faint);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease;
+}
+@media (hover: hover) {
+  .ho-peek:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--ho-soft);
+  }
+}
+.ho-chev {
+  width: 14px;
+  height: 14px;
+  transition: transform 340ms var(--ho-out);
+}
+.ho-peek[aria-expanded='true'] .ho-chev {
+  transform: rotate(180deg);
+}
+.ho-brief-rows {
+  display: grid;
+  gap: 2px;
+  padding-top: 4px;
+}
+.ho-brief-row {
+  display: grid;
+  grid-template-columns: 78px 1fr;
+  align-items: start;
+  column-gap: 8px;
+}
+.ho-brief-label {
+  padding: 7px 0 0 2px;
+  color: var(--ho-faint);
+  font-size: 12.5px;
+  line-height: 19px;
+}
+/* Each line is a field that looks like text until the pointer finds it. */
+.ho-brief-text {
+  display: block;
+  width: 100%;
+  min-height: 33px;
+  margin: 0;
+  padding: 6px 8px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 8px;
+  outline: 0;
+  background: rgba(255, 255, 255, 0);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0);
+  color: var(--ho-text);
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 21px;
+  resize: none;
+  transition:
+    background-color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease;
+}
+@media (hover: hover) {
+  .ho-brief-text:not([readonly]):hover {
+    background: rgba(255, 255, 255, 0.05);
+  }
+}
+.ho-brief-text:not([readonly]):focus {
+  background: rgba(0, 0, 0, 0.22);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+.ho-brief-rows[data-sent='true'] .ho-brief-text {
+  color: var(--ho-soft);
+  cursor: default;
+}
+
+/* The one key in the box: always the next thing it can do. White to send, plain once there is only Cancel. */
+.ho-send {
+  margin-top: 12px;
+}
+.ho-send[data-lit='true'] {
+  background-color: #ececec;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 4px 10px -6px rgba(0, 0, 0, 0.5);
+  color: #121212;
+}
+@media (hover: hover) {
+  .ho-send[data-lit='true']:hover {
+    background-color: #d2d2d2;
+  }
+}
+.ho-send .ho-line {
+  justify-items: center;
+}
+
+/* Quiet rows ------------------------------------------------------------------------------ */
+
+.ho-quiet {
+  display: flex;
+  outline: none;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  margin-top: 12px;
+  color: var(--ho-soft);
+  font-size: 13px;
+}
+.ho-quiet-words {
+  flex: 1;
+  min-width: 0;
+  line-height: 18px;
+}
+.ho-quiet-main {
+  color: var(--ho-text);
+  font-weight: 500;
+}
+.ho-chip {
+  flex-shrink: 0;
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--ho-soft);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    transform 160ms var(--ho-out);
+}
+@media (hover: hover) {
+  .ho-chip:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--ho-text);
+  }
+}
+.ho-chip:active {
+  transform: var(--kit-press-chip);
+}
+.ho-check {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ho-green) 13%, transparent);
+}
+.ho-check svg {
+  width: 16px;
+  height: 16px;
+}
+.ho-check path {
+  fill: none;
+  stroke: var(--ho-green);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: ho-draw 360ms var(--ho-out) 200ms forwards;
+}
+
+/* The person in the chat ------------------------------------------------------------------- */
+
+.ho-chat {
+  display: grid;
+}
+.ho-joined,
+.ho-back-line {
+  display: flex;
+  outline: none;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  color: var(--ho-faint);
+  font-size: 12.5px;
+  line-height: 20px;
+}
+.ho-person {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 12px;
+  animation: ho-in 420ms var(--ho-out) backwards;
+}
+.ho-person-words {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  min-width: 0;
+}
+.ho-person-name {
+  color: var(--ho-soft);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 18px;
+}
+.ho-bubble {
+  max-width: 100%;
+  padding: 8px 13px;
+  border-radius: 6px 16px 16px 16px;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 14px;
+  line-height: 21px;
+  animation: ho-in 420ms var(--ho-out) backwards;
+}
+.ho-bubble + .ho-bubble {
+  border-radius: 16px;
+}
+.ho-bubble .ho-line-now,
+.ho-bubble .ho-line-gone {
+  white-space: normal;
+}
+.ho-bubble-bones {
+  display: flex;
+  align-items: center;
+  height: 21px;
+}
+
+/* The agent's strip ------------------------------------------------------------------------
+   While a person has the job, the agent keeps to one quiet line at the foot of the card. */
+
+.ho-strip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: 16px;
+  padding: 6px 6px 6px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ho-soft);
+  font-size: 13px;
+}
+.ho-strip-words {
+  flex: 1;
+  min-width: 0;
+}
+.ho-strip[data-busy='true'] .ho-working {
+  background: linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0.45) 0%,
+    rgba(255, 255, 255, 0.45) 40%,
+    #fff 50%,
+    rgba(255, 255, 255, 0.45) 60%,
+    rgba(255, 255, 255, 0.45) 100%
+  );
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: ho-shimmer 2200ms linear infinite;
+}
+.ho-listening {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+/* Listening: three short bars that rise and fall, out of step. */
+.ho-ear {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 14px;
+}
+.ho-ear i {
+  width: 2px;
+  height: 100%;
+  border-radius: 1px;
+  background: var(--ho-soft);
+  transform: scaleY(0.35);
+  animation: ho-ear 1200ms ease-in-out infinite;
+}
+.ho-ear i:nth-child(2) {
+  animation-delay: 200ms;
+}
+.ho-ear i:nth-child(3) {
+  animation-delay: 400ms;
+}
+.ho-strip-key {
+  flex-shrink: 0;
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease;
+}
+.ho-strip-key[data-shown='true'] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 320ms var(--ho-out) 120ms,
+    transform 420ms var(--ho-out) 120ms;
+}
+/* Hidden, it takes no room, so what the agent is doing gets the whole line. */
+.ho-strip-key[data-shown='false'] {
+  position: absolute;
+  right: 6px;
+  pointer-events: none;
+}
+
+/* Lines that hand over in place, like the house skeleton: both layers fade across each other. Nothing slides. */
+.ho-line {
+  position: relative;
+  display: grid;
+  max-width: 100%;
+}
+.ho-line-now,
+.ho-line-gone {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ho-line-now[data-fresh='true'] {
+  animation: ho-reveal 250ms ease-in-out backwards;
+}
+.ho-line-gone {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  pointer-events: none;
+  user-select: none;
+  animation: ho-conceal 250ms ease-in-out forwards;
+}
+/* The house skeleton: a round bar with a slow light through it, where the words will be. */
+.ho-bone {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.08) 25%,
+    rgba(255, 255, 255, 0.15) 50%,
+    rgba(255, 255, 255, 0.08) 75%
+  );
+  background-size: 200% 100%;
+  animation: ho-bone 2.4s ease-in-out infinite;
+}
+.ho-letter {
+  animation: ho-letter 1ms linear backwards;
+  animation-delay: calc(var(--ho-k) * var(--ho-tick) + var(--ho-wait));
+}
+
+/* Blocks that come and go: each makes its own room, then rises into it. Leaving, it fades first and the room closes after. */
+.ho-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--ho-drawer);
+}
+.ho-fold[data-open='true'] {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+.ho-fold-in {
+  min-height: 0;
+  /* Room at the sides for focus rings and the keys' shadows, which the fold would cut off. */
+  margin: 0 -6px;
+  padding: 0 6px;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease;
+}
+.ho-fold[data-open='true'] > .ho-fold-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 320ms var(--ho-out) 70ms,
+    transform 440ms var(--ho-out) 70ms;
+}
+/* Inside the key's box the fold waits for the key to take the row first. */
+.ho-slab .ho-fold-in {
+  margin: 0;
+  padding: 0;
+}
+.ho-slab[data-box='true'] > .ho-fold {
+  transition-delay: 160ms;
+}
+.ho-slab[data-box='true'] > .ho-fold > .ho-fold-in {
+  transition-delay: 230ms;
+}
+.ho-box-in .ho-fold-in {
+  margin: 0 -6px -6px;
+  padding: 0 6px 6px;
+}
+
+.ho-key:focus-visible,
+.ho-chip:focus-visible,
+.ho-peek:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+.ho-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A number that changes inside a text: only the digit moves, in from above when it falls and from below when it rises. */
+.ho-roll {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+  font-variant-numeric: tabular-nums;
+}
+.ho-roll-now {
+  display: inline-block;
+}
+.ho-roll-now[data-fresh='true'] {
+  animation: ho-roll-in 320ms var(--ho-out) backwards;
+}
+.ho-roll-gone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  user-select: none;
+  animation: ho-roll-out 180ms var(--ho-leave) forwards;
+}
+
+/* A phone, or any narrow card: the brief's labels go above their lines. */
+@container (max-width: 340px) {
+  .ho-brief-row {
+    grid-template-columns: 1fr;
+  }
+  /* Stacked, the words line up with the person and the caption above them. */
+  .ho-brief-label {
+    padding: 6px 0 0 2px;
+  }
+  .ho-brief-text {
+    width: calc(100% + 12px);
+    margin: 0 -6px;
+  }
+  .ho-strip-words .ho-line-now {
+    white-space: normal;
+  }
+  /* Too narrow for two keys side by side: they stack, and the one not pressed folds away under the other. */
+  .ho-keys {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+    row-gap: 8px;
+    transition:
+      grid-template-rows 420ms var(--ho-out),
+      row-gap 420ms var(--ho-out);
+  }
+  .ho-keys[data-pick='first'] {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 0fr;
+    row-gap: 0;
+  }
+  .ho-slot {
+    min-height: 0;
+  }
+  .ho-keys[data-pick='first'] > .ho-slot:nth-child(2) {
+    overflow: hidden;
+  }
+}
+@media (pointer: coarse) {
+  .ho-key {
+    height: 44px;
+  }
+  .ho-chip,
+  .ho-peek {
+    height: 36px;
+  }
+}
+
+@keyframes ho-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes ho-reveal {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+@keyframes ho-conceal {
+  to {
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+@keyframes ho-letter {
+  from {
+    visibility: hidden;
+  }
+}
+@keyframes ho-bone {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes ho-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+@keyframes ho-breathe {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+@keyframes ho-ear {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+@keyframes ho-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes ho-roll-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--ho-way) * 60%));
+  }
+}
+@keyframes ho-roll-out {
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--ho-way) * -60%));
+  }
+}
+
+/* A picture: no motion. */
+.ho[data-still='true'],
+.ho[data-still='true'] *,
+.ho[data-still='true'] *::before,
+.ho[data-still='true'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.ho[data-still='true'] .ho-line-gone,
+.ho[data-still='true'] .ho-roll-gone {
+  display: none;
+}
+.ho[data-still='true'] .ho-check path {
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ho,
+  .ho *,
+  .ho *::before,
+  .ho *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}

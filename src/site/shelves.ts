@@ -1,0 +1,79 @@
+import type { ComponentType, SVGProps } from 'react';
+import { BulbIcon, ChatIcon, ClipboardCheckIcon, FlowIcon, PulseIcon, SlidersIcon } from '@/parts/kit/icons';
+
+export interface ShelfItem {
+  name: string;
+  /** Set once the part has a page. */
+  slug?: string;
+}
+
+export interface Shelf {
+  name: string;
+  /** The filled icon on the shelf's tile in the sidebar. */
+  icon: ComponentType<SVGProps<SVGSVGElement>>;
+  items: ShelfItem[];
+}
+
+export const SHELVES: Shelf[] = [
+  {
+    name: 'Chat',
+    icon: ChatIcon,
+    items: [
+      { name: 'Prompt box', slug: 'prompt-box' },
+      { name: 'Suggestion chips', slug: 'suggestion-chips' },
+      { name: 'Clarifying question', slug: 'clarifying-question' },
+      { name: 'Streamed answer', slug: 'streamed-answer' },
+      { name: 'Answer actions', slug: 'answer-actions' },
+    ],
+  },
+  {
+    name: 'Working',
+    icon: PulseIcon,
+    items: [{ name: 'Thinking line', slug: 'thinking-line' }, { name: 'Plan that ticks off', slug: 'plan-that-ticks-off' }, { name: 'Tool call', slug: 'tool-call' }, { name: 'Long-run progress', slug: 'long-run-progress' }],
+  },
+  {
+    name: 'Answers',
+    icon: BulbIcon,
+    items: [
+      { name: 'Source-linked claims', slug: 'source-linked-claims' },
+      { name: 'Low-confidence highlight', slug: 'low-confidence-highlight' },
+      { name: 'Decide first, then reveal', slug: 'decide-first' },
+      { name: 'Chart answer', slug: 'chart-answer' },
+      { name: 'Show the math', slug: 'show-the-math' },
+      { name: 'Found for you', slug: 'found-for-you' },
+    ],
+  },
+  {
+    name: 'Checks',
+    icon: ClipboardCheckIcon,
+    items: [
+      { name: 'Risk-tiered approval', slug: 'risk-tiered-approval' },
+      { name: 'Dry-run preview', slug: 'dry-run-preview' },
+      { name: 'Undo window', slug: 'undo-window' },
+      { name: 'What changed', slug: 'what-changed' },
+      { name: 'Review findings', slug: 'review-findings' },
+      { name: 'Checklist review', slug: 'checklist-review' },
+      { name: 'Evidence beside verdict', slug: 'evidence-beside-verdict' },
+      { name: 'Review coverage', slug: 'review-coverage' },
+      { name: 'Approval inbox', slug: 'approval-inbox' },
+      { name: 'While you were away', slug: 'while-you-were-away' },
+    ],
+  },
+  {
+    name: 'Workflows',
+    icon: FlowIcon,
+    items: [
+      { name: 'Failed step', slug: 'failed-step' },
+      { name: 'Step states', slug: 'step-states' },
+      { name: 'Run timeline', slug: 'run-timeline' },
+      { name: 'Agent handoff', slug: 'agent-handoff' },
+      { name: 'Hand over to a person', slug: 'hand-over' },
+      { name: 'Stop to a safe state', slug: 'stop-to-a-safe-state' },
+    ],
+  },
+  {
+    name: 'Control',
+    icon: SlidersIcon,
+    items: [{ name: 'Autonomy dial', slug: 'autonomy-dial' }, { name: 'Autonomy rail', slug: 'autonomy-rail' }, { name: 'Tool permissions', slug: 'tool-permissions' }, { name: 'Confidence threshold', slug: 'confidence-threshold' }, { name: 'Connect a source', slug: 'connect-a-source' }],
+  },
+];

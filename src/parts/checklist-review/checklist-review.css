@@ -1,0 +1,823 @@
+.cr {
+  --cr-surface: #1b1b1b;
+  --cr-text: #f2f2f2;
+  --cr-soft: rgba(214, 214, 214, 0.62);
+  --cr-faint: rgba(255, 255, 255, 0.36);
+  --cr-green: #6ee7a0;
+  /* The only two colours in the part, both quiet: a fail and a question. */
+  --cr-red: #f29a9a;
+  --cr-amber: #e6c27a;
+  /* The width of one verdict column. */
+  --cr-col: 44px;
+  /* An open row: the surface with the row's 4.5% of white on it, as one solid colour. */
+  --cr-open: #252525;
+  /* What arrives or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
+  --cr-out: var(--kit-quint);
+  /* Height: the curve of a drawer. */
+  --cr-drawer: var(--kit-drawer);
+  /* What leaves is short and starts at once. */
+  --cr-leave: var(--kit-exit);
+  --cr-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* What is inside lays itself out by the width of the card, not of the screen. */
+  container-type: inline-size;
+  width: 100%;
+  max-width: 440px;
+  padding: 18px 20px 20px;
+  box-sizing: border-box;
+  border-radius: 20px;
+  background: var(--cr-surface);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  color: var(--cr-text);
+  font-size: 14px;
+  text-align: left;
+  transition: height 420ms var(--cr-drawer);
+  animation: cr-in 460ms var(--cr-out) backwards;
+}
+/* Sent: what is on the card fades, and the card holds its height until the success state is in. */
+.cr[data-moving='true'] {
+  overflow: hidden;
+}
+.cr[data-leaving='true'] > * {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 170ms var(--cr-leave);
+}
+
+.cr-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cr-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 24px;
+}
+.cr-sub {
+  margin-top: 1px;
+  color: var(--cr-soft);
+  line-height: 20px;
+}
+/* The corner says how many rules are flagged. */
+.cr-pill {
+  flex-shrink: 0;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--cr-text);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 24px;
+  white-space: nowrap;
+  transition:
+    background-color 300ms ease,
+    color 300ms ease;
+}
+.cr-pill[data-kind='clear'] {
+  color: var(--cr-soft);
+}
+
+/* Text that changes ------------------------------------------------------- */
+
+.cr-swap {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+  white-space: nowrap;
+  transition: width 340ms var(--cr-out);
+}
+.cr-swap-now {
+  display: inline-block;
+}
+.cr-swap-now[data-fresh='true'] {
+  animation: cr-in 340ms var(--cr-out) 60ms backwards;
+}
+.cr-swap-gone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  user-select: none;
+  animation: cr-out 170ms var(--cr-leave) forwards;
+}
+/* A number that changes inside a text: only the digit moves, like a counter. */
+.cr-roll {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+  font-variant-numeric: tabular-nums;
+}
+.cr-roll-now {
+  display: inline-block;
+}
+.cr-roll-now[data-fresh='true'] {
+  animation: cr-roll-in 320ms var(--cr-out) backwards;
+}
+.cr-roll-gone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  user-select: none;
+  animation: cr-roll-out 180ms var(--cr-leave) forwards;
+}
+
+/* Blocks that come and go: each makes its own room, then rises into it. */
+.cr-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--cr-drawer);
+}
+.cr-fold[data-open='true'] {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+.cr-fold-in {
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease;
+}
+.cr-fold[data-open='true'] > .cr-fold-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 320ms var(--cr-out) 70ms,
+    transform 440ms var(--cr-out) 70ms;
+}
+
+/* The grid ------------------------------------------------------------------
+   A row for each rule and a column for each verdict. The verdicts are named once, at the top,
+   with how many rules stand under each. A rule's mark sits in its column. */
+
+.cr-grid {
+  position: relative;
+  margin-top: 14px;
+}
+.cr-grid-head,
+.cr-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(4, var(--cr-col));
+  align-items: center;
+}
+.cr-grid-head {
+  position: relative;
+  padding: 4px 0 6px;
+  animation: cr-in 420ms var(--cr-out) 60ms backwards;
+}
+.cr-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--cr-faint);
+  font-size: 11px;
+  line-height: 14px;
+  transition: color var(--kit-hover) ease;
+}
+.cr-col b {
+  color: var(--cr-faint);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 20px;
+  transition: color 300ms ease;
+}
+.cr-col[data-some='true'] b {
+  color: var(--cr-text);
+}
+.cr-col[data-some='true'][data-verdict='fail'] b {
+  color: var(--cr-red);
+}
+.cr-col[data-some='true'][data-verdict='ask'] b {
+  color: var(--cr-amber);
+}
+/* The column under the pointer says its name in full strength, in its own colour. */
+.cr-col[data-lit='true'] {
+  color: var(--cr-text);
+}
+.cr-col[data-lit='true'][data-verdict='fail'] {
+  color: var(--cr-red);
+}
+.cr-col[data-lit='true'][data-verdict='ask'] {
+  color: var(--cr-amber);
+}
+
+/* The light down the column under the pointer. With the tint of the row it marks the crossing,
+   so a mark reads without tracing its column up to the name. */
+.cr-band {
+  position: absolute;
+  top: 0;
+  right: calc(var(--cr-col) * 3 + 3px);
+  bottom: 0;
+  width: calc(var(--cr-col) - 6px);
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.07);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(calc(var(--cr-at) * var(--cr-col)));
+  transition:
+    opacity 200ms ease,
+    background-color 200ms ease,
+    transform 260ms var(--cr-out);
+}
+.cr-band[data-on='true'] {
+  opacity: 1;
+}
+/* A fail and a question tint their column in their own colour, clearly enough to tell red from amber at a glance. */
+.cr-band[data-verdict='fail'] {
+  background-color: color-mix(in srgb, var(--cr-red) 15%, transparent);
+}
+.cr-band[data-verdict='ask'] {
+  background-color: color-mix(in srgb, var(--cr-amber) 15%, transparent);
+}
+
+.cr-list {
+  position: relative;
+  margin: 0 -8px;
+  padding: 0;
+  list-style: none;
+}
+.cr-item {
+  border-radius: 12px;
+  transition: background-color var(--kit-hover) ease;
+  animation: cr-in 420ms var(--cr-out) backwards;
+  animation-delay: calc(var(--cr-i) * var(--kit-stagger) + 100ms);
+}
+.cr-item[data-open='true'] {
+  background-color: rgba(255, 255, 255, 0.045);
+}
+/* The row the light is on: set once the pointer slows down on it, so rows it only crosses do not blink. */
+@media (hover: hover) {
+  .cr-item[data-lit='true'] {
+    background-color: rgba(255, 255, 255, 0.045);
+  }
+}
+.cr-line {
+  padding: 0 8px;
+}
+/* The four places of a row, named as one group apart from the rule's name. They sit in the row's own grid. */
+.cr-cells {
+  display: contents;
+}
+/* The name of the rule. A press opens the row: why, and the note that goes with a fail or a question. */
+.cr-name {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 8px 8px 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: 20px;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* A small chevron beside the name says the row opens. It is always there, points down, and turns over while open. */
+.cr-chev {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  color: var(--cr-faint);
+  transition:
+    color var(--kit-hover) ease,
+    transform 260ms var(--cr-out);
+}
+.cr-chev[data-open='true'] {
+  transform: rotate(180deg);
+}
+@media (hover: hover) {
+  .cr-name:hover .cr-chev {
+    color: var(--cr-text);
+  }
+}
+.cr-name:focus-visible,
+.cr-cell:focus-visible,
+.cr-source:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: -2px;
+}
+
+/* One place in the grid. It holds the mark, or a faint dot that turns into a ring under the pointer. */
+.cr-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--cr-col);
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.cr-cell:active > * {
+  transform: scale(0.88);
+}
+.cr-cell i {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.16) 2px, rgba(255, 255, 255, 0) 2.6px);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0);
+  transition:
+    box-shadow var(--kit-hover) ease,
+    transform 160ms var(--cr-out);
+}
+@media (hover: hover) {
+  .cr-cell[data-at='true'] i {
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.34);
+  }
+}
+
+/* The small label over a place: the verdict it holds, or what a press on it would change it to.
+   Near black with a solid edge, so it stands clear of the lit column and the row behind it. */
+.cr-cell::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: 50%;
+  z-index: 3;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #0c0c0c;
+  box-shadow:
+    0 0 0 1px #3a3a3a,
+    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  color: var(--cr-text);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 3px);
+  transition:
+    opacity 110ms ease,
+    transform 110ms ease;
+}
+.cr-cell:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+@media (hover: hover) {
+  /* The place lights only once the pointer has slowed down on it, so the label needs just a short beat more. */
+  .cr-cell[data-at='true']::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    transition:
+      opacity 180ms var(--cr-out) 40ms,
+      transform 220ms var(--cr-out) 40ms;
+  }
+}
+
+/* The mark: a ring with the verdict drawn in it. Hollow while it is the agent's, filled once a person has changed it. */
+.cr-mark {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.24);
+  color: rgba(255, 255, 255, 0.78);
+  transition:
+    background-color 220ms ease,
+    box-shadow 220ms ease,
+    color 220ms ease,
+    transform 160ms var(--cr-out);
+}
+.cr-mark svg {
+  width: 12px;
+  height: 12px;
+  animation: cr-mark-in 260ms var(--cr-out) backwards;
+}
+.cr-mark path,
+.cr-choice path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cr-mark[data-verdict='fail'] {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--cr-red) 40%, transparent);
+  color: var(--cr-red);
+}
+.cr-mark[data-verdict='ask'] {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--cr-amber) 40%, transparent);
+  color: var(--cr-amber);
+}
+.cr-mark[data-verdict='na'] {
+  color: var(--cr-soft);
+}
+.cr-mark[data-yours='true'] {
+  background-color: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0);
+  color: var(--cr-text);
+}
+.cr-mark[data-yours='true'][data-verdict='fail'] {
+  background-color: color-mix(in srgb, var(--cr-red) 20%, transparent);
+  color: var(--cr-red);
+}
+.cr-mark[data-yours='true'][data-verdict='ask'] {
+  background-color: color-mix(in srgb, var(--cr-amber) 19%, transparent);
+  color: var(--cr-amber);
+}
+
+/* Under an open row: why, and the note. One even inset on every side, so the block sits square in its row. */
+/* What an open row holds lies over the lit column, not under it: the band runs down the marks,
+   passes behind the reason and the note, and comes out again below. The fill is the row's own tint, made solid. */
+.cr-body {
+  position: relative;
+  padding: 0 8px 8px;
+  border-radius: 0 0 12px 12px;
+  background: var(--cr-open);
+}
+.cr-reason {
+  margin: 0;
+  padding-bottom: 2px;
+  color: var(--cr-soft);
+  font-size: 13px;
+  line-height: 19px;
+}
+/* The place in the document, in faint type at the end of the reason. */
+.cr-source {
+  margin: 0 0 0 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--cr-faint);
+  font-family: var(--cr-mono);
+  font-size: 11.5px;
+  line-height: 19px;
+  white-space: nowrap;
+  transition: color var(--kit-hover) ease;
+}
+button.cr-source {
+  cursor: pointer;
+}
+@media (hover: hover) {
+  button.cr-source:hover {
+    color: var(--cr-text);
+  }
+}
+/* The four verdicts as named keys, for where the columns cannot be used: a narrow card, a touch screen. */
+.cr-choices {
+  display: none;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 8px;
+}
+.cr-choice {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  margin: 0;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, 0.06);
+  color: var(--cr-soft);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    transform 160ms var(--cr-out);
+}
+.cr-choice svg {
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+}
+.cr-choice:active {
+  transform: var(--kit-press-chip);
+}
+.cr-choice:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 1px;
+}
+@media (hover: hover) {
+  .cr-choice:hover {
+    background-color: rgba(255, 255, 255, 0.11);
+    color: var(--cr-text);
+  }
+}
+.cr-choice[aria-pressed='true'] {
+  background-color: rgba(255, 255, 255, 0.17);
+  color: var(--cr-text);
+}
+.cr-choice[aria-pressed='true'][data-verdict='fail'] {
+  background-color: color-mix(in srgb, var(--cr-red) 20%, transparent);
+  color: var(--cr-red);
+}
+.cr-choice[aria-pressed='true'][data-verdict='ask'] {
+  background-color: color-mix(in srgb, var(--cr-amber) 19%, transparent);
+  color: var(--cr-amber);
+}
+/* With no pointer to hover with, the named keys are there in every open row, also on a wide card. */
+@media (hover: none) {
+  .cr-choices {
+    display: grid;
+  }
+}
+/* The verdict of the row, said at its end. Only on a narrow card. */
+.cr-now {
+  display: none;
+}
+
+/* A narrow card --------------------------------------------------------------
+   Under 420px there is no room for four columns beside the names. The counts become one strip across
+   the top, each row says its own verdict at its end, and a press opens the row on four named keys.
+   A container query measures the room inside the card's padding, so 420px of card is 380px here. */
+@container (max-width: 379px) {
+  .cr-band,
+  .cr-cells,
+  .cr-grid-head > span:first-child {
+    display: none;
+  }
+  .cr-grid-head {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-bottom: 6px;
+    padding: 9px 0 10px;
+    border-radius: 12px;
+    background-color: rgba(255, 255, 255, 0.04);
+  }
+  .cr-line {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cr-name {
+    min-height: 44px;
+    padding-right: 0;
+  }
+  .cr-now {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+    padding-left: 8px;
+    color: var(--cr-soft);
+    font-size: 13px;
+  }
+  /* A pass is the usual case, so its check says enough. The other three are named. */
+  .cr-now[data-verdict='pass'] > span:first-child {
+    display: none;
+  }
+  .cr-now[data-verdict='fail'] {
+    color: var(--cr-red);
+  }
+  .cr-now[data-verdict='ask'] {
+    color: var(--cr-amber);
+  }
+  .cr-choices {
+    display: grid;
+  }
+}
+/* Narrower still, a card under 300px: the keys keep their names and drop their drawings. */
+@container (max-width: 259px) {
+  .cr-choice svg {
+    display: none;
+  }
+}
+
+.cr-note-room {
+  padding-top: 8px;
+}
+/* The note is one quiet box: its label and its words share it. */
+.cr-note {
+  display: block;
+  padding: 8px 10px 9px;
+  border-radius: 8px;
+  background-color: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0);
+  cursor: text;
+  transition: box-shadow var(--kit-hover) ease;
+}
+.cr-note:focus-within {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3);
+}
+.cr-note > span {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--cr-faint);
+  font-size: 12px;
+  line-height: 16px;
+}
+.cr-note textarea {
+  display: block;
+  width: 100%;
+  min-height: 38px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--cr-text);
+  font: inherit;
+  font-size: 13px;
+  line-height: 19px;
+  resize: none;
+  field-sizing: content;
+}
+.cr-note textarea::placeholder {
+  color: var(--cr-faint);
+}
+
+/* The key --------------------------------------------------------------------
+   One, and it is never greyed out. The agent's verdicts stand unless changed, so it can always send,
+   and it says what goes with it. */
+
+.cr-keys {
+  display: flex;
+  height: 40px;
+  margin-top: 14px;
+  animation: cr-in 420ms var(--cr-out) backwards;
+  animation-delay: calc(var(--cr-n, 0) * var(--kit-stagger) + 160ms);
+}
+.cr-key {
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 40px;
+  margin: 0;
+  padding: 0 12px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 12px;
+  /* A lit white key: bright at the top edge, a soft shadow under it. */
+  background-color: #ececec;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 4px 10px -6px rgba(0, 0, 0, 0.5);
+  color: #121212;
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 220ms ease,
+    transform 160ms var(--cr-out);
+}
+@media (hover: hover) {
+  .cr-key:hover {
+    background-color: #d2d2d2;
+  }
+}
+.cr-key:active {
+  transform: var(--kit-press-key);
+}
+.cr-key:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+/* Sent ------------------------------------------------------------------------
+   The house empty state, in the dark: an 80px circle with a 24px check, 24px under it the title
+   (18 on 24, bold), and 8px under that one line (14 on 20), in a column no wider than 320px.
+   The circle sharpens in from a blur and the words rise in a beat later. */
+
+.cr-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 22px 0 18px;
+  outline: none;
+  text-align: center;
+}
+.cr-done-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  margin-bottom: 24px;
+  border-radius: 50%;
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--cr-green) 22%, transparent),
+    color-mix(in srgb, var(--cr-green) 7%, transparent)
+  );
+  color: var(--cr-green);
+  animation: cr-blur-reveal 400ms var(--kit-select) backwards;
+}
+.cr-done-icon svg {
+  width: 24px;
+  height: 24px;
+}
+.cr-done-text {
+  max-width: 320px;
+  animation: cr-rise-in 300ms var(--cr-drawer) 60ms backwards;
+}
+.cr-done-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+}
+.cr-done-body {
+  margin: 8px 0 0;
+  text-wrap: balance;
+  color: var(--cr-soft);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+@keyframes cr-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes cr-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes cr-roll-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--cr-way) * 60%));
+  }
+}
+@keyframes cr-roll-out {
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--cr-way) * -60%));
+  }
+}
+@keyframes cr-blur-reveal {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(6px) scale(0.94);
+  }
+}
+@keyframes cr-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes cr-mark-in {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+
+/* A picture: no motion. */
+.cr[data-still='true'],
+.cr[data-still='true'] *,
+.cr[data-still='true'] *::before,
+.cr[data-still='true'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.cr[data-still='true'] .cr-swap-gone,
+.cr[data-still='true'] .cr-roll-gone {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cr,
+  .cr *,
+  .cr *::before,
+  .cr *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}

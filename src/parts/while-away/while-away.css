@@ -1,0 +1,778 @@
+.wa {
+  --wa-surface: #1b1b1b;
+  --wa-text: #f2f2f2;
+  --wa-soft: rgba(214, 214, 214, 0.62);
+  --wa-faint: rgba(255, 255, 255, 0.36);
+  /* The one accent: what waits for the person. */
+  --wa-amber: #f5b544;
+  --wa-green: #6ee7a0;
+  --wa-out: var(--kit-quint);
+  --wa-drawer: var(--kit-drawer);
+  --wa-leave: var(--kit-exit);
+
+  width: 100%;
+  max-width: 420px;
+  padding: 20px;
+  box-sizing: border-box;
+  border-radius: 20px;
+  background: var(--wa-surface);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  color: var(--wa-text);
+  font-size: 14px;
+  text-align: left;
+  animation: wa-in 460ms var(--wa-out) backwards;
+  container-type: inline-size;
+}
+
+.wa-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.wa-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 24px;
+}
+/* The corner says how long the person was away. Caught up, it steps aside. */
+.wa-pill {
+  flex-shrink: 0;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--wa-soft);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  white-space: nowrap;
+  transition:
+    opacity 300ms ease 80ms,
+    transform 340ms var(--wa-out) 80ms;
+}
+.wa-pill[data-gone='true'] {
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity 170ms var(--wa-leave),
+    transform 340ms var(--wa-out);
+}
+
+/* The agent's sentence on what matters: the first thing to read. */
+.wa-lead {
+  margin: 0;
+  padding-top: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 22px;
+  text-wrap: pretty;
+}
+.wa-lead .wa-line-now,
+.wa-lead .wa-line-gone {
+  white-space: normal;
+}
+.wa-bones {
+  display: grid;
+  grid-auto-rows: 22px;
+  align-items: center;
+}
+
+/* The calm card: one line, nothing else. */
+.wa-calm {
+  margin: 6px 0 0;
+  color: var(--wa-soft);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* The tiers -------------------------------------------------------------------------
+   One row each: a disc, the name, the latest change under it, the count and a chevron at the far end. */
+
+.wa-tiers {
+  display: grid;
+  padding-top: 6px;
+}
+.wa-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  color: var(--wa-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 160ms var(--wa-out);
+}
+.wa-row > * {
+  position: relative;
+}
+/* The whole row lights under the pointer. */
+.wa-row::before {
+  content: '';
+  position: absolute;
+  inset: 2px -8px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.045);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--kit-hover) ease;
+}
+@media (hover: hover) {
+  .wa-row:hover::before {
+    opacity: 1;
+  }
+  .wa-row:hover .wa-chev {
+    color: var(--wa-text);
+  }
+}
+.wa-row:active {
+  transform: var(--kit-press-row);
+}
+.wa-row[tabindex='-1'] {
+  pointer-events: none;
+}
+
+.wa-disc {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--wa-soft);
+  transition:
+    background-color 300ms ease,
+    color 300ms ease;
+}
+.wa-disc .wa-line,
+.wa-disc .wa-line-now,
+.wa-disc .wa-line-gone {
+  display: grid;
+  place-items: center;
+  overflow: visible;
+}
+.wa-disc svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+.wa-tier[data-tone='waits'] .wa-disc {
+  background: color-mix(in srgb, var(--wa-amber) 12%, transparent);
+  color: var(--wa-amber);
+}
+.wa-tier[data-tone='approved'] .wa-disc {
+  color: var(--wa-text);
+}
+
+.wa-words {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.wa-name {
+  font-weight: 500;
+  line-height: 20px;
+}
+.wa-note {
+  color: var(--wa-soft);
+  font-size: 13px;
+  line-height: 18px;
+}
+.wa-note .wa-bone {
+  margin: 3px 0;
+}
+.wa-count {
+  flex-shrink: 0;
+  min-width: 22px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  transition: color 300ms ease;
+}
+.wa-count .wa-bone {
+  display: inline-block;
+  vertical-align: middle;
+}
+.wa-tier[data-tone='waits'] .wa-count {
+  color: var(--wa-amber);
+}
+/* Points down, is always there, and turns over when its list is open. */
+.wa-chev {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  margin-left: -4px;
+  color: var(--wa-faint);
+  transition:
+    transform 340ms var(--wa-out),
+    color var(--kit-hover) ease;
+}
+.wa-tier[data-open='true'] > .wa-row .wa-chev,
+.wa-more[aria-expanded='true'] .wa-chev {
+  transform: rotate(180deg);
+}
+
+/* The list -------------------------------------------------------------------------
+   A grey box with no border under the row. Each change: what changed, what set it off and when, and Undo while it is open. */
+
+.wa-list {
+  margin: 2px 0 8px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+}
+.wa-change {
+  position: relative;
+  padding: 12px 14px;
+}
+.wa-change[data-line='true']::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 14px;
+  left: 14px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.06);
+}
+.wa-change-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.wa-change-words {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.wa-what {
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 19px;
+  text-wrap: pretty;
+  transition: color 300ms ease;
+}
+.wa-cause {
+  padding-top: 2px;
+  color: var(--wa-faint);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+/* Taken back: the change folds to its first line, which goes quiet. */
+.wa-change[data-undone='true'] .wa-what {
+  color: var(--wa-soft);
+}
+
+/* Undo: a small raised key. Taken back, its arrow turns round and it puts the change back. */
+.wa-undo {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 11px 0 10px;
+  border: 0;
+  border-radius: 9px;
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  color: var(--wa-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    transform 160ms var(--wa-out);
+}
+.wa-undo svg {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  transition: transform 340ms var(--wa-out);
+}
+.wa-undo[data-undone='true'] svg {
+  transform: scaleX(-1);
+}
+@media (hover: hover) {
+  .wa-undo:hover {
+    background-color: rgba(255, 255, 255, 0.13);
+  }
+}
+.wa-undo:active {
+  transform: var(--kit-press-key);
+}
+
+/* Show more: a quiet line at the foot of a long list, with its own chevron. */
+.wa-more {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 0 0 14px 14px;
+  background: none;
+  color: var(--wa-faint);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--kit-hover) ease;
+}
+.wa-more > * {
+  position: relative;
+}
+.wa-more .wa-chev {
+  margin-left: 0;
+}
+.wa-more::before {
+  content: '';
+  position: absolute;
+  inset: 3px 6px 6px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.05);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--kit-hover) ease;
+}
+.wa-more::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 14px;
+  left: 14px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.06);
+}
+@media (hover: hover) {
+  .wa-more:hover {
+    color: var(--wa-soft);
+  }
+  .wa-more:hover::before {
+    opacity: 1;
+  }
+  .wa-more:hover .wa-chev {
+    color: var(--wa-text);
+  }
+}
+
+/* What waits: two keys of the same weight. The pressed one takes the row, then the pair folds away. */
+.wa-keys {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 8px;
+  padding-top: 12px;
+  transition:
+    grid-template-columns 420ms var(--wa-out),
+    column-gap 420ms var(--wa-out);
+}
+.wa-keys[data-pick='approved'] {
+  grid-template-columns: 1fr 0fr;
+  column-gap: 0;
+}
+.wa-keys[data-pick='declined'] {
+  grid-template-columns: 0fr 1fr;
+  column-gap: 0;
+}
+.wa-slot {
+  min-width: 0;
+  transition: opacity 160ms ease;
+}
+.wa-keys[data-pick='approved'] > .wa-slot:nth-child(2),
+.wa-keys[data-pick='declined'] > .wa-slot:nth-child(1) {
+  opacity: 0;
+  pointer-events: none;
+}
+.wa-key {
+  display: block;
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  color: var(--wa-text);
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    transform 160ms var(--wa-out);
+}
+@media (hover: hover) {
+  .wa-key:hover {
+    background-color: rgba(255, 255, 255, 0.13);
+  }
+}
+.wa-key:active {
+  transform: var(--kit-press-key);
+}
+/* The answer holds the row for a beat before the pair folds. */
+.wa-change > .wa-fold[data-open='false'] {
+  transition-delay: 380ms;
+}
+.wa-change > .wa-fold[data-open='false'] > .wa-fold-in {
+  transition-delay: 380ms;
+}
+
+/* The foot -------------------------------------------------------------------------
+   One white key. Pressed, the card eases down to what still waits, or to one quiet line. */
+
+.wa-foot {
+  padding-top: 10px;
+}
+.wa-seen {
+  display: block;
+  width: 100%;
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  background-color: #ececec;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 4px 10px -6px rgba(0, 0, 0, 0.5);
+  color: #121212;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    transform 160ms var(--wa-out);
+}
+@media (hover: hover) {
+  .wa-seen:hover {
+    background-color: #d2d2d2;
+  }
+}
+.wa-seen:active {
+  transform: var(--kit-press-key);
+}
+
+.wa-caught {
+  display: flex;
+  outline: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding-top: 6px;
+  color: var(--wa-soft);
+  font-size: 14px;
+  line-height: 20px;
+}
+.wa-check {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--wa-green) 12%, transparent);
+  animation: wa-in 320ms var(--wa-out) 120ms backwards;
+}
+.wa-check svg {
+  width: 15px;
+  height: 15px;
+}
+.wa-check path {
+  fill: none;
+  stroke: var(--wa-green);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  animation: wa-draw 360ms var(--wa-out) 260ms backwards;
+}
+
+/* Lines that hand over in place, like the house skeleton: both layers fade across each other. Nothing slides. */
+.wa-line {
+  position: relative;
+  display: grid;
+  max-width: 100%;
+}
+.wa-line-now,
+.wa-line-gone {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.wa-line-now[data-fresh='true'] {
+  animation: wa-reveal 250ms ease-in-out backwards;
+}
+.wa-line-gone {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  pointer-events: none;
+  user-select: none;
+  animation: wa-conceal 250ms ease-in-out forwards;
+}
+.wa-cause .wa-line-now,
+.wa-cause .wa-line-gone,
+.wa-cause.wa-line-now,
+.wa-cause > .wa-line-now {
+  white-space: normal;
+}
+/* The house skeleton: a round bar with a slow light through it, where the words will be. */
+.wa-bone {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.08) 25%,
+    rgba(255, 255, 255, 0.15) 50%,
+    rgba(255, 255, 255, 0.08) 75%
+  );
+  background-size: 200% 100%;
+  animation: wa-bone 2.4s ease-in-out infinite;
+}
+.wa-letter {
+  animation: wa-letter 1ms linear backwards;
+  animation-delay: calc(var(--wa-k) * var(--wa-tick) + var(--wa-wait));
+}
+
+/* Blocks that come and go: each makes its own room, then rises into it. Leaving, it fades first and the room closes after. */
+.wa-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--wa-drawer);
+}
+.wa-fold[data-open='true'] {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+.wa-fold-in {
+  display: block;
+  min-height: 0;
+  /* Room at the sides for focus rings, the row light and the keys' shadows, which the fold would cut off. */
+  margin: 0 -8px;
+  padding: 0 8px;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease;
+}
+.wa-fold[data-open='true'] > .wa-fold-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 320ms var(--wa-out) 70ms,
+    transform 440ms var(--wa-out) 70ms;
+}
+/* Inside a row or a list the fold keeps to its own width. */
+.wa-words .wa-fold-in,
+.wa-list .wa-fold-in,
+.wa-change-words .wa-fold-in {
+  margin: 0;
+  padding: 0;
+}
+.wa-change > .wa-fold > .wa-fold-in {
+  margin: 0 -6px;
+  padding: 0 6px 4px;
+}
+
+.wa-row:focus-visible,
+.wa-undo:focus-visible,
+.wa-key:focus-visible,
+.wa-seen:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+.wa-row:focus-visible {
+  outline-offset: 0;
+  border-radius: 10px;
+}
+.wa-more:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: -4px;
+}
+
+.wa-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A number that changes: only the digit moves, in from above when it falls and from below when it rises. */
+.wa-roll {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+  font-variant-numeric: tabular-nums;
+}
+.wa-roll-now {
+  display: inline-block;
+}
+.wa-roll-now[data-fresh='true'] {
+  animation: wa-roll-in 320ms var(--wa-out) backwards;
+}
+.wa-roll-gone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  user-select: none;
+  animation: wa-roll-out 180ms var(--wa-leave) forwards;
+}
+
+/* A phone, or any narrow card: a smaller disc, and the latest change breaks onto a second line rather than being cut. */
+@container (max-width: 340px) {
+  .wa-row {
+    gap: 10px;
+  }
+  .wa-disc {
+    width: 32px;
+    height: 32px;
+  }
+  .wa-disc svg {
+    width: 15px;
+    height: 15px;
+  }
+  .wa-note .wa-line-now,
+  .wa-note .wa-line-gone {
+    white-space: normal;
+    text-wrap: pretty;
+  }
+  .wa-change {
+    padding: 12px;
+  }
+  .wa-change[data-line='true']::before,
+  .wa-more::after {
+    right: 12px;
+    left: 12px;
+  }
+  .wa-more {
+    padding: 0 12px;
+  }
+}
+@media (pointer: coarse) {
+  .wa-key,
+  .wa-seen {
+    height: 44px;
+  }
+  .wa-undo {
+    height: 36px;
+  }
+  .wa-more {
+    height: 44px;
+  }
+}
+
+@keyframes wa-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes wa-reveal {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+@keyframes wa-conceal {
+  to {
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+@keyframes wa-letter {
+  from {
+    visibility: hidden;
+  }
+}
+@keyframes wa-bone {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes wa-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes wa-roll-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--wa-way) * 60%));
+  }
+}
+@keyframes wa-roll-out {
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--wa-way) * -60%));
+  }
+}
+
+/* A picture: no motion. */
+.wa[data-still='true'],
+.wa[data-still='true'] *,
+.wa[data-still='true'] *::before,
+.wa[data-still='true'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.wa[data-still='true'] .wa-line-gone,
+.wa[data-still='true'] .wa-roll-gone {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wa,
+  .wa *,
+  .wa *::before,
+  .wa *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}

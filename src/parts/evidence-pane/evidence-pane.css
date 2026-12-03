@@ -1,0 +1,875 @@
+.ev {
+  --ev-surface: #1b1b1b;
+  --ev-text: #f2f2f2;
+  --ev-soft: rgba(214, 214, 214, 0.62);
+  --ev-faint: rgba(255, 255, 255, 0.36);
+  --ev-green: #6ee7a0;
+  /* The only two colours in the part, both quiet: a fail and a question. */
+  --ev-red: #f29a9a;
+  --ev-amber: #e6c27a;
+  /* Their pale forms, for the words a highlight lights up. */
+  --ev-red-lit: #ffe2e2;
+  --ev-amber-lit: #fbeed2;
+  /* A floating note: lighter than the page it stands on, with a solid edge. */
+  --ev-float: #262626;
+  --ev-float-edge: #3a3a3a;
+  --ev-serif: Charter, 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --ev-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  /* What arrives or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
+  --ev-out: var(--kit-quint);
+  --ev-drawer: var(--kit-drawer);
+  --ev-leave: var(--kit-exit);
+
+  /* What is inside lays itself out by the width of the card, not of the screen. */
+  container-type: inline-size;
+  width: 100%;
+  max-width: 820px;
+  border-radius: 20px;
+  background: var(--ev-surface);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  color: var(--ev-text);
+  font-size: 14px;
+  text-align: left;
+  animation: ev-in 460ms var(--ev-out) backwards;
+}
+
+/* The list of rules on the left, the document on the right. */
+.ev-in {
+  display: grid;
+  grid-template-columns: 272px minmax(0, 1fr);
+  height: 520px;
+}
+
+/* The rules ------------------------------------------------------------------- */
+
+.ev-side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 18px 12px 14px 20px;
+}
+.ev-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ev-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 24px;
+}
+.ev-sub {
+  margin-top: 1px;
+  color: var(--ev-soft);
+  line-height: 20px;
+}
+.ev-pill {
+  flex-shrink: 0;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.07);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 24px;
+  white-space: nowrap;
+  transition: color 300ms ease;
+}
+.ev-pill[data-clear='true'] {
+  color: var(--ev-soft);
+}
+.ev-pill-words {
+  display: inline-block;
+  animation: ev-in 320ms var(--ev-out) backwards;
+}
+
+.ev-list {
+  flex: 1;
+  min-height: 0;
+  margin: 14px -8px 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+.ev-list::-webkit-scrollbar {
+  display: none;
+}
+.ev-item {
+  border-radius: 12px;
+  transition: background-color var(--kit-hover) ease;
+  animation: ev-in 420ms var(--ev-out) backwards;
+  animation-delay: calc(var(--ev-i) * var(--kit-stagger) + 100ms);
+}
+.ev-item[data-at='true'] {
+  background-color: rgba(255, 255, 255, 0.065);
+}
+@media (hover: hover) {
+  .ev-item:not([data-at='true']):hover {
+    background-color: rgba(255, 255, 255, 0.04);
+  }
+}
+.ev-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 38px;
+  margin: 0;
+  padding: 0 10px 0 9px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: 20px;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ev-row:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: -2px;
+}
+.ev-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The clause, in faint type at the end of the row. It lights with its row. */
+.ev-ref {
+  flex-shrink: 0;
+  color: var(--ev-faint);
+  font-family: var(--ev-mono);
+  font-size: 11.5px;
+  transition: color var(--kit-hover) ease;
+}
+.ev-item[data-at='true'] .ev-ref {
+  color: var(--ev-soft);
+}
+
+/* The mark: a ring with the verdict drawn in it. Hollow while it is the agent's, filled once a person has changed it. */
+.ev-ring {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.24);
+  color: rgba(255, 255, 255, 0.78);
+  transition:
+    background-color 220ms ease,
+    box-shadow 220ms ease,
+    color 220ms ease;
+}
+.ev-ring svg {
+  width: 12px;
+  height: 12px;
+  animation: ev-mark-in 260ms var(--ev-out) backwards;
+}
+.ev-ring path,
+.ev-choice path,
+.ev-said path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ev-ring[data-verdict='fail'] {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ev-red) 40%, transparent);
+  color: var(--ev-red);
+}
+.ev-ring[data-verdict='ask'] {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ev-amber) 40%, transparent);
+  color: var(--ev-amber);
+}
+.ev-ring[data-verdict='na'] {
+  color: var(--ev-soft);
+}
+.ev-ring[data-yours='true'] {
+  background-color: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0);
+  color: var(--ev-text);
+}
+.ev-ring[data-yours='true'][data-verdict='fail'] {
+  background-color: color-mix(in srgb, var(--ev-red) 20%, transparent);
+  color: var(--ev-red);
+}
+.ev-ring[data-yours='true'][data-verdict='ask'] {
+  background-color: color-mix(in srgb, var(--ev-amber) 19%, transparent);
+  color: var(--ev-amber);
+}
+
+/* Only on a narrow card: the row opens on the clause, quoted. */
+.ev-row-body {
+  display: none;
+}
+
+.ev-foot {
+  display: flex;
+  padding-top: 12px;
+  animation: ev-in 420ms var(--ev-out) 300ms backwards;
+}
+/* A lit white key. Sent, the done card takes its place. */
+.ev-key {
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  margin: 0;
+  padding: 0 12px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 12px;
+  background-color: #ececec;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 4px 10px -6px rgba(0, 0, 0, 0.5);
+  color: #121212;
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    transform 160ms var(--ev-out);
+}
+@media (hover: hover) {
+  .ev-key:hover {
+    background-color: #d2d2d2;
+  }
+}
+.ev-key:active {
+  transform: var(--kit-press-key);
+}
+.ev-key:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+/* The house done card, sized for the column: a check in a circle, a title, one line under it. */
+.ev-done {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 0 6px;
+  outline: none;
+  text-align: center;
+}
+.ev-done-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 16px;
+  border-radius: 50%;
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--ev-green) 22%, transparent),
+    color-mix(in srgb, var(--ev-green) 7%, transparent)
+  );
+  color: var(--ev-green);
+  animation: ev-blur-reveal 400ms var(--kit-select) backwards;
+}
+.ev-done-icon svg {
+  width: 22px;
+  height: 22px;
+}
+.ev-done-title,
+.ev-done-body {
+  margin: 0;
+  animation: ev-in 300ms var(--ev-drawer) 60ms backwards;
+}
+.ev-done-title {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 22px;
+}
+.ev-done-body {
+  max-width: 220px;
+  margin-top: 6px;
+  text-wrap: balance;
+  color: var(--ev-soft);
+  font-size: 13px;
+  line-height: 19px;
+}
+.ev[data-sent='true'] .ev-list,
+.ev[data-sent='true'] .ev-doc {
+  opacity: 0.6;
+  transition: opacity 420ms ease;
+}
+
+/* The document ---------------------------------------------------------------- */
+
+.ev-pane {
+  position: relative;
+  min-width: 0;
+  margin: 8px 8px 8px 0;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #131313;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  animation: ev-in 460ms var(--ev-out) 80ms backwards;
+}
+.ev-doc {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  transition: opacity 300ms ease;
+}
+.ev-doc::-webkit-scrollbar {
+  display: none;
+}
+.ev-sheet {
+  position: relative;
+  padding: 22px 22px 96px;
+}
+/* A rule that rests on nothing in the document: the pages step back. */
+.ev-pane[data-nowhere='true'] .ev-doc {
+  opacity: 0.42;
+}
+
+.ev-page {
+  max-width: 470px;
+  margin: 0 auto 16px;
+  padding: 22px 28px 16px;
+  border-radius: 6px;
+  background: #1e1e1e;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.05),
+    0 14px 28px -18px rgba(0, 0, 0, 0.9);
+  font-family: var(--ev-serif);
+}
+.ev-page-head,
+.ev-page-foot {
+  color: rgba(255, 255, 255, 0.28);
+  font-family: var(--ev-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  line-height: 14px;
+  text-transform: uppercase;
+}
+.ev-page-foot {
+  margin-top: 18px;
+  text-align: right;
+}
+.ev-doc-title {
+  margin: 18px 0 0;
+  color: rgba(245, 245, 245, 0.92);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  line-height: 26px;
+}
+.ev-doc-lede {
+  margin: 4px 0 0;
+  color: rgba(220, 220, 220, 0.55);
+  font-size: 12px;
+  font-style: italic;
+  line-height: 18px;
+}
+.ev-section {
+  position: relative;
+  margin-top: 16px;
+}
+/* The section the agent read through without finding what the rule asks for: a dashed edge round all of it. */
+.ev-section::before {
+  content: '';
+  position: absolute;
+  inset: -8px -10px;
+  border: 1.5px dashed transparent;
+  border-radius: 8px;
+  pointer-events: none;
+  transition: border-color 320ms ease;
+}
+.ev-section[data-looked='true']::before {
+  border-color: color-mix(in srgb, var(--ev-amber) 55%, transparent);
+}
+.ev-section-head {
+  margin: 0 0 4px;
+  color: rgba(240, 240, 240, 0.86);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.ev-clause {
+  margin: 0 0 6px;
+  color: rgba(222, 222, 222, 0.6);
+  font-size: 12.5px;
+  line-height: 20px;
+}
+.ev-num {
+  margin-right: 7px;
+  color: rgba(255, 255, 255, 0.32);
+  font-family: var(--ev-mono);
+  font-size: 10.5px;
+}
+
+/* The words a rule rests on. At rest a faint dotted line under them says the agent read them.
+   In view they are painted in the colour of the verdict, the way a highlighter goes over a line, left to right. */
+.ev-hl {
+  padding: 1px 2px;
+  margin: 0 -2px;
+  border-radius: 3px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  background-color: transparent;
+  background-image: linear-gradient(var(--ev-paint, rgba(255, 255, 255, 0.14)), var(--ev-paint, rgba(255, 255, 255, 0.14)));
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  color: inherit;
+  text-decoration: underline dotted rgba(255, 255, 255, 0.26);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  transition:
+    background-size 160ms ease,
+    background-color var(--kit-hover) ease,
+    color 200ms ease,
+    text-decoration-color 200ms ease;
+}
+@media (hover: hover) {
+  .ev-hl:not([data-on='true']):hover {
+    background-color: rgba(255, 255, 255, 0.06);
+    color: rgba(240, 240, 240, 0.85);
+  }
+}
+.ev-hl[data-on='true'] {
+  background-size: 100% 100%;
+  color: #ffffff;
+  text-decoration-color: transparent;
+  cursor: default;
+  transition:
+    background-size 560ms var(--ev-out) 180ms,
+    color 300ms ease 180ms,
+    text-decoration-color 200ms ease;
+}
+.ev-hl[data-verdict='fail'] {
+  --ev-paint: color-mix(in srgb, var(--ev-red) 22%, transparent);
+}
+.ev-hl[data-verdict='fail'][data-on='true'] {
+  color: var(--ev-red-lit);
+}
+.ev-hl[data-verdict='ask'] {
+  --ev-paint: color-mix(in srgb, var(--ev-amber) 22%, transparent);
+}
+.ev-hl[data-verdict='ask'][data-on='true'] {
+  color: var(--ev-amber-lit);
+}
+
+/* The note about the rule in view ------------------------------------------------
+   It stands just under the words it rests on, over the text that follows. */
+
+.ev-find-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ev-find-name {
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.ev-find-was {
+  flex-shrink: 0;
+  color: var(--ev-faint);
+  font-size: 12px;
+  line-height: 20px;
+  animation: ev-in 300ms var(--ev-out) backwards;
+}
+.ev-find-why {
+  margin: 2px 0 0;
+  color: var(--ev-soft);
+  font-size: 13px;
+  line-height: 19px;
+  text-wrap: pretty;
+}
+.ev-keys-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+/* A verdict is a raised chip. Chosen, Pass and N/A turn light; Fail and Ask keep their colour over the raised look. */
+.ev-choice {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  margin: 0;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, 0.07);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.25);
+  color: var(--ev-soft);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    transform 160ms var(--ev-out);
+}
+.ev-choice svg {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+}
+.ev-choice:active {
+  transform: var(--kit-press-chip);
+}
+.ev-choice:focus-visible,
+.ev-step:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .ev-choice:not([aria-pressed='true']):hover {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: var(--ev-text);
+  }
+}
+.ev-choice[aria-pressed='true'] {
+  background-color: #ececec;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 4px 10px -6px rgba(0, 0, 0, 0.5);
+  color: #121212;
+}
+.ev-choice[aria-pressed='true'][data-verdict='fail'] {
+  background-color: color-mix(in srgb, var(--ev-red) 20%, transparent);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px color-mix(in srgb, var(--ev-red) 18%, transparent),
+    0 1px 2px rgba(0, 0, 0, 0.25);
+  color: var(--ev-red);
+}
+.ev-choice[aria-pressed='true'][data-verdict='ask'] {
+  background-color: color-mix(in srgb, var(--ev-amber) 19%, transparent);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px color-mix(in srgb, var(--ev-amber) 18%, transparent),
+    0 1px 2px rgba(0, 0, 0, 0.25);
+  color: var(--ev-amber);
+}
+/* Sent: the verdict stays as a plain label in its colour. */
+.ev-said {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 0;
+  color: var(--ev-text);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+}
+.ev-said svg {
+  width: 14px;
+  height: 14px;
+}
+.ev-said[data-verdict='fail'] {
+  color: var(--ev-red);
+}
+.ev-said[data-verdict='ask'] {
+  color: var(--ev-amber);
+}
+.ev-said[data-verdict='na'] {
+  color: var(--ev-soft);
+}
+
+.ev-pop {
+  position: absolute;
+  z-index: 2;
+  box-sizing: border-box;
+  padding: 12px 12px 12px 14px;
+  border-radius: 14px;
+  background: var(--ev-float);
+  box-shadow:
+    0 0 0 1px var(--ev-float-edge),
+    0 18px 36px -14px rgba(0, 0, 0, 0.9);
+  animation: ev-pop-in 380ms var(--ev-out) 120ms backwards;
+}
+/* With nothing to stand under, the note stands over the pages, above the bar. */
+.ev-pop-free {
+  right: 24px;
+  bottom: 64px;
+  left: 24px;
+  max-width: 470px;
+  margin: 0 auto;
+}
+
+/* The bar at the foot of the document: where the rule in view is, and a way to walk the rules. */
+.ev-bar {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 34px;
+  padding: 0 3px;
+  border-radius: 12px;
+  background: var(--ev-float);
+  box-shadow:
+    0 0 0 1px var(--ev-float-edge),
+    0 12px 26px -12px rgba(0, 0, 0, 0.9);
+  transform: translateX(-50%);
+}
+/* Once one name here has shown, the next shows at once, until the pointer has been away for 300ms. */
+.ev-bar {
+  transition: --kit-tip-wait 0s 300ms;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ev-bar:hover {
+    --kit-tip-wait: 0ms;
+    transition-delay: 400ms;
+  }
+}
+.ev-where {
+  min-width: 112px;
+  padding: 0 6px;
+  overflow: hidden;
+  color: var(--ev-soft);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+.ev-where > span {
+  display: inline-block;
+  animation: ev-in 280ms var(--ev-out) backwards;
+}
+.ev-step {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ev-soft);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    transform 160ms var(--kit-quint);
+}
+.ev-step:active {
+  transform: var(--kit-press-icon);
+}
+.ev-step svg {
+  width: 16px;
+  height: 16px;
+}
+/* Its name, over it: after a rest of 400ms under a mouse, at once from the keyboard, never under a finger. */
+.ev-step::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  z-index: 5;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #0c0c0c;
+  box-shadow:
+    0 0 0 1px #3a3a3a,
+    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  color: var(--ev-text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 3px);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ev-step:hover::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    transition:
+      opacity 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
+      transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms);
+  }
+}
+.ev-step:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+@media (hover: hover) {
+  .ev-step:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--ev-text);
+  }
+}
+
+.ev-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--ev-drawer);
+}
+.ev-fold[data-open='true'] {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+.ev-fold-in {
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease;
+}
+.ev-fold[data-open='true'] > .ev-fold-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 320ms var(--ev-out) 70ms,
+    transform 440ms var(--ev-out) 70ms;
+}
+
+/* A narrow card ------------------------------------------------------------------
+   Under 620px there is no room for the document beside the list. The pane goes, and the rule in view
+   opens under its row on the clause, quoted, with its verdicts. */
+@container (max-width: 619px) {
+  .ev-in {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+  .ev-side {
+    padding: 18px 20px 20px;
+  }
+  .ev-list {
+    overflow: visible;
+  }
+  .ev-pane {
+    display: none;
+  }
+  .ev-row-body {
+    display: block;
+  }
+  .ev-find-inline {
+    padding: 2px 9px 10px 37px;
+  }
+  .ev-quote {
+    margin: 0 0 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #141414;
+    color: rgba(222, 222, 222, 0.6);
+    font-family: var(--ev-serif);
+    font-size: 13px;
+    line-height: 20px;
+  }
+  .ev-find-inline .ev-find-name {
+    display: none;
+  }
+  .ev-find-inline .ev-find-head {
+    justify-content: flex-start;
+  }
+  .ev-find-inline .ev-find-why {
+    margin-top: 0;
+  }
+  .ev-choice {
+    height: 36px;
+  }
+}
+@container (max-width: 379px) {
+  .ev-find-inline {
+    padding-left: 9px;
+  }
+}
+
+@keyframes ev-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes ev-blur-reveal {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(6px) scale(0.94);
+  }
+}
+@keyframes ev-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@keyframes ev-mark-in {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+
+/* A picture: no motion. */
+.ev[data-still='true'],
+.ev[data-still='true'] *,
+.ev[data-still='true'] *::before,
+.ev[data-still='true'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ev,
+  .ev *,
+  .ev *::before,
+  .ev *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}

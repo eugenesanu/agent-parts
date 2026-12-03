@@ -1,0 +1,1042 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+
+import { colour } from './highlight';
+
+interface Source {
+  folder: string;
+  files: { label: string; file: string }[];
+  prompt: string;
+}
+
+const MOTION = 'Motion: text, rows and pills fade in with a 6px slide. No scale, no blur, no glow. Honour prefers-reduced-motion.';
+
+const SOURCES: Record<string, Source> = {
+  'show-the-math': {
+    folder: 'show-the-math',
+    files: [
+      { label: 'React', file: 'show-the-math.tsx' },
+      { label: 'CSS', file: 'show-the-math.css' },
+    ],
+    prompt: `Build a "show the math" card for an AI agent product: a figure the agent worked out (what we owe a supplier for November), with the working under it.
+
+The usual way is one number in the chat, or a number with a long paragraph of reasons. Nobody can check it, and the mistake is often a rule the agent left out, which no answer mentions. Show every line that adds up to the figure, and keep what was ruled out one press away.
+
+- One dark card with large round corners. At the top what the figure is in white ("Owed to Halden Freight") and one grey line under it ("November · invoice HF-1182").
+- Under them the figure, big (32px, semibold, tabular numbers): "€11,336.40". It is the only big thing on the card. When it changes, only the digits that change roll.
+- Then the working: one line per thing counted. A line is two lines of text: what it is in white with what it adds at the far end ("Fuel surcharge" … "€806.40"), and under them in grey how it was worked out ("8% of €10,080.00") with the rule it comes from in faint monospace after it ("§4.3"). No table borders, no sum line: the figure above is the sum.
+- A line is a button. A small chevron after its name points down, is always there, and turns over while it is open. It opens to a darker box with no border: the rule, quoted word for word in the card's own type, with its number in small monospace before it. Under the quote one small raised grey key at the right: "Leave it out".
+- At the foot, "Ruled out 3" in grey with a chevron that points down, is always there, and turns over when open. It opens the lines the agent left out, the same lines stepped back to grey, each with why in place of the working ("For a delivery over 2 hours late. The tracking shows none.") and what it would add, in faint type ("−€240.00"). One opens to its rule, what it would be ("1 delivery × −€240.00") and "Count it".
+- A line that moves folds out of one list and into the other, in the same order, and the figure rolls to the new sum. The count of ruled-out lines rolls too.
+- Once a person has changed the working, one faint line under the figure says what the agent's figure was ("Agent said €11,336.40") with "Reset" after it as a small raised key (28px, radius 9) with an undo icon. Moved lines say so after their rule: "Added by you", "Left out by you".
+- On a card narrower than 340px the figure gives up a little size. Size it by the width of the card, with a container query, not by the screen.
+
+Motion:
+- What arrives eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1)). Nothing bounces.
+- The card rises in 6px, then the figure and the lines fade in with a 6px rise, 36ms apart.
+- Lines open, fold away and fold in on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms; 320ms when closing).
+- A rolling digit comes in from below when it rises and from above when it falls, in 320ms, and the old one leaves in 180ms.
+- Hover effects only on devices that hover. With prefers-reduced-motion everything changes at once.`,
+  },
+  'review-coverage': {
+    folder: 'review-coverage',
+    files: [
+      { label: 'React', file: 'review-coverage.tsx' },
+      { label: 'CSS', file: 'review-coverage.css' },
+    ],
+    prompt: `Build a "review coverage" card for an AI agent product: a batch of small actions the agent prepared (28 supplier invoices matched to orders), approved by a person in one press.
+
+The usual way is a long list and an "Approve all" button. Nobody opens 28 invoices, so the approval says nothing about what was looked at. Show what the person actually opened, make them look at the risky ones, and give them a cheap spot check instead of a full read.
+
+- One dark card with large round corners. At the top what the batch is in white ("Supplier invoices") and one grey line under it ("November · €43,935.70, matched to orders by the agent").
+- Under them one slim bar, 6px tall, cut into one cell per item with a 3px gap. The bar is a reading, not a control: nothing in it is raised. A cell nobody opened is a faint track. Opened, it fills from the left in flat soft white. Flagged by the agent and still waiting for a call, it is amber; held back, red. Under the pointer a cell names its item in a small near-black label with a solid edge, and a press opens that row.
+- One grey line under the bar: "You opened 4 of 28". Only the digit that changes rolls.
+- Then the list, about seven rows tall, scrolling inside the card with no scrollbar and a soft fade at its foot. The fade is there only while more rows wait below: at the end of the list it goes in 200ms, so the last row is never dimmed. A row is a small dot in the same state as its cell, the supplier's name, and the amount in grey at the far end. A small chevron after the name points down, is always there, and turns over while the row is open.
+- A row opens to a darker box with no border: what the agent was unsure of in amber, if anything ("The invoice is €40.00 over the order."), then labels and values in two columns (Order, Received, Match), and at the right a small switch on a sunk track, "Pay" and "Hold", with a raised piece under the call in force. A flagged item has no call yet, so no piece is raised. Held, the piece is tinted red, the row's dot and cell turn red and its amount is struck through. Opening a row is what counts as seen. A row that opens near the foot brings the list down with it as it grows, so its whole box ends up in view, clear of the fade, without a scroll by hand.
+- Two keys at the foot. A raised grey one, "Check 3 at random", opens three rows nobody has opened yet and marks each "At random" in faint type after the name. A lit white one says what it will do: "See the 2 flagged" while a flagged item has no call (a press opens them and glides the list to the first), then "Pay 27" once each has one. Never disabled: the words change instead. When nothing is left to spot check, the grey key gives its room to the white one.
+- Paid: the list fades, the card eases to a shorter height and shows a green check in an 80px circle, "27 invoices paid", and one grey line that keeps the coverage with the decision: "1 held back. You opened 9 of 28, 3 of them at random."
+- On a card narrower than 340px the keys stand one over the other and the switch goes under the facts. Size it by the width of the card, with a container query, not by the screen.
+
+Motion:
+- What arrives eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1)). Nothing bounces.
+- The card rises in 6px, then the bar, the line and the rows fade in with a 6px rise, 36ms apart.
+- A cell fills from the left in 460ms. Rows open on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms) and close in 320ms; the list glides to the first row a key opened.
+- The words of the white key swap: the old ones leave upward as the new ones rise in, and the key eases to its new width.
+- Hover effects only on devices that hover. With prefers-reduced-motion everything changes at once.`,
+  },
+  'evidence-beside-verdict': {
+    folder: 'evidence-pane',
+    files: [
+      { label: 'React', file: 'evidence-pane.tsx' },
+      { label: 'CSS', file: 'evidence-pane.css' },
+    ],
+    prompt: `Build an "evidence beside verdict" view for an AI agent that checks a document against rules.
+
+The usual way is a list of verdicts with a section number after each, and the document somewhere else. Nobody opens §9.1 to see if the agent read it right, so the verdicts get approved unread. Put the document beside the list and take the reader to the exact words.
+
+- One dark card with large round corners, wide enough for two panes. On the left the rules, on the right the document on a darker sunk pane.
+- The left side: what is checked in white ("Contract check"), what it is under it in grey ("Supply agreement, Halden Freight"), and a quiet grey pill in the corner that counts the flags ("2 flagged", "All clear"). Under them one row per rule: a small ring with the verdict drawn in it (a check, a cross, a question mark, a dash), the rule's name, and the clause it rests on in faint monospace at the far end ("§9.1"). A fail is red, a question amber, the rest grey and white: the only two colours.
+- The ring is hollow while the verdict is the agent's and fills once a person has changed it.
+- At the foot of the left side one lit white key, "Send review". Sent, the key gives way to a done card in its place, centred: a green check in a soft green circle (64px), "Review sent" in bold, and one grey line, "The supplier sees the 2 flagged rules." ("Every rule passed." when none is flagged). The circle comes in from a blur, the words rise 6px after it. The list and the pages dim, and the four verdict keys of the rule in view become one plain label, its icon and word in the verdict's colour, so nothing is left to press.
+- The document: real pages, a little lighter than the pane, in a serif, with a faint running head in small capitals and a page number at the foot. Every set of words a rule rests on keeps a faint dotted underline, so the page shows where the agent read.
+- A press on a rule (or on its words in the document) glides the document so those words sit near the top, and paints them in the colour of the verdict, left to right, like a highlighter: white for a pass, red for a fail, amber for a question.
+- Right under the clause a note opens over the text that follows: the rule's name, why in one or two grey lines ("The cap is 3 months of fees. The policy asks for 12."), and the four verdicts as raised chips in a row (32px, radius 10: Pass, Fail, Ask, N/A). The current one is lit: light for Pass and N/A, its own red or amber over the raised look for Fail and Ask. A press changes it; the name then says "Agent said Fail" in faint type at the far end. The note is lighter than the page, with a solid edge, so it never melts into it.
+- When the agent looked for something and did not find it (a notice period), the words it did find are painted, and a dashed amber edge goes round the whole section it read. The note stands under that section.
+- A rule that rests on nothing in the document (Insurance: not mentioned, so it does not apply): the pages step back to half strength and the note stands over them, above the bar.
+- A small floating bar at the foot of the pages: an up arrow, where the rule in view is ("Page 2 of 2", or "Not in the document"), a down arrow. The arrows are bare 28px buttons with their names over them under the pointer ("Previous rule", "Next rule"). They walk the rules. Up and Down on the list do the same; 1 to 4 give the rule in view its verdict.
+- On a card narrower than 620px there is no room for the pages. Size it by the width of the card, with a container query, not by the screen. The pane goes, and the rule in view opens under its row: the clause quoted in the serif on a dark box with its words painted, why, and the four verdicts as taller keys.
+
+Motion:
+- What arrives eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1)). Nothing bounces.
+- The card rises in 6px, then the rows fade in with a 6px rise, 36ms apart.
+- The paint sweeps across the words in 560ms, a beat after the document starts to glide. The note fades in with a 4px drop.
+- A row opens on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms) and closes in 320ms.
+- Hover effects only on devices that hover. With prefers-reduced-motion everything changes at once and the document jumps instead of gliding.`,
+  },
+  'run-timeline': {
+    folder: 'run-timeline',
+    files: [
+      { label: 'React', file: 'run-timeline.tsx' },
+      { label: 'CSS', file: 'run-timeline.css' },
+    ],
+    prompt: `Build a "run timeline" for an AI agent product: one run laid out along time.
+
+The usual way is a log: four hundred lines with timestamps, where nobody can see that half the run was spent waiting for a person. Draw the run instead, so "what took so long?" is answered at a glance.
+
+- One dark card with large round corners. At the top what the run was for in white ("Refunds for 14 late orders") and a quiet grey pill in the corner: "Running", "Waiting for approval" in white, and "Done" in green at the end.
+- Under the title one grey line that says where the time went: all of it ("4 min 12 s", and "1 min 32 s so far" while it runs), then a small striped amber swatch and the part spent waiting ("2 min 10 s waiting for a person"). The swatch is the same pattern as the waiting bar, so this line is also the key.
+- Then an axis: small faint marks at round moments ("0", "1 min", "2 min" … "5 min"), five gaps at most. Pick the step from 5 s, 10 s, 15 s, 30 s, 1 min, 2 min, 5 min and up, and end the axis on a round mark. Give it a length the run is expected to take, so it does not stretch every few seconds.
+- Under the axis one row per step. A row is two lines: the step's name in white with how long it took at the far end in grey ("18 s", "2 min 10 s"), and under them a slim lane, 6px tall, as long as the whole run, in a faint grey. The part of the lane where the step ran is lit.
+- The agent at work is a near white bar. Waiting for a person is striped amber with a fine amber outline: the one accent on the card. A try that failed is a short red bar, and the retry stands right after it on the same lane with a hair of a gap.
+- A step that has not started has a faint name, an empty lane and no time.
+- While it runs: the step in hand grows with the clock. A working bar is a little dimmer, a waiting bar lets its stripes drift. A fine tick on every lane marks now, so the ticks line up into a column without running through the names. It leaves once the run is done.
+- Under the pointer the same kind of tick follows on every lane, and a small chip on the axis reads the moment it stands on ("2 min 30 s"), leaning so it stays inside the card at both ends. The marks dim while it reads.
+- A row with something to show is a button; a row with nothing to show is plain text, with no Tab stop. Once its step is over a button row shows a small chevron after the time that points down and turns over when open, and it opens to a quiet grey box with no border under the lane: what happened, in a sentence or two ("The payment provider timed out on the first try. The second try sent all 14."), and the tool's name and number of tries in small faint type ("refunds.create · 2 tries"). One row is open at a time.
+
+Motion:
+- What arrives eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1)). Nothing bounces.
+- The card rises in 8px, then the rows fade in with a 5px rise, 45ms apart.
+- When the axis gets a new end, the bars and the marks glide to their new places in 500ms.
+- A row opens on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms) and closes in 320ms.
+- Hover effects only on devices that hover. With prefers-reduced-motion everything changes at once and nothing drifts.`,
+  },
+  'chart-answer': {
+    folder: 'chart-answer',
+    files: [
+      { label: 'React', file: 'chart-answer.tsx' },
+      { label: 'CSS', file: 'chart-answer.css' },
+    ],
+    prompt: `Build a "chart answer" for an AI chat: what the agent shows when the question is about numbers.
+
+The usual way is a chart dropped into the chat with a legend and a rainbow of colours. It does not say what it shows, every bar shouts the same, and nobody can tell how the numbers were counted. Make the words the answer and the chart the proof under them.
+
+- The answer comes in words first, as plain chat text: "Yes. Refunds fell by about a third once the sizing guide went live: 41 a week over the four weeks since, down from 61 before." Under it, one dark card with large round corners holds the chart.
+- The card's head: what is counted in white ("Refunds per week"), and at the far end a small switch, "Chart" and "Table": a sunk track (4px inside, radius 12) with a raised pill (radius 8, lit from above) that slides under the one in force. The other word turns white on a soft tint under the pointer.
+- Under the head one figure with a few grey words after it, on one baseline: "601 refunds in 12 weeks". It is the only readout on the card. While a bar is picked the same place shows that bar: "38 Week of 16 Nov". The line that leaves fades quickly, the one that comes rises in. No floating tooltip.
+- The chart is bars, one colour only. The bars the answer is about are near white, the rest a dim grey, so the eye lands where the words point. While a bar is picked it turns full white, the other lit bars step back to half, and a soft band stands behind its column. The whole column takes the pointer, not just the bar.
+- The scale starts at zero. Three faint lines cross the plot with their numbers in small faint type in a gutter at the left, at round values (25, 50, 75). A slightly stronger line is the floor. Under the bars only a few labels: the months, each under its first week.
+- One mark: a fine dashed line in the gap between two bars, with a few grey words at its top that run away from it: "Sizing guide live". It says what happened, where the bars change.
+- A point that is not complete yet (the week still running) is drawn striped with a fine outline, and its name says so: "Week of 30 Nov, so far". Say it in the words above too.
+- The table shows the same numbers in two columns that fill downward, each row a name in grey and its value in white with a hairline under it. It takes exactly the room of the chart, so the card does not move.
+- The foot is about the numbers. At its left the period they cover, in quiet grey ("14 Sep to 2 Dec"). At its right "How this was counted" in grey with a small chevron that points down and turns over when open. It opens a quiet grey box with no border under the foot: labels in grey in one column, values in white in the next ("Counted: Refunds issued", "Grouped by: Week, from Monday", "Left out: Test orders and 14 chargebacks", "Read: 601 rows in Refunds").
+- The chart is one stop for the Tab key. Left and Right walk the bars, Home and End go to the ends, Escape lets go. A tap picks a bar on a touch screen, a second tap lets it go. The readout is announced as it changes.
+- On a card narrower than 340px the gutter and the gaps shrink. Size it by the width of the card, with a container query, not by the screen.
+
+Motion:
+- What arrives eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1)). Nothing bounces.
+- The card rises in 8px. The bars grow from the floor, one after the other, 28ms apart, 640ms each. The mark fades in once they stand.
+- Chart and table swap in place: the one that leaves fades in 120ms, the one that comes rises 6px in 380ms. The pill of the switch slides in 340ms.
+- "How this was counted" opens on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms) and closes in 320ms.
+- Hover effects only on devices that hover. With prefers-reduced-motion everything changes at once.`,
+  },
+  'suggestion-chips': {
+    folder: 'suggestion-chips',
+    files: [
+      { label: 'React', file: 'suggestion-chips.tsx' },
+      { label: 'CSS', file: 'suggestion-chips.css' },
+    ],
+    prompt: `Build "suggestion chips" for an AI chat: a few things to ask, shown over the prompt box.
+
+The usual way is a grid of big cards with an emoji and two lines each, and a press sends at once, before the person has seen what goes out. Make it a quiet row of chips that write into the box and leave the sending to the person.
+
+- A row of chips right over the prompt box, left aligned. Each chip is a small raised key, 32px tall with 10px corners, in 13px type: a soft grey fill, lit a little from above, a fine edge. On it a small icon in grey and a few words in white ("Summarise this week", "Draft a reply", "Find late orders"). Three chips, never a wall.
+- An optional line of faint small text over them: "Try asking".
+- A chip says little and writes a full prompt. A press puts the prompt into the box ("Summarise this week in support: what came in, what is still open, and what needs me."), with the caret at its end, so Enter sends it and typing adds to it. It never sends for the person.
+- The chips are for an empty box. While there is text in the box, and while the agent works, they fold away and give their room back. With the box empty again they come back.
+- After an answer the same row offers follow-ups, with no icons and no title: "Make it shorter", "Compare with last week", "Send it to the team".
+- The row is one stop for the Tab key. The arrow keys move between the chips, Home and End go to the first and the last.
+- On a row narrower than 430px (a phone, a side panel) the chips do not wrap. They stay one row that scrolls sideways, 38px tall, with a soft edge of 28px at the end where there are more. Size it by the width of the row, with a container query, not by the screen.
+
+Motion:
+- What arrives eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1)). Nothing bounces.
+- The row makes its room on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms). The chips fade in with a 6px rise, one after the other, 40ms apart. Folding away takes 320ms and the chips go at once.
+- A press answers at once: the chip dips to 97% of its size for as long as it is held.
+- The pressed chip drops onto the box's border and melts into it like a drop, the way Stop flows out of Send in a prompt box. It never goes inside the box. It all takes 240ms. A copy of it falls straight down, never sideways, gathering speed (cubic-bezier(0.5, 0, 0.75, 0)), and a neck joins it to the box's top edge just before it gets there. At 55% its bottom hits the border; then, on cubic-bezier(0.23, 1, 0.32, 1), it flattens into a line 2px thick and a quarter wider than the chip, lying right on the border's own line, and thins away into the border from 70%. The chip's grey is the border's grey, so the line becomes part of the border. Its words fade out in the first 30%.
+- It lands only on the straight part of the border, between the rounded corners (2px clear of each). A chip over a corner, the first or the last in the row, narrows as it falls so it never hangs past the curve, and its line stays on the straight part too. It moves sideways only when its own middle is over a corner.
+- The drop is an SVG filter over the copy and a stand-in for the top of the box in the box's own grey, 2px inside its edge so the box's fine edge stays in sight: a 3.2px blur, then an alpha matrix of 18 and -7 to sharpen the edge again, then the crisp shapes drawn back on top. Drops only join cleanly as solid shapes, so both are solid greys, the chip's see-through fill mixed with what is behind it, with no shadow.
+- The others and the "Try asking" line fade out with the press (120ms), and the box's empty line with them. The prompt goes into the box the moment the chip has gone in and fades in over 110ms, with the caret at its end. The chip's place in the row stays empty meanwhile, so the others do not jump.
+- The falling copy lives in a layer of its own over the whole page (fixed, above everything, no pointer events), so the folding row it leaves cannot cut it off. The filter runs only over the room round the chip and the top of the box, and only while it falls.
+- Hover effects only on devices that hover. With prefers-reduced-motion everything changes at once and nothing travels.`,
+  },
+  'long-run-progress': {
+    folder: 'long-run',
+    files: [
+      { label: 'React', file: 'long-run.tsx' },
+      { label: 'CSS', file: 'long-run.css' },
+    ],
+    prompt: `Build a "long-run progress" card for an AI agent product: the card for a job that takes minutes or hours, not seconds.
+
+The usual way is a spinner and "Working…" for twenty minutes, or a percent bar that makes its numbers up. Nobody knows what is done, how long is left, whether it is stuck, or whether closing the tab kills it. Answer those four things on one calm card.
+
+- One dark card with large round corners. At the top the name of the job in white ("Translating the help centre into German") and a quiet grey pill in the corner: "Running", and "Done" in green at the end.
+- Under the title one line that names the phase in hand ("Translating the articles"), in grey, with a soft band of light crossing the words while the agent works. When the phase changes, the old words leave upward and the new ones rise in. The line is a button: a small chevron after the words points down, is always there, and turns over while the phases are open. A press opens the phases, right under that line and above the bar.
+- Then one slim bar, 6px tall, cut into the phases of the run with 4px between them, each piece as wide as its share of the time. A finished piece is full white. The piece in hand fills from the left in a dimmer white and lights up when it is whole. The rest is a faint track. It is a reading, not a button: flat, no gradient, no shadow.
+- Under the bar, in grey: at the left where the phase in hand stands, in real numbers ("31 of 86 articles"), at the right how long still ("About 4 min left", and "Under a minute left" at the end). Round the estimate to minutes. Leave it out when it cannot be told.
+- Open, a quiet grey box with no border sits between the line and the bar and lists every phase in order, each with a small mark and its words in the tense of its state: a drawn check, grey words and the time it took for a finished one ("Read 86 articles", "1 min"), a pulsing dot and white words for the one in hand, a hollow ring and faint words for one still to come ("Check the links").
+- At the foot of the card, while it runs: one raised key as wide as the card with a bell: "Tell me when it is done". Pressed, the key stays down and reads "I will tell you". A second press lets it up again.
+- Under the card, and joined to it: a strip a shade darker than the card that shares its outer shape, with one grey sentence, centred: "It keeps going if you close this.". Build it as a shell with the card's corners that holds the card and, under it, the strip. The strip folds away once the run is done.
+- Slowed down, with no progress for a while: the piece in hand stops and breathes slowly, and the estimate gives way to "Slower than usual" in amber. That is the only amber on the card. No alarm, no red.
+- Done: the pill turns green, the line under the title says what there is now, a step brighter than before and still a step under the title ("86 articles translated and saved as drafts"), how long it took stands under the pill at the far end of that line as just "7 min", the bar and the readings under it fold away (a finished run needs no progress bar), and the key at the foot turns into the way to the result: "Open the drafts". It is the same key in the same place. Its words swap, the bell gives its room back, and it lights up to white over half a second. Do not fold one key away and fold another in: that makes the card jump twice.
+
+Motion:
+- What arrives eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1)). Nothing bounces.
+- The bar never jumps and never runs ahead of itself. Draw it from one number for the whole run that eases toward the real one (a fifth of the gap every 40ms), and give each piece its share of that number. So a piece is always whole before the next one starts, however far apart the readings come. Do not put a width transition on each piece: two pieces would then move at once.
+- The phases and the foot open on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms) and their words fade in after the room. Closing takes 320ms.
+- When the line under the title says something new, the old words go at once and the new ones type in, one letter after the other, in half a second at most.
+- A check draws itself in 420ms. A press answers at once: a key goes down 1px.
+- Hover effects only on devices that hover. With prefers-reduced-motion the band of light stands still and everything else changes at once.`,
+  },
+  'answer-actions': {
+    folder: 'answer-actions',
+    files: [
+      { label: 'React', file: 'answer-actions.tsx' },
+      { label: 'CSS', file: 'answer-actions.css' },
+    ],
+    prompt: `Build the "answer actions" row for an AI chat: the few buttons under an agent's answer.
+
+The usual way is six or seven small grey icons of the same weight, a tick that flashes for "copied", a pop-up with tick boxes after a thumbs down, and a retry that throws the old answer away. Make it a calm row where every press is answered in place.
+
+- One row of icon buttons under the answer, left aligned, the first icon on the edge of the text above. Four buttons, in this order: copy, try again, thumbs up, thumbs down. Each is 28px with a 16px icon, faint grey, and turns white on a soft tint under the pointer. The row shows once the answer is whole, with a fade and a 6px rise.
+- Each button has a name, shown in one small label over it: "Copy", "Try again", "Good answer", "Bad answer". The label is near black with a solid grey edge, so it stands clear of the text behind it.
+- The label has two ways to appear. Cold: the pointer must rest on a button for 400ms, then the label rises in over it. Warm: once a label is showing, moving to another button shows its name at once, and the same label glides over to it (200ms) instead of fading out and in. The row stays warm for 300ms after the pointer leaves it, then the wait is back. With the keyboard the name shows at once. A finger gets no label.
+- A press is answered in the button itself. Copy: the copy icon swaps to a green check in the same place, and back after 1.5 seconds. The old icon shrinks to half and blurs out (200ms) while the new one grows from half and sharpens in (250ms), both on cubic-bezier(0.32, 0.72, 0, 1). No word is added and nothing in the row moves. The label over the button reads "Copied" meanwhile, and a screen reader hears it once. Nothing changes if the copy fails.
+- Thumbs up: the thumb fills, and the word "Thanks" comes out beside it for a moment. The button makes room for the word and the buttons after it glide over. A second press takes the verdict back.
+- Thumbs down: the thumb fills and one quiet grey box with no border opens right under the row. It asks "What went wrong?" and offers the reasons as raised chips of the same weight (32px, radius 10), each a whole press: "Not correct", "Not what I asked", "Too long", "Something else". One press sends the reason, the box folds away, and the button says "Noted, thanks". No pop-up, no tick boxes, no second Send.
+- "Something else" turns the reasons into one line to type in, with a round send button that lights once there is text. Enter sends.
+- A small cross closes the box and leaves it at the thumb. A reason is never required.
+- Try again asks for a new answer and keeps the old one. From the second try on, a pager stands at the far end of the row: an arrow, "2 of 2", an arrow. The arrows step through the tries and wrap round.
+- On a touch screen the buttons are 36px with more air between them, and no labels show on hover.
+
+Motion:
+- What arrives eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1)). Nothing bounces.
+- A word that a button says makes its room on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 380ms) and fades in 80ms later. It leaves faster.
+- The box under the row opens on the drawer curve in 440ms and closes in 320ms.
+- A press answers at once: the button dips to 94% of its size for as long as it is held.
+- Hover effects only on devices that hover. With prefers-reduced-motion everything changes at once.`,
+  },
+  'streamed-answer': {
+    folder: 'streamed-answer',
+    files: [
+      { label: 'React', file: 'streamed-answer.tsx' },
+      { label: 'CSS', file: 'streamed-answer.css' },
+    ],
+    prompt: `Build a "streamed answer" for an AI chat: the text of the agent's answer as it arrives, and the scrolling area that follows it.
+
+The usual way prints each piece the moment the network delivers it. The text comes in jerks, markdown shows half-built ("**bol"), and the page drags the reader down while they try to read. Fix those three things.
+
+Pace:
+- The network delivers in bursts and gaps. Do not print pieces as they come. Hold what arrived and let it out as whole words at a steady rate: spread whatever is waiting over about 0.6 seconds, never slower than 9 words a second, never faster than 90. A burst is smoothed out and a short gap is not seen.
+- A word that is still growing waits until the space after it has arrived. Never show half a word.
+- Each word fades in over about 460ms. It does not move: moving words make a paragraph shake.
+- While the page is hidden (another tab), put out everything that arrived at once.
+
+Formatting:
+- The text is markdown: paragraphs, **bold**, \`code\`, bullet lists and numbered lists. The marks themselves are never drawn.
+- A mark that is not closed yet counts from where it opens, so bold is bold from its first word and never shows its asterisks.
+- A list row is a row from its mark on: the bullet shows first, then the words. Nothing changes its shape after it is on screen.
+- No caret and no dot at the end of the text. The Stop button in the prompt box says the agent is still working.
+
+Following:
+- The answer sits in a scrolling area. While the reader is at the end, the area follows the text down, with a smooth scroll.
+- The moment the reader scrolls up, it stops following and leaves the view where they put it. Tell the two apart simply: following only ever moves the view down, so any move up is the reader's.
+- Once they are away from the end, a small pill rises at the foot of the area: an arrow down and "Jump to latest". It is solid and a shade lighter than the page, so it stands clear of the text behind it. A press goes back to the end and follows again. So does scrolling back to the end by hand.
+- Text out of sight above or below fades out at that edge over 32px, so the cut never falls through a line.
+
+Endings:
+- Stopped by the person: the text stays where it stood. Under it, one grey sentence, "Stopped here.", and a small raised key: "Continue".
+- Connection lost: everything that arrived is still let out at the usual pace. Then one grey sentence, "The connection dropped.", and the key: "Try again".
+- Stop itself lives in the prompt box, not in the answer.
+- A screen reader reads the answer once, when it is complete (aria-live with aria-busy while it arrives), not word by word.
+
+Motion:
+- What arrives eases out (cubic-bezier(0.23, 1, 0.32, 1)). Nothing bounces.
+- The line under an unfinished answer opens on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms) and its words fade in after the room.
+- The pill rises 8px and fades in over 380ms, and leaves in 140ms.
+- A press answers at once. Hover effects only on devices that hover.
+- With prefers-reduced-motion the words appear without a fade and the area follows without the smooth scroll.`,
+  },
+  'tool-call': {
+    folder: 'tool-call',
+    files: [
+      { label: 'React', file: 'tool-call.tsx' },
+      { label: 'CSS', file: 'tool-call.css' },
+    ],
+    prompt: `Build a "tool call" row for an AI chat: the row that shows each time the agent uses a tool.
+
+The usual way is a grey box with a function name ("inventory_check") and a block of raw JSON. That reads as a debug log. Make it a calm row a person can read, with the detail one click away.
+
+- One row for each call, in the agent's place in the chat. Not a card, no border. Several calls stack with a little air between them.
+- At the left a small tile, 26px with rounded corners, a touch raised and lit from above, with the tool's own icon in it (a parcel for orders, a warehouse for stock, a truck for couriers).
+- Then a sentence in the tense of its state: "Checking stock in Rotterdam" while it runs, "Checked stock in Rotterdam" once it is back, "Could not check stock in Rotterdam" when it fails. Never the function name.
+- While it runs, one soft light travels round the edge of the tile and a band of light crosses the words. No spinner.
+- Once it is back, the one thing that came back stands at the far end of the row in small grey text: "All in stock", "3 rates". It keeps its room while the tool runs, so nothing shifts when it lands.
+- The whole row is one button. A small chevron right after the words says the row opens: it points down, is always there on a row that opens, and turns over while it is open.
+- Open, one quiet grey box with no border sits under the words, in two halves. "Sent": what the agent gave the tool, as labels and values in two columns, with the tool's real name in small monospace at the far end of that line ("inventory.check"). "Got back": what the tool returned, the same way, with the time it took at the far end ("0.6s"). Plain labels and values, not JSON. While the tool still runs only "Sent" is there, and "Got back" folds in when it lands.
+- Failed: the tile and its icon turn a quiet red, the sentence turns white, and one grey sentence under the row says why ("The courier service did not answer within 10 seconds."). At the far end of the row a small raised key: "Try again". A press sets the row running again.
+- On a row narrower than 400px (a phone, a side panel) the result drops under the words, "Try again" goes under the reason as a taller key, and the open box takes the full width. Size it by the width of the row, with a container query, not by the screen.
+
+Motion:
+- What arrives eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1), 300 to 440ms). Nothing bounces.
+- A new row fades in with a 6px rise. When the sentence changes, the old words go at once and the new ones type in, one letter after the other, in half a second at most, while the line eases to the new width so the chevron glides.
+- The light takes 1.5s for one turn round the tile and fades out in 320ms when the tool is back. The result rises in 5px, 80ms later.
+- The row opens on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms) and its words fade in after the room. Closing takes 320ms and the words go first.
+- A press answers at once: the row dips a little for as long as it is held. Hover effects only on devices that hover.
+- With prefers-reduced-motion the light and the band stand still and everything else changes at once.`,
+  },
+  'checklist-review': {
+    folder: 'checklist-review',
+    files: [
+      { label: 'React', file: 'checklist-review.tsx' },
+      { label: 'CSS', file: 'checklist-review.css' },
+    ],
+    prompt: `Build a "checklist review" card for an AI agent product.
+
+An agent has checked a document against a list of rules. Every rule gets one of four verdicts: pass, fail, ask, or does not apply. The usual way puts four grey icon buttons on every row, which reads as a wall of buttons and says the same thing many times. Make it a calm grid instead: the agent's verdicts stand, a person changes the ones they disagree with, and one button sends.
+
+- One dark card. A title ("Contract check"), under it in grey what is being checked ("Supply agreement, Halden Freight"), and in the corner one quiet pill: "2 flagged", or "All clear". Nothing else counts anything: no progress bar, no second summary.
+- The grid: a row for each rule and four narrow columns at the right, one for each verdict. The columns are named once, at the top: a number in larger type (how many rules stand under it) over a small faint name ("Pass", "Fail", "Ask", "N/A"). The number for Fail is a quiet red and for Ask a quiet amber. Those are the only colours.
+- A row is one line: the name of the rule at the left, and its mark in the column of its verdict. The mark is a small ring with the verdict drawn in it: a check, a cross, a question mark, a dash. The three other places in the row hold a faint dot.
+- The agent's verdict is a hollow ring. A verdict a person changed is a filled disc, so what is yours shows.
+- Under the pointer, the row and the column light up together. The row gets a soft tint. A band of light runs down the column, tinted clearly red for Fail and amber for Ask and plain for the other two, and the column's name at the top turns full strength in its own colour. On a row, the lit column is the one of its verdict, so the mark reads without tracing the column up. On another place in the row, that column lights instead, and the band slides over. A row (its tint, its chevron and its column) and a place (its ring) light only once the pointer slows down on them (it moved under 6px in the last 70ms), so rows and places crossed on the way somewhere else (down the card, or down to the send key) neither blink nor make the band hop from column to column. Only a move of the hand counts: rows that shift under a still pointer (one opens, another closes) and focus moving into the note change nothing, a pointer off the grid for under 140ms keeps the light, and a row still waiting is dropped when the pointer leaves the grid. The keyboard lights a place at once. The band passes behind what an open row holds (its reason and its note), never across it.
+- A small label rises over the place once it lights, after a short beat. It is near black with a solid grey edge, darker than the card, so it stands clear of the lit column behind it. On the mark it names the verdict ("Ask"). On an empty place it says what a press does ("Change to Fail"), and the dot becomes a ring.
+- A press on an empty place moves the mark there. A change to a fail or a question opens the row, on its note.
+- A small chevron beside the name of the row says the row opens: it points down, is always there, and turns over while the row is open.
+- A press on the name opens the row. Inside, with one even inset on every side: one grey sentence that says why, with the place in the document in faint monospace at its end ("§9.1"), and for a fail or a question one quiet box that holds the label "Note to the supplier" and the text the agent drafted, which can be edited in place. Nothing is open at the start.
+- One button at the foot, white, never greyed out. It says what goes with the review: "Send with 2 notes", or "Send review" when there are none. After sending, everything on the card fades and a success state takes its place: an 80px circle with a soft green tint and a 24px check in it, 24px under it the title "Review sent" in 18px bold, and under that one grey line ("The supplier gets your 2 notes."). The card eases to its new, shorter height.
+- On a card narrower than 420px (a phone, a side panel) there is no room for four columns, and on a touch screen there is no pointer to hover with. There the counts become one strip across the top, each row says its own verdict at its end (a check for a pass, the word and the mark for the other three), and a press opens the row on four named keys, 40px tall: "Pass", "Fail", "Ask", "N/A", with the current one filled. Size it by the width of the card, with a container query, not by the screen.
+- Keys 1 to 4 give the open rule its verdict. The up and down arrows open the rule above or below.
+
+Motion:
+- What arrives eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1)). Nothing bounces.
+- A row opens and closes on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 320 to 440ms) and its words fade.
+- The band of light slides between columns in 260ms. The label fades in with a 3px rise after 120ms and leaves at once.
+- A mark that moves fades in a touch small and settles. In the counts, only the digit that changed rolls.
+- Sent: the grid fades in 170ms, the card eases to the new height on the drawer curve, the circle sharpens in from an 8px blur (400ms) and the words rise in 60ms later.
+- A press answers at once. Hover effects only on devices that hover. With prefers-reduced-motion everything changes at once.`,
+  },
+  'plan-that-ticks-off': {
+    folder: 'plan',
+    files: [
+      { label: 'React', file: 'plan.tsx' },
+      { label: 'CSS', file: 'plan.css' },
+    ],
+    prompt: `Build a "plan that ticks off" card for an AI agent product, with the agent's questions inside it.
+
+The usual way shows a plan in one card, a loud yellow "Needs your input" badge under it, and the question in a second card. That is three things shouting for one decision. Make it one calm card.
+
+- One dark card. Title "Plan", and a quiet grey pill in the corner: "Step 2 of 4" while it works, "Waiting for you" in plain white when it needs the person, "Done" in green at the end. No yellow badge.
+- The steps are a list. Each has a small mark and its words: a hollow ring and faint words for a step still to come, a small spinner and a soft band of light across the words for the one in progress, a drawn check and grey words for a finished one.
+- The step that waits for the person has an amber ring and white words. That ring is the only amber on the card.
+- The question opens inside that step: one grey panel with no border, the question in white, and the choices as rows. Each choice is a whole row to press, not a small radio circle: its name, one line on what picking it means, and "Recommended" in faint text at the right of the agent's own pick.
+- One click answers. The row gets a tint and a small check that draws itself, stays for a moment so the click is seen to land, and the next question takes its place. Nothing slides: one fades out, the next fades in, and the panel eases to the new height.
+- A last quiet row, "Something else", turns into a text field with a round send button that lights once there is text. The other choices stay clickable above it.
+- Under the choices, in faint text: a small back arrow once there is a question to go back to (named "Previous question" over it under the pointer, starting where the arrow starts), "1 of 2", and at the right "Skip, use recommended".
+- After the last answer the panel folds away, the answers stay under the step in faint text ("Leave them alone · No message"), the step's ring becomes a spinner and the plan goes on.
+
+Motion, the part that matters here:
+- What arrives eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1)). Nothing bounces or runs past its place.
+- The panel opens and closes on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 320 to 440ms) and its words fade.
+- A step's mark changes face in place: the old one fades and shrinks a little, the new one fades in, the check draws.
+- The words in the corner swap with a 6px slide and the pill eases to the new width.
+- A press answers at once. Hover tints only on devices that hover. With prefers-reduced-motion everything changes at once.`,
+  },
+  'low-confidence-highlight': {
+    folder: 'low-confidence',
+    files: [
+      { label: 'React', file: 'low-confidence.tsx' },
+      { label: 'CSS', file: 'low-confidence.css' },
+    ],
+    prompt: `Build a "low-confidence highlight" card for an AI agent product.
+
+An agent has read a document into fields. Most are right. Checking all of them teaches people to check none, so mark only what the agent is not sure of and ask for one click there.
+
+- One dark card. A title ("Invoice"), where it was read from in grey under it ("Read from invoice-0412.pdf"), and a corner pill that counts what is left in amber ("2 to check"), then turns green ("All checked", then "Saved").
+- The fields are rows: a grey label at the left, the value at the right. A field the agent is sure of is plain text and nothing else. No confidence numbers.
+- A field it is not sure of shows, in place of the value, both readings as two raised keys of exactly the same weight and width ("14 Mar 2026", "14 May 2026"), and a small pencil key to type a third, named "Type it" over it under the pointer. The row has no tinted box round it: the rows keep one even rhythm.
+- The highlight is on the part in doubt only. Work out where the two readings differ and mark just that part in each key, as with a highlighter: amber letters on a soft amber mark with 2px corners that spreads 2px past the letters without taking room. Among digits it is the digits that differ ("€1,24" then a marked "0" then ".60", against a marked "8"). Inside a word it is the whole word ("Mar" against "May", not "r" against "y"). The rest of the reading is plain white. With only one reading, the whole value is marked.
+- Under the keys, in the same amber as the marks, why it is not sure, in a few words ("The month is smudged in the scan."), so the note reads as belonging to the marked part.
+- A click on a reading settles the field: the keys fade into the plain value in place, a small green check draws itself beside it, the reason folds away and the count drops.
+- The pencil swaps the keys for a text field with the agent's guess selected, a confirm button and a way back, small 24px icons named "Use this" and "Back to the choices" under the pointer. Enter confirms, Escape goes back.
+- A settled value is a quiet button. A click opens the choices again, so a slip is not final.
+- "Save" is one wide key under the fields: quiet grey while something waits, a lit white key once nothing does. Pressed too early it does not save: the fields that still wait light up once and the keyboard goes to the first of them. Nothing shakes.
+- After a choice the keyboard focus stays on the row, on whatever took the pressed key's place.
+- On a card narrower than 340px (a phone, a side panel) the label goes over its value, so both readings and a long value keep the whole width and nothing is cut short. Size it by the width of the card, with a container query, not by the screen.
+
+Motion, the part that matters here:
+- The value, the keys and the text field share one cell and fade into each other in place (out in 140ms, in over 260ms), so a row never jumps sideways.
+- What arrives eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1)). Nothing bounces or runs past its place.
+- The reason folds away on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 320ms) after its words have faded.
+- The count in the pill swaps with a 6px slide and the pill eases to the new width.
+- A press answers at once: a key sinks 1px and its shadow closes up.
+- Hover tints only on devices that hover. With prefers-reduced-motion everything changes at once.`,
+  },
+  'prompt-box': {
+    folder: 'prompt-box',
+    files: [
+      { label: 'React', file: 'prompt-box.tsx' },
+      { label: 'CSS', file: 'prompt-box.css' },
+    ],
+    prompt: `Build a "prompt box" for an AI agent chat: the box where a person tells the agent what to do.
+
+An agent takes a while. People think of the next thing before it is done, so the box keeps taking messages while the agent works.
+
+- One dark box with large round corners, lit a little from above, with a fine edge and a soft shadow. Under the pointer the box lifts a shade, its edge brightens a little and the placeholder turns a touch lighter. While the caret is in it the edge brightens fully. No glow.
+- The text grows the box as it is typed, up to six lines, then scrolls inside. Placeholder: "Ask, or say what to do". Enter sends, Shift and Enter makes a new line, and Enter that confirms a typed character (Japanese, Chinese) does neither.
+- Once there is something to send, the shortcut shows left of the send button: the word "Enter" in small faint text and a small return arrow after it, as an icon with no box round it, 10px from the button. It comes out from behind the button (half its size at first, 460ms on the ease-out curve) and goes back in when the box is empty again. It is a reading, not a button: no fill, no edge, no pointer. Hidden on touch screens.
+- Under the text, a row of round buttons: a plus at the left to attach a file, and Send at the right with an arrow up.
+- A button that is only an icon names itself in a small near-black label with a grey edge, after the pointer rests on it for 400ms, at once from the keyboard, never on a touch screen. At the box's edges the label lines up with the button's outer edge, so it never hangs out past the box.
+- Send is quiet grey while there is nothing to send, and a lit white key once there is text or a file. Pressed with nothing to send, it puts the caret in the box.
+- Attached files show as chips at the top of the box: a file icon, the name, the size in faint text, and a small remove button. A removed chip closes up sideways, so the chips after it slide over instead of jumping.
+- While the agent works, a stop button with a small square splits off from Send like a drop and settles at its left. It comes out from behind Send, the two shapes stay joined by a neck for a moment, then part. When the agent is done, Stop flows back into Send. Send stays where it is, because a message can still be sent, and Stop keeps one place for as long as it is there.
+- How the drop is made: both buttons have solid fills and sit in one wrapper. Stop travels 38px on cubic-bezier(0.45, 0.1, 0.1, 1) in 640ms, growing from 70% of its size: a slow swell, a quick parting, a soft landing. While they move, and only then, the wrapper gets an SVG filter: a blur of 3.2, then a colour matrix that sharpens the alpha again (multiply by 18, subtract 7), then the crisp buttons drawn back on top of the result. At rest there is no filter.
+- A second version of the same box, picked by one prop: Stop takes Send's place. While the agent works and there is nothing to send, the one button is Stop and its arrow turns into the square. Once there is text it is Send again, and what it sends waits its turn.
+- A message sent while the agent works is not lost and does not interrupt: it waits above the box as one quiet line, "Next" in faint text, then the message, then a small button to take it out. When the agent is done, the line leaves and the message goes.
+
+Motion, the part that matters here:
+- Typing is never animated: the box takes the height of its text at once.
+- What arrives eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1), 280 to 340ms). Nothing bounces or runs past its place.
+- A block that comes or goes (the files, the queue) first makes or gives back its room on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1)).
+- A press answers at once: a round button dips to 94% of its size for as long as it is held.
+- Hover tints only on devices that hover. With prefers-reduced-motion everything changes at once.`,
+  },
+  'what-changed': {
+    folder: 'what-changed',
+    files: [
+      { label: 'React', file: 'what-changed.tsx' },
+      { label: 'CSS', file: 'what-changed.css' },
+    ],
+    prompt: `Build a "what changed" side panel for an AI agent product.
+
+An agent has changed several things, or is about to. The panel shows each change as a few lines of before and after, so a person can read them, step through them and take one back.
+
+- A panel that slides in from the right and floats: 12px from the top, right and bottom of the window, 90% wide up to 512px, corners of 12px, a deep soft shadow. Under 640px it fills the screen with square corners. Behind it the page is dimmed with black at 50%.
+- Escape, a cross in the top right corner (16px in, level with the title: a bare 28px button with a 16px icon, named "Close" beside it under the pointer) or a press on the dimmed page closes it. The keyboard focus goes into the panel when it opens, stays inside while it is open, and goes back to the button that opened it.
+- Head: a bold 18px title ("What changed") and under it in grey how many changes and the total in small monospace ("5 changes  +8 −4"). A hairline under the head.
+- Body, scrolling: one block for each change. In the block: what was wrong in one line, the file under it in small faint monospace, and at the right what this change added and took out ("+1 −1").
+- Under that, the lines in a grey box with no edge, in 12px monospace: only the lines that changed, with a line of what is around them. A sign column at the left shows "−" and "+". The old line has a faint red wash and grey text, the new one a faint green wash and white text. Inside each, the exact words that differ have a stronger wash of the same colour.
+- A long change shows its first lines and, under the box, "Show 3 more lines" as a small text button (26px, grey words that turn white on a soft tint under the pointer), which opens the rest.
+- Each block has one small raised key, "Undo". Pressed, the block's lines fold away, its title goes grey, the arrow on the key turns round and it reads "Redo", which opens them again. There is no Keep button: keeping is what happens if it is left alone.
+- Foot, above a hairline: at the left an up arrow, "2 of 5" and a down arrow, the arrows bare 28px buttons with a soft tint under the pointer and their names over them ("Previous change", "Next change"; once one has shown, the other shows at once). They move to the previous or next change, bring it into view, and past the last one start again at the first. The change being read has a slightly lit background. At the right one key, "Done".
+- The same panel serves before the fixes: title "What it would change", each block has a quiet box to tick instead of Undo (soft grey with a white check, hollow when unticked), and the key at the foot is a lit white key that counts, "Fix 4". With nothing ticked it reads "Pick what to fix" and a press lights the boxes once.
+
+Motion, the part that matters here:
+- The panel comes in over 400ms on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1)) from fully off to the right, fading in. It leaves in 250ms, ease-in, moving 40% of its width and shrinking to 98% as it fades.
+- The dim fades in over 150ms and out over 150ms.
+- The blocks rise in one after the other once the panel is in, 50ms apart.
+- When a count changes ("Fix 5" to "Fix 4", "2 of 5" to "3 of 5", the totals in the head) only the digit rolls, like a counter. The words stay put.
+- A press answers at once: a key sinks 1px, an arrow key dips to 94%. Hover tints only on devices that hover, and a white key dims under the pointer.
+- With prefers-reduced-motion everything changes at once.`,
+  },
+  'review-findings': {
+    folder: 'review-findings',
+    files: [
+      { label: 'React', file: 'review-findings.tsx' },
+      { label: 'CSS', file: 'review-findings.css' },
+    ],
+    prompt: `Build a "review findings" card for an AI agent chat.
+
+An agent has reviewed some work and found several things it can fix itself. The card lists them like tasks, lets the person choose, and then shows the fixes going in one by one. It sits in the chat, under a line from the agent.
+
+- One dark card. Title "Code review", and in the corner a quiet pill that counts: "5 findings", then "Fixing 2 of 5", then "5 fixed" in green. No amber and no red.
+- One row for each finding: a mark at the left, what is wrong in one line of white text, and under it the file in small faint monospace. No group headings, and no cut-off text: a long line wraps.
+- A small chevron pointing down at the right of a row opens one or two grey sentences under it: what is wrong and what the fix does. Open, it points up. It is a bare 24px button named "Details" beside it under the pointer.
+- Before the fixes start, the mark is a box to tick. Every finding starts ticked: a small soft grey box with a white check that draws itself, quiet enough that the findings stay the loudest thing in the row. A press on the row unticks it: the box goes hollow and the line goes grey.
+- At the foot, two keys side by side. The main one is a lit white key that counts what is ticked: "Fix all 5", or "Fix 4". The second is a plain raised key, "Walk through", for the person's own diff view.
+- The main key is never greyed out. With nothing ticked it reads "Pick what to fix", goes plain, and a press lights the empty boxes once.
+- Fix pressed: the second key folds away and the main key takes the row. It turns from white to a plain key, a small square grows in at its left, and it reads "Stop". Rows that were not ticked fold away, and one faint line with a small chevron says "1 left as it is". A press on that line opens it and lists what was left out, in grey.
+- The boxes turn round: each becomes a small ring. Then the fixes go one at a time, top to bottom. The row in hand is lit a little, its ring is a spinner, and a band of light crosses its file name. When it is done the spinner becomes a drawn check, the line goes grey and is struck through, and what changed rises in at the right in faint monospace ("+6 −2").
+- Stop pressed: the key keeps its look and reads "Stopping" until the fix in hand is done. Then the pill reads "3 of 5 fixed", the key is lit again and reads "Fix the other 2", and the second key comes back as "Review changes".
+- All fixed: the main key folds away and "Review changes" takes the row.
+- Once the fixes have started, a press on a row opens its detail, because there is nothing left to tick.
+
+Motion, the part that matters here:
+- The box turns into the ring by its corner radius (340ms, cubic-bezier(0.23, 1, 0.32, 1)) while it shrinks to 78%. Checks draw themselves along their path. The strike through a fixed line is 1px and draws from left to right in 480ms, a beat after the check.
+- Keys change width by flex-grow on the same curve (460ms); the one that leaves also fades in 160ms. When a key or the pill changes to another text, the old one leaves with a 6px slide and the box eases to the new width. When only a number in it changes ("Fix all 5" to "Fix 4", "Fixing 2 of 5" to "Fixing 3 of 5"), the words stay put: the digit alone rolls like a counter, in from above when the number falls, and a word that goes ("all") closes its own width.
+- A row that folds away, a detail that opens and the line about what was left out all move on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1)).
+- Rows come in one after the other when the card arrives, 40ms apart, and the keys come in after the last row. The agent's line above the card is typed out first, with a caret.
+- A press answers at once: the key sinks 1px, the box dips to 90%. Nothing bounces or runs past its place.
+- Every state change is a transition, so it can turn round mid-way. Hover tints only on devices that hover. With prefers-reduced-motion everything changes at once.`,
+  },
+  'step-states': {
+    folder: 'step-states',
+    files: [
+      { label: 'React', file: 'step-states.tsx' },
+      { label: 'CSS', file: 'step-states.css' },
+    ],
+    prompt: `Build a "step states" list for an AI agent product.
+
+An agent runs the same few steps over many items, and a person keeps an eye on several runs at once. Each run is one row, and each step one small mark, so the whole list reads at a glance: what is done, what is running, what waits for a person.
+
+- One dark card. Title "Invoice runs", a grey line under it ("Paying this week's suppliers"), and a quiet pill in the corner. While any run waits for a person the pill is amber and counts them ("1 waits for you"); with none waiting it counts the runs still going ("3 running"); once all are through it reads "All done" in green.
+- Four rows, split by fine lines. Each row: the run's name at the left ("Halden Freight"), and under it one grey line on where it stands ("Matching 9 payments", "Done in 2 min").
+- At the right of each row, its steps as a chain of five 18px marks joined by short 8px lines: Fetch invoices, Match payments, Approve, Pay, Send receipts. The chains line up in one column down the card, so the eye reads down the list, not across each row.
+- One mark for each state: not started is a faint ring; running, a white arc that turns; waits for you, an amber disc with a pause sign; done, a soft white disc with a tick; failed, a soft red disc with a cross; skipped, a ring with a short dash. The line that joins two marks lights up once the run has passed the first.
+- Amber is the one accent, kept for the thing a person must do. A run that waits for approval gets its line in amber ("Waits for your approval · €4,200") and a small raised key beside it, "Approve". Pressed, the key fades away and the run goes on: the Approve mark becomes a tick, Pay starts to turn.
+- Pointing at a mark shows its step and state in a small dark label over it ("Approve · Waits for you", "Approve · Not needed, under €1,000"). Screen readers hear each step and its state in words.
+
+Motion:
+- A mark that changes draws itself in: it grows from 60% in 300ms on a curve that is quick off the mark and lands softly (cubic-bezier(0.23, 1, 0.32, 1)), and its tick or cross draws on as a stroke in 320ms. A failed mark gives one small shake. A mark that waits for you glows once on arrival, then holds still: the amber is enough. Marks already there when the card appears just sit.
+- When a run's line says something new, the old words go at once and the new ones type in, one letter after the other, in half a second at most.
+- The rows rise 6px into place one after the other, 36ms apart, when the card appears. The corner's words rise 6px when they change.
+- The Approve key fades and rises in 340ms after a 60ms wait, and fades out in 140ms. It takes no room of its own, so the row never jumps.
+- A press answers at once: the key sinks 1px. Labels over the marks wait 400ms under a mouse, then the next one shows at once, and never show under a finger.
+- With prefers-reduced-motion everything changes at once.`,
+  },
+  'agent-handoff': {
+    folder: 'agent-handoff',
+    files: [
+      { label: 'React', file: 'agent-handoff.tsx' },
+      { label: 'CSS', file: 'agent-handoff.css' },
+    ],
+    prompt: `Build an "agent handoff" card for an AI agent product.
+
+An agent reaches something it may not do alone and hands the job to a person. It says why it stopped, hands over a short packet so the person can decide without digging, and waits. The person picks it up and decides; the agent takes the job back and finishes it.
+
+- One dark card. Title "Refund over the limit", and under it in grey why the agent stopped, in one line: "The refund is €840. The agent may refund up to €500."
+- A pill in the corner says who has the job: "Waiting for Dana" in amber, "Dana has it", "Back with the agent", and "Done" in green. Amber is the one accent, kept for a job that waits for a person.
+- Under the reason, one row: the agent at the left (a round badge with a small robot icon, "Support agent"), the person at the right (a round badge with initials "DK", "Dana Kim", and "Billing" in small grey under the name), and one thin line between them. The side that holds the job is at full strength, the other steps back to half. A small dot on the line sits at the end of whoever has it.
+- The packet: a grey box with no border, one fact a row, a short grey label at the left. Customer: "Anna Keller, Pro annual since 2023". Order: "#4471, €840, arrived damaged". Tried: "Sent a replacement. Anna refused it." Suggests: "Approve. Her first claim in 3 years."
+- At the foot, one light key across the row: "Pick it up". It is a raised key, lit from above, with a fine edge and a soft shadow.
+- Picked up: the same key's words change to the agent's pick, "Approve €840", and it gives half the row to a dark key, "Decline", which grows in from the left. The light key always carries the agent's pick.
+- Either key: both fold away and one grey line takes their place, shimmering while the agent works ("Refunding €840 to Anna's card").
+- Done: the whole card folds into one line. At the left a 40px soft green disc with a tick, then the title "Refund sent" and under it in grey "Anna was notified by email." At the right two quiet icon buttons: a chevron that opens the details under the line (who had the job and the packet) and turns over to close them, and a cross that dismisses the card. Declined, the disc is grey with a cross: "Refund declined", "Anna was told why by email."
+
+Motion:
+- Handed over, the dot sets off from the agent and travels to the person's end in 900ms on an ease that starts and lands gently (cubic-bezier(0.65, 0, 0.35, 1)), then waits there in amber. Handed back, it travels home the same way.
+- The side that holds the job brightens and the other dims in 300ms.
+- Keys change width by flex-grow on one curve (cubic-bezier(0.23, 1, 0.32, 1), 460ms); the one that leaves also fades in 160ms. A key's new words rise 6px into place in 340ms; the old ones go at once.
+- Each block that comes or goes (the keys, the line) first makes its own room on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms), then rises 6px into it. Leaving, it fades in 140ms and the room closes after.
+- The line under the packet types its words in, one letter after the other, in half a second at most, and a soft band of light crosses it while the agent works.
+- Done, the title, the packet and the line fold away while the one-line summary opens in their place, so the card shrinks into it. Its disc grows in from 60% and the tick draws itself in as a stroke. The details open and close on the same drawer curve, and the chevron turns over in 340ms.
+- Dismissed, the card fades and lifts 4px in 220ms (cubic-bezier(0.4, 0, 1, 1)), then leaves the page.
+- The icon buttons name themselves beside them after a rest of 400ms under a mouse, at once from the keyboard, never under a finger.
+- A press answers at once: the key sinks 1px. With prefers-reduced-motion everything changes at once.`,
+  },
+  'tool-permissions': {
+    folder: 'tool-permissions',
+    files: [
+      { label: 'React', file: 'tool-permissions.tsx' },
+      { label: 'CSS', file: 'tool-permissions.css' },
+    ],
+    prompt: `Build a "tool permissions" panel for an AI agent product.
+
+A person sets what an agent may do on its own, tool by tool. Each tool is Allow, Ask or Off. When the agent wants to use a tool set to Ask, the request opens right in the panel, and "Always allow" changes that tool's row where the person can see it.
+
+- One dark card. Title "What the agent may do", and a quiet pill in the corner that counts what the agent may do alone ("2 of 6 allowed"). While the agent waits for an answer the pill turns amber and reads "Asking you". Amber is the one accent, kept for that.
+- The tools in three groups, each under a small grey name: Look things up (Search the web, Read orders), Change things (Edit an order, Issue a refund), Talk to people (Email a customer, Post in team chat).
+- Each row: a small icon on a soft rounded square, the tool's name, a grey line on its reach under it ("Up to €500", "#support channel"), and at the right a three-way switch: Allow, Ask, Off. The switch is a sunk track with one raised piece that slides under the level in force. A tool that is off has its icon go grey.
+- The request opens at the top, under the title, in a grey box with no border. It starts like the tool's own row: the tool's icon on its rounded square and what the agent wants in a few words ("Email Anna Keller"). Under that, the thing itself in grey (the email's first lines) in a sunk, slightly darker field. No label or dot over it: the amber pill already says the agent is asking.
+- Three answers in one row: "Deny" as a quiet text button at the left, and at the right two small raised keys, "Always allow" (dark) and "Allow once" (light, the safe pick).
+- Always allow: the request folds away, the email row's switch slides from Ask to Allow, the row lights up softly for a moment, and the pill counts one more ("3 of 6 allowed"). Allow once and Deny only fold the request away; nothing in the panel changes.
+
+Motion:
+- The request makes its own room on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms), then rises 6px into it. Leaving, it fades in 140ms and the room closes after in 320ms.
+- The switch's raised piece slides in 340ms on a curve that is quick off the mark and lands softly (cubic-bezier(0.23, 1, 0.32, 1)). It moves its own width plus the gap, so it lands exactly under the next word.
+- A row changed by Always allow lights up in 200ms and fades back over 900ms.
+- The corner's words rise 6px when they change.
+- A press answers at once: a key sinks 1px, the switch's words and the text button give 3%. Hover tints only on devices that hover. With prefers-reduced-motion everything changes at once.`,
+  },
+  'confidence-threshold': {
+    folder: 'confidence-fader',
+    files: [
+      { label: 'React', file: 'confidence-fader.tsx' },
+      { label: 'CSS', file: 'confidence-fader.css' },
+    ],
+    prompt: `Build a "confidence threshold" control for an AI agent product.
+
+A person sets how sure an agent must be before it acts alone. Below that line the agent sends the job to a person. The control shows the cost of each setting on the agent's own past decisions, live, as the person drags.
+
+- One dark card. Title "When it refunds alone", and at the right in grey "Last 200 refunds".
+- The centre is a chart of dots: one column for each percent from 50 to 100, one small dot (5px) for each past decision, stacked from the floor, 7px apart. Most stand high on the right (it is usually sure), with a long thin tail to the left.
+- A dashed vertical line crosses the dots at the threshold, with a small tag on top ("85%"). Dots right of it are white: the agent would act alone. Dots left of it are amber: they would come to you. Amber is the one accent, kept for what waits for a person.
+- Some decisions turned out wrong. Left of the line such a dot is an amber ring (you would have caught it). Right of the line it turns solid red with a soft glow: a mistake that would have slipped through.
+- Under the chart, on the same scale, a hardware fader. A thin slot cut into the card, dark and sunk, with the light catching its lower lip; the slot is lit soft white right of the cap and faint amber left of it. Under the slot a ruler: a small tick every 2%, a taller one every 10% with "50%" to "100%" under it; the ticks right of the cap are lit.
+- The cap is a raised block (26 by 38px), lit from above, with fine ridges across both faces and one white index line down its middle that glows a little. Held, it sinks 1px and a white edge lights round it.
+- Under the fader, three counts in a row, each with a small dot of its colour and a grey label: "On its own" (white), "To you" (amber), "Would be wrong" (red; green when it is 0).
+- The fader is a slider for the keys too: arrows move 1%, Page Up and Down 5%, Home and End to the ends. A screen reader hears the value and the three counts.
+
+Motion, the part that makes it:
+- On arrival every column grows from the floor, one dot on top of the other: each dot comes in at its place from 30% size in 260ms, 42ms after the one under it, all columns at the same pace. No sweep from left to right.
+- Dragging, the cap, the line, the lit slot and the lit ticks sit under the pointer with no delay; only the first 110ms eases to the pointer. Every dot that crosses the line changes colour at once.
+- A click or a key glides the cap and the line there in 420ms on a curve that is quick off the mark and lands softly (cubic-bezier(0.23, 1, 0.32, 1)), and the dots that change side turn in a ripple that climbs each column, 12ms a row.
+- Each count rolls like a mechanical counter: every digit is a window on a strip of 0 to 9 that turns through the digits between, in 520ms (220ms while dragging).
+- With prefers-reduced-motion everything changes at once.`,
+  },
+  'connect-a-source': {
+    folder: 'connect-sources',
+    files: [
+      { label: 'React', file: 'connect-sources.tsx' },
+      { label: 'CSS', file: 'connect-sources.css' },
+    ],
+    prompt: `Build a "connect a source" card for an AI agent product: the first step of an agent that reads a team's tools.
+
+- One dark card with large round corners. Title "Connect your tools", and a quiet pill in the corner that counts what is connected ("1 of 4 connected"); only the digit rolls when it changes.
+- One row per tool (Docs, Drive, CRM, Tickets). A row: the tool's generic filled icon on a soft rounded square (grey until connected, white once it is), the name with a small chevron right after it, and under the name one grey line on what the agent will look for there ("Personas, roadmaps, strategy"). At the far end one small raised key, "Connect". The key sits at the middle of the name and its line.
+- The name is a button. Its chevron points down, is always there and turns over while open. It opens a grey box with no border under the row: "Reads" and "Never" as grey labels, their lines in one column ("Pages in Product and Research", "Edits or posts"). On a connected row the box ends with a quiet "Disconnect".
+- Connect pressed: the same key becomes "Cancel" while it connects, and one soft light travels round the edge of the tile. Connected: the key closes its width and a small green disc with a check that draws itself grows in where it stood. The line under the name becomes a skeleton bar, then what it can read ("Read only, 214 pages"). Right away a third line opens, shimmering and typed: "Looking for personas", then the next thing it looks for, and it rests.
+- A tool only an admin can connect: its key says "Ask an admin". Pressed, it becomes Cancel and a grey box opens under the row: a round badge, the admin's name and role, and a sunk field with the agent's ready one-line request, typed in, then editable, with a round send that is quiet when empty and white when there is something. Sent: the box folds, the line reads "Asked Dana, today" in amber, a third line says what is missed until then ("Until then it can't see why deals are lost."), and the key becomes a quiet text button "Remind". Amber is the one accent on the card.
+- A failed try: the tile turns a soft red, the line gives the reason in one line, and the key reads "Try again".
+- Foot: one full-width white key, "Continue". It works from one source on. Pressed with none, it lights the rows one after the other, top to bottom, and moves focus to the first key. Pressed with one, it gives way in place to a line: a drawn check and "Starting with Docs".
+- No greyed-out buttons anywhere: a key turns into the next thing it can do.
+- On a card narrower than 340px the tile gets smaller and a long line breaks instead of being cut. Size it with a container query on the card, not by the screen.
+
+Motion:
+- What arrives eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1)). Nothing bounces.
+- A key's new words rise 6px into place in 340ms and the key eases to its new width; the old words go at once.
+- The line under a name hands over like a skeleton reveal: both layers fade across each other in place in 250ms ease-in-out, the one leaving going 2px soft. Nothing slides.
+- The skeleton is a 12px round bar with a slow light through it (a 25/50/75 gradient at 200% width, 2.4s).
+- Boxes and the third line make their own room on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms), then rise 6px into it; leaving, they fade in 140ms and the room closes after in 320ms.
+- The agent's words type in one letter after another, in half a second at most, while a soft band of light crosses them.
+- Hover tints only on devices that hover. A press answers at once: a key sinks 1px. With prefers-reduced-motion everything changes at once.`,
+  },
+  'hand-over': {
+    folder: 'hand-over',
+    files: [
+      { label: 'React', file: 'hand-over.tsx' },
+      { label: 'CSS', file: 'hand-over.css' },
+    ],
+    prompt: `Build "hand over to a person" for an AI agent's chat: the agent reaches something it should not decide alone and offers to bring in a person from your side.
+
+- One dark card with large round corners. A title ("Workspace move") and a quiet pill in the corner with how far the job has got ("2 of 4 moved"); only the digit rolls when it changes.
+- Inside, the chat: the request in a grey bubble on the right, the agent's words plain on the left, typed in ("I moved Sales and Design. Field Ops needs an owner first, and picking one isn't mine to do."). The agent has no avatar.
+- Under it, grey, "Want a person on this?" and two raised keys of exactly the same weight and width: "Bring in a person" and "Keep going".
+- "Bring in a person" pressed: it takes the whole row while the other gives its room up, then opens into a grey box with no border in its place. At the top who is coming: a skeleton round mark and bar while the agent looks, then the person's round mark (initials on their own soft colour) and "Maya, onboarding specialist". Under it in faint grey "This goes with it, so nobody asks you again." and the brief: three short lines with small labels at the left ("Doing", "Stopped at", "Tried"). Each line is a field that looks like plain text until the pointer finds it, grows with its words and can be edited before it goes. One white key at the foot: "Send to Maya".
+- Sent: the person line becomes "Maya joins in about 2 min" with a soft ring breathing round her mark, the brief folds behind "Brief sent" with a chevron that points down and turns over when open, and the white key becomes a plain "Cancel". At the foot of the card a quiet strip shows the agent keeps working on what it can: "Moving Support while you wait" with a band of light through it, then "Moved Support", and the pill rolls to 3.
+- Joined: the offer folds away. A faint line with her small mark says "Maya joined", then her messages in grey bubbles on the left under her name and mark, each held by a skeleton until it is written. The strip at the foot becomes "Agent is listening", with three small bars rising and falling, and a small key "Hand back".
+- Handed back: the strip folds, a faint line says "Back with the agent", and the agent types one line on what she did ("Maya made Dana the owner, so I moved Field Ops."). The pill rolls to 4.
+- Nobody online: the box shows a moon in a soft circle, "Nobody is online" and under it "Reply by tomorrow 10:00"; the key is "Leave it for the team", which folds everything to one quiet row with a green check, "Left for the team · Reply by tomorrow 10:00".
+- "Keep going" pressed: the offer folds to one quiet row, "No person on this", with a small key "Bring in a person".
+- No greyed-out buttons anywhere: a key turns into the next thing it can do. Every pressable thing tints on hover. Each fact shows once; the calm states are the quietest.
+- On a card narrower than 340px the two keys stack (the one not pressed folds away under the other) and the brief's labels go above their lines, its words lining up with the person above. Size it with a container query on the card, not by the screen.
+
+Motion:
+- What arrives eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1)). Nothing bounces.
+- The pressed key takes the row in 420ms on that curve; the other fades in 160ms as its room closes. The box then opens under the key's place on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms) and its rows rise 6px into it.
+- Skeleton to words, and any line that changes in place: both layers fade across each other in 250ms ease-in-out, the one leaving going 2px soft. Nothing slides. The skeleton is a 12px round bar with a slow light through it (a 25/50/75 gradient at 200% width, 2.4s).
+- The agent's words type in one letter after another, in half a second at most. The person's messages rise 6px in.
+- Hover tints only on devices that hover. A press answers at once: a key sinks 1px. With prefers-reduced-motion everything changes at once.`,
+  },
+  'found-for-you': {
+    folder: 'found-for-you',
+    files: [
+      { label: 'React', file: 'found-for-you.tsx' },
+      { label: 'CSS', file: 'found-for-you.css' },
+    ],
+    prompt: `Build a "found for you" card for an AI agent product: the agent shows what it found in a team's connected tools, one finding at a time, before it relies on any of it.
+
+- One dark card with large round corners. Title "Found for you", and a quiet pill in the corner that says which finding is on show ("2 of 5"); only the digit rolls when it changes.
+- A finding leads with what a person needs first: what it is in small grey ("Personas"), then one line on why the agent picked this doc, in white at 15px, which fades in with the rest of the card and is never typed ("Newest of 3 docs about personas"). Under it one grey box with no border: two or three lines from the doc word for word, in curly quotes, near-white at 14px so they read easily, and under them a quiet line with the doc's generic filled icon on a tiny square, its name and its age ("Personas 2026 · edited 3 days ago") and a chevron. Pressed, that line opens where the doc lives and who edited it last; nothing else about the doc is on show.
+- Two keys of exactly the same weight and width under it: "Use this" and "Not this", small raised keys 40px tall, each led by a small grey line icon (a check, a cross).
+- "Use this" pressed: it takes the whole row while the other gives its room up, then the key itself opens into a grey box in its place: "Keep it in sync?" typed in at the top, and two rows to press, "Follow this doc" ("Changes there show up here") and "Copy once" ("Takes it as it is today"). A pressed row draws a green check at its far end.
+- "Not this" pressed: it takes the whole row the same way, and the finding is set aside.
+- Settled: the finding folds into one quiet line, a small icon, the kind in white and the rest in grey ("Personas, from Personas 2026, in sync"), and one small key at the far end, "Change", that brings the finding back as it first stood, keys and all. No menu of choices on the line. The next finding rises in under it.
+- Two docs disagree: the kind, then "Which one is the source of truth?", then both docs as equal rows to press, each with its lines word for word and, under them, its name and age. Only the exact words or dates that differ are marked, in amber ("€45" against "€39", "1 April" against "1 January"). One press checks that row; the other dims and its age becomes "ignored", and the finding folds to "Pricing, from Pricing 2026, Sales playbook ignored". Amber is the one accent on the card.
+- Nothing found: a search icon in a soft circle, "No strategy doc found", and two equal keys, "Point me to it" and "Skip for now", led by a search icon and a skip icon. "Point me to it" takes the row and opens into a search field in its place, with a cross to close it and up to three docs under it; picking one brings it in and asks "Keep it in sync?". "Skip for now" folds to "Strategy, skipped for now".
+- While the agent reads a doc that has just come in, a skeleton holds the place of its why line, its quote and its age.
+- No greyed-out buttons anywhere: a key turns into the next thing it can do.
+- On a card narrower than 340px the tiles get smaller and long lines break instead of being cut. Size it with a container query on the card, not by the screen.
+
+Motion:
+- What arrives eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1)). Nothing bounces.
+- The pressed key takes the row in 420ms on that curve; the other fades in 160ms as its room closes. The box then opens under the key's place on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms) and its rows rise 6px into it.
+- A settled finding's card closes in 320ms on the drawer curve while its line opens in 440ms, so the card seems to fold into the line. The next finding rises 6px and fades in, in 460ms.
+- Skeleton to words: both layers fade across each other in place in 250ms ease-in-out, the one leaving going 2px soft. Nothing slides. The skeleton is a 12px round bar with a slow light through it (a 25/50/75 gradient at 200% width, 2.4s).
+- The agent's words type in one letter after another, in half a second at most.
+- Hover tints only on devices that hover. A press answers at once: a key sinks 1px, a row shrinks to 0.99. With prefers-reduced-motion everything changes at once.`,
+  },
+  'while-you-were-away': {
+    folder: 'while-away',
+    files: [
+      { label: 'React', file: 'while-away.tsx' },
+      { label: 'CSS', file: 'while-away.css' },
+    ],
+    prompt: `Build a "while you were away" card for an AI agent product: the card a person sees when they come back after the agent has worked on its own.
+
+- One dark card with large round corners. Title "While you were away", and a quiet pill in the corner with how long they were gone ("3 days").
+- First, one sentence from the agent on what matters, typed in, white at 15px: "Personas changed: Ops lead was added. 2 specs now cite it."
+- Then three rows, one per tier of risk: "Did on its own", "Can still be undone", "Waits for you". A row: a generic filled icon in a soft round disc, the name, under it in grey the latest change in that tier, and at the far end the count and a chevron. The count and chevron sit at the middle of the two lines. "Waits for you" is the only amber on the card: its disc and its count.
+- The whole row is a button. Its chevron points down, is always there and turns over while open. One row is open at a time. Open, the latest-change line steps aside, since the list says it.
+- A row opens to a grey box with no border right under it: one change per item, newest first, with an inset hairline between them. Each item: what changed in one line ("Moved 4 tickets to the Ops board"), and under it in faint grey what set it off and when ("Triage rule changed by Lena · Sat 14:12"). Where undo is still open, a small raised key "Undo" with an arrow sits at the far end, at the middle of both lines. A long list shows four and ends in a quiet "Show 10 more" with its own chevron.
+- Undo pressed: the count rolls down by one, the item folds to its first line, which goes quiet, and the key's word becomes "Redo" while its arrow turns round. Redo puts it back.
+- The waiting item opens with two raised keys of exactly the same weight and width under it, "Approve" and "Decline". The pressed one takes the row while the other gives its room up, then the pair folds away and the row's name becomes "Approved by you" (or "Declined by you"); the amber leaves the card and the disc shows a plain check or cross.
+- Foot: one full-width white key, "Mark as seen". Pressed, the sentence, the other rows and the key fold away. If something still waits, only its row stays, until it is answered. Once nothing waits, the card eases down to one quiet line: a green check that draws itself and "All caught up", typed in, and the pill steps aside.
+- Nothing happened: the title and one grey line, typed in, "Nothing changed since Friday". No pill, no rows, no key. The calm card is the quietest one.
+- While the agent puts the summary together, a skeleton holds the place of the sentence, each latest-change line and each count.
+- No greyed-out buttons anywhere: a key turns into the next thing it can do. Every pressable thing tints on hover. Each fact shows once.
+- On a card narrower than 340px the discs get smaller and the latest-change line breaks instead of being cut. Size it with a container query on the card, not by the screen.
+
+Motion:
+- What arrives eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1)). Nothing bounces.
+- Lists, lines and the foot make their own room on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms), then rise 6px into it; leaving, they fade in 140ms and the room closes after in 320ms. The card folding down to "All caught up" is the same fold.
+- Skeleton to words, and any word that changes in place (a tier's name, Undo to Redo): both layers fade across each other in 250ms ease-in-out, the one leaving going 2px soft. Nothing slides. The skeleton is a 12px round bar with a slow light through it (a 25/50/75 gradient at 200% width, 2.4s).
+- A count rolls: only the digit that changes moves, in from below when it rises and from above when it falls.
+- The pressed answer takes the row in 420ms; the pair folds 380ms later.
+- The agent's words type in one letter after another, in half a second at most.
+- Hover tints only on devices that hover. A press answers at once: a key sinks 1px, a row shrinks to 0.99. With prefers-reduced-motion everything changes at once.`,
+  },
+  'stop-to-a-safe-state': {
+    folder: 'safe-stop',
+    files: [
+      { label: 'React', file: 'safe-stop.tsx' },
+      { label: 'CSS', file: 'safe-stop.css' },
+    ],
+    prompt: `Build a "stop to a safe state" card for an AI agent product.
+
+An agent works through a batch, one item at a time. A stop that cuts it off mid-item can leave a record half-changed. This stop finishes the item in hand, says where things stand, and lets the person go on or go back.
+
+- One dark card. A title ("Plan change"), a quiet pill in the corner ("Running", "Stopped", "Undone", and "Done" in green; "Stopping" and "Undoing" are said by the key alone, so the pill keeps the state before them), and under the title, in grey, what the run does ("Moving customers to Pro annual"). No amber and no red anywhere: a stop is not an alarm.
+- The centre of the card is one slim bar cut into cells, one for each item (12 here): 6px tall, rounded ends, 4px between them. A cell that is not started is a faint track. The one in hand fills from the left at an even speed as progress is reported. A finished one is flat soft white. The bar is a reading, not a control: no gradient, no shadow, nothing raised, so it never looks like a key.
+- Under the cells, one row. While it works: at the left the item in hand in shimmering grey ("Moving Anna Keller"), at the right the count ("7 of 12"), where only the digit that changed moves.
+- At the foot, one full-width key: a small square and "Stop". It is a raised key: a soft gradient lit from above, a fine light edge on top, a short soft shadow.
+- Stop pressed: the key keeps its look and only its words change ("Stopping"), the line reads "Finishing Anna Keller first", and that cell fills to its end. Nothing else starts.
+- Stopped: the row under the cells becomes the summary, placed like a legend. At the left, under the lit cells, in white: "8 moved". At the right, under the empty ones, in grey: "4 not started". Under it one grey line: "Nothing was left half-done."
+- The key comes back up as "Resume" (its square turns into a triangle) and gives half the row to a second key that grows in from the right: "Undo the 8". Both weigh the same.
+- Resume: the Undo key folds away, the first key takes the row back and reads "Stop" again, and the run goes on to "Done".
+- Undo: the Resume key folds away, the Undo key takes the row and its words change ("Undoing"), and the lit cells drain back to empty, the last one first, while the line names each item ("Putting back Sofia Rossi"). At the end the keys fold away and the line reads "Everything was put back."
+- Leave out the undo handler when finished items cannot be put back: then there is only Resume.
+
+Motion, the part that matters here:
+- A cell's fill moves at an even speed between two reports of progress (200ms, linear), so it glides instead of stepping. A drained cell empties the way it filled.
+- Keys change width by flex-grow on one curve (cubic-bezier(0.23, 1, 0.32, 1), 460ms); the one that leaves also fades in 160ms. Text on a key swaps with a 6px slide while the key's label eases to its new width.
+- When the line under the cells says something new, the old words go at once and the new ones type in, one letter after the other, in half a second at most.
+- Each block that comes or goes (the promise line, the keys) first makes its own room on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms), then rises 6px into it. Leaving, it fades in 140ms and the room closes after.
+- A press answers at once: the key sinks 1px and its shadow closes up. Nothing bounces or runs past its place.
+- Every state change is a transition, so it can turn round mid-way. Hover tints only on devices that hover. With prefers-reduced-motion everything changes at once.`,
+  },
+  'dry-run-preview': {
+    folder: 'dry-run',
+    files: [
+      { label: 'React', file: 'dry-run.tsx' },
+      { label: 'CSS', file: 'dry-run.css' },
+    ],
+    prompt: `Build a "dry-run preview" card for an AI agent product.
+
+Before an agent changes hundreds of records, it rehearses on the real data and shows what would happen. The person sees the size of the change and a sample of it, then decides.
+
+- One dark card. Title "Dry run", and in the corner a quiet pill that reads "Rehearsing", then "Nothing changed yet", then "Running for real", then "Done" in green. Under the title, in grey, what the agent was asked to do ("Archive tickets older than 90 days").
+- One large number is the centre of the card. While the agent rehearses it counts up from 0, fast at first and slow at the end, over shimmering words ("Checking tickets"). Then the words become "tickets would be archived".
+- From the moment the number starts to count, a grey box with no border sits under it with a skeleton of the records: bars where the words will be, row for row, with a slow light passing through them (2.4s). Only the records get a skeleton, nothing else.
+- When the rehearsal ends, the skeleton and the records cross-fade in place: 250ms, ease-in-out, the layer on its way out going 2px soft as it fades. Nothing slides: every word appears exactly where its bar was. Both layers share one cell, so the box does not change size. The amber line and the buttons open after that.
+- The box holds two real records, each with its name, its state now in grey, a small arrow icon, and the state it would get in white. A third row in faint text says how many more there are ("and 1,199 more"). Never more than two records.
+- One amber line in a tinted box says what the run would leave alone and why ("3 more got a reply this week. They would be left alone.").
+- Two buttons side by side with exactly the same weight and width: "Run for real" and "Cancel". They are raised keys: a soft gradient lit from above, a fine light edge on top, a short soft shadow. Pressed, a key sinks 1px and its shadow closes up.
+- Run for real: the buttons fold away, a thin bar opens under the number, and the same number counts up again from 0 over "archived so far". The bar moves at an even speed between two reports of progress.
+- Done: the bar and the samples fold away. What stays is the number over "tickets archived" and the line about what was left alone, now in plain grey ("3 with a reply this week were left alone.").
+- Cancel: everything under the title folds away and one line says "Nothing was changed."
+
+Motion, the part that matters here:
+- Each block first makes its own room on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms), then rises 6px into it. Leaving, it fades in 140ms and the room closes after.
+- What arrives eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1), 320 to 440ms). Nothing bounces or runs past its place.
+- Text that changes swaps with a 6px slide, the old one leaving upward faster than the new one arrives, and its box eases to the new width. The one exception is the line under the count: when the line says something new, the old words go at once and the new ones type in, one letter after the other, in half a second at most.
+- Every state change is a transition, so it can turn round mid-way. Hover tints only on devices that hover.
+- With prefers-reduced-motion the number jumps to its value and everything else changes at once.`,
+  },
+  'approval-inbox': {
+    folder: 'approval-inbox',
+    files: [
+      { label: 'React', file: 'approval-inbox.tsx' },
+      { label: 'CSS', file: 'approval-inbox.css' },
+    ],
+    prompt: `Build an "approval inbox" for an AI agent product: one place for everything that waits for a person.
+
+Requests scattered over chats and emails get approved without being read. One pile, one request at a time, gets read.
+
+- No outer card. A title ("Waiting for you") with the count beside it in a small amber pill, and a quiet "Show all" button with a chevron at the right.
+- Under it a stack of dark cards, all the same height. Only the one in front shows its words: a round icon, the action on one line ("Refund €1,240.00 to Northwind Ltd"), why it waits in grey ("Over your €500 limit"), and two buttons side by side, "Approve" and "Decline", with exactly the same weight and width.
+- Two more cards show as slivers under the front one, each 10px lower, 5% smaller and a shade darker. Any further ones wait unseen.
+- The buttons and the cards have depth: a soft gradient lit from above, a one pixel light edge at the top, and a soft shadow under them. A pressed button sinks 1px and its shadow closes up.
+- A decision lifts the front card off the pile (up 24px, a little smaller, fading) while every card behind moves up one place and the new front card gets its words. The count drops, the new number falling in from above.
+- No swipe to decide. A risky action should take a deliberate click.
+- "Show all" spreads the stack into a list, every card with its own buttons, so they can be decided in any order. The same button, now "Stack", gathers them again.
+- After the first decision a quiet line opens under the pile: "Approved Refund €1,240.00 to Northwind Ltd" with "Undo" at the right as a small raised key (28px, radius 9) with an undo icon. Undo puts the card back the way it left. Offer it only for as long as the action can really be taken back.
+- With nothing left, the pile's room shows a green check that draws itself, "All clear" and "Nothing waits for you".
+- After a decision the keyboard focus moves to the same button on the next card.
+
+Motion, the part that matters here:
+- Every card's place comes from one number, how many still wait before it, so the stack, the list and a decision are all the same transition and can turn round mid-way.
+- What arrives or settles eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1), about 460ms). Nothing bounces or runs past its place.
+- What leaves is shorter (220 to 300ms).
+- The height of the pile follows a drawer curve (cubic-bezier(0.32, 0.72, 0, 1)).
+- Hover tints only on devices that hover. With prefers-reduced-motion everything changes at once.`,
+  },
+  'thinking-line': {
+    folder: 'thinking-line',
+    files: [
+      { label: 'React', file: 'thinking-line.tsx' },
+      { label: 'CSS', file: 'thinking-line.css' },
+    ],
+    prompt: `Build a "thinking line" for an AI chat: the one line that shows while the agent works, before it answers.
+
+A wait with nothing on screen looks broken. A wait that says what is happening looks like work.
+
+- One line in the agent's place in the chat, not a card: a small mark, a few words, the seconds so far in faint text, a small chevron that points down and turns over while the trail is open. The whole line is one button that opens the trail.
+- The mark is a small brain seen from the side, drawn in dotted lines (about 24 by 20 pixels): the outline with its lobes and stem, and two folds inside, the dots about two widths apart so it stays light, with a wave of light passing through the lines one after the other. When the agent is done the brain shrinks away and a check draws itself in its place.
+- The words name the step in progress ("Looking up Anna Keller's orders") and a soft band of light crosses them, then rests. Before the first step has a name they read "Thinking".
+- When the step changes, the old words go at once and the new ones type in, one letter after the other, in half a second at most, while the line eases to the new width, so the seconds and the chevron glide instead of jumping.
+- The seconds tick up, and only the digit that changed moves.
+- A click opens the trail under the line: one row per step with a mark, the words, and the seconds it took in faint text. Finished steps have a small drawn check, the live one a pulsing dot and the band of light. A short rail joins one mark to the next and is drawn when the next step arrives. A new step first makes its own room, then its words rise into it. While the trail is open the line itself reads "Thinking".
+- The line is the agent's only mark in the chat: no logo or avatar beside it.
+- Stop is a real button with its word on it, a small square and "Stop" on a raised key, at the far end of the row. It never moves, whatever the words of the line do. Stopped, the line reads "Stopped after 4s" and the step that was cut off gets a hollow ring.
+- While the agent thinks, the open trail is about now: it shows the step in progress and the one finished before it. Older steps tuck away behind one faint row, "2 earlier steps", which opens them. Once the agent is done, the trail shows every step.
+- Done, the words become "Thought for 7s", the seconds close up into them, and the answer starts under the line. The trail stays one click away.
+
+Motion, the part that matters here:
+- Everything that arrives eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1), 300 to 440ms). Nothing bounces or runs past its place.
+- What leaves is faster than what arrives (about 170ms).
+- Text moves 6px and fades. No blur, no scale on text.
+- The trail opens on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms) and its rows come in one after the other, 32ms apart. Closing takes 320ms and the rows go at once.
+- A press answers at once: the line dips to 98% of its size for as long as it is held.
+- Hover tints only on devices that hover. Every state change is a transition, so a second click mid-way turns it round instead of restarting.
+- With prefers-reduced-motion the band of light and the wave stand still and everything else changes at once.`,
+  },
+  'decide-first': {
+    folder: 'decide-first',
+    files: [
+      { label: 'React', file: 'decide-first.tsx' },
+      { label: 'CSS', file: 'decide-first.css' },
+    ],
+    prompt: `Build a "decide first, then reveal" review card for an AI agent product.
+
+A person who sees the agent's answer first tends to go along with it. So ask for their call first, then show the agent's, and make any difference plain.
+
+- One dark card. Its title is what is being decided ("Refund request"), with a round icon before it and the place in the queue in a corner pill ("3 of 12"). No second title above it.
+- Under it one quiet grey box with no border that holds everything to decide by, each fact with its name: "Customer" Anna Keller, "Amount" €48.00, "Bought" 41 days ago, and last the rule, "Policy" Refunds within 30 days, next to the fact it judges. Names in grey in one column, values in white in the next, so the values line up. No facts strung on one line with dots between them.
+- "Your call", in white and semibold so it reads as a heading and not as one more fact: two or three buttons side by side with exactly the same weight and width. None is the primary one.
+- Before the person picks, the card shows nothing of the agent: no label, no placeholder, no hint of how long its answer is. In a real product the answer is held back on the server until the person decides.
+- Once the person picks: their button turns solid with a check and grows over the whole row, and the other choices fold away under it. Room opens under it and "Agent's call" rises in: its pick in bold, "High confidence" at the right, and one or two sentences of why.
+- Same call: keep it quiet. The agent's pick is not written out again. "Same as yours" in green stands at the right of "Agent's call", only the reason shows under it, and one row says what was done ("Refund sent"), with no second line.
+- Different call: an amber box opens. "You differ", then "You said Decline. It says Refund.", then two equal buttons: "Keep Decline" and "Switch to Refund". After that answer the box folds into a row that records whose call stood ("Declined", "Your call, against the agent's. Logged for review.").
+
+No dot before the amber label.
+
+${MOTION}`,
+  },
+  'autonomy-dial': {
+    folder: 'autonomy-dial',
+    files: [
+      { label: 'React', file: 'autonomy-dial.tsx' },
+      { label: 'CSS', file: 'autonomy-dial.css' },
+    ],
+    prompt: `Build an "autonomy dial" for an AI agent product.
+
+One control sets how much the agent does without asking, and the list under it shows what that means for each kind of action. A setting nobody can picture is a setting nobody trusts.
+
+- One dark card. Its title is "Autonomy", with the agent's name in quiet text at the right.
+- A round knob in the middle with a ring of fine ticks around it, open at the bottom. Four stops on the ring, each with its name beside it: "Suggest", "Ask first", "Act and tell", "On its own".
+- The knob looks like a thing you can hold: a soft gradient lit from above, a sunk face in its middle, a fine grip around its edge and one white mark. The light stays put; only the mark and the grip turn.
+- Press anywhere on the knob or the ring and the mark sweeps to the nearest stop while the ticks fill behind it. Keep holding and turn: the mark follows the pointer; let go and it settles on the nearest stop. Every move is one smooth ease of about 640ms, with no bounce and no run past the mark. A click on a stop's name goes there too. Arrow keys move one stop, Home and End go to the ends.
+- The knob shows it is held: under the pointer it brightens a little; held, its edge gets a crisp light ring, the grip and the mark light up, the mark grows and the shadow tightens as if pressed. No glow.
+- The ticks light up from the start of the ring to the knob's mark. The sunk face shows the level as a large number between "Level" and "of 4". The number rolls like a counter: going from 1 to 3 it passes 2, in step with the knob, and its window fades at the top and bottom so no digit is cut by a hard edge.
+- Under the knob, one sentence says what the level means, starting with its name in white.
+- Then one row per kind of action ("Draft replies", "Send emails", "Refund up to €50", "Delete records") with what happens to it at this level at the right, a small icon before the words: "You do it" faint, "Asks you first" in amber, "Tells you after", "On its own". When the knob moves, only the rows that change move.
+- The words at the end of a row are a button with a small chevron. It opens a menu under it with the four choices, each with its icon; the one in force has a check, and the one the dial's level gives is marked "Level 3" in faint text. Picking another sets that action by hand: the row then says "Set by you" in faint text before the button and keeps its choice when the dial turns. Picking the one marked with the level hands the action back to the dial.
+- The menu opens and behaves like a good select: it grows from the corner at its button (scale 0.95 to 1 with a fade, 150ms, a fast ease out) and leaves the same way in 150ms. The keyboard stays on the button: Up and Down open it and move through the choices, wrapping at the ends and skipping locked ones; Home and End jump; typing the first letters jumps to a choice; Enter or Space picks; Escape, Tab or a press outside closes it. The pointer and the keys share one tinted highlight, the choice in force keeps the tint too, and only the keys draw a ring. With no room under the row it opens above.
+- An action that cannot be undone asks at every level, the highest one too. In its menu the freer choices are dimmed with a lock, and a line at the foot says why: "Deleting cannot be undone, so it always asks first."
+
+${MOTION}`,
+  },
+  'autonomy-rail': {
+    folder: 'autonomy-dial',
+    files: [
+      { label: 'React', file: 'autonomy-dial.tsx' },
+      { label: 'CSS', file: 'autonomy-dial.css' },
+    ],
+    prompt: `Build an "autonomy rail" for an AI agent product.
+
+One control sets how much the agent does without asking, and the list under it shows what that means for each kind of action. It is a knob that rolls along a rail, for a panel or a sidebar with little height to spare.
+
+- One dark card. Its title is "Autonomy", with the agent's name in quiet text at the right.
+- A dark groove as wide as the card, 40px tall with fully round ends, holds a row of fine ticks with a taller one at each of four stops. The ticks are lit from the start of the rail up to the knob.
+- A round knob, 56px, rides in the groove and stands a little proud of it: a soft gradient lit from above, a fine grip ring, a sunk face with the level's number, and one small white mark at its foot. The number rolls like a counter: going from 1 to 3 it passes 2, and its window fades at the top and bottom so no digit is cut by a hard edge.
+- The knob rolls: its grip and its mark turn one full turn from each stop to the next, so the mark always lands pointing down at the name under it. The light on the knob stays put. Press anywhere on the rail and it rolls to the nearest stop, drag and it follows the pointer, let go and it settles. Every move is one smooth ease of about 640ms, with no bounce. A drag across the rail still scrolls the page. Arrow keys move one stop, Home and End go to the ends.
+- Under the rail each level's name stands under its stop ("Suggest", "Ask first", "Act and tell", "On its own"), the first and the last kept to the ends of the rail, the one in force in white. A click on a name goes there.
+- Under the names, one sentence says what the level means. On a card too narrow for four names in a row, the names go and the level's name, in white, leads the sentence.
+- Then one row per kind of action ("Draft replies", "Send emails", "Refund up to €50", "Delete records") with what happens to it at this level at the right, a small icon before the words: "You do it" faint, "Asks you first" in amber, "Tells you after", "On its own". When the knob moves, only the rows that change move.
+- The words at the end of a row are a button with a small chevron. It opens a menu under it with the four choices, each with its icon; the one in force has a check, and the one the rail's level gives is marked "Level 3" in faint text. Picking another sets that action by hand: the row then says "Set by you" in faint text before the button and keeps its choice when the knob moves. Picking the one marked with the level hands the action back to the rail.
+- The menu grows from the corner at its button (scale 0.95 to 1 with a fade, 150ms, a fast ease out) and leaves the same way. The keyboard stays on the button: Up and Down open it and move through the choices, skipping locked ones; Enter or Space picks; Escape, Tab or a press outside closes it.
+- An action that cannot be undone asks at every level, the highest one too. In its menu the freer choices are dimmed with a lock, and a line at the foot says why: "Deleting cannot be undone, so it always asks first."
+
+${MOTION}`,
+  },
+  'source-linked-claims': {
+    folder: 'sourced-answer',
+    files: [
+      { label: 'React', file: 'sourced-answer.tsx' },
+      { label: 'CSS', file: 'sourced-answer.css' },
+    ],
+    prompt: `Build a "source-linked claims" answer for an AI chat.
+
+An answer is only as good as what backs it. Tie every claim to the passage it came from, and say plainly when a line has nothing behind it.
+
+- The answer is plain text, typed out with a caret. After each claim sits a small numbered chip, drawn in line with the text. Sources are numbered in the order the answer first uses them.
+- Hover a claim, its words or its chip, to peek at its source. Click it to keep the card open. A second click on the claim, Escape, or a click outside closes it. The card has no close button.
+- While a card is open, its claim is lit in the text so the eye ties the sentence to the proof.
+- The card hangs right under its chip, kept inside the answer's width: an icon in a tinted square, the file or system ("Q3 report.xlsx"), where in it ("Summary sheet, row 12"), the passage word for word in a grey box with the part that carries the claim lit up, and an "Open source" link.
+- A line the agent could not back gets a dashed amber underline and an amber chip that reads "No source". Its card says "Nothing it read says this. Treat it as an opinion until it is checked." and offers "Ask it to check".
+- Under the answer: "Checked against 3 sources" and, in amber, "1 line has no source", which opens that line's card.
+
+${MOTION}`,
+  },
+  'risk-tiered-approval': {
+    folder: 'risk-tiers',
+    files: [
+      { label: 'React', file: 'risk-tiers.tsx' },
+      { label: 'CSS', file: 'risk-tiers.css' },
+    ],
+    prompt: `Build a "risk-tiered approval" panel for an AI agent product.
+
+People approve almost everything they are asked and rarely read it. So ask less: sort every action the agent takes into a tier, and stop only for the risky one.
+
+- One dark card. Its title counts the day's actions ("Today, 41 actions") and a corner pill reads "Running", steps aside while an action waits (the amber box below says so), and comes back as "Done" in green.
+- Two quiet rows for the tiers that never stop: "Ran on its own" and "Told you after". Each has a round icon, the latest action in that tier as its second line, and a count at the right that ticks up as actions land. When a count changes only the digit that changed rolls, in the row and in the title; the latest action fades across to the next one in place. Nothing else moves.
+- When a risky action arrives, an amber box opens under the rows: the label "Waits for you", the action in one line ("Refund €1,240.00 to Northwind Ltd"), then the rule that stopped it ("Over your €500 limit").
+- Two raised dark keys side by side (40px, radius 12), "Approve" and "Decline", with exactly the same weight and width. Neither is the light one.
+- What is at stake hangs under the box on a strip of the same shape: "Cannot be undone", centred, in red on a faint red tint. The amber box sits on it, raised, with a soft shadow that falls on the strip.
+- After a decision the amber box folds away and a third row takes its place: "Approved by you" with what happened, or "Declined by you" with "Nothing was sent".
+
+No dot before the amber label, no dots in the pill.
+
+${MOTION}`,
+  },
+  'undo-window': {
+    folder: 'undo-window',
+    files: [
+      { label: 'React', file: 'undo-window.tsx' },
+      { label: 'CSS', file: 'undo-window.css' },
+    ],
+    prompt: `Build an "undo window" bar for an AI agent product.
+
+The agent has just done something on its own. The bar says so and gives the person a short time to take it back.
+
+- One dark bar: a round dial at the left, two lines of words, one button at the right.
+- The words say what was done in the past tense ("Refund sent to Anna Keller") and the one detail that matters ("€48.00 to Visa ending 4421").
+- The dial is a ring that drains over ten seconds with the seconds left in its middle.
+- The clock stops while a mouse pointer or the keyboard focus is on the bar. A tap on a phone does not stop it.
+- "Undo" is the only button: a small raised key (28px, radius 9) with an undo icon. Pressing it swaps the words to "Refund undone" and "Nothing left the account", the dial to an undo icon, and the key to "Redo" with a redo icon, which opens a new window.
+- When the window runs out, the dial becomes a green check, the second line reads "Can no longer be undone", and the button's column closes so the words take the room. Never leave an Undo button that no longer works.
+
+${MOTION}`,
+  },
+  'clarifying-question': {
+    folder: 'clarifying-question',
+    files: [
+      { label: 'React', file: 'clarifying-question.tsx' },
+      { label: 'CSS', file: 'clarifying-question.css' },
+    ],
+    prompt: `Build a "clarifying question" block for an AI chat.
+
+When a request can mean more than one thing, the agent stops before it acts and asks one question.
+
+- The question is the agent's own line in the chat, typed out with a caret.
+- Under it, one dark card with three rows at most: up to two real choices and a search.
+- Each choice has a round mark with initials, a name, and the one detail that tells it from the other ("Finance · emailed last week").
+- The third row ("Someone else") turns into a search field when picked. The two choices stay above it and stay clickable. The field has a bare 28px close button at the right, named "Close search" beside it under the pointer; Escape and a click outside close it too.
+- Typing drops a panel under the card with up to four matches from everyone else: round mark, name with the typed letters in white, team at the right. Up and Down move and wrap at the ends, Enter picks. The pointer and the keys share one tinted highlight; only the keys draw a ring. The panel grows from its top corner (scale 0.95 to 1 with a fade, 150ms, a fast ease out) and leaves the same way in 150ms. Key hints in the panel's footer are drawn icons, not typed arrows.
+- No match: the panel shows an icon in a soft circle, "No one called “zed”" with no full stop, and a "Clear search" link under it.
+- Number keys 1 to 3 pick a row. Each row shows its key at the right.
+- After a pick the other rows fold away, the chosen row stays with a check, and the agent carries on in the next line.
+
+Never show more than three rows.
+
+${MOTION}`,
+  },
+  'failed-step': {
+    folder: 'run-steps',
+    files: [
+      { label: 'React', file: 'run-steps.tsx' },
+      { label: 'CSS', file: 'run-steps.css' },
+    ],
+    prompt: `Build a "run steps" panel for an AI agent product.
+
+It lists the steps of one run, in order, on a dark card. Each step has an icon, a label, one quiet line under it and, once it ends, how long it took.
+
+States: queued, running, done, failed, skipped.
+- Queued: hollow ring, dim label, the line says what the step will do.
+- Running: spinner, the label shimmers, the line shows live progress ("Matched 18 of 42").
+- Done: the spinner closes into a check, the line says the result, the rail to the next step fills.
+- Failed: the run stops there and keeps every finished step. A box opens under the step with one plain sentence saying why, typed out, one sentence saying what is safe, and two raised keys (40px, radius 12): "Retry from here" in light, since it is the step the agent recommends, with a retry icon, and "Skip step" in dark.
+- Skipped: a dash, dim label, "Skipped by you".
+
+The corner pill reads "Step 2 of 4" while it runs, "Needs you" in amber when a step fails, "Done" in green at the end.
+
+${MOTION}`,
+  },
+};
+
+export const SLUGS = Object.keys(SOURCES);
+
+const KIT_CSS = readFileSync(path.join(process.cwd(), 'src/parts/kit/kit.css'), 'utf8');
+const KIT = Object.fromEntries(
+  [...KIT_CSS.matchAll(/^\s*(--kit-[a-z0-9-]+):\s*([^;]+);/gm)].map(([, name, value]) => [name, value]),
+);
+// A kit value that has to move, like the tooltip's wait, is registered so a transition can carry it.
+const KIT_REGISTERED = Object.fromEntries(
+  [...KIT_CSS.matchAll(/^@property (--kit-[a-z0-9-]+) \{[^}]*\}/gm)].map(([block, name]) => [name, block]),
+);
+
+/** A copied part must work on its own, so its CSS tab opens with the shared kit values it reads. */
+function withKit(css: string) {
+  const names = [...new Set(css.match(/--kit-[a-z0-9-]+/g) ?? [])];
+  const values = names.filter((name) => name in KIT);
+  const registered = names.filter((name) => name in KIT_REGISTERED);
+  if (!values.length && !registered.length) return css;
+  const blocks = [
+    ...(values.length ? [`:root {\n${values.map((name) => `  ${name}: ${KIT[name]};`).join('\n')}\n}`] : []),
+    ...registered.map((name) => KIT_REGISTERED[name]),
+  ];
+  return `/* Shared by every part: keep one copy in your app. */\n${blocks.join('\n')}\n\n${css}`;
+}
+
+const KIT_ICONS = /import \{([^}]+)\} from '@\/parts\/kit\/icons';/;
+
+/** A part that draws filled icons gets them in a tab of their own: the shared helper and only the icons it uses. */
+function iconsFor(codes: string[]) {
+  const names = new Set(codes.flatMap((code) => code.match(KIT_ICONS)?.[1].split(',').map((name) => name.trim()) ?? []));
+  if (!names.size) return null;
+  const blocks = readFileSync(path.join(process.cwd(), 'src/parts/kit/icons.tsx'), 'utf8').trimEnd().split('\n\n');
+  const icons = blocks.filter((block) => names.has(block.match(/^export function (\w+)/)?.[1] ?? ''));
+  const shared = blocks.filter((block) => {
+    const constant = block.match(/^const (\w+) =/)?.[1];
+    return constant && icons.some((icon) => icon.includes(constant));
+  });
+  const head = blocks.filter((block) => !/^(export function|const) /.test(block));
+  return `${[...head, ...shared, ...icons].join('\n\n')}\n`;
+}
+
+export async function readPart(slug: string) {
+  const source = SOURCES[slug];
+  if (!source) return null;
+  const folder = path.join(process.cwd(), 'src/parts', source.folder);
+  const files = source.files.map(({ label, file }) => {
+    const code = readFileSync(path.join(folder, file), 'utf8');
+    return file.endsWith('.css')
+      ? { label, lang: 'css' as const, code: withKit(code) }
+      : { label, lang: 'tsx' as const, code: code.replace("from '@/parts/kit/icons'", "from './icons'") };
+  });
+  const icons = iconsFor(source.files.map(({ file }) => readFileSync(path.join(folder, file), 'utf8')));
+  const tabs = icons ? [...files, { label: 'Icons', lang: 'tsx' as const, code: icons }] : files;
+  return {
+    files: await Promise.all(tabs.map(async ({ label, lang, code }) => ({ label, runs: await colour(code, lang) }))),
+    prompt: source.prompt,
+  };
+}

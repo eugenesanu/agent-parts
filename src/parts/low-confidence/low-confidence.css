@@ -1,0 +1,554 @@
+.lc {
+  --lc-surface: #1b1b1b;
+  --lc-text: #f2f2f2;
+  --lc-soft: rgba(214, 214, 214, 0.62);
+  --lc-faint: rgba(255, 255, 255, 0.36);
+  --lc-amber: #f5b544;
+  --lc-green: #6ee7a0;
+  /* What arrives or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
+  --lc-out: var(--kit-quint);
+  /* Height: the curve of a drawer. */
+  --lc-drawer: var(--kit-drawer);
+  /* What leaves is short and starts at once. */
+  --lc-leave: var(--kit-exit);
+
+  /* The card lays itself out by its own width, not by the screen. */
+  container-type: inline-size;
+  width: 100%;
+  max-width: 420px;
+  padding: 20px;
+  box-sizing: border-box;
+  border-radius: 20px;
+  background: var(--lc-surface);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  color: var(--lc-text);
+  font-size: 14px;
+  text-align: left;
+  animation: lc-in 460ms var(--lc-out) backwards;
+}
+
+.lc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.lc-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 24px;
+}
+/* Amber while something waits for the person, green once nothing does. */
+.lc-pill {
+  flex-shrink: 0;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--lc-amber) 13%, transparent);
+  color: var(--lc-amber);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  outline: none;
+  transition:
+    background-color 300ms ease,
+    color 300ms ease;
+}
+.lc-pill[data-tone='done'] {
+  background: color-mix(in srgb, var(--lc-green) 13%, transparent);
+  color: var(--lc-green);
+}
+.lc-source {
+  margin-top: 2px;
+  color: var(--lc-soft);
+  line-height: 20px;
+}
+
+.lc-swap {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+  white-space: nowrap;
+  transition: width 340ms var(--lc-out);
+}
+.lc-swap-now {
+  display: inline-block;
+}
+.lc-swap-now[data-fresh='true'] {
+  animation: lc-in 340ms var(--lc-out) 60ms backwards;
+}
+.lc-swap-gone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  user-select: none;
+  animation: lc-out 170ms var(--lc-leave) forwards;
+}
+
+/* The fields ---------------------------------------------------------------
+   What the agent is sure of is plain text. Where it is not sure it offers both readings,
+   and lights only the part where they differ. */
+
+.lc-rows {
+  display: grid;
+  margin-top: 14px;
+}
+.lc-row {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  column-gap: 12px;
+  margin: 0 -10px;
+  padding: 0 10px;
+  border-radius: 12px;
+  transition: background-color 320ms ease;
+}
+/* Pressing Save too early lights the fields that still wait, once. Nothing shakes. */
+.lc-row[data-nag='true'] {
+  animation: lc-nag 700ms ease;
+}
+.lc-label {
+  color: var(--lc-soft);
+  font-size: 13px;
+  line-height: 40px;
+  white-space: nowrap;
+}
+.lc-main {
+  min-width: 0;
+}
+
+/* One cell, three faces: the settled value, the choices, the field to type in.
+   They share the cell and fade into each other in place, so the row does not jump. */
+.lc-cell {
+  display: grid;
+  align-items: center;
+  min-height: 40px;
+}
+.lc-value,
+.lc-keys,
+.lc-edit {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.lc-cell[data-mode] > * {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 140ms ease,
+    visibility 0s linear 140ms;
+}
+.lc-cell[data-mode='value'] > .lc-value,
+.lc-cell[data-mode='keys'] > .lc-keys,
+.lc-cell[data-mode='edit'] > .lc-edit {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity 340ms var(--lc-out) 60ms,
+    visibility 0s;
+}
+
+.lc-value {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 500;
+  line-height: 20px;
+}
+.lc-value-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lc-value-btn {
+  justify-self: start;
+  max-width: 100%;
+  height: 32px;
+  margin: 0 0 0 -8px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    transform 160ms var(--lc-out);
+}
+.lc-value-btn:active {
+  transform: var(--kit-press-chip);
+}
+.lc-value-btn:disabled {
+  cursor: default;
+}
+/* The check draws itself when the value settles. */
+.lc-check {
+  display: block;
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  color: var(--lc-green);
+}
+.lc-check path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0s 160ms;
+}
+.lc-cell[data-mode='value'] .lc-check path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 420ms var(--lc-out) 200ms;
+}
+
+/* The choices: raised keys of the same weight, so the layout does not lean toward the agent's guess. */
+.lc-keys {
+  display: flex;
+  gap: 6px;
+}
+.lc-key,
+.lc-save {
+  height: 32px;
+  margin: 0;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  color: var(--lc-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    transform 160ms var(--lc-out);
+}
+.lc-key {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The part in doubt: the one digit or the one word, marked as with a highlighter. The rest of the reading is plain.
+   The mark spreads past the letters without taking room, so the reading keeps its spacing. */
+.lc-part {
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--lc-amber) 17%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--lc-amber) 17%, transparent);
+  color: var(--lc-amber);
+}
+.lc-key-icon {
+  position: relative;
+  display: grid;
+  flex: 0 0 32px;
+  place-items: center;
+  padding: 0;
+  overflow: visible;
+  color: var(--lc-soft);
+}
+/* Its name, over it: after a rest of 400ms under a mouse, at once from the keyboard, never under a finger. */
+.lc-key-icon::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  z-index: 5;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #0c0c0c;
+  box-shadow:
+    0 0 0 1px #3a3a3a,
+    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  color: var(--lc-text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 3px);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .lc-key-icon:hover::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    transition:
+      opacity 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
+      transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms);
+  }
+}
+.lc-key-icon:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.lc-key-icon svg,
+.lc-mini svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+/* A press is answered at once: the key sinks a little and its shadow closes up. */
+.lc-key:active,
+.lc-save:active {
+  transform: var(--kit-press-key);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 1px rgba(0, 0, 0, 0.25),
+    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+}
+
+/* Typing a third reading. */
+.lc-edit {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 4px 0 10px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.25);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+.lc-input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+}
+.lc-mini {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--lc-soft);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    transform 160ms var(--kit-quint);
+}
+.lc-mini:active {
+  transform: var(--kit-press-icon);
+}
+.lc-mini::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  z-index: 5;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #0c0c0c;
+  box-shadow:
+    0 0 0 1px #3a3a3a,
+    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  color: var(--lc-text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 3px);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .lc-mini:hover::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    transition:
+      opacity 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
+      transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms);
+  }
+}
+.lc-mini:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+@media (hover: hover) {
+  .lc-key:hover,
+  .lc-save[data-ready='false']:hover {
+    background-color: rgba(255, 255, 255, 0.13);
+  }
+  .lc-key-icon:hover {
+    color: var(--lc-text);
+  }
+  .lc-value-btn:enabled:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: var(--lc-text);
+  }
+  .lc-mini:hover {
+    background-color: rgba(255, 255, 255, 0.06);
+    color: var(--lc-text);
+  }
+  .lc-save[data-ready='true']:hover {
+    background-color: #d2d2d2;
+  }
+}
+.lc-key:focus-visible,
+.lc-save:focus-visible,
+.lc-value-btn:focus-visible,
+.lc-mini:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+/* Blocks that come and go: the room closes on a drawer curve after the words have faded. */
+.lc-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--lc-drawer);
+}
+.lc-fold[data-open='true'] {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+.lc-fold-in {
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+.lc-fold[data-open='true'] > .lc-fold-in {
+  opacity: 1;
+  transition: opacity 320ms var(--lc-out) 70ms;
+}
+/* Why the agent is not sure. */
+.lc-why {
+  padding: 3px 0 10px;
+  /* The same amber as the marks in the readings, so it reads as their note. */
+  color: var(--lc-amber);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/* Save is a quiet key while something waits, and a lit one once nothing does. */
+.lc-foot {
+  padding: 16px 0 6px;
+  margin-bottom: -6px;
+}
+.lc-save {
+  width: 100%;
+  height: 40px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.lc-save[data-ready='true'] {
+  background-color: #ececec;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 4px 10px -6px rgba(0, 0, 0, 0.5);
+  color: #121212;
+}
+
+/* A narrow card: a phone, a side panel. The label goes over its value, so both readings and a long value
+   get the whole width and nothing is cut short. */
+@container (max-width: 339px) {
+  .lc-row {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 5px;
+  }
+  .lc-label {
+    line-height: 18px;
+  }
+  .lc-cell {
+    min-height: 32px;
+  }
+  /* The keys are taller than a line of text, so they stand a little off the label. */
+  .lc-cell[data-mode='keys'],
+  .lc-cell[data-mode='edit'] {
+    padding-top: 4px;
+  }
+  .lc-why {
+    padding-bottom: 6px;
+  }
+}
+
+@keyframes lc-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes lc-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes lc-nag {
+  35% {
+    background-color: color-mix(in srgb, var(--lc-amber) 14%, transparent);
+  }
+}
+
+.lc[data-still='true'],
+.lc[data-still='true'] * {
+  animation: none !important;
+  transition: none !important;
+}
+.lc[data-still='true'] .lc-swap-gone {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lc,
+  .lc * {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}

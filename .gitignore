@@ -1,0 +1,14 @@
+node_modules
+.next
+out
+*.tsbuildinfo
+next-env.d.ts
+
+# Third-party agent skill (transitions.dev). Its licence forbids publishing the collection, so it stays local.
+.claude/skills/transitions-dev/
+.vercel
+
+.DS_Store
+
+# Screen recordings are kept with the other media, outside this repo.
+shots/*.mp4

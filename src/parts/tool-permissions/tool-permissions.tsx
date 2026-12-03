@@ -1,0 +1,191 @@
+'use client';
+
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+
+import './tool-permissions.css';
+
+export type Level = 'allow' | 'ask' | 'off';
+export type Answer = 'once' | 'always' | 'deny';
+
+export interface Tool {
+  id: string;
+  name: string;
+  /** A few grey words on its reach: "Any customer on file". */
+  line: string;
+  icon: ReactNode;
+  level: Level;
+}
+
+export interface ToolGroup {
+  name: string;
+  tools: Tool[];
+}
+
+export interface ToolAsk {
+  /** The tool the agent wants to use. */
+  tool: string;
+  /** What it wants to do, in a few words: "Email Anna Keller". */
+  title: string;
+  /** The thing itself, so the person can judge it: the message, the amount. */
+  detail?: string;
+}
+
+export interface ToolPermissionsProps {
+  title: string;
+  groups: ToolGroup[];
+  onChange: (toolId: string, level: Level) => void;
+  /** The agent's request, while it waits for an answer. Always allow also sets that tool to Allow. */
+  ask?: ToolAsk | null;
+  onAnswer?: (answer: Answer) => void;
+  /** A tool whose row lights up for a moment, after Always allow has changed it. */
+  lit?: string;
+  words?: Partial<typeof WORDS>;
+  /** Draws the current state with no motion, for a picture or a docs page. */
+  still?: boolean;
+}
+
+const WORDS = {
+  levels: { allow: 'Allow', ask: 'Ask', off: 'Off' } satisfies Record<Level, string>,
+  asking: 'Asking you',
+  allowed: (count: number, total: number) => `${count} of ${total} allowed`,
+  asks: 'The agent asks',
+  once: 'Allow once',
+  always: 'Always allow',
+  deny: 'Deny',
+};
+
+const LEVELS: Level[] = ['allow', 'ask', 'off'];
+
+function Fold({ open, children }: { open: boolean; children: ReactNode }) {
+  return (
+    <div className="tp-fold" data-open={open}>
+      <div className="tp-fold-in" inert={!open}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * What an agent may do, one row per tool, each set to Allow, Ask or Off. When the agent asks to use a tool that is
+ * set to Ask, the request opens at the top: allow it once, always allow it (which slides that row to Allow), or deny it.
+ */
+export function ToolPermissions({
+  title,
+  groups,
+  onChange,
+  ask = null,
+  onAnswer,
+  lit,
+  words: ownWords,
+  still = false,
+}: ToolPermissionsProps) {
+  const words = { ...WORDS, ...ownWords };
+  // The request stays drawn while its block folds away.
+  const [shown, setShown] = useState(ask);
+  if (ask && ask !== shown) setShown(ask);
+  const root = useRef<HTMLDivElement>(null);
+  // An answer folds its keys away, so the keyboard goes to the switch of the tool that asked.
+  const refocus = useRef<string | null>(null);
+
+  const reply = (answer: Answer) => {
+    if (shown && root.current?.contains(document.activeElement)) refocus.current = shown.tool;
+    onAnswer?.(answer);
+  };
+
+  useEffect(() => {
+    const want = refocus.current;
+    if (ask || !want) return;
+    refocus.current = null;
+    const focused = document.activeElement;
+    if (focused && focused !== document.body && !root.current?.contains(focused)) return;
+    root.current
+      ?.querySelector<HTMLElement>(`.tp-row[data-id="${want}"] button[aria-pressed="true"]`)
+      ?.focus({ preventScroll: true });
+  }, [ask]);
+
+  const tools = groups.flatMap((group) => group.tools);
+  const allowed = tools.filter((tool) => tool.level === 'allow').length;
+  const pill = ask ? words.asking : words.allowed(allowed, tools.length);
+  const asked = tools.find((tool) => tool.id === shown?.tool);
+
+  return (
+    <div ref={root} className="tp" data-still={still}>
+      <div className="tp-head">
+        <div className="tp-title">{title}</div>
+        <span className="tp-pill" role="status" data-asking={Boolean(ask)}>
+          <span key={pill} className="tp-pill-words">
+            {pill}
+          </span>
+        </span>
+      </div>
+
+      {onAnswer && (
+        <Fold open={Boolean(ask)}>
+          <div className="tp-ask" role="group" aria-label={words.asks}>
+            {/* Drawn like the tool's own row, so it is plain which one is asking. */}
+            <div className="tp-ask-head">
+              {asked && (
+                <span className="tp-icon" aria-hidden>
+                  {asked.icon}
+                </span>
+              )}
+              <span className="tp-words">
+                <span className="tp-name">{shown?.title}</span>
+              </span>
+            </div>
+            {shown?.detail && <div className="tp-ask-detail">{shown.detail}</div>}
+            <div className="tp-ask-keys">
+              <button type="button" className="tp-deny" onClick={() => reply('deny')}>
+                {words.deny}
+              </button>
+              <button type="button" className="tp-key" onClick={() => reply('always')}>
+                {words.always}
+              </button>
+              <button type="button" className="tp-key" data-lit="true" onClick={() => reply('once')}>
+                {words.once}
+              </button>
+            </div>
+          </div>
+        </Fold>
+      )}
+
+      {groups.map((group) => (
+        <section key={group.name} className="tp-group" aria-label={group.name}>
+          <div className="tp-group-name" aria-hidden>
+            {group.name}
+          </div>
+          {group.tools.map((tool) => (
+            <div
+              key={tool.id}
+              className="tp-row"
+              data-id={tool.id}
+              data-level={tool.level}
+              data-lit={tool.id === lit}
+            >
+              <span className="tp-icon" aria-hidden>
+                {tool.icon}
+              </span>
+              <span className="tp-words">
+                <span className="tp-name">{tool.name}</span>
+                <span className="tp-line">{tool.line}</span>
+              </span>
+              <div className="tp-switch" role="group" aria-label={tool.name} data-at={tool.level}>
+                {LEVELS.map((level) => (
+                  <button
+                    key={level}
+                    type="button"
+                    aria-pressed={tool.level === level}
+                    onClick={() => onChange(tool.id, level)}
+                  >
+                    {words.levels[level]}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </section>
+      ))}
+    </div>
+  );
+}

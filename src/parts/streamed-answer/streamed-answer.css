@@ -1,0 +1,308 @@
+/* How deep the soft edge is at the top and at the foot of the scrolling area. Registered as lengths so they can ease. */
+@property --st-fade-top {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --st-fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+.st,
+.st-follow {
+  --st-text: #f2f2f2;
+  --st-soft: rgba(214, 214, 214, 0.62);
+  --st-faint: rgba(255, 255, 255, 0.36);
+  /* What enters or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
+  --st-out: var(--kit-quint);
+  /* Height: the curve of a drawer. */
+  --st-drawer: var(--kit-drawer);
+}
+
+/* The answer ------------------------------------------------------------ */
+
+.st {
+  width: 100%;
+  color: var(--st-text);
+  font-size: 15px;
+  /* Close enough that the eye finds the next line without a search. */
+  line-height: 22px;
+  text-align: left;
+}
+.st p,
+.st ul,
+.st ol {
+  margin: 0;
+  padding: 0;
+}
+/* Air between paragraphs and lists. */
+.st .st-body > * + * {
+  margin-top: 12px;
+}
+.st strong {
+  color: #ffffff;
+  font-weight: 600;
+}
+.st-code {
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+}
+
+/* A word that arrives fades in. It does not move: moving words make a paragraph shake. */
+.st-word {
+  animation: st-word 460ms ease-out backwards;
+}
+
+/* Lists: the mark is drawn with the row, so a row is a row from its first moment. */
+.st ul,
+.st ol {
+  display: grid;
+  gap: 4px;
+  list-style: none;
+}
+.st ol {
+  counter-reset: st-row;
+}
+.st li {
+  position: relative;
+  padding-left: 24px;
+  animation: st-word 360ms ease-out backwards;
+}
+.st ul > li::before {
+  content: '';
+  position: absolute;
+  top: 9px;
+  left: 8px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--st-soft);
+}
+.st ol > li {
+  counter-increment: st-row;
+}
+.st ol > li::before {
+  content: counter(st-row) '.';
+  position: absolute;
+  left: 0;
+  width: 17px;
+  color: var(--st-soft);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* It did not finish: one quiet sentence and one way on. */
+.st-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--st-drawer);
+}
+.st-fold[data-open='true'] {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+.st-fold-in {
+  min-height: 0;
+  overflow: hidden;
+}
+.st-fold > .st-fold-in > * {
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+.st-fold[data-open='true'] > .st-fold-in > * {
+  opacity: 1;
+  transition: opacity 320ms var(--st-out) 70ms;
+}
+.st-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  /* Room for the shadow of the key inside the fold. */
+  padding: 14px 0 6px;
+  color: var(--st-soft);
+  font-size: 14px;
+  line-height: 20px;
+}
+/* A small raised key, lit a little from above. */
+.st-key {
+  height: 28px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 9px;
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  color: var(--st-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease,
+    transform 200ms var(--st-out);
+}
+.st-key:active {
+  transform: var(--kit-press-key);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 1px rgba(0, 0, 0, 0.25),
+    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+}
+/* No ring: it is not a control. Focus reaches it from code, after Continue or Try again folds away, or from a click. */
+.st-body:focus {
+  outline: none;
+}
+.st-key:focus-visible,
+.st-jump:focus-visible,
+.st-view:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+/* The area that follows ------------------------------------------------- */
+
+.st-follow {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+/* Text out of sight above or below fades out at that edge, so the cut never falls through a line. */
+.st-view {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  border-radius: 8px;
+  /* No bar: the soft edges say there is more, and the text keeps the full width of the column. */
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 var(--st-fade-top),
+    #000 calc(100% - var(--st-fade-end)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 var(--st-fade-top),
+    #000 calc(100% - var(--st-fade-end)),
+    transparent 100%
+  );
+  transition:
+    --st-fade-top 220ms ease,
+    --st-fade-end 220ms ease;
+}
+.st-view[data-top='true'] {
+  --st-fade-top: 32px;
+}
+.st-view[data-end='true'] {
+  --st-fade-end: 32px;
+}
+
+/* The way back to the end. Solid and a shade lighter than the page, so it stands clear of the text behind it. */
+.st-jump {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px 0 9px;
+  border: 0;
+  border-radius: 14px;
+  background-color: #2a2a2a;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 0 0 1px rgba(255, 255, 255, 0.09),
+    0 2px 4px rgba(0, 0, 0, 0.35),
+    0 10px 22px -8px rgba(0, 0, 0, 0.8);
+  color: var(--st-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 8px);
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    opacity 140ms ease,
+    transform 140ms ease;
+}
+.st-jump svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+.st-jump[data-on='true'] {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+  transition:
+    background-color var(--kit-hover) ease,
+    opacity 240ms ease,
+    transform 380ms var(--st-out);
+}
+.st-jump[data-on='true']:active {
+  transform: translate(-50%, 1px) scale(0.985);
+}
+
+@media (hover: hover) {
+  .st-key:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+  }
+  .st-jump:hover {
+    background-color: #343434;
+  }
+}
+
+@keyframes st-word {
+  from {
+    opacity: 0;
+  }
+}
+
+/* A picture: no motion. */
+.st[data-still='true'],
+.st[data-still='true'] *,
+.st[data-still='true'] *::before,
+.st-follow[data-still='true'] > .st-view,
+.st-follow[data-still='true'] > .st-jump {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st,
+  .st *,
+  .st-view,
+  .st-jump {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}

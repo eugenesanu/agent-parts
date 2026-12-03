@@ -1,0 +1,89 @@
+/* The chat around the part: a question, its working line. */
+.sad {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  width: 100%;
+  max-width: 456px;
+  text-align: left;
+}
+
+.sad-user {
+  align-self: flex-end;
+  max-width: 82%;
+  padding: 9px 14px;
+  border-radius: 18px 18px 6px 18px;
+  background: rgba(255, 255, 255, 0.09);
+  color: #f2f2f2;
+  font-size: 15px;
+  line-height: 22px;
+  animation: sad-rise 420ms var(--kit-quint) both;
+}
+
+.sad-agent {
+  min-width: 0;
+}
+
+.sad-reply {
+  margin: 0;
+  color: #f2f2f2;
+  font-size: 15px;
+  line-height: 26px;
+  animation: sad-rise 360ms var(--kit-quint) both;
+}
+
+.sad-think {
+  display: inline-block;
+  background: linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0.45) 0%,
+    rgba(255, 255, 255, 0.45) 40%,
+    #fff 50%,
+    rgba(255, 255, 255, 0.45) 60%,
+    rgba(255, 255, 255, 0.45) 100%
+  );
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: 15px;
+  line-height: 26px;
+  animation:
+    sad-rise 360ms var(--kit-quint) both,
+    sad-shimmer 2200ms linear infinite;
+}
+
+@keyframes sad-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes sad-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sad-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+
+.sad[data-still='true'] * {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sad * {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  .sad-think {
+    background: none;
+    color: rgba(255, 255, 255, 0.6);
+  }
+}

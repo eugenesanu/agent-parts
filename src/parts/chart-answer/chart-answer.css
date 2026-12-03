@@ -1,0 +1,515 @@
+.ca {
+  --ca-surface: #1b1b1b;
+  --ca-text: #f2f2f2;
+  --ca-soft: rgba(214, 214, 214, 0.62);
+  --ca-faint: rgba(255, 255, 255, 0.36);
+  --ca-hair: rgba(255, 255, 255, 0.06);
+  /* How tall the plot is, and the room at its left for the numbers of the scale. */
+  --ca-plot: 148px;
+  --ca-gutter: 30px;
+  /* What arrives or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
+  --ca-out: var(--kit-quint);
+  /* Height: the curve of a drawer. */
+  --ca-drawer: var(--kit-drawer);
+
+  /* The card lays itself out by its own width, not by the screen. */
+  container-type: inline-size;
+  width: 100%;
+  max-width: 440px;
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--ca-surface);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  color: var(--ca-text);
+  font-size: 14px;
+  text-align: left;
+  animation: ca-in 460ms var(--ca-out) backwards;
+}
+
+.ca-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ca-title {
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 24px;
+}
+
+/* The figure ---------------------------------------------------------------- */
+
+/* Two lines share one place. The one that is off leaves quickly, the one that is on rises in. */
+.ca-read {
+  display: grid;
+  margin-top: 6px;
+}
+.ca-read-line {
+  display: flex;
+  grid-area: 1 / 1;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 110ms ease,
+    transform 110ms ease;
+}
+.ca-read-line[data-on='true'] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 240ms var(--ca-out) 40ms,
+    transform 320ms var(--ca-out) 40ms;
+}
+.ca-figure {
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 36px;
+  font-variant-numeric: tabular-nums;
+}
+.ca-figure-label {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ca-soft);
+  font-size: 13px;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The chart and the table ----------------------------------------------------- */
+
+/* Both are the same height, so the card does not move when one gives way to the other. */
+.ca-views {
+  display: grid;
+  margin-top: 10px;
+}
+.ca-view {
+  grid-area: 1 / 1;
+  min-width: 0;
+  height: calc(var(--ca-plot) + 46px);
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+.ca-view[data-on='true'] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 280ms var(--ca-out) 60ms,
+    transform 380ms var(--ca-out) 60ms;
+}
+
+.ca-plot {
+  position: relative;
+  height: var(--ca-plot);
+  /* Room over the bars for the words of the mark. */
+  margin-top: 24px;
+  padding-left: var(--ca-gutter);
+  border-radius: 6px;
+  outline: none;
+}
+.ca-plot:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 6px;
+}
+.ca-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ca-grid {
+  position: absolute;
+  right: 0;
+  left: var(--ca-gutter);
+  height: 1px;
+  background: var(--ca-hair);
+}
+.ca-grid[data-base] {
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.12);
+}
+.ca-grid i {
+  position: absolute;
+  top: -8px;
+  right: calc(100% + 8px);
+  color: var(--ca-faint);
+  font-size: 11px;
+  font-style: normal;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ca-bars {
+  position: relative;
+  display: flex;
+  height: 100%;
+}
+/* The whole column takes the pointer, so a short bar is as easy to pick as a tall one. */
+.ca-col {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 0;
+  padding: 0 3px;
+  -webkit-tap-highlight-color: transparent;
+}
+.ca-col::before {
+  content: '';
+  position: absolute;
+  inset: -6px 0 0;
+  border-radius: 7px 7px 0 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.07));
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+.ca-col[data-active='true']::before {
+  opacity: 1;
+}
+/* A bar carries its tone as its colour, so the plain ones and the striped one change together. */
+.ca-bar {
+  position: relative;
+  width: 100%;
+  max-width: 20px;
+  height: calc(var(--ca-tall) * 100%);
+  min-height: 2px;
+  border-radius: 5px 5px 0 0;
+  background: currentColor;
+  color: rgba(255, 255, 255, 0.2);
+  transform-origin: center bottom;
+  transition: color var(--kit-hover) ease;
+  animation: ca-grow 640ms var(--ca-out) calc(140ms + var(--ca-i) * 28ms) backwards;
+}
+.ca-col[data-partial='true'] .ca-bar {
+  background: repeating-linear-gradient(135deg, currentColor 0 1.5px, transparent 1.5px 5px);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 55%, transparent);
+}
+/* What the answer is about is lit. While a bar is picked the others step back, so the picked one leads. */
+.ca-col[data-lit='true'] .ca-bar {
+  color: #e6e6e6;
+}
+.ca-bars[data-picking='true'] .ca-bar {
+  color: rgba(255, 255, 255, 0.14);
+}
+.ca-bars[data-picking='true'] .ca-col[data-lit='true'] .ca-bar {
+  color: rgba(255, 255, 255, 0.42);
+}
+.ca-bars[data-picking='true'] .ca-col[data-active='true'] .ca-bar {
+  color: #fff;
+}
+
+/* The mark: a fine dotted line in the gap between two bars, with its words at the top. */
+.ca-note {
+  position: absolute;
+  top: -8px;
+  bottom: 0;
+  width: 0;
+  border-left: 1px dashed rgba(255, 255, 255, 0.28);
+  pointer-events: none;
+  animation: ca-fade 420ms ease 620ms backwards;
+}
+.ca-note span {
+  position: absolute;
+  bottom: 100%;
+  left: -1px;
+  padding-bottom: 2px;
+  color: var(--ca-soft);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.ca-note[data-side='left'] span {
+  right: 0;
+  left: auto;
+}
+
+.ca-axis {
+  display: flex;
+  height: 22px;
+  padding: 6px 0 0 var(--ca-gutter);
+  color: var(--ca-faint);
+  font-size: 11px;
+  line-height: 16px;
+}
+/* A label starts at the left of its bar and may run under the next ones. */
+.ca-axis span {
+  flex: 1;
+  min-width: 0;
+  padding-left: 3px;
+  white-space: nowrap;
+}
+
+/* Two columns that fill downward: the first half of the points, then the second. */
+.ca-table {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(var(--ca-rows), 32px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 28px;
+  height: 100%;
+  margin: 0;
+  padding-top: 2px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  font-size: 13px;
+  line-height: 20px;
+}
+.ca-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: inset 0 -1px 0 var(--ca-hair);
+}
+.ca-row dt {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ca-soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ca-row dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The foot -------------------------------------------------------------------- */
+
+.ca-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+}
+.ca-range {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ca-soft);
+  font-size: 13px;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Two words on a sunk track. The raised piece slides under the one in force. */
+/* The site's switch: a sunk track and one raised pill that slides under the view in force. */
+.ca-switch {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  gap: 4px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.18);
+  box-shadow:
+    inset 0 1px 1px rgba(0, 0, 0, 0.4),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 0 rgba(255, 255, 255, 0.025);
+}
+/* Two equal halves, so the pill is half the track less the padding and the gap, and moves its own width and the gap. */
+.ca-switch::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 6px);
+  border-radius: 8px;
+  background: linear-gradient(180deg, #343434, #2d2d2d);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    0 2px 6px -3px rgba(0, 0, 0, 0.45);
+  transition: transform 340ms var(--ca-out);
+}
+.ca-switch button {
+  position: relative;
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ca-soft);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color var(--kit-hover) ease,
+    background-color var(--kit-hover) ease,
+    transform 160ms var(--ca-out);
+}
+.ca-switch button:active {
+  transform: var(--kit-press-chip);
+}
+.ca-switch[data-at='table']::before {
+  transform: translateX(calc(100% + 4px));
+}
+.ca-switch button[aria-pressed='true'] {
+  color: var(--ca-text);
+}
+.ca-switch button:focus-visible,
+.ca-how:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+.ca-how {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 5px;
+  margin: 0 -8px 0 0;
+  padding: 3px 6px 3px 8px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--ca-soft);
+  font: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    transform 160ms var(--ca-out);
+}
+.ca-how:active {
+  transform: var(--kit-press-chip);
+}
+/* The chevron says the words open. It is always there, points down, and turns over while they are open. */
+.ca-chev {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  color: var(--ca-faint);
+  transition:
+    transform 260ms var(--ca-out),
+    color var(--kit-hover) ease;
+}
+.ca-chev[data-open='true'] {
+  transform: rotate(180deg);
+}
+@media (hover: hover) {
+  .ca-switch button[aria-pressed='false']:hover {
+    background-color: rgba(255, 255, 255, 0.06);
+    color: var(--ca-text);
+  }
+  .ca-how:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--ca-text);
+  }
+  .ca-how:hover .ca-chev {
+    color: var(--ca-text);
+  }
+}
+
+.ca-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--ca-drawer);
+}
+.ca-fold[data-open='true'] {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+.ca-fold-in {
+  min-height: 0;
+  overflow: hidden;
+}
+/* A quiet grey box with no border: labels in one column, values in the next. */
+.ca-method {
+  display: grid;
+  grid-template-columns: fit-content(46%) minmax(0, 1fr);
+  gap: 3px 32px;
+  margin: 12px 0 0;
+  padding: 12px 14px 13px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.045);
+  font-size: 13px;
+  line-height: 20px;
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+.ca-fold[data-open='true'] .ca-method {
+  opacity: 1;
+  transition: opacity 320ms var(--ca-out) 70ms;
+}
+.ca-field {
+  display: contents;
+}
+.ca-field dt {
+  color: var(--ca-soft);
+}
+.ca-field dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* A narrow card: a phone, a side panel. The scale gives up some of its room to the bars. */
+@container (max-width: 340px) {
+  .ca-views {
+    --ca-gutter: 24px;
+  }
+  .ca-col {
+    padding: 0 2px;
+  }
+  .ca-table {
+    column-gap: 18px;
+  }
+  .ca-method {
+    column-gap: 20px;
+  }
+}
+
+@keyframes ca-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes ca-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes ca-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* A picture: no motion. */
+.ca[data-still='true'],
+.ca[data-still='true'] * {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ca,
+  .ca * {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}

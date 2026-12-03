@@ -1,0 +1,558 @@
+.pb {
+  --pb-text: #f2f2f2;
+  --pb-soft: rgba(214, 214, 214, 0.62);
+  --pb-faint: rgba(255, 255, 255, 0.36);
+  /* What arrives or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
+  --pb-out: var(--kit-quint);
+  /* Height: the curve of a drawer. */
+  --pb-drawer: var(--kit-drawer);
+  /* A drop coming off: it swells slowly, lets go fast, and lands softly. */
+  --pb-drop: cubic-bezier(0.45, 0.1, 0.1, 1);
+  /* The buttons' own greys, solid, so two of them can flow into one shape. */
+  --pb-key: #2e2e2e;
+  --pb-key-hover: #373737;
+  --pb-key-lit: #333333;
+  --pb-key-lit-hover: #404040;
+
+  width: 100%;
+  max-width: 456px;
+  color: var(--pb-text);
+  font-size: 15px;
+  text-align: left;
+}
+
+/* The box: lit a little from above, with a fine edge that brightens while the caret is in it. No glow. */
+.pb-box {
+  padding: 14px 12px 10px;
+  border-radius: 22px;
+  background-color: #1c1c1c;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0) 60%);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 14px 28px -18px rgba(0, 0, 0, 0.7);
+  cursor: text;
+  transition:
+    background-color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease;
+}
+.pb-box:focus-within {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 14px 28px -18px rgba(0, 0, 0, 0.7);
+}
+
+/* The text. Typing is never animated: the box takes the height of its text at once.
+   Past six lines the text scrolls inside the box. */
+.pb-field {
+  display: grid;
+  max-height: 144px;
+  margin: 0 4px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.pb-mirror,
+.pb-input {
+  grid-area: 1 / 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  line-height: 24px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pb-mirror {
+  visibility: hidden;
+  pointer-events: none;
+}
+.pb-input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  caret-color: #fff;
+  resize: none;
+  overflow: hidden;
+}
+.pb-input::placeholder {
+  color: var(--pb-faint);
+  transition: color var(--kit-hover) ease;
+}
+
+/* The buttons under the text ---------------------------------------------- */
+
+.pb-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+.pb-space {
+  flex: 1;
+}
+
+/* The shortcut. Once there is something to send it comes out from behind the button, small at first,
+   and settles close beside it. With nothing to send it goes back in. It is a reading, not a key: no fill, no edge. */
+.pb-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  /* With the gap of the row, 10px of air before the button. */
+  margin-right: 4px;
+  color: rgba(255, 255, 255, 0.46);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  /* How far it stands to the right of its own place. Stop keeps a place left of Send, so Send never moves.
+     While that place is empty, the shortcut stands in it, right beside Send. */
+  --pb-hint-x: 0px;
+  /* Tucked behind the button: half its size, its right edge inside the button. */
+  transform: translateX(calc(var(--pb-hint-x) + 40px)) scale(0.5);
+  transform-origin: right center;
+  transition:
+    opacity 120ms ease,
+    transform 180ms ease;
+}
+.pb-hint[data-free='true'] {
+  --pb-hint-x: 38px;
+}
+.pb-hint[data-on='true'] {
+  opacity: 1;
+  transform: translateX(var(--pb-hint-x));
+  transition:
+    opacity 200ms ease 40ms,
+    transform 460ms var(--pb-out);
+}
+/* The sign printed on the key, drawn as an icon so it sits on the line of the word. No box round it. */
+.pb-hint svg {
+  display: block;
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  stroke-width: 2;
+  /* The arrow is drawn low in its square. One pixel up puts it on the middle of the small letters. */
+  transform: translateY(-1px);
+}
+/* A touch screen has no Enter key to point at. */
+@media (hover: none) {
+  .pb-hint {
+    display: none;
+  }
+}
+.pb-round {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: transparent;
+  color: var(--pb-soft);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    opacity 160ms ease,
+    transform 160ms var(--pb-out);
+}
+.pb-round svg {
+  display: block;
+  width: 17px;
+  height: 17px;
+}
+/* Its name, over it: after a rest of 400ms under a mouse, at once from the keyboard, never under a finger. */
+.pb-round::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  z-index: 5;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #0c0c0c;
+  box-shadow:
+    0 0 0 1px #3a3a3a,
+    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  color: var(--pb-text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(var(--pb-tip-x, -50%), 3px);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pb-round:hover::after {
+    opacity: 1;
+    transform: translate(var(--pb-tip-x, -50%), 0);
+    transition:
+      opacity 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
+      transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms);
+  }
+}
+.pb-round:focus-visible::after {
+  opacity: 1;
+  transform: translate(var(--pb-tip-x, -50%), 0);
+}
+/* At the box's edges the name lines up with the button's outer edge, so it never hangs out past the box. */
+.pb-attach::after {
+  --pb-tip-x: 0;
+  left: 0;
+}
+.pb-send::after {
+  --pb-tip-x: 0;
+  right: 0;
+  left: auto;
+}
+/* A press is answered at once, before anything else moves. */
+.pb-round:active {
+  transform: var(--kit-press-icon);
+}
+.pb-round:focus-visible,
+.pb-x:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+/* Send is quiet with nothing to send, and a lit key once there is. */
+.pb-send {
+  position: relative;
+  /* Stop comes out from behind it. */
+  z-index: 1;
+  background-color: var(--pb-key);
+  color: var(--pb-faint);
+}
+.pb-send > * {
+  grid-area: 1 / 1;
+  transition:
+    opacity 180ms ease,
+    transform 280ms var(--pb-out);
+}
+.pb-send i {
+  width: 10px;
+  height: 10px;
+  border-radius: 2.5px;
+  background: currentColor;
+  opacity: 0;
+  transform: scale(0.5);
+}
+.pb-send[data-ready='true'] {
+  background-color: #ececec;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 4px 10px -6px rgba(0, 0, 0, 0.5);
+  color: #121212;
+}
+
+/* One version: Stop takes Send's place while the agent works and there is nothing to send. The arrow turns into the square. */
+.pb-send[data-kind='stop'] {
+  background-color: var(--pb-key-lit);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: var(--pb-text);
+}
+.pb-send[data-kind='stop'] svg {
+  opacity: 0;
+  transform: scale(0.5);
+}
+.pb-send[data-kind='stop'] i {
+  opacity: 1;
+  transform: none;
+}
+
+/* The other version: Stop splits off from Send like a drop and settles beside it. It comes out from behind Send,
+   the two stay joined by a neck for a moment, then part. When the agent is done it flows back in.
+   Send never moves, and Stop has one place for as long as it is there. */
+.pb-duo {
+  display: flex;
+  gap: 6px;
+}
+.pb-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.pb-stop {
+  background-color: var(--pb-key-lit);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: var(--pb-text);
+  transition:
+    background-color var(--kit-hover) ease,
+    transform 640ms var(--pb-drop),
+    opacity 120ms ease,
+    visibility 0s;
+}
+.pb-stop[data-on='false'] {
+  opacity: 0;
+  transform: translateX(38px) scale(0.7);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    background-color var(--kit-hover) ease,
+    transform 480ms var(--pb-drop),
+    opacity 140ms ease 320ms,
+    visibility 0s linear 480ms;
+}
+.pb-stop[data-on='true']:active {
+  transition-duration: 160ms;
+}
+.pb-stop i {
+  width: 10px;
+  height: 10px;
+  border-radius: 2.5px;
+  background: currentColor;
+}
+
+@media (hover: hover) {
+  /* Under the pointer the box lifts a shade and its edge brightens, halfway to the edge it has with the caret in it. */
+  .pb-box:hover:not(:focus-within) {
+    background-color: #222222;
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.14),
+      inset 0 1px 0 rgba(255, 255, 255, 0.05),
+      0 1px 2px rgba(0, 0, 0, 0.3),
+      0 14px 28px -18px rgba(0, 0, 0, 0.7);
+  }
+  .pb-box:hover:not(:focus-within) .pb-input::placeholder {
+    color: rgba(255, 255, 255, 0.5);
+  }
+  .pb-attach:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: var(--pb-text);
+  }
+  .pb-send[data-ready='false']:hover {
+    background-color: var(--pb-key-hover);
+  }
+  .pb-send[data-kind='stop']:hover {
+    background-color: var(--pb-key-lit-hover);
+  }
+  .pb-send[data-ready='true']:hover {
+    background-color: #d2d2d2;
+  }
+  .pb-stop:hover {
+    background-color: var(--pb-key-lit-hover);
+  }
+  .pb-x:hover {
+    background-color: rgba(255, 255, 255, 0.06);
+    color: var(--pb-text);
+  }
+}
+
+/* Blocks that come and go: each makes its own room, then rises into it. */
+.pb-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--pb-drawer);
+}
+.pb-fold[data-open='true'] {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+.pb-fold-in {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Files ------------------------------------------------------------------- */
+
+.pb-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0 0 12px;
+  list-style: none;
+}
+/* A file that is removed closes up sideways, so the ones after it slide over instead of jumping. */
+.pb-file {
+  display: grid;
+  grid-template-columns: 1fr;
+  min-width: 0;
+  animation: pb-in 340ms var(--pb-out) backwards;
+  transition:
+    grid-template-columns 200ms var(--pb-out),
+    margin-right 200ms var(--pb-out),
+    opacity 120ms ease;
+}
+.pb-file[data-leaving='true'] {
+  grid-template-columns: 0fr;
+  margin-right: -6px;
+  opacity: 0;
+}
+.pb-file-in {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 32px;
+  padding: 0 5px 0 9px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.07);
+  font-size: 13px;
+  white-space: nowrap;
+  transition: padding 200ms var(--pb-out);
+}
+.pb-file[data-leaving='true'] .pb-file-in {
+  padding-right: 0;
+  padding-left: 0;
+  overflow: hidden;
+}
+.pb-file-icon {
+  display: grid;
+  flex-shrink: 0;
+  color: var(--pb-soft);
+}
+.pb-file-icon svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+.pb-file-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
+.pb-file-meta {
+  flex-shrink: 0;
+  color: var(--pb-faint);
+}
+.pb-x {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--pb-faint);
+  cursor: pointer;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    transform 160ms var(--kit-quint);
+}
+.pb-x:active {
+  transform: var(--kit-press-icon);
+}
+.pb-x svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+/* Its name, beside it: after a rest of 400ms under a mouse, at once from the keyboard, never under a finger. */
+.pb-x::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 6px);
+  z-index: 5;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #0c0c0c;
+  box-shadow:
+    0 0 0 1px #3a3a3a,
+    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  color: var(--pb-text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(3px, -50%);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pb-x:hover::after {
+    opacity: 1;
+    transform: translate(0, -50%);
+    transition:
+      opacity 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
+      transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms);
+  }
+}
+.pb-x:focus-visible::after {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+/* The queue: what was sent while the agent was busy, waiting its turn above the box. */
+.pb-queue {
+  margin: 0;
+  padding: 0 8px 8px 16px;
+  list-style: none;
+}
+.pb-queued {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  color: var(--pb-soft);
+  font-size: 13px;
+  animation: pb-in 340ms var(--pb-out) backwards;
+}
+.pb-queued-label {
+  flex-shrink: 0;
+  color: var(--pb-faint);
+}
+.pb-queued-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@keyframes pb-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.pb[data-still='true'],
+.pb[data-still='true'] * {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pb,
+  .pb * {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}

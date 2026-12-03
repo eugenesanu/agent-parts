@@ -1,0 +1,197 @@
+import Image, { type StaticImageData } from 'next/image';
+
+import home from './boards/agent-parts-home.webp';
+import parts from './boards/agent-parts-parts.webp';
+import { FLOWS, flowHref } from './flows';
+import { SiteLink } from './shell';
+import { SHELVES } from './shelves';
+import { AUTHOR } from './site';
+
+const TEXT_LINK =
+  'text-ink underline decoration-white/25 decoration-1 underline-offset-[3px] transition-colors hover:decoration-white';
+const TEXT = 'text-pretty text-base leading-[26px] text-soft';
+const HEADING = 'mt-14 text-[22px] font-medium leading-[30px] tracking-[-0.015em] text-ink';
+
+/** What sits on each shelf, in one sentence. */
+const ON_SHELF: Record<string, string> = {
+  Chat: 'The prompt box, suggestions to start from, a question from the agent when your request is not clear, the answer as it streams in, and the buttons under it.',
+  Working:
+    'What you see while the agent works: a thinking line, a plan that ticks off, each tool it calls, and progress on a run that takes minutes.',
+  Answers:
+    'Answers you can check: every claim linked to its source, a number with the math behind it, a chart, and a mark on each field the agent was not sure about.',
+  Checks:
+    'The places where a person reviews or approves: approvals sorted by risk, a dry run before the real one, an undo window, the list of what changed, and an inbox of what waits for you.',
+  Workflows:
+    'Runs with many steps: the state of each step, a step that failed, a timeline of the run, a handoff to another agent or to a person, and a stop that leaves nothing half done.',
+  Control:
+    'How much the agent may do alone: an autonomy dial, permissions for each tool, a confidence threshold, and the sources it may read.',
+};
+
+const RULES = [
+  'Small actions run on their own. Only the risky one stops and waits for you.',
+  'Approve and Decline are always the same size and colour, so the layout never pushes you toward yes.',
+  'Amber is kept for the things that wait for a person.',
+  'A button is never greyed out. Once its work starts it turns into the next thing you can do, such as Stop.',
+  'A card says each fact once.',
+  'Whatever you drag stays under the pointer, and nothing bounces when it lands.',
+];
+
+/**
+ * A board between two sections, wider than the text. The file is 3840px wide and the board is never drawn wider
+ * than 960px, so it stays sharp on any screen.
+ */
+function Board({ picture, alt, first = false }: { picture: StaticImageData; alt: string; first?: boolean }) {
+  return (
+    <figure className="mt-12 overflow-hidden rounded-[20px] shadow-[0_0_0_1px_rgba(255,255,255,0.06)]">
+      <Image
+        src={picture}
+        alt={alt}
+        sizes="(min-width: 1296px) 960px, (min-width: 1024px) calc(100vw - 336px), calc(100vw - 56px)"
+        priority={first}
+        className="block h-auto w-full"
+      />
+    </figure>
+  );
+}
+
+export function IntroPage() {
+  const count = SHELVES.reduce((sum, shelf) => sum + shelf.items.filter((item) => item.slug).length, 0);
+  const flow = FLOWS[0];
+
+  return (
+    <div className="mx-auto max-w-[960px]">
+      <div className="max-w-[640px]">
+        <h1 className="text-[36px] font-medium leading-[44px] tracking-[-0.025em]">Introduction</h1>
+        <p className="mt-4 text-pretty text-[17px] leading-[28px] text-ink">
+          Agent Parts is a free set of interface parts for AI agents. Each part is one small moment between a person
+          and an agent. For example, the agent asks a question, shows what it is doing, or waits for a yes before it
+          sends a refund.
+        </p>
+        <p className={`mt-4 ${TEXT}`}>
+          There are {count} parts today. Each one comes with all its states, its code, and a prompt you can give to a
+          coding agent.
+        </p>
+      </div>
+
+      <Board
+        picture={home}
+        alt="Three parts side by side: the autonomy dial, a large knob with a ring of ticks, and tool permissions."
+        first
+      />
+
+      <div className="max-w-[640px]">
+        <h2 className={HEADING}>Why I built it</h2>
+        <p className={`mt-3 ${TEXT}`}>
+          I wrote{' '}
+          <a
+            href={`${AUTHOR.url}/writing/human-in-the-loop-patterns/`}
+            target="_blank"
+            rel="noreferrer"
+            className={TEXT_LINK}
+          >
+            an article
+          </a>{' '}
+          about how people check an AI agent’s work. Its main point: people say yes to almost everything an agent
+          asks, and they rarely read it first. So an agent should ask less often. And when it does ask, the question
+          should be quick to read and easy to answer.
+        </p>
+        <p className={`mt-4 ${TEXT}`}>
+          I built the patterns from that article as real parts. Then I added the other pieces an agent screen needs.
+        </p>
+
+        <h2 className={HEADING}>What is in it</h2>
+        <p className={`mt-3 ${TEXT}`}>The parts sit on six shelves.</p>
+      </div>
+
+      <dl className="mt-6 max-w-[800px] space-y-6">
+        {SHELVES.map((shelf) => {
+          const Icon = shelf.icon;
+          const size = shelf.items.filter((item) => item.slug).length;
+          return (
+            <div key={shelf.name} className="grid gap-x-6 gap-y-1 sm:grid-cols-[160px_minmax(0,1fr)]">
+              <dt className="flex items-center gap-3 self-start">
+                <span
+                  aria-hidden
+                  className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-[7px] bg-chip bg-gradient-to-b from-white/[0.06] to-white/0 text-soft shadow-[inset_0_1px_0_rgba(255,255,255,0.08),inset_0_0_0_1px_rgba(255,255,255,0.04),0_1px_2px_rgba(0,0,0,0.3)]"
+                >
+                  <Icon width={14} height={14} />
+                </span>
+                <span className="text-[15px] font-medium leading-6 text-ink">{shelf.name}</span>
+                <span className="text-[13px] leading-6 text-faint">{size}</span>
+              </dt>
+              <dd className="text-pretty text-[15px] leading-6 text-soft">{ON_SHELF[shelf.name]}</dd>
+            </div>
+          );
+        })}
+      </dl>
+
+      <div className="max-w-[640px]">
+        {flow && (
+          <p className={`mt-8 ${TEXT}`}>
+            Flows are whole screens built from several parts. The first is{' '}
+            <SiteLink href={flowHref(flow.slug)} className={TEXT_LINK}>
+              {flow.name}
+            </SiteLink>
+            . It shows the setup of a planning tool, from the first time you open it to the first time you come
+            back.
+          </p>
+        )}
+
+        <h2 className={HEADING}>On a part’s page</h2>
+        <p className={`mt-3 ${TEXT}`}>
+          Every part has its own page. The part at the top is live: press its buttons, drag what can be dragged. Under
+          it are the part’s states, and Replay plays it again from the start.
+        </p>
+        <p className={`mt-4 ${TEXT}`}>
+          The next tabs hold the code: one React file and one CSS file. A part imports React and lucide-react (for a
+          few line icons). It brings no design system with it and it does not call a model, so you pass in your own
+          data as props.
+        </p>
+        <p className={`mt-4 ${TEXT}`}>
+          The last tab is a prompt. It describes the part in plain words, with every state and how it moves. Paste it
+          into your coding agent and it can build the part in your own stack. The Copy prompt button at the top right
+          copies it in one click.
+        </p>
+      </div>
+
+      <Board
+        picture={parts}
+        alt="A board of parts: a bar chart answer, connected tools, a contract checklist, a run timeline and a handover to a person."
+      />
+
+      <div className="max-w-[640px]">
+        <h2 className={HEADING}>Using a part</h2>
+        <p className={`mt-3 ${TEXT}`}>
+          There is nothing to install yet. Open a part, copy its React and CSS into your project, and import it. Or
+          copy the prompt and let your coding agent write it.
+        </p>
+        <p className={`mt-4 ${TEXT}`}>
+          The colours of a part are a few variables at the top of its CSS. Change them there and the whole part
+          follows.
+        </p>
+
+        <h2 className={HEADING}>Rules the parts share</h2>
+        <ul className={`mt-3 list-disc space-y-2 pl-5 marker:text-faint ${TEXT}`}>
+          {RULES.map((rule) => (
+            <li key={rule}>{rule}</li>
+          ))}
+        </ul>
+
+        <div className="mt-10 flex flex-wrap items-center gap-3">
+          <SiteLink href="/parts/" className="site-key" data-lit="true">
+            See all {count} parts
+          </SiteLink>
+          <a
+            href={`${AUTHOR.url}/writing/human-in-the-loop-patterns/`}
+            target="_blank"
+            rel="noreferrer"
+            className="site-key"
+          >
+            Read the article
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,510 @@
+.cq {
+  --cq-surface: #1b1b1b;
+  --cq-text: #f2f2f2;
+  --cq-soft: rgba(214, 214, 214, 0.62);
+  --cq-faint: rgba(255, 255, 255, 0.36);
+  --cq-hair: rgba(255, 255, 255, 0.07);
+  --cq-ease: var(--kit-quint);
+  --cq-drawer: var(--kit-drawer);
+
+  width: 100%;
+  max-width: 420px;
+  color: var(--cq-text);
+  font-size: 14px;
+  text-align: left;
+}
+
+.cq-question {
+  margin: 0;
+  font-size: 15px;
+  line-height: 22px;
+}
+.cq-untyped {
+  opacity: 0;
+}
+.cq-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.cq-caret {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 1.1em;
+  vertical-align: -0.18em;
+}
+.cq-caret::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 1px;
+  width: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.cq-body {
+  position: relative;
+}
+
+.cq-list {
+  margin: 12px 0 0;
+  padding: 6px;
+  list-style: none;
+  border-radius: 18px;
+  background: var(--cq-surface);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  animation: cq-rise 460ms var(--cq-ease) both;
+}
+
+.cq-item {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows 320ms var(--cq-drawer),
+    opacity 240ms ease;
+}
+.cq-item[data-gone='true'] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+.cq-item-in {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  animation: cq-rise 420ms var(--cq-ease) both;
+  animation-delay: calc(var(--cq-i, 0) * 70ms + 140ms);
+}
+.cq-item:not(:first-child) .cq-item-in::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 10px;
+  left: 58px;
+  height: 1px;
+  background: var(--cq-hair);
+  transition: opacity 200ms ease;
+}
+.cq-list[data-picked='true'] .cq-item-in::before {
+  opacity: 0;
+}
+
+.cq-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  padding: 10px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--kit-hover) ease;
+}
+.cq-row-form {
+  background: rgba(255, 255, 255, 0.055);
+}
+@media (hover: hover) {
+  .cq-row:hover {
+    background: rgba(255, 255, 255, 0.055);
+  }
+}
+.cq-row:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: -2px;
+}
+.cq-row-form {
+  cursor: text;
+}
+.cq-list[data-picked='true'] .cq-row {
+  background: transparent;
+  cursor: default;
+  pointer-events: none;
+}
+
+.cq-mark {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--cq-tint, #ffffff) 16%, transparent);
+  color: var(--cq-tint, #e3e3e3);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.cq-mark-plus {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.16);
+  color: var(--cq-soft);
+}
+.cq-mark svg {
+  width: 16px;
+  height: 16px;
+}
+
+.cq-words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.cq-title {
+  font-weight: 500;
+  line-height: 20px;
+}
+.cq-hint {
+  color: var(--cq-soft);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.cq-key {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  color: var(--cq-faint);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.cq-close {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: 0 -3px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--cq-soft);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    transform 160ms var(--kit-quint);
+}
+@media (hover: hover) {
+  .cq-close:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--cq-text);
+  }
+}
+.cq-close:active {
+  transform: var(--kit-press-icon);
+}
+.cq-close:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+.cq-close svg {
+  width: 16px;
+  height: 16px;
+}
+/* Its name, beside it: after a rest of 400ms under a mouse, at once from the keyboard, never under a finger. */
+.cq-close::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 6px);
+  z-index: 5;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #0c0c0c;
+  box-shadow:
+    0 0 0 1px #3a3a3a,
+    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  color: var(--cq-text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(3px, -50%);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .cq-close:hover::after {
+    opacity: 1;
+    transform: translate(0, -50%);
+    transition:
+      opacity 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
+      transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms);
+  }
+}
+.cq-close:focus-visible::after {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+.cq-drop {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  left: 0;
+  z-index: 5;
+  padding: 6px;
+  border-radius: 16px;
+  background: #212121;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 28px 56px -20px rgba(0, 0, 0, 0.85);
+  /* Opens and leaves like the house Select: it grows from its top corner in 150ms and goes the same way. */
+  transform-origin: left top;
+  animation: cq-drop-show 150ms var(--kit-select) both;
+}
+.cq-drop[data-open='false'] {
+  pointer-events: none;
+  animation: cq-drop-hide 150ms ease-in forwards;
+}
+.cq-results {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cq-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color var(--kit-hover) ease;
+}
+/* The pointer and the arrow keys share one highlight. Only the keys draw a ring. */
+.cq-opt[aria-selected='true'] {
+  background: rgba(255, 255, 255, 0.07);
+}
+.cq-opt[data-keys='true'] {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: -2px;
+}
+.cq-opt .cq-mark {
+  width: 30px;
+  height: 30px;
+  font-size: 10.5px;
+}
+.cq-opt-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--cq-soft);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cq-opt-title b {
+  color: #fff;
+  font-weight: 600;
+}
+.cq-opt-hint {
+  flex-shrink: 0;
+  color: var(--cq-faint);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.cq-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 16px 22px;
+  text-align: center;
+}
+.cq-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--cq-soft);
+  animation: cq-rise 360ms var(--cq-ease) both;
+}
+.cq-empty-icon svg {
+  width: 20px;
+  height: 20px;
+}
+.cq-empty-title {
+  max-width: 100%;
+  margin: 12px 0 0;
+  overflow: hidden;
+  color: var(--cq-text);
+  font-weight: 500;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  animation: cq-rise 360ms var(--cq-ease) 60ms both;
+}
+.cq-empty-link {
+  margin: 4px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cq-soft);
+  font: inherit;
+  font-size: 13px;
+  line-height: 18px;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.25);
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition:
+    color var(--kit-hover) ease,
+    text-decoration-color var(--kit-hover) ease;
+  animation: cq-rise 360ms var(--cq-ease) 120ms both;
+}
+@media (hover: hover) {
+  .cq-empty-link:hover {
+    color: var(--cq-text);
+    text-decoration-color: currentColor;
+  }
+}
+.cq-empty-link:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.cq-drop-foot {
+  display: flex;
+  gap: 16px;
+  margin: 6px 10px 0;
+  padding: 9px 0 5px;
+  border-top: 1px solid var(--cq-hair);
+  color: var(--cq-faint);
+  font-size: 11.5px;
+}
+.cq-drop-foot span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.cq-drop-foot kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  font-family: inherit;
+  font-size: 10.5px;
+  line-height: 1;
+}
+/* Keys are drawn, not typed: an arrow glyph sits wherever its font puts it. */
+.cq-drop-foot kbd svg {
+  display: block;
+  width: 11px;
+  height: 11px;
+  stroke-width: 2.25;
+}
+
+.cq-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--cq-text);
+  font: inherit;
+  line-height: 20px;
+}
+.cq-input::placeholder {
+  color: var(--cq-faint);
+}
+
+.cq-check {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin-right: 1px;
+}
+.cq-check circle {
+  fill: rgba(255, 255, 255, 0.13);
+  animation: cq-fade 240ms ease both;
+}
+.cq-check path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 13;
+  animation: cq-draw 340ms var(--cq-ease) 120ms both;
+}
+
+@keyframes cq-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes cq-drop-show {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+@keyframes cq-drop-hide {
+  to {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+@keyframes cq-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes cq-draw {
+  from {
+    stroke-dashoffset: 13;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.cq[data-still='true'] *,
+.cq[data-still='true'] *::before {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cq *,
+  .cq *::before {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+}

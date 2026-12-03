@@ -1,0 +1,359 @@
+.df {
+  --df-surface: #1b1b1b;
+  --df-text: #f2f2f2;
+  --df-soft: rgba(214, 214, 214, 0.62);
+  --df-faint: rgba(255, 255, 255, 0.34);
+  --df-hair: rgba(255, 255, 255, 0.07);
+  --df-amber: #f5b544;
+  --df-green: #6ee7a0;
+  --df-ease: var(--kit-quint);
+  --df-drawer: var(--kit-drawer);
+
+  container-type: inline-size;
+  width: 100%;
+  max-width: 420px;
+  padding: 20px 20px 12px;
+  border-radius: 20px;
+  background: var(--df-surface);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  color: var(--df-text);
+  font-size: 14px;
+  text-align: left;
+  animation: df-rise 460ms var(--df-ease) both;
+}
+
+.df-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.df-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 24px;
+}
+.df-pill {
+  flex-shrink: 0;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--df-soft);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.df-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.df-disc {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--df-soft);
+}
+.df-disc svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+.df-disc[data-tone='same'] {
+  background: color-mix(in srgb, var(--df-green) 13%, transparent);
+  color: var(--df-green);
+}
+.df-case-words {
+  flex: 1;
+  min-width: 0;
+}
+.df-subject {
+  font-weight: 500;
+  line-height: 20px;
+}
+.df-detail {
+  color: var(--df-soft);
+  font-size: 13px;
+  line-height: 18px;
+}
+/* Everything to decide by sits in one box: a name for each fact, and the values in one column. */
+.df-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 6px 28px;
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 13px;
+  line-height: 20px;
+}
+.df-fact {
+  display: contents;
+}
+.df-fact dt {
+  color: var(--df-soft);
+}
+.df-fact dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The choices can be the last thing on the card, so they bring the room under them. */
+.df-part {
+  margin-top: 18px;
+  padding-bottom: 8px;
+  animation: df-tick 420ms var(--df-ease) 200ms both;
+}
+.df-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+/* Whose call it is: a heading, so it is stronger than the names of the facts above it. */
+.df-label {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  transition: color 240ms ease;
+}
+.df-confidence {
+  color: var(--df-soft);
+  font-size: 12.5px;
+  line-height: 18px;
+  animation: df-tick 380ms var(--df-ease) 300ms both;
+}
+
+/* Every call weighs the same, so the layout never leans toward one answer. */
+.df-options {
+  display: flex;
+  margin: 8px -4px 0;
+}
+.df-option,
+.df-equal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  /* A raised key: lit from above, a fine edge, and a soft shadow under it. */
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  color: var(--df-text);
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    opacity 240ms ease,
+    transform 160ms var(--df-ease);
+}
+/* The gap between the choices is their own margin, so it closes together with a choice that leaves. */
+.df-option {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0 4px;
+  overflow: hidden;
+  transition:
+    background-color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    opacity 160ms ease,
+    transform 160ms var(--df-ease),
+    flex-grow 460ms var(--df-ease),
+    margin 460ms var(--df-ease),
+    padding 460ms var(--df-ease);
+}
+@media (hover: hover) {
+  .df-option:hover:not(:disabled),
+  .df-equal:hover {
+    background-color: rgba(255, 255, 255, 0.13);
+  }
+}
+/* Pressed, the key goes down: it sinks a little and its shadow closes up. */
+.df-option:active:not(:disabled),
+.df-equal:active {
+  transform: var(--kit-press-key);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 1px rgba(0, 0, 0, 0.25),
+    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+}
+.df-option:focus-visible,
+.df-equal:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+.df-option svg {
+  display: none;
+  width: 15px;
+  height: 15px;
+}
+.df-option:disabled {
+  cursor: default;
+}
+.df-option[data-on='true'] {
+  background-color: #ececec;
+  background-image: linear-gradient(180deg, #f7f7f7, rgba(247, 247, 247, 0));
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 4px 10px -6px rgba(0, 0, 0, 0.5);
+  color: #121212;
+}
+.df-option[data-on='true'] svg {
+  display: block;
+}
+/* Once the call is made, its button takes the whole row and the others fold away under it. */
+.df-option:disabled[data-on='false'] {
+  flex-grow: 0;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+}
+
+/* The agent's call is not on the card until the person has made theirs. Then its room opens and it rises in. */
+.df-agent {
+  margin-top: 10px;
+}
+.df-agent .df-label-row {
+  animation: df-tick 380ms var(--df-ease) 120ms both;
+}
+.df-answer-text {
+  margin-top: 8px;
+  animation: df-tick 420ms var(--df-ease) 200ms both;
+}
+.df-answer-pick {
+  margin-bottom: 2px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 22px;
+}
+.df-same {
+  color: var(--df-green);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 18px;
+  animation: df-tick 380ms var(--df-ease) 300ms both;
+}
+.df-answer-why {
+  margin: 0;
+  color: var(--df-soft);
+  line-height: 21px;
+}
+
+.df-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--df-drawer);
+}
+.df-fold[data-open='true'] {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+.df-fold-in {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.df-differ {
+  margin: 14px 0 8px;
+  padding: 14px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--df-amber) 9%, transparent);
+}
+.df-differ-label {
+  color: var(--df-amber);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.df-differ-text {
+  margin-top: 2px;
+  font-weight: 500;
+  line-height: 20px;
+}
+.df-differ-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+/* On a narrow card the two answers to a difference stack, so neither label is cut. */
+@container (max-width: 330px) {
+  .df-differ-actions {
+    grid-template-columns: 1fr;
+  }
+}
+.df-row {
+  position: relative;
+  margin-top: 14px;
+  padding: 12px 0 8px;
+  outline: none;
+}
+.df-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 48px;
+  height: 1px;
+  background: var(--df-hair);
+}
+
+@keyframes df-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes df-tick {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+
+.df[data-still='true'],
+.df[data-still='true'] * {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .df,
+  .df * {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}

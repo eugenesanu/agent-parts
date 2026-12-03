@@ -1,0 +1,529 @@
+.aa {
+  --aa-text: #f2f2f2;
+  --aa-soft: rgba(214, 214, 214, 0.62);
+  --aa-dim: rgba(255, 255, 255, 0.46);
+  --aa-faint: rgba(255, 255, 255, 0.36);
+  --aa-green: #6ee7a0;
+  /* What enters or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
+  --aa-out: var(--kit-quint);
+  /* Height: the curve of a drawer. */
+  --aa-drawer: var(--kit-drawer);
+
+  width: 100%;
+  color: var(--aa-text);
+  font-size: 13px;
+  line-height: 20px;
+  text-align: left;
+  animation: aa-in 380ms var(--aa-out) backwards;
+}
+
+/* The row ---------------------------------------------------------------- */
+
+/* The first icon stands on the edge of the text above it: the row is pulled out by the button's own inset. */
+.aa-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0 -6px;
+}
+
+/* A button is its icon. Right after a press it also says what it did, and then goes quiet again. */
+.aa-btn {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  height: 28px;
+  min-width: 28px;
+  margin: 0;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--aa-dim);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    transform 160ms var(--aa-out);
+}
+/* A press is answered at once, before anything else moves. */
+.aa-btn:active {
+  transform: var(--kit-press-icon);
+}
+.aa-btn:focus-visible,
+.aa-chip:focus-visible,
+.aa-x:focus-visible,
+.aa-send:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+.aa-btn[aria-pressed='true'],
+.aa-btn[data-said='true'] {
+  color: var(--aa-text);
+}
+
+.aa-icon {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+}
+.aa-icon > * {
+  grid-area: 1 / 1;
+}
+.aa-icon svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.8;
+  transition:
+    opacity 160ms ease,
+    transform 300ms var(--aa-out),
+    fill-opacity 160ms ease;
+}
+/* A verdict that was given is a filled thumb. */
+.aa-btn[aria-pressed] .aa-icon svg {
+  fill: currentColor;
+  fill-opacity: 0;
+}
+.aa-btn[aria-pressed='true'] .aa-icon svg {
+  fill-opacity: 0.92;
+}
+/* Another try: the arrow makes one turn under the press. */
+.aa-retry:active .aa-icon svg {
+  transform: rotate(90deg);
+}
+
+/* Copied: the copy icon swaps to a green check, and back. The old icon shrinks and blurs out while the new one
+   grows and sharpens in, both in the same cell, so nothing in the row moves and no word is added. */
+.aa-swap {
+  display: inline-grid;
+  place-items: center;
+}
+.aa-swap-layer {
+  display: flex;
+  grid-area: 1 / 1;
+  align-items: center;
+  justify-content: center;
+}
+.aa-swap-in {
+  animation: aa-swap-in 250ms var(--aa-drawer) both;
+}
+.aa-swap-out {
+  pointer-events: none;
+  animation: aa-swap-out 200ms var(--aa-drawer) both;
+}
+.aa-copied {
+  color: var(--aa-green);
+}
+.aa-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The word a button says. It makes its own room, so the buttons after it glide over instead of jumping. */
+.aa-say {
+  display: grid;
+  grid-template-columns: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-columns 300ms var(--aa-drawer),
+    opacity 170ms var(--kit-exit);
+}
+.aa-say[data-on='true'] {
+  grid-template-columns: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-columns 380ms var(--aa-drawer),
+    opacity 340ms var(--aa-out) 60ms;
+}
+.aa-say-in {
+  min-width: 0;
+  overflow: hidden;
+  padding-left: 6px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.aa-say[data-on='false'] .aa-say-in {
+  padding-left: 0;
+}
+
+/* The name of a button, over it. One label serves the whole row. The first time, it waits until the pointer
+   has rested a moment, then rises in. After that it is warm: on the next button it shows at once, and glides there.
+   Leave the row for a moment and the wait is back. Near black with a solid edge, so it stands clear of what is behind it. */
+.aa-tip {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  left: 0;
+  z-index: 2;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #0c0c0c;
+  box-shadow:
+    0 0 0 1px #3a3a3a,
+    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  color: var(--aa-text);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+  transition: left 200ms var(--aa-out);
+  animation: aa-tip-in 200ms var(--aa-out) backwards;
+}
+
+/* The versions, at the far end: which one is shown, and a way to the others. */
+.aa-pager {
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+  animation: aa-in 380ms var(--aa-out) backwards;
+}
+.aa-count {
+  padding: 0 2px;
+  color: var(--aa-dim);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .aa-btn:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--aa-text);
+  }
+  .aa-chip:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+  }
+  .aa-x:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--aa-text);
+  }
+  .aa-send[data-ready='true']:hover {
+    background-color: #d2d2d2;
+  }
+}
+/* A finger has no hover: the buttons get more room to be hit. */
+@media (hover: none) {
+  .aa-row {
+    gap: 6px;
+    margin: 0 -10px;
+  }
+  .aa-btn {
+    height: 36px;
+    min-width: 36px;
+    padding: 0 10px;
+  }
+}
+
+/* Why it was bad ---------------------------------------------------------- */
+
+.aa-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--aa-drawer);
+}
+.aa-fold[data-open='true'] {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+.aa-fold-in {
+  min-height: 0;
+  overflow: hidden;
+}
+.aa-fold > .aa-fold-in > * {
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+.aa-fold[data-open='true'] > .aa-fold-in > * {
+  opacity: 1;
+  transition: opacity 320ms var(--aa-out) 70ms;
+}
+
+/* One quiet box, no border. */
+.aa-panel {
+  margin-top: 8px;
+  padding: 11px 12px 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.045);
+}
+.aa-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 9px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.aa-x {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: -2px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--aa-faint);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease;
+}
+.aa-x svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+/* Its name, beside it: after a rest of 400ms under a mouse, at once from the keyboard, never under a finger. */
+.aa-x::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 6px);
+  z-index: 5;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #0c0c0c;
+  box-shadow:
+    0 0 0 1px #3a3a3a,
+    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  color: var(--aa-text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(3px, -50%);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .aa-x:hover::after {
+    opacity: 1;
+    transform: translate(0, -50%);
+    transition:
+      opacity 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
+      transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms);
+  }
+}
+.aa-x:focus-visible::after {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+/* The reasons: each one a whole press. */
+.aa-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  animation: aa-in 320ms var(--aa-out) backwards;
+}
+/* A raised chip, like every other chip in the library. */
+.aa-chip {
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, 0.07);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.25);
+  color: var(--aa-text);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    transform 160ms var(--aa-out);
+}
+.aa-chip:active {
+  transform: var(--kit-press-chip);
+}
+
+/* Something else: one line to type in, and a round button that lights once there is text. */
+.aa-write {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  animation: aa-in 320ms var(--aa-out) backwards;
+}
+.aa-input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 10px;
+  outline: 0;
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: 0 0 0 1px transparent;
+  color: var(--aa-text);
+  caret-color: #fff;
+  font: inherit;
+  transition: box-shadow var(--kit-hover) ease;
+}
+.aa-input::placeholder {
+  color: var(--aa-faint);
+}
+.aa-input:focus {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+.aa-send {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.08);
+  color: var(--aa-faint);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    transform 160ms var(--aa-out);
+}
+.aa-send svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+.aa-send[data-ready='true'] {
+  background-color: #ececec;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 1px 2px rgba(0, 0, 0, 0.3);
+  color: #121212;
+}
+/* Its name, over it: after a rest of 400ms under a mouse, at once from the keyboard, never under a finger. */
+.aa-send::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  z-index: 5;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #0c0c0c;
+  box-shadow:
+    0 0 0 1px #3a3a3a,
+    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  color: var(--aa-text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 3px);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .aa-send:hover::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    transition:
+      opacity 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
+      transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms);
+  }
+}
+.aa-send:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.aa-send:active {
+  transform: var(--kit-press-icon);
+}
+
+@keyframes aa-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes aa-tip-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 3px);
+  }
+}
+@keyframes aa-swap-in {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+}
+@keyframes aa-swap-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.5);
+    filter: blur(4px);
+  }
+}
+
+/* A picture: no motion. */
+.aa[data-still='true'],
+.aa[data-still='true'] *,
+.aa[data-still='true'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+/* With no motion the icon that left would never finish leaving. */
+.aa[data-still='true'] .aa-swap-out {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aa,
+  .aa *,
+  .aa *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}

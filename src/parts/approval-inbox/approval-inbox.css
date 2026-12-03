@@ -1,0 +1,549 @@
+.ap {
+  --ap-text: #f2f2f2;
+  --ap-soft: rgba(214, 214, 214, 0.62);
+  --ap-faint: rgba(255, 255, 255, 0.36);
+  --ap-amber: #f5b544;
+  --ap-green: #6ee7a0;
+  /* What arrives or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
+  --ap-out: var(--kit-quint);
+  /* Height: the curve of a drawer. */
+  --ap-drawer: var(--kit-drawer);
+  /* What leaves: short, and it starts at once. */
+  --ap-leave: var(--kit-exit);
+
+  /* Every card has the same height, so the stack and the list can be laid out without measuring. */
+  --ap-h: 124px;
+  /* How much of each card behind shows under the one in front. */
+  --ap-peek: 10px;
+  --ap-gap: 8px;
+
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  color: var(--ap-text);
+  font-size: 14px;
+  text-align: left;
+  animation: ap-in 460ms var(--ap-out) backwards;
+}
+
+.ap-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The head ---------------------------------------------------------------- */
+
+.ap-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 24px;
+  margin-bottom: 14px;
+  padding: 0 4px;
+}
+.ap-head-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.ap-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 24px;
+}
+.ap-count {
+  flex-shrink: 0;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--ap-amber) 13%, transparent);
+  color: var(--ap-amber);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 22px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  transition:
+    opacity 200ms ease,
+    transform 340ms var(--ap-out);
+}
+.ap-count[data-on='false'] {
+  opacity: 0;
+  transform: scale(0.8);
+}
+
+.ap-roll {
+  --ap-shift: -6px;
+  position: relative;
+  display: inline-block;
+}
+.ap-roll[data-down='false'] {
+  --ap-shift: 6px;
+}
+.ap-roll-now {
+  display: inline-block;
+}
+.ap-roll-now[data-fresh='true'] {
+  animation: ap-roll-in 320ms var(--ap-out) 40ms backwards;
+}
+.ap-roll-gone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  animation: ap-roll-out 180ms var(--ap-leave) forwards;
+}
+
+.ap-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  margin: 0 -8px 0 0;
+  padding: 0 6px 0 8px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--ap-soft);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 20px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    opacity 200ms ease,
+    transform 160ms var(--ap-out);
+}
+.ap-toggle svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+  transition: transform 260ms var(--ap-out);
+}
+.ap-toggle[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.ap-toggle[data-on='false'] {
+  opacity: 0;
+  pointer-events: none;
+}
+.ap-toggle:active {
+  transform: var(--kit-press-chip);
+}
+
+/* The stack --------------------------------------------------------------- */
+
+/* As tall as one card and the slivers of two more. Spread, as tall as all of them in a list. */
+.ap-area {
+  position: relative;
+  height: calc(var(--ap-h) + min(max(var(--ap-n) - 1, 0), 2) * var(--ap-peek));
+  transition: height 460ms var(--ap-drawer);
+}
+.ap[data-open='true'] .ap-area {
+  height: calc(max(var(--ap-n), 1) * var(--ap-h) + max(var(--ap-n) - 1, 0) * var(--ap-gap));
+}
+.ap-cards {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A card's place comes from one number: how many still wait before it. In the stack each one sits
+   a little lower and smaller than the one in front. In the list each one has a row of its own. */
+.ap-card {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: calc(10 - var(--ap-i));
+  height: var(--ap-h);
+  border-radius: 20px;
+  background-color: #1d1d1d;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0) 45%);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    0 12px 24px -14px rgba(0, 0, 0, 0.7);
+  transform: translateY(calc(min(var(--ap-i), 2) * var(--ap-peek))) scale(calc(1 - min(var(--ap-i), 2) * 0.05));
+  transform-origin: center bottom;
+  transition:
+    transform 460ms var(--ap-out),
+    translate 460ms var(--ap-out),
+    scale 460ms var(--ap-out),
+    opacity 300ms ease,
+    visibility 0s;
+}
+.ap[data-open='true'] .ap-card {
+  transform: translateY(calc(var(--ap-i) * (var(--ap-h) + var(--ap-gap)))) scale(1);
+}
+/* The stack shows three cards. The ones further back wait unseen until there is room. */
+.ap:not([data-open='true']) .ap-card[data-deep='true'] {
+  opacity: 0;
+}
+/* A card further back is darker, as if in the shade of the one in front. */
+.ap-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #121212;
+  opacity: calc(min(var(--ap-i), 2) * 0.16);
+  pointer-events: none;
+  transition: opacity 460ms var(--ap-out);
+}
+.ap[data-open='true'] .ap-card::after {
+  opacity: 0;
+}
+
+/* A decided card is lifted off the pile. It stays in the page, unseen, so an undo can put it back
+   the way it left. */
+.ap-card:not([data-state='waiting']) {
+  z-index: 20;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  translate: 0 -24px;
+  scale: 0.97;
+  transition:
+    transform 460ms var(--ap-out),
+    translate 300ms var(--ap-leave),
+    scale 300ms var(--ap-leave),
+    opacity 220ms ease,
+    visibility 0s linear 300ms;
+}
+
+/* Only the card in front shows its words. The one behind gets them as it moves up. */
+.ap-in {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  padding: 16px;
+  box-sizing: border-box;
+  transition: opacity 140ms ease;
+}
+.ap-card[data-top='false'] .ap-in {
+  opacity: 0;
+}
+.ap-card[data-top='true'] .ap-in,
+.ap[data-open='true'] .ap-card .ap-in {
+  opacity: 1;
+  transition: opacity 300ms ease 90ms;
+}
+
+.ap-what {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ap-disc {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--ap-soft);
+}
+.ap-disc svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+.ap-words {
+  flex: 1;
+  min-width: 0;
+}
+.ap-name,
+.ap-detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ap-name {
+  font-weight: 500;
+  line-height: 20px;
+}
+.ap-detail {
+  color: var(--ap-soft);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/* Approve and Decline weigh the same. Each is a raised key: lit from above, with a soft shadow under it. */
+.ap-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.ap-btn {
+  height: 40px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  color: var(--ap-text);
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease,
+    transform 160ms var(--ap-out);
+}
+/* Pressed, the key goes down at once: it sinks a little and its shadow closes up. */
+.ap-btn:active {
+  transform: var(--kit-press-key);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 1px rgba(0, 0, 0, 0.25),
+    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+}
+@media (hover: hover) {
+  .ap-btn:hover {
+    background-color: rgba(255, 255, 255, 0.13);
+  }
+  .ap-toggle:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--ap-text);
+  }
+}
+.ap-btn:focus-visible,
+.ap-toggle:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+/* Nothing left: it says so, in the room the last card had. */
+.ap-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease;
+}
+.ap[data-empty='true'] .ap-empty {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 340ms var(--ap-out) 200ms,
+    transform 460ms var(--ap-out) 200ms;
+}
+.ap-empty-disc {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 10px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ap-green) 13%, transparent);
+  color: var(--ap-green);
+}
+.ap-empty-disc svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+.ap-empty-disc path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0s 200ms;
+}
+.ap[data-empty='true'] .ap-empty-disc path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 460ms var(--ap-out) 380ms;
+}
+.ap-empty-title {
+  font-weight: 500;
+  line-height: 20px;
+}
+.ap-empty-note {
+  color: var(--ap-soft);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/* The foot: the last decision, with a way back -------------------------------- */
+
+.ap-foot {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--ap-drawer);
+}
+.ap-foot[data-on='true'] {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+.ap-foot-in {
+  min-height: 0;
+  overflow: hidden;
+}
+.ap-last {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 4px 8px;
+  color: var(--ap-soft);
+  font-size: 13px;
+  line-height: 20px;
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+.ap-foot[data-on='true'] .ap-last {
+  opacity: 1;
+  transition: opacity 320ms var(--ap-out) 70ms;
+}
+.ap-last-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  animation: ap-in 340ms var(--ap-out) backwards;
+}
+.ap-last-text b {
+  color: var(--ap-text);
+  font-weight: 500;
+}
+/* The way back is the library's one undo: the small raised key with its icon. */
+.ap-undo {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 9px;
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  color: var(--ap-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease,
+    transform 160ms var(--kit-quint);
+}
+.ap-undo svg {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+}
+.ap-undo[data-lit='true'] {
+  background-color: #ececec;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 4px 10px -6px rgba(0, 0, 0, 0.5);
+  color: #121212;
+}
+@media (hover: hover) {
+  .ap-undo:hover {
+    background-color: rgba(255, 255, 255, 0.13);
+  }
+  .ap-undo[data-lit='true']:hover {
+    background-color: #d2d2d2;
+  }
+}
+.ap-undo:active {
+  transform: var(--kit-press-key);
+}
+.ap-undo:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+@keyframes ap-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes ap-roll-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--ap-shift));
+  }
+}
+@keyframes ap-roll-out {
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--ap-shift) * -1));
+  }
+}
+
+.ap[data-still='true'],
+.ap[data-still='true'] *,
+.ap[data-still='true'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+.ap[data-still='true'] .ap-roll-gone {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ap,
+  .ap *,
+  .ap *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+  .ap-card:not([data-state='waiting']) {
+    translate: none;
+    scale: none;
+  }
+}

@@ -1,0 +1,479 @@
+.sp {
+  --sp-surface: #1b1b1b;
+  --sp-text: #f2f2f2;
+  --sp-soft: rgba(214, 214, 214, 0.62);
+  --sp-faint: rgba(255, 255, 255, 0.36);
+  --sp-green: #6ee7a0;
+  /* The one accent: a step that waits for a person. */
+  --sp-amber: #e6c27a;
+  --sp-red: #f29a9a;
+  /* The failed disc is tinted with a deeper red than its cross. */
+  --sp-red-fill: #ff6b5e;
+  /* What arrives or settles: quick off the mark, then a long soft landing. */
+  --sp-out: var(--kit-quint);
+  /* Height: the curve of a drawer. */
+  --sp-drawer: var(--kit-drawer);
+
+  width: 100%;
+  max-width: 420px;
+  padding: 20px 20px 8px;
+  box-sizing: border-box;
+  border-radius: 20px;
+  background: var(--sp-surface);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  color: var(--sp-text);
+  font-size: 14px;
+  text-align: left;
+  animation: sp-in 460ms var(--sp-out) backwards;
+}
+
+.sp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sp-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 24px;
+}
+/* The corner counts the runs that wait for you; with none waiting, the ones still going; then it turns green. */
+.sp-pill {
+  flex-shrink: 0;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--sp-soft);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  white-space: nowrap;
+  transition:
+    background-color 300ms ease,
+    color 300ms ease;
+}
+.sp-pill[data-kind='waiting'] {
+  background: color-mix(in srgb, var(--sp-amber) 13%, transparent);
+  color: var(--sp-amber);
+}
+.sp-pill[data-kind='done'] {
+  background: color-mix(in srgb, var(--sp-green) 13%, transparent);
+  color: var(--sp-green);
+}
+/* No ring: it is not a control. Focus reaches it from code, after the last Approve folds away, or from a click. */
+.sp-pill:focus {
+  outline: none;
+}
+.sp-pill-words {
+  display: inline-block;
+  animation: sp-in 340ms var(--sp-out) 60ms backwards;
+}
+.sp-sub {
+  margin-top: 2px;
+  color: var(--sp-soft);
+  line-height: 20px;
+}
+
+/* The runs ---------------------------------------------------------------------
+   Name over its line on the left; the steps on the right, all in one column so they read down the list. */
+
+.sp-runs {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  container-type: inline-size;
+}
+.sp-run {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 16px;
+  row-gap: 2px;
+  padding: 12px 0;
+  animation: sp-in 460ms var(--sp-out) backwards;
+  animation-delay: calc(80ms + var(--sp-i) * var(--kit-stagger));
+}
+.sp-run + .sp-run {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.sp-name {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Each step a mark, joined to the next by a short line that lights once the run has passed. */
+.sp-steps {
+  display: flex;
+  /* Level with the middle of the name and its line, not with the name alone. */
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  align-items: center;
+  align-self: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sp-step {
+  display: flex;
+  align-items: center;
+}
+.sp-link {
+  width: 8px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.12);
+  transition: background-color 300ms ease;
+}
+.sp-link[data-lit='true'] {
+  background: rgba(255, 255, 255, 0.42);
+}
+.sp-dot {
+  position: relative;
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+/* Its name and state, over it: after a rest of 400ms under a mouse, never under a finger. */
+.sp-dot::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  z-index: 5;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #0c0c0c;
+  box-shadow:
+    0 0 0 1px #3a3a3a,
+    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  color: var(--sp-text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 3px);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+/* The last marks sit at the card's right edge: their names line up with it instead of hanging out past it. */
+.sp-step:nth-last-child(-n + 2) .sp-dot::after {
+  right: -4px;
+  left: auto;
+  transform: translateY(3px);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sp-dot:hover::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    transition:
+      opacity 200ms var(--sp-out) var(--kit-tip-wait, 400ms),
+      transform 200ms var(--sp-out) var(--kit-tip-wait, 400ms);
+  }
+  .sp-step:nth-last-child(-n + 2) .sp-dot:hover::after {
+    transform: none;
+  }
+}
+/* Under the keyboard the name shows at once, with the same look. */
+.sp-dot:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  transition:
+    opacity 200ms var(--sp-out),
+    transform 200ms var(--sp-out);
+}
+.sp-step:nth-last-child(-n + 2) .sp-dot:focus-visible::after {
+  transform: none;
+}
+.sp-dot:focus-visible {
+  border-radius: 50%;
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+/* Once one name has shown, the next shows at once, until the pointer has been away for 300ms. */
+.sp-runs {
+  transition: --kit-tip-wait 0s 300ms;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sp-runs:hover {
+    --kit-tip-wait: 0ms;
+    transition-delay: 400ms;
+  }
+}
+
+/* The line under the name: grey while it runs or rests, amber while it waits for you. */
+.sp-line {
+  grid-row: 2;
+  grid-column: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--sp-soft);
+  line-height: 20px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  transition: color 300ms ease;
+}
+.sp-line[data-state='waiting'] {
+  color: var(--sp-amber);
+}
+.sp-letter {
+  animation: sp-letter 1ms linear backwards;
+  animation-delay: calc(var(--sp-k) * var(--sp-tick));
+}
+
+/* On a narrow card the marks keep to the name's row, so the line may run under them and no word is cut. */
+@container (max-width: 340px) {
+  .sp-steps {
+    grid-row: 1;
+  }
+  .sp-line {
+    grid-column: 1 / -1;
+  }
+}
+
+/* The key's block: it makes its own room under the line, then rises into it. Leaving, it fades first and the room closes after. */
+.sp-fold {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-rows: 0fr;
+  /* Takes back the gap the grid leaves above it, so a closed fold adds nothing. */
+  margin-top: -2px;
+  transition: grid-template-rows 320ms var(--sp-drawer);
+}
+.sp-fold[data-open='true'] {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+.sp-fold-in {
+  min-height: 0;
+  /* Room for the key's shadow and focus ring, which the fold would cut off. */
+  margin: 0 -6px -6px;
+  padding: 0 6px 6px;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease;
+}
+.sp-fold[data-open='true'] > .sp-fold-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 320ms var(--sp-out) 70ms,
+    transform 440ms var(--sp-out) 70ms;
+}
+
+/* A raised key at the small size. */
+.sp-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  margin-top: 10px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 9px;
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  color: var(--sp-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease,
+    transform 160ms var(--sp-out);
+}
+@media (hover: hover) {
+  .sp-key:hover {
+    background-color: rgba(255, 255, 255, 0.13);
+  }
+}
+.sp-key:active {
+  transform: var(--kit-press-key);
+}
+.sp-key:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+/* The marks ---------------------------------------------------------------------
+   Not started is a faint ring; running, a white arc that turns; waits for you, an amber disc with a pause;
+   done, a soft disc with a tick; failed, a red disc with a cross; skipped, a ring with a dash.
+   A mark that changes draws itself in; the ones already there on arrival just sit. */
+
+.sp-mark {
+  display: block;
+  width: 18px;
+  height: 18px;
+  overflow: visible;
+}
+.sp-mark circle,
+.sp-mark path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sp-ring {
+  stroke: rgba(255, 255, 255, 0.22);
+  stroke-width: 1.5;
+}
+.sp-track {
+  stroke: rgba(255, 255, 255, 0.14);
+  stroke-width: 1.5;
+}
+.sp-arc {
+  stroke: #fff;
+  stroke-width: 1.5;
+  stroke-dasharray: 13 38.84;
+  transform-origin: 10px 10px;
+  animation: sp-spin 800ms linear infinite;
+}
+.sp-mark .sp-disc {
+  fill: rgba(255, 255, 255, 0.13);
+}
+.sp-draw {
+  stroke: #fff;
+  stroke-width: 1.6;
+  stroke-dasharray: 1;
+}
+.sp-mark[data-state='waiting'] .sp-disc {
+  fill: color-mix(in srgb, var(--sp-amber) 17%, transparent);
+}
+.sp-bars {
+  stroke: var(--sp-amber);
+  stroke-width: 1.8;
+}
+.sp-mark[data-state='failed'] .sp-disc {
+  fill: color-mix(in srgb, var(--sp-red-fill) 17%, transparent);
+}
+.sp-mark[data-state='failed'] .sp-draw {
+  stroke: var(--sp-red);
+}
+.sp-dash {
+  stroke: rgba(255, 255, 255, 0.5);
+  stroke-width: 1.6;
+}
+
+.sp-mark[data-fresh='true'] {
+  animation: sp-pop 300ms var(--sp-out) backwards;
+}
+.sp-mark[data-fresh='true'] .sp-draw {
+  animation: sp-draw 320ms var(--sp-out) 120ms backwards;
+}
+.sp-mark[data-fresh='true'] .sp-draw + .sp-draw {
+  animation-delay: 200ms;
+}
+/* A step that waits for you breathes once on arrival, then holds still: the amber is enough. */
+.sp-mark[data-fresh='true'][data-state='waiting'] .sp-disc {
+  animation: sp-halo 900ms ease-out 200ms backwards;
+}
+.sp-mark[data-fresh='true'][data-state='failed'] {
+  animation:
+    sp-pop 300ms var(--sp-out) backwards,
+    sp-shake 400ms ease-in-out 120ms;
+}
+
+.sp-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes sp-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes sp-letter {
+  from {
+    visibility: hidden;
+  }
+}
+@keyframes sp-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes sp-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes sp-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes sp-halo {
+  0% {
+    fill: color-mix(in srgb, var(--sp-amber) 45%, transparent);
+  }
+}
+@keyframes sp-shake {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: translateX(-2px);
+  }
+  50% {
+    transform: translateX(2px);
+  }
+  75% {
+    transform: translateX(-1px);
+  }
+}
+
+/* A picture: no motion, the turning arc caught where it starts. */
+.sp[data-still='true'],
+.sp[data-still='true'] *,
+.sp[data-still='true'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp,
+  .sp *,
+  .sp *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}

@@ -1,0 +1,655 @@
+/* The bright band of the shimmer. Registered as a colour so it can fade out when a step ends,
+   instead of the shimmer being cut off. */
+@property --tl-peak {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ffffff;
+}
+
+.tl {
+  --tl-text: #f2f2f2;
+  --tl-soft: rgba(214, 214, 214, 0.62);
+  --tl-faint: rgba(255, 255, 255, 0.36);
+  --tl-peak: #ffffff;
+  /* What enters or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
+  --tl-out: var(--kit-quint);
+  /* Height: the curve of a drawer, so the trail starts to move the moment it is asked to. */
+  --tl-drawer: var(--kit-drawer);
+  /* What leaves goes faster than what arrives. */
+  --tl-leave: var(--kit-exit);
+
+  width: 100%;
+  color: var(--tl-text);
+  font-size: 15px;
+  line-height: 22px;
+  text-align: left;
+  animation: tl-in 380ms var(--tl-out) backwards;
+}
+
+.tl-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The line ---------------------------------------------------------------- */
+
+/* The line at the left, Stop at the far end. Stop never moves, whatever the words do. */
+.tl-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 26px;
+}
+/* The tint reaches past the words, the words stay on the column of the text under them. */
+.tl-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: -4px -8px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    transform 160ms var(--tl-out);
+}
+.tl-line:disabled {
+  cursor: default;
+}
+@media (hover: hover) {
+  .tl-line:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .tl-line:hover:not(:disabled) .tl-text,
+  .tl-line:hover:not(:disabled) .tl-chev {
+    color: var(--tl-text);
+  }
+  .tl-stop:hover {
+    background-color: rgba(255, 255, 255, 0.13);
+  }
+}
+/* A press is answered at once, before anything else moves. */
+.tl-line:active:not(:disabled) {
+  transform: var(--kit-press-row);
+}
+.tl-line:focus-visible,
+.tl-stop:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+/* The mark: a brain drawn in dotted lines, with a wave of light running through it while it thinks, and a check once it is done. */
+.tl-glyph {
+  position: relative;
+  flex-shrink: 0;
+  width: 24px;
+  height: 20px;
+}
+.tl-brain,
+.tl-check,
+.tl-halt {
+  position: absolute;
+  inset: 0;
+  transition:
+    opacity 200ms ease,
+    transform 340ms var(--tl-out);
+}
+.tl-brain {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* Every line is a row of round dots: dashes of no length with round ends. */
+.tl-brain path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-dasharray: 0 2.55;
+  opacity: 0.32;
+  animation: tl-dot 1500ms ease-in-out infinite;
+  animation-delay: calc(var(--tl-d) * 220ms);
+}
+.tl-check,
+.tl-halt {
+  opacity: 0;
+  transform: scale(0.6);
+}
+.tl-check {
+  inset: 2px 4px;
+  display: block;
+  color: var(--tl-soft);
+}
+.tl-check path,
+.tl-mark-check path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 420ms var(--tl-out) 140ms;
+}
+.tl-halt {
+  inset: 6px 8px;
+  border-radius: 2.5px;
+  background: var(--tl-faint);
+}
+.tl:not([data-status='thinking']) .tl-brain {
+  opacity: 0;
+  transform: scale(0.6);
+}
+.tl:not([data-status='thinking']) .tl-brain path {
+  animation-play-state: paused;
+}
+.tl[data-status='done'] .tl-check,
+.tl[data-status='stopped'] .tl-halt {
+  opacity: 1;
+  transform: none;
+  transition-delay: 90ms;
+}
+.tl[data-status='done'] .tl-check path {
+  stroke-dashoffset: 0;
+}
+
+/* The words. Room above and under them, so a line on its way in or out is not cut. */
+.tl-text {
+  min-width: 0;
+  margin: -6px 0;
+  padding: 6px 0;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: color var(--kit-hover) ease;
+}
+.tl:not([data-status='thinking']) .tl-text {
+  color: var(--tl-soft);
+}
+
+.tl-swap {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+.tl-swap[data-fit='true'] {
+  transition: width 340ms var(--tl-out);
+}
+.tl-swap-now {
+  display: inline-block;
+}
+.tl-swap-now[data-fresh='true'] {
+  animation: tl-in 340ms var(--tl-out) 60ms backwards;
+}
+.tl-swap-gone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  user-select: none;
+  animation: tl-out 170ms var(--tl-leave) forwards;
+}
+
+/* A soft band of light that crosses the words, then rests for as long as it took to cross. */
+.tl-shine {
+  background-image: linear-gradient(
+    100deg,
+    var(--tl-soft) 36%,
+    var(--tl-peak, #fff) 50%,
+    var(--tl-soft) 64%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.tl-swap-now[data-shine='true'] {
+  animation: tl-shimmer 2200ms linear infinite;
+}
+.tl-swap-now[data-shine='true'][data-fresh='true'] {
+  animation:
+    tl-in 340ms var(--tl-out) 60ms backwards,
+    tl-shimmer 2200ms linear infinite;
+}
+.tl-swap-gone[data-shine='true'] {
+  animation:
+    tl-out 170ms var(--tl-leave) forwards,
+    tl-shimmer 2200ms linear infinite;
+}
+/* A status line types its new words in, one letter after the other, and the old ones go at once. */
+.tl-swap-now[data-typed='true'] {
+  animation: none;
+}
+.tl-swap-now[data-typed='true'][data-shine='true'] {
+  animation: tl-shimmer 2200ms linear infinite;
+}
+.tl-letter {
+  animation: tl-letter 1ms linear backwards;
+  animation-delay: calc(var(--tl-k) * var(--tl-tick));
+}
+
+/* The seconds. They close up when the count moves into the words ("Thought for 7s"). */
+.tl-time {
+  display: grid;
+  flex-shrink: 0;
+  grid-template-columns: 1fr;
+  color: var(--tl-faint);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  transition:
+    grid-template-columns 340ms var(--tl-out),
+    margin-left 340ms var(--tl-out),
+    opacity 180ms ease;
+}
+.tl-time[data-on='false'] {
+  grid-template-columns: 0fr;
+  margin-left: -8px;
+  opacity: 0;
+}
+.tl-time-in {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.tl-time .tl-swap-now[data-fresh='true'] {
+  animation-duration: 300ms;
+  animation-delay: 30ms;
+}
+
+.tl-chev {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  color: var(--tl-faint);
+  transition:
+    transform 260ms var(--tl-out),
+    opacity 200ms ease,
+    color var(--kit-hover) ease;
+}
+.tl-chev[data-on='false'] {
+  opacity: 0;
+}
+.tl-chev[data-open='true'] {
+  transform: rotate(180deg);
+}
+
+/* Stop is a real button with its word on it: a raised key, lit a little from above. */
+.tl-stop {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  margin: -1px 0;
+  padding: 0 11px 0 9px;
+  border: 0;
+  border-radius: 9px;
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  color: var(--tl-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease,
+    opacity 180ms ease,
+    transform 200ms var(--tl-out);
+}
+.tl-stop i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: currentColor;
+}
+.tl-stop:active {
+  transform: var(--kit-press-key);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 1px rgba(0, 0, 0, 0.25),
+    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+}
+.tl-stop[data-on='false'] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The trail --------------------------------------------------------------- */
+
+.tl-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--tl-drawer);
+}
+.tl-fold[data-open='true'] {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+.tl-fold-in {
+  min-height: 0;
+  overflow: hidden;
+}
+.tl-trail {
+  margin: 0;
+  padding: 8px 0 2px;
+  list-style: none;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* While it thinks, the trail is about now. The steps before the last finished one tuck away behind one row,
+   "2 earlier steps", which opens them again. */
+.tl-earlier {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--tl-drawer);
+}
+.tl-earlier[data-on='true'] {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+.tl-earlier-in {
+  min-height: 0;
+  overflow: hidden;
+}
+.tl-earlier-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+  margin: 1px 0;
+  padding: 0 8px 0 0;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--tl-soft);
+  font: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    transform 160ms var(--tl-out);
+}
+.tl-earlier-btn:active {
+  transform: var(--kit-press-chip);
+}
+/* As wide as the column of marks, so it sits over them. */
+.tl-earlier-chev {
+  flex-shrink: 0;
+  width: 24px;
+  height: 14px;
+  transition: transform 260ms var(--tl-out);
+}
+.tl-earlier-chev[data-open='true'] {
+  transform: rotate(180deg);
+}
+@media (hover: hover) {
+  .tl-earlier-btn:hover {
+    background-color: rgba(255, 255, 255, 0.06);
+    color: var(--tl-text);
+  }
+}
+.tl-earlier-btn:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 0;
+}
+
+.tl-step {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 440ms var(--tl-drawer);
+}
+.tl-step[data-tucked='true'] {
+  grid-template-rows: 0fr;
+  transition-duration: 320ms;
+}
+.tl-step[data-tucked='true']::after {
+  display: none;
+}
+.tl-fold[data-open='true'] .tl-step[data-tucked='true'] > .tl-step-in {
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+/* A step that arrives makes its own room first, then its words rise into it. */
+.tl-step[data-new='true'] {
+  animation: tl-grow 420ms var(--tl-drawer) backwards;
+}
+.tl-step[data-new='true'] .tl-step-row {
+  animation: tl-in 420ms var(--tl-out) 90ms backwards;
+}
+/* The rail runs from a step's mark down to the next one, and is drawn when that one arrives. */
+.tl-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 22px;
+  bottom: -6px;
+  left: 11px;
+  width: 2px;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.1);
+  transform-origin: top;
+  animation: tl-rail 420ms var(--tl-out) backwards;
+}
+
+/* Opening, the steps come in one after the other from the top. Closing, they all go at once and fast. */
+.tl-step-in {
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity 150ms ease,
+    transform 150ms ease;
+}
+.tl-fold[data-open='true'] .tl-step-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 320ms var(--tl-out) calc(50ms + min(var(--tl-i), 8) * 32ms),
+    transform 440ms var(--tl-out) calc(50ms + min(var(--tl-i), 8) * 32ms);
+}
+.tl-step-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 4px 0;
+}
+
+.tl-mark {
+  position: relative;
+  flex-shrink: 0;
+  width: 24px;
+  height: 20px;
+}
+.tl-mark > * {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  opacity: 0;
+  transform: scale(0.5);
+  transition:
+    opacity 200ms ease,
+    transform 340ms var(--tl-out);
+}
+.tl-mark-live {
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+}
+.tl-mark-live i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--tl-text);
+  animation: tl-pulse 1500ms ease-in-out infinite;
+}
+.tl-mark-check {
+  display: block;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  color: var(--tl-soft);
+}
+.tl-mark-halt {
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border: 1.5px solid var(--tl-faint);
+  border-radius: 50%;
+}
+.tl-step[data-state='live'] .tl-mark-live,
+.tl-step[data-state='done'] .tl-mark-check,
+.tl-step[data-state='halted'] .tl-mark-halt {
+  opacity: 1;
+  transform: none;
+}
+.tl-step[data-state='done'] .tl-mark-check {
+  transition-delay: 80ms;
+}
+.tl-step[data-state='done'] .tl-mark-check path {
+  stroke-dashoffset: 0;
+}
+
+/* Only the live step shimmers. When it ends the band fades where it stands. */
+.tl-step-text {
+  --tl-peak: var(--tl-soft);
+  min-width: 0;
+  animation: tl-shimmer 2200ms linear infinite paused;
+  transition: --tl-peak 500ms ease;
+}
+.tl-step[data-state='live'] .tl-step-text {
+  --tl-peak: #ffffff;
+  animation-play-state: running;
+}
+.tl-took {
+  flex-shrink: 0;
+  color: var(--tl-faint);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  animation: tl-in 340ms var(--tl-out) 120ms backwards;
+}
+
+@keyframes tl-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes tl-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes tl-letter {
+  from {
+    visibility: hidden;
+  }
+}
+@keyframes tl-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+@keyframes tl-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.22;
+  }
+  25% {
+    opacity: 1;
+  }
+}
+@keyframes tl-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.75);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes tl-grow {
+  from {
+    grid-template-rows: 0fr;
+  }
+}
+@keyframes tl-rail {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* A picture: no motion, with the shimmer caught halfway and the wave caught on its way across. */
+.tl[data-still='true'],
+.tl[data-still='true'] *,
+.tl[data-still='true'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.tl[data-still='true'] .tl-swap-gone {
+  display: none;
+}
+.tl[data-still='true'] .tl-shine {
+  background-position: 50% 0;
+}
+.tl[data-still='true'] .tl-brain path {
+  opacity: calc(1 - var(--tl-d) * 0.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tl,
+  .tl *,
+  .tl *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+  .tl-shine {
+    background-image: none;
+    color: inherit;
+  }
+  .tl-step-text {
+    color: var(--tl-soft);
+  }
+  .tl-step[data-state='live'] .tl-step-text {
+    color: var(--tl-text);
+  }
+  .tl-brain path {
+    opacity: calc(1 - var(--tl-d) * 0.2);
+  }
+}

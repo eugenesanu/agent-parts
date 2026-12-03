@@ -1,0 +1,70 @@
+/* The home page's cards: pictures drawn in the knobs' style, sitting on the bottom edge of their card. */
+.hb-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: hidden;
+}
+
+.hb-light {
+  transition:
+    stroke-opacity 180ms ease,
+    fill-opacity 180ms ease;
+}
+
+.hb-label {
+  fill: rgba(255, 255, 255, 0.36);
+  font-size: 14px;
+  font-weight: 500;
+  transition: fill 250ms ease;
+}
+.hb-label[data-on='true'] {
+  fill: #fff;
+}
+
+.hb-count {
+  fill: #fff;
+  font-size: 40px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.hb-unit {
+  fill: rgba(255, 255, 255, 0.45);
+  font-size: 13px;
+}
+.hb-swap {
+  animation: hb-swap 250ms ease both;
+}
+@keyframes hb-swap {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+
+.hb-turn,
+.hb-slide {
+  transition: transform 900ms var(--kit-quint);
+}
+
+/* On a phone the pictures draw at about half size, so their words grow to stay readable. */
+@media (max-width: 639px) {
+  .hb-label {
+    font-size: 19px;
+  }
+  .hb-unit {
+    font-size: 17px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hb-light,
+  .hb-label,
+  .hb-turn,
+  .hb-slide {
+    transition: none;
+  }
+  .hb-swap {
+    animation: none;
+  }
+}

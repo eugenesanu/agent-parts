@@ -53,9 +53,13 @@ const SHEET = `<!doctype html><html><head><meta charset="utf-8">
   .part .name { position: absolute; left: 64px; bottom: 56px; width: 372px; }
   .part .tile { position: absolute; right: 24px; top: 38px; width: 740px; height: 555px; }
 
-  .flow .lockup { position: absolute; left: 64px; top: 58px; }
-  .flow .name { position: absolute; left: 64px; top: 124px; }
-  .flow .tile { position: absolute; left: 64px; top: 226px; width: 1072px; }
+  .flow { position: absolute; inset: 0; background: #0c0c0c; }
+  .flow .lockup { position: absolute; left: 64px; top: 56px; }
+  .flow .kind { position: absolute; right: 64px; top: 56px; font: 500 20px/30px Inter; color: rgba(255, 255, 255, 0.42); }
+  .flow .name { position: absolute; left: 64px; top: 116px; font-size: 56px; line-height: 60px; }
+  .flow .shot { position: absolute; left: 64px; top: 220px; width: 1072px; height: 410px; overflow: hidden; border-radius: 14px 14px 0 0; background: #141414; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 -24px 80px rgba(0, 0, 0, 0.5); }
+  .flow .shot img { display: block; width: 100%; }
+  .flow .fade { position: absolute; left: 0; right: 0; bottom: 0; height: 72px; background: linear-gradient(to top, #0c0c0c, rgba(12, 12, 12, 0)); }
 
   .home .back { position: absolute; inset: 0; width: ${WIDE}px; height: ${TALL}px; }
   .home .words { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
@@ -64,13 +68,21 @@ const SHEET = `<!doctype html><html><head><meta charset="utf-8">
   .home .name { margin-top: 44px; font-size: 92px; line-height: 94px; letter-spacing: -0.04em; }
 </style></head><body></body></html>`;
 
+// A flow's card shows its app on one telling step, shot on the flow's own page without the strips round it. A new
+// flow needs a line here.
+const FLOW_SHOTS = {
+  'onboarding-that-fills-itself': { step: 'answer', window: '.of-window' },
+  'plan-check-beside-the-drawing': { step: 'review', window: '.pc-window' },
+};
+const FLOW_VIEW = { width: 1280, height: 800 };
+
 const lockup = `<div class="lockup">${MARK}<span>Agent Parts</span></div>`;
 
 const partCard = ({ name, tile }) =>
   `<div class="part">${lockup}<div class="name">${escape(name)}</div><img class="tile" src="${tile}" alt=""></div>`;
 
 const flowCard = ({ name, tile }) =>
-  `<div class="flow">${lockup}<div class="name">${escape(name)}</div><img class="tile" src="${tile}" alt=""></div>`;
+  `<div class="flow">${lockup}<div class="kind">Flow</div><div class="name">${escape(name)}</div><div class="shot"><img src="${tile}" alt=""></div><div class="fade"></div></div>`;
 
 const homeCard = ({ title, back }) =>
   `<div class="home"><img class="back" src="${back}" alt=""><div class="words">${lockup}<div class="name">${title}</div></div></div>`;
@@ -175,7 +187,7 @@ try {
   })()`);
   await sleep(300);
   const picked = cards.filter((card) => wanted(card.slug));
-  for (const card of picked) {
+  for (const card of picked.filter((card) => !card.flow)) {
     const box = await run(`(() => {
       const frame = [...document.querySelectorAll('article')].filter((card) => card.querySelector('h2 a'))[${card.index}].firstElementChild;
       frame.scrollIntoView({ block: 'center', behavior: 'instant' });
@@ -186,6 +198,23 @@ try {
     await sleep(150);
     card.tile = `data:image/png;base64,${await shoot('png', box)}`;
     card.ratio = box.height / box.width;
+  }
+
+  // A flow's app, from its own page: the window alone, square-cornered and with no ring, as the card draws its own.
+  for (const card of picked.filter((card) => card.flow)) {
+    const shot = FLOW_SHOTS[card.slug];
+    if (!shot) throw new Error(`no step set for the flow ${card.slug} in FLOW_SHOTS`);
+    await size(FLOW_VIEW.width, FLOW_VIEW.height, DENSITY);
+    await open(`${BASE}${card.href}?step=${shot.step}`);
+    const box = await run(`(() => {
+      const frame = document.querySelector(${JSON.stringify(shot.window)});
+      frame.style.setProperty('border-radius', '0', 'important');
+      frame.style.setProperty('box-shadow', 'none', 'important');
+      const at = frame.getBoundingClientRect();
+      return { x: at.left + scrollX, y: at.top + scrollY, width: at.width, height: at.height };
+    })()`);
+    await sleep(300);
+    card.tile = `data:image/png;base64,${await shoot('png', box)}`;
   }
 
   // 2. Each part's one-line description, from its own page.

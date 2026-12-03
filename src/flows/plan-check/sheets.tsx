@@ -287,7 +287,7 @@ function FrontElevation() {
       {bands.map((top, row) => (
         <g key={top}>
           {windows.map((x) => (
-            <rect key={x} className="pc-window" x={x} y={top + 14} width={40} height={30} />
+            <rect key={x} className="pc-opening" x={x} y={top + 14} width={40} height={30} />
           ))}
           <text className="pc-label" x={318} y={top + 32} textAnchor="end">
             {`L${row + 2}`}
@@ -295,9 +295,9 @@ function FrontElevation() {
         </g>
       ))}
       {/* The shop front, its awning and the lobby door. */}
-      <rect className="pc-window" x={392} y={560} width={222} height={80} />
+      <rect className="pc-opening" x={392} y={560} width={222} height={80} />
       <path className="pc-thin" d="M466 560V640M540 560V640" />
-      <rect className="pc-window" x={346} y={570} width={34} height={70} />
+      <rect className="pc-opening" x={346} y={570} width={34} height={70} />
       <path className="pc-wall-in" d="M340 548H620" />
       <text className="pc-label" x={318} y={604} textAnchor="end">
         L1

@@ -16,15 +16,18 @@ interface Share {
   path: string;
   /** Whose picture to show. A page with none of its own shows the site's. */
   card?: string;
+  /** What the card's picture shows, for its alt text. */
+  kind?: 'part' | 'flow';
 }
 
 /** A page's title and description, and the card a link to it gets on X, LinkedIn, Slack or in a message. */
-export function shareMeta({ title, description, path, card }: Share): Metadata {
+export function shareMeta({ title, description, path, card, kind = 'part' }: Share): Metadata {
+  const own = !!card && !!shareCard(card);
   const image = {
-    url: `/og/${card && shareCard(card) ? card : 'home'}.jpg`,
+    url: `/og/${own ? card : 'home'}.jpg`,
     width: 2400,
     height: 1260,
-    alt: title ? `${title}, a part of ${SITE_NAME}` : SITE_NAME,
+    alt: own && title ? `${title}, a ${kind} of ${SITE_NAME}` : SITE_NAME,
   };
   return {
     title: title ? `${title} · ${SITE_NAME}` : SITE_NAME,

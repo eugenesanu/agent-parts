@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const flow = FLOWS.find((item) => item.slug === slug);
   if (!flow) return {};
-  return shareMeta({ title: flow.name, description: flow.blurb, path: flowHref(slug), card: slug });
+  return shareMeta({ title: flow.name, description: flow.blurb, path: flowHref(slug), card: slug, kind: 'flow' });
 }
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {

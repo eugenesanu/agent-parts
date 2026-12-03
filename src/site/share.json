@@ -74,6 +74,9 @@
   "onboarding-that-fills-itself": {
     "name": "Onboarding that fills itself"
   },
+  "plan-check-beside-the-drawing": {
+    "name": "Plan check beside the drawing"
+  },
   "plan-that-ticks-off": {
     "name": "Plan that ticks off",
     "blurb": "The agent’s plan, ticking off as it goes. When it needs you, the question opens inside the step it holds up."

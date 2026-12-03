@@ -30,9 +30,9 @@ Every part shows each of its states on its page. All of them work with a keyboar
 Open a part on the site and try it. Then take it one of two ways:
 
 1. **Prompt**: copy the prompt and paste it into your coding agent. It describes the part in plain words, with every state and how it moves, so the agent can build it in your own stack.
-2. **Code**: copy the two files from the React and CSS tabs into your project and import the part.
+2. **Code**: copy every code tab into your project and import the part. That is the React file, the CSS file and, for some parts, an icons file.
 
-A part needs React 19 and `lucide-react`, and nothing else. It does not use Tailwind: its styles are plain CSS in its own file, every class carries the part's prefix, and its accent colours are variables at the top of that file. The text of a part is a `words` prop, so you can translate it or change one label.
+A part needs React 19 and `lucide-react`, and nothing else. It does not use Tailwind: its styles are plain CSS in its own file, every class carries the part's prefix, and its accent colours are variables at the top of that file. It does expect the usual CSS reset (border-box sizing, no default margins, buttons that take the page's font), which Tailwind's preflight or any modern reset gives. The text of a part is a `words` prop, so you can translate it or change one label.
 
 There is no package to install yet.
 
@@ -61,7 +61,7 @@ npm run lint
 npm run smoke
 ```
 
-`smoke` opens every part in every state in a headless Chrome and fails on a console error. It needs the dev server running.
+`smoke` opens every part in every state in a headless Chrome and fails on a console error. It runs against the dev server by default, or any address with `--base`. It needs Google Chrome on a Mac and Node 22.
 
 ## Licence
 

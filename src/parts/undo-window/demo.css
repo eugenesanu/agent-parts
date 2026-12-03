@@ -18,9 +18,6 @@
 .uwd-older + .uwd-older {
   animation-delay: 60ms;
 }
-.uwd-older:last-child .uw {
-  opacity: 0.6;
-}
 
 @keyframes uwd-in {
   from {

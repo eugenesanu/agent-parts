@@ -1,7 +1,7 @@
 .sa {
   --sa-text: #f2f2f2;
   --sa-soft: rgba(214, 214, 214, 0.62);
-  --sa-faint: rgba(255, 255, 255, 0.36);
+  --sa-faint: rgba(255, 255, 255, 0.5);
   --sa-amber: #f5b544;
   --sa-ease: var(--kit-quint);
 
@@ -38,8 +38,10 @@
   background: currentColor;
 }
 
-/* A claim lights up while its source is open, so the eye ties the sentence to the proof. */
+/* A claim lights up while its source is open, so the eye ties the sentence to the proof.
+   The extra pixel at its foot gives the source key as much air under it as over it. */
 .sa-claim {
+  padding-bottom: 1px;
   border-radius: 5px;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
@@ -64,6 +66,8 @@
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--sa-amber) 12%, transparent);
 }
 
+/* The figures sit high in their line, so 2px at the top sets them in the middle of the key. The pixel after it
+   gives the key as much air at its end of the highlight as over and under it. */
 .sa-chip {
   position: relative;
   top: -1px;
@@ -71,8 +75,8 @@
   place-items: center;
   min-width: 18px;
   height: 18px;
-  margin: 0 0 0 5px;
-  padding: 0 5px;
+  margin: 0 1px 0 5px;
+  padding: 2px 5px 0;
   border: 0;
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.11);
@@ -108,7 +112,7 @@
   outline-offset: 2px;
 }
 .sa-chip[data-guess='true'] {
-  padding: 0 6px;
+  padding: 2px 6px 0;
   background: color-mix(in srgb, var(--sa-amber) 15%, transparent);
   color: var(--sa-amber);
 }

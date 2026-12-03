@@ -1,7 +1,7 @@
 .ap {
   --ap-text: #f2f2f2;
   --ap-soft: rgba(214, 214, 214, 0.62);
-  --ap-faint: rgba(255, 255, 255, 0.36);
+  --ap-faint: rgba(255, 255, 255, 0.5);
   --ap-amber: #f5b544;
   --ap-green: #6ee7a0;
   /* What arrives or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */

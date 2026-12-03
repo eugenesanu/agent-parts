@@ -4,7 +4,7 @@
   --wc-surface: #1b1b1b;
   --wc-text: #f2f2f2;
   --wc-soft: rgba(214, 214, 214, 0.62);
-  --wc-faint: rgba(255, 255, 255, 0.36);
+  --wc-faint: rgba(255, 255, 255, 0.5);
   --wc-hair: rgba(255, 255, 255, 0.07);
   --wc-green: #6ee7a0;
   --wc-red: #ff8a7e;
@@ -341,7 +341,7 @@ button.wc-pick {
 }
 
 /* The lines: a grey box with no edge. The old line has a faint red wash, the new one a faint green one,
-   and the words that differ are marked inside the line. */
+   and the words that differ are marked inside the line. Every word on a wash or a mark stands at 7 to 1 or more. */
 .wc-code {
   margin-top: 10px;
   overflow-x: auto;
@@ -389,24 +389,26 @@ button.wc-pick {
   background: color-mix(in srgb, var(--wc-red) 7%, transparent);
 }
 .wc-line[data-kind='old'] .wc-sign {
-  color: color-mix(in srgb, var(--wc-red) 85%, transparent);
+  color: color-mix(in srgb, var(--wc-red) 60%, #fff);
+}
+.wc-line[data-kind='old'] .wc-src {
+  color: rgba(255, 255, 255, 0.78);
 }
 .wc-line[data-kind='old'] mark {
-  background: color-mix(in srgb, var(--wc-red) 20%, transparent);
-  /* Grey words on the red mark need a lighter grey to stay readable. */
-  color: rgba(214, 214, 214, 0.8);
+  background: color-mix(in srgb, var(--wc-red) 16%, transparent);
+  color: var(--wc-text);
 }
 .wc-line[data-kind='new'] {
   background: color-mix(in srgb, var(--wc-green) 7%, transparent);
 }
 .wc-line[data-kind='new'] .wc-sign {
-  color: color-mix(in srgb, var(--wc-green) 70%, transparent);
+  color: var(--wc-green);
 }
 .wc-line[data-kind='new'] .wc-src {
   color: var(--wc-text);
 }
 .wc-line[data-kind='new'] mark {
-  background: color-mix(in srgb, var(--wc-green) 20%, transparent);
+  background: color-mix(in srgb, var(--wc-green) 16%, transparent);
 }
 /* A text button under the box. It sits inside a fold, so its fill starts at the box's edge instead of hanging past it. */
 .wc-more {

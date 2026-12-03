@@ -2,7 +2,7 @@
   --ff-surface: #1b1b1b;
   --ff-text: #f2f2f2;
   --ff-soft: rgba(214, 214, 214, 0.62);
-  --ff-faint: rgba(255, 255, 255, 0.36);
+  --ff-faint: rgba(255, 255, 255, 0.5);
   /* The one accent: the words two docs disagree on. */
   --ff-amber: #f5b544;
   --ff-green: #6ee7a0;
@@ -46,7 +46,7 @@
   padding: 0 9px;
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.07);
-  color: var(--ff-soft);
+  color: var(--ff-text);
   font-size: 12px;
   font-weight: 500;
   line-height: 24px;
@@ -166,7 +166,7 @@
   padding: 1px 3px;
   border-radius: 4px;
   background: color-mix(in srgb, var(--ff-amber) 16%, transparent);
-  color: var(--ff-amber);
+  color: color-mix(in srgb, var(--ff-amber) 25%, #fff);
 }
 .ff-bones {
   display: grid;
@@ -696,7 +696,7 @@ button.ff-source::before {
   border: 0;
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.07);
-  color: var(--ff-soft);
+  color: rgba(255, 255, 255, 0.72);
   font: inherit;
   font-size: 12.5px;
   font-weight: 500;

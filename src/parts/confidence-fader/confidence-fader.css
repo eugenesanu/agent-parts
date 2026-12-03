@@ -2,7 +2,7 @@
   --cf-surface: #1b1b1b;
   --cf-text: #f2f2f2;
   --cf-soft: rgba(214, 214, 214, 0.62);
-  --cf-faint: rgba(255, 255, 255, 0.36);
+  --cf-faint: rgba(255, 255, 255, 0.5);
   /* Amber: what comes to a person. Red: a mistake that would slip through. */
   --cf-amber: #f5b544;
   --cf-red: #ff8a7e;

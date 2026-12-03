@@ -9,7 +9,7 @@
   --rc-surface: #1b1b1b;
   --rc-text: #f2f2f2;
   --rc-soft: rgba(214, 214, 214, 0.62);
-  --rc-faint: rgba(255, 255, 255, 0.36);
+  --rc-faint: rgba(255, 255, 255, 0.5);
   --rc-green: #6ee7a0;
   /* The only two colours in the part: held back, and flagged by the agent. */
   --rc-red: #ff8a7e;

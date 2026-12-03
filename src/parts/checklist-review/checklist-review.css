@@ -2,7 +2,7 @@
   --cr-surface: #1b1b1b;
   --cr-text: #f2f2f2;
   --cr-soft: rgba(214, 214, 214, 0.62);
-  --cr-faint: rgba(255, 255, 255, 0.36);
+  --cr-faint: rgba(255, 255, 255, 0.5);
   --cr-green: #6ee7a0;
   /* The only two colours in the part: a fail and a question. */
   --cr-red: #ff8a7e;

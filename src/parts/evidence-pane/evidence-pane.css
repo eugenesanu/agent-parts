@@ -2,7 +2,7 @@
   --ev-surface: #1b1b1b;
   --ev-text: #f2f2f2;
   --ev-soft: rgba(214, 214, 214, 0.62);
-  --ev-faint: rgba(255, 255, 255, 0.36);
+  --ev-faint: rgba(255, 255, 255, 0.5);
   --ev-green: #6ee7a0;
   /* The only two colours in the part: a fail and a question. */
   --ev-red: #ff8a7e;
@@ -154,7 +154,7 @@
   transition: color var(--kit-hover) ease;
 }
 .ev-item[data-at='true'] .ev-ref {
-  color: var(--ev-soft);
+  color: rgba(255, 255, 255, 0.72);
 }
 
 /* The mark: a ring with the verdict drawn in it. Hollow while it is the agent's, filled once a person has changed it. */
@@ -362,7 +362,7 @@
 }
 .ev-page-head,
 .ev-page-foot {
-  color: rgba(255, 255, 255, 0.28);
+  color: var(--ev-faint);
   font-family: var(--ev-mono);
   font-size: 9.5px;
   letter-spacing: 0.06em;
@@ -420,7 +420,7 @@
 }
 .ev-num {
   margin-right: 7px;
-  color: rgba(255, 255, 255, 0.32);
+  color: var(--ev-faint);
   font-family: var(--ev-mono);
   font-size: 10.5px;
 }
@@ -528,7 +528,7 @@
   border-radius: 10px;
   background-color: rgba(255, 255, 255, 0.05);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
-  color: var(--ev-soft);
+  color: rgba(255, 255, 255, 0.72);
   font: inherit;
   font-size: 13px;
   font-weight: 500;
@@ -595,12 +595,12 @@
 .ev-choice[aria-pressed='true'][data-verdict='fail'] {
   background-color: color-mix(in srgb, var(--ev-red) 14%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ev-red) 30%, transparent);
-  color: var(--ev-red);
+  color: color-mix(in srgb, var(--ev-red) 60%, #fff);
 }
 .ev-choice[aria-pressed='true'][data-verdict='ask'] {
   background-color: color-mix(in srgb, var(--ev-amber) 13%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ev-amber) 30%, transparent);
-  color: var(--ev-amber);
+  color: color-mix(in srgb, var(--ev-amber) 75%, #fff);
 }
 .ev-choice[aria-pressed='true'] > .ev-choice-mark {
   background-color: rgba(255, 255, 255, 0.18);

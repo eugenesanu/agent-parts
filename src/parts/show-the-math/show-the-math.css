@@ -2,7 +2,7 @@
   --sm-surface: #1b1b1b;
   --sm-text: #f2f2f2;
   --sm-soft: rgba(214, 214, 214, 0.62);
-  --sm-faint: rgba(255, 255, 255, 0.36);
+  --sm-faint: rgba(255, 255, 255, 0.5);
   --sm-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
   /* What arrives or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
   --sm-out: var(--kit-quint);
@@ -266,7 +266,7 @@
 }
 .sm-num {
   margin-right: 7px;
-  color: rgba(255, 255, 255, 0.32);
+  color: var(--sm-faint);
   font-family: var(--sm-mono);
   font-size: 10.5px;
 }

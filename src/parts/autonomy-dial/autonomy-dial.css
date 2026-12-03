@@ -2,7 +2,7 @@
   --ad-surface: #1b1b1b;
   --ad-text: #f2f2f2;
   --ad-soft: rgba(214, 214, 214, 0.62);
-  --ad-faint: rgba(255, 255, 255, 0.34);
+  --ad-faint: rgba(255, 255, 255, 0.5);
   --ad-hair: rgba(255, 255, 255, 0.07);
   --ad-amber: #f5b544;
   --ad-ease: var(--kit-quint);

@@ -9,7 +9,7 @@
   --cs-surface: #1b1b1b;
   --cs-text: #f2f2f2;
   --cs-soft: rgba(214, 214, 214, 0.62);
-  --cs-faint: rgba(255, 255, 255, 0.36);
+  --cs-faint: rgba(255, 255, 255, 0.5);
   /* The one accent: a source that waits for a person, the admin. */
   --cs-amber: #f5b544;
   --cs-green: #6ee7a0;
@@ -55,7 +55,7 @@
   padding: 0 9px;
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.07);
-  color: var(--cs-soft);
+  color: var(--cs-text);
   font-size: 12px;
   font-weight: 500;
   line-height: 24px;

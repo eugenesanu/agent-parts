@@ -9,7 +9,7 @@
 .tl {
   --tl-text: #f2f2f2;
   --tl-soft: rgba(214, 214, 214, 0.62);
-  --tl-faint: rgba(255, 255, 255, 0.36);
+  --tl-faint: rgba(255, 255, 255, 0.5);
   --tl-peak: #ffffff;
   /* What enters or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
   --tl-out: var(--kit-quint);

@@ -16,7 +16,7 @@
   --tc-text: #f2f2f2;
   --tc-soft: rgba(214, 214, 214, 0.62);
   --tc-dim: rgba(255, 255, 255, 0.46);
-  --tc-faint: rgba(255, 255, 255, 0.36);
+  --tc-faint: rgba(255, 255, 255, 0.5);
   --tc-red: #ff8a7e;
   --tc-peak: #ffffff;
   /* What enters or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */

@@ -2,7 +2,7 @@
   --ss-surface: #1b1b1b;
   --ss-text: #f2f2f2;
   --ss-soft: rgba(214, 214, 214, 0.62);
-  --ss-faint: rgba(255, 255, 255, 0.36);
+  --ss-faint: rgba(255, 255, 255, 0.5);
   --ss-green: #6ee7a0;
   /* What arrives or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
   --ss-out: var(--kit-quint);
@@ -46,7 +46,7 @@
   padding: 0 9px;
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.07);
-  color: var(--ss-soft);
+  color: var(--ss-text);
   font-size: 12px;
   font-weight: 500;
   line-height: 24px;

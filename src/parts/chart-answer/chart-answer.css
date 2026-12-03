@@ -2,7 +2,7 @@
   --ca-surface: #1b1b1b;
   --ca-text: #f2f2f2;
   --ca-soft: rgba(214, 214, 214, 0.62);
-  --ca-faint: rgba(255, 255, 255, 0.36);
+  --ca-faint: rgba(255, 255, 255, 0.5);
   --ca-hair: rgba(255, 255, 255, 0.06);
   /* How tall the plot is, and the room at its left for the numbers of the scale. */
   --ca-plot: 148px;

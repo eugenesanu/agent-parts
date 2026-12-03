@@ -2,7 +2,7 @@
   --wa-surface: #1b1b1b;
   --wa-text: #f2f2f2;
   --wa-soft: rgba(214, 214, 214, 0.62);
-  --wa-faint: rgba(255, 255, 255, 0.36);
+  --wa-faint: rgba(255, 255, 255, 0.5);
   /* The one accent: what waits for the person. */
   --wa-amber: #f5b544;
   --wa-green: #6ee7a0;
@@ -46,7 +46,7 @@
   padding: 0 9px;
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.07);
-  color: var(--wa-soft);
+  color: var(--wa-text);
   font-size: 12px;
   font-weight: 500;
   line-height: 24px;

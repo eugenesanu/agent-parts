@@ -2,7 +2,7 @@
   --ho-surface: #1b1b1b;
   --ho-text: #f2f2f2;
   --ho-soft: rgba(214, 214, 214, 0.62);
-  --ho-faint: rgba(255, 255, 255, 0.36);
+  --ho-faint: rgba(255, 255, 255, 0.5);
   --ho-green: #6ee7a0;
   --ho-out: var(--kit-quint);
   --ho-drawer: var(--kit-drawer);
@@ -44,7 +44,7 @@
   padding: 0 9px;
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.07);
-  color: var(--ho-soft);
+  color: var(--ho-text);
   font-size: 12px;
   font-weight: 500;
   line-height: 24px;
@@ -217,8 +217,8 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--ho-tint) 16%, transparent);
-  color: var(--ho-tint);
+  background: color-mix(in srgb, var(--ho-tint) 12%, transparent);
+  color: color-mix(in srgb, var(--ho-tint) 60%, #fff);
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -430,7 +430,7 @@
   border: 0;
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.07);
-  color: var(--ho-soft);
+  color: rgba(255, 255, 255, 0.72);
   font: inherit;
   font-size: 12.5px;
   font-weight: 500;
@@ -555,11 +555,11 @@
 .ho-strip[data-busy='true'] .ho-working {
   background: linear-gradient(
     100deg,
-    rgba(255, 255, 255, 0.45) 0%,
-    rgba(255, 255, 255, 0.45) 40%,
+    rgba(255, 255, 255, 0.5) 0%,
+    rgba(255, 255, 255, 0.5) 40%,
     #fff 50%,
-    rgba(255, 255, 255, 0.45) 60%,
-    rgba(255, 255, 255, 0.45) 100%
+    rgba(255, 255, 255, 0.5) 60%,
+    rgba(255, 255, 255, 0.5) 100%
   );
   background-size: 250% 100%;
   -webkit-background-clip: text;

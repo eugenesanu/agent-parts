@@ -2,7 +2,7 @@
   --lr-surface: #1b1b1b;
   --lr-text: #f2f2f2;
   --lr-soft: rgba(214, 214, 214, 0.62);
-  --lr-faint: rgba(255, 255, 255, 0.36);
+  --lr-faint: rgba(255, 255, 255, 0.5);
   --lr-green: #6ee7a0;
   /* The one accent, for a run that has slowed down. */
   --lr-amber: #f5b544;
@@ -57,7 +57,7 @@
   padding: 0 9px;
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.07);
-  color: var(--lr-soft);
+  color: var(--lr-text);
   font-size: 12px;
   font-weight: 500;
   line-height: 24px;

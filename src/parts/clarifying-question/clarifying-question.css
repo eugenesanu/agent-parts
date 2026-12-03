@@ -2,7 +2,7 @@
   --cq-surface: #1b1b1b;
   --cq-text: #f2f2f2;
   --cq-soft: rgba(214, 214, 214, 0.62);
-  --cq-faint: rgba(255, 255, 255, 0.36);
+  --cq-faint: rgba(255, 255, 255, 0.5);
   --cq-hair: rgba(255, 255, 255, 0.07);
   --cq-ease: var(--kit-quint);
   --cq-drawer: var(--kit-drawer);
@@ -141,8 +141,8 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--cq-tint, #ffffff) 16%, transparent);
-  color: var(--cq-tint, #e3e3e3);
+  background: color-mix(in srgb, var(--cq-tint, #ffffff) 12%, transparent);
+  color: color-mix(in srgb, var(--cq-tint, #e3e3e3) 50%, #fff);
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -331,6 +331,13 @@
   color: var(--cq-faint);
   font-size: 12.5px;
   white-space: nowrap;
+}
+/* On the highlight the words brighten, so they stand at 7 to 1 on it. */
+.cq-opt[aria-selected='true'] .cq-opt-title {
+  color: var(--cq-text);
+}
+.cq-opt[aria-selected='true'] .cq-opt-hint {
+  color: rgba(255, 255, 255, 0.72);
 }
 .cq-empty {
   display: flex;

@@ -519,18 +519,14 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 7px;
   height: 32px;
   margin: 0;
   padding: 0 4px;
   border: 0;
   border-radius: 10px;
-  background-color: rgba(255, 255, 255, 0.07);
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.07),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.25);
+  background-color: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
   color: var(--ev-soft);
   font: inherit;
   font-size: 13px;
@@ -541,13 +537,40 @@
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease,
     color var(--kit-hover) ease,
     transform 160ms var(--ev-out);
 }
-.ev-choice svg {
+/* Each key carries the ring its verdict leaves on the row, in the verdict's own colour, so key and mark read as one. */
+.ev-choice-mark {
+  display: grid;
   flex-shrink: 0;
-  width: 14px;
-  height: 14px;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.24);
+  color: rgba(255, 255, 255, 0.78);
+  transition:
+    background-color 220ms ease,
+    box-shadow 220ms ease,
+    color 220ms ease;
+}
+.ev-choice-mark svg {
+  width: 12px;
+  height: 12px;
+}
+[data-verdict='fail'] > .ev-choice-mark {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ev-red) 40%, transparent);
+  color: var(--ev-red);
+}
+[data-verdict='ask'] > .ev-choice-mark {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ev-amber) 40%, transparent);
+  color: var(--ev-amber);
+}
+[data-verdict='na'] > .ev-choice-mark {
+  color: var(--ev-soft);
 }
 .ev-choice:active {
   transform: var(--kit-press-chip);
@@ -559,52 +582,48 @@
 }
 @media (hover: hover) {
   .ev-choice:not([aria-pressed='true']):hover {
-    background-color: rgba(255, 255, 255, 0.12);
+    background-color: rgba(255, 255, 255, 0.11);
     color: var(--ev-text);
   }
 }
 .ev-choice[aria-pressed='true'] {
-  background-color: #ececec;
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 4px 10px -6px rgba(0, 0, 0, 0.5);
-  color: #121212;
+  background-color: rgba(255, 255, 255, 0.13);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  color: var(--ev-text);
 }
 .ev-choice[aria-pressed='true'][data-verdict='fail'] {
-  background-color: color-mix(in srgb, var(--ev-red) 12%, transparent);
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px color-mix(in srgb, var(--ev-red) 18%, transparent),
-    0 1px 2px rgba(0, 0, 0, 0.25);
+  background-color: color-mix(in srgb, var(--ev-red) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ev-red) 30%, transparent);
   color: var(--ev-red);
 }
 .ev-choice[aria-pressed='true'][data-verdict='ask'] {
-  background-color: color-mix(in srgb, var(--ev-amber) 19%, transparent);
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px color-mix(in srgb, var(--ev-amber) 18%, transparent),
-    0 1px 2px rgba(0, 0, 0, 0.25);
+  background-color: color-mix(in srgb, var(--ev-amber) 13%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ev-amber) 30%, transparent);
+  color: var(--ev-amber);
+}
+.ev-choice[aria-pressed='true'] > .ev-choice-mark {
+  background-color: rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0);
+  color: var(--ev-text);
+}
+.ev-choice[aria-pressed='true'][data-verdict='fail'] > .ev-choice-mark {
+  background-color: color-mix(in srgb, var(--ev-red) 26%, transparent);
+  color: var(--ev-red);
+}
+.ev-choice[aria-pressed='true'][data-verdict='ask'] > .ev-choice-mark {
+  background-color: color-mix(in srgb, var(--ev-amber) 26%, transparent);
   color: var(--ev-amber);
 }
 /* Sent: the verdict stays as a plain label in its colour. */
 .ev-said {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   margin: 10px 0 0;
   color: var(--ev-text);
   font-size: 13px;
   font-weight: 500;
   line-height: 18px;
-}
-.ev-said svg {
-  width: 14px;
-  height: 14px;
 }
 .ev-said[data-verdict='fail'] {
   color: var(--ev-red);

@@ -53,6 +53,10 @@
   justify-content: space-between;
   gap: 12px;
 }
+/* The pill sits level with the middle of the title and the line under it. */
+.cr-heading {
+  min-width: 0;
+}
 .cr-title {
   font-size: 15px;
   font-weight: 600;
@@ -490,13 +494,14 @@ button.cr-source {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 7px;
   height: 40px;
   margin: 0;
   padding: 0 2px;
   border: 0;
   border-radius: 10px;
-  background-color: rgba(255, 255, 255, 0.06);
+  background-color: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
   color: var(--cr-soft);
   font: inherit;
   font-size: 13px;
@@ -506,13 +511,53 @@ button.cr-source {
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease,
     color var(--kit-hover) ease,
     transform 160ms var(--cr-out);
 }
-.cr-choice svg {
+/* Each key carries the ring its verdict leaves on the row, in the verdict's own colour, so key and mark read as one. */
+.cr-choice-mark {
+  display: grid;
   flex-shrink: 0;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.24);
+  color: rgba(255, 255, 255, 0.78);
+  transition:
+    background-color 220ms ease,
+    box-shadow 220ms ease,
+    color 220ms ease;
+}
+.cr-choice svg {
   width: 12px;
   height: 12px;
+}
+.cr-choice[data-verdict='fail'] .cr-choice-mark {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--cr-red) 40%, transparent);
+  color: var(--cr-red);
+}
+.cr-choice[data-verdict='ask'] .cr-choice-mark {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--cr-amber) 40%, transparent);
+  color: var(--cr-amber);
+}
+.cr-choice[data-verdict='na'] .cr-choice-mark {
+  color: var(--cr-soft);
+}
+.cr-choice[aria-pressed='true'] .cr-choice-mark {
+  background-color: rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0);
+  color: var(--cr-text);
+}
+.cr-choice[aria-pressed='true'][data-verdict='fail'] .cr-choice-mark {
+  background-color: color-mix(in srgb, var(--cr-red) 26%, transparent);
+  color: var(--cr-red);
+}
+.cr-choice[aria-pressed='true'][data-verdict='ask'] .cr-choice-mark {
+  background-color: color-mix(in srgb, var(--cr-amber) 26%, transparent);
+  color: var(--cr-amber);
 }
 .cr-choice:active {
   transform: var(--kit-press-chip);
@@ -528,15 +573,18 @@ button.cr-source {
   }
 }
 .cr-choice[aria-pressed='true'] {
-  background-color: rgba(255, 255, 255, 0.17);
+  background-color: rgba(255, 255, 255, 0.13);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
   color: var(--cr-text);
 }
 .cr-choice[aria-pressed='true'][data-verdict='fail'] {
-  background-color: color-mix(in srgb, var(--cr-red) 20%, transparent);
+  background-color: color-mix(in srgb, var(--cr-red) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cr-red) 30%, transparent);
   color: var(--cr-red);
 }
 .cr-choice[aria-pressed='true'][data-verdict='ask'] {
-  background-color: color-mix(in srgb, var(--cr-amber) 19%, transparent);
+  background-color: color-mix(in srgb, var(--cr-amber) 13%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cr-amber) 30%, transparent);
   color: var(--cr-amber);
 }
 /* With no pointer to hover with, the named keys are there in every open row, also on a wide card. */
@@ -599,7 +647,7 @@ button.cr-source {
 }
 /* Narrower still, a card under 300px: the keys keep their names and drop their drawings. */
 @container (max-width: 259px) {
-  .cr-choice svg {
+  .cr-choice-mark {
     display: none;
   }
 }

@@ -110,7 +110,7 @@ const WORDS = {
 /** One small drawing for each verdict, on a 12 by 12 grid. */
 const ICONS: Record<EvidenceVerdict, string> = {
   pass: 'M2.6 6.4l2.2 2.2 4.6-5',
-  fail: 'M3.3 3.3l5.4 5.4M8.7 3.3l-5.4 5.4',
+  fail: 'M6 2.9v3.9M6 9.1v.01',
   ask: 'M4.2 4.5a1.8 1.8 0 1 1 2.7 1.55c-.55.32-.9.7-.9 1.25M6 9.3v.01',
   na: 'M3.2 6h5.6',
 };
@@ -319,9 +319,11 @@ export function EvidencePane({
         {sent ? (
           // Sent: the verdict stays as a plain label. Nothing is left to press.
           <p className="ev-said" data-verdict={verdict}>
-            <svg viewBox="0 0 12 12" aria-hidden>
-              <path d={ICONS[verdict]} />
-            </svg>
+            <span className="ev-choice-mark" aria-hidden>
+              <svg viewBox="0 0 12 12">
+                <path d={ICONS[verdict]} />
+              </svg>
+            </span>
             {words[verdict]}
           </p>
         ) : (
@@ -335,9 +337,11 @@ export function EvidencePane({
                 aria-pressed={option === verdict}
                 onClick={() => give(check, option)}
               >
-                <svg viewBox="0 0 12 12" aria-hidden>
-                  <path d={ICONS[option]} />
-                </svg>
+                <span className="ev-choice-mark" aria-hidden>
+                  <svg viewBox="0 0 12 12">
+                    <path d={ICONS[option]} />
+                  </svg>
+                </span>
                 {words[option]}
               </button>
             ))}

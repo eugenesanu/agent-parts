@@ -84,8 +84,8 @@ function Mark({ state }: { state: StepState }) {
       {state === 'failed' && (
         <>
           <circle className="sp-disc" cx="10" cy="10" r="9.25" />
-          <path className="sp-draw" d="M7.6 7.6l4.8 4.8" pathLength={1} />
-          <path className="sp-draw" d="M12.4 7.6l-4.8 4.8" pathLength={1} />
+          <path className="sp-draw" d="M10 6.2v4.6" pathLength={1} />
+          <path className="sp-draw" d="M10 13.6v.01" pathLength={1} />
         </>
       )}
       {state === 'skipped' && (

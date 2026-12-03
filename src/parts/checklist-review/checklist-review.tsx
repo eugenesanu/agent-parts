@@ -42,8 +42,13 @@ export interface ChecklistReviewProps {
   verdicts?: Record<string, ChecklistVerdict>;
   defaultVerdicts?: Record<string, ChecklistVerdict>;
   onVerdictsChange?: (verdicts: Record<string, ChecklistVerdict>) => void;
+  /** The id of the open rule. Leave out to let the part keep it. */
+  open?: string | null;
   /** The id of the rule that starts open. Left out, none is. */
   defaultOpen?: string | null;
+  onOpenChange?: (id: string | null) => void;
+  /** Called with the rule the light is on (the pointer slowed down on its row, or the keyboard is on one of its places), and with null when the light goes out. */
+  onLight?: (id: string | null) => void;
   /** True once the review has been sent. */
   sent?: boolean;
   /** Called with the verdict of every rule and the notes that go with a fail or a question. */
@@ -81,7 +86,7 @@ const WORDS = {
 /** One small drawing for each verdict, on a 12 by 12 grid. */
 const ICONS: Record<ChecklistVerdict, string> = {
   pass: 'M2.6 6.4l2.2 2.2 4.6-5',
-  fail: 'M3.3 3.3l5.4 5.4M8.7 3.3l-5.4 5.4',
+  fail: 'M6 2.9v3.9M6 9.1v.01',
   ask: 'M4.2 4.5a1.8 1.8 0 1 1 2.7 1.55c-.55.32-.9.7-.9 1.25M6 9.3v.01',
   na: 'M3.2 6h5.6',
 };
@@ -227,7 +232,10 @@ export function ChecklistReview({
   verdicts,
   defaultVerdicts,
   onVerdictsChange,
+  open: openProp,
   defaultOpen = null,
+  onOpenChange,
+  onLight,
   sent = false,
   onSend,
   onSource,
@@ -238,7 +246,12 @@ export function ChecklistReview({
   const base = useId();
   const [own, setOwn] = useState<Record<string, ChecklistVerdict>>(() => defaultVerdicts ?? {});
   const [notes, setNotes] = useState<Record<string, string>>({});
-  const [open, setOpen] = useState<string | null>(defaultOpen);
+  const [ownOpen, setOwnOpen] = useState<string | null>(defaultOpen);
+  const open = openProp === undefined ? ownOpen : openProp;
+  const setOpen = (id: string | null) => {
+    if (openProp === undefined) setOwnOpen(id);
+    onOpenChange?.(id);
+  };
   // The place under the pointer: its row and its column light up together, so a mark reads without tracing the column.
   const [at, setAt] = useState<Spot | null>(null);
   // The column stays where it was while its light fades out.
@@ -306,6 +319,12 @@ export function ChecklistReview({
     },
     [],
   );
+  const lit = at?.id ?? null;
+  const onLightNow = useRef(onLight);
+  onLightNow.current = onLight;
+  useEffect(() => {
+    onLightNow.current?.(lit);
+  }, [lit]);
 
   // Only what a person changed is kept. Every other rule keeps the agent's verdict.
   const changed = verdicts ?? own;
@@ -448,14 +467,16 @@ export function ChecklistReview({
   return (
     <div {...frame} onKeyDown={onKeyDown}>
       <div className="cr-head">
-        <div className="cr-title">{title}</div>
+        <div className="cr-heading">
+          <div className="cr-title">{title}</div>
+          {subtitle && <div className="cr-sub">{subtitle}</div>}
+        </div>
         <span className="cr-pill" role="status" data-kind={status.kind}>
           <Swap value={status.kind} text={status.text}>
             <Digits text={status.text} />
           </Swap>
         </span>
       </div>
-      {subtitle && <div className="cr-sub">{subtitle}</div>}
 
       <div
         className="cr-grid"
@@ -583,9 +604,11 @@ export function ChecklistReview({
                           aria-pressed={option === verdict}
                           onClick={() => give(check, option)}
                         >
-                          <svg viewBox="0 0 12 12" aria-hidden>
-                            <path d={ICONS[option]} />
-                          </svg>
+                          <span className="cr-choice-mark" aria-hidden>
+                            <svg viewBox="0 0 12 12">
+                              <path d={ICONS[option]} />
+                            </svg>
+                          </span>
                           {words[option]}
                         </button>
                       ))}

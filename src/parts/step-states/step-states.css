@@ -321,7 +321,7 @@
 
 /* The marks ---------------------------------------------------------------------
    Not started is a faint ring; running, a white arc that turns; waits for you, an amber disc with a pause;
-   done, a soft disc with a tick; failed, a red disc with a cross; skipped, a ring with a dash.
+   done, a soft disc with a tick; failed, a red disc with a warning mark; skipped, a ring with a dash.
    A mark that changes draws itself in; the ones already there on arrival just sit. */
 
 .sp-mark {

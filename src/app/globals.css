@@ -379,6 +379,108 @@ body {
   }
 }
 
+/* The film's room: the page goes dark and the film takes the middle of the screen. */
+.site-film {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  /* On a short window the film moves down just enough for the cross to clear the top bar. */
+  padding-top: max(0px, 224px + min(630px, (100vw - 40px) * 9 / 16, 100vh - 128px) - 100vh);
+  padding-top: max(0px, 224px + min(630px, (100vw - 40px) * 9 / 16, 100dvh - 128px) - 100dvh);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  overflow: clip;
+  /* A finger on the dark around the film does not drag the page behind it. */
+  touch-action: none;
+}
+.site-film[open] {
+  display: grid;
+  place-items: center;
+}
+.site-film::backdrop {
+  background: rgba(0, 0, 0, 0.8);
+  animation: site-dim-show 200ms ease;
+}
+.site-film[data-leaving='true']::backdrop {
+  animation: site-dim-hide 180ms ease forwards;
+}
+/* The page behind stands still while the film is open. Its scrollbar keeps its room, so nothing shifts. */
+html:has(.site-film[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+/* 16 by 9, as wide as the screen allows and never taller than it, with room left above for the cross. */
+.site-film-box {
+  position: relative;
+  width: min(1120px, 100vw - 40px, (100vh - 128px) * 16 / 9);
+  width: min(1120px, 100vw - 40px, (100dvh - 128px) * 16 / 9);
+  aspect-ratio: 16 / 9;
+  animation: site-film-show 320ms var(--kit-quint);
+}
+.site-film[data-leaving='true'] .site-film-box {
+  animation: site-film-hide 180ms ease-in forwards;
+}
+.site-film-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  background: #0d0d0d;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.07),
+    0 25px 50px -12px rgba(0, 0, 0, 0.7);
+}
+.site-film-video:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+/* The cross stands outside the picture, over its right corner, so it never covers the film. */
+.site-key.site-film-close {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 12px);
+  width: 36px;
+  padding: 0;
+}
+.site-film-close svg {
+  width: 18px;
+  height: 18px;
+}
+@media (pointer: coarse) {
+  .site-key.site-film-close {
+    width: 40px;
+  }
+}
+@media (max-width: 639px) {
+  .site-film-video {
+    border-radius: 12px;
+  }
+}
+@keyframes site-film-show {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@keyframes site-film-hide {
+  to {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-film-box,
+  .site-film::backdrop {
+    animation-duration: 1ms !important;
+  }
+}
+
 .site-scroll {
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.12) transparent;

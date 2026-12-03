@@ -67,4 +67,6 @@ npm run smoke
 
 MIT. Use it in anything, paid work included.
 
+The MIT licence does not cover the film in `public/film`: its music is licensed for this film only, so the file is not free to reuse.
+
 Designed and built by [Eugen Eşanu](https://eugenesanu.com).

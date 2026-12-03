@@ -1,5 +1,6 @@
 'use client';
 
+import { FilmKey } from './film';
 import { FlowCard } from './flow-card';
 import { FLOWS } from './flows';
 import { HeroBackdrop } from './hero-backdrop';
@@ -28,6 +29,7 @@ export function HomePage() {
             <SiteLink href="/parts/" className="site-key" data-lit="true">
               Explore all parts
             </SiteLink>
+            <FilmKey />
             {REPO_URL && (
               <a href={REPO_URL} target="_blank" rel="noreferrer" className="site-key">
                 <GitHubMark />

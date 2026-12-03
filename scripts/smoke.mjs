@@ -195,6 +195,27 @@ try {
     if (fault) problems.push(`${where}${label}: ${fault}`);
   };
 
+  // The film on the home page: its key opens the player, the file it plays is there, and the cross closes it.
+  const FILM = `document.querySelector('dialog:has(video)')`;
+  const checkFilm = async () => {
+    await run(`document.querySelector('button[aria-haspopup="dialog"]')?.click()`);
+    if (!(await run(`Boolean(${FILM}?.open)`))) {
+      problems.push(`${where}: the film did not open`);
+      return;
+    }
+    const found = await run(
+      `fetch(${FILM}.querySelector('video').src, { method: 'HEAD' }).then((answer) => answer.ok, () => false)`,
+    );
+    if (!found) problems.push(`${where}: the film's file is missing`);
+    await run(`${FILM}.querySelector('button').click()`);
+    let shut = false;
+    for (let tries = 0; tries < 30 && !shut; tries++) {
+      await sleep(100);
+      shut = await run(`!${FILM}.open`);
+    }
+    if (!shut) problems.push(`${where}: the film did not close`);
+  };
+
   // 1. Every part and flow, as the Parts page lists them.
   await open(`${BASE}/parts/`, `document.querySelector('article h2 a')`);
   const links = await run(
@@ -209,6 +230,7 @@ try {
     if (!(await open(`${BASE}${page}`, `document.querySelector('main')?.innerText.trim()`))) {
       problems.push(`${where}: empty page`);
     }
+    if (page === '/') await checkFilm();
   }
 
   // 3. Each part, and each of its states pressed in turn.

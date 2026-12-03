@@ -83,10 +83,17 @@
   white-space: nowrap;
   transition:
     background-color 300ms ease,
-    color 300ms ease;
+    color 300ms ease,
+    opacity 340ms var(--cr-out),
+    transform 340ms var(--cr-out);
 }
 .cr-pill[data-kind='clear'] {
   color: var(--cr-soft);
+}
+/* While the agent still checks there is no count to give yet. The pill keeps its room and comes in when it is done. */
+.cr-pill[data-away='true'] {
+  opacity: 0;
+  transform: translateY(3px);
 }
 
 /* Text that changes ------------------------------------------------------- */
@@ -111,6 +118,27 @@
   pointer-events: none;
   user-select: none;
   animation: cr-out 170ms var(--cr-leave) forwards;
+}
+/* What the agent is on right now: a soft band of light crosses the words for as long as it works. */
+.cr-swap [data-shine='true'] {
+  background-image: linear-gradient(100deg, var(--cr-soft) 36%, #fff 50%, var(--cr-soft) 64%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.cr-swap-now[data-shine='true'] {
+  animation: cr-shimmer 2200ms linear infinite;
+}
+.cr-swap-now[data-shine='true'][data-fresh='true'] {
+  animation:
+    cr-in 340ms var(--cr-out) 60ms backwards,
+    cr-shimmer 2200ms linear infinite;
+}
+.cr-swap-gone[data-shine='true'] {
+  animation:
+    cr-out 170ms var(--cr-leave) forwards,
+    cr-shimmer 2200ms linear infinite;
 }
 /* A number that changes inside a text: only the digit moves, like a counter. */
 .cr-roll {
@@ -703,8 +731,13 @@ button.cr-source {
   display: flex;
   height: 40px;
   margin-top: 14px;
+  transition: opacity 360ms var(--cr-out);
   animation: cr-in 420ms var(--cr-out) backwards;
   animation-delay: calc(var(--cr-n, 0) * var(--kit-stagger) + 160ms);
+}
+/* While the agent still checks, there is nothing to send yet. */
+.cr[data-checking='true'] .cr-keys {
+  opacity: 0;
 }
 .cr-key {
   display: inline-flex;
@@ -843,8 +876,16 @@ button.cr-source {
     transform: scale(0.7);
   }
 }
+@keyframes cr-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
 
-/* A picture: no motion. */
+/* A picture: no motion, with the band of light caught halfway. */
 .cr[data-still='true'],
 .cr[data-still='true'] *,
 .cr[data-still='true'] *::before,
@@ -855,6 +896,9 @@ button.cr-source {
 .cr[data-still='true'] .cr-swap-gone,
 .cr[data-still='true'] .cr-roll-gone {
   display: none;
+}
+.cr[data-still='true'] [data-shine='true'] {
+  background-position: 50% 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

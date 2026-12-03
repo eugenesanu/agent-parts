@@ -745,6 +745,7 @@ export function PlanCheckFlow({
             key={run.nonce}
             title="Plan check"
             subtitle="Permit set from Varga Studio"
+            checking={world.checking ? `Checking ${sheetOf(world.sheet).number} ${sheetOf(world.sheet).name}` : null}
             checks={shown.length === 0 ? reached : shown}
             verdicts={world.verdicts}
             onVerdictsChange={(verdicts) => patch({ verdicts })}

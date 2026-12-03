@@ -38,6 +38,12 @@ export interface ChecklistReviewProps {
   /** What is being checked: "Supply agreement, Halden Freight". */
   subtitle?: string;
   checks: ChecklistItem[];
+  /**
+   * What the agent is on while it still goes through the rules, in a few words: "Checking sheet A2.1".
+   * It takes the place of the subtitle, with a band of light crossing it. The corner waits and nothing can be sent.
+   * Give null once the check is done, so the subtitle swaps back in. Leave out when the check is never shown running.
+   */
+  checking?: string | null;
   /** The verdicts a person changed, by check id. Leave out to let the part keep them. */
   verdicts?: Record<string, ChecklistVerdict>;
   defaultVerdicts?: Record<string, ChecklistVerdict>;
@@ -76,14 +82,14 @@ const WORDS = {
     notes === 0 ? 'Nothing was flagged.' : `The supplier gets your ${notes} ${notes === 1 ? 'note' : 'notes'}.`,
   /** What the small label over an empty place says: "Change to Fail". */
   change: (verdict: string) => `Change to ${verdict}`,
+  /** What the label over a mark a person set says. A press there puts the agent's verdict back: "Back to Pass". */
+  back: (verdict: string) => `Back to ${verdict}`,
   send: 'Send review',
   sendWith: (notes: number) => `Send with ${notes} ${notes === 1 ? 'note' : 'notes'}`,
   verdict: 'Verdict',
   note: 'Note to the supplier',
   notePlaceholder: 'Say what needs to change',
 };
-  /** What the label over a mark a person set says. A press there puts the agent's verdict back: "Back to Pass". */
-  back: (verdict: string) => `Back to ${verdict}`,
 
 /** One small drawing for each verdict, on a 12 by 12 grid. */
 const ICONS: Record<ChecklistVerdict, string> = {
@@ -121,21 +127,32 @@ const SETTLE_MS = 460;
  * Swaps one text for another kind of text: the old one leaves upward as the new one rises in,
  * and the box eases to the new width so nothing beside it jumps.
  * `value` names the kind. While it stays the same nothing swaps, so a number inside can roll by itself.
+ * With `shine` a band of light crosses the words: the agent is on it right now.
  */
-function Swap({ value, text, children }: { value: string; text?: string; children?: ReactNode }) {
+function Swap({
+  value,
+  text,
+  shine = false,
+  children,
+}: {
+  value: string;
+  text?: string;
+  shine?: boolean;
+  children?: ReactNode;
+}) {
   const said = text ?? value;
-  const [now, setNow] = useState({ value, said, turn: 0 });
-  const [gone, setGone] = useState<string | null>(null);
+  const [now, setNow] = useState({ value, said, shine, turn: 0 });
+  const [gone, setGone] = useState<{ said: string; shine: boolean } | null>(null);
   const [wide, setWide] = useState<number>();
   const [fitting, setFitting] = useState(false);
   const node = useRef<HTMLSpanElement>(null);
 
   if (value !== now.value) {
-    setGone(now.said);
-    setNow({ value, said, turn: now.turn + 1 });
+    setGone({ said: now.said, shine: now.shine });
+    setNow({ value, said, shine, turn: now.turn + 1 });
     setFitting(true);
-  } else if (said !== now.said) {
-    setNow({ ...now, said });
+  } else if (said !== now.said || shine !== now.shine) {
+    setNow({ ...now, said, shine });
   }
 
   useLayoutEffect(() => {
@@ -157,11 +174,11 @@ function Swap({ value, text, children }: { value: string; text?: string; childre
   return (
     <span className="cr-swap" style={fitting && wide !== undefined ? { width: wide } : undefined}>
       {gone !== null && (
-        <span key={`gone-${now.turn}`} className="cr-swap-gone" aria-hidden>
-          {gone}
+        <span key={`gone-${now.turn}`} className="cr-swap-gone" data-shine={gone.shine} aria-hidden>
+          {gone.said}
         </span>
       )}
-      <span key={now.turn} ref={node} className="cr-swap-now" data-fresh={now.turn > 0}>
+      <span key={now.turn} ref={node} className="cr-swap-now" data-fresh={now.turn > 0} data-shine={now.shine}>
         {children ?? said}
       </span>
     </span>
@@ -231,6 +248,7 @@ export function ChecklistReview({
   title = 'Checklist',
   subtitle,
   checks,
+  checking,
   verdicts,
   defaultVerdicts,
   onVerdictsChange,
@@ -246,6 +264,7 @@ export function ChecklistReview({
 }: ChecklistReviewProps) {
   const words = { ...WORDS, ...ownWords };
   const base = useId();
+  const live = checking || null;
   const [own, setOwn] = useState<Record<string, ChecklistVerdict>>(() => defaultVerdicts ?? {});
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [ownOpen, setOwnOpen] = useState<string | null>(defaultOpen);
@@ -405,7 +424,7 @@ export function ChecklistReview({
   };
 
   const send = () => {
-    if (sent) return;
+    if (sent || live) return;
     if (card.current?.contains(document.activeElement)) refocus.current = 'done';
     onSend?.(
       Object.fromEntries(checks.map((check) => [check.id, verdictOf(check)])),
@@ -445,6 +464,7 @@ export function ChecklistReview({
     ref: card,
     className: 'cr',
     'data-still': still,
+    'data-checking': Boolean(live),
     'data-leaving': sent && !done,
     'data-moving': pin !== undefined,
     style: { '--cr-n': checks.length, height: pin } as CSSProperties,
@@ -472,9 +492,22 @@ export function ChecklistReview({
       <div className="cr-head">
         <div className="cr-heading">
           <div className="cr-title">{title}</div>
-          {subtitle && <div className="cr-sub">{subtitle}</div>}
+          {checking === undefined
+            ? subtitle && <div className="cr-sub">{subtitle}</div>
+            : (live || subtitle) && (
+                <div className="cr-sub" role={live ? 'status' : undefined}>
+                  <Swap value={live ?? subtitle ?? ''} shine={Boolean(live)} />
+                </div>
+              )}
         </div>
-        <span className="cr-pill" role="status" data-kind={status.kind}>
+        {/* While the agent still checks there is no count to give: the pill waits, and comes in once it is done. */}
+        <span
+          className="cr-pill"
+          role="status"
+          data-kind={status.kind}
+          data-away={Boolean(live)}
+          aria-hidden={live ? true : undefined}
+        >
           <Swap value={status.kind} text={status.text}>
             <Digits text={status.text} />
           </Swap>
@@ -646,7 +679,7 @@ export function ChecklistReview({
       </div>
 
       {/* One key. The agent's verdicts stand unless changed, so it can always send, and it says what goes with it. */}
-      <div className="cr-keys">
+      <div className="cr-keys" inert={Boolean(live)}>
         <button type="button" className="cr-key" onClick={send}>
           <Swap value={main.kind} text={main.text}>
             <Digits text={main.text} />

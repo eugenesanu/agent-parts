@@ -79,7 +79,13 @@ export function IntroPage() {
     <div className="mx-auto max-w-[960px]">
       <div className="max-w-[640px]">
         <h1 className="text-[36px] font-medium leading-[44px] tracking-[-0.025em]">Introduction</h1>
-        <p className="mt-4 text-pretty text-[17px] leading-[28px] text-ink">
+        <p className="mt-2 text-[15px] leading-6 text-soft">
+          Designed and built by{' '}
+          <a href={AUTHOR.url} target="_blank" rel="noreferrer" className={TEXT_LINK}>
+            {AUTHOR.name}
+          </a>
+        </p>
+        <p className="mt-5 text-pretty text-[17px] leading-[28px] text-ink">
           Agent Parts is a free set of interface parts for AI agents. Each part is one small moment between a person and
           an agent. For example, the agent asks a question, shows what it is doing, or waits for a yes before it sends a
           refund.

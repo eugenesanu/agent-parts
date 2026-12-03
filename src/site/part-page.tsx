@@ -65,6 +65,7 @@ export function PartPage({
     <div className="mx-auto max-w-[880px]">
       <h1 className="text-[36px] font-medium leading-[44px] tracking-[-0.025em]">{part.name}</h1>
       <p className="mt-2 text-base text-soft">{part.blurb}</p>
+      {part.note && <p className="mt-3 text-base text-soft">{part.note}</p>}
 
       <div className="mt-7 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <Segmented

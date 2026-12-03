@@ -153,6 +153,8 @@ export interface DemoProps {
 export interface Part {
   name: string;
   blurb: string;
+  /** A word from the author, under the description on the part's own page only. */
+  note?: string;
   Demo: ComponentType<DemoProps>;
   states: { id: string; label: string }[];
   /** Values ?auto= takes: each presses one button by itself, for a recording. */
@@ -549,6 +551,7 @@ export const PARTS: Record<string, Part> = {
     name: 'Review findings',
     blurb:
       'What the agent found, as a list in the chat. Pick what to fix, press once, and watch the fixes go in one by one.',
+    note: 'You may have seen an older form of this in Claude Code. I reworked it to be easier to use: each finding opens for more detail, you untick what to leave alone, and you watch the fixes go in one by one.',
     Demo: ReviewFindingsDemo,
     states: [
       { id: 'choosing', label: 'Findings' },

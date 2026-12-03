@@ -74,7 +74,7 @@ const STATES: Record<string, Frame> = {
 
 /** The width the part is drawn at on a home card, and how tall it is there, before the card shrinks it. */
 const TILE_WIDE = 820;
-const TILE_TALL = 655;
+const TILE_TALL = 673;
 const TILE_SCALE = 440 / TILE_WIDE;
 
 function Invoice() {

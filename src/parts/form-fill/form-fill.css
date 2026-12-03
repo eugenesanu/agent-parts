@@ -111,7 +111,8 @@
   display: grid;
   grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
   gap: 8px;
-  padding: 0 8px;
+  /* The file's pane stands in line with the title above it and the line under it. */
+  padding: 0 8px 0 20px;
 }
 
 .fm-pane {
@@ -815,15 +816,18 @@
   .fm-pane[data-empty='true'] {
     height: 200px;
   }
+  .fm-body {
+    padding: 0 20px;
+  }
   .fm-form {
-    padding: 12px 8px 4px;
+    padding: 14px 0 4px;
   }
   .fm-input,
   .fm-typed {
     font-size: 16px;
   }
   .fm-foot {
-    padding-left: 16px;
+    padding-right: 20px;
   }
   .fm-hint {
     font-size: 12px;
@@ -836,6 +840,13 @@
   }
   .fm-head {
     padding: 16px 16px 12px;
+  }
+  .fm-body {
+    padding: 0 16px;
+  }
+  .fm-foot {
+    padding-right: 16px;
+    padding-left: 16px;
   }
 }
 @media (pointer: coarse) {

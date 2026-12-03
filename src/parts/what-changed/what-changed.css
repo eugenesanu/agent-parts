@@ -31,7 +31,7 @@
 .wc-overlay {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: rgba(0, 0, 0, 0.7);
   animation: wc-overlay-show 150ms var(--kit-select);
 }
 .wc[data-state='closed'] .wc-overlay {

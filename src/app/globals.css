@@ -264,7 +264,7 @@ body {
   overflow: clip;
 }
 .site-panel::backdrop {
-  background: rgba(0, 0, 0, 0.5);
+  background: rgba(0, 0, 0, 0.7);
   animation: site-dim-show 150ms ease;
 }
 .site-panel[data-leaving='true']::backdrop {

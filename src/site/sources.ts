@@ -430,7 +430,7 @@ Motion, the part that matters here:
 
 An agent has changed several things, or is about to. The panel shows each change as a few lines of before and after, so a person can read them, step through them and take one back.
 
-- A panel that slides in from the right and floats: 12px from the top, right and bottom of the window, 90% wide up to 512px, corners of 12px, a deep soft shadow. Under 640px it fills the screen with square corners. Behind it the page is dimmed with black at 50%.
+- A panel that slides in from the right and floats: 12px from the top, right and bottom of the window, 90% wide up to 512px, corners of 12px, a deep soft shadow. Under 640px it fills the screen with square corners. Behind it the page is dimmed with black at 70%.
 - Escape, a cross in the top right corner (16px in, level with the title: a bare 28px button with a 16px icon, named "Close" beside it under the pointer) or a press on the dimmed page closes it. The keyboard focus goes into the panel when it opens, stays inside while it is open, and goes back to the button that opened it.
 - Head: a bold 18px title ("What changed") and under it in grey how many changes and the total in small monospace ("5 changes  +8 −4"). A hairline under the head.
 - Body, scrolling: one block for each change. In the block: what was wrong in one line, the file under it in small faint monospace, and at the right what this change added and took out ("+1 −1").

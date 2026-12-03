@@ -1,5 +1,5 @@
 import type { ComponentType, SVGProps } from 'react';
-import { BulbIcon, ChatIcon, ClipboardCheckIcon, FlowIcon, PulseIcon, SlidersIcon } from '@/parts/kit/icons';
+import { BulbIcon, ChatIcon, ClipboardCheckIcon, FlowIcon, PulseIcon, SheetIcon, SlidersIcon } from '@/parts/kit/icons';
 
 export interface ShelfItem {
   name: string;
@@ -85,5 +85,10 @@ export const SHELVES: Shelf[] = [
       { name: 'Confidence threshold', slug: 'confidence-threshold' },
       { name: 'Connect a source', slug: 'connect-a-source' },
     ],
+  },
+  {
+    name: 'Data',
+    icon: SheetIcon,
+    items: [{ name: 'Data table', slug: 'data-table' }],
   },
 ];

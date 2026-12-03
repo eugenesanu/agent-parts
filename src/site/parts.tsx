@@ -118,6 +118,9 @@ const UndoWindowDemo = dynamic(
 const WhatChangedDemo = dynamic(
   loader('what-changed', () => import('@/parts/what-changed/demo').then((mod) => mod.WhatChangedDemo)),
 );
+const DataTableDemo = dynamic(
+  loader('data-table', () => import('@/parts/data-table/demo').then((mod) => mod.DataTableDemo)),
+);
 const WhileAwayDemo = dynamic(
   loader('while-you-were-away', () => import('@/parts/while-away/demo').then((mod) => mod.WhileAwayDemo)),
 );
@@ -1023,5 +1026,36 @@ export const PARTS: Record<string, Part> = {
       'When nothing happened, says so in one line and nothing else.',
     ],
     tile: { view: 'summary', auto: 'undo', top: true, scale: 0.88, wide: 420 },
+  },
+  'data-table': {
+    name: 'Data table',
+    blurb:
+      'Runs, approvals and agents in one table, with tabs to switch. Pick rows and a bar rises from the foot; on a phone it turns into a list.',
+    Demo: DataTableDemo,
+    states: [
+      { id: 'runs', label: 'Runs' },
+      { id: 'picked', label: 'Rows picked' },
+      { id: 'asking', label: 'Asks first' },
+      { id: 'sorted', label: 'Sorted' },
+      { id: 'approvals', label: 'Approvals' },
+      { id: 'agents', label: 'Reorder' },
+      { id: 'open', label: 'Row open' },
+      { id: 'loading', label: 'Loading' },
+      { id: 'empty', label: 'Empty' },
+    ],
+    autos: ['select', 'sort', 'approve', 'reorder'],
+    stage: 660,
+    useWhen:
+      'People look across many runs, requests or agents at once: to compare them, act on several together, or set their order.',
+    does: [
+      'Switches between tables of different rows and columns with tabs, each counting its rows.',
+      'Raises a bar from the foot of the box once a row is ticked, over a blur that builds up under it. It counts what is picked, holds its count while it leaves, and asks inside itself before anything that cannot be undone.',
+      'Sorts by a column in three presses: up, down, off. The rows glide to their new places.',
+      'Moves rows by their grip, the arrow keys or the menu. The rows they pass glide out of the way.',
+      'Opens a row beside the table, with every column of it, the hidden ones too.',
+      'Hides and shows columns, and steps the less needed ones out on a narrow box.',
+      'On a phone becomes a list: one row each with its title, one line, a value at the end and its state under it, in groups that count their rows from four up.',
+    ],
+    tile: { view: 'runs', auto: 'select', variant: 'tile', top: true },
   },
 };

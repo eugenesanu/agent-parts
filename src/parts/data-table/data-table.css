@@ -1,0 +1,1628 @@
+.dt {
+  --dt-surface: #1b1b1b;
+  --dt-text: #f2f2f2;
+  --dt-soft: rgba(214, 214, 214, 0.62);
+  /* Small words: header labels, counts, group names. Faint is for icons, which need only 3:1. */
+  --dt-label: rgba(255, 255, 255, 0.5);
+  --dt-faint: rgba(255, 255, 255, 0.36);
+  --dt-hair: rgba(255, 255, 255, 0.06);
+  --dt-hair-cross: rgba(255, 255, 255, 0.035);
+  --dt-amber: #f5b544;
+  --dt-green: #6ee7a0;
+  --dt-red: #ff8a7e;
+  --dt-red-light: color-mix(in srgb, var(--dt-red) 74%, #fff);
+  --dt-out: var(--kit-quint);
+  --dt-drawer: var(--kit-drawer);
+  --dt-leave: var(--kit-exit);
+  /* Rows that make way for a dragged one, or glide to a new place: quick to start, no overshoot. */
+  --dt-glide: cubic-bezier(0.22, 1, 0.36, 1);
+  /* A row lifted by its grip lands a touch past its size and settles back. */
+  --dt-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+
+  position: relative;
+  width: 100%;
+  color: var(--dt-text);
+  font-size: 14px;
+  line-height: 20px;
+  text-align: left;
+  animation: dt-in 460ms var(--dt-out) backwards;
+}
+.dt[data-dragging='true'] {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* The head: the tabs that switch the table, and the Columns key ----------------------------------- */
+
+.dt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.dt-tabs {
+  position: relative;
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  padding: 4px;
+  overflow-x: auto;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.18);
+  box-shadow:
+    inset 0 1px 1px rgba(0, 0, 0, 0.4),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 0 rgba(255, 255, 255, 0.025);
+  scrollbar-width: none;
+}
+.dt-tabs::-webkit-scrollbar {
+  display: none;
+}
+.dt-tabs-pill,
+.dt-tabs:not([data-ready='true']) .dt-tab[aria-selected='true'] {
+  background: linear-gradient(180deg, #343434, #2d2d2d);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    0 2px 6px -3px rgba(0, 0, 0, 0.45);
+}
+.dt-tabs-pill {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  border-radius: 10px;
+}
+.dt-tabs[data-ready='true'] .dt-tabs-pill {
+  transition:
+    translate 340ms var(--dt-out),
+    width 340ms var(--dt-out);
+}
+.dt-tab {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--dt-soft);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color var(--kit-hover) ease,
+    background-color var(--kit-hover) ease,
+    transform 160ms var(--dt-out);
+}
+.dt-tab[aria-selected='true'] {
+  color: var(--dt-text);
+}
+@media (hover: hover) {
+  .dt-tab[aria-selected='false']:hover {
+    background-color: rgba(255, 255, 255, 0.06);
+    color: var(--dt-text);
+  }
+}
+.dt-tab:active {
+  transform: var(--kit-press-chip);
+}
+.dt-tab-count {
+  color: var(--dt-label);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.dt[data-phone='true'] .dt-tabs {
+  flex: 1;
+}
+.dt[data-phone='true'] .dt-tab {
+  flex: 1;
+  padding: 0 8px;
+}
+
+/* Keys ------------------------------------------------------------------------------------------
+   A raised grey key; a quiet one with no box until the pointer is on it; the lit white one; a red one for the
+   yes to a question that cannot be taken back. */
+
+.dt-key {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  color: var(--dt-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    transform 160ms var(--dt-out);
+}
+.dt-key svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+@media (hover: hover) {
+  .dt-key:hover {
+    background-color: rgba(255, 255, 255, 0.13);
+  }
+}
+.dt-key:active {
+  transform: var(--kit-press-key);
+}
+.dt-key[data-look='quiet'] {
+  padding: 0 10px;
+  background-color: rgba(255, 255, 255, 0);
+  background-image: none;
+  box-shadow: none;
+  color: var(--dt-soft);
+}
+@media (hover: hover) {
+  .dt-key[data-look='quiet']:hover {
+    background-color: rgba(255, 255, 255, 0.06);
+    color: var(--dt-text);
+  }
+}
+.dt-key[data-look='quiet'][aria-expanded='true'] {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: var(--dt-text);
+}
+.dt-key[data-look='quiet']:active {
+  transform: var(--kit-press-chip);
+}
+.dt-key[data-look='lit'] {
+  background-color: #ececec;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 4px 10px -6px rgba(0, 0, 0, 0.5);
+  color: #121212;
+}
+@media (hover: hover) {
+  .dt-key[data-look='lit']:hover {
+    background-color: #d2d2d2;
+  }
+}
+.dt-key[data-look='red'] {
+  background-color: var(--dt-red);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.06),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 4px 10px -6px rgba(0, 0, 0, 0.5);
+  color: #2a0b07;
+}
+@media (hover: hover) {
+  .dt-key[data-look='red']:hover {
+    background-color: var(--dt-red-light);
+  }
+}
+
+.dt-key:focus-visible,
+.dt-tab:focus-visible,
+.dt-sort:focus-visible,
+.dt-dots:focus-visible,
+.dt-grip:focus-visible,
+.dt-copy-key:focus-visible,
+.dt-close:focus-visible,
+.dt-tick:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+/* The box: a sticky head, rows that scroll under it, and room at its foot for the bar ------------- */
+
+.dt-pane {
+  position: relative;
+}
+.dt-box {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--dt-surface);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+}
+.dt-scroll {
+  position: relative;
+  max-height: var(--dt-max, 520px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  /* A row reached by Tab never hides under the sticky header, nor under the bar while it is up. */
+  scroll-padding-top: 40px;
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+  scrollbar-width: thin;
+}
+.dt-grid {
+  --dt-h: 48px;
+  display: grid;
+  grid-template-columns: var(--dt-cols);
+}
+/* A picture before the title, or a line under it, makes every row taller. */
+.dt-grid[data-tall='true'] {
+  --dt-h: 60px;
+}
+.dt-rg,
+.dt-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+.dt-headgroup {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.dt-th {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 40px;
+  padding: 0 16px;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--dt-hair);
+  background: var(--dt-surface);
+  color: var(--dt-label);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.dt-th[data-end] {
+  justify-content: flex-end;
+}
+.dt-th[data-sorted] {
+  color: var(--dt-text);
+}
+.dt-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  margin: 0 -6px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease;
+}
+/* An amount column sorts from its right edge, so its arrow goes before the word and the word lines up with the
+   figures under it. */
+.dt-th[data-end] .dt-sort {
+  flex-direction: row-reverse;
+}
+@media (hover: hover) {
+  .dt-sort:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+    color: var(--dt-text);
+  }
+}
+.dt-sort-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  opacity: 0.6;
+  animation: dt-pop 220ms var(--dt-out);
+}
+.dt-sort-icon svg {
+  width: 14px;
+  height: 14px;
+}
+.dt-th[data-sorted] .dt-sort-icon,
+.dt-sort:hover .dt-sort-icon {
+  opacity: 1;
+}
+
+/* Each cell carries the colour under it as --dt-bg, so the copy key can fade into it exactly. */
+.dt-row {
+  --dt-cell: var(--dt-surface);
+}
+.dt-td {
+  --dt-bg: var(--dt-cell);
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--dt-h);
+  padding: 0 16px;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--dt-hair);
+  background: var(--dt-bg);
+  color: var(--dt-soft);
+  font-size: 13.5px;
+  white-space: nowrap;
+  transition: background-color var(--kit-hover) ease;
+}
+.dt-td[data-first] {
+  min-width: 0;
+  color: var(--dt-text);
+}
+/* The cells of data stand apart by a hairline. The tick, the grip and the menu sit outside them. */
+.dt-th:not(.dt-th-tick, .dt-th-grip, .dt-th-menu) + .dt-th:not(.dt-th-menu),
+.dt-td:not(.dt-td-tick, .dt-td-grip, .dt-td-menu) + .dt-td:not(.dt-td-menu) {
+  box-shadow: inset 1px 0 0 var(--dt-hair-cross);
+}
+.dt-body > .dt-row:last-child .dt-td {
+  border-bottom-color: transparent;
+}
+.dt-td[data-sorted] {
+  --dt-bg: color-mix(in srgb, var(--dt-cell), #fff 1.2%);
+}
+.dt-row[data-picked] {
+  --dt-cell: color-mix(in srgb, var(--dt-surface), #fff 4.5%);
+}
+@media (hover: hover) {
+  .dt-body > .dt-row:hover {
+    --dt-cell: color-mix(in srgb, var(--dt-surface), #fff 2%);
+  }
+  .dt-body > .dt-row[data-picked]:hover {
+    --dt-cell: color-mix(in srgb, var(--dt-surface), #fff 5.5%);
+  }
+  .dt-td:not(.dt-td-tick, .dt-td-grip, .dt-td-menu, .dt-td-empty):hover {
+    --dt-bg: color-mix(in srgb, var(--dt-cell), #fff 3%);
+  }
+}
+.dt-td[data-end] {
+  justify-content: flex-end;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.dt-td[data-mono] {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+}
+.dt-td-tick,
+.dt-td-grip,
+.dt-td-menu,
+.dt-th-tick,
+.dt-th-grip,
+.dt-th-menu {
+  justify-content: center;
+  padding: 0;
+}
+.dt-cell {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Rows come in one after the other. They move by translate, so a glide to a new place, which moves them by
+   transform, never meets it. */
+.dt-body > .dt-row {
+  animation: dt-row-in 380ms var(--dt-out) calc(min(var(--dt-i, 0), 10) * var(--kit-stagger)) backwards;
+  transition: scale 220ms var(--dt-out);
+}
+/* A row that went folds shut where it stood, and the rows under it close the gap. */
+.dt-row[data-leaving] .dt-td {
+  overflow: hidden;
+  animation: dt-fold 320ms var(--dt-drawer) forwards;
+}
+
+/* The first cell: a picture, the title and a line under it. The title's press covers the whole cell. */
+.dt-first {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+.dt-first-text {
+  display: grid;
+  min-width: 0;
+}
+.dt-lead {
+  display: grid;
+  flex-shrink: 0;
+}
+.dt-title {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dt-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.dt-title::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.dt-title:focus-visible {
+  outline: none;
+}
+.dt-title:focus-visible::before {
+  border-radius: 6px;
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: -3px;
+}
+.dt-title-words {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The ↗ slides out of the end of the title while the pointer is on the cell: the row opens. */
+.dt-arrow-slot {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center end;
+  width: 0;
+  height: 16px;
+  overflow: hidden;
+  transition: width 220ms var(--dt-out);
+}
+.dt-arrow {
+  width: 14px;
+  height: 14px;
+  color: var(--dt-soft);
+  opacity: 0;
+  transform: translate(-3px, 3px);
+  transition:
+    opacity 150ms ease,
+    transform 220ms var(--dt-out);
+}
+.dt-title:focus-visible .dt-arrow-slot {
+  width: 18px;
+}
+.dt-title:focus-visible .dt-arrow {
+  opacity: 1;
+  transform: none;
+}
+@media (hover: hover) {
+  .dt-title:hover .dt-arrow-slot {
+    width: 18px;
+  }
+  .dt-title:hover .dt-arrow {
+    opacity: 1;
+    transform: none;
+  }
+}
+.dt-sub {
+  overflow: hidden;
+  color: var(--dt-soft);
+  font-size: 12.5px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dt-tile {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--dt-tint, #fff) 13%, transparent);
+  color: var(--dt-tint, var(--dt-soft));
+  font-size: 13px;
+  font-weight: 600;
+}
+.dt-tile svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* A state in coloured words, never a badge. While the row is at work a band of light runs across it. */
+.dt-status {
+  --dt-tone: var(--dt-soft);
+  color: var(--dt-tone);
+  font-weight: 500;
+}
+.dt-status[data-tone='green'] {
+  --dt-tone: var(--dt-green);
+}
+.dt-status[data-tone='amber'] {
+  --dt-tone: var(--dt-amber);
+}
+.dt-status[data-tone='red'] {
+  --dt-tone: var(--dt-red);
+}
+.dt-status[data-live] {
+  background-image: linear-gradient(100deg, var(--dt-tone) 36%, #fff 50%, var(--dt-tone) 64%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: dt-shimmer 2200ms linear infinite;
+}
+
+/* The small controls in a row ---------------------------------------------------------------------- */
+
+.dt-tick {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.3);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 150ms ease,
+    box-shadow 150ms ease,
+    transform 160ms var(--dt-out);
+}
+/* A hit area the size of the cell around it. */
+.dt-tick::after {
+  content: '';
+  position: absolute;
+  inset: -12px;
+}
+@media (hover: hover) {
+  .dt-tick:hover {
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55);
+  }
+}
+.dt-tick:active {
+  transform: var(--kit-press-icon);
+}
+.dt-tick[data-state='on'],
+.dt-tick[data-state='mixed'] {
+  background: #ececec;
+  box-shadow: none;
+}
+.dt-tick[aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: default;
+}
+.dt-tick svg {
+  width: 14px;
+  height: 14px;
+  overflow: visible;
+}
+.dt-tick path {
+  fill: none;
+  stroke: #121212;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dt-tick-mark {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 220ms var(--dt-out);
+}
+.dt-tick[data-state='on'] .dt-tick-mark {
+  stroke-dashoffset: 0;
+}
+.dt-tick-dash {
+  opacity: 0;
+  transform: scaleX(0.4);
+  transform-origin: center;
+  transform-box: fill-box;
+  transition:
+    opacity 150ms ease,
+    transform 220ms var(--dt-out);
+}
+.dt-tick[data-state='mixed'] .dt-tick-dash {
+  opacity: 1;
+  transform: none;
+}
+
+.dt-dots,
+.dt-grip,
+.dt-copy-key,
+.dt-close {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--dt-faint);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    transform 160ms var(--dt-out);
+}
+.dt-dots {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+.dt-dots svg {
+  width: 16px;
+  height: 16px;
+}
+@media (hover: hover) {
+  .dt-dots:hover,
+  .dt-grip:hover,
+  .dt-copy-key:hover,
+  .dt-close:hover {
+    background-color: rgba(255, 255, 255, 0.07);
+    color: var(--dt-text);
+  }
+}
+.dt-dots[aria-expanded='true'] {
+  background-color: rgba(255, 255, 255, 0.09);
+  color: var(--dt-text);
+}
+.dt-dots:active,
+.dt-copy-key:active,
+.dt-close:active {
+  transform: var(--kit-press-icon);
+}
+.dt-grip {
+  width: 28px;
+  height: 32px;
+  border-radius: 8px;
+  cursor: grab;
+  touch-action: none;
+}
+.dt-grip svg {
+  width: 16px;
+  height: 16px;
+}
+.dt-grip[data-dragging] {
+  background-color: rgba(255, 255, 255, 0.09);
+  color: var(--dt-text);
+  cursor: grabbing;
+}
+
+/* Lifted by its grip: the row comes up off the table, a touch bigger, with a shadow under it. */
+.dt-row[data-lifted='true'] {
+  --dt-cell: #262626;
+  position: relative;
+  z-index: 3;
+  overflow: hidden;
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 18px 36px -12px rgba(0, 0, 0, 0.75);
+  scale: 1.012;
+  transition: scale 320ms var(--dt-spring);
+}
+.dt-row[data-lifted='true'] .dt-td {
+  border-bottom-color: transparent;
+}
+
+/* The copy key slides in at the end of a cell under the pointer, over a fade of the cell's own colour. */
+.dt-copy {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 8px 0 28px;
+  background: linear-gradient(90deg, transparent, var(--dt-bg) 22px);
+  opacity: 0;
+  transition: opacity var(--kit-hover) ease;
+}
+.dt-copy:focus-within,
+.dt-copy[data-done='true'] {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .dt-td:hover .dt-copy {
+    opacity: 1;
+  }
+}
+@media (hover: none) {
+  .dt-copy {
+    opacity: 1;
+  }
+}
+.dt-copy-key {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  color: var(--dt-soft);
+}
+.dt-copy-key svg {
+  width: 14px;
+  height: 14px;
+}
+.dt-copy[data-done='true'] .dt-copy-key {
+  color: var(--dt-green);
+}
+.dt-swap {
+  display: grid;
+  animation: dt-pop 220ms var(--dt-out);
+}
+
+/* Loading and empty ----------------------------------------------------------------------------- */
+
+.dt-bone {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.06) 25%,
+    rgba(255, 255, 255, 0.12) 50%,
+    rgba(255, 255, 255, 0.06) 75%
+  );
+  background-size: 200% 100%;
+  animation: dt-bone 2.4s ease-in-out infinite;
+}
+.dt-bone-small {
+  height: 10px;
+}
+.dt-bone-tile {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  margin-right: 12px;
+  border-radius: 9px;
+}
+.dt-bone-tick {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+}
+.dt-emptyrow .dt-td-empty {
+  grid-column: 1 / -1;
+  justify-content: center;
+  height: auto;
+  padding: 56px 16px;
+  border-bottom: 0;
+  white-space: normal;
+}
+.dt-empty {
+  text-align: center;
+  animation: dt-in 420ms var(--dt-out) 120ms backwards;
+}
+.dt-empty-title {
+  margin: 0;
+  color: var(--dt-text);
+  font-size: 14px;
+  font-weight: 500;
+}
+.dt-empty-note {
+  margin: 4px 0 0;
+  color: var(--dt-soft);
+  font-size: 13px;
+  text-wrap: balance;
+}
+
+/* The bar --------------------------------------------------------------------------------------
+   Picked rows raise it from the foot of the box. A band of blur under it builds up toward the foot, so whatever
+   rows pass beneath stay out of the way of its words. The box makes room for it, so the last row can still be
+   read above it. */
+
+.dt-room {
+  height: 0;
+  transition: height 250ms var(--dt-drawer);
+}
+.dt-room[data-open='true'] {
+  height: 76px;
+}
+.dt-scroll:has(.dt-room[data-open='true']) {
+  scroll-padding-bottom: 84px;
+}
+.dt-dock {
+  position: sticky;
+  bottom: 0;
+  left: 0;
+  z-index: 4;
+  height: 0;
+}
+.dt-band {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 92px;
+  pointer-events: none;
+}
+.dt-band > span {
+  position: absolute;
+  inset: 0;
+}
+/* The blur itself eases in and out. Fading the band instead would cut it off from the rows behind it while it fades. */
+.dt-band[data-state='open'] > span {
+  animation: dt-blur-in 300ms ease;
+}
+.dt-band[data-state='closed'] > span {
+  animation: dt-blur-out 200ms ease forwards;
+}
+.dt-bar {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  max-width: calc(100% - 24px);
+  height: 52px;
+  padding: 0 8px 0 16px;
+  box-sizing: border-box;
+  border-radius: 16px;
+  background: #252525;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 16px 36px -14px rgba(0, 0, 0, 0.85);
+  translate: -50% 0;
+  white-space: nowrap;
+}
+.dt-bar[data-state='open'] {
+  animation: dt-bar-in 250ms var(--dt-drawer) both;
+}
+.dt-bar[data-state='closed'] {
+  pointer-events: none;
+  animation: dt-bar-out 200ms ease-in forwards;
+}
+/* The bar eases to the width of what it says. A little padding keeps the rings of its keys in view. */
+.dt-bar-room {
+  display: flex;
+  align-items: center;
+  margin: -4px;
+  padding: 4px;
+  overflow: hidden;
+  transition: width 300ms var(--dt-out);
+}
+.dt-face {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 16px;
+  animation: dt-face-in 260ms var(--dt-out) backwards;
+}
+.dt-count {
+  color: var(--dt-text);
+  font-size: 13.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.dt-bar-keys {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.dt-bar .dt-key {
+  height: 36px;
+}
+.dt-ask {
+  display: grid;
+  line-height: 18px;
+}
+.dt-ask-question {
+  color: var(--dt-text);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.dt-ask-note {
+  color: var(--dt-soft);
+  font-size: 12.5px;
+}
+
+/* The menu --------------------------------------------------------------------------------------- */
+
+.dt-menu {
+  position: absolute;
+  z-index: 20;
+  display: grid;
+  gap: 2px;
+  min-width: 188px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #212121;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 28px 56px -20px rgba(0, 0, 0, 0.85);
+  animation: dt-menu-show 150ms var(--kit-select) both;
+}
+.dt-menu[data-open='false'] {
+  pointer-events: none;
+  animation: dt-menu-hide 150ms ease-in forwards;
+}
+.dt-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--dt-text);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--kit-hover) ease;
+}
+.dt-menu-item:focus {
+  outline: none;
+}
+.dt-menu-item:focus-visible {
+  background: rgba(255, 255, 255, 0.07);
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: -2px;
+}
+@media (hover: hover) {
+  .dt-menu-item:hover {
+    background: rgba(255, 255, 255, 0.07);
+  }
+}
+.dt-menu-item[aria-disabled='true'] {
+  cursor: default;
+  opacity: 0.38;
+}
+.dt-menu-item[aria-disabled='true']:hover {
+  background: transparent;
+}
+.dt-menu-item[data-danger] {
+  color: var(--dt-red);
+}
+.dt-menu-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 16px;
+  color: var(--dt-soft);
+}
+.dt-menu-item[data-danger] .dt-menu-icon {
+  color: inherit;
+}
+.dt-menu-icon svg {
+  width: 15px;
+  height: 15px;
+}
+.dt-menu-label {
+  flex: 1;
+  min-width: 0;
+}
+.dt-menu-mark {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  opacity: 0;
+  transform: scale(0.7);
+  transition:
+    opacity 150ms ease,
+    transform 200ms var(--dt-out);
+}
+.dt-menu-mark[data-on='true'] {
+  opacity: 1;
+  transform: none;
+}
+.dt-menu-mark svg {
+  width: 15px;
+  height: 15px;
+}
+.dt-menu-line {
+  height: 1px;
+  margin: 4px 8px;
+  background: var(--dt-hair);
+}
+
+/* An opened row --------------------------------------------------------------------------------
+   Beside the rows on a wide box, which dims behind it; from the foot of the screen on a phone. */
+
+.dt-sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+}
+.dt-dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 10, 10, 0.6);
+  animation: dt-fade-in 240ms ease both;
+}
+.dt-sheet[data-state='closed'] .dt-dim {
+  animation: dt-fade-out 220ms ease forwards;
+}
+.dt-panel {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  bottom: 8px;
+  width: min(320px, calc(100% - 64px));
+  overflow: auto;
+  border-radius: 14px;
+  background: #222;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 24px 48px -16px rgba(0, 0, 0, 0.8);
+  overscroll-behavior: contain;
+  animation: dt-panel-in 320ms var(--dt-drawer) both;
+}
+.dt-sheet[data-state='closed'] .dt-panel {
+  animation: dt-panel-out 220ms var(--dt-leave) forwards;
+}
+.dt-sheet[data-phone='true'] {
+  position: fixed;
+  z-index: 60;
+}
+.dt-sheet[data-phone='true'] .dt-panel {
+  top: auto;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: auto;
+  max-height: 82dvh;
+  padding-bottom: calc(8px + env(safe-area-inset-bottom));
+  border-radius: 20px 20px 0 0;
+  animation-name: dt-sheet-in;
+}
+.dt-sheet[data-phone='true'][data-state='closed'] .dt-panel {
+  animation-name: dt-sheet-out;
+}
+.dt-panel-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 12px 12px 16px;
+}
+.dt-panel-name {
+  flex: 1;
+  min-width: 0;
+}
+.dt-panel-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 22px;
+  overflow-wrap: anywhere;
+}
+.dt-panel-sub {
+  margin: 2px 0 0;
+  color: var(--dt-soft);
+  font-size: 13px;
+  line-height: 18px;
+}
+.dt-panel-head .dt-lead .dt-tile {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+.dt-close {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  margin-top: -4px;
+  border-radius: 9px;
+  color: var(--dt-soft);
+}
+.dt-close svg {
+  width: 16px;
+  height: 16px;
+}
+.dt-facts {
+  display: grid;
+  margin: 0;
+  padding: 0 16px 12px;
+}
+.dt-fact {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--dt-hair);
+  font-size: 13.5px;
+  animation: dt-in 360ms var(--dt-out) 80ms backwards;
+}
+.dt-fact dt {
+  color: var(--dt-label);
+}
+.dt-fact dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--dt-text);
+}
+.dt-fact dd[data-mono] {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+}
+.dt-fact dd[data-end] {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The phone list --------------------------------------------------------------------------------
+   One row for each, at least 64px tall: the title, one line under it, a value at the end and its state under that.
+   The whole row opens it; the ⋮ holds everything else. No ticks and no bar: a phone acts on one row at a time. */
+
+.dt-phone {
+  display: grid;
+  gap: 20px;
+}
+.dt-section {
+  display: grid;
+}
+.dt-group {
+  margin: 0 0 8px;
+  padding: 0 4px;
+  color: var(--dt-label);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 18px;
+}
+.dt-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: 16px;
+  background: var(--dt-surface);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+.dt-li {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr;
+  animation: dt-row-in 380ms var(--dt-out) calc(min(var(--dt-i, 0), 10) * var(--kit-stagger)) backwards;
+  transition: scale 220ms var(--dt-out);
+}
+/* Separators start where the words do. */
+.dt-li + .dt-li::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 16px;
+  left: 16px;
+  z-index: 2;
+  height: 1px;
+  background: var(--dt-hair);
+  pointer-events: none;
+}
+.dt-li-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 12px 8px 12px 16px;
+  box-sizing: border-box;
+  transition: background-color var(--kit-hover) ease;
+}
+.dt-li:first-child .dt-li-row {
+  border-radius: 16px 16px 0 0;
+}
+.dt-li:last-child .dt-li-row {
+  border-radius: 0 0 16px 16px;
+}
+.dt-li:only-child .dt-li-row {
+  border-radius: 16px;
+}
+@media (hover: hover) {
+  .dt-li-row:has(.dt-li-title:hover) {
+    background-color: rgba(255, 255, 255, 0.03);
+  }
+}
+.dt-li-row:has(.dt-li-title:active) {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+.dt-li-main {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+.dt-li-title {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dt-text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 20px;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.dt-li-title[data-bold='true'] {
+  font-weight: 600;
+}
+.dt-li-title::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.dt-li-title:focus-visible {
+  outline: none;
+}
+.dt-li-title:focus-visible::before {
+  border-radius: 12px;
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: -3px;
+}
+.dt-li-line {
+  overflow: hidden;
+  color: var(--dt-soft);
+  font-size: 13px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dt-li-end {
+  display: grid;
+  flex-shrink: 0;
+  justify-items: end;
+  gap: 2px;
+  text-align: right;
+}
+.dt-li-value {
+  color: var(--dt-text);
+  font-size: 15px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dt-li-value[data-bold='true'] {
+  font-weight: 600;
+}
+.dt-li-end .dt-status {
+  font-size: 13px;
+  line-height: 18px;
+}
+.dt-li-row .dt-tile {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+.dt-li-grip,
+.dt-li-dots {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex-shrink: 0;
+}
+.dt-li-grip {
+  margin: 0 -6px 0 -8px;
+}
+.dt-li-dots .dt-dots {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+.dt-li-pad {
+  width: 4px;
+  flex-shrink: 0;
+}
+.dt-li-bone .dt-li-main {
+  gap: 8px;
+}
+.dt-li-bone .dt-bone-tile {
+  width: 36px;
+  height: 36px;
+  margin-right: 0;
+}
+.dt-li[data-leaving] {
+  overflow: hidden;
+  animation: dt-li-out 320ms var(--dt-drawer) forwards;
+}
+.dt-li[data-leaving] .dt-li-row {
+  min-height: 0;
+  overflow: hidden;
+}
+.dt-li[data-lifted='true'] {
+  z-index: 3;
+  border-radius: 14px;
+  background: #262626;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 18px 36px -12px rgba(0, 0, 0, 0.75);
+  scale: 1.02;
+  transition: scale 320ms var(--dt-spring);
+}
+.dt-li[data-lifted='true']::before,
+.dt-li[data-lifted='true'] + .dt-li::before {
+  opacity: 0;
+}
+
+/* What the menu's Copy did, said for a moment at the foot of the screen. */
+.dt-toast {
+  position: fixed;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: #2a2a2a;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 16px 36px -14px rgba(0, 0, 0, 0.85);
+  color: var(--dt-text);
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  translate: -50% 0;
+  pointer-events: none;
+  animation: dt-bar-in 260ms var(--dt-drawer) both;
+}
+.dt-toast[data-state='closed'] {
+  animation: dt-bar-out 200ms ease-in forwards;
+}
+.dt-toast svg {
+  width: 15px;
+  height: 15px;
+  color: var(--dt-green);
+}
+
+.dt-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A number inside a text: only the digit that changes moves. */
+.dt-roll {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+  font-variant-numeric: tabular-nums;
+}
+.dt-roll-now {
+  display: inline-block;
+}
+.dt-roll-now[data-fresh='true'] {
+  animation: dt-roll-in 320ms var(--dt-out) backwards;
+}
+.dt-roll-gone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  user-select: none;
+  animation: dt-roll-out 180ms var(--dt-leave) forwards;
+}
+
+@media (pointer: coarse) {
+  .dt-key {
+    height: 36px;
+  }
+}
+
+@keyframes dt-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes dt-row-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+@keyframes dt-fold {
+  to {
+    height: 0;
+    border-bottom-width: 0;
+    opacity: 0;
+  }
+}
+@keyframes dt-li-out {
+  to {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+@keyframes dt-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes dt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes dt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes dt-blur-in {
+  from {
+    backdrop-filter: blur(0);
+    -webkit-backdrop-filter: blur(0);
+  }
+}
+@keyframes dt-blur-out {
+  to {
+    backdrop-filter: blur(0);
+    -webkit-backdrop-filter: blur(0);
+  }
+}
+@keyframes dt-bar-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.95);
+  }
+}
+@keyframes dt-bar-out {
+  to {
+    opacity: 0;
+    transform: translateY(12px) scale(0.95);
+  }
+}
+@keyframes dt-face-in {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+    transform: translateY(4px);
+  }
+}
+@keyframes dt-menu-show {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+@keyframes dt-menu-hide {
+  to {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+@keyframes dt-panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+@keyframes dt-panel-out {
+  to {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+@keyframes dt-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes dt-sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes dt-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+@keyframes dt-bone {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes dt-roll-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--dt-way) * 60%));
+  }
+}
+@keyframes dt-roll-out {
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--dt-way) * -60%));
+  }
+}
+
+/* A picture: no motion, and the band of light caught halfway. */
+.dt[data-still='true'],
+.dt[data-still='true'] *,
+.dt[data-still='true'] *::before,
+.dt[data-still='true'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.dt[data-still='true'] .dt-status[data-live] {
+  background-position: 50% 0;
+}
+.dt[data-still='true'] .dt-roll-gone {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dt,
+  .dt *,
+  .dt *::before,
+  .dt *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+  .dt-status[data-live] {
+    background-image: none;
+    color: var(--dt-tone);
+  }
+}
+
+/* High contrast: shadows and fills are dropped, so the tick, the chosen tab and the floating boxes get real lines. */
+@media (forced-colors: active) {
+  .dt-tick {
+    border: 1.5px solid CanvasText;
+  }
+  .dt-tick[data-state='on'],
+  .dt-tick[data-state='mixed'] {
+    border-color: Highlight;
+    background: Highlight;
+  }
+  .dt-tick path {
+    stroke: HighlightText;
+  }
+  .dt-tab[aria-selected='true']:not(:focus-visible) {
+    outline: 2px solid Highlight;
+    outline-offset: -4px;
+  }
+  .dt-box,
+  .dt-bar,
+  .dt-menu,
+  .dt-panel,
+  .dt-toast {
+    border: 1px solid CanvasText;
+  }
+}

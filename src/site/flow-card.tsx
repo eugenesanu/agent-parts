@@ -1,57 +1,40 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 
 import { OnboardingFlow } from '@/flows/onboarding/flow';
 import { FLOWS, flowHref } from './flows';
 import { SiteLink } from './shell';
 
-// A flow is a whole app, so its card is as wide as the grid and draws the app on a wide canvas. On a phone the card
-// is the size of a part's card and the app draws in its narrow layout.
-const WIDE = 1200;
-const NARROW = 488;
+// A flow is a whole app, so its card is as wide as the grid and draws the app on a wide canvas, 1200 by 500. On a
+// phone the card is the size of a part's card and the app draws in its narrow layout, on a canvas of 488 by 366.
 
 /** A card for a flow: the app itself as a picture, still on one step, playing while the pointer is on it. */
 export function FlowCard({ slug }: { slug: string }) {
   const flow = FLOWS.find((item) => item.slug === slug);
   const [playing, setPlaying] = useState(false);
-  // The card's size and the canvas it draws on. Nothing until measured, so the app never flashes at the wrong size.
-  const [box, setBox] = useState<{ wide: number; tall: number; canvas: number } | null>(null);
-  const frame = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const node = frame.current;
-    if (!node) return;
-    const measure = () =>
-      setBox({
-        wide: node.clientWidth,
-        tall: node.clientHeight,
-        canvas: window.matchMedia('(min-width: 640px)').matches ? WIDE : NARROW,
-      });
-    measure();
-    const watch = new ResizeObserver(measure);
-    watch.observe(node);
-    return () => watch.disconnect();
-  }, []);
 
   if (!flow) return null;
-  const fit = box ? box.wide / box.canvas : 0;
 
   return (
     <article className="group relative" onMouseEnter={() => setPlaying(true)} onMouseLeave={() => setPlaying(false)}>
-      <div ref={frame} className="relative aspect-[488/366] overflow-hidden rounded-[20px] bg-[#151515] sm:aspect-[12/5]">
+      <div
+        className="relative aspect-[488/366] overflow-hidden rounded-[20px] bg-[#151515] sm:aspect-[12/5]"
+        style={{ containerType: 'inline-size' }}
+      >
         {/* The app is a picture here: the card is the link, so nothing inside takes the pointer or the keyboard. */}
         <div
           aria-hidden
           inert
-          className="pointer-events-none absolute left-0 top-0"
-          style={
-            box
-              ? { width: box.canvas, height: box.tall / fit, transform: `scale(${fit})`, transformOrigin: '0 0' }
-              : { opacity: 0 }
-          }
+          className="site-fit pointer-events-none absolute left-0 top-0 h-[366px] w-[488px] [--canvas:488px] sm:h-[500px] sm:w-[1200px] sm:[--canvas:1200px]"
+          style={{
+            // site-fit scales by the card's width over the canvas's, worked out by the browser, so the app is the right size
+            // from the server's HTML on. The canvas is a container too, so the app's own container queries never see the card.
+            transformOrigin: '0 0',
+            containerType: 'inline-size',
+          }}
         >
-          {box && <OnboardingFlow tile playing={playing} />}
+          <OnboardingFlow tile playing={playing} />
         </div>
         {/* On a phone the app runs past the card's foot and fades out there. */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#151515] to-transparent sm:hidden" />

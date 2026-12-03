@@ -3,8 +3,7 @@ import { BulbIcon, ChatIcon, ClipboardCheckIcon, FlowIcon, PulseIcon, SlidersIco
 
 export interface ShelfItem {
   name: string;
-  /** Set once the part has a page. */
-  slug?: string;
+  slug: string;
 }
 
 export interface Shelf {

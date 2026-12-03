@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 
 import { PARTS, type Part } from './parts';
 import { SHELVES } from './shelves';
@@ -15,7 +15,7 @@ const GROW = 1.08;
 const MIN_SIDE = 16;
 
 export const SHELF_OF: Record<string, string> = Object.fromEntries(
-  SHELVES.flatMap((shelf) => shelf.items.filter((item) => item.slug).map((item) => [item.slug, shelf.name])),
+  SHELVES.flatMap((shelf) => shelf.items.map((item) => [item.slug, shelf.name])),
 );
 
 // The parts that open every grid, in this order. The rest follow as they stand in the registry.
@@ -42,28 +42,15 @@ export const PART_ORDER = [...FIRST, ...Object.keys(PARTS).filter((slug) => !FIR
 
 export function PartCard({ slug }: { slug: string }) {
   const part: Part = PARTS[slug];
+  const { Demo, tile } = part;
   const [playing, setPlaying] = useState(false);
   const [nonce, setNonce] = useState(0);
-  // The card's width over the canvas's. Zero until measured, so the part never flashes at the wrong size.
-  const [fit, setFit] = useState(0);
-  const frame = useRef<HTMLDivElement>(null);
   const column = useRef<HTMLDivElement>(null);
   // How wide the part itself draws inside its column, which is often less than the column.
-  const [wide, setWide] = useState(PART_WIDE);
-  const { Demo, tile } = part;
+  const [wide, setWide] = useState(tile.wide ?? PART_WIDE);
   const size = Math.min((tile.scale ?? 1) * GROW, (CANVAS_WIDE - 2 * MIN_SIDE) / wide);
   // A part that hangs from the top sits as far from the top as from the sides.
   const side = (CANVAS_WIDE - wide * size) / 2;
-
-  useEffect(() => {
-    const node = frame.current;
-    if (!node) return;
-    const measure = () => setFit(node.clientWidth / CANVAS_WIDE);
-    measure();
-    const watch = new ResizeObserver(measure);
-    watch.observe(node);
-    return () => watch.disconnect();
-  }, []);
 
   useEffect(() => {
     const node = column.current?.firstElementChild;
@@ -83,24 +70,25 @@ export function PartCard({ slug }: { slug: string }) {
   return (
     <article className="group relative" onMouseEnter={play} onMouseLeave={() => setPlaying(false)}>
       <div
-        ref={frame}
         className="relative overflow-hidden rounded-[20px] bg-stage shadow-[inset_0_0_0_1px_rgba(255,255,255,0.03)] transition-shadow duration-200 group-hover:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)]"
-        style={{ aspectRatio: `${CANVAS_WIDE} / ${CANVAS_TALL}` }}
+        style={{ aspectRatio: `${CANVAS_WIDE} / ${CANVAS_TALL}`, containerType: 'inline-size' }}
       >
         {/* The part is a picture here: the card is the link, so nothing inside takes the pointer or the keyboard. */}
         <div
           aria-hidden
           inert
-          className="pointer-events-none absolute left-0 top-0 flex justify-center"
+          className="site-fit pointer-events-none absolute left-0 top-0 flex justify-center"
           style={{
             width: CANVAS_WIDE,
             height: CANVAS_TALL,
             alignItems: tile.top ? 'flex-start' : 'center',
             paddingTop: tile.top ? side : 0,
-            transform: `scale(${fit})`,
+            // site-fit scales by the card's width over the canvas's, worked out by the browser, so the part is the right size
+            // from the server's HTML on. The canvas is a container too, so a part's own container queries never see the card.
+            '--canvas': `${CANVAS_WIDE}px`,
             transformOrigin: '0 0',
-            opacity: fit ? 1 : 0,
-          }}
+            containerType: 'inline-size',
+          } as CSSProperties}
         >
           <div
             ref={column}

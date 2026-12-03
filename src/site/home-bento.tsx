@@ -108,7 +108,7 @@ function ShelfDial() {
   const mark = SHELF_ANGLES[at];
   const was = SHELF_ANGLES[from];
   const shelf = SHELVES[at];
-  const count = shelf.items.filter((item) => item.slug).length;
+  const count = shelf.items.length;
 
   return (
     <svg ref={ref} viewBox={`0 0 600 ${DIAL_FOOT}`} className="hb-art" aria-hidden>

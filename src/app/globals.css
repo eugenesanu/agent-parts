@@ -44,6 +44,12 @@ body {
   outline-offset: 2px;
 }
 
+/* A card's canvas scaled to the card: the card's width over --canvas. A browser without round() keeps the first line. */
+.site-fit {
+  transform: scale(tan(atan2(100cqw, var(--canvas))));
+  transform: scale(tan(atan2(round(100cqw, 1px), var(--canvas))));
+}
+
 /* Replay and Copy: the parts' raised chip, so they sit level with the tabs beside them. */
 .site-chip {
   display: inline-flex;

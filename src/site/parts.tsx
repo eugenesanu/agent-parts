@@ -1,42 +1,62 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import type { ComponentType } from 'react';
 
-import { AgentHandoffDemo } from '@/parts/agent-handoff/demo';
-import { AnswerActionsDemo } from '@/parts/answer-actions/demo';
-import { ApprovalInboxDemo } from '@/parts/approval-inbox/demo';
-import { AutonomyDialDemo, AutonomyRailDemo } from '@/parts/autonomy-dial/demo';
-import { ChartAnswerDemo } from '@/parts/chart-answer/demo';
-import { ChecklistReviewDemo } from '@/parts/checklist-review/demo';
-import { ClarifyingQuestionDemo } from '@/parts/clarifying-question/demo';
-import { ConnectSourcesDemo } from '@/parts/connect-sources/demo';
-import { ConfidenceFaderDemo } from '@/parts/confidence-fader/demo';
-import { DecideFirstDemo } from '@/parts/decide-first/demo';
-import { DryRunDemo } from '@/parts/dry-run/demo';
-import { FoundForYouDemo } from '@/parts/found-for-you/demo';
-import { HandOverDemo } from '@/parts/hand-over/demo';
-import { EvidencePaneDemo } from '@/parts/evidence-pane/demo';
-import { LongRunDemo } from '@/parts/long-run/demo';
-import { LowConfidenceDemo } from '@/parts/low-confidence/demo';
-import { PlanDemo } from '@/parts/plan/demo';
-import { PromptBoxDemo } from '@/parts/prompt-box/demo';
-import { ReviewCoverageDemo } from '@/parts/review-coverage/demo';
-import { ReviewFindingsDemo } from '@/parts/review-findings/demo';
-import { RiskTiersDemo } from '@/parts/risk-tiers/demo';
-import { RunStepsDemo } from '@/parts/run-steps/demo';
-import { RunTimelineDemo } from '@/parts/run-timeline/demo';
-import { SafeStopDemo } from '@/parts/safe-stop/demo';
-import { ShowTheMathDemo } from '@/parts/show-the-math/demo';
-import { StepStatesDemo } from '@/parts/step-states/demo';
-import { SourcedAnswerDemo } from '@/parts/sourced-answer/demo';
-import { StreamedAnswerDemo } from '@/parts/streamed-answer/demo';
-import { SuggestionChipsDemo } from '@/parts/suggestion-chips/demo';
-import { ThinkingLineDemo } from '@/parts/thinking-line/demo';
-import { ToolCallDemo } from '@/parts/tool-call/demo';
-import { ToolPermissionsDemo } from '@/parts/tool-permissions/demo';
-import { UndoWindowDemo } from '@/parts/undo-window/demo';
-import { WhatChangedDemo } from '@/parts/what-changed/demo';
-import { WhileAwayDemo } from '@/parts/while-away/demo';
+import { setPreloadPart } from './preload';
+
+const LOADERS: Record<string, () => Promise<unknown>> = {};
+
+// Each import stays written inside its dynamic() call: Next reads it there to send the part's CSS with the page's HTML.
+function loader<T>(slug: string, load: () => Promise<T>) {
+  LOADERS[slug] = load;
+  return load;
+}
+
+const AgentHandoffDemo = dynamic(loader('agent-handoff', () => import('@/parts/agent-handoff/demo').then((mod) => mod.AgentHandoffDemo)));
+const AnswerActionsDemo = dynamic(loader('answer-actions', () => import('@/parts/answer-actions/demo').then((mod) => mod.AnswerActionsDemo)));
+const ApprovalInboxDemo = dynamic(loader('approval-inbox', () => import('@/parts/approval-inbox/demo').then((mod) => mod.ApprovalInboxDemo)));
+const AutonomyDialDemo = dynamic(loader('autonomy-dial', () => import('@/parts/autonomy-dial/demo').then((mod) => mod.AutonomyDialDemo)));
+const AutonomyRailDemo = dynamic(loader('autonomy-rail', () => import('@/parts/autonomy-dial/demo').then((mod) => mod.AutonomyRailDemo)));
+const ChartAnswerDemo = dynamic(loader('chart-answer', () => import('@/parts/chart-answer/demo').then((mod) => mod.ChartAnswerDemo)));
+const ChecklistReviewDemo = dynamic(loader('checklist-review', () => import('@/parts/checklist-review/demo').then((mod) => mod.ChecklistReviewDemo)));
+const ClarifyingQuestionDemo = dynamic(loader('clarifying-question', () => import('@/parts/clarifying-question/demo').then((mod) => mod.ClarifyingQuestionDemo)));
+const ConnectSourcesDemo = dynamic(loader('connect-a-source', () => import('@/parts/connect-sources/demo').then((mod) => mod.ConnectSourcesDemo)));
+const ConfidenceFaderDemo = dynamic(loader('confidence-threshold', () => import('@/parts/confidence-fader/demo').then((mod) => mod.ConfidenceFaderDemo)));
+const DecideFirstDemo = dynamic(loader('decide-first', () => import('@/parts/decide-first/demo').then((mod) => mod.DecideFirstDemo)));
+const DryRunDemo = dynamic(loader('dry-run-preview', () => import('@/parts/dry-run/demo').then((mod) => mod.DryRunDemo)));
+const FoundForYouDemo = dynamic(loader('found-for-you', () => import('@/parts/found-for-you/demo').then((mod) => mod.FoundForYouDemo)));
+const HandOverDemo = dynamic(loader('hand-over', () => import('@/parts/hand-over/demo').then((mod) => mod.HandOverDemo)));
+const EvidencePaneDemo = dynamic(loader('evidence-beside-verdict', () => import('@/parts/evidence-pane/demo').then((mod) => mod.EvidencePaneDemo)));
+const LongRunDemo = dynamic(loader('long-run-progress', () => import('@/parts/long-run/demo').then((mod) => mod.LongRunDemo)));
+const LowConfidenceDemo = dynamic(loader('low-confidence-highlight', () => import('@/parts/low-confidence/demo').then((mod) => mod.LowConfidenceDemo)));
+const PlanDemo = dynamic(loader('plan-that-ticks-off', () => import('@/parts/plan/demo').then((mod) => mod.PlanDemo)));
+const PromptBoxDemo = dynamic(loader('prompt-box', () => import('@/parts/prompt-box/demo').then((mod) => mod.PromptBoxDemo)));
+const ReviewCoverageDemo = dynamic(loader('review-coverage', () => import('@/parts/review-coverage/demo').then((mod) => mod.ReviewCoverageDemo)));
+const ReviewFindingsDemo = dynamic(loader('review-findings', () => import('@/parts/review-findings/demo').then((mod) => mod.ReviewFindingsDemo)));
+const RiskTiersDemo = dynamic(loader('risk-tiered-approval', () => import('@/parts/risk-tiers/demo').then((mod) => mod.RiskTiersDemo)));
+const RunStepsDemo = dynamic(loader('failed-step', () => import('@/parts/run-steps/demo').then((mod) => mod.RunStepsDemo)));
+const RunTimelineDemo = dynamic(loader('run-timeline', () => import('@/parts/run-timeline/demo').then((mod) => mod.RunTimelineDemo)));
+const SafeStopDemo = dynamic(loader('stop-to-a-safe-state', () => import('@/parts/safe-stop/demo').then((mod) => mod.SafeStopDemo)));
+const ShowTheMathDemo = dynamic(loader('show-the-math', () => import('@/parts/show-the-math/demo').then((mod) => mod.ShowTheMathDemo)));
+const StepStatesDemo = dynamic(loader('step-states', () => import('@/parts/step-states/demo').then((mod) => mod.StepStatesDemo)));
+const SourcedAnswerDemo = dynamic(loader('source-linked-claims', () => import('@/parts/sourced-answer/demo').then((mod) => mod.SourcedAnswerDemo)));
+const StreamedAnswerDemo = dynamic(loader('streamed-answer', () => import('@/parts/streamed-answer/demo').then((mod) => mod.StreamedAnswerDemo)));
+const SuggestionChipsDemo = dynamic(loader('suggestion-chips', () => import('@/parts/suggestion-chips/demo').then((mod) => mod.SuggestionChipsDemo)));
+const ThinkingLineDemo = dynamic(loader('thinking-line', () => import('@/parts/thinking-line/demo').then((mod) => mod.ThinkingLineDemo)));
+const ToolCallDemo = dynamic(loader('tool-call', () => import('@/parts/tool-call/demo').then((mod) => mod.ToolCallDemo)));
+const ToolPermissionsDemo = dynamic(loader('tool-permissions', () => import('@/parts/tool-permissions/demo').then((mod) => mod.ToolPermissionsDemo)));
+const UndoWindowDemo = dynamic(loader('undo-window', () => import('@/parts/undo-window/demo').then((mod) => mod.UndoWindowDemo)));
+const WhatChangedDemo = dynamic(loader('what-changed', () => import('@/parts/what-changed/demo').then((mod) => mod.WhatChangedDemo)));
+const WhileAwayDemo = dynamic(loader('while-you-were-away', () => import('@/parts/while-away/demo').then((mod) => mod.WhileAwayDemo)));
+
+/** Starts loading a part's demo before its page opens, so following a link to it draws at once. */
+export function preloadPart(slug: string) {
+  // A load that fails here is tried again when the part is drawn.
+  LOADERS[slug]?.().catch(() => {});
+}
+
+setPreloadPart(preloadPart);
 
 export interface DemoProps {
   /** "play", or the id of one state to show. */
@@ -80,6 +100,8 @@ export interface Tile {
   whole?: boolean;
   /** Draws the part smaller, for one that would lose its point if cut. */
   scale?: number;
+  /** How wide the part draws, when less than the usual 440 px: the card places it by this before any script runs. */
+  wide?: number;
 }
 
 export const PARTS: Record<string, Part> = {
@@ -408,7 +430,7 @@ export const PARTS: Record<string, Part> = {
       'Makes one promise in words: nothing was left half-done.',
       'Turns Stop into Resume and opens Undo beside it. Undo drains the cells back, the last one first.',
     ],
-    tile: { view: 'stopped', auto: 'stop', scale: 0.88 },
+    tile: { view: 'stopped', auto: 'stop', scale: 0.88, wide: 420 },
   },
   'plan-that-ticks-off': {
     name: 'Plan that ticks off',
@@ -452,10 +474,10 @@ export const PARTS: Record<string, Part> = {
       'Lights only what is in doubt: the one digit or the one word where the two readings differ. Nobody has to compare them letter by letter.',
       'Says why it is not sure in a few grey words under the keys. No tinted box round the row.',
       'Counts what is left in the corner, and lights Save once nothing is.',
-      'A settled value can be opened again with a click, so a slip is not final.',
+      'Until it is saved, a settled value can be opened again with a click, so a slip is not final.',
       'On a phone or a narrow card the label goes over its value, so both readings stay whole.',
     ],
-    tile: { view: 'checking', auto: 'check', top: true, scale: 0.88 },
+    tile: { view: 'checking', auto: 'check', top: true, scale: 0.88, wide: 420 },
   },
   'prompt-box': {
     name: 'Prompt box',
@@ -504,7 +526,7 @@ export const PARTS: Record<string, Part> = {
       'Keeps “Nothing changed yet” in the corner until you run it for real.',
       'Run for real counts the same number up again, this time as it happens.',
     ],
-    tile: { view: 'ready', auto: 'run', top: true, scale: 0.88 },
+    tile: { view: 'ready', auto: 'run', top: true, scale: 0.88, wide: 420 },
   },
   'approval-inbox': {
     name: 'Approval inbox',
@@ -525,7 +547,7 @@ export const PARTS: Record<string, Part> = {
       'Lifts a decided card off the pile and moves the next one up.',
       'Spreads into a list to decide in any order, and keeps the last decision in a line with Undo.',
     ],
-    tile: { view: 'stack', auto: 'clear', scale: 0.88 },
+    tile: { view: 'stack', auto: 'clear', scale: 0.88, wide: 420 },
   },
   'thinking-line': {
     name: 'Thinking line',
@@ -567,7 +589,7 @@ export const PARTS: Record<string, Part> = {
       'Shows both calls once you have made yours, and says plainly when they differ.',
       'On a difference it asks once more, then records whose call stood.',
     ],
-    tile: { view: 'deciding', auto: 'differ', scale: 0.88 },
+    tile: { view: 'deciding', auto: 'differ', scale: 0.88, wide: 420 },
   },
   'autonomy-dial': {
     name: 'Autonomy dial',
@@ -589,7 +611,7 @@ export const PARTS: Record<string, Part> = {
       'Lets one action be set by hand from a menu at the end of its row. It keeps that when the dial turns.',
       'Turns by drag, by a click on a level’s name, and by the arrow keys.',
     ],
-    tile: { view: 'act-and-tell', auto: 'raise', top: true, scale: 0.88 },
+    tile: { view: 'act-and-tell', auto: 'raise', top: true, scale: 0.88, wide: 420 },
   },
   'autonomy-rail': {
     name: 'Autonomy rail',
@@ -611,7 +633,7 @@ export const PARTS: Record<string, Part> = {
       'Lets one action be set by hand from a menu at the end of its row. It keeps that when the knob moves.',
       'Moves by drag, by a press on the rail or a level’s name, and by the arrow keys.',
     ],
-    tile: { view: 'act-and-tell', auto: 'raise', top: true, scale: 0.88 },
+    tile: { view: 'act-and-tell', auto: 'raise', top: true, scale: 0.88, wide: 420 },
   },
   'source-linked-claims': {
     name: 'Source-linked claims',
@@ -649,7 +671,7 @@ export const PARTS: Record<string, Part> = {
       'Names the rule that stopped the one that waits.',
       'Gives Approve and Decline the same weight, so the layout never pushes toward yes.',
     ],
-    tile: { view: 'waiting', auto: 'approve', top: true, whole: true, scale: 0.88 },
+    tile: { view: 'waiting', auto: 'approve', top: true, whole: true, scale: 0.88, wide: 420 },
   },
   'undo-window': {
     name: 'Undo window',
@@ -695,7 +717,7 @@ export const PARTS: Record<string, Part> = {
       'The two choices stay clickable while you search.',
     ],
     stage: 700,
-    tile: { view: 'asking', auto: 'pick', scale: 0.88 },
+    tile: { view: 'asking', auto: 'pick', scale: 0.88, wide: 420 },
   },
   'failed-step': {
     name: 'Failed step',
@@ -714,7 +736,7 @@ export const PARTS: Record<string, Part> = {
       'Asks once, with two ways forward.',
       'Keeps the finished steps. Retry starts at the broken one.',
     ],
-    tile: { view: 'needs-you', auto: 'retry', top: true, scale: 0.88 },
+    tile: { view: 'needs-you', auto: 'retry', top: true, scale: 0.88, wide: 420 },
   },
   'step-states': {
     name: 'Step states',
@@ -734,7 +756,7 @@ export const PARTS: Record<string, Part> = {
       'Saves amber for the one thing a person must do, and puts an Approve key right there.',
       'Counts the runs that wait for you in the corner, then turns green when all are through.',
     ],
-    tile: { view: 'mixed', auto: 'approve', top: true, scale: 0.88 },
+    tile: { view: 'mixed', auto: 'approve', top: true, scale: 0.88, wide: 420 },
   },
   'agent-handoff': {
     name: 'Agent handoff',
@@ -756,7 +778,7 @@ export const PARTS: Record<string, Part> = {
       'Takes the job back, then folds the whole card into one line: what it did and who was told.',
       'Keeps the details one tap away under that line, and lets you dismiss it.',
     ],
-    tile: { view: 'picked', auto: 'approve', top: true, whole: true, scale: 0.88 },
+    tile: { view: 'picked', auto: 'approve', top: true, whole: true, scale: 0.88, wide: 420 },
   },
   'hand-over': {
     name: 'Hand over to a person',
@@ -781,7 +803,7 @@ export const PARTS: Record<string, Part> = {
       'Takes the job back with one line on what the person did.',
       'Says plainly when nobody is online and when the team will reply, and leaves it for them.',
     ],
-    tile: { view: 'joined', auto: 'handoff', top: true, scale: 0.8 },
+    tile: { view: 'joined', auto: 'handoff', top: true, scale: 0.8, wide: 420 },
   },
   'tool-permissions': {
     name: 'Tool permissions',
@@ -802,7 +824,7 @@ export const PARTS: Record<string, Part> = {
       'Makes Allow once the light key, the safe pick, and keeps Always allow one step away.',
       'Shows what Always allow changed: the row\'s switch slides and the row lights up for a moment.',
     ],
-    tile: { view: 'asking', auto: 'always', top: true, scale: 0.88 },
+    tile: { view: 'asking', auto: 'always', top: true, scale: 0.88, wide: 420 },
   },
   'confidence-threshold': {
     name: 'Confidence threshold',
@@ -822,7 +844,7 @@ export const PARTS: Record<string, Part> = {
       'Counts all three under the fader, rolling like a mechanical counter.',
       'Answers a drag at once, and a click or a key with a glide and a ripple up each column.',
     ],
-    tile: { view: 'default', auto: 'sweep', top: true, scale: 0.88 },
+    tile: { view: 'default', auto: 'sweep', top: true, scale: 0.88, wide: 420 },
   },
   'connect-a-source': {
     name: 'Connect a source',
@@ -847,7 +869,7 @@ export const PARTS: Record<string, Part> = {
       'Lets a person ask the admin with a ready line they can change, then shows the ask and what is missing until it lands.',
       'Lets Continue work from one source on; pressed with none, it lights the rows instead of going grey.',
     ],
-    tile: { view: 'empty', auto: 'connect', top: true, whole: true, scale: 0.88 },
+    tile: { view: 'empty', auto: 'connect', top: true, whole: true, scale: 0.88, wide: 420 },
   },
   'found-for-you': {
     name: 'Found for you',
@@ -871,7 +893,7 @@ export const PARTS: Record<string, Part> = {
       'Folds a settled finding to one line with a Change key that brings it back, and the next one rises in.',
       'When nothing is found, offers to search for the doc in place or to skip it for now.',
     ],
-    tile: { view: 'found', auto: 'use', top: true, scale: 0.88 },
+    tile: { view: 'found', auto: 'use', top: true, scale: 0.88, wide: 420 },
   },
   'while-you-were-away': {
     name: 'While you were away',
@@ -897,6 +919,6 @@ export const PARTS: Record<string, Part> = {
       'Marks it all as seen in one press. What still waits stays on the card; once nothing does, the card eases down to “All caught up”.',
       'When nothing happened, says so in one line and nothing else.',
     ],
-    tile: { view: 'summary', auto: 'undo', top: true, scale: 0.88 },
+    tile: { view: 'summary', auto: 'undo', top: true, scale: 0.88, wide: 420 },
   },
 };

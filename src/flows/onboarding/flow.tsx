@@ -3,7 +3,12 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { Pause, Play, RotateCcw } from 'lucide-react';
 
-import { ApprovalInbox, type ApprovalDecision, type ApprovalRequest, type ApprovalVerdict } from '@/parts/approval-inbox/approval-inbox';
+import {
+  ApprovalInbox,
+  type ApprovalDecision,
+  type ApprovalRequest,
+  type ApprovalVerdict,
+} from '@/parts/approval-inbox/approval-inbox';
 import { AutonomyDial } from '@/parts/autonomy-dial/autonomy-dial';
 import { ChartAnswer } from '@/parts/chart-answer/chart-answer';
 import { ClarifyingQuestion, Typed as TypedLine, type Picked } from '@/parts/clarifying-question/clarifying-question';
@@ -166,7 +171,10 @@ const WRITE_MS = 800;
 const BACK_MS = 3200;
 /** The answer is typed at the part's own pace. The chart follows once the words are whole. */
 const TYPE_MS = 12;
-const ANSWER_LENGTH = ANSWER.reduce((sum, part) => sum + (typeof part === 'string' ? part.length : part.text.length), 0);
+const ANSWER_LENGTH = ANSWER.reduce(
+  (sum, part) => sum + (typeof part === 'string' ? part.length : part.text.length),
+  0,
+);
 
 const ANSWER_NOTE = 'Export to slides, 64 asks';
 const levelName = (index: number) => AUTONOMY_LEVELS[index]?.name ?? '';
@@ -184,7 +192,12 @@ type AskId = keyof typeof AGENT_ASKS;
 const ask = (key: AskId): ApprovalRequest => AGENT_ASKS[key];
 const asksOf = (...keys: AskId[]) => keys.map(ask);
 const yes = (...keys: AskId[]): ApprovalDecision[] => keys.map((id) => ({ id, verdict: 'approved' }));
-const settled = (finding: Finding, patch: Partial<Finding>): Finding => ({ ...finding, ...patch, status: 'done', read: true });
+const settled = (finding: Finding, patch: Partial<Finding>): Finding => ({
+  ...finding,
+  ...patch,
+  status: 'done',
+  read: true,
+});
 
 const FRESH_THINK: Think = { status: 'thinking', reached: 0, seconds: 0 };
 const AWAY_START: Away = { read: false, open: null, undone: [], decision: null, seen: false };
@@ -405,17 +418,21 @@ function cueOf(world: World, mode: Mode): Cue | null {
   if (world.scene === 'start') {
     const docs = world.sources.docs;
     if (docs.status === 'idle') return { key: 'connect-docs', wait: 2100, press: '.cs-item:nth-child(1) .cs-key' };
-    if (docs.status === 'connected' && docs.counted && !world.continued) return { key: 'continue', wait: 2300, press: '.cs-go' };
+    if (docs.status === 'connected' && docs.counted && !world.continued)
+      return { key: 'continue', wait: 2300, press: '.cs-go' };
     return null;
   }
   if (world.scene === 'found') {
     const last = world.findings.at(-1);
     if (!last || last.read === false) return null;
     const type = last.docs.length === 0 ? 'none' : last.docs.length > 1 ? 'conflict' : 'found';
-    if (last.status === 'asking') return { key: `sync-${last.id}`, wait: 1500, press: '.ff-item[data-status="asking"] .ff-choice' };
+    if (last.status === 'asking')
+      return { key: `sync-${last.id}`, wait: 1500, press: '.ff-item[data-status="asking"] .ff-choice' };
     if (last.status !== 'open') return null;
-    if (type === 'found') return { key: `use-${last.id}`, wait: 1900, press: '.ff-item[data-status="open"] .ff-slot:first-child .ff-key' };
-    if (type === 'conflict') return { key: `pick-${last.id}`, wait: 2600, press: '.ff-item[data-status="open"] .ff-pick' };
+    if (type === 'found')
+      return { key: `use-${last.id}`, wait: 1900, press: '.ff-item[data-status="open"] .ff-slot:first-child .ff-key' };
+    if (type === 'conflict')
+      return { key: `pick-${last.id}`, wait: 2600, press: '.ff-item[data-status="open"] .ff-pick' };
     return { key: `skip-${last.id}`, wait: 2000, press: '.ff-item[data-status="open"] .ff-slot:nth-child(2) .ff-key' };
   }
   if (world.scene === 'team') {
@@ -432,7 +449,8 @@ function cueOf(world: World, mode: Mode): Cue | null {
     return null;
   }
   if (world.scene === 'answer') {
-    if (world.answer.phase === 'chart' && !world.answer.continued) return { key: 'answer-go', wait: 5200, press: '.of-go' };
+    if (world.answer.phase === 'chart' && !world.answer.continued)
+      return { key: 'answer-go', wait: 5200, press: '.of-go' };
     return null;
   }
   if (world.scene === 'autonomy') {
@@ -774,7 +792,11 @@ export function OnboardingFlow({
 
   /* Step 4: the one question Docs could not answer. */
   const beginTeam = () => {
-    put({ ...now.current, scene: 'team', plan: { ...now.current.plan, check: 'done', team: agent ? 'running' : 'waiting' } });
+    put({
+      ...now.current,
+      scene: 'team',
+      plan: { ...now.current.plan, check: 'done', team: agent ? 'running' : 'waiting' },
+    });
     if (agent) askLater('team');
   };
   const pickTeam = (picked: Picked) => {
@@ -789,7 +811,11 @@ export function OnboardingFlow({
 
   /* Step 5: the CRM needs an admin. The setup goes on without it. */
   const beginCrm = () => {
-    put({ ...now.current, scene: 'crm', plan: { ...now.current.plan, team: 'done', crm: agent ? 'running' : 'waiting' } });
+    put({
+      ...now.current,
+      scene: 'crm',
+      plan: { ...now.current.plan, team: 'done', crm: agent ? 'running' : 'waiting' },
+    });
     if (agent) askLater('crm');
   };
   const crmGoOn = () => {
@@ -1083,7 +1109,11 @@ export function OnboardingFlow({
       onDisconnect={disconnect}
       onContinue={scene === 'start' ? goOn : crmGoOn}
       continued={scene === 'start' ? world.continued : world.crmContinued}
-      words={scene === 'crm' && world.sources.crm.status !== 'connected' ? { starting: () => 'Going on without the CRM for now' } : undefined}
+      words={
+        scene === 'crm' && world.sources.crm.status !== 'connected'
+          ? { starting: () => 'Going on without the CRM for now' }
+          : undefined
+      }
       still={still}
     />
   );
@@ -1114,7 +1144,9 @@ export function OnboardingFlow({
             later('help', FIND_MS, () => helpSet({ step: 'brief' }));
           }}
           onKeep={() => closeHelp('kept')}
-          onBrief={(line, text) => helpSet({ brief: help.brief.map((item) => (item.id === line ? { ...item, text } : item)) })}
+          onBrief={(line, text) =>
+            helpSet({ brief: help.brief.map((item) => (item.id === line ? { ...item, text } : item)) })
+          }
           onSend={sendHelp}
           onCancel={() => {
             stop('help');
@@ -1177,7 +1209,12 @@ export function OnboardingFlow({
     if (id === 'looking') {
       return (
         <div className="of-col of-work">
-          <ThinkingLine status={world.think.status} steps={thoughtsOf(THOUGHTS, world.think)} seconds={world.think.seconds} still={still} />
+          <ThinkingLine
+            status={world.think.status}
+            steps={thoughtsOf(THOUGHTS, world.think)}
+            seconds={world.think.seconds}
+            still={still}
+          />
           <div className="of-calls">
             {CALLS.map((call, index) => {
               const status = world.calls[index];
@@ -1210,7 +1247,9 @@ export function OnboardingFlow({
           library={LIBRARY}
           onUse={(finding) => change(finding, { status: 'asking' })}
           onSkip={(finding) => settle(finding, { skipped: true, use: undefined, sync: undefined }, SKIP_MS)}
-          onSync={(finding, how: Sync) => settle(finding, { use: get(finding)?.docs[0]?.id, sync: how, skipped: false }, SYNC_MS)}
+          onSync={(finding, how: Sync) =>
+            settle(finding, { use: get(finding)?.docs[0]?.id, sync: how, skipped: false }, SYNC_MS)
+          }
           onPick={(finding, doc) => settle(finding, { use: doc, skipped: false }, PICK_MS)}
           onSearch={(finding) => change(finding, { status: 'searching' })}
           onPoint={(finding, doc: FoundDoc) => {
@@ -1260,7 +1299,12 @@ export function OnboardingFlow({
       return (
         <div className="of-col of-answer">
           <div className="of-ask">{QUESTION}</div>
-          <ThinkingLine status={think.status} steps={thoughtsOf(ANSWER_THOUGHTS, think)} seconds={think.seconds} still={still} />
+          <ThinkingLine
+            status={think.status}
+            steps={thoughtsOf(ANSWER_THOUGHTS, think)}
+            seconds={think.seconds}
+            still={still}
+          />
           {phase !== 'thinking' && (
             <SourcedAnswer
               parts={ANSWER}

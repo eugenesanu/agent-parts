@@ -207,11 +207,7 @@ export function ShowTheMath({
                 {line.quote}
               </blockquote>
               <div className="sm-box-foot">
-                {place === 'out' && (
-                  <span className="sm-would">
-                    {line.working}
-                  </span>
-                )}
+                {place === 'out' && <span className="sm-would">{line.working}</span>}
                 <button type="button" className="sm-key" onClick={() => move(line, place === 'out')}>
                   {place === 'out' ? words.count : words.leave}
                 </button>

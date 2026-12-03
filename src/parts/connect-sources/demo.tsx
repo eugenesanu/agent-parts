@@ -203,7 +203,10 @@ export function ConnectSourcesDemo({
       put({
         ...now.current,
         open: null,
-        rows: { ...now.current.rows, [id]: { ...now.current.rows[id], status: 'idle', counted: false, look: undefined } },
+        rows: {
+          ...now.current.rows,
+          [id]: { ...now.current.rows[id], status: 'idle', counted: false, look: undefined },
+        },
       });
     },
     [put, stop],

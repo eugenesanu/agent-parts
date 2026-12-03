@@ -274,11 +274,15 @@ export function Shell({ children }: { children: ReactNode }) {
       {library ? (
         <div className="mx-auto flex w-full max-w-[1296px]">
           <Sidebar path={pathname} />
-          <main id="main" className="min-w-0 flex-1 scroll-mt-16 px-7 pb-24 pt-8 lg:pl-6 lg:pr-10">{children}</main>
+          <main id="main" className="min-w-0 flex-1 scroll-mt-16 px-7 pb-24 pt-8 lg:pl-6 lg:pr-10">
+            {children}
+          </main>
         </div>
       ) : (
         <>
-          <main id="main" className="min-w-0 flex-1 scroll-mt-16 px-5 pb-24 sm:px-7">{children}</main>
+          <main id="main" className="min-w-0 flex-1 scroll-mt-16 px-5 pb-24 sm:px-7">
+            {children}
+          </main>
           <Footer />
         </>
       )}

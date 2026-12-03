@@ -80,7 +80,15 @@ const homeCard = ({ title, back }) =>
 const profile = mkdtempSync(path.join(tmpdir(), 'agent-parts-og-'));
 const chrome = spawn(
   CHROME,
-  ['--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, '--no-first-run', '--mute-audio', '--hide-scrollbars', 'about:blank'],
+  [
+    '--headless=new',
+    `--remote-debugging-port=${PORT}`,
+    `--user-data-dir=${profile}`,
+    '--no-first-run',
+    '--mute-audio',
+    '--hide-scrollbars',
+    'about:blank',
+  ],
   { stdio: 'ignore' },
 );
 
@@ -126,7 +134,8 @@ const size = (width, height, deviceScaleFactor) =>
   tab('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor, mobile: false });
 const run = async (expression) => {
   const answer = await tab('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
-  if (answer.exceptionDetails) throw new Error(answer.exceptionDetails.exception?.description || answer.exceptionDetails.text);
+  if (answer.exceptionDetails)
+    throw new Error(answer.exceptionDetails.exception?.description || answer.exceptionDetails.text);
   return answer.result.value;
 };
 const open = async (url) => {
@@ -149,7 +158,8 @@ try {
   // 1. The cards on the Parts page: the picture of each part, with its name and shelf.
   await size(1440, 1100, 4);
   await open(`${BASE}/parts/`);
-  const cards = await run(`[...document.querySelectorAll('article')].filter((card) => card.querySelector('h2 a')).map((card, index) => {
+  const cards =
+    await run(`[...document.querySelectorAll('article')].filter((card) => card.querySelector('h2 a')).map((card, index) => {
     const link = card.querySelector('h2 a');
     const href = link.getAttribute('href');
     return { index, href, slug: href.split('/').filter(Boolean).pop(), flow: href.startsWith('/flows/'), name: link.textContent.trim(), shelf: card.querySelector('h2 + span')?.textContent.trim() ?? '' };
@@ -179,7 +189,8 @@ try {
   }
 
   // 2. Each part's one-line description, from its own page.
-  const blurbs = await run(`Promise.all(${JSON.stringify(picked.filter((card) => !card.flow).map((card) => card.href))}.map(async (href) => {
+  const blurbs =
+    await run(`Promise.all(${JSON.stringify(picked.filter((card) => !card.flow).map((card) => card.href))}.map(async (href) => {
     const page = new DOMParser().parseFromString(await (await fetch(href)).text(), 'text/html');
     return [href, page.querySelector('h1 + p')?.textContent.trim() ?? ''];
   }))`);

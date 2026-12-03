@@ -93,7 +93,8 @@ export function AnswerActionsDemo({
   const refocus = useRef<string | null>(null);
   const keepFocus = useCallback(() => {
     const focused = document.activeElement;
-    const name = focused instanceof HTMLElement && stage.current?.contains(focused) ? focused.getAttribute('aria-label') : null;
+    const name =
+      focused instanceof HTMLElement && stage.current?.contains(focused) ? focused.getAttribute('aria-label') : null;
     if (name) refocus.current = name;
   }, []);
 

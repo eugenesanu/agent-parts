@@ -60,7 +60,8 @@ function doubtIn(value: string, other?: string) {
   let start = 0;
   while (start < shortest && value[start] === other[start]) start += 1;
   let shared = 0;
-  while (shared < shortest - start && value[value.length - 1 - shared] === other[other.length - 1 - shared]) shared += 1;
+  while (shared < shortest - start && value[value.length - 1 - shared] === other[other.length - 1 - shared])
+    shared += 1;
   let stop = value.length - shared;
   if (LETTER.test(value.slice(start, stop))) {
     while (start > 0 && LETTER.test(value[start - 1])) start -= 1;
@@ -153,7 +154,8 @@ export function LowConfidence({
     const want = savedFocus.current;
     savedFocus.current = false;
     const at = document.activeElement;
-    if (want && saved && (!at || at === document.body || root.current?.contains(at))) pill.current?.focus({ preventScroll: true });
+    if (want && saved && (!at || at === document.body || root.current?.contains(at)))
+      pill.current?.focus({ preventScroll: true });
   }, [saved]);
 
   const answer = (id: string, value: string | null, focus: 'value' | 'key') => {
@@ -243,7 +245,9 @@ export function LowConfidence({
                       className="lc-value lc-value-btn"
                       inert={mode !== 'value'}
                       disabled={saved}
-                      aria-label={saved ? `${field.label}: ${mine ?? ''}` : `${field.label}: ${mine ?? ''}. ${words.change}`}
+                      aria-label={
+                        saved ? `${field.label}: ${mine ?? ''}` : `${field.label}: ${mine ?? ''}. ${words.change}`
+                      }
                       onClick={() => answer(field.id, null, 'key')}
                     >
                       <span className="lc-value-text">{mine ?? last.current[field.id] ?? field.value}</span>
@@ -259,7 +263,12 @@ export function LowConfidence({
                         if (!option) return null;
                         const { before, part, after } = doubtIn(option, index === 0 ? doubt.other : field.value);
                         return (
-                          <button key={option} type="button" className="lc-key" onClick={() => answer(field.id, option, 'value')}>
+                          <button
+                            key={option}
+                            type="button"
+                            className="lc-key"
+                            onClick={() => answer(field.id, option, 'value')}
+                          >
                             {before}
                             <mark className="lc-part">{part}</mark>
                             {after}
@@ -288,7 +297,13 @@ export function LowConfidence({
                       <button type="submit" className="lc-mini" aria-label={words.confirm} data-tip={words.confirm}>
                         <Check />
                       </button>
-                      <button type="button" className="lc-mini" aria-label={words.cancel} data-tip={words.cancel} onClick={() => stopEdit(field.id)}>
+                      <button
+                        type="button"
+                        className="lc-mini"
+                        aria-label={words.cancel}
+                        data-tip={words.cancel}
+                        onClick={() => stopEdit(field.id)}
+                      >
                         <X />
                       </button>
                     </form>

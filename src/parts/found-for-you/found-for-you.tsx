@@ -1,6 +1,15 @@
 'use client';
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { Check as CheckMark, ChevronDown, ChevronsRight, Search, X } from 'lucide-react';
 import { SearchNoneIcon } from '@/parts/kit/icons';
 import './found-for-you.css';
@@ -177,9 +186,11 @@ function Quote({ text, marks }: { text: string; marks?: string[] }) {
   return (
     <>
       “
-      {text.split(pattern).map((piece, index) =>
-        found.includes(piece) ? <mark key={index}>{piece}</mark> : <span key={index}>{piece}</span>,
-      )}
+      {text
+        .split(pattern)
+        .map((piece, index) =>
+          found.includes(piece) ? <mark key={index}>{piece}</mark> : <span key={index}>{piece}</span>,
+        )}
       ”
     </>
   );
@@ -231,7 +242,13 @@ function Excerpt({ doc, read, words }: { doc: FoundDoc; read: boolean; words: Wo
   return (
     <div className="ff-excerpt">
       <QuoteText doc={doc} read={read} />
-      <button type="button" className="ff-source" aria-expanded={open} aria-controls={details} onClick={() => setOpen(!open)}>
+      <button
+        type="button"
+        className="ff-source"
+        aria-expanded={open}
+        aria-controls={details}
+        onClick={() => setOpen(!open)}
+      >
         <SourceLine doc={doc} read={read} words={words} />
         <ChevronDown className="ff-chev" aria-hidden />
       </button>
@@ -245,17 +262,7 @@ function Excerpt({ doc, read, words }: { doc: FoundDoc; read: boolean; words: Wo
   );
 }
 
-function Choice({
-  label,
-  note,
-  on,
-  onPress,
-}: {
-  label: string;
-  note?: string;
-  on: boolean;
-  onPress: () => void;
-}) {
+function Choice({ label, note, on, onPress }: { label: string; note?: string; on: boolean; onPress: () => void }) {
   return (
     <button type="button" className="ff-choice" aria-pressed={on} onClick={onPress}>
       <span className="ff-choice-words">
@@ -517,7 +524,8 @@ function Item({ finding, props, words, still, engaged }: ItemProps) {
     const active = document.activeElement;
     const held = active === document.body || Boolean(item.current?.closest('.ff')?.contains(active));
     if (before === status || !engaged.current || !held || still) return;
-    const into = (selector: string) => window.setTimeout(() => item.current?.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true }), 60);
+    const into = (selector: string) =>
+      window.setTimeout(() => item.current?.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true }), 60);
     if (status === 'asking') into('.ff-choice');
     else if (status === 'searching') into('.ff-search input');
     else if (status === 'open') into('.ff-key, .ff-pick');
@@ -614,14 +622,7 @@ export function FoundForYou(props: FoundForYouProps) {
       </div>
       <div className="ff-list">
         {findings.map((finding) => (
-          <Item
-            key={finding.id}
-            finding={finding}
-            props={props}
-            words={words}
-            still={still}
-            engaged={engaged}
-          />
+          <Item key={finding.id} finding={finding} props={props} words={words} still={still} engaged={engaged} />
         ))}
       </div>
     </div>

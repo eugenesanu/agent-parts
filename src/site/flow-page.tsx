@@ -74,8 +74,8 @@ export function FlowPage({ slug }: { slug: string }) {
               When a person’s own agent sets the product up, onboarding is no longer a tour. The agent connects, reads
               and sorts on its own, from outside the product. What is left for the person is a short list of decisions
               and, later, a note of what changed while they were away. The product’s job is to keep those decisions
-              small, clear and easy to take back, and to say who did what. The story and the content stay the same;
-              only who presses the keys changes.
+              small, clear and easy to take back, and to say who did what. The story and the content stay the same; only
+              who presses the keys changes.
             </p>
           </Block>
         </div>

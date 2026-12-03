@@ -124,7 +124,9 @@ export function PromptBox({
     refocus.current = null;
     const focused = document.activeElement;
     if (focused && focused !== document.body && !root.current?.contains(focused)) return;
-    const left = root.current?.querySelectorAll<HTMLElement>(want.list === 'files' ? '.pb-file .pb-x' : '.pb-queued .pb-x');
+    const left = root.current?.querySelectorAll<HTMLElement>(
+      want.list === 'files' ? '.pb-file .pb-x' : '.pb-queued .pb-x',
+    );
     (left?.[Math.min(want.at, left.length - 1)] ?? field.current)?.focus({ preventScroll: true });
   });
 
@@ -259,7 +261,13 @@ export function PromptBox({
 
         <div className="pb-bar">
           {onAttach && (
-            <button type="button" className="pb-round pb-attach" aria-label={words.attach} data-tip={words.attach} onClick={onAttach}>
+            <button
+              type="button"
+              className="pb-round pb-attach"
+              aria-label={words.attach}
+              data-tip={words.attach}
+              onClick={onAttach}
+            >
               <Plus />
             </button>
           )}
@@ -304,7 +312,12 @@ export function PromptBox({
             <svg className="pb-defs" aria-hidden>
               <filter id={gooId} x="-50%" y="-50%" width="200%" height="200%" colorInterpolationFilters="sRGB">
                 <feGaussianBlur in="SourceGraphic" stdDeviation="3.2" result="blur" />
-                <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7" result="goo" />
+                <feColorMatrix
+                  in="blur"
+                  mode="matrix"
+                  values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7"
+                  result="goo"
+                />
                 <feComposite in="SourceGraphic" in2="goo" operator="atop" />
               </filter>
             </svg>

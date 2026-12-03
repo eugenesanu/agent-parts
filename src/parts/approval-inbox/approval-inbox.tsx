@@ -106,7 +106,8 @@ export function ApprovalInbox({
 
   const last = history.at(-1);
   const lastRequest = last && requests.find((request) => request.id === last.id);
-  if (last && lastRequest) kept.current = { key: `${last.id}-${last.verdict}`, verdict: last.verdict, title: lastRequest.title };
+  if (last && lastRequest)
+    kept.current = { key: `${last.id}-${last.verdict}`, verdict: last.verdict, title: lastRequest.title };
 
   /** How many requests still wait before this one: its place in the stack, counted from the top. */
   const placeOf = (id: string) => {
@@ -150,7 +151,8 @@ export function ApprovalInbox({
         ? cards.find((item) => item.dataset.id === want.id)
         : cards.find((item) => Number(item.dataset.place) === Math.min(want.place, cards.length - 1));
     const verdict = 'id' in want ? 'approved' : want.verdict;
-    const target = card?.querySelector<HTMLElement>(`[data-verdict="${verdict}"]`) ?? node.querySelector<HTMLElement>('.ap-undo');
+    const target =
+      card?.querySelector<HTMLElement>(`[data-verdict="${verdict}"]`) ?? node.querySelector<HTMLElement>('.ap-undo');
     target?.focus({ preventScroll: true });
   }, [history.length]);
 

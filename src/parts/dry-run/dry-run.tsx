@@ -91,7 +91,14 @@ function Swap({ value, shine = false, typed = false }: { value: string; shine?: 
           {gone.value}
         </span>
       )}
-      <span key={now.turn} ref={node} className="dr-swap-now" data-shine={now.shine} data-fresh={now.turn > 0} data-typed={typing}>
+      <span
+        key={now.turn}
+        ref={node}
+        className="dr-swap-now"
+        data-shine={now.shine}
+        data-fresh={now.turn > 0}
+        data-typed={typing}
+      >
         {typing ? <Keys text={now.value} /> : now.value}
       </span>
     </span>
@@ -260,11 +267,7 @@ export function DryRun({
                 <span className="dr-after">{sample.after}</span>
               </li>
             ))}
-            {more && (
-              <li className="dr-item dr-more">
-                {more}
-              </li>
-            )}
+            {more && <li className="dr-item dr-more">{more}</li>}
           </ul>
         </div>
       </Fold>

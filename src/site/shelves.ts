@@ -28,7 +28,12 @@ export const SHELVES: Shelf[] = [
   {
     name: 'Working',
     icon: PulseIcon,
-    items: [{ name: 'Thinking line', slug: 'thinking-line' }, { name: 'Plan that ticks off', slug: 'plan-that-ticks-off' }, { name: 'Tool call', slug: 'tool-call' }, { name: 'Long-run progress', slug: 'long-run-progress' }],
+    items: [
+      { name: 'Thinking line', slug: 'thinking-line' },
+      { name: 'Plan that ticks off', slug: 'plan-that-ticks-off' },
+      { name: 'Tool call', slug: 'tool-call' },
+      { name: 'Long-run progress', slug: 'long-run-progress' },
+    ],
   },
   {
     name: 'Answers',
@@ -73,6 +78,12 @@ export const SHELVES: Shelf[] = [
   {
     name: 'Control',
     icon: SlidersIcon,
-    items: [{ name: 'Autonomy dial', slug: 'autonomy-dial' }, { name: 'Autonomy rail', slug: 'autonomy-rail' }, { name: 'Tool permissions', slug: 'tool-permissions' }, { name: 'Confidence threshold', slug: 'confidence-threshold' }, { name: 'Connect a source', slug: 'connect-a-source' }],
+    items: [
+      { name: 'Autonomy dial', slug: 'autonomy-dial' },
+      { name: 'Autonomy rail', slug: 'autonomy-rail' },
+      { name: 'Tool permissions', slug: 'tool-permissions' },
+      { name: 'Confidence threshold', slug: 'confidence-threshold' },
+      { name: 'Connect a source', slug: 'connect-a-source' },
+    ],
   },
 ];

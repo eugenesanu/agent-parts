@@ -230,11 +230,7 @@ const FRONT_BUBBLE =
 
 export function ChatsIcon(props: IconProps) {
   return (
-    <Filled
-      {...props}
-      cuts={<path d={FRONT_BUBBLE} fill="#000" strokeWidth="2.5" />}
-      over={<path d={FRONT_BUBBLE} />}
-    >
+    <Filled {...props} cuts={<path d={FRONT_BUBBLE} fill="#000" strokeWidth="2.5" />} over={<path d={FRONT_BUBBLE} />}>
       <path d="M4.5 2.5H13.5A2 2 0 0 1 15.5 4.5V11.5A2 2 0 0 1 13.5 13.5H7L4.4 15.6A.5.5 0 0 1 3.6 15.2V13.4A2 2 0 0 1 2.5 11.5V4.5A2 2 0 0 1 4.5 2.5Z" />
     </Filled>
   );
@@ -370,7 +366,15 @@ export function UndoIcon(props: IconProps) {
   return (
     <Filled
       {...props}
-      over={<path d="M9.5 9.5H14.75A4.75 4.75 0 0 1 14.75 19H11" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />}
+      over={
+        <path
+          d="M9.5 9.5H14.75A4.75 4.75 0 0 1 14.75 19H11"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+      }
     >
       <path d="M3.45 8.85L9.05 4.1A1 1 0 0 1 10.7 4.87V14.13A1 1 0 0 1 9.05 14.9L3.45 10.15A.85.85 0 0 1 3.45 8.85Z" />
     </Filled>
@@ -468,7 +472,13 @@ export function FlowIcon(props: IconProps) {
     <Filled
       {...props}
       over={
-        <path d="M7 11V15A2 2 0 0 0 9 17H13" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+        <path
+          d="M7 11V15A2 2 0 0 0 9 17H13"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+        />
       }
     >
       <rect x="3" y="3" width="8" height="8" rx="2.25" />

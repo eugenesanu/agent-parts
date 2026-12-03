@@ -67,7 +67,17 @@ function clock(seconds: number, pad = false) {
  * With `fit` the box also eases to the new width, so what stands after it glides instead of jumping.
  * With `typed` the new words type in, one letter after the other, and the old ones go at once: an agent's status line.
  */
-function Swap({ value, shine = false, typed = false, fit = false }: { value: string; shine?: boolean; typed?: boolean; fit?: boolean }) {
+function Swap({
+  value,
+  shine = false,
+  typed = false,
+  fit = false,
+}: {
+  value: string;
+  shine?: boolean;
+  typed?: boolean;
+  fit?: boolean;
+}) {
   const [now, setNow] = useState({ value, shine, turn: 0 });
   const [gone, setGone] = useState<{ value: string; shine: boolean } | null>(null);
   const [wide, setWide] = useState<number>();
@@ -215,7 +225,9 @@ export function ThinkingLine({
     const at = document.activeElement;
     if (at && at !== document.body && !node?.contains(at)) return;
     const line = node?.querySelector<HTMLButtonElement>('.tl-line');
-    (line && !line.disabled ? line : node?.querySelector<HTMLElement>('.tl-sr[role="status"]'))?.focus({ preventScroll: true });
+    (line && !line.disabled ? line : node?.querySelector<HTMLElement>('.tl-sr[role="status"]'))?.focus({
+      preventScroll: true,
+    });
   }, [thinking]);
 
   return (
@@ -253,13 +265,7 @@ export function ThinkingLine({
         </button>
 
         {onStop && (
-          <button
-            type="button"
-            className="tl-stop"
-            data-on={thinking}
-            inert={!thinking}
-            onClick={stop}
-          >
+          <button type="button" className="tl-stop" data-on={thinking} inert={!thinking} onClick={stop}>
             <i />
             {words.stop}
           </button>
@@ -283,7 +289,8 @@ export function ThinkingLine({
               </div>
             </li>
             {steps.map((step, index) => {
-              const state = step === live ? 'live' : step.took === undefined && status === 'stopped' ? 'halted' : 'done';
+              const state =
+                step === live ? 'live' : step.took === undefined && status === 'stopped' ? 'halted' : 'done';
               const tucked = !all && index < older;
               return (
                 <li

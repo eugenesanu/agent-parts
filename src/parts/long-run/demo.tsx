@@ -10,15 +10,30 @@ const RESULT = '86 articles translated and saved as drafts';
 
 /** Each phase: when it starts and ends on the demo's own clock, in seconds, and its share of the bar. */
 const PLAN = [
-  { id: 'read', from: 0, to: 2, says: { waiting: 'Read the articles', running: 'Reading the articles', done: 'Read 86 articles' } },
+  {
+    id: 'read',
+    from: 0,
+    to: 2,
+    says: { waiting: 'Read the articles', running: 'Reading the articles', done: 'Read 86 articles' },
+  },
   {
     id: 'translate',
     from: 2,
     to: 9.5,
     says: { waiting: 'Translate them', running: 'Translating the articles', done: 'Translated 86 articles' },
   },
-  { id: 'links', from: 9.5, to: 11.5, says: { waiting: 'Check the links', running: 'Checking the links', done: 'Checked 412 links' } },
-  { id: 'save', from: 11.5, to: 13, says: { waiting: 'Save as drafts', running: 'Saving the drafts', done: 'Saved 86 drafts' } },
+  {
+    id: 'links',
+    from: 9.5,
+    to: 11.5,
+    says: { waiting: 'Check the links', running: 'Checking the links', done: 'Checked 412 links' },
+  },
+  {
+    id: 'save',
+    from: 11.5,
+    to: 13,
+    says: { waiting: 'Save as drafts', running: 'Saving the drafts', done: 'Saved 86 drafts' },
+  },
 ];
 const END = PLAN[PLAN.length - 1].to;
 /** The demo runs a seven minute job in thirteen seconds: one of its seconds counts for this many. */

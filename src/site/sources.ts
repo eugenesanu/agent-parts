@@ -9,7 +9,8 @@ interface Source {
   prompt: string;
 }
 
-const MOTION = 'Motion: text, rows and pills fade in with a 6px slide. No scale, no blur, no glow. Honour prefers-reduced-motion.';
+const MOTION =
+  'Motion: text, rows and pills fade in with a 6px slide. No scale, no blur, no glow. Honour prefers-reduced-motion.';
 
 const SOURCES: Record<string, Source> = {
   'show-the-math': {
@@ -1011,7 +1012,15 @@ const KIT_ICONS = /import \{([^}]+)\} from '@\/parts\/kit\/icons';/;
 
 /** A part that draws filled icons gets them in a tab of their own: the shared helper and only the icons it uses. */
 function iconsFor(codes: string[]) {
-  const names = new Set(codes.flatMap((code) => code.match(KIT_ICONS)?.[1].split(',').map((name) => name.trim()) ?? []));
+  const names = new Set(
+    codes.flatMap(
+      (code) =>
+        code
+          .match(KIT_ICONS)?.[1]
+          .split(',')
+          .map((name) => name.trim()) ?? [],
+    ),
+  );
   if (!names.size) return null;
   const blocks = readFileSync(path.join(process.cwd(), 'src/parts/kit/icons.tsx'), 'utf8').trimEnd().split('\n\n');
   const icons = blocks.filter((block) => names.has(block.match(/^export function (\w+)/)?.[1] ?? ''));

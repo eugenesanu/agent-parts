@@ -50,7 +50,15 @@ const KEEP_STILL = `(() => {
 const profile = mkdtempSync(path.join(tmpdir(), 'agent-parts-smoke-'));
 const chrome = spawn(
   CHROME,
-  ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--mute-audio', '--hide-scrollbars', 'about:blank'],
+  [
+    '--headless=new',
+    '--remote-debugging-port=0',
+    `--user-data-dir=${profile}`,
+    '--no-first-run',
+    '--mute-audio',
+    '--hide-scrollbars',
+    'about:blank',
+  ],
   { stdio: 'ignore' },
 );
 
@@ -87,7 +95,8 @@ let states = 0;
 try {
   const portFile = path.join(profile, 'DevToolsActivePort');
   for (let tries = 0; tries < 150 && !existsSync(portFile) && !failedToStart; tries++) await sleep(100);
-  if (!existsSync(portFile)) throw new Error(`Chrome did not start${failedToStart ? `: ${failedToStart.message}` : ''}`);
+  if (!existsSync(portFile))
+    throw new Error(`Chrome did not start${failedToStart ? `: ${failedToStart.message}` : ''}`);
   const [port, socketPath] = readFileSync(portFile, 'utf8').trim().split('\n');
 
   const socket = new WebSocket(`ws://127.0.0.1:${port}${socketPath}`);
@@ -146,7 +155,8 @@ try {
 
   const run = async (expression) => {
     const answer = await tab('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
-    if (answer.exceptionDetails) throw new Error(answer.exceptionDetails.exception?.description || answer.exceptionDetails.text);
+    if (answer.exceptionDetails)
+      throw new Error(answer.exceptionDetails.exception?.description || answer.exceptionDetails.text);
     return answer.result.value;
   };
   // A page counts as open once it is the one asked for, has loaded, and shows what `ready` looks for: the dev
@@ -187,7 +197,9 @@ try {
 
   // 1. Every part and flow, as the Parts page lists them.
   await open(`${BASE}/parts/`, `document.querySelector('article h2 a')`);
-  const links = await run(`[...new Set([...document.querySelectorAll('article h2 a')].map((link) => link.getAttribute('href')))]`);
+  const links = await run(
+    `[...new Set([...document.querySelectorAll('article h2 a')].map((link) => link.getAttribute('href')))]`,
+  );
   if (!links.length) throw new Error('no parts found on /parts/');
   const flows = links.filter((href) => href.startsWith('/flows/'));
   const parts = links.filter((href) => !href.startsWith('/flows/'));

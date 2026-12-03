@@ -54,7 +54,10 @@ export function Segmented({
   useEffect(() => setReady(true), []);
 
   // Tabs move with the arrow keys, Home and End, and only the one that is on takes a Tab stop.
-  const current = Math.max(items.findIndex((item) => item.id === value), 0);
+  const current = Math.max(
+    items.findIndex((item) => item.id === value),
+    0,
+  );
   const move = (event: KeyboardEvent<HTMLDivElement>) => {
     const count = items.length;
     const keys: Partial<Record<string, number>> = {
@@ -103,7 +106,9 @@ export function Segmented({
             data-on={on}
             onClick={() => onChange(item.id)}
             className={`site-seg-item relative z-[1] font-medium transition-colors ${
-              small ? 'h-7 rounded-[8px] px-2.5 text-[12.5px]' : `h-8 rounded-[10px] text-[13px] ${fill ? 'px-2 sm:px-3.5' : 'px-3.5'}`
+              small
+                ? 'h-7 rounded-[8px] px-2.5 text-[12.5px]'
+                : `h-8 rounded-[10px] text-[13px] ${fill ? 'px-2 sm:px-3.5' : 'px-3.5'}`
             } ${fill ? 'flex-1 sm:flex-none' : ''} ${on ? 'text-ink' : 'text-soft hover:text-ink'}`}
           >
             {item.label}

@@ -13,42 +13,114 @@ function loader<T>(slug: string, load: () => Promise<T>) {
   return load;
 }
 
-const AgentHandoffDemo = dynamic(loader('agent-handoff', () => import('@/parts/agent-handoff/demo').then((mod) => mod.AgentHandoffDemo)));
-const AnswerActionsDemo = dynamic(loader('answer-actions', () => import('@/parts/answer-actions/demo').then((mod) => mod.AnswerActionsDemo)));
-const ApprovalInboxDemo = dynamic(loader('approval-inbox', () => import('@/parts/approval-inbox/demo').then((mod) => mod.ApprovalInboxDemo)));
-const AutonomyDialDemo = dynamic(loader('autonomy-dial', () => import('@/parts/autonomy-dial/demo').then((mod) => mod.AutonomyDialDemo)));
-const AutonomyRailDemo = dynamic(loader('autonomy-rail', () => import('@/parts/autonomy-dial/demo').then((mod) => mod.AutonomyRailDemo)));
-const ChartAnswerDemo = dynamic(loader('chart-answer', () => import('@/parts/chart-answer/demo').then((mod) => mod.ChartAnswerDemo)));
-const ChecklistReviewDemo = dynamic(loader('checklist-review', () => import('@/parts/checklist-review/demo').then((mod) => mod.ChecklistReviewDemo)));
-const ClarifyingQuestionDemo = dynamic(loader('clarifying-question', () => import('@/parts/clarifying-question/demo').then((mod) => mod.ClarifyingQuestionDemo)));
-const ConnectSourcesDemo = dynamic(loader('connect-a-source', () => import('@/parts/connect-sources/demo').then((mod) => mod.ConnectSourcesDemo)));
-const ConfidenceFaderDemo = dynamic(loader('confidence-threshold', () => import('@/parts/confidence-fader/demo').then((mod) => mod.ConfidenceFaderDemo)));
-const DecideFirstDemo = dynamic(loader('decide-first', () => import('@/parts/decide-first/demo').then((mod) => mod.DecideFirstDemo)));
-const DryRunDemo = dynamic(loader('dry-run-preview', () => import('@/parts/dry-run/demo').then((mod) => mod.DryRunDemo)));
-const FoundForYouDemo = dynamic(loader('found-for-you', () => import('@/parts/found-for-you/demo').then((mod) => mod.FoundForYouDemo)));
-const HandOverDemo = dynamic(loader('hand-over', () => import('@/parts/hand-over/demo').then((mod) => mod.HandOverDemo)));
-const EvidencePaneDemo = dynamic(loader('evidence-beside-verdict', () => import('@/parts/evidence-pane/demo').then((mod) => mod.EvidencePaneDemo)));
-const LongRunDemo = dynamic(loader('long-run-progress', () => import('@/parts/long-run/demo').then((mod) => mod.LongRunDemo)));
-const LowConfidenceDemo = dynamic(loader('low-confidence-highlight', () => import('@/parts/low-confidence/demo').then((mod) => mod.LowConfidenceDemo)));
+const AgentHandoffDemo = dynamic(
+  loader('agent-handoff', () => import('@/parts/agent-handoff/demo').then((mod) => mod.AgentHandoffDemo)),
+);
+const AnswerActionsDemo = dynamic(
+  loader('answer-actions', () => import('@/parts/answer-actions/demo').then((mod) => mod.AnswerActionsDemo)),
+);
+const ApprovalInboxDemo = dynamic(
+  loader('approval-inbox', () => import('@/parts/approval-inbox/demo').then((mod) => mod.ApprovalInboxDemo)),
+);
+const AutonomyDialDemo = dynamic(
+  loader('autonomy-dial', () => import('@/parts/autonomy-dial/demo').then((mod) => mod.AutonomyDialDemo)),
+);
+const AutonomyRailDemo = dynamic(
+  loader('autonomy-rail', () => import('@/parts/autonomy-dial/demo').then((mod) => mod.AutonomyRailDemo)),
+);
+const ChartAnswerDemo = dynamic(
+  loader('chart-answer', () => import('@/parts/chart-answer/demo').then((mod) => mod.ChartAnswerDemo)),
+);
+const ChecklistReviewDemo = dynamic(
+  loader('checklist-review', () => import('@/parts/checklist-review/demo').then((mod) => mod.ChecklistReviewDemo)),
+);
+const ClarifyingQuestionDemo = dynamic(
+  loader('clarifying-question', () =>
+    import('@/parts/clarifying-question/demo').then((mod) => mod.ClarifyingQuestionDemo),
+  ),
+);
+const ConnectSourcesDemo = dynamic(
+  loader('connect-a-source', () => import('@/parts/connect-sources/demo').then((mod) => mod.ConnectSourcesDemo)),
+);
+const ConfidenceFaderDemo = dynamic(
+  loader('confidence-threshold', () => import('@/parts/confidence-fader/demo').then((mod) => mod.ConfidenceFaderDemo)),
+);
+const DecideFirstDemo = dynamic(
+  loader('decide-first', () => import('@/parts/decide-first/demo').then((mod) => mod.DecideFirstDemo)),
+);
+const DryRunDemo = dynamic(
+  loader('dry-run-preview', () => import('@/parts/dry-run/demo').then((mod) => mod.DryRunDemo)),
+);
+const FoundForYouDemo = dynamic(
+  loader('found-for-you', () => import('@/parts/found-for-you/demo').then((mod) => mod.FoundForYouDemo)),
+);
+const HandOverDemo = dynamic(
+  loader('hand-over', () => import('@/parts/hand-over/demo').then((mod) => mod.HandOverDemo)),
+);
+const EvidencePaneDemo = dynamic(
+  loader('evidence-beside-verdict', () => import('@/parts/evidence-pane/demo').then((mod) => mod.EvidencePaneDemo)),
+);
+const LongRunDemo = dynamic(
+  loader('long-run-progress', () => import('@/parts/long-run/demo').then((mod) => mod.LongRunDemo)),
+);
+const LowConfidenceDemo = dynamic(
+  loader('low-confidence-highlight', () => import('@/parts/low-confidence/demo').then((mod) => mod.LowConfidenceDemo)),
+);
 const PlanDemo = dynamic(loader('plan-that-ticks-off', () => import('@/parts/plan/demo').then((mod) => mod.PlanDemo)));
-const PromptBoxDemo = dynamic(loader('prompt-box', () => import('@/parts/prompt-box/demo').then((mod) => mod.PromptBoxDemo)));
-const ReviewCoverageDemo = dynamic(loader('review-coverage', () => import('@/parts/review-coverage/demo').then((mod) => mod.ReviewCoverageDemo)));
-const ReviewFindingsDemo = dynamic(loader('review-findings', () => import('@/parts/review-findings/demo').then((mod) => mod.ReviewFindingsDemo)));
-const RiskTiersDemo = dynamic(loader('risk-tiered-approval', () => import('@/parts/risk-tiers/demo').then((mod) => mod.RiskTiersDemo)));
-const RunStepsDemo = dynamic(loader('failed-step', () => import('@/parts/run-steps/demo').then((mod) => mod.RunStepsDemo)));
-const RunTimelineDemo = dynamic(loader('run-timeline', () => import('@/parts/run-timeline/demo').then((mod) => mod.RunTimelineDemo)));
-const SafeStopDemo = dynamic(loader('stop-to-a-safe-state', () => import('@/parts/safe-stop/demo').then((mod) => mod.SafeStopDemo)));
-const ShowTheMathDemo = dynamic(loader('show-the-math', () => import('@/parts/show-the-math/demo').then((mod) => mod.ShowTheMathDemo)));
-const StepStatesDemo = dynamic(loader('step-states', () => import('@/parts/step-states/demo').then((mod) => mod.StepStatesDemo)));
-const SourcedAnswerDemo = dynamic(loader('source-linked-claims', () => import('@/parts/sourced-answer/demo').then((mod) => mod.SourcedAnswerDemo)));
-const StreamedAnswerDemo = dynamic(loader('streamed-answer', () => import('@/parts/streamed-answer/demo').then((mod) => mod.StreamedAnswerDemo)));
-const SuggestionChipsDemo = dynamic(loader('suggestion-chips', () => import('@/parts/suggestion-chips/demo').then((mod) => mod.SuggestionChipsDemo)));
-const ThinkingLineDemo = dynamic(loader('thinking-line', () => import('@/parts/thinking-line/demo').then((mod) => mod.ThinkingLineDemo)));
-const ToolCallDemo = dynamic(loader('tool-call', () => import('@/parts/tool-call/demo').then((mod) => mod.ToolCallDemo)));
-const ToolPermissionsDemo = dynamic(loader('tool-permissions', () => import('@/parts/tool-permissions/demo').then((mod) => mod.ToolPermissionsDemo)));
-const UndoWindowDemo = dynamic(loader('undo-window', () => import('@/parts/undo-window/demo').then((mod) => mod.UndoWindowDemo)));
-const WhatChangedDemo = dynamic(loader('what-changed', () => import('@/parts/what-changed/demo').then((mod) => mod.WhatChangedDemo)));
-const WhileAwayDemo = dynamic(loader('while-you-were-away', () => import('@/parts/while-away/demo').then((mod) => mod.WhileAwayDemo)));
+const PromptBoxDemo = dynamic(
+  loader('prompt-box', () => import('@/parts/prompt-box/demo').then((mod) => mod.PromptBoxDemo)),
+);
+const ReviewCoverageDemo = dynamic(
+  loader('review-coverage', () => import('@/parts/review-coverage/demo').then((mod) => mod.ReviewCoverageDemo)),
+);
+const ReviewFindingsDemo = dynamic(
+  loader('review-findings', () => import('@/parts/review-findings/demo').then((mod) => mod.ReviewFindingsDemo)),
+);
+const RiskTiersDemo = dynamic(
+  loader('risk-tiered-approval', () => import('@/parts/risk-tiers/demo').then((mod) => mod.RiskTiersDemo)),
+);
+const RunStepsDemo = dynamic(
+  loader('failed-step', () => import('@/parts/run-steps/demo').then((mod) => mod.RunStepsDemo)),
+);
+const RunTimelineDemo = dynamic(
+  loader('run-timeline', () => import('@/parts/run-timeline/demo').then((mod) => mod.RunTimelineDemo)),
+);
+const SafeStopDemo = dynamic(
+  loader('stop-to-a-safe-state', () => import('@/parts/safe-stop/demo').then((mod) => mod.SafeStopDemo)),
+);
+const ShowTheMathDemo = dynamic(
+  loader('show-the-math', () => import('@/parts/show-the-math/demo').then((mod) => mod.ShowTheMathDemo)),
+);
+const StepStatesDemo = dynamic(
+  loader('step-states', () => import('@/parts/step-states/demo').then((mod) => mod.StepStatesDemo)),
+);
+const SourcedAnswerDemo = dynamic(
+  loader('source-linked-claims', () => import('@/parts/sourced-answer/demo').then((mod) => mod.SourcedAnswerDemo)),
+);
+const StreamedAnswerDemo = dynamic(
+  loader('streamed-answer', () => import('@/parts/streamed-answer/demo').then((mod) => mod.StreamedAnswerDemo)),
+);
+const SuggestionChipsDemo = dynamic(
+  loader('suggestion-chips', () => import('@/parts/suggestion-chips/demo').then((mod) => mod.SuggestionChipsDemo)),
+);
+const ThinkingLineDemo = dynamic(
+  loader('thinking-line', () => import('@/parts/thinking-line/demo').then((mod) => mod.ThinkingLineDemo)),
+);
+const ToolCallDemo = dynamic(
+  loader('tool-call', () => import('@/parts/tool-call/demo').then((mod) => mod.ToolCallDemo)),
+);
+const ToolPermissionsDemo = dynamic(
+  loader('tool-permissions', () => import('@/parts/tool-permissions/demo').then((mod) => mod.ToolPermissionsDemo)),
+);
+const UndoWindowDemo = dynamic(
+  loader('undo-window', () => import('@/parts/undo-window/demo').then((mod) => mod.UndoWindowDemo)),
+);
+const WhatChangedDemo = dynamic(
+  loader('what-changed', () => import('@/parts/what-changed/demo').then((mod) => mod.WhatChangedDemo)),
+);
+const WhileAwayDemo = dynamic(
+  loader('while-you-were-away', () => import('@/parts/while-away/demo').then((mod) => mod.WhileAwayDemo)),
+);
 
 /** Starts loading a part's demo before its page opens, so following a link to it draws at once. */
 export function preloadPart(slug: string) {
@@ -107,7 +179,8 @@ export interface Tile {
 export const PARTS: Record<string, Part> = {
   'show-the-math': {
     name: 'Show the math',
-    blurb: 'A figure the agent worked out, with the working under it and what it ruled out folded away. Count a line back in and the figure rolls.',
+    blurb:
+      'A figure the agent worked out, with the working under it and what it ruled out folded away. Count a line back in and the figure rolls.',
     Demo: ShowTheMathDemo,
     states: [
       { id: 'math', label: 'Working' },
@@ -129,7 +202,8 @@ export const PARTS: Record<string, Part> = {
   },
   'review-coverage': {
     name: 'Review coverage',
-    blurb: 'A batch the agent prepared, with a bar of what you actually opened. Flagged ones first, then a spot check, then approve.',
+    blurb:
+      'A batch the agent prepared, with a bar of what you actually opened. Flagged ones first, then a spot check, then approve.',
     Demo: ReviewCoverageDemo,
     states: [
       { id: 'start', label: 'Start' },
@@ -152,7 +226,8 @@ export const PARTS: Record<string, Part> = {
   },
   'evidence-beside-verdict': {
     name: 'Evidence beside verdict',
-    blurb: 'The agent’s verdicts on one side, the document on the other. Pick a rule and the page glides to the words it rests on.',
+    blurb:
+      'The agent’s verdicts on one side, the document on the other. Pick a rule and the page glides to the words it rests on.',
     Demo: EvidencePaneDemo,
     states: [
       { id: 'fail', label: 'Fail' },
@@ -178,7 +253,8 @@ export const PARTS: Record<string, Part> = {
   },
   'run-timeline': {
     name: 'Run timeline',
-    blurb: 'A run laid out along time. Every step is a bar on its own lane, so you see where the time went and what waited for a person.',
+    blurb:
+      'A run laid out along time. Every step is a bar on its own lane, so you see where the time went and what waited for a person.',
     Demo: RunTimelineDemo,
     states: [
       { id: 'running', label: 'Running' },
@@ -202,7 +278,8 @@ export const PARTS: Record<string, Part> = {
   },
   'chart-answer': {
     name: 'Chart answer',
-    blurb: 'A question about numbers, answered with a chart. It lights the bars the answer is about and says how they were counted.',
+    blurb:
+      'A question about numbers, answered with a chart. It lights the bars the answer is about and says how they were counted.',
     Demo: ChartAnswerDemo,
     states: [
       { id: 'chart', label: 'Chart' },
@@ -226,7 +303,8 @@ export const PARTS: Record<string, Part> = {
   },
   'suggestion-chips': {
     name: 'Suggestion chips',
-    blurb: 'A few things to ask, as chips over the box. A press writes the prompt into the box and leaves the sending to you.',
+    blurb:
+      'A few things to ask, as chips over the box. A press writes the prompt into the box and leaves the sending to you.',
     Demo: SuggestionChipsDemo,
     states: [
       { id: 'start', label: 'Empty chat' },
@@ -248,7 +326,8 @@ export const PARTS: Record<string, Part> = {
   },
   'long-run-progress': {
     name: 'Long-run progress',
-    blurb: 'A job that takes minutes, not seconds. One card says what it is doing, how far it is and how long still, and that it is safe to leave.',
+    blurb:
+      'A job that takes minutes, not seconds. One card says what it is doing, how far it is and how long still, and that it is safe to leave.',
     Demo: LongRunDemo,
     states: [
       { id: 'running', label: 'Running' },
@@ -272,7 +351,8 @@ export const PARTS: Record<string, Part> = {
   },
   'answer-actions': {
     name: 'Answer actions',
-    blurb: 'The few things to do with an answer, in one quiet row under it. Each button says what it did, right where you pressed.',
+    blurb:
+      'The few things to do with an answer, in one quiet row under it. Each button says what it did, right where you pressed.',
     Demo: AnswerActionsDemo,
     states: [
       { id: 'resting', label: 'At rest' },
@@ -296,7 +376,8 @@ export const PARTS: Record<string, Part> = {
   },
   'streamed-answer': {
     name: 'Streamed answer',
-    blurb: 'The answer as it arrives: at an even pace, never half-formatted, and the page follows only while you are at the end.',
+    blurb:
+      'The answer as it arrives: at an even pace, never half-formatted, and the page follows only while you are at the end.',
     Demo: StreamedAnswerDemo,
     states: [
       { id: 'streaming', label: 'Streaming' },
@@ -342,7 +423,8 @@ export const PARTS: Record<string, Part> = {
   },
   'checklist-review': {
     name: 'Checklist review',
-    blurb: 'The agent checks a document against your rules. Every verdict sits in a grid: change the ones you disagree with, then send.',
+    blurb:
+      'The agent checks a document against your rules. Every verdict sits in a grid: change the ones you disagree with, then send.',
     Demo: ChecklistReviewDemo,
     states: [
       { id: 'review', label: 'To review' },
@@ -367,7 +449,8 @@ export const PARTS: Record<string, Part> = {
   },
   'what-changed': {
     name: 'What changed',
-    blurb: 'A side panel with every change the agent made, a few lines each. Read them, step through them, undo the one you do not want.',
+    blurb:
+      'A side panel with every change the agent made, a few lines each. Read them, step through them, undo the one you do not want.',
     Demo: WhatChangedDemo,
     states: [
       { id: 'applied', label: 'After the fixes' },
@@ -389,7 +472,8 @@ export const PARTS: Record<string, Part> = {
   },
   'review-findings': {
     name: 'Review findings',
-    blurb: 'What the agent found, as a list in the chat. Pick what to fix, press once, and watch the fixes go in one by one.',
+    blurb:
+      'What the agent found, as a list in the chat. Pick what to fix, press once, and watch the fixes go in one by one.',
     Demo: ReviewFindingsDemo,
     states: [
       { id: 'choosing', label: 'Findings' },
@@ -412,7 +496,8 @@ export const PARTS: Record<string, Part> = {
   },
   'stop-to-a-safe-state': {
     name: 'Stop to a safe state',
-    blurb: 'Stop does not cut the agent off mid-item. It finishes the one in hand, shows where things stand, and lets you go on or go back.',
+    blurb:
+      'Stop does not cut the agent off mid-item. It finishes the one in hand, shows where things stand, and lets you go on or go back.',
     Demo: SafeStopDemo,
     states: [
       { id: 'running', label: 'Running' },
@@ -434,7 +519,8 @@ export const PARTS: Record<string, Part> = {
   },
   'plan-that-ticks-off': {
     name: 'Plan that ticks off',
-    blurb: 'The agent’s plan, ticking off as it goes. When it needs you, the question opens inside the step it holds up.',
+    blurb:
+      'The agent’s plan, ticking off as it goes. When it needs you, the question opens inside the step it holds up.',
     Demo: PlanDemo,
     states: [
       { id: 'running', label: 'Running' },
@@ -508,7 +594,8 @@ export const PARTS: Record<string, Part> = {
   },
   'dry-run-preview': {
     name: 'Dry-run preview',
-    blurb: 'The agent rehearses a big action on your real data and shows what would change. Nothing happens until you say so.',
+    blurb:
+      'The agent rehearses a big action on your real data and shows what would change. Nothing happens until you say so.',
     Demo: DryRunDemo,
     states: [
       { id: 'rehearsing', label: 'Rehearsing' },
@@ -740,7 +827,8 @@ export const PARTS: Record<string, Part> = {
   },
   'step-states': {
     name: 'Step states',
-    blurb: 'Every run as a row of small marks, one for each step, so a list of runs reads at a glance: what is done, what runs, what waits for you.',
+    blurb:
+      'Every run as a row of small marks, one for each step, so a list of runs reads at a glance: what is done, what runs, what waits for you.',
     Demo: StepStatesDemo,
     states: [
       { id: 'mixed', label: 'Mixed' },
@@ -760,7 +848,8 @@ export const PARTS: Record<string, Part> = {
   },
   'agent-handoff': {
     name: 'Agent handoff',
-    blurb: 'The agent hands a job to a person with a short packet: why it stopped, what it found, what it would do. Then it takes the job back.',
+    blurb:
+      'The agent hands a job to a person with a short packet: why it stopped, what it found, what it would do. Then it takes the job back.',
     Demo: AgentHandoffDemo,
     states: [
       { id: 'waiting', label: 'Waiting' },
@@ -769,12 +858,13 @@ export const PARTS: Record<string, Part> = {
       { id: 'done', label: 'Done' },
     ],
     autos: ['pickup', 'approve', 'decline'],
-    useWhen: 'An agent reaches a step it may not take alone, like a refund over its limit, and a named person has to decide.',
+    useWhen:
+      'An agent reaches a step it may not take alone, like a refund over its limit, and a named person has to decide.',
     does: [
       'Says why it stopped in one line, with the limit it hit.',
       'Hands over a packet of the facts the person needs, so they decide without opening anything else.',
       'Shows who holds the job right now, and moves a dot along the line when it changes hands.',
-      'Puts the agent\'s pick on the light key, and keeps the other way out one tap away.',
+      "Puts the agent's pick on the light key, and keeps the other way out one tap away.",
       'Takes the job back, then folds the whole card into one line: what it did and who was told.',
       'Keeps the details one tap away under that line, and lets you dismiss it.',
     ],
@@ -782,7 +872,8 @@ export const PARTS: Record<string, Part> = {
   },
   'hand-over': {
     name: 'Hand over to a person',
-    blurb: 'Inside a chat, the agent offers a person for what it should not decide alone, passes on a short brief, and steps back while they talk.',
+    blurb:
+      'Inside a chat, the agent offers a person for what it should not decide alone, passes on a short brief, and steps back while they talk.',
     Demo: HandOverDemo,
     stage: 680,
     states: [
@@ -794,7 +885,8 @@ export const PARTS: Record<string, Part> = {
       { id: 'offline', label: 'Nobody online' },
     ],
     autos: ['handoff', 'back'],
-    useWhen: 'A chat agent reaches a call it should not make alone, like who owns a team, and a person from your side should step in and talk.',
+    useWhen:
+      'A chat agent reaches a call it should not make alone, like who owns a team, and a person from your side should step in and talk.',
     does: [
       'Asks once, with two equal keys: bring in a person, or keep going.',
       'Opens into who is coming and the brief they get, three short lines you read and edit before it goes, so nobody asks you again.',
@@ -807,7 +899,8 @@ export const PARTS: Record<string, Part> = {
   },
   'tool-permissions': {
     name: 'Tool permissions',
-    blurb: 'Each tool the agent can use is set to Allow, Ask or Off. When it asks, the answer can change the panel right where you see it.',
+    blurb:
+      'Each tool the agent can use is set to Allow, Ask or Off. When it asks, the answer can change the panel right where you see it.',
     Demo: ToolPermissionsDemo,
     stage: 720,
     states: [
@@ -816,19 +909,21 @@ export const PARTS: Record<string, Part> = {
       { id: 'allowed', label: 'Always allowed' },
     ],
     autos: ['always', 'once', 'deny'],
-    useWhen: 'An agent works with tools that read, change or send things, and people need a say in which it may use alone.',
+    useWhen:
+      'An agent works with tools that read, change or send things, and people need a say in which it may use alone.',
     does: [
       'Groups the tools by what they touch: looking up, changing, talking to people.',
       'Gives every tool the same three-way switch, so the panel reads down one column.',
-      'Opens the agent\'s request in the panel itself, with the thing it wants to send.',
+      "Opens the agent's request in the panel itself, with the thing it wants to send.",
       'Makes Allow once the light key, the safe pick, and keeps Always allow one step away.',
-      'Shows what Always allow changed: the row\'s switch slides and the row lights up for a moment.',
+      "Shows what Always allow changed: the row's switch slides and the row lights up for a moment.",
     ],
     tile: { view: 'asking', auto: 'always', top: true, scale: 0.88, wide: 420 },
   },
   'confidence-threshold': {
     name: 'Confidence threshold',
-    blurb: 'A fader sets how sure the agent must be to act alone. Its past decisions stand above it as dots, and every one answers as you drag.',
+    blurb:
+      'A fader sets how sure the agent must be to act alone. Its past decisions stand above it as dots, and every one answers as you drag.',
     Demo: ConfidenceFaderDemo,
     states: [
       { id: 'default', label: '85%' },
@@ -848,7 +943,8 @@ export const PARTS: Record<string, Part> = {
   },
   'connect-a-source': {
     name: 'Connect a source',
-    blurb: 'One row per tool the agent can read, with what it will look for there. Connecting turns the key into Cancel, then a check, and the agent starts looking.',
+    blurb:
+      'One row per tool the agent can read, with what it will look for there. Connecting turns the key into Cancel, then a check, and the agent starts looking.',
     Demo: ConnectSourcesDemo,
     stage: 640,
     states: [
@@ -860,7 +956,7 @@ export const PARTS: Record<string, Part> = {
       { id: 'failed', label: 'Failed' },
     ],
     autos: ['connect', 'ask', 'retry'],
-    useWhen: 'An agent needs a team\'s tools before it can work, and some of them only an admin may connect.',
+    useWhen: "An agent needs a team's tools before it can work, and some of them only an admin may connect.",
     does: [
       'Says on every row what the agent will look for there, before anyone connects it.',
       'Turns one key into the next thing it can do: Connect, Cancel, a drawn check. Never a greyed copy of itself.',
@@ -873,7 +969,8 @@ export const PARTS: Record<string, Part> = {
   },
   'found-for-you': {
     name: 'Found for you',
-    blurb: 'What the agent found in a connected tool, one finding at a time, with the words it read and why it picked them. Use it, skip it, or say which doc wins.',
+    blurb:
+      'What the agent found in a connected tool, one finding at a time, with the words it read and why it picked them. Use it, skip it, or say which doc wins.',
     Demo: FoundForYouDemo,
     stage: 640,
     states: [
@@ -885,7 +982,8 @@ export const PARTS: Record<string, Part> = {
       { id: 'searching', label: 'Pointing to it' },
     ],
     autos: ['use', 'pick'],
-    useWhen: 'An agent pulls facts from a team’s docs, and a person should see each source before the agent relies on it.',
+    useWhen:
+      'An agent pulls facts from a team’s docs, and a person should see each source before the agent relies on it.',
     does: [
       'Leads each finding with why the agent picked it, then the doc’s words with its name and age under them. Where it lives is one press away.',
       'Gives Use this and Not this the same weight. The pressed key takes the row, then asks once whether to keep it in sync.',
@@ -897,7 +995,8 @@ export const PARTS: Record<string, Part> = {
   },
   'while-you-were-away': {
     name: 'While you were away',
-    blurb: 'What the agent did while you were gone, in one sentence and three tiers of risk. Open a tier to see each change, undo what you still can, and answer what waits.',
+    blurb:
+      'What the agent did while you were gone, in one sentence and three tiers of risk. Open a tier to see each change, undo what you still can, and answer what waits.',
     Demo: WhileAwayDemo,
     stage: 680,
     states: [
@@ -909,7 +1008,8 @@ export const PARTS: Record<string, Part> = {
       { id: 'quiet', label: 'Quiet' },
     ],
     autos: ['open', 'undo'],
-    useWhen: 'An agent keeps working while people are away, and they need to know what changed when they come back, without reading a log.',
+    useWhen:
+      'An agent keeps working while people are away, and they need to know what changed when they come back, without reading a log.',
     does: [
       'Leads with one sentence from the agent on what matters, typed in.',
       'Sorts everything else into three tiers by risk: what it did on its own, what can still be undone, and what waits for you. Each says how many and the latest one. Only what waits is amber.',

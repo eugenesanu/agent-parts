@@ -7,7 +7,13 @@ import { RunTimeline, type Kind, type Status, type Step } from './run-timeline';
 const TITLE = 'Refunds for 14 late orders';
 
 /** The run as it went, in seconds from its start. */
-const PLAN: { id: string; name: string; parts: { from: number; to: number; kind?: Kind }[]; detail: string; meta?: string }[] = [
+const PLAN: {
+  id: string;
+  name: string;
+  parts: { from: number; to: number; kind?: Kind }[];
+  detail: string;
+  meta?: string;
+}[] = [
   {
     id: 'read',
     name: 'Read the 14 orders',
@@ -83,7 +89,9 @@ function stepsAt(at: number): Step[] {
 
 function statusAt(at: number): Status {
   if (at >= END) return 'done';
-  const waiting = PLAN.some((step) => step.parts.some((part) => part.kind === 'wait' && at >= part.from && at < part.to));
+  const waiting = PLAN.some((step) =>
+    step.parts.some((part) => part.kind === 'wait' && at >= part.from && at < part.to),
+  );
   return waiting ? 'waiting' : 'running';
 }
 

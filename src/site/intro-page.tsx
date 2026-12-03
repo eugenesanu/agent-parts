@@ -81,9 +81,9 @@ export function IntroPage() {
       <div className="max-w-[640px]">
         <h1 className="text-[36px] font-medium leading-[44px] tracking-[-0.025em]">Introduction</h1>
         <p className="mt-4 text-pretty text-[17px] leading-[28px] text-ink">
-          Agent Parts is a free set of interface parts for AI agents. Each part is one small moment between a person
-          and an agent. For example, the agent asks a question, shows what it is doing, or waits for a yes before it
-          sends a refund.
+          Agent Parts is a free set of interface parts for AI agents. Each part is one small moment between a person and
+          an agent. For example, the agent asks a question, shows what it is doing, or waits for a yes before it sends a
+          refund.
         </p>
         <p className={`mt-4 ${TEXT}`}>
           There are {count} parts today. Each one comes with all its states, its code, and a prompt you can give to a
@@ -110,9 +110,9 @@ export function IntroPage() {
           >
             an article
           </a>{' '}
-          about how people check an AI agent’s work. Its main point: people say yes to almost everything an agent
-          asks, and they rarely read it first. So an agent should ask less often. And when it does ask, the question
-          should be quick to read and easy to answer.
+          about how people check an AI agent’s work. Its main point: people say yes to almost everything an agent asks,
+          and they rarely read it first. So an agent should ask less often. And when it does ask, the question should be
+          quick to read and easy to answer.
         </p>
         <p className={`mt-4 ${TEXT}`}>
           I built the patterns from that article as real parts. Then I added the other pieces an agent screen needs.
@@ -151,8 +151,7 @@ export function IntroPage() {
             <SiteLink href={flowHref(flow.slug)} className={TEXT_LINK}>
               {flow.name}
             </SiteLink>
-            . It shows the setup of a planning tool, from the first time you open it to the first time you come
-            back.
+            . It shows the setup of a planning tool, from the first time you open it to the first time you come back.
           </p>
         )}
 
@@ -182,14 +181,13 @@ export function IntroPage() {
       <div className="max-w-[640px]">
         <h2 className={HEADING}>Using a part</h2>
         <p className={`mt-3 ${TEXT}`}>
-          There is no package to install yet. A part needs only React and lucide-react. Open a part, copy every code
-          tab into your project, and import it. Or copy the prompt and let your coding agent write it. A part expects
-          the usual CSS reset (border-box sizing, no default margins, buttons that take the page’s font), which
-          Tailwind’s preflight or any modern reset gives.
+          There is no package to install yet. A part needs only React and lucide-react. Open a part, copy every code tab
+          into your project, and import it. Or copy the prompt and let your coding agent write it. A part expects the
+          usual CSS reset (border-box sizing, no default margins, buttons that take the page’s font), which Tailwind’s
+          preflight or any modern reset gives.
         </p>
         <p className={`mt-4 ${TEXT}`}>
-          The accent colours of a part are variables at the top of its CSS. Change them there and every tint
-          follows.
+          The accent colours of a part are variables at the top of its CSS. Change them there and every tint follows.
         </p>
 
         <h2 className={HEADING}>Rules the parts share</h2>

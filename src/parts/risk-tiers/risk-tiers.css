@@ -202,7 +202,10 @@
   padding: 14px;
   border-radius: 14px;
   background:
-    linear-gradient(color-mix(in srgb, var(--ra-amber) 9%, transparent), color-mix(in srgb, var(--ra-amber) 9%, transparent)),
+    linear-gradient(
+      color-mix(in srgb, var(--ra-amber) 9%, transparent),
+      color-mix(in srgb, var(--ra-amber) 9%, transparent)
+    ),
     var(--ra-surface);
 }
 /* Over a strip the box is raised: a fine edge, and a shadow that falls on the strip. */

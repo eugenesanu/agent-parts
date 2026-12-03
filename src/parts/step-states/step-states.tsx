@@ -54,7 +54,14 @@ const WORDS = {
 function Mark({ state }: { state: StepState }) {
   const [first] = useState(state);
   return (
-    <svg key={state} className="sp-mark" data-state={state} data-fresh={state !== first} viewBox="0 0 20 20" aria-hidden>
+    <svg
+      key={state}
+      className="sp-mark"
+      data-state={state}
+      data-fresh={state !== first}
+      viewBox="0 0 20 20"
+      aria-hidden
+    >
       {state === 'queued' && <circle className="sp-ring" cx="10" cy="10" r="8.25" />}
       {state === 'running' && (
         <>
@@ -150,7 +157,9 @@ export function StepStates({ title, subtitle, runs, onApprove, words: ownWords, 
     refocus.current = null;
     const at = document.activeElement;
     if (at && at !== document.body && !node.contains(at)) return;
-    const target = node.querySelector<HTMLElement>('.sp-fold[data-open="true"] .sp-key') ?? node.querySelector<HTMLElement>('.sp-pill');
+    const target =
+      node.querySelector<HTMLElement>('.sp-fold[data-open="true"] .sp-key') ??
+      node.querySelector<HTMLElement>('.sp-pill');
     target?.focus({ preventScroll: true });
   }, [runs]);
 

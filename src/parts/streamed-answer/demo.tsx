@@ -184,7 +184,8 @@ export function StreamedAnswerDemo({
       drops.current = true;
       // It drops, stands for a moment, and is tried again.
       const watch = () => {
-        if (now.current.status === 'failed') later(1900, () => stage.current?.querySelector<HTMLElement>('.st-key')?.click());
+        if (now.current.status === 'failed')
+          later(1900, () => stage.current?.querySelector<HTMLElement>('.st-key')?.click());
         else later(200, watch);
       };
       later(LEAD, watch);

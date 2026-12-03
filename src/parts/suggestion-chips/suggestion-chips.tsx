@@ -1,6 +1,15 @@
 'use client';
 
-import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 
 import './suggestion-chips.css';
 
@@ -135,7 +144,12 @@ export function SuggestionChips({
     // A hair inside the box's edge, so the box's own fine edge stays in sight.
     const inset = 2;
     const radius = Math.max(0, (parseFloat(look.borderTopLeftRadius) || 0) - inset);
-    const top = { left: edge.left + inset, top: edge.top + inset, width: edge.width - inset * 2, bottom: edge.top + 28 };
+    const top = {
+      left: edge.left + inset,
+      top: edge.top + inset,
+      width: edge.width - inset * 2,
+      bottom: edge.top + 28,
+    };
     const room = {
       left: Math.min(from.left, top.left) - 24,
       top: Math.min(from.top, top.top) - 24,
@@ -214,13 +228,22 @@ export function SuggestionChips({
           offset: 0.55,
           easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
         },
-        { transform: `translate(${flat.x}px, ${onBorder}px) scale(${flat.wide}, ${2 / from.height})`, borderRadius: '1px' },
+        {
+          transform: `translate(${flat.x}px, ${onBorder}px) scale(${flat.wide}, ${2 / from.height})`,
+          borderRadius: '1px',
+        },
       ],
       { duration: MELT_MS, fill: 'forwards' },
     );
-    face.animate([{ opacity: 1 }, { opacity: 0, offset: 0.3 }, { opacity: 0 }], { duration: MELT_MS, fill: 'forwards' });
+    face.animate([{ opacity: 1 }, { opacity: 0, offset: 0.3 }, { opacity: 0 }], {
+      duration: MELT_MS,
+      fill: 'forwards',
+    });
     // On the border the line thins away into it.
-    ghost.animate([{ opacity: 1 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], { duration: MELT_MS, fill: 'forwards' });
+    ghost.animate([{ opacity: 1 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], {
+      duration: MELT_MS,
+      fill: 'forwards',
+    });
     // The field empties as the chip sets off and shows the prompt as soon as the chip has gone in.
     const total = MELT_MS + SHOW_MS;
     const blank = target.animate(

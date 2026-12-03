@@ -52,7 +52,10 @@ const CHANGES: (Change & { detail: string })[] = [
     detail: 'A message that keeps failing is tried forever. The fix stops after five tries and reports it.',
     lines: [
       old('while (!sent) {', 'while (!sent)'),
-      fresh('for (let tries = 0; tries < 5 && !sent; tries += 1) {', 'for (let tries = 0; tries < 5 && !sent; tries += 1)'),
+      fresh(
+        'for (let tries = 0; tries < 5 && !sent; tries += 1) {',
+        'for (let tries = 0; tries < 5 && !sent; tries += 1)',
+      ),
       same('  sent = await send(message);'),
       same('}'),
     ],
@@ -64,7 +67,8 @@ const CHANGES: (Change & { detail: string })[] = [
     id: 'rounding',
     title: 'Price is rounded twice',
     file: 'cart/total.ts',
-    detail: 'The line total is rounded, then the sum is rounded again, which can be a cent off. The fix rounds once, at the end.',
+    detail:
+      'The line total is rounded, then the sum is rounded again, which can be a cent off. The fix rounds once, at the end.',
     lines: [
       old('const lines = items.map((item) => round(item.total));', 'round(item.total)'),
       fresh('const lines = items.map((item) => item.total);', 'item.total'),
@@ -226,7 +230,8 @@ export function WhatChangedDemo({
     put(state ?? DONE);
     if (state) return clear;
     later(OPEN_AT, () => put({ ...now.current, open: true }));
-    if (auto === 'undo') later(OPEN_AT + 2000, () => stage.current?.querySelector<HTMLButtonElement>('.wc-undo')?.click());
+    if (auto === 'undo')
+      later(OPEN_AT + 2000, () => stage.current?.querySelector<HTMLButtonElement>('.wc-undo')?.click());
     return clear;
   }, [state, nonce, auto, clear, later, put]);
 
@@ -255,7 +260,9 @@ export function WhatChangedDemo({
     <div ref={stage} className="wcd" data-still={still}>
       <div className="wcd-chat">
         <div className="wcd-user">Review my branch before I merge</div>
-        <p className="wcd-say">I read the 14 files you changed. Nothing blocks the merge, but these are worth fixing first.</p>
+        <p className="wcd-say">
+          I read the 14 files you changed. Nothing blocks the merge, but these are worth fixing first.
+        </p>
         <ReviewFindings
           key={shot}
           findings={findings}

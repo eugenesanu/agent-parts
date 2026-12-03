@@ -153,7 +153,8 @@ export function AgentHandoff({
   useEffect(() => {
     if (deciding) return;
     const at = document.activeElement;
-    const want = (refocus.current && (!at || at === document.body || root.current?.contains(at))) || at === pillRef.current;
+    const want =
+      (refocus.current && (!at || at === document.body || root.current?.contains(at))) || at === pillRef.current;
     refocus.current = false;
     if (want) (done ? endRef.current : pillRef.current)?.focus({ preventScroll: true });
   }, [deciding, done]);
@@ -203,7 +204,13 @@ export function AgentHandoff({
                 <ChevronDown aria-hidden />
               </button>
               {onDismiss && (
-                <button type="button" className="ah-icon" data-tip={words.dismiss} aria-label={words.dismiss} onClick={dismiss}>
+                <button
+                  type="button"
+                  className="ah-icon"
+                  data-tip={words.dismiss}
+                  aria-label={words.dismiss}
+                  onClick={dismiss}
+                >
                   <X aria-hidden />
                 </button>
               )}
@@ -269,7 +276,12 @@ export function AgentHandoff({
           >
             <Label text={decline ?? words.decline} />
           </button>
-          <button type="button" className="ah-key" data-lit="true" onClick={phase === 'picked' ? () => decide(onApprove) : onPickUp}>
+          <button
+            type="button"
+            className="ah-key"
+            data-lit="true"
+            onClick={phase === 'picked' ? () => decide(onApprove) : onPickUp}
+          >
             <Label text={phase === 'picked' ? approve : words.pickUp} />
           </button>
         </div>

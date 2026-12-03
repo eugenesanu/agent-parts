@@ -239,12 +239,15 @@ export function ReviewFindings({
   useLayoutEffect(() => {
     const node = root.current;
     if (phase !== 'done' || !node || document.activeElement !== node.querySelector('.rf-key')) return;
-    (node.querySelector<HTMLElement>('.rf-key[data-gone="false"]') ?? node.querySelector<HTMLElement>('.rf-pill'))?.focus({ preventScroll: true });
+    (
+      node.querySelector<HTMLElement>('.rf-key[data-gone="false"]') ?? node.querySelector<HTMLElement>('.rf-pill')
+    )?.focus({ preventScroll: true });
   }, [phase]);
 
   const press = () => {
     if (choosing) {
-      if (picked.length > 0) onApply?.(findings.filter((finding) => picked.includes(finding.id)).map((finding) => finding.id));
+      if (picked.length > 0)
+        onApply?.(findings.filter((finding) => picked.includes(finding.id)).map((finding) => finding.id));
       else setNudge((count) => count + 1);
     } else if (phase === 'fixing') {
       onStop?.();
@@ -254,7 +257,13 @@ export function ReviewFindings({
   };
 
   return (
-    <div ref={root} className="rf" data-phase={phase} data-still={still} style={{ '--rf-n': findings.length } as CSSProperties}>
+    <div
+      ref={root}
+      className="rf"
+      data-phase={phase}
+      data-still={still}
+      style={{ '--rf-n': findings.length } as CSSProperties}
+    >
       <div className="rf-head">
         <div className="rf-title">{title}</div>
         <span className="rf-pill" role="status" tabIndex={-1}>
@@ -390,13 +399,7 @@ export function ReviewFindings({
           </Swap>
         </button>
         {onReview && (
-          <button
-            type="button"
-            className="rf-key"
-            data-gone={working}
-            inert={working}
-            onClick={onReview}
-          >
+          <button type="button" className="rf-key" data-gone={working} inert={working} onClick={onReview}>
             <Swap value={choosing ? words.walk : words.review} />
           </button>
         )}

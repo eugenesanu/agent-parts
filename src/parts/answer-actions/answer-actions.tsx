@@ -339,7 +339,13 @@ export function AnswerActions({
         </span>
 
         {onRetry && (
-          <button type="button" className="aa-btn aa-retry" aria-label={words.retry} onClick={onRetry} {...tipOn('retry')}>
+          <button
+            type="button"
+            className="aa-btn aa-retry"
+            aria-label={words.retry}
+            onClick={onRetry}
+            {...tipOn('retry')}
+          >
             <span className="aa-icon">
               <RotateCw />
             </span>
@@ -381,13 +387,25 @@ export function AnswerActions({
 
         {versions > 1 && (
           <span className="aa-pager">
-            <button type="button" className="aa-btn" aria-label={words.earlier} onClick={() => step(-1)} {...tipOn('earlier')}>
+            <button
+              type="button"
+              className="aa-btn"
+              aria-label={words.earlier}
+              onClick={() => step(-1)}
+              {...tipOn('earlier')}
+            >
               <span className="aa-icon">
                 <ChevronLeft />
               </span>
             </button>
             <span className="aa-count">{words.count(version, versions)}</span>
-            <button type="button" className="aa-btn" aria-label={words.later} onClick={() => step(1)} {...tipOn('later')}>
+            <button
+              type="button"
+              className="aa-btn"
+              aria-label={words.later}
+              onClick={() => step(1)}
+              {...tipOn('later')}
+            >
               <span className="aa-icon">
                 <ChevronRight />
               </span>
@@ -423,7 +441,13 @@ export function AnswerActions({
                   autoFocus
                   onChange={(event) => setNote(event.target.value)}
                 />
-                <button type="submit" className="aa-send" data-ready={note.trim().length > 0} aria-label={words.send} data-tip={words.send}>
+                <button
+                  type="submit"
+                  className="aa-send"
+                  data-ready={note.trim().length > 0}
+                  aria-label={words.send}
+                  data-tip={words.send}
+                >
                   <ArrowUp />
                 </button>
               </form>

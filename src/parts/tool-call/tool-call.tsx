@@ -1,6 +1,15 @@
 'use client';
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent,
+  type ReactNode,
+} from 'react';
 import { ChevronDown } from 'lucide-react';
 
 import { WrenchIcon } from '@/parts/kit/icons';
@@ -54,7 +63,17 @@ const WORDS = {
  * With `fit` the box also eases to the new width, so what stands after it glides instead of jumping.
  * With `typed` the new words type in, one letter after the other, and the old ones go at once: an agent's status line.
  */
-function Swap({ value, shine = false, typed = false, fit = false }: { value: string; shine?: boolean; typed?: boolean; fit?: boolean }) {
+function Swap({
+  value,
+  shine = false,
+  typed = false,
+  fit = false,
+}: {
+  value: string;
+  shine?: boolean;
+  typed?: boolean;
+  fit?: boolean;
+}) {
   const [now, setNow] = useState({ value, shine, turn: 0 });
   const [gone, setGone] = useState<{ value: string; shine: boolean } | null>(null);
   const [wide, setWide] = useState<number>();
@@ -196,7 +215,9 @@ export function ToolCall({
     const at = document.activeElement;
     if (at && at !== document.body && !node?.contains(at)) return;
     const line = node?.querySelector<HTMLButtonElement>('.tc-line');
-    (line && !line.disabled ? line : node?.querySelector<HTMLElement>('.tc-sr[role="status"]'))?.focus({ preventScroll: true });
+    (line && !line.disabled ? line : node?.querySelector<HTMLElement>('.tc-sr[role="status"]'))?.focus({
+      preventScroll: true,
+    });
   }, [failed]);
 
   return (
@@ -243,11 +264,7 @@ export function ToolCall({
               <div className="tc-fold" data-open={done && hasGot}>
                 <div className="tc-fold-in">
                   <div className="tc-got" data-first={!hasSent}>
-                    <Half
-                      name={words.got}
-                      side={took === undefined ? undefined : `${took}s`}
-                      fields={got ?? []}
-                    />
+                    <Half name={words.got} side={took === undefined ? undefined : `${took}s`} fields={got ?? []} />
                   </div>
                 </div>
               </div>

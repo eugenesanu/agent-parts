@@ -78,17 +78,19 @@ export function PartCard({ slug }: { slug: string }) {
           aria-hidden
           inert
           className="site-fit pointer-events-none absolute left-0 top-0 flex justify-center"
-          style={{
-            width: CANVAS_WIDE,
-            height: CANVAS_TALL,
-            alignItems: tile.top ? 'flex-start' : 'center',
-            paddingTop: tile.top ? side : 0,
-            // site-fit scales by the card's width over the canvas's, worked out by the browser, so the part is the right size
-            // from the server's HTML on. The canvas is a container too, so a part's own container queries never see the card.
-            '--canvas': `${CANVAS_WIDE}px`,
-            transformOrigin: '0 0',
-            containerType: 'inline-size',
-          } as CSSProperties}
+          style={
+            {
+              width: CANVAS_WIDE,
+              height: CANVAS_TALL,
+              alignItems: tile.top ? 'flex-start' : 'center',
+              paddingTop: tile.top ? side : 0,
+              // site-fit scales by the card's width over the canvas's, worked out by the browser, so the part is the right size
+              // from the server's HTML on. The canvas is a container too, so a part's own container queries never see the card.
+              '--canvas': `${CANVAS_WIDE}px`,
+              transformOrigin: '0 0',
+              containerType: 'inline-size',
+            } as CSSProperties
+          }
         >
           <div
             ref={column}

@@ -163,10 +163,19 @@ export function PartPage({
             tabIndex={0}
             role="region"
             aria-label={runs ? `${tab} file` : tab}
-            className="site-scroll code-block max-h-[580px] overflow-auto p-6 pr-28 outline-none">
+            className="site-scroll code-block max-h-[580px] overflow-auto p-6 pr-28 outline-none"
+          >
             <code>
               {runs
-                ? runs.map(([kind, text], index) => (kind ? <span key={index} className={kind}>{text}</span> : text))
+                ? runs.map(([kind, text], index) =>
+                    kind ? (
+                      <span key={index} className={kind}>
+                        {text}
+                      </span>
+                    ) : (
+                      text
+                    ),
+                  )
                 : code}
             </code>
           </pre>

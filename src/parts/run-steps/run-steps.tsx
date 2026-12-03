@@ -235,7 +235,16 @@ function Step({
   );
 }
 
-export function RunSteps({ title, steps, status, summary, onRetry, onSkip, words: ownWords, still = false }: RunStepsProps) {
+export function RunSteps({
+  title,
+  steps,
+  status,
+  summary,
+  onRetry,
+  onSkip,
+  words: ownWords,
+  still = false,
+}: RunStepsProps) {
   const words = { ...WORDS, ...ownWords };
 
   return (

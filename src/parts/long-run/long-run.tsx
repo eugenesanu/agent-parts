@@ -81,7 +81,17 @@ function span(seconds: number) {
  * With `fit` the box also eases to the new width, so what stands after it glides instead of jumping.
  * With `typed` the new words type in, one letter after the other, and the old ones go at once: an agent's status line.
  */
-function Swap({ value, shine = false, typed = false, fit = false }: { value: string; shine?: boolean; typed?: boolean; fit?: boolean }) {
+function Swap({
+  value,
+  shine = false,
+  typed = false,
+  fit = false,
+}: {
+  value: string;
+  shine?: boolean;
+  typed?: boolean;
+  fit?: boolean;
+}) {
   const [now, setNow] = useState({ value, shine, turn: 0 });
   const [gone, setGone] = useState<{ value: string; shine: boolean } | null>(null);
   const [wide, setWide] = useState<number>();

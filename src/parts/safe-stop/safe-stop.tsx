@@ -52,7 +52,17 @@ const WORDS = {
  * With `fit` the box also eases to the new width, so what stands beside it glides instead of jumping.
  * With `typed` the new words type in, one letter after the other, and the old ones go at once: an agent's status line.
  */
-function Swap({ value, shine = false, typed = false, fit = false }: { value: string; shine?: boolean; typed?: boolean; fit?: boolean }) {
+function Swap({
+  value,
+  shine = false,
+  typed = false,
+  fit = false,
+}: {
+  value: string;
+  shine?: boolean;
+  typed?: boolean;
+  fit?: boolean;
+}) {
   const [now, setNow] = useState({ value, shine, turn: 0 });
   const [gone, setGone] = useState<{ value: string; shine: boolean } | null>(null);
   const [wide, setWide] = useState<number>();
@@ -84,7 +94,14 @@ function Swap({ value, shine = false, typed = false, fit = false }: { value: str
           {gone.value}
         </span>
       )}
-      <span key={now.turn} ref={node} className="ss-swap-now" data-shine={now.shine} data-fresh={now.turn > 0} data-typed={typing}>
+      <span
+        key={now.turn}
+        ref={node}
+        className="ss-swap-now"
+        data-shine={now.shine}
+        data-fresh={now.turn > 0}
+        data-typed={typing}
+      >
         {typing ? <Keys text={now.value} /> : now.value}
       </span>
     </span>
@@ -181,7 +198,8 @@ export function SafeStop({
     const want = refocus.current || Boolean(root.current?.contains(document.activeElement));
     refocus.current = false;
     const at = document.activeElement;
-    if (want && (!at || at === document.body || root.current?.contains(at))) status.current?.focus({ preventScroll: true });
+    if (want && (!at || at === document.body || root.current?.contains(at)))
+      status.current?.focus({ preventScroll: true });
   }, [phase]);
   const holdsFocus = () => Boolean(root.current?.contains(document.activeElement));
 

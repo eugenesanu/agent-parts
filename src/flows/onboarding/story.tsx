@@ -437,7 +437,12 @@ export const AWAY_SUMMARY =
   'Dana connected the CRM. Lost deals name Export to slides too, so one roadmap change waits for you.';
 
 export const AWAY_DONE: AwayChange[] = [
-  { id: 'answer', what: 'Updated “What do customers ask for most”', cause: '12 new call notes in Docs', when: 'Sun 18:02' },
+  {
+    id: 'answer',
+    what: 'Updated “What do customers ask for most”',
+    cause: '12 new call notes in Docs',
+    when: 'Sun 18:02',
+  },
   { id: 'deals', what: 'Read 3,410 deals in the CRM', cause: 'CRM connected by Dana', when: 'Sat 10:14' },
   { id: 'personas', what: 'Synced Personas 2026', cause: 'Personas 2026 edited by Priya', when: 'Fri 16:40' },
 ];
@@ -447,13 +452,28 @@ export const AWAY_UNDO: AwayChange[] = [
 ];
 
 export const AWAY_WAITS: AwayChange[] = [
-  { id: 'export', what: 'Move Export to slides into Q3 on Roadmap 2026', cause: 'Named in 23 lost deals', when: 'Mon 08:05' },
+  {
+    id: 'export',
+    what: 'Move Export to slides into Q3 on Roadmap 2026',
+    cause: 'Named in 23 lost deals',
+    when: 'Mon 08:05',
+  },
 ];
 
 /** In Agent mode every step reaches the person as a request: only what the agent may not decide alone. */
 export const AGENT_ASKS = {
-  connect: { id: 'connect', icon: <DocIcon />, title: 'Connect Docs, read only', detail: 'Your agent asks for 214 pages' },
-  personas: { id: 'personas', icon: <DocIcon />, title: 'Follow Personas 2026', detail: 'Newest of 3 docs, kept in sync' },
+  connect: {
+    id: 'connect',
+    icon: <DocIcon />,
+    title: 'Connect Docs, read only',
+    detail: 'Your agent asks for 214 pages',
+  },
+  personas: {
+    id: 'personas',
+    icon: <DocIcon />,
+    title: 'Follow Personas 2026',
+    detail: 'Newest of 3 docs, kept in sync',
+  },
   roadmap: {
     id: 'roadmap',
     icon: <DocIcon />,

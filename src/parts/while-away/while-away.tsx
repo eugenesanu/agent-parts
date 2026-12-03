@@ -166,7 +166,12 @@ function viewOf(tier: AwayTier, beat: string | null, words: Words): TierView {
   const latest = changes[0];
   if (kind === 'undoable') {
     const left = changes.filter((change) => !change.undone);
-    return { name: tier.name, count: left.length, note: left[0]?.what ?? words.allUndone(changes.length), tone: 'plain' };
+    return {
+      name: tier.name,
+      count: left.length,
+      note: left[0]?.what ?? words.allUndone(changes.length),
+      tone: 'plain',
+    };
   }
   if (kind === 'waiting') {
     const left = changes.filter((change) => !change.decision || change.id === beat);
@@ -180,7 +185,15 @@ function viewOf(tier: AwayTier, beat: string | null, words: Words): TierView {
 }
 
 /** Two keys of the same weight. The pressed one takes the row while the other gives its room up. */
-function Answer({ pick, words, onPick }: { pick: AwayDecision | null; words: Words; onPick: (decision: AwayDecision) => void }) {
+function Answer({
+  pick,
+  words,
+  onPick,
+}: {
+  pick: AwayDecision | null;
+  words: Words;
+  onPick: (decision: AwayDecision) => void;
+}) {
   return (
     <div className="wa-keys" data-pick={pick ?? 'none'}>
       <div className="wa-slot">
@@ -254,7 +267,11 @@ function ChangeRow({ change, kind, shared, line, beat, words, onUndo, onDecide }
       </div>
       {kind === 'waiting' && (
         <Fold open={!answered}>
-          <Answer pick={beat === id ? (decision ?? null) : null} words={words} onPick={(picked) => onDecide(id, picked)} />
+          <Answer
+            pick={beat === id ? (decision ?? null) : null}
+            words={words}
+            onPick={(picked) => onDecide(id, picked)}
+          />
         </Fold>
       )}
     </div>
@@ -395,7 +412,12 @@ export function WhileAway(props: WhileAwayProps) {
     const tier = node.querySelector(`.wa-tier[data-id="${want.tier}"]`);
     const keys = [...(tier?.querySelectorAll<HTMLElement>(`.wa-key[data-verdict="${want.decision}"]`) ?? [])];
     const rows = [...node.querySelectorAll<HTMLElement>('.wa-row')];
-    const target = [...keys, tier?.querySelector<HTMLElement>('.wa-row') ?? null, node.querySelector<HTMLElement>('.wa-caught'), ...rows].find(free);
+    const target = [
+      ...keys,
+      tier?.querySelector<HTMLElement>('.wa-row') ?? null,
+      node.querySelector<HTMLElement>('.wa-caught'),
+      ...rows,
+    ].find(free);
     target?.focus({ preventScroll: true });
   }, [beat]);
 

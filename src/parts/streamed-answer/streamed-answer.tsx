@@ -375,13 +375,7 @@ export function FollowScroll({
           {children}
         </div>
       </div>
-      <button
-        type="button"
-        className="st-jump"
-        data-on={away}
-        inert={!away}
-        onClick={jump}
-      >
+      <button type="button" className="st-jump" data-on={away} inert={!away} onClick={jump}>
         <ArrowDown />
         {words.latest}
       </button>

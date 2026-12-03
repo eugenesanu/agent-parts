@@ -156,13 +156,7 @@ export function ToolPermissions({
             {group.name}
           </div>
           {group.tools.map((tool) => (
-            <div
-              key={tool.id}
-              className="tp-row"
-              data-id={tool.id}
-              data-level={tool.level}
-              data-lit={tool.id === lit}
-            >
+            <div key={tool.id} className="tp-row" data-id={tool.id} data-level={tool.level} data-lit={tool.id === lit}>
               <span className="tp-icon" aria-hidden>
                 {tool.icon}
               </span>

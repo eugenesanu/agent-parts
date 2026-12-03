@@ -394,11 +394,21 @@ body {
 }
 
 /* The code tabs' colours, by the letter site/highlight.ts gives each stretch: the site's own greys, green and amber. */
-.code-block .c { color: #6b6b6b; } /* comment */
-.code-block .k { color: #8f8f8f; } /* keyword, attribute and property names */
-.code-block .s { color: #6ee7a0; } /* string */
-.code-block .v { color: #e6c27a; } /* number, colour, true and false */
-.code-block .n { color: #ffffff; } /* function, tag, component, type, selector */
+.code-block .c {
+  color: #6b6b6b;
+} /* comment */
+.code-block .k {
+  color: #8f8f8f;
+} /* keyword, attribute and property names */
+.code-block .s {
+  color: #6ee7a0;
+} /* string */
+.code-block .v {
+  color: #e6c27a;
+} /* number, colour, true and false */
+.code-block .n {
+  color: #ffffff;
+} /* function, tag, component, type, selector */
 
 /* The knobs behind the home page's title fade out under the top bar and before the first row of cards. */
 .hero-backdrop {

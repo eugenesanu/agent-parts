@@ -139,7 +139,9 @@ function Row({ line }: { line: Line }) {
       <span className="wc-sign" aria-hidden>
         {kind === 'old' ? '−' : kind === 'new' ? '+' : ''}
       </span>
-      <code className="wc-src">{kind === 'old' ? <del>{words}</del> : kind === 'new' ? <ins>{words}</ins> : words}</code>
+      <code className="wc-src">
+        {kind === 'old' ? <del>{words}</del> : kind === 'new' ? <ins>{words}</ins> : words}
+      </code>
     </div>
   );
 }
@@ -251,7 +253,8 @@ export function WhatChanged({
     placeNow.current = next;
     setAt(next);
     const block = blocks.current.get(changes[next].id);
-    if (block && body.current) body.current.scrollTo({ top: block.offsetTop - 16, behavior: still || reducedMotion() ? 'auto' : 'smooth' });
+    if (block && body.current)
+      body.current.scrollTo({ top: block.offsetTop - 16, behavior: still || reducedMotion() ? 'auto' : 'smooth' });
   };
 
   const press = () => {
@@ -290,7 +293,13 @@ export function WhatChanged({
   const lit = mode === 'proposed' && counted.length > 0;
 
   return (
-    <div className="wc" data-state={open ? 'open' : 'closed'} data-mode={mode} data-contained={contained} data-still={still}>
+    <div
+      className="wc"
+      data-state={open ? 'open' : 'closed'}
+      data-mode={mode}
+      data-contained={contained}
+      data-still={still}
+    >
       <div className="wc-overlay" onClick={close} />
       <div
         ref={panel}
@@ -407,13 +416,25 @@ export function WhatChanged({
 
         <div className="wc-foot">
           <div className="wc-steps">
-            <button type="button" className="wc-step" aria-label={words.previous} data-tip={words.previous} onClick={() => go(-1)}>
+            <button
+              type="button"
+              className="wc-step"
+              aria-label={words.previous}
+              data-tip={words.previous}
+              onClick={() => go(-1)}
+            >
               <ChevronUp aria-hidden />
             </button>
             <span className="wc-pos">
               <Digits text={words.position(place + 1, changes.length)} />
             </span>
-            <button type="button" className="wc-step" aria-label={words.next} data-tip={words.next} onClick={() => go(1)}>
+            <button
+              type="button"
+              className="wc-step"
+              aria-label={words.next}
+              data-tip={words.next}
+              onClick={() => go(1)}
+            >
               <ChevronDown aria-hidden />
             </button>
           </div>

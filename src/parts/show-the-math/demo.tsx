@@ -14,7 +14,8 @@ const LINES: MathLine[] = [
     working: '42 pallets × €240.00',
     amount: 10080,
     rule: '§4.1',
-    quote: 'The Customer shall pay the Supplier a base rate of €240.00 for each pallet moved, as set out in Schedule 1.',
+    quote:
+      'The Customer shall pay the Supplier a base rate of €240.00 for each pallet moved, as set out in Schedule 1.',
     counted: true,
   },
   {

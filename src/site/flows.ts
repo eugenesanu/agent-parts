@@ -9,8 +9,7 @@ export const FLOWS: Flow[] = [
   {
     slug: 'onboarding-that-fills-itself',
     name: 'Onboarding that fills itself',
-    blurb:
-      'A planning tool set up from first open to first return visit. No sign-up form and no chat interview.',
+    blurb: 'A planning tool set up from first open to first return visit. No sign-up form and no chat interview.',
   },
 ];
 

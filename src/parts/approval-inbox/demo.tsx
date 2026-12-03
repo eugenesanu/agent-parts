@@ -82,7 +82,9 @@ export function ApprovalInboxDemo({
         window.setTimeout(() => {
           setFrame((current) => {
             const next = REQUESTS.find((request) => !current.decided.some((item) => item.id === request.id));
-            return next ? { ...current, decided: [...current.decided, { id: next.id, verdict: press.verdict }] } : current;
+            return next
+              ? { ...current, decided: [...current.decided, { id: next.id, verdict: press.verdict }] }
+              : current;
           });
         }, press.at),
       );
@@ -95,7 +97,9 @@ export function ApprovalInboxDemo({
       key={run}
       requests={REQUESTS}
       decided={frame.decided}
-      onDecide={(id, verdict) => setFrame((current) => ({ ...current, decided: [...current.decided, { id, verdict }] }))}
+      onDecide={(id, verdict) =>
+        setFrame((current) => ({ ...current, decided: [...current.decided, { id, verdict }] }))
+      }
       onUndo={() => setFrame((current) => ({ ...current, decided: current.decided.slice(0, -1) }))}
       open={frame.open}
       onOpenChange={(open) => setFrame((current) => ({ ...current, open }))}

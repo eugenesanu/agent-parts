@@ -471,7 +471,14 @@ export function AutonomyDial({
   };
 
   const onKey = (event: KeyboardEvent<HTMLDivElement>) => {
-    const by: Record<string, number> = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, Home: -last, End: last };
+    const by: Record<string, number> = {
+      ArrowRight: 1,
+      ArrowUp: 1,
+      ArrowLeft: -1,
+      ArrowDown: -1,
+      Home: -last,
+      End: last,
+    };
     const move = by[event.key];
     if (move === undefined) return;
     event.preventDefault();

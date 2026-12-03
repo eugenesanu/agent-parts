@@ -30,7 +30,14 @@ export function shareMeta({ title, description, path, card }: Share): Metadata {
     title: title ? `${title} · ${SITE_NAME}` : SITE_NAME,
     description,
     alternates: { canonical: path },
-    openGraph: { type: 'website', siteName: SITE_NAME, title: title ?? SITE_NAME, description, url: path, images: [image] },
+    openGraph: {
+      type: 'website',
+      siteName: SITE_NAME,
+      title: title ?? SITE_NAME,
+      description,
+      url: path,
+      images: [image],
+    },
     twitter: { card: 'summary_large_image', title: title ?? SITE_NAME, description, images: [image] },
   };
 }

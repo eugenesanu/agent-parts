@@ -9,13 +9,31 @@ const KINDS: Record<string, string[]> = {
   // comment
   c: ['comment'],
   // the language's own words: keywords, and the names of JSX attributes and CSS properties
-  k: ['keyword.control', 'keyword.operator.new', 'keyword.operator.expression', 'storage', 'variable.language', 'entity.other.attribute-name', 'meta.property-name'],
+  k: [
+    'keyword.control',
+    'keyword.operator.new',
+    'keyword.operator.expression',
+    'storage',
+    'variable.language',
+    'entity.other.attribute-name',
+    'meta.property-name',
+  ],
   // string
   s: ['string'],
   // value: numbers with their units, colours, true, false and null
   v: ['constant.numeric', 'constant.language', 'constant.other.color'],
   // name: functions, tags, components, types and CSS selectors
-  n: ['entity.name.function', 'support.function', 'entity.name.tag', 'entity.name.type', 'support.type.primitive', 'entity.other.attribute-name.class', 'entity.other.attribute-name.id', 'entity.other.attribute-name.pseudo-class', 'entity.other.attribute-name.pseudo-element'],
+  n: [
+    'entity.name.function',
+    'support.function',
+    'entity.name.tag',
+    'entity.name.type',
+    'support.type.primitive',
+    'entity.other.attribute-name.class',
+    'entity.other.attribute-name.id',
+    'entity.other.attribute-name.pseudo-class',
+    'entity.other.attribute-name.pseudo-element',
+  ],
 };
 // Inside a coloured stretch but plain themselves: what a template string computes, and the arrow of a function.
 const PLAIN = ['meta.template.expression', 'storage.type.function.arrow'];
@@ -49,6 +67,7 @@ export async function colour(code: string, lang: 'tsx' | 'css') {
     if (index) add('', '\n');
     for (const token of line) add(LETTERS[Number(token.color?.slice(1)) - 1] ?? '', token.content);
   });
-  if (runs.map(([, text]) => text).join('') !== code) throw new Error(`Coloured ${lang} does not read back as the code it came from.`);
+  if (runs.map(([, text]) => text).join('') !== code)
+    throw new Error(`Coloured ${lang} does not read back as the code it came from.`);
   return runs;
 }

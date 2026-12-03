@@ -174,7 +174,9 @@ export function PromptBoxDemo({
         onSend={send}
         onStop={stop}
         queued={frame.queued}
-        onUnqueue={(id) => setFrame((current) => ({ ...current, queued: current.queued.filter((item) => item.id !== id) }))}
+        onUnqueue={(id) =>
+          setFrame((current) => ({ ...current, queued: current.queued.filter((item) => item.id !== id) }))
+        }
         still={still}
       />
     </div>

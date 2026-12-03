@@ -286,5 +286,7 @@ export function HeroBackdrop() {
     };
   }, []);
 
-  return <canvas ref={ref} aria-hidden className="hero-backdrop pointer-events-none absolute inset-0 -z-10 h-full w-full" />;
+  return (
+    <canvas ref={ref} aria-hidden className="hero-backdrop pointer-events-none absolute inset-0 -z-10 h-full w-full" />
+  );
 }

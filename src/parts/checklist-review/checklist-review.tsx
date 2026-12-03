@@ -403,7 +403,8 @@ export function ChecklistReview({
       return;
     }
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-      const to = index < 0 ? (event.key === 'ArrowDown' ? 0 : checks.length - 1) : index + (event.key === 'ArrowDown' ? 1 : -1);
+      const to =
+        index < 0 ? (event.key === 'ArrowDown' ? 0 : checks.length - 1) : index + (event.key === 'ArrowDown' ? 1 : -1);
       if (to < 0 || to >= checks.length) return;
       event.preventDefault();
       if ((event.target as HTMLElement).closest('.cr-body')) refocus.current = checks[to].id;

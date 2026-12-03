@@ -32,7 +32,8 @@ const FINDINGS: Finding[] = [
     id: 'rounding',
     title: 'Price is rounded twice',
     file: 'cart/total.ts',
-    detail: 'The line total is rounded, then the sum is rounded again, which can be a cent off. The fix rounds once, at the end.',
+    detail:
+      'The line total is rounded, then the sum is rounded again, which can be a cent off. The fix rounds once, at the end.',
     result: '+2 −4',
   },
   {

@@ -119,7 +119,9 @@ export function RunStepsDemo({
 
   const finish = useCallback(
     (from: number, summary: string) => {
-      later(from, () => patch('email', { status: 'running', detail: 'Sending to 3 people' }, { summary: 'Step 4 of 4' }));
+      later(from, () =>
+        patch('email', { status: 'running', detail: 'Sending to 3 people' }, { summary: 'Step 4 of 4' }),
+      );
       later(from + 1100, () => patch('email', EMAIL_DONE, { status: 'done', summary }));
     },
     [later, patch],

@@ -152,7 +152,9 @@ export function RunTimeline({
       <div
         className="rt-body"
         data-scrub={at !== null}
-        style={{ '--rt-now': share(Math.min(elapsed, end)), '--rt-at': `${((at ?? 0) * 100).toFixed(2)}%` } as CSSProperties}
+        style={
+          { '--rt-now': share(Math.min(elapsed, end)), '--rt-at': `${((at ?? 0) * 100).toFixed(2)}%` } as CSSProperties
+        }
         onPointerMove={onMove}
         onPointerLeave={() => setAt(null)}
       >

@@ -160,7 +160,9 @@ export function Plan({
     const want = refocus.current;
     refocus.current = null;
     if (!want) return;
-    root.current?.querySelector<HTMLElement>(want === 'input' ? '.pl-input' : '.pl-choice')?.focus({ preventScroll: true });
+    root.current
+      ?.querySelector<HTMLElement>(want === 'input' ? '.pl-input' : '.pl-choice')
+      ?.focus({ preventScroll: true });
   });
 
   useEffect(() => {
@@ -249,7 +251,13 @@ export function Plan({
     <div ref={root} className="pl" data-still={still}>
       <div className="pl-head">
         <div className="pl-title">{title}</div>
-        <span ref={pill} className="pl-pill" data-tone={allDone ? 'done' : waiting ? 'wait' : 'run'} role="status" tabIndex={-1}>
+        <span
+          ref={pill}
+          className="pl-pill"
+          data-tone={allDone ? 'done' : waiting ? 'wait' : 'run'}
+          role="status"
+          tabIndex={-1}
+        >
           <Swap value={status} />
         </span>
       </div>
@@ -316,7 +324,13 @@ export function Plan({
                                   onChange={(event) => setDraft(event.target.value)}
                                   onKeyDown={onOtherKey}
                                 />
-                                <button type="submit" className="pl-send" data-ready={draft.trim().length > 0} aria-label={words.send} data-tip={words.send}>
+                                <button
+                                  type="submit"
+                                  className="pl-send"
+                                  data-ready={draft.trim().length > 0}
+                                  aria-label={words.send}
+                                  data-tip={words.send}
+                                >
                                   <ArrowUp />
                                 </button>
                               </form>
@@ -357,7 +371,9 @@ export function Plan({
                         >
                           <ChevronLeft />
                         </button>
-                        {questions.length > 1 && <span className="pl-count">{words.count(index + 1, questions.length)}</span>}
+                        {questions.length > 1 && (
+                          <span className="pl-count">{words.count(index + 1, questions.length)}</span>
+                        )}
                       </span>
                       <button type="button" className="pl-skip" onClick={skip}>
                         {words.skip}

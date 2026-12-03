@@ -238,7 +238,8 @@ export function ClarifyingQuestion({
     if (want === null) return;
     const focused = document.activeElement;
     if (focused && focused !== document.body && !root.current?.contains(focused)) return;
-    const target = want === 'input' ? input.current : root.current?.querySelectorAll<HTMLElement>('.cq-item .cq-row')[want];
+    const target =
+      want === 'input' ? input.current : root.current?.querySelectorAll<HTMLElement>('.cq-item .cq-row')[want];
     target?.focus({ preventScroll: true });
   });
 
@@ -354,11 +355,19 @@ export function ClarifyingQuestion({
                           if (event.key === 'ArrowUp') {
                             event.preventDefault();
                             setByKeys(true);
-                            setActive((value) => (value - 1 + Math.max(results.length, 1)) % Math.max(results.length, 1));
+                            setActive(
+                              (value) => (value - 1 + Math.max(results.length, 1)) % Math.max(results.length, 1),
+                            );
                           }
                         }}
                       />
-                      <button type="button" className="cq-close" aria-label={words.close} data-tip={words.close} onClick={back}>
+                      <button
+                        type="button"
+                        className="cq-close"
+                        aria-label={words.close}
+                        data-tip={words.close}
+                        onClick={back}
+                      >
                         <X />
                       </button>
                     </form>

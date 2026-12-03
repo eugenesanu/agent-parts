@@ -131,7 +131,13 @@ const ROADMAP: Finding = {
   status: 'open',
   read: true,
 };
-const PRICING: Finding = { id: 'pricing', kind: 'Pricing', docs: [PRICING_NEW, PRICING_OLD], status: 'open', read: true };
+const PRICING: Finding = {
+  id: 'pricing',
+  kind: 'Pricing',
+  docs: [PRICING_NEW, PRICING_OLD],
+  status: 'open',
+  read: true,
+};
 const STRATEGY: Finding = { id: 'strategy', kind: 'Strategy', docs: [], status: 'open', read: true };
 const NOTES: Finding = {
   id: 'notes',

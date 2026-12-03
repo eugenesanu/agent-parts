@@ -231,7 +231,8 @@ export function EvidencePane({
 
   useEffect(() => {
     const want = refocus.current;
-    const target = want && side.current?.querySelector<HTMLElement>(want === 'done' ? '.ev-done' : `[data-id="${want}"] .ev-row`);
+    const target =
+      want && side.current?.querySelector<HTMLElement>(want === 'done' ? '.ev-done' : `[data-id="${want}"] .ev-row`);
     if (!target) return;
     refocus.current = null;
     const now = document.activeElement;
@@ -393,7 +394,13 @@ export function EvidencePane({
               const isAt = at === check.id;
               const bodyId = `${base}-${check.id}`;
               return (
-                <li key={check.id} className="ev-item" data-id={check.id} data-at={isAt} style={{ '--ev-i': index } as CSSProperties}>
+                <li
+                  key={check.id}
+                  className="ev-item"
+                  data-id={check.id}
+                  data-at={isAt}
+                  style={{ '--ev-i': index } as CSSProperties}
+                >
                   <button
                     type="button"
                     className="ev-row"
@@ -511,7 +518,13 @@ export function EvidencePane({
           )}
 
           <div className="ev-bar">
-            <button type="button" className="ev-step" aria-label={words.previous} data-tip={words.previous} onClick={() => step(-1)}>
+            <button
+              type="button"
+              className="ev-step"
+              aria-label={words.previous}
+              data-tip={words.previous}
+              onClick={() => step(-1)}
+            >
               <ChevronUp aria-hidden />
             </button>
             <span className="ev-where" aria-live="polite">
@@ -519,7 +532,13 @@ export function EvidencePane({
                 {!current ? words.page(1, pages.length) : page < 0 ? words.nowhere : words.page(page + 1, pages.length)}
               </span>
             </span>
-            <button type="button" className="ev-step" aria-label={words.next} data-tip={words.next} onClick={() => step(1)}>
+            <button
+              type="button"
+              className="ev-step"
+              aria-label={words.next}
+              data-tip={words.next}
+              onClick={() => step(1)}
+            >
               <ChevronDown aria-hidden />
             </button>
           </div>

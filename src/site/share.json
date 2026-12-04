@@ -3,6 +3,10 @@
     "name": "Agent handoff",
     "blurb": "The agent hands a job to a person with a short packet: why it stopped, what it found, what it would do. Then it takes the job back."
   },
+  "agents-in-parallel": {
+    "name": "Agents in parallel",
+    "blurb": "One job split across several agents that run at the same time, drawn as a fork and a join. One gets stuck and asks in its own row, and the others keep going."
+  },
   "answer-actions": {
     "name": "Answer actions",
     "blurb": "The few things to do with an answer, in one quiet row under it. Each button says what it did, right where you pressed."
@@ -83,6 +87,14 @@
     "name": "Low-confidence highlight",
     "blurb": "The agent marks what it is not sure of. You settle each one with a click and leave the rest alone."
   },
+  "masked-before-sending": {
+    "name": "Masked before sending",
+    "blurb": "A text is about to leave for another service. The personal details in it are covered first, each cover as wide as its words, and you can let one through before you send."
+  },
+  "named-reviewer": {
+    "name": "Named reviewer",
+    "blurb": "A sign-off that belongs to one person by name, not to “a reviewer”. Their name is on the card and on the key, and passing it on moves it to one other person."
+  },
   "onboarding-that-fills-itself": {
     "name": "Onboarding that fills itself"
   },
@@ -117,6 +129,10 @@
     "name": "Run timeline",
     "blurb": "A run laid out along time. Every step is a bar on its own lane, so you see where the time went and what waited for a person."
   },
+  "sample-before-scale": {
+    "name": "Sample before scale",
+    "blurb": "Before the agent does something 1,200 times, it does it five times for real and stops. You check the five, mark any that is wrong, and only then does the rest run."
+  },
   "show-the-math": {
     "name": "Show the math",
     "blurb": "A figure the agent worked out, with the working under it and what it ruled out folded away. Count a line back in and the figure rolls."
@@ -124,6 +140,10 @@
   "source-linked-claims": {
     "name": "Source-linked claims",
     "blurb": "Every claim in an answer opens the passage it came from. A line with no source says so."
+  },
+  "spend-limit": {
+    "name": "Spend limit",
+    "blurb": "What the agent has spent against its limit, as one figure and one meter. Before a step that would go over, it stops and asks, and the meter shows how far over that step would land."
   },
   "step-states": {
     "name": "Step states",
@@ -140,6 +160,14 @@
   "suggestion-chips": {
     "name": "Suggestion chips",
     "blurb": "A few things to ask, as chips over the box. A press writes the prompt into the box and leaves the sending to you."
+  },
+  "take-the-wheel": {
+    "name": "Take the wheel",
+    "blurb": "The agent works on a screen you can watch, its pointer on it. One key takes the wheel: the screen is yours until you hand it back, and the agent picks up from where you left it."
+  },
+  "teach-a-rule": {
+    "name": "Teach it a rule",
+    "blurb": "You corrected the agent once. The card shows the change, the rule it takes from it and how far that rule would reach, so one fix becomes a rule only when you say so."
   },
   "thinking-line": {
     "name": "Thinking line",

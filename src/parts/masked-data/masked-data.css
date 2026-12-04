@@ -1,0 +1,377 @@
+.mk {
+  --mk-surface: #1b1b1b;
+  --mk-text: #f2f2f2;
+  --mk-soft: rgba(214, 214, 214, 0.62);
+  --mk-faint: rgba(255, 255, 255, 0.5);
+  --mk-hair: rgba(255, 255, 255, 0.07);
+  --mk-green: #6ee7a0;
+  --mk-amber: #f5b544;
+  --mk-red: #ff8a7e;
+  /* What arrives or settles: fast off the mark, then a long soft landing. */
+  --mk-out: var(--kit-quint);
+  /* What leaves is short and starts at once. */
+  --mk-leave: var(--kit-exit);
+
+  width: 100%;
+  max-width: 440px;
+  padding: 20px;
+  box-sizing: border-box;
+  border-radius: 20px;
+  background: var(--mk-surface);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  color: var(--mk-text);
+  font-size: 14px;
+  text-align: left;
+  container-type: inline-size;
+  animation: mk-in 460ms var(--mk-out) backwards;
+}
+
+.mk-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 24px;
+}
+.mk-detail {
+  margin-top: 2px;
+  color: var(--mk-soft);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/* The text that is about to leave, in a sunk box --------------------------------------------------------------- */
+
+.mk-text {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.24);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  font-size: 14px;
+  line-height: 26px;
+}
+.mk-text p {
+  margin: 0;
+}
+.mk-text p + p {
+  margin-top: 8px;
+}
+
+/* A detail: its words, and a cover over them that is exactly as wide, so nothing moves when it opens or closes. */
+.mk-piece {
+  position: relative;
+  display: inline-grid;
+  height: 22px;
+  margin: 0 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--mk-text);
+  font: inherit;
+  line-height: 22px;
+  vertical-align: 1px;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 160ms var(--mk-out);
+}
+.mk-piece:disabled {
+  cursor: default;
+}
+.mk-real,
+.mk-cover {
+  grid-area: 1 / 1;
+  border-radius: 6px;
+}
+/* The words keep close to the text round them; the bar's own words sit a little further in. */
+.mk-real {
+  padding: 0 4px;
+}
+.mk-bar {
+  padding: 0 6px;
+}
+/* Sent as it is: the words show, on an amber wash, so what leaves is plain to see. */
+.mk-real {
+  transition:
+    background-color 240ms ease,
+    box-shadow 240ms ease;
+}
+.mk-piece[data-open='true'] .mk-real {
+  background: color-mix(in srgb, var(--mk-amber) 30%, #1e1e1e);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--mk-amber) 45%, transparent);
+}
+/* The cover: a painted bar with the kind of detail on it. It is drawn over the words from the left, and leaves to the right. */
+.mk-cover {
+  display: grid;
+  min-width: 0;
+  clip-path: inset(-1px -1px -1px -1px);
+  transition: clip-path 380ms var(--mk-out);
+}
+.mk-piece[data-open='true'] .mk-cover {
+  clip-path: inset(-1px -1px -1px calc(100% + 1px));
+  transition: clip-path 240ms var(--mk-leave);
+}
+.mk-bar {
+  overflow: hidden;
+  border-radius: 6px;
+  background: #474747;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.36);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: left;
+  text-overflow: ellipsis;
+  clip-path: inset(-1px -1px -1px -1px);
+  transition: background-color var(--kit-hover) ease;
+}
+/* While the agent still looks, nothing is covered yet. Then the covers are drawn one after the other, once. */
+.mk[data-state='scanning'] .mk-bar {
+  clip-path: inset(-1px calc(100% + 1px) -1px -1px);
+}
+.mk[data-state='ready'] .mk-bar {
+  animation: mk-cover 460ms var(--mk-out) calc(var(--mk-i, 0) * 150ms) backwards;
+}
+@media (hover: hover) {
+  .mk-piece:not(:disabled):hover .mk-bar {
+    background: #575757;
+  }
+}
+.mk-piece:not(:disabled):active {
+  transform: var(--kit-press-chip);
+}
+.mk-piece:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+/* What a press does, over the detail: after a short rest under a mouse, at once from the keyboard, never under a finger. */
+.mk-piece::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  z-index: 5;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #0c0c0c;
+  box-shadow:
+    0 0 0 1px #3a3a3a,
+    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  color: var(--mk-text);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 3px);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .mk-piece:not(:disabled):hover::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    transition:
+      opacity 200ms var(--kit-quint) 400ms,
+      transform 200ms var(--kit-quint) 400ms;
+  }
+}
+.mk-piece:not(:disabled):focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* Foot: what will be hidden on the left, the key on the right ---------------------------------------------------- */
+
+.mk-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+  margin-top: 14px;
+}
+.mk-line {
+  min-width: 0;
+  outline: none;
+  color: var(--mk-soft);
+  font-size: 13px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.mk-count {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
+.mk-count [data-none='true'],
+.mk-shown {
+  color: var(--mk-amber);
+}
+.mk-done {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--mk-text);
+}
+.mk-done svg {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+}
+.mk-working {
+  background-image: linear-gradient(100deg, var(--mk-soft) 36%, #fff 50%, var(--mk-soft) 64%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: mk-shimmer 2200ms linear infinite;
+}
+.mk-check {
+  fill: none;
+  stroke: var(--mk-green);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 14;
+  animation: mk-draw 360ms var(--mk-out) 120ms both;
+}
+.mk-swap {
+  display: block;
+  animation: mk-tick 320ms var(--mk-out) both;
+}
+.mk-swap.mk-count,
+.mk-swap.mk-done {
+  display: flex;
+}
+
+.mk-key {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  min-width: 96px;
+  margin: 0;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  background-color: #ececec;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 4px 10px -6px rgba(0, 0, 0, 0.5);
+  color: #121212;
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease,
+    opacity 320ms var(--mk-out),
+    transform 160ms var(--mk-out);
+}
+/* While the agent looks, and once the text is sent, the key is away but keeps its room, so the line never jumps. */
+.mk-key[data-away='true'] {
+  opacity: 0;
+  transition:
+    opacity 140ms ease,
+    transform 160ms var(--mk-out);
+}
+@media (hover: hover) {
+  .mk-key:hover {
+    background-color: #d2d2d2;
+  }
+}
+.mk-key:active {
+  transform: var(--kit-press-key);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 1px rgba(0, 0, 0, 0.25),
+    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+}
+.mk-key:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+/* A narrow card: the key takes the whole row under the line. */
+@container (max-width: 300px) {
+  .mk-foot {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+@keyframes mk-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes mk-tick {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+@keyframes mk-draw {
+  from {
+    stroke-dashoffset: 14;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes mk-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+@keyframes mk-cover {
+  from {
+    clip-path: inset(-1px calc(100% + 1px) -1px -1px);
+  }
+}
+
+/* A picture: no motion, the band of light caught halfway. */
+.mk[data-still='true'],
+.mk[data-still='true'] *,
+.mk[data-still='true'] *::before,
+.mk[data-still='true'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.mk[data-still='true'] .mk-working {
+  background-position: 50% 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk,
+  .mk *,
+  .mk *::before,
+  .mk *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+  .mk-working {
+    background-image: none;
+    color: var(--mk-soft);
+  }
+}

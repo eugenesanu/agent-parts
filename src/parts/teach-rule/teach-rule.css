@@ -1,0 +1,460 @@
+.ru {
+  --ru-surface: #1b1b1b;
+  --ru-text: #f2f2f2;
+  --ru-soft: rgba(214, 214, 214, 0.62);
+  --ru-faint: rgba(255, 255, 255, 0.5);
+  --ru-hair: rgba(255, 255, 255, 0.07);
+  --ru-green: #6ee7a0;
+  --ru-amber: #f5b544;
+  --ru-red: #ff8a7e;
+  /* What arrives or settles: fast off the mark, then a long soft landing. */
+  --ru-out: var(--kit-quint);
+  /* Room that opens or closes. */
+  --ru-drawer: var(--kit-drawer);
+  /* What leaves is short and starts at once. */
+  --ru-leave: var(--kit-exit);
+
+  width: 100%;
+  max-width: 420px;
+  padding: 20px;
+  box-sizing: border-box;
+  border-radius: 20px;
+  background: var(--ru-surface);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  color: var(--ru-text);
+  font-size: 14px;
+  text-align: left;
+  container-type: inline-size;
+  animation: ru-in 460ms var(--ru-out) backwards;
+}
+
+/* Head: a mark, what happened and the question, and once answered the way back -------------------------------- */
+
+.ru-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ru-disc {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ru-soft);
+  transition:
+    background-color 300ms ease,
+    color 300ms ease;
+}
+.ru-disc svg {
+  width: 18px;
+  height: 18px;
+}
+.ru-disc[data-tone='done'] {
+  background: color-mix(in srgb, var(--ru-green) 13%, transparent);
+  color: var(--ru-green);
+}
+.ru-words {
+  flex: 1;
+  min-width: 0;
+}
+.ru-title {
+  outline: none;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 24px;
+}
+.ru-detail {
+  color: var(--ru-soft);
+  font-size: 13px;
+  line-height: 18px;
+}
+.ru-for {
+  color: var(--ru-faint);
+}
+.ru-check {
+  fill: none;
+  stroke: var(--ru-green);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 14;
+  animation: ru-draw 360ms var(--ru-out) 120ms both;
+}
+.ru-swap {
+  display: block;
+  animation: ru-tick 320ms var(--ru-out) both;
+}
+.ru-back {
+  flex-shrink: 0;
+  animation: ru-tick 320ms var(--ru-out) 120ms both;
+}
+
+/* The form: it folds away once answered ------------------------------------------------------------------------- */
+
+.ru-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--ru-drawer);
+}
+.ru-fold[data-open='true'] {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+.ru-fold-in {
+  min-height: 0;
+  margin: 0 -6px;
+  padding: 0 6px;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease;
+}
+.ru-fold[data-open='true'] > .ru-fold-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 320ms var(--ru-out) 70ms,
+    transform 440ms var(--ru-out) 70ms;
+}
+
+/* The change, in one box: the old wording struck out, an arrow, the new one. */
+.ru-change {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 16px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 13.5px;
+  line-height: 20px;
+}
+.ru-change svg {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  color: var(--ru-faint);
+}
+.ru-before {
+  position: relative;
+  color: var(--ru-soft);
+  text-decoration: none;
+}
+/* The line through the old wording is drawn, left to right, once the card is in. */
+.ru-before::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: -2px;
+  left: -2px;
+  height: 1px;
+  background: var(--ru-soft);
+  transform-origin: left center;
+  animation: ru-strike 420ms var(--ru-out) 320ms backwards;
+}
+.ru-after {
+  font-weight: 500;
+  animation: ru-tick 380ms var(--ru-out) 520ms backwards;
+}
+
+.ru-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 14px 0 6px;
+  color: var(--ru-soft);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+.ru-reach {
+  color: var(--ru-faint);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.ru-missing {
+  color: var(--ru-amber);
+  animation: ru-tick 320ms var(--ru-out) both;
+}
+
+.ru-field {
+  position: relative;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.24);
+}
+.ru-field::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: inherit;
+  pointer-events: none;
+  transition: border-color 200ms ease;
+}
+@media (hover: hover) {
+  .ru-field:hover::before {
+    border-color: rgba(255, 255, 255, 0.16);
+  }
+}
+.ru-field[data-missing='true']::before {
+  border-color: color-mix(in srgb, var(--ru-amber) 55%, transparent);
+}
+.ru-field:focus-within::before {
+  border-color: rgba(255, 255, 255, 0.62);
+}
+.ru-field input {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0 11px;
+  border: 0;
+  border-radius: inherit;
+  outline: none;
+  background: transparent;
+  color: var(--ru-text);
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 34px;
+  text-overflow: ellipsis;
+}
+
+/* How far the rule reaches: a sunk track, and a raised thumb that slides under the picked reach. */
+.ru-switch {
+  position: relative;
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  padding: 4px;
+  gap: 4px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.18);
+  box-shadow:
+    inset 0 1px 1px rgba(0, 0, 0, 0.4),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 0 rgba(255, 255, 255, 0.025);
+}
+.ru-switch::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px - (var(--ru-count, 2) - 1) * 4px) / var(--ru-count, 2));
+  border-radius: 8px;
+  background: linear-gradient(180deg, #343434, #2d2d2d);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    0 2px 6px -3px rgba(0, 0, 0, 0.45);
+  transform: translateX(calc(var(--ru-at, 0) * (100% + 4px)));
+  transition: transform 340ms var(--ru-out);
+}
+.ru-switch button {
+  position: relative;
+  min-width: 0;
+  height: 28px;
+  padding: 0 9px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ru-soft);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color var(--kit-hover) ease,
+    background-color var(--kit-hover) ease,
+    transform 160ms var(--ru-out);
+}
+.ru-switch button[aria-pressed='true'] {
+  color: var(--ru-text);
+}
+@media (hover: hover) {
+  .ru-switch button[aria-pressed='false']:hover {
+    background-color: rgba(255, 255, 255, 0.06);
+    color: var(--ru-text);
+  }
+}
+.ru-switch button:active {
+  transform: var(--kit-press-chip);
+}
+.ru-switch button:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+/* Keys ---------------------------------------------------------------------------------------------------------- */
+
+.ru-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 16px 0 6px;
+  margin-bottom: -6px;
+}
+.ru-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  color: var(--ru-text);
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease,
+    transform 160ms var(--ru-out);
+}
+.ru-key svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+.ru-key[data-size='small'] {
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 18px;
+}
+.ru-key[data-size='small'] svg {
+  width: 14px;
+  height: 14px;
+}
+.ru-key[data-main='true'] {
+  background-color: #ececec;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 4px 10px -6px rgba(0, 0, 0, 0.5);
+  color: #121212;
+}
+@media (hover: hover) {
+  .ru-key:hover {
+    background-color: rgba(255, 255, 255, 0.13);
+  }
+  .ru-key[data-main='true']:hover {
+    background-color: #d2d2d2;
+  }
+}
+.ru-key:active {
+  transform: var(--kit-press-key);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 1px rgba(0, 0, 0, 0.25),
+    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+}
+.ru-key:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+.ru-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A narrow card: the way back drops under the words, and the keys stand one over the other. */
+@container (max-width: 340px) {
+  .ru-head {
+    flex-wrap: wrap;
+  }
+  .ru-back {
+    width: 100%;
+    height: 40px;
+    border-radius: 12px;
+    font-size: 14px;
+  }
+}
+@container (max-width: 300px) {
+  .ru-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@keyframes ru-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes ru-tick {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+@keyframes ru-draw {
+  from {
+    stroke-dashoffset: 14;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes ru-strike {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* A picture: no motion. */
+.ru[data-still='true'],
+.ru[data-still='true'] *,
+.ru[data-still='true'] *::before,
+.ru[data-still='true'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ru,
+  .ru *,
+  .ru *::before,
+  .ru *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}

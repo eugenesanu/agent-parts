@@ -130,6 +130,27 @@ const WhatChangedDemo = dynamic(
 const CriticalAlertDemo = dynamic(
   loader('critical-alert', () => import('@/parts/critical-alert/demo').then((mod) => mod.CriticalAlertDemo)),
 );
+const TakeTheWheelDemo = dynamic(
+  loader('take-the-wheel', () => import('@/parts/take-wheel/demo').then((mod) => mod.TakeTheWheelDemo)),
+);
+const TeachRuleDemo = dynamic(
+  loader('teach-a-rule', () => import('@/parts/teach-rule/demo').then((mod) => mod.TeachRuleDemo)),
+);
+const SpendLimitDemo = dynamic(
+  loader('spend-limit', () => import('@/parts/spend-limit/demo').then((mod) => mod.SpendLimitDemo)),
+);
+const MaskedDataDemo = dynamic(
+  loader('masked-before-sending', () => import('@/parts/masked-data/demo').then((mod) => mod.MaskedDataDemo)),
+);
+const SampleFirstDemo = dynamic(
+  loader('sample-before-scale', () => import('@/parts/sample-first/demo').then((mod) => mod.SampleFirstDemo)),
+);
+const NamedReviewerDemo = dynamic(
+  loader('named-reviewer', () => import('@/parts/named-reviewer/demo').then((mod) => mod.NamedReviewerDemo)),
+);
+const ParallelAgentsDemo = dynamic(
+  loader('agents-in-parallel', () => import('@/parts/parallel-agents/demo').then((mod) => mod.ParallelAgentsDemo)),
+);
 const DataTableDemo = dynamic(
   loader('data-table', () => import('@/parts/data-table/demo').then((mod) => mod.DataTableDemo)),
 );
@@ -1197,5 +1218,189 @@ export const PARTS: Record<string, Part> = {
       'On a phone becomes a list: one row each with its title, one line, a value at the end and its state under it, in groups that count their rows from four up.',
     ],
     tile: { view: 'runs', auto: 'select', variant: 'tile', top: true },
+  },
+  'agents-in-parallel': {
+    name: 'Agents in parallel',
+    blurb:
+      'One job split across several agents that run at the same time, drawn as a fork and a join. One gets stuck and asks in its own row, and the others keep going.',
+    Demo: ParallelAgentsDemo,
+    states: [
+      { id: 'running', label: 'All running' },
+      { id: 'stuck', label: 'One has a question' },
+      { id: 'held', label: 'The rest are back' },
+      { id: 'merging', label: 'Merging' },
+      { id: 'done', label: 'Done' },
+    ],
+    autos: ['answer'],
+    useWhen:
+      'A lead agent hands parts of one job to several agents at once: research, checks, comparisons. A single progress line hides which part is slow, and one question should not stop the rest.',
+    does: [
+      'Draws the split: one point for the lead, one branch per agent off the same trunk, one point where it all comes back.',
+      'Gives each agent a row: a mark, its share of the job, and the step in hand, lit by a band of light while it runs.',
+      'An agent that gets stuck turns its mark into an amber ring and asks right in its own row, with two keys.',
+      'The others never wait for it. They finish and say what they brought back.',
+      'Counts in the corner what needs you first, then what still runs.',
+      'Merges nothing until every agent is back, and says how many it still waits for.',
+      'Ends on one line with a green check: what came of it all.',
+    ],
+    tile: { view: 'stuck', auto: 'answer', top: true },
+  },
+  'named-reviewer': {
+    name: 'Named reviewer',
+    blurb:
+      'A sign-off that belongs to one person by name, not to “a reviewer”. Their name is on the card and on the key, and passing it on moves it to one other person.',
+    Demo: NamedReviewerDemo,
+    centered: true,
+    states: [
+      { id: 'yours', label: 'Yours to sign' },
+      { id: 'passing', label: 'Passing it on' },
+      { id: 'passed', label: 'Passed on' },
+      { id: 'signed', label: 'Signed' },
+    ],
+    autos: ['sign', 'pass'],
+    useWhen:
+      'An agent has prepared something a person must answer for: a payment run, a contract, a release. A review that belongs to a team belongs to nobody, and gets approved without being read.',
+    does: [
+      'Names one person as the reviewer, with what they are and since when it is theirs.',
+      'Puts their name on the white key: “Sign off as Ingrid Solheim”. A signature is a name, not a click.',
+      'Says in one line what the signature sets off.',
+      'Pass on opens the people it can go to, in place. One press moves it: there is never a second reviewer.',
+      'Someone who is away is listed with the reason and cannot be picked.',
+      'Once passed on, the keys are gone, the card names the new reviewer, and it can be taken back.',
+      'Signed, the reviewer’s row is the record: who, what they are, and when.',
+    ],
+    tile: { view: 'yours', auto: 'sign' },
+  },
+  'sample-before-scale': {
+    name: 'Sample before scale',
+    blurb:
+      'Before the agent does something 1,200 times, it does it five times for real and stops. You check the five, mark any that is wrong, and only then does the rest run.',
+    Demo: SampleFirstDemo,
+    states: [
+      { id: 'sampling', label: 'Sampling' },
+      { id: 'review', label: 'Waits for you' },
+      { id: 'flagged', label: 'One marked wrong' },
+      { id: 'running', label: 'Running the rest' },
+      { id: 'done', label: 'Done' },
+      { id: 'stopped', label: 'Stopped' },
+    ],
+    autos: ['run', 'flag'],
+    useWhen:
+      'An agent is about to repeat one action over many records: send, archive, re-price, re-tag. A rehearsal cannot show everything, and a mistake made a thousand times is a thousand mistakes.',
+    does: [
+      'Does a few for real, one after the other, and stops. Nothing else is touched until you say so.',
+      'Draws the sample as a few cells and everything else as one long bar, so “a few first” is seen, not read.',
+      'Lists the few with what exactly was done to each, so each can be judged.',
+      'A press on a row marks it wrong: an amber ring with a point in it. Another press takes that back.',
+      'With all of them right, the white key runs the rest and names how many: “Run the other 1,195”.',
+      'With one marked wrong, the same key no longer runs the rest. It takes a new sample.',
+      'While the rest runs, the list folds away and the long bar fills. Once done, the bar goes and one line says so.',
+    ],
+    tile: { view: 'review', auto: 'run', top: true },
+  },
+  'masked-before-sending': {
+    name: 'Masked before sending',
+    blurb:
+      'A text is about to leave for another service. The personal details in it are covered first, each cover as wide as its words, and you can let one through before you send.',
+    Demo: MaskedDataDemo,
+    centered: true,
+    states: [
+      { id: 'scanning', label: 'Looking' },
+      { id: 'hidden', label: 'Covered' },
+      { id: 'open', label: 'One let through' },
+      { id: 'sent', label: 'Sent' },
+    ],
+    autos: ['peek', 'send'],
+    useWhen:
+      'An agent hands text to something outside the product: a translator, another model, a search. Names, card numbers, emails and phone numbers should not travel with it unless a person says so.',
+    does: [
+      'Shows the exact text that will leave, not a summary of it.',
+      'Covers each detail with a bar as wide as its words, so the text does not move, and writes on it what kind of detail it hides.',
+      'Draws the covers one after the other once the agent has looked, so you see what was found.',
+      'A press on a cover lets that one detail through: its words show on an amber wash. Another press hides it again.',
+      'Counts under the text what is hidden and, in amber, what will be sent as it is.',
+      'Sent, the text stays as the record of what left.',
+      'A screen reader hears each detail by its kind while hidden, and by its words once let through.',
+    ],
+    tile: { view: 'hidden', auto: 'peek' },
+  },
+  'spend-limit': {
+    name: 'Spend limit',
+    blurb:
+      'What the agent has spent against its limit, as one figure and one meter. Before a step that would go over, it stops and asks, and the meter shows how far over that step would land.',
+    Demo: SpendLimitDemo,
+    centered: true,
+    states: [
+      { id: 'running', label: 'Running' },
+      { id: 'asking', label: 'Asks first' },
+      { id: 'raising', label: 'Higher limit picked' },
+      { id: 'stopped', label: 'Stopped' },
+      { id: 'done', label: 'Done' },
+    ],
+    autos: ['allow', 'raise', 'stop'],
+    useWhen:
+      'An agent’s work costs money as it goes: model calls, searches, paid data. Someone set a limit, and the agent should never find out it was too low by spending past it.',
+    does: [
+      'Shows one figure, spent of limit, and one meter. The limit is a mark that stands taller than the bar.',
+      'Stops before the step that would go over, not after it, and says what that step costs and by how much it is over.',
+      'Draws the waiting step on the meter, hatched because it is not spent yet. The meter makes room, and what lies past the limit’s mark is amber.',
+      'Offers higher limits in a switch beside the keys. Pick one and the meter answers at once: the mark moves and the amber goes.',
+      'The main key always says what it will do: “Allow this step” keeps the limit, “Raise to €10.00” changes it.',
+      '“Stop here” ends the run and says that nothing more was spent.',
+      'Takes money as numbers and writes it through one function, so your app sets the currency and the format.',
+    ],
+    tile: { view: 'asking', auto: 'raise' },
+  },
+  'teach-a-rule': {
+    name: 'Teach it a rule',
+    blurb:
+      'You corrected the agent once. The card shows the change, the rule it takes from it and how far that rule would reach, so one fix becomes a rule only when you say so.',
+    Demo: TeachRuleDemo,
+    centered: true,
+    states: [
+      { id: 'asking', label: 'Asking' },
+      { id: 'wider', label: 'For everyone' },
+      { id: 'saved', label: 'Saved' },
+      { id: 'dismissed', label: 'Not now' },
+    ],
+    autos: ['save', 'skip'],
+    useWhen:
+      'A person edits or overrules what an agent made: a greeting, an amount, a category. The agent could learn from it, but one fix is not yet a rule, and a wrong rule repeats itself on everyone.',
+    does: [
+      'Shows the change in one line: what the agent wrote, struck out, and what you made of it.',
+      'Puts the rule in plain words in a field, so you can rewrite it before it counts.',
+      'Starts at the narrowest reach, this one customer. A wider one is a deliberate press.',
+      'Says how far each reach goes, beside the switch: “About 140 replies a week”.',
+      'Save is never switched off. Pressed with no rule written, it says what is missing and goes to the field.',
+      'Saved, the card folds to one line with the rule, its reach and Undo.',
+      '“Not now” keeps the change for this once and leaves a way back to the question.',
+    ],
+    tile: { view: 'asking', auto: 'save' },
+  },
+  'take-the-wheel': {
+    name: 'Take the wheel',
+    blurb:
+      'The agent works on a screen you can watch, its pointer on it. One key takes the wheel: the screen is yours until you hand it back, and the agent picks up from where you left it.',
+    Demo: TakeTheWheelDemo,
+    states: [
+      { id: 'driving', label: 'Agent driving' },
+      { id: 'asking', label: 'Needs you' },
+      { id: 'yours', label: 'You drive' },
+      { id: 'back', label: 'Handed back' },
+      { id: 'done', label: 'Done' },
+    ],
+    autos: ['take'],
+    useWhen:
+      'An agent uses a browser or an app for someone: it books, fills in forms, clicks through a site. Some steps are not its to take, such as a password, a payment or a choice only the person can make.',
+    does: [
+      'Shows the screen the agent works on, with the address of the page over it and the agent’s pointer on it, named.',
+      'Says the step in hand in one line under the screen, with a band of light for as long as it works.',
+      'Takes no clicks while the agent drives, so a stray press never fights its pointer.',
+      'Stops at what the agent must not do and says why: “It never types your password.” The key turns white.',
+      'Take over: the agent’s pointer goes, a ring stands round the screen, and clicks and keys land on the page.',
+      'Keeps the key in one place. It turns from Take over into Hand back, so nobody looks for the way out.',
+      'Handed back, the agent reads the page as you left it and carries on from there.',
+    ],
+    tile: { view: 'asking', auto: 'take', top: true },
   },
 };

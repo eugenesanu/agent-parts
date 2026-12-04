@@ -13,6 +13,220 @@ const MOTION =
   'Motion: text, rows and pills fade in with a 6px slide. No scale, no blur, no glow. Honour prefers-reduced-motion.';
 
 const SOURCES: Record<string, Source> = {
+  'agents-in-parallel': {
+    folder: 'parallel-agents',
+    files: [
+      { label: 'React', file: 'parallel-agents.tsx' },
+      { label: 'CSS', file: 'parallel-agents.css' },
+    ],
+    prompt: `Build an "agents in parallel" card for an AI agent product.
+
+A lead agent splits one job, a supplier shortlist, across four agents that run at the same time: prices, delivery times, certificates, reviews. One of them gets stuck and needs a person. The others must not wait for it, and nothing is merged until all four are back.
+
+- One dark card, 420px wide at most, radius 20, padding 20. Head: the job in white, 15px semibold ("Supplier shortlist"), and a 24px grey pill in the corner with white words. The pill says what needs you first, then what still runs: "1 needs you", else "4 running", then "Merging", then green "Done".
+- Under the head the fork, as a drawing: a small grey point, 7px, and beside it in grey, 13px, what the lead did ("Lead agent split the brief in 4"). From under the point a trunk runs down, 1.5px, a solid dark grey. Each agent is a branch off it: the line leaves the trunk and turns a round corner (radius 9) into that agent's row.
+- An agent's row is 40px: one mark, 18px, then its share of the job in white, medium weight ("Prices"), then at the right end, in grey, 13px, the step in hand ("Reading 3 price lists"). While it runs, a band of light crosses those words and the mark is a small turning arc. Back, the mark is a grey check that draws itself and the words say what it brought ("Lowest quote €18,400").
+- A stuck agent: its mark becomes an amber ring with a point in it, the only amber on the card, and its words say "Has a question". Under its row, still inside its branch, a box opens (white at 5%, radius 12, padding 12): the question in white, 13.5px ("Halden Freight's safety certificate ran out in March. Count them anyway?"), and under it two keys side by side, 36px: a quiet raised key ("Leave them out") and a white key for the agent's own pick ("Count them").
+- The other agents keep running and come back while the question stands open. The trunk goes on past the open box.
+- Answered: the box folds away, the mark turns into the arc again and the agent goes on ("Checking all 3"), then comes back like the others.
+- At the foot of the trunk the join: a hollow grey point and, in grey, how many are still out ("Waiting for 2 of 4"). With all four back the point becomes a turning arc and the words "Merging 4 results" with the band of light. Then a green check that draws itself and one white line: "Shortlist of 3 suppliers ready".
+- Keyboard: Tab reaches only the two keys of an open question. When they fold away, the keyboard goes to the pill. A screen reader hears the question when it is asked ("Certificates asks: ...") and the last line when it is done.
+- On a card under 340px the step goes on a line under the agent's name and the two keys stand one over the other.
+
+Motion:
+- The card rises 6px and fades in (460ms, cubic-bezier(0.23, 1, 0.32, 1)). The rows follow 40ms apart.
+- New words in a row, the pill and the join rise 5px and fade in (320ms). A check draws in 360ms.
+- The question's box opens on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms) and closes in 320ms after its content has faded in 140ms.
+- Hover tints only on devices that hover. With prefers-reduced-motion everything changes at once.
+
+Never stop the other agents for one question, and never merge before every agent is back.`,
+  },
+  'named-reviewer': {
+    folder: 'named-reviewer',
+    files: [
+      { label: 'React', file: 'named-reviewer.tsx' },
+      { label: 'CSS', file: 'named-reviewer.css' },
+    ],
+    prompt: `Build a "named reviewer" sign-off card for an AI agent product.
+
+An agent has prepared a payment run and a person must answer for it. A review that belongs to "the finance team" belongs to nobody. So the card names one person, puts their name on the key, and lets them pass it to one other person, never to a group.
+
+- One dark card, 420px wide at most, radius 20, padding 20. Head: what is being signed in white, 15px semibold ("Q4 supplier payments"), one grey line under it ("28 invoices · €64,210.00"), and a 24px grey pill in the corner with white words: "Yours to sign" for the reviewer, "Waiting" for anyone else, then green "Done".
+- 16px under the head one row in a box a shade lighter than the card (white at 5%, radius 12, padding 12): a 36px round disc with the person's two initials, their name in white, medium weight, and under it what they are, in grey, 13px ("Finance lead"). At the row's right end, in grey, 13px: "Reviewer since 14:02".
+- Under the row one grey line, 13px: what the signature sets off ("Payments go out at 18:00 once you sign.").
+- Then two keys, 40px: "Pass on", a quiet raised key as wide as its words, and the white key over the rest of the row with the reviewer's name on it: "Sign off as Ingrid Solheim". A long name is cut with an ellipsis, never wrapped.
+- "Pass on" does not open a menu. The two keys fold away and in their place opens: a grey label "Pass to", then a box like the reviewer's with one row per person, 44px, divided by hairlines inset 12px: a 26px disc with initials, the name, and at the right end what they are, in grey. Under the box one quiet raised key over the full width: "Keep it".
+- Someone who is away is listed in a fainter grey with the reason where the role would be ("Away until Monday") and cannot be picked.
+- A press on a person moves the sign-off to them: the row at the top now shows that person and "Reviewer since 14:09", the pill says "Waiting", the list folds away and no keys come back. The line says "You passed this on at 14:09." with one small raised key at its right end, 28px: "Take it back".
+- Signed: the keys fold away, the pill turns green and says "Done", and the right end of the reviewer's row becomes a green check that draws itself and "Signed 14:16" in white. The row is now the record: who, what they are, when. The line under it says what came of it, in white: "Payments go out at 18:00."
+- Only the reviewer sees keys. Anyone else sees the name, since when, and the line.
+- Keyboard: Tab goes through Pass on and the white key. Opening the list puts the keyboard on the first person who can be picked; Escape or "Keep it" closes it and puts the keyboard back on Pass on. When the keys go for good, the keyboard goes to the pill; after "Take it back" it goes to the white key. A screen reader hears "Sam Okafor is the reviewer now." and "Signed off by Ingrid Solheim at 14:16."
+- On a card under 340px the two keys stand one over the other and a person's role goes under their name.
+
+Motion:
+- The card rises 6px and fades in (460ms, cubic-bezier(0.23, 1, 0.32, 1)).
+- The keys and the list each close on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 320ms) after their content has faded in 140ms, and open in 440ms.
+- A new reviewer, new words in the pill, the line and the row's right end rise 5px and fade in (320ms). The check draws in 360ms.
+- Hover tints only on devices that hover. With prefers-reduced-motion everything changes at once.
+
+Never show more than one reviewer, and never offer a group to pass it to.`,
+  },
+  'sample-before-scale': {
+    folder: 'sample-first',
+    files: [
+      { label: 'React', file: 'sample-first.tsx' },
+      { label: 'CSS', file: 'sample-first.css' },
+    ],
+    prompt: `Build a "sample before scale" card for an AI agent product.
+
+An agent is about to do one thing to many records: send 1,200 renewal reminders. A rehearsal cannot show everything, and an approval of "1,200 emails" is a blind yes. So it does five for real, stops, and shows them. A person checks the five and only then lets the rest run. If one is wrong, the rest does not run: a new sample is taken.
+
+- One dark card, 440px wide at most, radius 20, padding 20. Head: the job in white, 15px semibold ("Renewal reminders"), one grey line under it ("To customers who renew in the next 60 days"), and a 24px grey pill in the corner with white words: "Sampling", "Waiting for you", "Running", "Stopped", then green "Done".
+- 18px under the head one figure: how many are done, large (34px, semibold, tabular digits), and beside it on the same baseline, in grey, 13px, "of 1,200 sent".
+- Under it the meter, which is the picture of the idea: one small cell per sample item (12 by 8px, radius 2.5, 3px apart), then, after a slightly wider gap, one long bar for everything else (8px tall, radius 4, white at 8%). A cell turns white as its item is done, and amber if its item is marked wrong. The long bar stays empty until the rest runs.
+- Under the meter a box a shade lighter than the card (white at 5%, radius 12) with one row per sample item, 38px tall, divided by hairlines inset 12px: the name in white, medium weight, then what exactly was done in grey, right-aligned ("Renews 12 Jan · €49.00"), then one mark, 18px. While an item is being done its mark is a small turning arc; done, a grey check that draws itself.
+- Each row is a button while the card waits. A press marks it wrong: the check becomes an amber ring with a point in it. Another press takes that back. A small dark label over the row's end says what a press does: "Mark as wrong", then "Back to right".
+- Under the list one line, 13px, in a row 36px tall. Sampling: "Sending the first 5", grey with a band of light crossing it. Waiting: "Press any that looks wrong", grey. Once one is marked: an amber strip (amber at 9%, amber words, radius 12), "1 of 5 marked wrong".
+- Then two keys side by side, 40px: "Stop here", a quiet raised key, and the white key. With nothing marked it says "Run the other 1,195". With something marked, the same key says "Sample 5 more" and takes a new sample instead: the rest never runs over a sample that was marked wrong.
+- Running: the list and the keys fold away, the line says "Sending the other 1,195" with the band of light, the figure climbs and the long bar fills at an even speed.
+- Done: the meter folds away too (a bar is for a run still going), and the line becomes a green check that draws itself and "All 1,200 sent".
+- Stopped: the same fold, and the line says "Stopped after the sample. 1,195 were not sent."
+- Keyboard: Tab goes through the rows, then Stop here and the white key. Each row is a toggle (pressed means marked wrong) and shows its label at once. When the list and keys fold away, the keyboard goes to the pill. A screen reader hears the line each time it changes, never the climbing figure.
+- On a card under 340px what was done goes on a line under the name; under 300px the keys stand one over the other.
+
+Motion:
+- The card rises 6px and fades in (460ms, cubic-bezier(0.23, 1, 0.32, 1)). Rows follow 36ms apart.
+- A check draws in 360ms. A cell changes colour over 300ms.
+- The list, the keys and the meter each close on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 320ms) after their content has faded in 140ms.
+- New words in the pill, the line and the white key rise 5px and fade in (320ms).
+- Hover tints only on devices that hover. With prefers-reduced-motion everything changes at once.
+
+Never let the rest run while something in the sample is marked wrong.`,
+  },
+  'masked-before-sending': {
+    folder: 'masked-data',
+    files: [
+      { label: 'React', file: 'masked-data.tsx' },
+      { label: 'CSS', file: 'masked-data.css' },
+    ],
+    prompt: `Build a "masked before sending" card for an AI agent product.
+
+An agent is about to hand a customer's message to something outside the product: a translation service, another model. The message has a name, a card number, an email and a phone number in it. The usual way strips them silently, or not at all, and nobody sees what left. Show the exact text that will leave with each personal detail covered, and let a person let one through on purpose.
+
+- One dark card, 440px wide at most, radius 20, padding 20. Head: where the text is going in white, 15px semibold ("Going to the translation service"), and under it in grey, 13px, "Personal details stay here".
+- Under the head a sunk box (a little darker than the card, a fine edge, radius 12, padding 12px 14px) with the text, 14px on a 26px line, in paragraphs.
+- Each detail the agent found is one button inside the text, 22px tall. It holds two layers in the same cell: the real words, and a cover over them. The cover is a painted bar (#474747, a fine light edge, radius 6) with the kind of detail on it in white, 12.5px medium: "Name", "Card number", "Email", "Phone". Because both layers share one cell, the cover is exactly as wide as the words under it, and nothing in the text moves when it opens or closes.
+- First the agent looks: the text stands uncovered for a moment and the line under the box says "Looking for personal details", in grey with a band of light crossing it. Then the covers are drawn over their words from left to right, one after the other, in reading order.
+- Point at a cover and a small dark label rises over it, after a short rest: "Send as it is". Press it and the cover leaves to the right: the real words show on an amber wash (amber mixed into the dark at 30%, with a fine amber edge), so what will leave is plain to see. Its label now says "Hide again", and another press draws the cover back.
+- Foot: on the left one line, 13px grey, that counts: "4 details hidden". Once a detail is let through it reads "3 details hidden" and, in amber beside it, "1 sent as it is". With every detail let through: "Nothing hidden", in amber. On the right the white key, 40px tall: "Send".
+- While the agent looks, the key is away but keeps its room, so the line never jumps.
+- Sent: the title becomes "Sent to the translation service", the key goes, and the line becomes a green check that draws itself and "Sent with 4 hidden". The text stays as the record of what left, and its covers take no more presses.
+- Keyboard: Tab goes through the details in reading order, then Send. Each shows a ring, and its label at once. A screen reader hears a detail by its kind while hidden ("Name, hidden") and by its words once let through ("Anna Keller, sent as it is"), and the count line each time it changes.
+- On a card under 300px the key takes the whole row under the line.
+
+Motion:
+- The card rises 6px and fades in (460ms, cubic-bezier(0.23, 1, 0.32, 1)).
+- A cover is drawn by a clip from its left edge in 460ms on the same curve, 150ms after the one before it.
+- Let through, the cover leaves to the right in 240ms (cubic-bezier(0.4, 0, 1, 1)) and the amber wash fades in under it. Hidden again, it is drawn back in 380ms.
+- The count swaps with a 5px rise (320ms). The check draws in 360ms.
+- Hover effects only on devices that hover. With prefers-reduced-motion everything changes at once.
+
+Never show a summary of what will be sent: show the text itself, as it will leave.`,
+  },
+  'spend-limit': {
+    folder: 'spend-limit',
+    files: [
+      { label: 'React', file: 'spend-limit.tsx' },
+      { label: 'CSS', file: 'spend-limit.css' },
+    ],
+    prompt: `Build a "spend limit" card for an AI agent product.
+
+An agent's work costs money as it goes: model calls, searches, paid data. Someone set a limit. The usual way shows a bar that fills up and a red error once the limit is passed, when the money is already gone. Stop before the step that would go over, show how far over it would land, and let the person stop, allow that one step or raise the limit.
+
+- One dark card, 420px wide at most, radius 20, padding 20. Head: whose budget it is in white, 15px semibold ("Research agent"), the job under it in grey, 13px ("Comparing 42 suppliers"), and a 24px grey pill in the corner with white words: "Running", "Waiting for you", "Stopped", then green "Done".
+- 18px under the head one figure: what was spent, large (34px, semibold, tabular digits, "€4.20"), and beside it on the same baseline, in grey, 13px, "of €5.00". Say it once: no second count anywhere.
+- Under it a meter, 8px tall, radius 4, the track white at 8%. What was spent is a white fill from the left. The limit is a white mark 2px wide that stands 4px taller than the bar at both ends, with a thin gap of card colour round it.
+- While nothing waits, the limit's mark stands at the bar's right end: the bar is the limit.
+- When the next step would go over, the agent stops before it. The meter makes room: its scale grows to what was spent plus the step, so the mark moves left and the step is drawn past the fill as a hatched stretch (fine diagonal lines, because it is not spent yet). When it reaches past the mark, the hatching is amber.
+- Under the meter one line, 13px, in a row 36px tall. Running: the step in hand in grey with a band of light crossing it ("Checking delivery terms"). Asking and over: an amber strip (amber at 9%, amber words, radius 12): "The next step costs about €1.40, €0.60 over the limit." Asking with a picked limit that covers the step: the same strip in quiet grey: "The next step costs about €1.40. It fits under €10.00." Stopped: grey, "Stopped at €4.20. Nothing more was spent." Done: a green check that draws itself and the result in white.
+- While it asks, a block opens under the line. First a row with "Limit" in grey at the left and a segmented switch at the right: a sunk track with a raised thumb, one option for the limit in force and one for each higher limit on offer ("€5.00", "€10.00", "€20.00"). Picking one moves the mark on the meter and rewrites the strip at once. 12px under it two keys side by side, 40px: "Stop here", a quiet raised key, and the white key, whose words say what it will do: "Allow this step" while the limit in force is picked, "Raise to €10.00" otherwise.
+- Allowed: the block folds away, the hatched stretch goes, the run carries on and the figure climbs. If the limit was raised, "of €5.00" becomes "of €10.00" and the mark is the bar's end again. If only the step was allowed, the figure may read "€5.60 of €5.00" and the fill runs past the mark: that is the truth, show it.
+- Money comes in as numbers, since the part draws the meter from them, and is written through one function the app can replace, so the app sets currency and format.
+- Keyboard: Tab goes through the limits, Stop here and the white key. When the block folds away, the keyboard goes to the pill. A screen reader hears the request once, with the amounts, and never the climbing figure.
+- On a card under 340px the switch takes the whole row under its label; under 300px the keys stand one over the other.
+
+Motion:
+- The card rises 6px and fades in (460ms, cubic-bezier(0.23, 1, 0.32, 1)).
+- The fill and the limit's mark move by transform in 440ms on the same curve. The hatched stretch is cut by a clip, not scaled, so its lines keep their pitch; it fades in over 320ms and out in 170ms.
+- The switch's thumb slides in 340ms. New words in the pill, the line and the white key rise 5px and fade in (320ms).
+- The block opens on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms) and closes in 320ms after its content has faded.
+- Hover tints only on devices that hover. With prefers-reduced-motion everything changes at once.
+
+Never ask after the money is spent: the stop comes before the step that would go over.`,
+  },
+  'teach-a-rule': {
+    folder: 'teach-rule',
+    files: [
+      { label: 'React', file: 'teach-rule.tsx' },
+      { label: 'CSS', file: 'teach-rule.css' },
+    ],
+    prompt: `Build a "teach it a rule" card for an AI agent product.
+
+A person has just corrected the agent's work: they changed "Dear Ms Keller," to "Hi Anna," in a draft and sent it. The agent could learn from that. The usual ways are both wrong: it learns nothing and the person fixes the same thing every day, or it learns silently and one fix becomes a rule for everyone. Show the change, the rule the agent takes from it and how far it would reach, and let the person decide.
+
+- One dark card, 420px wide at most, radius 20, padding 20.
+- Head: a round grey disc (36px) with a filled pencil icon, then "You changed its draft" in white, 15px semibold, and under it in grey, 13px, "Should it do this from now on?".
+- Under the head, 16px down, one box a shade lighter than the card (white at 5%, radius 12, padding 10px 12px) with the change in one line: the agent's wording in grey with a line through it, a small arrow icon, the person's wording in white, medium weight. On a narrow card it wraps.
+- Then a small grey label, "The rule", over a sunk text field (36px tall, radius 10, a fine edge that brightens under the pointer and turns almost white while typing). The field holds the rule in the agent's words ("Greet customers by their first name"), and the person can rewrite it.
+- Then a label line, "Applies to", with how far the picked reach goes at its right end in faint type ("Her replies only", "About 140 replies a week"). Under it a segmented switch: a sunk track with one raised thumb, one option per reach ("Anna Keller", "All customers"). It starts on the narrowest reach, so a wider one is a deliberate press.
+- At the foot two keys side by side, 40px tall: "Not now", a quiet raised key, and "Save rule", the white key.
+- Save is never switched off. Pressed with an empty field it puts the keyboard in the field, gives the field an amber edge and writes "Say the rule in a few words" in amber at the end of the label line.
+- Saved: everything under the head folds away. The disc turns soft green and a check draws itself in it, the title becomes "Rule saved", the line under it the rule in grey ("Greet customers by their first name") with its reach on a line of its own in faint type ("All customers"), and a small raised key, "Undo", rises in at the right end of the head. Undo opens the question again.
+- Not now: the same fold. The title becomes "Nothing saved", the line "Only this draft was changed.", and the small key says "Make it a rule".
+- Keyboard: Tab goes field, reaches, Not now, Save rule. Enter in the field saves. When the form folds away, the keyboard goes to the title. A screen reader hears the outcome once: "Rule saved. Greet customers by their first name. All customers".
+- On a card under 340px the small key drops under the head as a full-width key; under 300px the two keys stand one over the other.
+
+Motion:
+- The card rises 6px and fades in (460ms, cubic-bezier(0.23, 1, 0.32, 1)).
+- The line through the old wording is drawn left to right (420ms, after 320ms), and the new wording rises in after it.
+- The switch's thumb slides under the picked reach in 340ms; the reach line swaps with a 5px rise.
+- The form closes on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 320ms) once its content has faded (140ms). Opening takes 440ms.
+- The check draws in 360ms. New words in the head rise 5px and fade in (320ms).
+- Hover tints only on devices that hover. With prefers-reduced-motion everything changes at once.
+
+Never save a rule the person has not read in words, and never start on the widest reach.`,
+  },
+  'take-the-wheel': {
+    folder: 'take-wheel',
+    files: [
+      { label: 'React', file: 'take-wheel.tsx' },
+      { label: 'CSS', file: 'take-wheel.css' },
+    ],
+    prompt: `Build a "take the wheel" card for an AI agent product.
+
+An agent uses a browser for someone: it books a courier, fills in a form, clicks through a site. The person can watch, and some steps are not the agent's to take: a password, a payment, a choice only they can make. The usual way shows a live screen and a small pause icon, and a click on the screen fights the agent's pointer. Give the screen one owner at a time, and one key that passes it over and back.
+
+- One dark card, 440px wide at most, radius 20, padding 20. Head: what the agent is doing in white, 15px semibold ("Booking a courier"), and a 24px pill in the corner: "Agent driving", "Needs you", "You’re driving", then green "Done". The pill is grey with white words in every state but the last.
+- Under the head a sunk box (radius 12, a little darker than the card, a fine edge). On top a 30px line with a small globe icon and the page's address in grey monospace, 12px ("parcelhop.example/book"). Under it the screen, inset 4px, radius 9, 16 to 10. The screen is a slot: a picture, a video or the live page goes in it.
+- The agent's pointer lies over the screen: a dark arrow with a white rim, its tip on the spot, and a small dark tag beside it with the word "Agent" (20px tall, radius 7, 12px white words). Its place comes in as shares of the screen's width and height, so it holds at any size. Near the right edge the tag stands at the pointer's other side. Each click draws one small ring at the tip that grows and fades.
+- While the agent drives, the screen takes no clicks and no keys (inert): a stray press never fights the pointer.
+- Under the screen one line, 13px, in a row 36px tall. Agent driving: the step in hand in grey with a band of light crossing it ("Typing the delivery address"). Needs you: the row becomes an amber strip (amber at 9%, amber words, radius 12) that says why it stopped: "Stopped at the sign-in. It never types your password." You drive: grey, "The agent waits. Nothing moves until you hand back." Done: a green check that draws itself and the result in white ("Pickup booked for Friday 6 Dec").
+- Under the line one full-width key, 40px, radius 12, always in the same place. While the agent drives it is a quiet raised key, "Take over". When the agent stops and needs the person it turns white, still "Take over". Once taken it stays white and says "Hand back". It is one key whose words and colour change, never two keys swapping.
+- Take over: the agent's pointer fades out, a ring (2px, white at 50%, 4px outside the sunk box) fades in round the screen, and the page takes clicks and typing.
+- Hand back: the ring goes, the pointer comes back where it left, the line says "Picking up where you left it", and the agent reads the page as it now stands. If the step it stopped at is still open, it stops there again.
+- Done: the key folds away and the card ends on the result line.
+- Keyboard: the key is reached with Tab and keeps the keyboard when its words change. While the person drives, Tab goes into the page. When the key folds away, the keyboard goes to the pill. A screen reader hears each change once: "The agent stopped and needs you. Stopped at the sign-in…", "You are driving. The agent waits until you hand back."
+
+Motion:
+- The card rises 6px and fades in (460ms, cubic-bezier(0.23, 1, 0.32, 1)).
+- The pointer glides to each spot in 720ms on the same curve, by transform only. A click ring grows from 0.4 to 1.7 and fades in 460ms.
+- The pointer leaves in 170ms and returns in 320ms. The ring round the screen is a layer that only fades.
+- New words in the pill, the line and the key rise 5px and fade in (320ms). The key's colour changes over 300ms.
+- The key's room closes on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 320ms) after its words have faded.
+- Hover tints only on devices that hover. With prefers-reduced-motion everything changes at once.
+
+Never let the agent's pointer and the person's work the same screen at the same time.`,
+  },
   'critical-alert': {
     folder: 'critical-alert',
     files: [

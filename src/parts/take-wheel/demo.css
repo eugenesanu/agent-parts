@@ -1,0 +1,131 @@
+/* The made-up site inside the screen. Every size is a share of the screen's width (cqw), so the page and the
+   pointer's spots hold together at any card width. */
+.twd-page {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: #efeee9;
+  color: #1d1d1b;
+  font-size: 3cqw;
+  line-height: 1.4;
+}
+.twd-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 10cqw;
+  padding: 0 5cqw;
+  border-bottom: 1px solid #d9d7cf;
+  background: #f8f7f3;
+}
+.twd-top b {
+  font-size: 3.5cqw;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.twd-top span {
+  color: #5b5b57;
+}
+.twd-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5cqw;
+  padding: 0 5cqw;
+}
+.twd-row {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  align-items: end;
+  gap: 4cqw;
+}
+.twd-field {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2cqw;
+  min-width: 0;
+  color: #5b5b57;
+}
+.twd-input {
+  display: block;
+  width: 100%;
+  height: 9cqw;
+  margin: 0;
+  padding: 0 2.6cqw;
+  overflow: hidden;
+  border: 1px solid #cfcdc6;
+  border-radius: 1.8cqw;
+  outline: none;
+  background: #ffffff;
+  color: #1d1d1b;
+  font: inherit;
+  font-size: 3cqw;
+  line-height: 8.6cqw;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+input.twd-input:focus-visible {
+  border-color: #1d1d1b;
+}
+/* The agent's caret, at the end of what it has typed so far. */
+.twd-input[data-caret='true']::after {
+  content: '';
+  display: inline-block;
+  width: 1px;
+  height: 3.6cqw;
+  margin-left: 1px;
+  background: #1d1d1b;
+  vertical-align: -0.6cqw;
+}
+.twd-as {
+  display: flex;
+  align-items: center;
+  height: 9cqw;
+  color: #5b5b57;
+}
+.twd-btn {
+  height: 9cqw;
+  margin: 0;
+  padding: 0 3cqw;
+  border: 0;
+  border-radius: 1.8cqw;
+  background: #1d1d1b;
+  color: #ffffff;
+  font: inherit;
+  font-size: 3cqw;
+  font-weight: 550;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.twd-btn:focus-visible {
+  outline: 2px solid #1d1d1b;
+  outline-offset: 2px;
+}
+.twd-booked {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1cqw;
+  color: #5b5b57;
+}
+.twd-booked svg {
+  width: 9cqw;
+  height: 9cqw;
+  margin-bottom: 1cqw;
+  border-radius: 50%;
+  background: #1d1d1b;
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.twd-booked b {
+  color: #1d1d1b;
+  font-size: 3.8cqw;
+  font-weight: 650;
+}

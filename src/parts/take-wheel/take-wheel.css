@@ -1,0 +1,428 @@
+.tw {
+  --tw-surface: #1b1b1b;
+  --tw-text: #f2f2f2;
+  --tw-soft: rgba(214, 214, 214, 0.62);
+  --tw-faint: rgba(255, 255, 255, 0.5);
+  --tw-hair: rgba(255, 255, 255, 0.07);
+  --tw-green: #6ee7a0;
+  --tw-amber: #f5b544;
+  --tw-red: #ff8a7e;
+  --tw-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  /* What arrives or settles: fast off the mark, then a long soft landing. */
+  --tw-out: var(--kit-quint);
+  /* Room that opens or closes. */
+  --tw-drawer: var(--kit-drawer);
+  /* What leaves is short and starts at once. */
+  --tw-leave: var(--kit-exit);
+
+  width: 100%;
+  max-width: 440px;
+  padding: 20px;
+  box-sizing: border-box;
+  border-radius: 20px;
+  background: var(--tw-surface);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  color: var(--tw-text);
+  font-size: 14px;
+  text-align: left;
+  container-type: inline-size;
+  animation: tw-in 460ms var(--tw-out) backwards;
+}
+
+.tw-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tw-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 24px;
+}
+.tw-pill {
+  flex-shrink: 0;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 8px;
+  outline: none;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--tw-text);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  white-space: nowrap;
+  transition:
+    background-color 300ms ease,
+    color 300ms ease;
+}
+.tw-pill[data-tone='done'] {
+  background: color-mix(in srgb, var(--tw-green) 13%, transparent);
+  color: var(--tw-green);
+}
+
+/* The screen ---------------------------------------------------------------- */
+
+/* A sunk box: the address on top, the screen under it. */
+.tw-frame {
+  position: relative;
+  margin-top: 14px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.24);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+/* While the person drives, a ring stands round the screen: clicks and keys go there now. A layer that only fades. */
+.tw-frame::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  border-radius: 16px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 170ms var(--tw-leave);
+}
+.tw[data-state='yours'] .tw-frame::after {
+  opacity: 1;
+  transition: opacity 320ms var(--tw-out);
+}
+.tw-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  color: var(--tw-soft);
+  font-family: var(--tw-mono);
+  font-size: 12px;
+  line-height: 18px;
+}
+.tw-bar svg {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+}
+.tw-site {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The screen measures itself, so the pointer's place and the page inside it hold at any width. */
+.tw-screen {
+  position: relative;
+  aspect-ratio: var(--tw-ratio, 1.6);
+  margin: 0 4px 4px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: #0c0c0c;
+  container-type: size;
+}
+.tw-screen > :where(img, video, canvas) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The agent's pointer: it glides to where it clicks next, and goes while the person drives. */
+.tw-pointer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(calc(var(--tw-x, 0.5) * 100cqw), calc(var(--tw-y, 0.5) * 100cqh));
+  transition:
+    transform 720ms var(--tw-out),
+    opacity 170ms var(--tw-leave);
+}
+.tw-pointer[data-shown='true'] {
+  opacity: 1;
+  transition:
+    transform 720ms var(--tw-out),
+    opacity 320ms var(--tw-out);
+}
+/* The arrow's tip is the spot. A dark arrow with a white rim reads on a light page and on a dark one. */
+.tw-pointer svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: -1.5px 0 0 -2.5px;
+  overflow: visible;
+}
+.tw-pointer path {
+  fill: #121212;
+  stroke: #ffffff;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+.tw-tag {
+  position: absolute;
+  top: 13px;
+  left: 10px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 7px;
+  background: #121212;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.16),
+    0 3px 8px -3px rgba(0, 0, 0, 0.5);
+  color: #f2f2f2;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+}
+/* Near the right edge the name stands at the pointer's other side, so it is never cut. */
+.tw-pointer[data-flip='true'] .tw-tag {
+  right: 4px;
+  left: auto;
+}
+.tw-click {
+  position: absolute;
+  top: -9px;
+  left: -9px;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid #121212;
+  border-radius: 50%;
+  outline: 1px solid rgba(255, 255, 255, 0.7);
+  animation: tw-click 460ms var(--tw-out) forwards;
+}
+
+/* The line under the screen ------------------------------------------------- */
+
+.tw-line {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  margin-top: 12px;
+  padding: 9px 0;
+  border-radius: 12px;
+  color: var(--tw-soft);
+  font-size: 13px;
+  line-height: 18px;
+  transition: background-color 300ms ease;
+}
+/* A stop that needs the person: a warning about what the agent will not do, under the screen it is about. */
+.tw-line[data-tone='ask'] {
+  padding: 9px 12px;
+  background: color-mix(in srgb, var(--tw-amber) 9%, transparent);
+  color: var(--tw-amber);
+}
+.tw-line[data-tone='done'] {
+  color: var(--tw-text);
+}
+.tw-line-in {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.tw-line-in svg {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+}
+.tw-working {
+  background-image: linear-gradient(100deg, var(--tw-soft) 36%, #fff 50%, var(--tw-soft) 64%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: tw-shimmer 2200ms linear infinite;
+}
+.tw-check {
+  fill: none;
+  stroke: var(--tw-green);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 14;
+  animation: tw-draw 360ms var(--tw-out) 120ms both;
+}
+.tw-swap {
+  display: block;
+  animation: tw-tick 320ms var(--tw-out) both;
+}
+.tw-swap.tw-line-in {
+  display: flex;
+}
+
+/* The key ------------------------------------------------------------------- */
+
+.tw-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--tw-drawer);
+}
+.tw-fold[data-open='true'] {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+.tw-fold-in {
+  min-height: 0;
+  margin: 0 -6px;
+  padding: 0 6px;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease;
+}
+.tw-fold[data-open='true'] > .tw-fold-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 320ms var(--tw-out) 70ms,
+    transform 440ms var(--tw-out) 70ms;
+}
+.tw-actions {
+  display: grid;
+  padding: 12px 0 6px;
+  margin-bottom: -6px;
+}
+.tw-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  color: var(--tw-text);
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 300ms ease,
+    color 300ms ease,
+    box-shadow var(--kit-hover) ease,
+    transform 160ms var(--tw-out);
+}
+/* Once the wheel is the person's to take or give, the key is the one main action: a white key. */
+.tw-key[data-main='true'] {
+  background-color: #ececec;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 4px 10px -6px rgba(0, 0, 0, 0.5);
+  color: #121212;
+}
+@media (hover: hover) {
+  .tw-key:hover {
+    background-color: rgba(255, 255, 255, 0.13);
+    transition-duration: var(--kit-hover), var(--kit-hover), var(--kit-hover), 160ms;
+  }
+  .tw-key[data-main='true']:hover {
+    background-color: #d2d2d2;
+  }
+}
+.tw-key:active {
+  transform: var(--kit-press-key);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 1px rgba(0, 0, 0, 0.25),
+    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+}
+.tw-key:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+.tw-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes tw-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes tw-tick {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+@keyframes tw-draw {
+  from {
+    stroke-dashoffset: 14;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes tw-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+@keyframes tw-click {
+  from {
+    opacity: 0.9;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+/* A picture: no motion, the band of light caught halfway. */
+.tw[data-still='true'],
+.tw[data-still='true'] *,
+.tw[data-still='true'] *::before,
+.tw[data-still='true'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.tw[data-still='true'] .tw-working {
+  background-position: 50% 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tw,
+  .tw *,
+  .tw *::before,
+  .tw *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+  .tw-working {
+    background-image: none;
+    color: var(--tw-soft);
+  }
+}

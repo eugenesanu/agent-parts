@@ -1,0 +1,531 @@
+.sb {
+  --sb-surface: #1b1b1b;
+  --sb-text: #f2f2f2;
+  --sb-soft: rgba(214, 214, 214, 0.62);
+  --sb-faint: rgba(255, 255, 255, 0.5);
+  --sb-hair: rgba(255, 255, 255, 0.07);
+  --sb-green: #6ee7a0;
+  --sb-amber: #f5b544;
+  --sb-red: #ff8a7e;
+  --sb-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  /* What arrives or settles: fast off the mark, then a long soft landing. */
+  --sb-out: var(--kit-quint);
+  /* Room that opens or closes. */
+  --sb-drawer: var(--kit-drawer);
+  /* What leaves is short and starts at once. */
+  --sb-leave: var(--kit-exit);
+
+  width: 100%;
+  max-width: 440px;
+  padding: 20px;
+  box-sizing: border-box;
+  border-radius: 20px;
+  background: var(--sb-surface);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  color: var(--sb-text);
+  font-size: 14px;
+  text-align: left;
+  container-type: inline-size;
+  animation: sb-in 460ms var(--sb-out) backwards;
+}
+
+.sb-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sb-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 24px;
+}
+.sb-pill {
+  flex-shrink: 0;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 8px;
+  outline: none;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--sb-text);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  white-space: nowrap;
+  transition:
+    background-color 300ms ease,
+    color 300ms ease;
+}
+.sb-pill[data-tone='done'] {
+  background: color-mix(in srgb, var(--sb-green) 13%, transparent);
+  color: var(--sb-green);
+}
+
+.sb-detail {
+  margin-top: 2px;
+  color: var(--sb-soft);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/* The figure and the meter -------------------------------------------------------------------------------------- */
+
+.sb-figure {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 18px;
+}
+.sb-count {
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 40px;
+  font-variant-numeric: tabular-nums;
+}
+.sb-of {
+  color: var(--sb-soft);
+  font-size: 13px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A few cells for the sample, then one long bar for everything else. */
+.sb-meter {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding-top: 12px;
+}
+.sb-cell {
+  flex-shrink: 0;
+  width: 12px;
+  height: 8px;
+  border-radius: 2.5px;
+  background: rgba(255, 255, 255, 0.1);
+  transition: background-color 300ms ease;
+}
+.sb-cell[data-done='true'] {
+  background: var(--sb-text);
+}
+.sb-cell[data-wrong='true'] {
+  background: var(--sb-amber);
+}
+.sb-rest {
+  flex: 1;
+  height: 8px;
+  margin-left: 5px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.sb-rest span {
+  display: block;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: var(--sb-text);
+  transform: scaleX(var(--sb-share, 0));
+  transform-origin: left center;
+  transition: transform 240ms linear;
+}
+
+/* The sample, one row each: a press marks it wrong, another press takes that back ---------------------------- */
+
+.sb-list {
+  margin-top: 14px;
+  padding: 2px 0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+}
+.sb-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 38px;
+  margin: 0;
+  padding: 4px 10px 4px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--sb-text);
+  font: inherit;
+  font-size: 13px;
+  line-height: 18px;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    transform 160ms var(--sb-out);
+  animation: sb-in 380ms var(--sb-out) calc(min(var(--sb-i, 0), 10) * var(--kit-stagger)) backwards;
+}
+.sb-row:disabled {
+  cursor: default;
+}
+.sb-row + .sb-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 12px;
+  left: 12px;
+  height: 1px;
+  background: var(--sb-hair);
+}
+.sb-name {
+  flex-shrink: 0;
+  font-weight: 500;
+}
+.sb-what {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--sb-soft);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sb-mark {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-left: auto;
+}
+.sb-mark svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+}
+.sb-what + .sb-mark {
+  margin-left: 0;
+}
+.sb-check {
+  fill: none;
+  stroke: var(--sb-soft);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 14;
+  animation: sb-draw 360ms var(--sb-out) both;
+}
+.sb-check-done {
+  stroke: var(--sb-green);
+  animation-delay: 120ms;
+}
+/* Marked wrong: an amber ring with a point in it, so it is not told by colour alone. */
+.sb-flag circle {
+  stroke: var(--sb-amber);
+  stroke-width: 1.7;
+  animation: sb-tick 320ms var(--sb-out) both;
+}
+.sb-flag .sb-point {
+  fill: var(--sb-amber);
+  stroke: none;
+}
+.sb-spin circle {
+  stroke: var(--sb-soft);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-dasharray: 22 16;
+  transform-origin: center;
+  animation: sb-spin 800ms linear infinite;
+}
+@media (hover: hover) {
+  .sb-row:not(:disabled):hover {
+    background-color: rgba(255, 255, 255, 0.06);
+  }
+}
+.sb-row:not(:disabled):active {
+  transform: var(--kit-press-row);
+}
+.sb-row:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: -2px;
+}
+/* What a press does, over the row's mark: after a short rest under a mouse, at once from the keyboard. */
+.sb-row::after {
+  content: attr(data-tip);
+  position: absolute;
+  right: 4px;
+  bottom: calc(100% - 4px);
+  z-index: 5;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #0c0c0c;
+  box-shadow:
+    0 0 0 1px #3a3a3a,
+    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  color: var(--sb-text);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(3px);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sb-row:not(:disabled):hover::after {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 200ms var(--kit-quint) 400ms,
+      transform 200ms var(--kit-quint) 400ms;
+  }
+}
+.sb-row:not(:disabled):focus-visible::after {
+  opacity: 1;
+  transform: none;
+}
+
+/* The line under the list: what to do, then what was marked ---------------------------------------------------- */
+
+.sb-line {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  margin-top: 12px;
+  padding: 9px 0;
+  border-radius: 12px;
+  color: var(--sb-soft);
+  font-size: 13px;
+  line-height: 18px;
+  transition: background-color 300ms ease;
+}
+/* Something was marked wrong: the rest must not run as it is. */
+.sb-line[data-tone='ask'] {
+  padding: 9px 12px;
+  background: color-mix(in srgb, var(--sb-amber) 9%, transparent);
+  color: var(--sb-amber);
+}
+.sb-line[data-tone='done'] {
+  color: var(--sb-text);
+}
+.sb-line-in {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.sb-line-in svg {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+}
+.sb-working {
+  background-image: linear-gradient(100deg, var(--sb-soft) 36%, #fff 50%, var(--sb-soft) 64%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: sb-shimmer 2200ms linear infinite;
+}
+.sb-swap {
+  display: block;
+  animation: sb-tick 320ms var(--sb-out) both;
+}
+.sb-swap.sb-line-in {
+  display: flex;
+}
+
+/* Folds and keys ----------------------------------------------------------------------------------------------- */
+
+.sb-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--sb-drawer);
+}
+.sb-fold[data-open='true'] {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+.sb-fold-in {
+  min-height: 0;
+  margin: 0 -6px;
+  padding: 0 6px;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease;
+}
+.sb-fold[data-open='true'] > .sb-fold-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 320ms var(--sb-out) 70ms,
+    transform 440ms var(--sb-out) 70ms;
+}
+
+.sb-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 12px 0 6px;
+  margin-bottom: -6px;
+}
+.sb-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  color: var(--sb-text);
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease,
+    transform 160ms var(--sb-out);
+}
+.sb-key[data-main='true'] {
+  background-color: #ececec;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 4px 10px -6px rgba(0, 0, 0, 0.5);
+  color: #121212;
+}
+@media (hover: hover) {
+  .sb-key:hover {
+    background-color: rgba(255, 255, 255, 0.13);
+  }
+  .sb-key[data-main='true']:hover {
+    background-color: #d2d2d2;
+  }
+}
+.sb-key:active {
+  transform: var(--kit-press-key);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 1px rgba(0, 0, 0, 0.25),
+    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+}
+.sb-key:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+.sb-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A narrow card: what was done goes under the name, and the keys stand one over the other. */
+@container (max-width: 340px) {
+  .sb-row {
+    flex-wrap: wrap;
+    gap: 0 10px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  .sb-name {
+    flex: 1;
+  }
+  .sb-what {
+    flex: none;
+    order: 3;
+    width: 100%;
+    text-align: left;
+  }
+}
+@container (max-width: 300px) {
+  .sb-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@keyframes sb-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes sb-tick {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+@keyframes sb-draw {
+  from {
+    stroke-dashoffset: 14;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes sb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes sb-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+/* A picture: no motion, the band of light caught halfway. */
+.sb[data-still='true'],
+.sb[data-still='true'] *,
+.sb[data-still='true'] *::before,
+.sb[data-still='true'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.sb[data-still='true'] .sb-working {
+  background-position: 50% 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sb,
+  .sb *,
+  .sb *::before,
+  .sb *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+  .sb-working {
+    background-image: none;
+    color: var(--sb-soft);
+  }
+}

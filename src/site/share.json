@@ -1,4 +1,8 @@
 {
+  "after-the-call": {
+    "name": "After the call",
+    "blurb": "What happened on a call an agent took, on one card: the call as one strip of both voices, what waits for you, what it did, and what was said. Every line plays the call from its own moment."
+  },
   "agent-handoff": {
     "name": "Agent handoff",
     "blurb": "The agent hands a job to a person with a short packet: why it stopped, what it found, what it would do. Then it takes the job back."
@@ -79,6 +83,14 @@
     "name": "Hand over to a person",
     "blurb": "Inside a chat, the agent offers a person for what it should not decide alone, passes on a short brief, and steps back while they talk."
   },
+  "heard-it-right": {
+    "name": "Heard it right?",
+    "blurb": "What it heard you say, with only the words it is not sure of marked. One press on a word shows both ways it could have heard it, and nothing is done until every marked word is settled."
+  },
+  "listen-in-and-take-over": {
+    "name": "Listen in and take over",
+    "blurb": "A person listens to an agent’s live call as it is said. When the call goes past what the agent may do, one line says so, and one press takes over without the caller hearing silence."
+  },
   "long-run-progress": {
     "name": "Long-run progress",
     "blurb": "A job that takes minutes, not seconds. One card says what it is doing, how far it is and how long still, and that it is safe to leave."
@@ -112,6 +124,10 @@
   "read-a-receipt": {
     "name": "Read a receipt",
     "blurb": "Drop a photo of a receipt and the agent squares it, reads it and fills the expense. Each value lights its words on the photo, with a lens to read them, and what the print left unclear waits for you."
+  },
+  "read-back-before-acting": {
+    "name": "Read back before acting",
+    "blurb": "Before an agent on a call does something that cannot be taken back, it says the action aloud in full while the facts fill in. A spoken yes lights the key, and only a tap sends."
   },
   "review-coverage": {
     "name": "Review coverage",
@@ -165,6 +181,10 @@
     "name": "Take the wheel",
     "blurb": "The agent works on a screen you can watch, its pointer on it. One key takes the wheel: the screen is yours until you hand it back, and the agent picks up from where you left it."
   },
+  "talk-to-type": {
+    "name": "Talk to type",
+    "blurb": "Hold the mic and talk: the words land in the box as you say them, with a live wave under them. Nothing is sent until you have read them and fixed what was misheard."
+  },
   "teach-a-rule": {
     "name": "Teach it a rule",
     "blurb": "You corrected the agent once. The card shows the change, the rule it takes from it and how far that rule would reach, so one fix becomes a rule only when you say so."
@@ -184,6 +204,10 @@
   "undo-window": {
     "name": "Undo window",
     "blurb": "The agent acts on its own, tells you, and gives you ten seconds to take it back."
+  },
+  "voice-session": {
+    "name": "Voice session",
+    "blurb": "A live voice call with an agent. One figure shows who is talking, one word says whether it listens, thinks or speaks, and Mute and End never leave their place."
   },
   "what-changed": {
     "name": "What changed",

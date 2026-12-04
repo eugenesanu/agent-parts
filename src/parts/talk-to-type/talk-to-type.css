@@ -1,0 +1,487 @@
+.tt {
+  --tt-text: #f2f2f2;
+  --tt-soft: rgba(214, 214, 214, 0.62);
+  --tt-faint: rgba(255, 255, 255, 0.5);
+  /* What arrives or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
+  --tt-out: var(--kit-quint);
+  /* Room that opens or closes. */
+  --tt-drawer: var(--kit-drawer);
+  /* What leaves is short and starts at once. */
+  --tt-leave: var(--kit-exit);
+  /* The round keys' own greys. */
+  --tt-key: #2e2e2e;
+  --tt-key-hover: #373737;
+  --tt-key-lit: #3a3a3a;
+  --tt-key-lit-hover: #444444;
+
+  width: 100%;
+  max-width: 456px;
+  color: var(--tt-text);
+  font-size: 15px;
+  text-align: left;
+  /* The layout answers the box's own width, not the window's. */
+  container-type: inline-size;
+}
+
+/* The box: lit a little from above, with a fine edge that brightens while the keyboard is in it. No glow. */
+.tt-box {
+  padding: 14px 12px 10px;
+  border-radius: 22px;
+  background-color: #1c1c1c;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0) 60%);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 14px 28px -18px rgba(0, 0, 0, 0.7);
+  cursor: text;
+  transition:
+    background-color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease;
+}
+.tt-box:focus-within {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 14px 28px -18px rgba(0, 0, 0, 0.7);
+}
+.tt:not([data-listening='no']) .tt-box {
+  cursor: default;
+}
+
+/* The words. Typing is never animated: the box takes the height of its text at once. Past six lines it scrolls. */
+.tt-field {
+  display: grid;
+  max-height: 144px;
+  margin: 0 4px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.tt-mirror,
+.tt-input {
+  grid-area: 1 / 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  line-height: 24px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* An unseen copy that gives the box its height. While it listens it is the one you see: its words land one by one. */
+.tt-mirror {
+  visibility: hidden;
+  pointer-events: none;
+}
+.tt:not([data-listening='no']) .tt-mirror {
+  visibility: visible;
+}
+.tt-input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  caret-color: #fff;
+  resize: none;
+  overflow: hidden;
+}
+.tt:not([data-listening='no']) .tt-input {
+  opacity: 0;
+}
+.tt-input::placeholder {
+  color: var(--tt-faint);
+}
+/* A word picked to fix: white on the kit's picked grey, 7.2 to 1. */
+.tt-input::selection {
+  background: #575757;
+  color: #fff;
+}
+
+/* A word lands with a small rise. The words still being guessed are grey, and turn white as they settle. */
+.tt-word {
+  display: inline-block;
+  animation: tt-word 280ms var(--tt-out) backwards;
+  transition: color 300ms ease;
+}
+.tt-word[data-old='true'] {
+  animation: none;
+}
+.tt-word[data-guess='true'] {
+  color: var(--tt-soft);
+}
+
+/* The keys under the words ------------------------------------------------- */
+
+.tt-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  margin-top: 10px;
+}
+
+/* While it listens, the bar's free room is the voice: how long, the wave, and what letting go does.
+   It pours out from the mic to the left, and goes back into it when listening stops. */
+.tt-listen {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  margin-right: 4px;
+  padding-left: 4px;
+  opacity: 0;
+  clip-path: inset(-6px -6px -6px 100%);
+  transition:
+    clip-path 260ms var(--tt-leave),
+    opacity 200ms ease;
+}
+.tt-listen[data-on='true'] {
+  opacity: 1;
+  clip-path: inset(-6px -6px -6px 0);
+  transition:
+    clip-path 520ms var(--tt-drawer),
+    opacity 240ms ease;
+}
+.tt-time {
+  flex-shrink: 0;
+  margin-right: 10px;
+  color: var(--tt-faint);
+  font-size: 12.5px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+/* Every bar is centred on the strip's middle line, as in the other voice parts: when nothing is heard it is a row
+   of dots there. Older bars fade out at the left. */
+.tt-wave {
+  position: relative;
+  flex: 1;
+  height: 18px;
+  overflow: hidden;
+  contain: strict;
+  mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 6px), transparent);
+}
+.tt-wave-row {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+/* A bar is two round ends and the stretch between them, so it stays round at every height. The colour is solid,
+   so where they meet does not show. Before any script runs, each is a dot on the middle line. */
+.tt-wave-row i {
+  position: absolute;
+  top: 0;
+  width: 3px;
+  height: 18px;
+}
+.tt-wave-row b {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 3px;
+  height: 3px;
+  border-radius: 1.5px;
+  background: var(--tt-text);
+  transform: translateY(7.5px);
+}
+.tt-wave-row b:nth-child(2) {
+  height: 18px;
+  border-radius: 0;
+  transform-origin: top;
+  transform: translateY(9px) scaleY(0);
+}
+/* What letting go does, or the way to throw this take away: each makes its own room at the wave's end, sideways. */
+.tt-end {
+  display: grid;
+  flex-shrink: 0;
+  grid-template-columns: 0fr;
+  transition: grid-template-columns 320ms var(--tt-drawer);
+}
+.tt-end[data-on='true'] {
+  grid-template-columns: 1fr;
+  transition-duration: 440ms;
+}
+/* A quick tap never shows the hint: it opens only once the mic has been held a moment. */
+.tt-end-hint[data-on='true'] {
+  transition-delay: 280ms;
+}
+/* Room round it inside the clip, for the key's focus ring. The room is the child's margin, not padding, so a closed column takes no width. */
+.tt-end-in {
+  min-width: 0;
+  margin: -6px -6px -6px 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease;
+}
+.tt-end[data-on='true'] > .tt-end-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 240ms var(--tt-out) 120ms,
+    transform 320ms var(--tt-out) 120ms;
+}
+.tt-end-hint[data-on='true'] > .tt-end-in {
+  transition-delay: 400ms;
+}
+.tt-hint {
+  display: block;
+  margin: 6px 6px 6px 10px;
+  color: var(--tt-faint);
+  font-size: 12.5px;
+  line-height: 18px;
+  white-space: nowrap;
+  user-select: none;
+}
+/* Throws away only this take. Quiet: a word, with a tint under the pointer. */
+.tt-discard {
+  display: block;
+  height: 26px;
+  margin: 2px 0 2px 10px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--tt-soft);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 26px;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    transform 160ms var(--tt-out);
+}
+.tt-discard:active {
+  transform: var(--kit-press-chip);
+}
+.tt-discard:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+/* The round keys: the mic, and Send at the far right. Neither ever moves. */
+.tt-round {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: var(--tt-key);
+  color: var(--tt-soft);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    transform 160ms var(--tt-out);
+}
+.tt-round svg {
+  display: block;
+  width: 17px;
+  height: 17px;
+}
+/* Its name, over it: after a rest of 400ms under a mouse, at once from the keyboard, never under a finger. */
+.tt-round::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  z-index: 5;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #0c0c0c;
+  box-shadow:
+    0 0 0 1px #3a3a3a,
+    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  color: var(--tt-text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(var(--tt-tip-x, -50%), 3px);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .tt-round:hover::after {
+    opacity: 1;
+    transform: translate(var(--tt-tip-x, -50%), 0);
+    transition:
+      opacity 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
+      transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms);
+  }
+}
+.tt-round:focus-visible::after {
+  opacity: 1;
+  transform: translate(var(--tt-tip-x, -50%), 0);
+}
+/* Send's name lines up with the box's right edge, so it never hangs out past it. */
+.tt-send::after {
+  --tt-tip-x: 0;
+  right: 0;
+  left: auto;
+}
+/* Held down, the mic says nothing over itself: the bar already says what letting go does. */
+.tt[data-listening='held'] .tt-mic::after {
+  display: none;
+}
+.tt-round:active {
+  transform: var(--kit-press-icon);
+}
+.tt-round:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+/* The mic: the mic while it waits and while it is held; a square once a tap left it on, to say a press stops it. */
+.tt-mic {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.tt-mic > * {
+  grid-area: 1 / 1;
+  transition:
+    opacity 180ms ease,
+    transform 280ms var(--tt-out);
+}
+.tt-mic i {
+  width: 10px;
+  height: 10px;
+  border-radius: 2.5px;
+  background: currentColor;
+  opacity: 0;
+  transform: scale(0.5);
+}
+.tt:not([data-listening='no']) .tt-mic {
+  background-color: var(--tt-key-lit);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: var(--tt-text);
+}
+/* Held: it stays down for as long as the hand is on it. */
+.tt[data-listening='held'] .tt-mic {
+  transform: var(--kit-press-icon);
+}
+.tt[data-listening='locked'] .tt-mic svg {
+  opacity: 0;
+  transform: scale(0.5);
+}
+.tt[data-listening='locked'] .tt-mic i {
+  opacity: 1;
+  transform: none;
+}
+
+/* Send is quiet while there is nothing to send, or while it still listens; a lit white key once the words are in. */
+.tt-send {
+  color: var(--tt-faint);
+}
+.tt-send[data-ready='true'] {
+  background-color: #ececec;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 4px 10px -6px rgba(0, 0, 0, 0.5);
+  color: #121212;
+}
+
+@media (hover: hover) {
+  /* Under the pointer the box lifts a shade and its edge brightens, halfway to the edge it has with the keyboard in it. */
+  .tt-box:hover:not(:focus-within) {
+    background-color: #222222;
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.14),
+      inset 0 1px 0 rgba(255, 255, 255, 0.05),
+      0 1px 2px rgba(0, 0, 0, 0.3),
+      0 14px 28px -18px rgba(0, 0, 0, 0.7);
+  }
+  .tt-round:hover {
+    background-color: var(--tt-key-hover);
+    color: var(--tt-text);
+  }
+  .tt-send[data-ready='false']:hover {
+    color: var(--tt-soft);
+  }
+  .tt:not([data-listening='no']) .tt-mic:hover {
+    background-color: var(--tt-key-lit-hover);
+  }
+  .tt-send[data-ready='true']:hover {
+    background-color: #d2d2d2;
+    color: #121212;
+  }
+  .tt-discard:hover {
+    background-color: rgba(255, 255, 255, 0.07);
+    color: var(--tt-text);
+  }
+}
+
+.tt-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A narrow box: the wave keeps its room, and the hint goes. Holding a key down needs no words on a phone. */
+@container (max-width: 340px) {
+  .tt-end-hint {
+    display: none;
+  }
+}
+
+@keyframes tt-word {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* A picture: no motion. */
+.tt[data-still='true'],
+.tt[data-still='true'] *,
+.tt[data-still='true'] *::before,
+.tt[data-still='true'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tt,
+  .tt *,
+  .tt *::before,
+  .tt *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}
+/* Reduced motion takes the movement away, not the waits that mean something: a name still waits for a resting pointer. */
+@media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) {
+  .tt-round:hover::after {
+    transition-delay: var(--kit-tip-wait, 400ms) !important;
+  }
+}

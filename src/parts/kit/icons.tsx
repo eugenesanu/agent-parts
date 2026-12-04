@@ -525,3 +525,24 @@ export function PlayIcon(props: IconProps) {
     </Filled>
   );
 }
+
+/** A microphone: the body solid, its holder and stand drawn on top. For the sidebar's Voice. */
+export function MicIcon(props: IconProps) {
+  return (
+    <Filled
+      {...props}
+      over={
+        <path
+          d="M5.5 11.25A6.5 6.5 0 0 0 18.5 11.25M12 17.75V21M9 21H15"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      }
+    >
+      <rect x="8.25" y="2.5" width="7.5" height="12" rx="3.75" />
+    </Filled>
+  );
+}

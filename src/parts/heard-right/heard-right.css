@@ -1,0 +1,738 @@
+.hr {
+  --hr-text: #f2f2f2;
+  --hr-soft: rgba(214, 214, 214, 0.62);
+  --hr-faint: rgba(255, 255, 255, 0.5);
+  --hr-amber: #f5b544;
+  /* What arrives or settles: fast off the mark, then a long soft landing. */
+  --hr-out: var(--kit-quint);
+  /* Room that opens or closes. */
+  --hr-drawer: var(--kit-drawer);
+  /* What leaves is short and starts at once. */
+  --hr-leave: var(--kit-exit);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 456px;
+  color: var(--hr-text);
+  font-size: 15px;
+  text-align: left;
+  container-type: inline-size;
+}
+
+/* What the person said ------------------------------------------------------------------------------------ */
+
+.hr-you {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  animation: hr-in 420ms var(--hr-out) backwards;
+}
+.hr-bubble {
+  max-width: 82%;
+  margin: 0;
+  padding: 9px 14px;
+  border-radius: 18px 18px 6px 18px;
+  background: rgba(255, 255, 255, 0.09);
+  line-height: 22px;
+  overflow-wrap: break-word;
+}
+/* Each word lands on its own as it is heard. */
+.hr-w {
+  display: inline;
+  animation: hr-land 320ms var(--hr-out) backwards;
+}
+.hr-done-word {
+  display: inline-block;
+}
+
+/* A word it is not sure of: plain white, with a dotted amber line under it. One press opens its card.
+   The 3px at each side give the tint room round the letters without moving them. */
+.hr-word {
+  position: relative;
+  display: inline-block;
+  margin: 0 -3px;
+  padding: 0 3px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  vertical-align: top;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease;
+}
+.hr-word::after {
+  content: '';
+  position: absolute;
+  right: 3px;
+  bottom: 0;
+  left: 3px;
+  height: 2px;
+  background-image: radial-gradient(circle, var(--hr-amber) 0.85px, transparent 1.15px);
+  background-position: left center;
+  background-repeat: space no-repeat;
+  background-size: 4px 2px;
+  animation: hr-fade 420ms ease 120ms backwards;
+  transition: opacity 200ms ease;
+}
+.hr-word[data-mark='settled']::after {
+  opacity: 0;
+}
+@media (hover: hover) {
+  .hr-word:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+  }
+}
+/* Open: the word is lit in amber, so the eye ties the card to it. White letters on it stand at 10 to 1. */
+.hr-word[data-open='true'] {
+  background-color: color-mix(in srgb, var(--hr-amber) 18%, transparent);
+}
+.hr-word:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 1px;
+}
+
+/* A word swapped for another: the old leaves upward, the new rises in, and its box eases to the new width. */
+.hr-swap {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+  white-space: nowrap;
+  transition: width 340ms var(--hr-out);
+}
+.hr-swap-now {
+  display: inline-block;
+}
+.hr-swap-now[data-fresh='true'] {
+  animation: hr-tick 340ms var(--hr-out) 60ms backwards;
+}
+.hr-swap-gone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  user-select: none;
+  animation: hr-gone 170ms var(--hr-leave) forwards;
+}
+
+/* Under the bubble: the wave while it hears, then how long it was. Both share one cell and cross-fade. */
+.hr-meta {
+  display: grid;
+  justify-items: end;
+  margin-top: 6px;
+  padding-right: 4px;
+  color: var(--hr-faint);
+  font-size: 12.5px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.hr-face {
+  display: inline-flex;
+  grid-area: 1 / 1;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 170ms ease;
+}
+.hr-face[data-on='true'] {
+  opacity: 1;
+  transition: opacity 320ms var(--hr-out) 80ms;
+}
+.hr-wave {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 16px;
+}
+.hr-wave > span {
+  width: 3px;
+  height: 16px;
+  border-radius: 1.5px;
+  background: var(--hr-text);
+  transform: scaleY(0.1875);
+}
+.hr-time {
+  min-width: 26px;
+  text-align: right;
+}
+
+/* The agent ---------------------------------------------------------------------------------------------- */
+
+.hr-agent {
+  margin-top: 22px;
+}
+.hr-say {
+  margin: 0;
+  color: var(--hr-text);
+  line-height: 24px;
+}
+.hr-untyped {
+  opacity: 0;
+}
+.hr-caret {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 1.1em;
+  vertical-align: -0.18em;
+}
+.hr-caret::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 1px;
+  width: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+}
+.hr-outcome {
+  margin-top: 14px;
+  outline: none;
+}
+
+/* The key, and how many words still wait beside it. */
+.hr-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--hr-drawer);
+}
+.hr-fold[data-open='true'] {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+/* The 6px of room at the sides and the foot keep the key's focus ring and shadow inside the clip. */
+.hr-fold-in {
+  min-height: 0;
+  margin: 0 -6px -6px;
+  padding: 0 6px 6px;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease;
+}
+.hr-fold[data-open='true'] > .hr-fold-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 320ms var(--hr-out) 70ms,
+    transform 440ms var(--hr-out) 70ms;
+}
+.hr-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-top: 14px;
+}
+.hr-left {
+  color: var(--hr-soft);
+  font-size: 13px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.hr-left-in {
+  display: inline-block;
+  animation: hr-tick 320ms var(--hr-out) backwards;
+}
+.hr-roll {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+  font-variant-numeric: tabular-nums;
+}
+.hr-roll-now {
+  display: inline-block;
+}
+.hr-roll-now[data-fresh='true'] {
+  animation: hr-roll-in 320ms var(--hr-out) backwards;
+}
+.hr-roll-gone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  user-select: none;
+  animation: hr-roll-out 180ms var(--hr-leave) forwards;
+}
+
+/* A quiet raised key while words wait, the white key once nothing does. Never switched off. */
+.hr-key {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  margin: 0;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 11px;
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  color: var(--hr-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 300ms ease,
+    box-shadow 300ms ease,
+    color 300ms ease,
+    transform 160ms var(--hr-out);
+}
+.hr-key[data-main='true'] {
+  background-color: #ececec;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 4px 10px -6px rgba(0, 0, 0, 0.5);
+  color: #121212;
+}
+@media (hover: hover) {
+  .hr-key:hover {
+    background-color: rgba(255, 255, 255, 0.13);
+    transition-duration: var(--kit-hover);
+  }
+  .hr-key[data-main='true']:hover {
+    background-color: #d2d2d2;
+  }
+}
+.hr-key:active {
+  transform: var(--kit-press-key);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 1px rgba(0, 0, 0, 0.25),
+    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+}
+.hr-key:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+/* A word's card ------------------------------------------------------------------------------------------
+   It hangs under its word and grows from the corner nearest it, like the house menu: 150ms in and out. */
+
+.hr-card {
+  position: absolute;
+  z-index: 5;
+  width: min(100%, 236px);
+  padding: 8px;
+  box-sizing: border-box;
+  border-radius: 14px;
+  background: #0c0c0c;
+  box-shadow:
+    0 0 0 1px #3a3a3a,
+    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  font-size: 14px;
+  transform-origin: left top;
+  animation: hr-show 150ms var(--kit-select) both;
+}
+.hr-card[data-side='right'] {
+  transform-origin: right top;
+}
+.hr-card[data-open='false'] {
+  pointer-events: none;
+  animation: hr-hide 150ms ease-in forwards;
+}
+
+/* Two faces in one cell: the readings, or a field to type another. They fade into each other in place. */
+.hr-faces {
+  display: grid;
+}
+.hr-keys,
+.hr-edit {
+  grid-area: 1 / 1;
+  min-width: 0;
+  transition:
+    opacity 140ms ease,
+    visibility 0s linear 140ms;
+}
+.hr-faces[data-mode='keys'] > .hr-edit,
+.hr-faces[data-mode='edit'] > .hr-keys {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.hr-faces[data-mode='keys'] > .hr-keys,
+.hr-faces[data-mode='edit'] > .hr-edit {
+  transition:
+    opacity 340ms var(--hr-out) 60ms,
+    visibility 0s;
+}
+
+.hr-keys {
+  display: flex;
+  gap: 6px;
+}
+.hr-pick,
+.hr-pick-icon {
+  position: relative;
+  height: 34px;
+  margin: 0;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  color: var(--hr-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    transform 160ms var(--hr-out);
+}
+.hr-pick {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The reading it is settled on, when the card is opened again. */
+.hr-pick[aria-pressed='true'] {
+  background-color: rgba(255, 255, 255, 0.17);
+}
+.hr-pick-icon {
+  display: grid;
+  flex: 0 0 34px;
+  place-items: center;
+  padding: 0;
+  color: var(--hr-soft);
+}
+.hr-pick-icon svg,
+.hr-mini svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+@media (hover: hover) {
+  .hr-pick:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+  }
+  .hr-pick-icon:hover {
+    background-color: rgba(255, 255, 255, 0.13);
+    color: var(--hr-text);
+  }
+}
+.hr-pick:active,
+.hr-pick-icon:active {
+  transform: var(--kit-press-key);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 1px rgba(0, 0, 0, 0.25),
+    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+}
+
+.hr-edit {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 34px;
+  padding: 0 4px 0 11px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.24);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.62);
+}
+.hr-input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+}
+.hr-mini,
+.hr-play {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--hr-soft);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    transform 160ms var(--hr-out);
+}
+.hr-mini:active,
+.hr-play:active {
+  transform: var(--kit-press-icon);
+}
+@media (hover: hover) {
+  .hr-mini:hover,
+  .hr-play:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: var(--hr-text);
+  }
+}
+
+/* Names of the icon keys: after a 400ms rest under a mouse, at once from the keyboard, never under a finger. */
+.hr-pick-icon::after,
+.hr-mini::after,
+.hr-play::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  z-index: 6;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #0c0c0c;
+  box-shadow:
+    0 0 0 1px #3a3a3a,
+    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  color: var(--hr-text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 3px);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+/* The play key sits at the card's left edge: its name reaches right, not past the card. */
+.hr-play::after {
+  left: -4px;
+  transform: translate(0, 3px);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hr-pick-icon:hover::after,
+  .hr-mini:hover::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    transition:
+      opacity 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
+      transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms);
+  }
+  .hr-play:hover::after {
+    opacity: 1;
+    transform: translate(0, 0);
+    transition:
+      opacity 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
+      transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms);
+  }
+}
+.hr-pick-icon:focus-visible::after,
+.hr-mini:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.hr-play:focus-visible::after {
+  opacity: 1;
+  transform: translate(0, 0);
+}
+.hr-pick:focus-visible,
+.hr-pick-icon:focus-visible,
+.hr-mini:focus-visible,
+.hr-play:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+/* The word's bit of the recording: its bars, and a play key that lights them from left to right. */
+.hr-replay {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 0 4px 0 2px;
+}
+.hr-play svg {
+  display: block;
+  width: 13px;
+  height: 13px;
+  fill: currentColor;
+}
+.hr-snip {
+  position: relative;
+  display: grid;
+}
+.hr-snip-bars {
+  display: flex;
+  grid-area: 1 / 1;
+  align-items: center;
+  gap: 3px;
+  height: 16px;
+}
+.hr-snip-bars > span {
+  width: 3px;
+  border-radius: 1.5px;
+  background: var(--hr-soft);
+}
+.hr-snip-lit > span {
+  background: var(--hr-text);
+}
+.hr-snip-lit {
+  clip-path: inset(0 100% 0 0);
+}
+.hr-snip[data-playing='true'] .hr-snip-lit {
+  animation: hr-play var(--hr-replay, 1100ms) linear;
+}
+.hr-len {
+  margin-left: auto;
+  color: var(--hr-faint);
+  font-size: 12px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.hr-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A narrow column: a phone, a side panel. The bubble takes more of the width. */
+@container (max-width: 380px) {
+  .hr-bubble {
+    max-width: 90%;
+  }
+}
+
+@keyframes hr-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes hr-land {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes hr-tick {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+@keyframes hr-gone {
+  to {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+}
+@keyframes hr-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes hr-show {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+@keyframes hr-hide {
+  to {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+@keyframes hr-play {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes hr-roll-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--hr-way, 1) * 60%));
+  }
+}
+@keyframes hr-roll-out {
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--hr-way, 1) * -60%));
+  }
+}
+
+/* A picture: no motion. */
+.hr[data-still='true'],
+.hr[data-still='true'] *,
+.hr[data-still='true'] *::before,
+.hr[data-still='true'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.hr[data-still='true'] .hr-swap-gone,
+.hr[data-still='true'] .hr-roll-gone {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hr,
+  .hr *,
+  .hr *::before,
+  .hr *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}
+/* Reduced motion takes the movement away, not the waits that mean something: a name still waits for a resting pointer. */
+@media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) {
+  .hr-pick-icon:hover::after,
+  .hr-mini:hover::after,
+  .hr-play:hover::after {
+    transition-delay: var(--kit-tip-wait, 400ms) !important;
+  }
+}

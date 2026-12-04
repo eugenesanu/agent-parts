@@ -1,0 +1,361 @@
+'use client';
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+
+import { TalkToType, type Listening } from './talk-to-type';
+
+import './demo.css';
+
+const OPENING = 'Your call with Anna is on Wednesday at 15:00.';
+/** What each press of the mic hears, word by word. The first one mishears “four”. */
+const TAKES = [
+  ['Move', 'my', 'call', 'with', 'Anna', 'to', 'Thursday', 'at', 'for'],
+  ['and', 'tell', 'her', 'it', 'moved'],
+];
+/** A word speech first got wrong while it was still guessing: take, word, and the wrong guess. */
+const MISHEARD = { take: 0, word: 2, as: 'Paul' };
+const HEARD = TAKES[0].join(' ');
+const FIXED = HEARD.replace(/for$/, 'four');
+const DONE = 'Done. It is now on Thursday at 16:00.';
+const UNCLEAR = 'Thursday at what time? I heard “at for”.';
+
+/** A new word every so often while the mic listens, and the beat after the last one before it settles. */
+const WORD_MS = 320;
+const SETTLE_MS = 450;
+/** Typing speed of the agent's lines: characters per beat, and the beat in ms. */
+const TYPE_CHARS = 2;
+const TYPE_MS = 22;
+
+interface Message {
+  id: number;
+  from: 'you' | 'agent';
+  text: string;
+  /** Typed out as it arrives. */
+  typed?: boolean;
+}
+
+interface Frame {
+  listening: Listening | null;
+  /** The box's words from before this press of the mic. */
+  base: string;
+  /** Which take the mic hears, and how far into it: words heard, then one more step once they have all settled. */
+  take: number;
+  heard: number;
+  /** The words in the box while it does not listen. */
+  text: string;
+  thread: Message[];
+  /** For a still picture: how long it has listened. */
+  seconds?: number;
+}
+
+const OPENED: Message = { id: 1, from: 'agent', text: OPENING };
+const START: Frame = {
+  listening: null,
+  base: '',
+  take: 0,
+  heard: 0,
+  text: '',
+  thread: [{ ...OPENED, typed: true }],
+};
+
+const STATES: Record<string, Frame> = {
+  idle: { ...START, thread: [OPENED] },
+  listening: { ...START, thread: [OPENED], listening: 'held', heard: 6, seconds: 2 },
+  locked: { ...START, thread: [OPENED], listening: 'locked', heard: 8, seconds: 3 },
+  heard: { ...START, thread: [OPENED], take: 1, text: HEARD },
+  sent: {
+    ...START,
+    take: 1,
+    thread: [OPENED, { id: 2, from: 'you', text: FIXED }, { id: 3, from: 'agent', text: DONE }],
+  },
+};
+
+const join = (...parts: string[]) => parts.filter(Boolean).join(' ');
+
+/** What the box shows while it listens: the settled words, and the last two still being guessed. */
+function spoken(frame: Frame) {
+  const words = TAKES[frame.take % TAKES.length];
+  const count = Math.min(frame.heard, words.length);
+  const settles = frame.heard > words.length ? count : Math.max(0, count - 2);
+  const guess = words.slice(settles, count).map((word, index) => {
+    const at = settles + index;
+    const wrong = frame.take === MISHEARD.take && at === MISHEARD.word && count === MISHEARD.word + 1;
+    return wrong ? MISHEARD.as : word;
+  });
+  return { value: join(frame.base, words.slice(0, settles).join(' ')), guess: guess.join(' ') };
+}
+
+/** Everything heard so far, settled: what stays in the box when listening stops. */
+const settled = (frame: Frame) => join(frame.base, TAKES[frame.take % TAKES.length].slice(0, frame.heard).join(' '));
+
+/** What the agent says, typed out. The words still to come hold their room, so no line jumps as it fills. */
+function Typed({ text, instant, wait = 0 }: { text: string; instant: boolean; wait?: number }) {
+  const [shown, setShown] = useState(instant ? text.length : 0);
+  const done = shown >= text.length;
+
+  useEffect(() => {
+    if (instant || done) return;
+    let typing = 0;
+    const start = window.setTimeout(() => {
+      typing = window.setInterval(() => setShown((count) => Math.min(text.length, count + TYPE_CHARS)), TYPE_MS);
+    }, wait);
+    return () => {
+      window.clearTimeout(start);
+      window.clearInterval(typing);
+    };
+  }, [text, instant, wait, done]);
+
+  return (
+    <p className="ttd-say">
+      {text.slice(0, shown)}
+      {shown > 0 && shown < text.length && <span className="ttd-caret" />}
+      <span className="ttd-untyped" aria-hidden>
+        {text.slice(shown)}
+      </span>
+    </p>
+  );
+}
+
+/** The mic, for real, only while a person holds it in the live demo. Its loudness drives the wave; the words stay made up. */
+function useMic() {
+  const loud = useRef(0);
+  const [on, setOn] = useState(false);
+  const session = useRef<{ stop: () => void } | null>(null);
+  const asked = useRef(0);
+
+  const stop = useCallback(() => {
+    asked.current += 1;
+    session.current?.stop();
+    session.current = null;
+    setOn(false);
+  }, []);
+
+  const start = useCallback(() => {
+    stop();
+    const ask = asked.current;
+    const media = typeof navigator !== 'undefined' ? navigator.mediaDevices : undefined;
+    if (!media?.getUserMedia) return;
+    media
+      .getUserMedia({ audio: true })
+      .then((stream) => {
+        if (ask !== asked.current) {
+          stream.getTracks().forEach((track) => track.stop());
+          return;
+        }
+        const context = new AudioContext();
+        const analyser = context.createAnalyser();
+        analyser.fftSize = 1024;
+        context.createMediaStreamSource(stream).connect(analyser);
+        const samples = new Float32Array(analyser.fftSize);
+        let frame = 0;
+        const read = () => {
+          analyser.getFloatTimeDomainData(samples);
+          let sum = 0;
+          for (const sample of samples) sum += sample * sample;
+          // Loudness in decibels, from a quiet room (-55) to a raised voice (-15), eased so it does not flicker.
+          const db = 20 * Math.log10(Math.sqrt(sum / samples.length) || 1e-6);
+          const level = Math.max(0, Math.min(1, (db + 55) / 40));
+          loud.current += (level - loud.current) * (level > loud.current ? 0.6 : 0.25);
+          frame = requestAnimationFrame(read);
+        };
+        frame = requestAnimationFrame(read);
+        session.current = {
+          stop: () => {
+            cancelAnimationFrame(frame);
+            stream.getTracks().forEach((track) => track.stop());
+            context.close().catch(() => {});
+          },
+        };
+        setOn(true);
+      })
+      // No mic, or no leave to use it: the wave follows a made-up voice instead.
+      .catch(() => {});
+  }, [stop]);
+
+  useEffect(() => stop, [stop]);
+
+  const level = useCallback(() => loud.current, []);
+  return { start, stop, level: on ? level : undefined };
+}
+
+export function TalkToTypeDemo({
+  view,
+  nonce,
+  auto,
+  frozen = false,
+}: {
+  /** "play", or one state: "idle", "listening", "locked", "heard", "sent". */
+  view: string;
+  /** Change it to play again from the start. */
+  nonce: number;
+  /** "talk" holds the mic, lets go, fixes the misheard word and sends; "lock" taps the mic on and off. For a recording. */
+  auto?: string;
+  /** True when the state came from ?state=: draw it with no motion, for a picture. A state picked on the stage stays alive. */
+  frozen?: boolean;
+}) {
+  const state = STATES[view] ?? null;
+  const [frame, setFrame] = useState<Frame>(state ?? START);
+  // A new view starts from its own first frame, not from wherever the last one stood.
+  const shot = `${view}-${nonce}`;
+  const [drawn, setDrawn] = useState(shot);
+  if (drawn !== shot) {
+    setDrawn(shot);
+    setFrame(state ?? START);
+  }
+  // The latest frame, for the timers: they read it here and write through put, never inside a state update.
+  const now = useRef(frame);
+  const timers = useRef<number[]>([]);
+  const words = useRef<number[]>([]);
+  const ids = useRef(10);
+  const scene = useRef<HTMLDivElement>(null);
+  const { start: micStart, stop: micStop, level: micLevel } = useMic();
+  const still = Boolean(state) && frozen;
+
+  const put = useCallback((next: Frame) => {
+    now.current = next;
+    setFrame(next);
+  }, []);
+
+  const clear = useCallback(() => {
+    timers.current.forEach((timer) => window.clearTimeout(timer));
+    timers.current = [];
+  }, []);
+  const later = useCallback((ms: number, run: () => void) => {
+    timers.current.push(window.setTimeout(run, ms));
+  }, []);
+  const quiet = useCallback(() => {
+    words.current.forEach((timer) => window.clearTimeout(timer));
+    words.current = [];
+  }, []);
+
+  /** The mic goes down: from here on the words of this take land one by one, for as long as it listens. */
+  const listen = useCallback(
+    (from: Frame) => {
+      quiet();
+      const next: Frame = { ...from, listening: 'held', base: from.text, heard: 0 };
+      put(next);
+      const count = TAKES[next.take % TAKES.length].length;
+      for (let step = 1; step <= count + 1; step++) {
+        words.current.push(
+          window.setTimeout(
+            () => {
+              if (now.current.listening) put({ ...now.current, heard: step });
+            },
+            step * WORD_MS + (step > count ? SETTLE_MS - WORD_MS : 0),
+          ),
+        );
+      }
+    },
+    [put, quiet],
+  );
+
+  const lock = useCallback(() => {
+    if (now.current.listening) put({ ...now.current, listening: 'locked' });
+  }, [put]);
+
+  const stop = useCallback(() => {
+    quiet();
+    micStop();
+    const at = now.current;
+    if (!at.listening) return;
+    put({ ...at, listening: null, text: settled(at), take: at.heard > 0 ? at.take + 1 : at.take, heard: 0 });
+  }, [put, quiet, micStop]);
+
+  const discard = useCallback(() => {
+    quiet();
+    micStop();
+    const at = now.current;
+    put({ ...at, listening: null, text: at.base, heard: 0 });
+  }, [put, quiet, micStop]);
+
+  const send = useCallback(
+    (text: string) => {
+      quiet();
+      micStop();
+      const at = now.current;
+      const fixed = /\b(four|4|16)\b/i.test(text);
+      const you: Message = { id: (ids.current += 1), from: 'you', text };
+      const reply: Message = { id: (ids.current += 1), from: 'agent', text: fixed ? DONE : UNCLEAR, typed: true };
+      put({ ...at, listening: null, text: '', heard: 0, thread: [...at.thread, you] });
+      later(700, () => put({ ...now.current, thread: [...now.current.thread, reply] }));
+    },
+    [put, quiet, later, micStop],
+  );
+
+  useEffect(() => {
+    clear();
+    quiet();
+    put(state ?? START);
+    const stopAll = () => {
+      clear();
+      quiet();
+    };
+    if (state || !auto) return stopAll;
+    const press = 1500;
+    if (auto === 'lock') {
+      later(press, () => listen(now.current));
+      later(press + 140, lock);
+      const all = press + (TAKES[0].length + 1) * WORD_MS + SETTLE_MS;
+      later(all + 900, stop);
+    } else {
+      later(press, () => listen(now.current));
+      const letGo = press + (TAKES[0].length + 1) * WORD_MS + SETTLE_MS + 500;
+      later(letGo, stop);
+      // Picks out “for” as a person would, then types over it.
+      later(letGo + 900, () => {
+        const node = scene.current?.querySelector<HTMLTextAreaElement>('textarea');
+        const at = now.current.text.lastIndexOf('for');
+        if (!node || at < 0) return;
+        node.focus({ preventScroll: true });
+        node.setSelectionRange(at, at + 3);
+      });
+      ['f', 'fo', 'fou', 'four'].forEach((typed, index) =>
+        later(letGo + 1700 + index * 110, () => put({ ...now.current, text: now.current.text.replace(/\S*$/, typed) })),
+      );
+      later(letGo + 2600, () => send(now.current.text));
+    }
+    return stopAll;
+  }, [state, nonce, auto, clear, quiet, later, put, listen, lock, stop, send]);
+
+  const live = !auto && !frozen;
+  const box = frame.listening ? spoken(frame) : { value: frame.text, guess: '' };
+
+  return (
+    <div key={shot} ref={scene} className="ttd" data-still={still}>
+      <div className="ttd-thread">
+        {frame.thread.map((message) =>
+          message.from === 'you' ? (
+            <div key={message.id} className="ttd-user">
+              {message.text}
+            </div>
+          ) : (
+            <Typed
+              key={message.id}
+              text={message.text}
+              instant={still || !message.typed}
+              wait={message.id === 1 ? 300 : 0}
+            />
+          ),
+        )}
+      </div>
+
+      <TalkToType
+        value={box.value}
+        guess={box.guess}
+        listening={frame.listening ?? undefined}
+        onChange={(text) => put({ ...now.current, text })}
+        onListen={() => {
+          listen(now.current);
+          if (live) micStart();
+        }}
+        onLock={lock}
+        onStop={stop}
+        onDiscard={discard}
+        onSend={send}
+        level={micLevel}
+        still={still}
+        stillAt={frame.seconds}
+      />
+    </div>
+  );
+}

@@ -157,6 +157,24 @@ const DataTableDemo = dynamic(
 const WhileAwayDemo = dynamic(
   loader('while-you-were-away', () => import('@/parts/while-away/demo').then((mod) => mod.WhileAwayDemo)),
 );
+const TalkToTypeDemo = dynamic(
+  loader('talk-to-type', () => import('@/parts/talk-to-type/demo').then((mod) => mod.TalkToTypeDemo)),
+);
+const HeardRightDemo = dynamic(
+  loader('heard-it-right', () => import('@/parts/heard-right/demo').then((mod) => mod.HeardRightDemo)),
+);
+const VoiceSessionDemo = dynamic(
+  loader('voice-session', () => import('@/parts/voice-session/demo').then((mod) => mod.VoiceSessionDemo)),
+);
+const ReadBackDemo = dynamic(
+  loader('read-back-before-acting', () => import('@/parts/read-back/demo').then((mod) => mod.ReadBackDemo)),
+);
+const ListenInDemo = dynamic(
+  loader('listen-in-and-take-over', () => import('@/parts/listen-in/demo').then((mod) => mod.ListenInDemo)),
+);
+const AfterCallDemo = dynamic(
+  loader('after-the-call', () => import('@/parts/after-call/demo').then((mod) => mod.AfterCallDemo)),
+);
 
 /** Starts loading a part's demo before its page opens, so following a link to it draws at once. */
 export function preloadPart(slug: string) {
@@ -1402,5 +1420,166 @@ export const PARTS: Record<string, Part> = {
       'Handed back, the agent reads the page as you left it and carries on from there.',
     ],
     tile: { view: 'asking', auto: 'take', top: true },
+  },
+  'talk-to-type': {
+    name: 'Talk to type',
+    blurb:
+      'Hold the mic and talk: the words land in the box as you say them, with a live wave under them. Nothing is sent until you have read them and fixed what was misheard.',
+    Demo: TalkToTypeDemo,
+    states: [
+      { id: 'idle', label: 'Waiting' },
+      { id: 'listening', label: 'Held down' },
+      { id: 'locked', label: 'Hands-free' },
+      { id: 'heard', label: 'Ready to fix' },
+      { id: 'sent', label: 'Sent' },
+    ],
+    autos: ['talk', 'lock'],
+    useWhen:
+      'People would rather say it than type it: on a phone, on the move, or for a long request. Speech gets words wrong, and a wrong word in an order to an agent is a wrong action.',
+    does: [
+      'Hold the mic to talk, let go to stop. A quick tap keeps it listening hands-free until you tap again.',
+      'Turns the free room in the bar into a live wave, with how long it has listened at its left.',
+      'Lands the words in the box one by one as they are said. The last few, still being guessed, stay grey and may change before they settle.',
+      'Never sends by itself. When you let go, the caret waits at the end of the words, so you can fix one before you send.',
+      'Keeps the mic and Send in their places in every state. Only the mic’s face changes: a square once it listens hands-free.',
+      '“Discard” throws away only what was just heard, never what was in the box before.',
+      'Works from the keyboard: hold Space on the mic to talk, Escape to stop. A screen reader presses once to start and once to stop.',
+    ],
+    tile: { view: 'listening', auto: 'talk' },
+  },
+  'heard-it-right': {
+    name: 'Heard it right?',
+    blurb:
+      'What it heard you say, with only the words it is not sure of marked. One press on a word shows both ways it could have heard it, and nothing is done until every marked word is settled.',
+    Demo: HeardRightDemo,
+    states: [
+      { id: 'hearing', label: 'Hearing' },
+      { id: 'unsure', label: 'Two words to check' },
+      { id: 'open', label: 'Card open' },
+      { id: 'settled', label: 'All checked' },
+      { id: 'done', label: 'Booked' },
+    ],
+    autos: ['fix', 'early'],
+    useWhen:
+      'A person speaks a request to an agent and speech to text is unsure of a word that changes what happens: a number, a name, a place. Acting on the wrong one books 50 seats instead of 15.',
+    does: [
+      'Lands the words in the person’s bubble one by one as they are heard, with their voice as a wave under it.',
+      'Marks only the words it is not sure of, with a dotted amber line. Everything it is sure of stays plain.',
+      'One press on a marked word opens a small card right under it: the two ways it could have heard it, at the same weight, and a pencil to type another.',
+      'The card also holds just that bit of the recording, to hear it again before choosing.',
+      'Picking swaps the word in place: only that word moves, and the line under it goes.',
+      'The key to go ahead is never switched off. Pressed while words still wait, it opens the first of them.',
+      'Counts what is left beside the key, rolling only the digit, and lights the key once nothing is.',
+      'A screen reader hears each marked word with what else it could be: “50, not sure, also heard 15”.',
+    ],
+    tile: { view: 'unsure', auto: 'fix' },
+  },
+  'voice-session': {
+    name: 'Voice session',
+    blurb:
+      'A live voice call with an agent. One figure shows who is talking, one word says whether it listens, thinks or speaks, and Mute and End never leave their place.',
+    Demo: VoiceSessionDemo,
+    centered: true,
+    states: [
+      { id: 'listening', label: 'Listening' },
+      { id: 'thinking', label: 'Thinking' },
+      { id: 'speaking', label: 'Speaking' },
+      { id: 'interrupted', label: 'Cut in' },
+      { id: 'muted', label: 'Muted' },
+      { id: 'ended', label: 'Ended' },
+    ],
+    autos: ['talk', 'interrupt', 'mute'],
+    useWhen:
+      'People talk to an agent instead of typing: support lines, booking, a hands-busy helper. With no screen to read, they need to know at a glance whether it hears them, is working, or is talking, and to cut it off at any time.',
+    does: [
+      'Draws whoever is talking as their voice: the person in white, the agent in grey, mirrored round a middle line. New bars come in at the right.',
+      'While it thinks, the bars settle into a row of dots and a slow light passes along them. Muted, the dots rest, faint, and nothing moves.',
+      'Says the same thing in one word under the figure: Listening, Thinking, Speaking, You cut in, Muted.',
+      'Shows the line in progress: the person’s words land whole, the agent’s are typed in step with its voice. The line before steps back, smaller and faint.',
+      'Lets the person cut in. The agent stops mid-sentence, its line ends on a dash where it was cut, and the rest is never shown.',
+      'Keeps Mute and End the same size and in the same place for the whole call. Muted, the key stays lit and says Unmute.',
+      'Takes the voice’s loudness from your app once a frame, so a real microphone drives the bars.',
+    ],
+    tile: { view: 'speaking', auto: 'interrupt', scale: 0.8, wide: 420 },
+  },
+  'read-back-before-acting': {
+    name: 'Read back before acting',
+    blurb:
+      'Before an agent on a call does something that cannot be taken back, it says the action aloud in full while the facts fill in. A spoken yes lights the key, and only a tap sends.',
+    Demo: ReadBackDemo,
+    centered: true,
+    states: [
+      { id: 'reading', label: 'Reading it back' },
+      { id: 'listening', label: 'Listening' },
+      { id: 'heard-yes', label: 'Heard yes' },
+      { id: 'held', label: 'Heard no' },
+      { id: 'sent', label: 'Sent' },
+      { id: 'cancelled', label: 'Not sent' },
+    ],
+    autos: ['confirm', 'cancel', 'no'],
+    useWhen:
+      'A voice agent is about to move money, delete something or send a message for someone. Speech is easy to mishear and a spoken “yes” is easy to say by accident, so the action must be heard in full and confirmed by hand.',
+    does: [
+      'Says the whole action aloud first, typed in step with the voice, before there is anything to press.',
+      'Fills the facts as it names them: each value lands in its row the moment the agent says it.',
+      'Shows who has the floor in one row: the agent’s voice in grey while it reads, yours in white while it listens, and your words as they are heard.',
+      'Keeps the two answers at the same weight until you speak, so the layout never pushes toward yes.',
+      'A spoken yes lights Send and says why nothing happened yet: voice never sends money on its own.',
+      'A spoken no or wait holds it, and the keys stay as they were.',
+      '“Say it again” reads the action once more, as often as you like.',
+      'Tapped, the pressed key takes the row, then what was done takes its place with the time.',
+    ],
+    tile: { view: 'heard-yes', auto: 'confirm' },
+  },
+  'listen-in-and-take-over': {
+    name: 'Listen in and take over',
+    blurb:
+      'A person listens to an agent’s live call as it is said. When the call goes past what the agent may do, one line says so, and one press takes over without the caller hearing silence.',
+    Demo: ListenInDemo,
+    centered: true,
+    states: [
+      { id: 'listening', label: 'Listening' },
+      { id: 'flagged', label: 'Needs you' },
+      { id: 'yours', label: 'You’re on' },
+      { id: 'back', label: 'Handed back' },
+      { id: 'ended', label: 'Ended' },
+    ],
+    autos: ['take', 'quiet'],
+    useWhen:
+      'An agent answers calls and a person watches over several at once: support, billing, bookings. Most calls need nobody, but when one asks for more than the agent may give, the person must step in at once, in the same place every time, while the caller keeps hearing someone.',
+    does: [
+      'Shows the call as it is said: the agent’s words typed in step with its voice, the caller’s landing one at a time, the newest at the foot.',
+      'Draws whoever talks as a small voice under the transcript, with their name: the agent in grey, the caller and you in white.',
+      'Says in one line when the call goes past the agent’s limit, with a ring mark, and turns the key white. Nothing else on the card is amber.',
+      'Takes over with one press or T, at any moment, flagged or not. The agent tells the caller a colleague is coming, then you are on.',
+      'Marks each hand-over in the transcript with the time, so the record says who spoke when.',
+      'Keeps one key in one place: it turns from Take over into Hand back, and its width never changes.',
+      'Takes the voice’s loudness from your app once a frame, so your own microphone drives the bars once you are on.',
+    ],
+    tile: { view: 'flagged', auto: 'take', scale: 0.85, wide: 460 },
+  },
+  'after-the-call': {
+    name: 'After the call',
+    blurb:
+      'What happened on a call an agent took, on one card: the call as one strip of both voices, what waits for you, what it did, and what was said. Every line plays the call from its own moment.',
+    Demo: AfterCallDemo,
+    stage: 820,
+    states: [
+      { id: 'ready', label: 'Ready' },
+      { id: 'playing', label: 'Playing' },
+      { id: 'decided', label: 'Decided' },
+      { id: 'undone', label: 'Undone' },
+    ],
+    autos: ['decide', 'play', 'undo'],
+    useWhen:
+      'An agent answers calls on its own, for support, bookings or billing, and a person reads them afterwards. A summary alone asks them to trust it. Here each line can be checked against the call with one press, and the one thing the agent could not decide comes first.',
+    does: [
+      'Draws the whole call as one strip: the caller’s voice in white, the agent’s in grey, silences as dots. Marks above it show where the ask and each action happened.',
+      'Puts what waits for a person first, with two keys of the same weight. The pressed one takes the row, then the row settles into a record: “Refunded €340.00 to Maya”, “By you at 14:20”.',
+      'Gives every line its time in the call. A press plays that moment: the rest of the strip steps back, what has been heard lights, and a quoted line lights word by word.',
+      'Keeps Undo beside what can still be taken back, and folds it away once used.',
+      'The strip is a slider: Space plays and pauses, the arrows move 5 seconds, Home and End jump. The marks answer the pointer only, since each row’s time does the same from the keyboard.',
+    ],
+    tile: { view: 'ready', auto: 'decide', top: true },
   },
 };

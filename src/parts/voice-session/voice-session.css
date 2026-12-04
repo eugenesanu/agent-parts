@@ -1,0 +1,444 @@
+/* The bright band of the shimmer, registered as a colour so it can fade out instead of being cut off. */
+@property --vs-peak {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ffffff;
+}
+
+.vs {
+  --vs-surface: #1b1b1b;
+  --vs-text: #f2f2f2;
+  --vs-soft: rgba(214, 214, 214, 0.62);
+  --vs-faint: rgba(255, 255, 255, 0.5);
+  /* The agent's voice: the soft grey made solid, so a bar's round ends and its middle do not show where they meet. */
+  --vs-agent: #8f8f8f;
+  /* What arrives or settles: fast off the mark, then a long soft landing. */
+  --vs-out: var(--kit-quint);
+  /* Room that opens or closes. */
+  --vs-drawer: var(--kit-drawer);
+  /* What leaves is short and starts at once. */
+  --vs-leave: var(--kit-exit);
+
+  width: 100%;
+  max-width: 420px;
+  padding: 20px;
+  box-sizing: border-box;
+  border-radius: 20px;
+  background: var(--vs-surface);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  color: var(--vs-text);
+  font-size: 14px;
+  text-align: left;
+  container-type: inline-size;
+  animation: vs-in 460ms var(--vs-out) backwards;
+}
+
+/* Head: who the person talks to, and how long ----------------------------------------------------------------- */
+
+.vs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.vs-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 24px;
+}
+.vs-time {
+  display: inline-flex;
+  flex-shrink: 0;
+  /* A digit rolls in from below the line and out above it, like a counter's wheel. */
+  overflow: hidden;
+  color: var(--vs-faint);
+  font-size: 13px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The figure: who is talking, drawn as their voice ------------------------------------------------------------ */
+
+/* The person's voice is white, the agent's grey, bar by bar. While it thinks the bars sit as dots and a light passes
+   along them. Muted or ended, the dots rest, faint, and nothing moves. The ends fade, so bars arrive and leave softly. */
+.vs-figure {
+  position: relative;
+  width: 240px;
+  max-width: 100%;
+  height: 72px;
+  margin: 30px auto 0;
+  overflow: hidden;
+  color: var(--vs-text);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+  transition: opacity 320ms ease;
+}
+.vs-bar[data-agent='true'] {
+  color: var(--vs-agent);
+}
+.vs-figure[data-mode='off'] {
+  opacity: 0.32;
+}
+/* One bar more than the strip shows sits just past its right edge, and slides in as the row moves. */
+.vs-row {
+  position: absolute;
+  top: 0;
+  left: -8px;
+  height: 100%;
+  will-change: transform;
+}
+.vs-bar {
+  position: absolute;
+  top: 0;
+  width: 4px;
+  height: 100%;
+}
+.vs-end,
+.vs-body {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  background: currentColor;
+}
+/* Before any script runs, every bar is a dot on the middle line. */
+.vs-end {
+  height: 4px;
+  border-radius: 2px;
+  transform: translateY(34px);
+}
+.vs-body {
+  height: 72px;
+  transform: translateY(36px) scaleY(0);
+  transform-origin: 0 0;
+}
+
+/* The word: what is happening now ----------------------------------------------------------------------------- */
+
+.vs-status {
+  display: flex;
+  justify-content: center;
+  margin-top: 18px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 22px;
+}
+.vs-status-in {
+  outline: none;
+}
+
+/* The old words leave from the same middle the new ones rise into, and take no room while they go. */
+.vs-swap {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+  white-space: nowrap;
+}
+.vs-swap[data-fit='true'] {
+  transition: width 320ms var(--vs-out);
+}
+.vs-swap-now {
+  display: inline-block;
+}
+.vs-swap-now[data-fresh='true'] {
+  animation: vs-rise 320ms var(--vs-out) 40ms backwards;
+}
+.vs-swap-gone {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  pointer-events: none;
+  user-select: none;
+  animation: vs-leave 170ms var(--vs-leave) forwards;
+}
+/* A digit of the clock rolls like a counter: only the digit moves. */
+.vs-swap[data-roll='true'] .vs-swap-now[data-fresh='true'] {
+  animation: vs-roll-in 320ms var(--vs-out) backwards;
+}
+.vs-swap[data-roll='true'] .vs-swap-gone {
+  animation: vs-roll-out 180ms var(--vs-leave) forwards;
+}
+/* Thinking: a band of light crosses the word for as long as it lasts. */
+.vs-swap > [data-shine='true'] {
+  background-image: linear-gradient(100deg, var(--vs-soft) 36%, var(--vs-peak) 50%, var(--vs-soft) 64%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: vs-shimmer 2200ms linear infinite;
+}
+.vs-swap > .vs-swap-now[data-shine='true'][data-fresh='true'] {
+  animation:
+    vs-rise 320ms var(--vs-out) 40ms backwards,
+    vs-shimmer 2200ms linear infinite;
+}
+.vs-swap > .vs-swap-gone[data-shine='true'] {
+  animation:
+    vs-leave 170ms var(--vs-leave) forwards,
+    vs-shimmer 2200ms linear infinite;
+}
+
+/* The caption: the line in progress, and the one before it ---------------------------------------------------- */
+
+/* A fixed room, so the keys under it never move. The words hang under the status word and the spare room sits below
+   them. Only a caption too long for the room lets its older words scroll up and fade at the top. */
+.vs-caption {
+  height: 72px;
+  max-width: 344px;
+  margin: 16px auto 0;
+  overflow: hidden;
+  text-align: center;
+}
+.vs-caption[data-over='true'] {
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 10px);
+  mask-image: linear-gradient(180deg, transparent, #000 10px);
+}
+.vs-caption-in {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.vs-prev,
+.vs-now {
+  margin: 0;
+  overflow-wrap: break-word;
+}
+/* The line before steps back: smaller and faint, at most two lines. */
+.vs-prev {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--vs-faint);
+  font-size: 13px;
+  line-height: 18px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  animation: vs-back 380ms var(--vs-out) backwards;
+}
+.vs-now {
+  min-height: 22px;
+  font-size: 15px;
+  line-height: 22px;
+}
+/* What the person says is soft grey, what the agent says is white: the same split as the figure. */
+.vs-now[data-from='you'] {
+  color: var(--vs-soft);
+}
+.vs-word {
+  display: inline-block;
+  animation: vs-word 260ms var(--vs-out) backwards;
+}
+.vs-cut {
+  color: var(--vs-faint);
+}
+
+/* Mute and End --------------------------------------------------------------------------------------------- */
+
+/* Two keys of the same width that never move while the call is live. Once it ends, End takes the whole row. */
+.vs-keys {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 8px;
+  margin-top: 20px;
+  transition:
+    grid-template-columns 460ms var(--vs-out),
+    column-gap 460ms var(--vs-out);
+}
+.vs-keys[data-ended='true'][data-again='true'] {
+  grid-template-columns: 0fr 1fr;
+  column-gap: 0;
+}
+.vs-slot {
+  min-width: 0;
+  /* Room for the key's shadow and focus ring inside the clip. */
+  margin: -6px;
+  padding: 6px;
+  overflow: hidden;
+}
+.vs-keys[data-ended='true'] .vs-slot:first-child {
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+/* No way to call again: both keys fold away once it has ended. */
+.vs-keys[data-ended='true'][data-again='false'] {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 170ms ease;
+}
+
+.vs-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 40px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  color: var(--vs-text);
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease,
+    transform 160ms var(--vs-out);
+}
+/* Muted, the key stays lit, so a glance says the microphone is off. Its words say what a press does: Unmute. */
+.vs-key[aria-pressed='true'] {
+  background-color: rgba(255, 255, 255, 0.15);
+}
+@media (hover: hover) {
+  .vs-key:hover {
+    background-color: rgba(255, 255, 255, 0.13);
+  }
+  .vs-key[aria-pressed='true']:hover {
+    background-color: rgba(255, 255, 255, 0.19);
+  }
+}
+.vs-key:active {
+  transform: var(--kit-press-key);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 1px rgba(0, 0, 0, 0.25),
+    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+}
+.vs-key:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+.vs-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+}
+/* A new icon softens in, the one place a blur is allowed on a key. */
+.vs-key .vs-icon {
+  animation: vs-icon 220ms var(--vs-out) backwards;
+}
+.vs-icon svg {
+  width: 16px;
+  height: 16px;
+}
+.vs-square {
+  width: 10px;
+  height: 10px;
+  border-radius: 2.5px;
+  background: currentColor;
+}
+
+.vs-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes vs-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes vs-rise {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+@keyframes vs-leave {
+  to {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+}
+@keyframes vs-roll-in {
+  from {
+    opacity: 0;
+    transform: translateY(60%);
+  }
+}
+@keyframes vs-roll-out {
+  to {
+    opacity: 0;
+    transform: translateY(-60%);
+  }
+}
+@keyframes vs-word {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes vs-back {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes vs-icon {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+@keyframes vs-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* A picture: no motion, the band of light caught halfway. */
+.vs[data-still='true'],
+.vs[data-still='true'] *,
+.vs[data-still='true'] *::before,
+.vs[data-still='true'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.vs[data-still='true'] .vs-swap-gone {
+  display: none;
+}
+.vs[data-still='true'] .vs-swap > [data-shine='true'] {
+  background-position: 50% 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vs,
+  .vs *,
+  .vs *::before,
+  .vs *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+  .vs-swap > [data-shine='true'] {
+    background-image: none;
+    color: var(--vs-soft);
+  }
+}

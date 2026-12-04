@@ -1,5 +1,14 @@
 import type { ComponentType, SVGProps } from 'react';
-import { BulbIcon, ChatIcon, ClipboardCheckIcon, FlowIcon, PulseIcon, SheetIcon, SlidersIcon } from '@/parts/kit/icons';
+import {
+  BulbIcon,
+  ChatIcon,
+  ClipboardCheckIcon,
+  FlowIcon,
+  MicIcon,
+  PulseIcon,
+  SheetIcon,
+  SlidersIcon,
+} from '@/parts/kit/icons';
 
 export interface ShelfItem {
   name: string;
@@ -23,6 +32,18 @@ export const SHELVES: Shelf[] = [
       { name: 'Clarifying question', slug: 'clarifying-question' },
       { name: 'Streamed answer', slug: 'streamed-answer' },
       { name: 'Answer actions', slug: 'answer-actions' },
+    ],
+  },
+  {
+    name: 'Voice',
+    icon: MicIcon,
+    items: [
+      { name: 'Talk to type', slug: 'talk-to-type' },
+      { name: 'Heard it right?', slug: 'heard-it-right' },
+      { name: 'Voice session', slug: 'voice-session' },
+      { name: 'Read back before acting', slug: 'read-back-before-acting' },
+      { name: 'Listen in and take over', slug: 'listen-in-and-take-over' },
+      { name: 'After the call', slug: 'after-the-call' },
     ],
   },
   {

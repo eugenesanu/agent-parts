@@ -1362,6 +1362,196 @@ Motion:
 - Rows come in 6px from below, 36ms apart, on a table's first draw and on a switch of tab.
 - Hover effects only on devices that hover. With prefers-reduced-motion everything changes at once.`,
   },
+  'talk-to-type': {
+    folder: 'talk-to-type',
+    files: [
+      { label: 'React', file: 'talk-to-type.tsx' },
+      { label: 'CSS', file: 'talk-to-type.css' },
+    ],
+    prompt: `Build a "talk to type" prompt box for an AI agent chat: a person holds a mic, talks, and the words land in the box as they speak.
+
+Speech is often heard wrong ("at for" for "at four"), and an agent acts on what it is sent. So speaking only ever writes: the person reads the words, fixes them and sends them.
+
+- The same dark box as a prompt box: up to 456px wide, corners of 22px, a fine edge, a soft shadow, the text growing the box up to six lines. Placeholder: "Ask, or say what to do".
+- In the bar under the text, at the right: a round mic key beside a round Send key, both 32px. The mic never moves; only its face changes.
+- Hold the mic to talk; letting go stops. A tap shorter than 250ms locks it hands-free instead, until the mic is tapped again, Send is pressed or Escape is pressed. Escape stops and keeps the words. Space or Enter on the mic works like the pointer: held to talk, tapped to lock. A screen reader's press, which can not be held, turns hands-free on and the next one turns it off.
+- While it listens, the bar's free room fills from the mic leftward with a live wave, and at its left the time spoken as m:ss in small faint figures of even width. While held, "Release to stop" in faint words sits right of the wave; it waits 280ms, so a quick tap never flashes it, and it is left out when the box is narrower than 340px. While hands-free, the mic shows a small stop square and a quiet "Discard" word sits right of the wave: it throws away only what was just heard, never the words that were there before.
+- The wave: bars 3px wide and 3px apart with round ends, at most 18px tall, each centred on the strip's middle line, so silence is a row of dots. A bar is two round ends and a stretch between them that scales, so it stays round at every height. A new bar every 75ms at the right; the row slides left at an even speed, fading in at its right edge and out at its left. In the text colour, never red. The bars move by transform in one animation frame loop that writes to the elements directly: no re-render per frame, no canvas, no filter.
+- Its loudness comes from a level() function the page passes in (0 to 1). In the live demo, and only after the person's own press, it reads the real microphone (its loudness over the last moment); if that is refused it falls back to a made-up voice without saying anything. No sound is ever played.
+- Words land one at a time, each rising 4px as it fades in (280ms). Settled words are white. The last one to three words, still a guess, are soft grey and may change in place ("Paul" becomes "call") before they settle.
+- While it listens the text can not be typed into, and Send is quiet; pressed, it stops listening and sends what was heard.
+- On letting go: the caret goes into the text at the end, so the person can fix a word at once, and Send lights white. Nothing is ever sent by itself.
+- A line for screen readers says what is happening: "Listening. Let go to stop.", "Listening. Press the mic again to stop.", "Check the words, then send.", "Discarded what was just heard."
+- Icon-only keys name themselves in a small label after the pointer rests 400ms: "Hold to talk", "Stop listening", "Send", and "Stop and send" while it listens. The mic's label is hidden while it is held.
+
+Motion:
+- The listening row opens from the mic leftward with a clip on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 520ms) and closes in 260ms.
+- The hint and Discard each open their own room beside the wave (440ms on the same curve, 320ms to close), so the wave always reaches the words after it.
+- A press answers at once: a round key dips to 94% of its size for as long as it is held, and a held mic stays pressed.
+- Hover tints only on devices that hover. With prefers-reduced-motion everything changes at once and the wave stands still.
+
+Speech never sends itself.`,
+  },
+  'heard-it-right': {
+    folder: 'heard-right',
+    files: [
+      { label: 'React', file: 'heard-right.tsx' },
+      { label: 'CSS', file: 'heard-right.css' },
+    ],
+    prompt: `Build a "heard it right?" chat exchange for an AI agent product that takes spoken requests.
+
+A person says "Book a table for 15 at Lumen on Friday at 8". Speech to text is unsure of two words: it heard "50", or maybe "15", and "Lumin", or maybe "Lumen". The usual ways are both wrong: it acts on its best guess and books 50 seats, or it asks the person to read the whole sentence back. Mark only the words it is not sure of, let one press settle each, and do nothing until they are settled.
+
+- A chat column, 456px wide at most. The person's message is their bubble on the right: 82% of the column at most, white at 9%, radius 18 18 6 18, padding 9px 14px, 15px words on a 22px line.
+- While it hears, each word lands in the bubble on its own as it comes (a fade and a 4px rise, 320ms). No caret. Under the bubble, at its right end, 6px down: the person's voice as a wave, 24 bars 3px wide and 3px apart, radius 1.5, in the text colour, from a 3px dot to 16px tall, the newest bar coming in at the right every 70ms. Beside it the time spoken in faint, 12.5px, tabular ("0:02").
+- When it stops hearing, the wave and the time cross-fade into one faint line in the same place: "Spoken · 0:03".
+- The words it is not sure of stay white but get a dotted amber line 4px under them (dots 1.7px wide, 4px apart), drawn in as they turn into buttons. They are the only amber on screen.
+- Under the bubble, 22px down, the agent's line typed with a caret, 15px: "Before I book, check the words I wasn’t sure of." Once it is out, a row opens under it, 14px down: a raised key 36px tall, radius 11, "Book it", and beside it in grey, 13px, "2 left to check".
+- A press on a marked word lights it in amber at 18% and opens a card hanging 8px under that word (236px wide, radius 14, padding 8, #212121 with a fine edge and a soft shadow). It starts at the word's left edge and grows from that corner; if it would leave the column it aligns to the word's right edge and grows from there. It may cover the lines below. No close button.
+- In the card: the two readings as two raised keys of the same width and weight, 34px tall, radius 10, its best guess first ("50", "15"), then a 34px pencil key to type another. Under them, 8px down, just that bit of the recording: a 26px play key, the bit's bars in grey (the same 3px bars), and its length in faint at the right ("0:01"). Play lights the bars white from left to right over 1.1s.
+- The pencil turns the readings into a field in the same place, with a check to use what was typed and a back key. Enter uses it, Escape goes back.
+- Picking a reading closes the card and swaps the word in place: the old word leaves 5px upward in 170ms, the new one rises 5px in 340ms, and the word's box eases to the new width so the words after it glide. Its amber line fades out. Pressed again, the card opens with the settled reading lit.
+- As each word settles, only the digit of "2 left to check" rolls. At none it becomes "All checked" and the key turns white (#ececec, hover #d2d2d2).
+- "Book it" is never switched off. Pressed while words wait, it opens the card of the first of them.
+- Book it, with all settled: the row folds away, the marked words become plain words, and the agent types what it did: "Booked: a table for 15 at Lumen, Friday at 20:00."
+- Keyboard: Tab reaches each marked word, then the key. Enter or Space on a word opens its card with the keyboard on the reading in force; arrow keys walk the readings and the pencil; Escape closes the card and puts the keyboard back on the word; leaving the card with Tab closes it. A screen reader hears each marked word as "50, not sure, also heard 15", each pick once ("Set to 15."), and the result.
+- On a column under 380px the bubble may take 90% of it.
+
+Motion:
+- The card grows from its corner like a menu: scale 0.95 to 1 with a fade, 150ms, cubic-bezier(0.16, 1, 0.3, 1), and leaves the same way in 150ms ease-in.
+- The row opens on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms) and closes in 320ms after its content has faded.
+- The digit rolls in from 60% above as the count goes down (320ms), the old one leaves 60% downward (180ms).
+- The wave moves by transform only, never by a re-render.
+- Hover tints only on devices that hover. With prefers-reduced-motion everything changes at once and the wave stands still.
+
+Never act on a word it was unsure of until the person has seen it.`,
+  },
+  'voice-session': {
+    folder: 'voice-session',
+    files: [
+      { label: 'React', file: 'voice-session.tsx' },
+      { label: 'CSS', file: 'voice-session.css' },
+    ],
+    prompt: `Build a "voice session" card for an AI agent product.
+
+A person talks to an agent out loud. With nothing to read, they must always know whether it is listening, thinking or speaking, be able to cut in while it speaks, and find Mute and End in the same place at every moment. Voice screens often show a glowing blob that says nothing about who is talking: here the figure is the voice itself, and one word names the moment.
+
+- One dark card, 420px wide at most, radius 20, padding 20. Head: who the person talks to in white, 15px semibold ("Billing agent"), and at the right end the call time in faint 13px tabular figures ("1:04"). When a second passes only the digit that changed moves.
+- 30px under the head, centred, the figure: a strip 240px wide and 72px tall of rounded bars, 4px wide and 4px apart. Each bar is drawn as two round ends and a stretch between them, so it stays round at any height, and a quiet bar is a 4px dot on the middle line. The strip's left and right fifths fade out.
+- The bars are a voice: each one is the loudest moment of 70ms, new bars come in at the right and the row slides left at an even speed, and every bar is mirrored round the middle line. The person's voice is white (#f2f2f2), the agent's a solid grey (#8f8f8f). When the person is silent the dots breathe a little, so a live microphone never looks dead.
+- While the agent thinks, the bars settle into a row of dots and a slow light passes along them, left to right, every 1.9 seconds: the dots rest at 28% and brighten as it passes. Muted, or once the call has ended, the dots rest at 32% and nothing moves.
+- 18px under the figure one word, 15px medium, centred: "Listening", "Thinking" (with a band of light crossing it), "Speaking", "You cut in", "Muted", "Call ended".
+- Under it the caption, centred, 344px wide at most, in a box of a fixed 96px so nothing under it ever moves. The newest words sit at the foot. The line in progress is 15px: the person's words in soft grey, landing whole one at a time; the agent's in white, typed letter by letter in step with its voice. The line before steps back above it: 13px, faint, at most two lines. When the line in progress wraps, the caption slides up by a line; the top 10px fade out.
+- The person may speak while the agent speaks. The agent stops at once: its line ends where it was cut, with a faint dash, and the rest of the sentence is never shown. The word says "You cut in" while the person's words land, then "Thinking".
+- Foot, 20px under the caption: two keys of the same width side by side, 40px, radius 12, a raised grey with a fine light edge on top: a microphone icon and "Mute", and a small filled square and "End". They never move or fold while the call is live. Muted, the Mute key stays lit (white at 15%), its icon is a struck-out microphone and its word says "Unmute".
+- Ended: Mute folds away sideways and End takes the whole row as "Call again" with a phone icon. With no way to call again, both keys fade away.
+- The loudness comes from the app as a function read once a frame (0 to 1), so a real microphone or the agent's own audio drives the bars. Without it, a made-up voice.
+- Keyboard: Tab reaches Mute and End. If Mute held the keyboard when the call ended, it moves to Call again. A screen reader hears each new word once ("Thinking") and each line once it is whole ("Billing agent: I see two charges…"), never word by word, and never the ticking time.
+
+Motion:
+- The card rises 6px and fades in (460ms, cubic-bezier(0.23, 1, 0.32, 1)).
+- The bars move from script through transforms, never a re-render per frame, never a filter. A change of speaker or a pause eases the bars to their new heights in about a third of a second; colour and fading take 320ms. Nothing jumps, nothing bounces.
+- The word and the key labels swap in place: the old leaves 5px upward in 170ms (cubic-bezier(0.4, 0, 1, 1)), the new rises 5px in 320ms. A new key icon softens in from a 4px blur in 220ms.
+- A person's word rises 4px and fades in over 260ms. The line before steps back from 10px lower in 380ms.
+- With prefers-reduced-motion the bars step instead of sliding, the light along the dots stands still, and everything else changes at once.
+
+Never move or hide Mute and End while the call is live.`,
+  },
+  'read-back-before-acting': {
+    folder: 'read-back',
+    files: [
+      { label: 'React', file: 'read-back.tsx' },
+      { label: 'CSS', file: 'read-back.css' },
+    ],
+    prompt: `Build a "read back before acting" card for an AI agent product that works on a voice call.
+
+The agent is about to do something that cannot be taken back: send €2,400.00 to Halden Freight from the operating account. On a call a quick "yeah" can answer the wrong question, and a misheard yes can move money. So the agent says the whole action aloud before anything happens, the facts fill in as it says them, and a spoken yes only lights the key: the money goes on a tap.
+
+- One dark card, 420px wide at most, radius 20, padding 20 (#1b1b1b, text #f2f2f2).
+- At the top, the agent's line, 15px on a 22px line, typed letter by letter in step with its voice (32ms a letter, 170ms after a comma, 300ms after a full stop or question mark, never inside a figure like "€2,400.00"), with a thin caret: "I’m about to send €2,400.00 to Halden Freight from the operating account. Shall I?" The rest of the sentence already holds its place unseen, so nothing under it moves while it types.
+- 14px under it, the facts in a box (white at 5%, radius 12, padding 2px 12px): rows 36px tall with hairlines between, the label at the left in soft grey 13px ("Amount", "To", "From"), the value at the right in white, 500, tabular figures, cut short with an ellipsis. The labels show from the start; each value lands (a fade and a 4px rise, 320ms) the moment the voice reaches it. Never an empty box waiting.
+- 14px under the box, the live row, 28px tall: the voice as a wave, 14 bars 3px wide and 3px apart, radius 1.5, 16px tall at most, a 3px dot when quiet. The agent's voice is soft grey, the person's white. Beside it, 13.5px soft grey, one caption: "Reading it back" while it speaks, "Listening" once it has finished, and when the person answers, their words in quotes in white, each word landing on its own ("“Yes, send it”"). At the right end, a 28px speaker key, "Say it again" as its tip, that reads the whole line again from the first word; the facts stay.
+- Once the line is out, a row opens under it, 16px down: two raised keys of the same width and weight, 40px tall, radius 12, 8px apart: "Don’t send" and "Send €2,400.00". The key names the amount. Neither is ever switched off.
+- A spoken yes turns the Send key white (#ececec, hover #d2d2d2, dark words) over 300ms, and a faint line opens under the keys, 12.5px, centred: "Voice never sends money on its own. Tap to send." A spoken no leaves both keys grey: "Holding it. Nothing goes until you tap Send."
+- A tap decides. The tapped key widens over the other (460ms) and then the row fades, and in its place, in the same 40px: a green check that draws itself and "Sent at 14:32", or, in soft grey, "Nothing was sent." The faint line folds away after. The speaker key fades; the facts and the person's quoted words stay, as the record of what was agreed.
+- Under 300px the keys stack, Send under Don’t send, and the folding key closes in height instead.
+- The loudness of either voice comes from the app as a function read once a frame (0 to 1). Without it, a made-up voice.
+- Keyboard: Tab reaches Say it again, Don’t send, then Send. When a key decides, the keyboard moves to the outcome line. A screen reader hears the line once as a whole sentence, never letter by letter, then "Heard yes. Tap Send to confirm." or "Heard no. Nothing was sent.", then the outcome.
+
+Motion:
+- The card rises 6px and fades in (460ms, cubic-bezier(0.23, 1, 0.32, 1)).
+- The key row opens on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 320ms) with its content rising 6px.
+- The outcome rises 6px and fades in 560ms after the tap, the check draws in 380ms after that.
+- The bars move by transform from script, never a re-render per frame. Nothing glows, nothing bounces.
+- Hover tints only on devices that hover. With prefers-reduced-motion the line appears whole, the wave stands still and everything changes at once.
+
+Never act on a voice yes alone: say the action aloud in full first, and send only on a tap.`,
+  },
+  'listen-in-and-take-over': {
+    folder: 'listen-in',
+    files: [
+      { label: 'React', file: 'listen-in.tsx' },
+      { label: 'CSS', file: 'listen-in.css' },
+    ],
+    prompt: `Build a "listen in and take over" card for an AI agent product.
+
+An agent answers a phone call; a person watches over it from a screen. They read the call as it is said, and when it goes past what the agent may do alone, they take over with one press and hand back with the same key. Supervisor screens often bury this under a call list with a red Barge button: here the call is a transcript, the one key never moves, and the caller never hears silence.
+
+- One dark card, 460px wide at most, radius 20, padding 20. Head: the caller's name in white, 15px semibold ("Maya Lindqvist"); under it, faint 13px, what the call is about and the call time in tabular figures ("Billing · refund · 3:36"). When a second passes only the digits that changed move. At the right end a pill, 24px tall, radius 8, 12px medium: "Agent on call", "You’re on" or "Ended". Its width eases to fit its words.
+- 16px under the head, the transcript: a pane with radius 12 and a faint white fill (3.5%), padding 12px 14px, showing a fixed 150px (about five lines). The newest line sits at the foot. Each line is a row: a faint 12.5px speaker name in a 44px column ("Agent", "Maya", "You"), no avatars, then the words in 14px/20px. When older lines run out of view the top 28px fade out; with nothing above, no fade.
+- The agent's words are typed letter by letter in step with its voice, with a thin caret at the end while it types. The caller's and your words land whole, one at a time. Words not said yet already hold their room, so a line never re-wraps as it fills.
+- When the call goes past the agent's limit, one line joins the transcript in place of a name: an amber ring with a point in it, and the words in the text colour: "Asked for €340.00. The agent may refund up to €200.00." That mark is the only amber on the card. At the same time the key turns white. The agent keeps talking to the caller while it waits.
+- A faint centred line, with hairlines either side, marks each change of hands: "You joined · 3:42", "Handed back · 4:10", "Call ended · 4:12".
+- Foot, 16px under the pane: at the left a small voice, 96px wide and 20px tall, of bars 3px wide and 3px apart, each drawn as two round ends and a stretch between them; every bar is mirrored round the middle line, new bars come in at the right, and the left third fades. The agent's voice is grey (#8f8f8f), the caller's and yours white. Next to it, in soft 13px, the name of whoever talks. At rest the bars are dots.
+- At the right end one key, 40px tall, radius 12: "Take over", a quiet raised grey before the flag, white with near-black words once flagged (hover #d2d2d2). A faint plain "T" sits to its left as a hint, no key-cap box, and hides on touch screens. Taken over, the same key in the same place says "Hand back". Both words share one cell, so the key keeps the width of the longer and never moves.
+- Take over works at any moment, flagged or not. The key answers at once and the pill says "You’re on". Nobody is cut off: whoever is talking ends their sentence, then the agent says "Let me bring in my colleague, one moment." so the caller hears no gap, the joined line appears and your words land as you speak. Hand back works the same way: your sentence ends, the handed-back line appears, the pill says "Agent on call", and the agent carries on.
+- Ended: the voice and the key fold away under the transcript and the pill says "Ended".
+- The loudness comes from the app as a function read once a frame (0 to 1). The real microphone opens only after the person's own press on Take over, never by itself.
+- Keyboard: Tab reaches the key; T takes over while focus is anywhere in the card. If the key held the keyboard when the call ended, it moves to the pill. A screen reader hears each line once it is whole ("Maya: No, both of them…"), the flag once ("Needs you. Asked for €340.00…"), and each change of hands; never word by word, never the ticking time.
+
+Motion:
+- The card rises 6px and fades in (460ms, cubic-bezier(0.23, 1, 0.32, 1)).
+- A new line rises 6px and fades in over 340ms; when the transcript grows it slides up into place in 320ms instead of jumping. A landed word rises 4px in 260ms.
+- The flag's ring draws itself round in 420ms and the point fades in after it. A hand-over line's hairlines grow out from the middle.
+- The bars move from script through transforms, never a re-render per frame; a change of speaker eases them in about a third of a second.
+- The pill and key words swap in place: the old leaves 5px upward in 170ms (cubic-bezier(0.4, 0, 1, 1)), the new rises 5px in 320ms. The key's colour changes over 300ms. The foot folds away in 320ms.
+- With prefers-reduced-motion everything changes at once and the bars step instead of sliding.
+
+Taking over is one press from any moment, in the same place, and the caller never hears silence.`,
+  },
+  'after-the-call': {
+    folder: 'after-call',
+    files: [
+      { label: 'React', file: 'after-call.tsx' },
+      { label: 'CSS', file: 'after-call.css' },
+    ],
+    prompt: `Build an "after the call" card for an AI agent product.
+
+An agent took a phone call alone and a person reads it afterwards. A summary on its own asks them to trust it, and a recording on its own asks them to listen to six minutes. Here every line of the summary carries its moment in the call and plays it with one press, and the one thing the agent could not decide comes first.
+
+- One dark card (#1b1b1b), 460px wide at most, radius 20, padding 20. Head: "Call with Maya Lindqvist" in white, 15px semibold on a 24px line; under it "Today 14:02" in grey, 13px.
+- 16px down, the call: a 28px round play key (white, a dark 13px icon), then the strip, then the time at the right in faint 12.5px tabular figures, the whole length when nothing plays ("6:12"), the playhead's time while it does; only the digit that changed moves.
+- The strip is 28px tall and holds as many bars as its width fits: 2px wide, 2px apart, radius 1, from a 2px dot to 28px. Each bar is one slice of the call: the caller's voice in the text colour (#f2f2f2), the agent's in grey (#8f8f8f), a silence a dot at 22% white. With no recording levels it makes up a believable voice that eases in and out at each turn.
+- Over the strip, a 16px lane of marks at the moments things happened: a 6px grey dot for each action, the amber ring with a point (#f5b544, 11px) for what waits. A mark lights white and grows a third when its row is under the pointer or its moment is playing; a press plays from it.
+- Section "Waits for you" (13px semibold), 22px under the strip. One row: a 20px mark (the amber ring), "Refund €340.00 to Maya" in white 14px medium, under it "Over the agent’s €200.00 limit" in grey 13px, and at the right its time ("1:26") as a quiet key, faint 12.5px, 24px tall, that tints on hover. Under the row, indented to the words, two raised keys of the same width and weight, 40px, radius 12: "Decline", "Refund €340.00".
+- Section "What it did": one row per action, a grey check, the action in the past tense ("Updated Maya’s billing address", "Was 14 Harbour Street"), a small raised Undo key (28px, radius 9) when it can still be taken back, and its time. Rows are 44px at least, divided by a hairline that starts at the words.
+- Section "What was said": lines quoted word for word, each a whole row button: the speaker's name in faint 12.5px ("Maya", "Agent"), the line in grey 13.5px on a 20px line, its time at the right. A press plays that stretch of the call.
+- Every time plays 8 seconds from its moment. While anything plays, the strip's bars drop to 32% and the bars heard since the press light to full; a 2px white playhead with a 2px ring of the card's colour walks the strip at the call's own pace. A quoted line being played gets a 5% white tint, its words light white one by one as they are heard, and its time turns into three 2px bars moving like a level meter. At the end of the stretch the playhead rests 0.9s, then the strip comes back whole.
+- Decided: the pressed key takes the whole row and the other fades, then the pair folds away. After a beat (0.5s) the row settles into a record in the same place: the label becomes "Decided", the ring becomes a green check (#6ee7a0) that draws itself, the words become "Refunded €340.00 to Maya" and "By you at 14:20". A decline becomes a grey check and "Refund declined". The mark on the strip turns into a plain dot.
+- Undone: Undo's room closes, the check turns to a faint undo arrow, the action is struck through in grey and its detail becomes "Undone".
+- Keyboard: the play key; the strip is a slider ("The call", "1:26 of 6:12"): Space or Enter plays and pauses, arrows move 5 seconds, Home and End jump. Then each row's time ("Play from 1:26"), the keys, Undo and each quote. The marks take no Tab stop, since each row's time does the same. When a key the keyboard was on folds away, the keyboard lands on its row's words. A screen reader hears "Refunded €340.00 to Maya." and "Undone: Updated Maya’s billing address."
+- Names of the quiet keys show after 400ms under a resting mouse, at once from the keyboard, never under a finger.
+- On a card under 340px the two answers stack and a quote's name sits above its words.
+
+Motion:
+- The card rises 6px as it arrives (460ms, cubic-bezier(0.23, 1, 0.32, 1)).
+- Words that change in place leave 5px upward in 170ms (cubic-bezier(0.4, 0, 1, 1)) as the new ones rise 5px in 320ms.
+- The picked key spreads in 420ms; the keys fold 380ms later in 320ms on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1)). Undo's room closes the same way.
+- The playhead eases 300ms when it jumps and moves linearly between ticks while playing.
+- With prefers-reduced-motion everything changes at once, the record settles at once, and the meter stands still.
+
+Every summary line can be checked against the call itself, and what waits for a person is never buried under the summary.`,
+  },
 };
 
 export const SLUGS = Object.keys(SOURCES);

@@ -1,0 +1,83 @@
+/* The chat above the box: what the agent said, and what was sent. The scene has a fixed height and the messages stack
+   up from the box, so the box never moves. */
+.ttd {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 456px;
+  height: 340px;
+  text-align: left;
+}
+.ttd-thread {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 14px;
+  min-height: 0;
+  padding: 0 4px 20px;
+  overflow: hidden;
+  /* Older messages fade out at the top instead of being cut. */
+  mask-image: linear-gradient(180deg, transparent, #000 36px);
+}
+
+.ttd-user {
+  flex-shrink: 0;
+  align-self: flex-end;
+  max-width: 82%;
+  padding: 9px 14px;
+  border-radius: 18px 18px 6px 18px;
+  background: rgba(255, 255, 255, 0.09);
+  color: #f2f2f2;
+  font-size: 15px;
+  line-height: 22px;
+  white-space: pre-wrap;
+  animation: ttd-rise 420ms var(--kit-quint) backwards;
+}
+
+/* The agent's words are typed, with a caret. The words still to come are there unseen and hold their room. */
+.ttd-say {
+  flex-shrink: 0;
+  margin: 0;
+  color: #f2f2f2;
+  font-size: 15px;
+  line-height: 24px;
+}
+.ttd-untyped {
+  opacity: 0;
+}
+.ttd-caret {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 1.1em;
+  vertical-align: -0.18em;
+}
+.ttd-caret::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 1px;
+  width: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+@keyframes ttd-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.ttd[data-still='true'] * {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ttd * {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+  }
+}

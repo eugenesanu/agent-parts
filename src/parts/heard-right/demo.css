@@ -1,0 +1,7 @@
+/* The chat column the exchange sits in. */
+.hrd {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  max-width: 456px;
+}

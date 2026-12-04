@@ -546,3 +546,13 @@ export function MicIcon(props: IconProps) {
     </Filled>
   );
 }
+
+/** A card with a second one behind it: things the chat shows. For the sidebar's Results. */
+export function CardsIcon(props: IconProps) {
+  return (
+    <Filled {...props} cuts={<path d="M7.5 13.5H16.5M7.5 17H12.5" />}>
+      <rect x="6" y="3" width="12" height="2.5" rx="1.25" />
+      <rect x="3" y="7" width="18" height="14" rx="3" />
+    </Filled>
+  );
+}

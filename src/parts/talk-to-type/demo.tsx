@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { TalkToType, type Listening } from './talk-to-type';
+import { TalkToType, type Listening, type Pull, type WaveStyle } from './talk-to-type';
 
 import './demo.css';
 
@@ -46,6 +46,8 @@ interface Frame {
   thread: Message[];
   /** For a still picture: how long it has listened. */
   seconds?: number;
+  /** In a film: how far the held mic is dragged. */
+  pull?: Pull;
 }
 
 const OPENED: Message = { id: 1, from: 'agent', text: OPENING };
@@ -182,14 +184,20 @@ export function TalkToTypeDemo({
   view,
   nonce,
   auto,
+  variant,
   frozen = false,
 }: {
   /** "play", or one state: "idle", "listening", "locked", "heard", "sent". */
   view: string;
   /** Change it to play again from the start. */
   nonce: number;
-  /** "talk" holds the mic, lets go, fixes the misheard word and sends; "lock" taps the mic on and off. For a recording. */
+  /**
+   * For a recording. "talk" holds the mic, lets go, fixes the misheard word and sends; "lock" taps the mic on and off;
+   * "edge" holds and lets go with the edge wave; "slide" slides one take away, then slides up to keep the next on.
+   */
   auto?: string;
+  /** "edge" draws the voice along the foot of the box, "inline" in the bar. */
+  variant?: string;
   /** True when the state came from ?state=: draw it with no motion, for a picture. A state picked on the stage stays alive. */
   frozen?: boolean;
 }) {
@@ -250,7 +258,7 @@ export function TalkToTypeDemo({
   );
 
   const lock = useCallback(() => {
-    if (now.current.listening) put({ ...now.current, listening: 'locked' });
+    if (now.current.listening) put({ ...now.current, listening: 'locked', pull: undefined });
   }, [put]);
 
   const stop = useCallback(() => {
@@ -258,15 +266,38 @@ export function TalkToTypeDemo({
     micStop();
     const at = now.current;
     if (!at.listening) return;
-    put({ ...at, listening: null, text: settled(at), take: at.heard > 0 ? at.take + 1 : at.take, heard: 0 });
+    put({
+      ...at,
+      listening: null,
+      text: settled(at),
+      take: at.heard > 0 ? at.take + 1 : at.take,
+      heard: 0,
+      pull: undefined,
+    });
   }, [put, quiet, micStop]);
 
   const discard = useCallback(() => {
     quiet();
     micStop();
     const at = now.current;
-    put({ ...at, listening: null, text: at.base, heard: 0 });
+    put({ ...at, listening: null, text: at.base, heard: 0, pull: undefined });
   }, [put, quiet, micStop]);
+
+  /** A finger on the held mic, moving from where it went down to `to`, in `ms`: quick off the mark, then slower. */
+  const drag = useCallback(
+    (from: number, to: Pull, ms: number) => {
+      const steps = Math.round(ms / 16);
+      for (let step = 1; step <= steps; step++) {
+        later(from + (step * ms) / steps, () => {
+          const at = now.current;
+          if (at.listening !== 'held') return;
+          const eased = 1 - (1 - step / steps) ** 2;
+          put({ ...at, pull: { x: to.x * eased, y: to.y * eased } });
+        });
+      }
+    },
+    [later, put],
+  );
 
   const send = useCallback(
     (text: string) => {
@@ -292,11 +323,27 @@ export function TalkToTypeDemo({
     };
     if (state || !auto) return stopAll;
     const press = 1500;
+    const allWords = (TAKES[0].length + 1) * WORD_MS + SETTLE_MS;
     if (auto === 'lock') {
       later(press, () => listen(now.current));
       later(press + 140, lock);
-      const all = press + (TAKES[0].length + 1) * WORD_MS + SETTLE_MS;
-      later(all + 900, stop);
+      later(press + allWords + 900, stop);
+    } else if (auto === 'edge') {
+      // Pressed early and held long, so the ribbon has time to wander and settle in a pause.
+      later(600, () => listen(now.current));
+      later(600 + allWords + 3400, stop);
+    } else if (auto === 'slide') {
+      // Held, then slid left past the line and let go: the take is gone, the box is as it was.
+      const first = 1200;
+      later(first, () => listen(now.current));
+      drag(first + 1800, { x: -130, y: 0 }, 650);
+      later(first + 3050, discard);
+      // Held again, then slid up to the lock: it keeps listening with no hand on it, until a tap stops it.
+      const second = first + 3950;
+      later(second, () => listen(now.current));
+      drag(second + 900, { x: 0, y: -60 }, 420);
+      later(second + 1400, lock);
+      later(second + allWords + 700, stop);
     } else {
       later(press, () => listen(now.current));
       const letGo = press + (TAKES[0].length + 1) * WORD_MS + SETTLE_MS + 500;
@@ -315,9 +362,11 @@ export function TalkToTypeDemo({
       later(letGo + 2600, () => send(now.current.text));
     }
     return stopAll;
-  }, [state, nonce, auto, clear, quiet, later, put, listen, lock, stop, send]);
+  }, [state, nonce, auto, clear, quiet, later, put, listen, lock, stop, discard, drag, send]);
 
   const live = !auto && !frozen;
+  // The edge film shows the edge wave whatever is picked on the stage.
+  const waveStyle: WaveStyle = auto === 'edge' || variant !== 'inline' ? 'edge' : 'inline';
   const box = frame.listening ? spoken(frame) : { value: frame.text, guess: '' };
 
   return (
@@ -353,6 +402,8 @@ export function TalkToTypeDemo({
         onDiscard={discard}
         onSend={send}
         level={micLevel}
+        waveStyle={waveStyle}
+        pull={frame.pull}
         still={still}
         stillAt={frame.seconds}
       />

@@ -1,0 +1,745 @@
+'use client';
+
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type FocusEvent,
+  type KeyboardEvent,
+} from 'react';
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Copy, Square, Undo2 } from 'lucide-react';
+
+import './draft-send.css';
+
+/** Where the email stands. `sending` while the app hands it over, `sent` while it can still be undone. */
+export type DraftSendState = 'draft' | 'sending' | 'sent' | 'done';
+
+export interface DraftRecipient {
+  name: string;
+  address: string;
+}
+
+export interface DraftTweak {
+  id: string;
+  /** The chip, for example "Shorter". */
+  label: string;
+  /** What the row says while the rewrite arrives, for example "Making it shorter". */
+  working: string;
+}
+
+export interface DraftSendProps {
+  to: DraftRecipient;
+  subject: string;
+  /** Give it to keep the subject yourself. Without it the part keeps the person's changes. */
+  onSubjectChange?: (subject: string) => void;
+  /** Every version of the email's words, oldest first. While `rewriting` is set, the newest is still arriving. */
+  versions: string[];
+  /** Which version is shown, counted from 1. Leave out to let the part keep it: a new version is then shown at once. */
+  version?: number;
+  onVersion?: (version: number) => void;
+  /** The person changed the words of a version. Without it the part keeps their changes. */
+  onBodyChange?: (version: number, body: string) => void;
+  /** The quick rewrites offered under the words. */
+  tweaks?: DraftTweak[];
+  /** Add a new version at the end, show it, and set `rewriting` while its words arrive. */
+  onTweak?: (id: string) => void;
+  /** The tweak whose rewrite is arriving into the newest version. */
+  rewriting?: string | null;
+  onStop?: () => void;
+  state: DraftSendState;
+  /** Called with nothing to check: the part has already made sure there are words and no rewrite is running. */
+  onSend?: () => void;
+  onUndo?: () => void;
+  /** The undo window ran out: the email has gone for good. */
+  onKeep?: () => void;
+  /** Give it to do the copying yourself. */
+  onCopy?: (text: string) => void;
+  /** When it went, as the app formats it, for example "14:02". */
+  sentAt?: string;
+  /** Length of the undo window. */
+  seconds?: number;
+  /** Draws one moment with no motion and no clock, for a picture or a docs page. */
+  still?: boolean;
+  /** Seconds left to undo, in a still picture. */
+  stillAt?: number;
+  /** Whether the words start open for typing, for a picture. */
+  defaultEditing?: boolean;
+  words?: Partial<typeof WORDS>;
+}
+
+const WORDS = {
+  to: 'To',
+  subject: 'Subject',
+  body: 'Email text',
+  tweaks: [
+    { id: 'shorter', label: 'Shorter', working: 'Making it shorter' },
+    { id: 'warmer', label: 'Warmer', working: 'Making it warmer' },
+    { id: 'formal', label: 'More formal', working: 'Making it more formal' },
+  ] as DraftTweak[],
+  stop: 'Stop',
+  copy: 'Copy',
+  copied: 'Copied',
+  send: 'Send',
+  sending: 'Sending…',
+  undo: 'Undo',
+  view: 'View',
+  hide: 'Hide',
+  empty: 'Write something first',
+  busy: 'Still writing: wait, or stop it',
+  versions: 'Versions',
+  earlier: 'Earlier version',
+  later: 'Later version',
+  first: 'No earlier version',
+  last: 'No later version',
+  of: 'of',
+  version: (version: number, versions: number) => `Version ${version} of ${versions}`,
+  sentTo: (name: string) => `Sent to ${name}`,
+  /** Read once by screen readers when the window opens, in place of a ticking clock. */
+  window: (seconds: number) => `Undo available for ${seconds} seconds`,
+  undone: 'Not sent. The draft is back',
+};
+
+/** How long the check stands in for the copy icon, in ms. */
+const COPIED_MS = 1500;
+const TICK_MS = 50;
+/** How long the words' room takes to settle on a new height, in ms. */
+const GLIDE_MS = 320;
+
+/** Copies with the Clipboard API, and the old way where that is not allowed. Says whether it worked. */
+function copyText(text: string): Promise<boolean> {
+  const oldWay = () => {
+    const focused = document.activeElement;
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0';
+    document.body.appendChild(area);
+    area.select();
+    try {
+      return document.execCommand('copy');
+    } catch {
+      return false;
+    } finally {
+      document.body.removeChild(area);
+      if (focused instanceof HTMLElement) focused.focus({ preventScroll: true });
+    }
+  };
+  if (navigator.clipboard?.writeText) {
+    return navigator.clipboard
+      .writeText(text)
+      .then(() => true)
+      .catch(oldWay);
+  }
+  return Promise.resolve(oldWay());
+}
+
+/** A number that changes: only it moves, in from below going up and from above going down. The first draw stays put. */
+function Roll({ value }: { value: number }) {
+  const [roll, setRoll] = useState({ value, gone: null as number | null, way: 1, turn: 0 });
+  if (roll.value !== value) {
+    setRoll({ value, gone: roll.value, way: value > roll.value ? 1 : -1, turn: roll.turn + 1 });
+  }
+  return (
+    <span className="ds-roll" style={{ '--ds-way': roll.way } as CSSProperties}>
+      {roll.gone !== null && (
+        <span
+          key={`gone-${roll.turn}`}
+          className="ds-roll-gone"
+          onAnimationEnd={() => setRoll((now) => ({ ...now, gone: null }))}
+        >
+          {roll.gone}
+        </span>
+      )}
+      <span key={roll.turn} className={roll.turn > 0 ? 'ds-roll-now' : undefined}>
+        {value}
+      </span>
+    </span>
+  );
+}
+
+const fill = (index: number) => ({ '--ds-i': index }) as CSSProperties;
+
+export function DraftSend({
+  to,
+  subject,
+  onSubjectChange,
+  versions,
+  version,
+  onVersion,
+  onBodyChange,
+  tweaks,
+  onTweak,
+  rewriting = null,
+  onStop,
+  state,
+  onSend,
+  onUndo,
+  onKeep,
+  onCopy,
+  sentAt,
+  seconds = 5,
+  still = false,
+  stillAt,
+  defaultEditing = false,
+  words: ownWords,
+}: DraftSendProps) {
+  const words = { ...WORDS, ...ownWords };
+  const tweakList = tweaks ?? words.tweaks;
+  const count = Math.max(versions.length, 1);
+
+  const [own, setOwn] = useState(count);
+  // Left to itself, the part shows each new version as it arrives.
+  const [seen, setSeen] = useState(count);
+  if (seen !== count) {
+    setSeen(count);
+    if (count > seen) setOwn(count);
+  }
+  const shown = Math.min(Math.max(version ?? own, 1), count);
+
+  const [edits, setEdits] = useState<Record<number, string>>({});
+  const [ownSubject, setOwnSubject] = useState(subject);
+  const text = onBodyChange ? (versions[shown - 1] ?? '') : (edits[shown] ?? versions[shown - 1] ?? '');
+  const subjectShown = onSubjectChange ? subject : ownSubject;
+
+  const drafting = state === 'draft';
+  // The shown version is the one still arriving: it cannot be typed into, and the email cannot go yet.
+  const writing = Boolean(rewriting) && shown === count;
+  const canEdit = drafting && !writing;
+  const working = tweakList.find((tweak) => tweak.id === rewriting)?.working ?? '';
+
+  const [editing, setEditing] = useState(defaultEditing);
+  const [say, setSay] = useState<'empty' | 'busy' | null>(null);
+  // The last thing said stays in the fold while its room closes.
+  const [lastSay, setLastSay] = useState<'empty' | 'busy'>('empty');
+  const [copied, setCopied] = useState(false);
+  const [viewing, setViewing] = useState(false);
+  const [arrival, setArrival] = useState<'swap' | undefined>(undefined);
+
+  // What the shown version said before a rewrite began: it fades and keeps its room until the new words are out.
+  const [kept, setKept] = useState({ writing, text });
+  if (kept.writing !== writing) setKept({ writing, text: writing ? kept.text : text });
+  else if (!writing && kept.text !== text) setKept({ writing, text });
+  const ghost = writing ? kept.text : null;
+
+  // One line for screen readers, said once on each change.
+  const [said, setSaid] = useState('');
+  const place = `${shown}/${count}`;
+  const [lastPlace, setLastPlace] = useState(place);
+  const [lastRewriting, setLastRewriting] = useState(rewriting);
+  const [lastState, setLastState] = useState(state);
+  if (lastPlace !== place) {
+    setLastPlace(place);
+    setSaid(words.version(shown, count));
+  }
+  if (lastRewriting !== rewriting) {
+    setLastRewriting(rewriting);
+    setSaid(rewriting ? working : words.version(shown, count));
+    if (!rewriting && say === 'busy') setSay(null);
+  }
+  if (lastState !== state) {
+    setLastState(state);
+    setSay(null);
+    if (state !== 'done') setViewing(false);
+    if (state === 'sending') setSaid(words.sending);
+    else if (state === 'sent') setSaid(`${words.sentTo(to.name)}. ${words.window(seconds)}`);
+    else if (state === 'draft' && (lastState === 'sent' || lastState === 'sending')) setSaid(words.undone);
+  }
+
+  // The undo window: its clock stops while the pointer or the keyboard is on the card.
+  const full = seconds * 1000;
+  const [left, setLeft] = useState(still && stillAt !== undefined ? stillAt * 1000 : full);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const counting = state === 'sent';
+  const keep = useRef(onKeep);
+  useLayoutEffect(() => {
+    keep.current = onKeep;
+  });
+
+  const root = useRef<HTMLDivElement>(null);
+  const field = useRef<HTMLTextAreaElement>(null);
+  const bodyBox = useRef<HTMLDivElement>(null);
+  const sendKey = useRef<HTMLButtonElement>(null);
+  const stopKey = useRef<HTMLButtonElement>(null);
+  const firstChip = useRef<HTMLButtonElement>(null);
+  const line = useRef<HTMLDivElement>(null);
+  const copyTimer = useRef<number | undefined>(undefined);
+  // What held focus, and in which part of the card, kept when the control is taken out from under it.
+  const held = useRef<{ el: HTMLElement; zone: string } | null>(null);
+  const glideFrom = useRef<number | null>(null);
+  const writingHeight = useRef<number | null>(null);
+  const wasRewriting = useRef(rewriting);
+  const endGlide = useRef<() => void>(() => {});
+
+  useEffect(
+    () => () => {
+      window.clearTimeout(copyTimer.current);
+      endGlide.current();
+    },
+    [],
+  );
+
+  useLayoutEffect(() => {
+    if (defaultEditing && !still && field.current) {
+      const box = field.current;
+      box.focus({ preventScroll: true });
+      box.setSelectionRange(box.value.length, box.value.length);
+    }
+    // Only for the first draw: a picture or a stage that opens on the words being typed into.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (counting && !still) setLeft(full);
+  }, [counting, still, full]);
+
+  const paused = hovered || focused;
+  useEffect(() => {
+    if (!counting || paused || still) return;
+    let last = performance.now();
+    const timer = window.setInterval(() => {
+      const now = performance.now();
+      const step = now - last;
+      last = now;
+      setLeft((value) => Math.max(0, value - step));
+    }, TICK_MS);
+    return () => window.clearInterval(timer);
+  }, [counting, paused, still]);
+
+  useEffect(() => {
+    if (counting && !still && left <= 0) keep.current?.();
+  }, [counting, still, left]);
+
+  // The words' room settles on its new height when a version is swapped in or a rewrite ends shorter, instead of
+  // jumping. The two heights are only known once drawn, so this is the one height the part animates by hand.
+  useLayoutEffect(() => {
+    const box = bodyBox.current;
+    const ended = Boolean(wasRewriting.current) && !rewriting;
+    wasRewriting.current = rewriting;
+    if (!box) return;
+    let from = glideFrom.current;
+    glideFrom.current = null;
+    if (ended && shown === count && from === null) from = writingHeight.current;
+    if (writing) writingHeight.current = box.offsetHeight;
+    if (from === null || still) return;
+    endGlide.current();
+    const to = box.offsetHeight;
+    if (Math.abs(to - from) < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    box.style.height = `${from}px`;
+    box.style.overflow = 'clip';
+    void box.offsetHeight;
+    box.style.transition = `height ${GLIDE_MS}ms var(--ds-drawer)`;
+    box.style.height = `${to}px`;
+    let timer = 0;
+    const end = () => {
+      window.clearTimeout(timer);
+      box.style.removeProperty('height');
+      box.style.removeProperty('overflow');
+      box.style.removeProperty('transition');
+      endGlide.current = () => {};
+    };
+    timer = window.setTimeout(end, GLIDE_MS + 40);
+    endGlide.current = end;
+  });
+
+  // A control that leaves takes focus with it only to the next thing on the card, never to the page.
+  useLayoutEffect(() => {
+    const card = root.current;
+    const was = held.current;
+    if (!card || still || !was) return;
+    if (was.el.isConnected && was.el.closest('[inert]') === null) return;
+    const active = document.activeElement;
+    // Focus the person has already taken elsewhere stays there.
+    if (active && active !== document.body && !card.contains(active)) return;
+    const where = was.zone;
+    const target =
+      state === 'sent' || state === 'done'
+        ? line.current
+        : state === 'sending'
+          ? sendKey.current
+          : rewriting
+            ? stopKey.current
+            : where === 'tools'
+              ? firstChip.current
+              : where === 'foot'
+                ? sendKey.current
+                : field.current;
+    target?.focus({ preventScroll: true });
+    if (target === field.current && field.current) {
+      field.current.setSelectionRange(field.current.value.length, field.current.value.length);
+    }
+  }, [state, rewriting, still]);
+
+  const sayIt = (what: 'empty' | 'busy') => {
+    setSay(what);
+    setLastSay(what);
+    setSaid(words[what]);
+  };
+
+  const send = () => {
+    if (state !== 'draft') return;
+    if (rewriting) {
+      sayIt('busy');
+      stopKey.current?.focus({ preventScroll: true });
+      return;
+    }
+    if (!text.trim()) {
+      sayIt('empty');
+      field.current?.focus({ preventScroll: true });
+      return;
+    }
+    setSay(null);
+    onSend?.();
+  };
+
+  const go = (target: number) => {
+    if (target < 1 || target > count || target === shown) return;
+    glideFrom.current = bodyBox.current?.offsetHeight ?? null;
+    setArrival('swap');
+    if (version === undefined) setOwn(target);
+    onVersion?.(target);
+  };
+
+  const change = (body: string) => {
+    if (onBodyChange) onBodyChange(shown, body);
+    else setEdits((now) => ({ ...now, [shown]: body }));
+    if (say === 'empty' && body.trim()) setSay(null);
+  };
+
+  const copy = () => {
+    if (copied) return;
+    const show = (worked: boolean) => {
+      if (!worked) return;
+      setCopied(true);
+      setSaid(words.copied);
+      copyTimer.current = window.setTimeout(() => setCopied(false), COPIED_MS);
+    };
+    if (onCopy) {
+      onCopy(text);
+      show(true);
+    } else {
+      copyText(text).then(show);
+    }
+  };
+
+  const onFieldKey = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key === 'Enter' && (event.metaKey || event.ctrlKey) && !event.nativeEvent.isComposing) {
+      event.preventDefault();
+      send();
+    }
+  };
+
+  const onSwitchKey = (event: KeyboardEvent<HTMLSpanElement>) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    go(shown + (event.key === 'ArrowLeft' ? -1 : 1));
+  };
+
+  const onFocus = (event: FocusEvent<HTMLDivElement>) => {
+    const zone = event.target.closest('[data-zone]')?.getAttribute('data-zone') ?? 'other';
+    held.current = { el: event.target, zone };
+    setFocused(event.target.matches(':focus-visible'));
+  };
+  const onBlur = (event: FocusEvent<HTMLDivElement>) => {
+    if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) return;
+    setFocused(false);
+    // A control taken away or folded shut loses focus too: that is not the person leaving the card.
+    if (event.target.isConnected && event.target.closest('[inert]') === null) held.current = null;
+  };
+
+  const view =
+    state === 'draft' ? (rewriting ? 'rewriting' : editing && canEdit ? 'editing' : 'draft') : (state as string);
+  const atFirst = shown === 1;
+  const atLast = shown === count;
+  const open = state !== 'done';
+  const keys = state === 'draft' || state === 'sending';
+  const showing = state === 'done' && viewing;
+
+  const who = (
+    <span className="ds-who">
+      <span className="ds-name">{to.name}</span>
+      <span className="ds-address">{to.address}</span>
+    </span>
+  );
+
+  return (
+    <div
+      ref={root}
+      className="ds"
+      data-state={view}
+      data-still={still}
+      onPointerEnter={(event) => {
+        if (event.pointerType === 'mouse') setHovered(true);
+      }}
+      onPointerLeave={() => setHovered(false)}
+      onFocus={onFocus}
+      onBlur={onBlur}
+    >
+      <div className="ds-fold" data-open={open} inert={!open}>
+        <div className="ds-fold-in" data-wide="true">
+          <div className="ds-row ds-fill" style={fill(0)}>
+            <span className="ds-label">{words.to}</span>
+            {who}
+          </div>
+          <SubjectRow
+            label={words.subject}
+            value={subjectShown}
+            editable={drafting}
+            onChange={(value) => (onSubjectChange ? onSubjectChange(value) : setOwnSubject(value))}
+          />
+          <div className="ds-rule ds-fill" style={fill(1)} />
+
+          <div
+            ref={bodyBox}
+            className="ds-body ds-fill"
+            style={fill(2)}
+            aria-busy={writing || undefined}
+            data-zone="body"
+          >
+            <div
+              className="ds-page"
+              data-edit={canEdit}
+              data-editing={canEdit && editing}
+              onClick={(event) => {
+                if (event.target === event.currentTarget) field.current?.focus();
+              }}
+            >
+              {canEdit ? (
+                <>
+                  <span className="ds-size" aria-hidden>
+                    {`${text} `}
+                  </span>
+                  <textarea
+                    key={shown}
+                    ref={field}
+                    className="ds-field ds-text"
+                    data-arrival={arrival}
+                    value={text}
+                    rows={1}
+                    aria-label={words.body}
+                    aria-invalid={say === 'empty' || undefined}
+                    onChange={(event) => change(event.target.value)}
+                    onKeyDown={onFieldKey}
+                    onFocus={() => setEditing(true)}
+                    onBlur={() => setEditing(false)}
+                  />
+                </>
+              ) : (
+                <>
+                  {ghost !== null && (
+                    <div className="ds-ghost" aria-hidden>
+                      {ghost}
+                    </div>
+                  )}
+                  <div key={shown} className="ds-text" data-arrival={arrival}>
+                    {text}
+                    {writing && <span className="ds-caret" aria-hidden />}
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+
+          <div className="ds-fold" data-open={drafting} inert={!drafting}>
+            <div className="ds-fold-in">
+              <div className="ds-fold" data-open={say !== null}>
+                <div className="ds-fold-in">
+                  <div className="ds-say">{words[lastSay]}</div>
+                </div>
+              </div>
+              <div className="ds-tools ds-fill" style={fill(3)} data-zone="tools">
+                {rewriting ? (
+                  <div key="busy" className="ds-busy">
+                    <span className="ds-working">{working}</span>
+                    <button ref={stopKey} type="button" className="ds-key ds-stop" data-size="small" onClick={onStop}>
+                      <Square aria-hidden />
+                      {words.stop}
+                    </button>
+                  </div>
+                ) : (
+                  <div key="tweaks" className="ds-tweaks">
+                    {tweakList.map((tweak, index) => (
+                      <button
+                        key={tweak.id}
+                        ref={index === 0 ? firstChip : undefined}
+                        type="button"
+                        className="ds-chip"
+                        onClick={() => {
+                          setSay(null);
+                          onTweak?.(tweak.id);
+                        }}
+                      >
+                        {tweak.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {count > 1 && (
+                  <span
+                    className="ds-switch"
+                    role="group"
+                    aria-label={words.version(shown, count)}
+                    onKeyDown={onSwitchKey}
+                  >
+                    {/* A chevron with nowhere to go stays in its place, dimmed on purpose, and its name says why. */}
+                    <button
+                      type="button"
+                      className="ds-icon"
+                      data-step="-1"
+                      aria-label={atFirst ? words.first : words.earlier}
+                      data-tip={atFirst ? words.first : words.earlier}
+                      aria-disabled={atFirst || undefined}
+                      onClick={() => go(shown - 1)}
+                    >
+                      <ChevronLeft />
+                    </button>
+                    <span className="ds-count" aria-hidden>
+                      <Roll value={shown} /> {words.of} <Roll value={count} />
+                    </span>
+                    <button
+                      type="button"
+                      className="ds-icon"
+                      data-step="1"
+                      aria-label={atLast ? words.last : words.later}
+                      data-tip={atLast ? words.last : words.later}
+                      aria-disabled={atLast || undefined}
+                      onClick={() => go(shown + 1)}
+                    >
+                      <ChevronRight />
+                    </button>
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* The room above the foot. Once sent, the time left to undo runs along it. */}
+          <div className="ds-gap">
+            <div className="ds-clock" data-on={counting} aria-hidden>
+              <span style={{ '--ds-left': Math.max(0, Math.min(1, left / full)) } as CSSProperties} />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="ds-foot ds-fill" style={fill(4)} data-zone="foot">
+        {keys ? (
+          <div className="ds-keys">
+            <button type="button" className="ds-key" onClick={copy}>
+              <span className="ds-glyphs">
+                <Copy className="ds-glyph" data-on={!copied} aria-hidden />
+                <Check className="ds-glyph ds-done" data-on={copied} aria-hidden />
+              </span>
+              {words.copy}
+            </button>
+            {/* Once pressed, the key says the email is going, and stays white: it is not switched off. */}
+            <button
+              ref={sendKey}
+              type="button"
+              className="ds-key"
+              data-main="true"
+              aria-busy={state === 'sending' || undefined}
+              onClick={send}
+            >
+              <span key={state} className="ds-swap">
+                {state === 'sending' ? words.sending : words.send}
+              </span>
+            </button>
+          </div>
+        ) : (
+          <div className="ds-line">
+            <svg className="ds-mark" viewBox="0 0 16 16" aria-hidden>
+              <path className="ds-check" d="M3.6 8.3l2.7 2.7 5.6-5.9" />
+            </svg>
+            {/* The words the status line has said: focus lands here when the key under the pointer goes. */}
+            <div ref={line} className="ds-said" tabIndex={-1}>
+              <span className="ds-said-words">{words.sentTo(to.name)}</span>
+              {state === 'done' && sentAt && <span className="ds-when">{sentAt}</span>}
+            </div>
+            {state === 'sent' ? (
+              <button key="undo" type="button" className="ds-key" data-size="small" onClick={onUndo}>
+                <span className="ds-swap">
+                  <Undo2 aria-hidden />
+                  {words.undo}
+                </span>
+              </button>
+            ) : (
+              <button
+                key="view"
+                type="button"
+                className="ds-key"
+                data-size="small"
+                aria-expanded={viewing}
+                onClick={() => setViewing((now) => !now)}
+              >
+                <span className="ds-swap">
+                  {viewing ? words.hide : words.view}
+                  <ChevronDown className="ds-chevron" aria-hidden />
+                </span>
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Once gone, the email opens under the line that says so. */}
+      <div className="ds-fold" data-open={showing} inert={!showing}>
+        <div className="ds-fold-in" data-wide="true">
+          <div className="ds-view">
+            <div className="ds-row">
+              <span className="ds-label">{words.to}</span>
+              {who}
+            </div>
+            <div className="ds-row">
+              <span className="ds-label">{words.subject}</span>
+              <span className="ds-subject-text">{subjectShown}</span>
+            </div>
+            <div className="ds-rule" />
+            <div className="ds-body">
+              <div className="ds-page">
+                <div className="ds-text">{text}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <span className="ds-sr" role="status">
+        {said}
+      </span>
+    </div>
+  );
+}
+
+/** The subject: plain words at rest, a sunk box under the pointer and while typing. */
+function SubjectRow({
+  label,
+  value,
+  editable,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  editable: boolean;
+  onChange: (value: string) => void;
+}) {
+  const id = useId();
+  return (
+    <div className="ds-row ds-fill" style={fill(1)}>
+      <label className="ds-label" htmlFor={id}>
+        {label}
+      </label>
+      <input
+        id={id}
+        className="ds-subject"
+        value={value}
+        readOnly={!editable}
+        onChange={(event) => onChange(event.target.value)}
+      />
+    </div>
+  );
+}

@@ -1,0 +1,470 @@
+/* Options side by side: the same facts in the same rows, one column per option, one Pick key under each. */
+
+.op {
+  --op-surface: #1b1b1b;
+  --op-text: #f2f2f2;
+  --op-soft: rgba(214, 214, 214, 0.62);
+  --op-faint: rgba(255, 255, 255, 0.5);
+  --op-hair: rgba(255, 255, 255, 0.07);
+  /* What arrives or settles: fast off the mark, then a long soft landing. */
+  --op-out: var(--kit-quint);
+  /* Room that opens or closes. */
+  --op-drawer: var(--kit-drawer);
+  /* What leaves is short and starts at once. */
+  --op-leave: var(--kit-exit);
+
+  width: 100%;
+  max-width: 600px;
+  color: var(--op-text);
+  font-size: 14px;
+  line-height: 20px;
+  text-align: left;
+  /* The layout answers the card's own width, not the window's. */
+  container-type: inline-size;
+}
+
+.op-card {
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--op-surface);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  animation: op-in 460ms var(--op-out) backwards;
+}
+
+.op-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 24px;
+}
+.op-detail {
+  margin-top: 2px;
+  color: var(--op-soft);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/* The table ------------------------------------------------------------------- */
+
+/* One grid for every row, so a value always stands level with its label and its neighbours. The columns are set
+   inline (a label column, then 1fr per option), and a pick takes the others to 0fr: the picked one takes their room. */
+.op-grid {
+  --op-label: 104px;
+  display: grid;
+  margin-top: 14px;
+  transition: grid-template-columns 440ms var(--op-drawer) 60ms;
+}
+.op[data-state='compare'] .op-grid {
+  transition-delay: 0ms;
+}
+.op-row {
+  display: contents;
+}
+
+.op-cell {
+  position: relative;
+  z-index: 1;
+  grid-column: var(--op-c);
+  grid-row: var(--op-r);
+  min-width: 0;
+  padding: 0 10px;
+  /* The card fills from the top: the names, then each row, the keys last. */
+  animation: op-in 380ms var(--op-out) calc(120ms + var(--op-i) * 60ms) backwards;
+  transition:
+    opacity 320ms var(--op-out) 200ms,
+    padding 440ms var(--op-drawer);
+}
+/* A column that folds away is gone before its room is, its padding with it, so nothing is left beside the pick. */
+.op-cell[data-gone='true'] {
+  overflow: hidden;
+  padding-right: 0;
+  padding-left: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 140ms var(--op-leave),
+    padding 440ms var(--op-drawer) 60ms;
+}
+.op-corner {
+  padding: 0;
+}
+
+/* The column under the pointer or the keyboard, lifted a little so the eye can read down it. */
+.op-lit {
+  grid-column: var(--op-c);
+  grid-row: 1 / span var(--op-rows);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.035);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.035);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--kit-hover) ease;
+}
+.op-lit[data-on='true'] {
+  opacity: 1;
+}
+
+/* A column's head: the agent's mark, the name, the price. */
+.op-head {
+  padding-top: 10px;
+  padding-bottom: 14px;
+}
+.op-tag {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--op-drawer);
+}
+.op[data-tags='true'] .op-tag {
+  grid-template-rows: 1fr;
+}
+.op-tag-in {
+  min-height: 0;
+  overflow: hidden;
+}
+.op-tag-room {
+  height: 24px;
+  margin-bottom: 10px;
+}
+.op-pill {
+  display: inline-block;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--op-text);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  white-space: nowrap;
+}
+.op-name {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.op-icon {
+  display: grid;
+  flex-shrink: 0;
+  color: var(--op-soft);
+}
+.op-icon svg {
+  width: 16px;
+  height: 16px;
+}
+.op-price {
+  margin-top: 4px;
+  color: var(--op-soft);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 28px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition: color 300ms ease;
+}
+
+/* A fact: its label in the first column, one value per option. Rows are divided by a hairline. */
+.op-label,
+.op-value {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  border-top: 1px solid var(--op-hair);
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+.op-label {
+  padding: 0 12px 0 0;
+  color: var(--op-soft);
+}
+.op-value {
+  color: var(--op-soft);
+  font-variant-numeric: tabular-nums;
+  transition:
+    color 300ms ease,
+    opacity 320ms var(--op-out) 200ms,
+    padding 440ms var(--op-drawer);
+}
+.op-value-words {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The best in each row reads first: white and a shade heavier. A screen reader hears "best" after it. */
+.op-value[data-best='true'],
+.op-price[data-best='true'] {
+  color: var(--op-text);
+}
+.op-value[data-best='true'] {
+  font-weight: 500;
+}
+/* Once one is picked there is nothing left to compare: its facts are all plain. */
+.op[data-state='picked'] .op-value,
+.op[data-state='picked'] .op-price {
+  color: var(--op-text);
+}
+
+/* The keys: one per column, the same weight, so the layout never pushes toward one. */
+.op-keys {
+  padding-top: 14px;
+  padding-bottom: 10px;
+}
+.op-key {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 168px;
+  height: 40px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  color: var(--op-text);
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease,
+    transform 160ms var(--op-out);
+}
+@media (hover: hover) {
+  .op-key:hover {
+    background-color: rgba(255, 255, 255, 0.13);
+  }
+}
+/* A press is answered at once: the key sinks a little and its shadow closes up. */
+.op-key:active {
+  transform: var(--kit-press-key);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 1px rgba(0, 0, 0, 0.25),
+    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+}
+.op-key:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+/* What Change does, as its name: after a 400ms rest under a mouse, at once from the keyboard, never under a finger. */
+.op-key[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  z-index: 5;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #0c0c0c;
+  box-shadow:
+    0 0 0 1px #3a3a3a,
+    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  color: var(--op-text);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 3px);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .op-key[data-tip]:hover::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    transition:
+      opacity 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
+      transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms);
+  }
+}
+.op-key[data-tip]:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* Words that change: a new React key replays this. */
+.op-swap {
+  display: block;
+  animation: op-tick 320ms var(--op-out) both;
+}
+
+/* Under the table ------------------------------------------------------------- */
+
+.op-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--op-drawer);
+}
+.op-fold[data-open='true'] {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+/* Leaving, the words fade in 140ms while the room closes in 320ms, so they are gone before it is. */
+.op-fold-in {
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease;
+}
+.op-fold[data-open='true'] > .op-fold-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 320ms var(--op-out) 220ms,
+    transform 440ms var(--op-out) 220ms;
+}
+
+/* What the agent does next, once a pick is made. */
+.op-next {
+  margin: 0;
+  padding-top: 12px;
+  color: var(--op-soft);
+  font-size: 13.5px;
+  line-height: 20px;
+}
+
+/* Why the agent leans to one: a quiet sentence under the card, on the card's text edge, after the keys. */
+.op-why-words {
+  margin: 0;
+  padding: 12px 20px 0;
+  color: var(--op-soft);
+  font-size: 13px;
+  line-height: 20px;
+}
+.op[data-state='compare'] .op-why-words {
+  animation: op-in 380ms var(--op-out) calc(120ms + var(--op-i) * 60ms) backwards;
+}
+
+.op-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A narrow card: the labels go over their row, as small captions, and the three values sit side by side under them. */
+@container (max-width: 479px) {
+  .op-grid {
+    --op-label: 0px;
+    margin: 12px -6px 0;
+  }
+  .op-cell {
+    grid-row: var(--op-rn);
+    padding: 0 6px;
+  }
+  .op-lit {
+    display: none;
+  }
+  .op-head {
+    padding-top: 0;
+    padding-bottom: 12px;
+  }
+  .op-name {
+    gap: 6px;
+    font-size: 13.5px;
+  }
+  .op-price {
+    margin-top: 2px;
+    font-size: 17px;
+    letter-spacing: -0.015em;
+    line-height: 24px;
+  }
+  /* The caption runs over the whole row; its hairline keeps to the card's text edges. */
+  .op-label {
+    grid-column: 1 / -1;
+    min-height: 0;
+    padding: 9px 6px 3px;
+    border-top: 0;
+    font-size: 12px;
+    line-height: 18px;
+  }
+  .op-label::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 6px;
+    left: 6px;
+    height: 1px;
+    background: var(--op-hair);
+  }
+  .op-value {
+    min-height: 0;
+    padding-bottom: 9px;
+    border-top: 0;
+    font-size: 13px;
+    line-height: 18px;
+  }
+  .op-keys {
+    padding-top: 12px;
+    padding-bottom: 6px;
+  }
+  .op-key {
+    padding: 0 8px;
+  }
+}
+
+@keyframes op-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes op-tick {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+
+/* A picture: no motion. */
+.op[data-still='true'],
+.op[data-still='true'] *,
+.op[data-still='true'] *::before,
+.op[data-still='true'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .op,
+  .op *,
+  .op *::before,
+  .op *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}
+/* Reduced motion takes the movement away, not the waits that mean something: a name still waits for a resting pointer. */
+@media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) {
+  .op-key[data-tip]:hover::after {
+    transition-delay: var(--kit-tip-wait, 400ms) !important;
+  }
+}

@@ -193,6 +193,21 @@ const MemoryNoticeDemo = dynamic(
 const SidePanelDemo = dynamic(
   loader('side-panel', () => import('@/parts/side-panel/demo').then((mod) => mod.SidePanelDemo)),
 );
+const DraftSendDemo = dynamic(
+  loader('draft-to-send', () => import('@/parts/draft-send/demo').then((mod) => mod.DraftSendDemo)),
+);
+const SideOptionsDemo = dynamic(
+  loader('options-side-by-side', () => import('@/parts/side-options/demo').then((mod) => mod.SideOptionsDemo)),
+);
+const ChatFormDemo = dynamic(
+  loader('form-in-chat', () => import('@/parts/chat-form/demo').then((mod) => mod.ChatFormDemo)),
+);
+const PickTimeDemo = dynamic(
+  loader('pick-a-time', () => import('@/parts/pick-time/demo').then((mod) => mod.PickTimeDemo)),
+);
+const RecordCardDemo = dynamic(
+  loader('record-card', () => import('@/parts/record-card/demo').then((mod) => mod.RecordCardDemo)),
+);
 
 /** Starts loading a part's demo before its page opens, so following a link to it draws at once. */
 export function preloadPart(slug: string) {
@@ -1442,7 +1457,7 @@ export const PARTS: Record<string, Part> = {
   'talk-to-type': {
     name: 'Talk to type',
     blurb:
-      'Hold the mic and talk: the words land in the box as you say them, with a live wave under them. Nothing is sent until you have read them and fixed what was misheard.',
+      'Hold the mic and talk: the words land in the box as you say them, and your voice runs along its edge. Slide away to throw a take out, slide up to keep it listening. Nothing is sent until you have read the words and fixed what was misheard.',
     Demo: TalkToTypeDemo,
     states: [
       { id: 'idle', label: 'Waiting' },
@@ -1451,19 +1466,23 @@ export const PARTS: Record<string, Part> = {
       { id: 'heard', label: 'Ready to fix' },
       { id: 'sent', label: 'Sent' },
     ],
-    autos: ['talk', 'lock'],
+    autos: ['talk', 'lock', 'edge', 'slide'],
     useWhen:
       'People would rather say it than type it: on a phone, on the move, or for a long request. Speech gets words wrong, and a wrong word in an order to an agent is a wrong action.',
     does: [
       'Hold the mic to talk, let go to stop. A quick tap keeps it listening hands-free until you tap again.',
-      'Turns the free room in the bar into a live wave, with how long it has listened at its left.',
+      'While held, slide left to throw the take away: past the line the hint turns into a bin and the words dim. Slide up to the lock to keep it listening with no hand on it.',
+      'Draws your voice along the box’s bottom edge, in a slow drift of soft colour, or as a wave in the bar beside the keys.',
       'Lands the words in the box one by one as they are said. The last few, still being guessed, stay grey and may change before they settle.',
       'Never sends by itself. When you let go, the caret waits at the end of the words, so you can fix one before you send.',
       'Keeps the mic and Send in their places in every state. Only the mic’s face changes: a square once it listens hands-free.',
-      '“Discard” throws away only what was just heard, never what was in the box before.',
-      'Works from the keyboard: hold Space on the mic to talk, Escape to stop. A screen reader presses once to start and once to stop.',
+      'Works from the keyboard: hold Space on the mic to talk, Escape while held to discard, the up arrow to keep it on, Escape when hands-free to stop. A screen reader presses once to start and once to stop.',
     ],
-    tile: { view: 'listening', auto: 'talk' },
+    variants: [
+      { id: 'inline', label: 'Inline' },
+      { id: 'edge', label: 'Edge' },
+    ],
+    tile: { view: 'listening', auto: 'talk', variant: 'edge' },
   },
   'heard-it-right': {
     name: 'Heard it right?',
@@ -1760,5 +1779,137 @@ export const PARTS: Record<string, Part> = {
       'Moves the keyboard into the panel when a card opens it, and back to the card when it shuts. Escape shuts it.',
     ],
     tile: { view: 'open', auto: 'revise', variant: 'tile', top: true, whole: true },
+  },
+  'draft-to-send': {
+    name: 'Draft to send',
+    blurb:
+      'The agent wrote an email for you to send. It shows who gets it, lets you change any word where it stands, and nothing leaves until you press Send.',
+    Demo: DraftSendDemo,
+    states: [
+      { id: 'draft', label: 'Draft' },
+      { id: 'editing', label: 'Editing' },
+      { id: 'rewriting', label: 'Rewriting' },
+      { id: 'sent', label: 'Undo open' },
+      { id: 'done', label: 'Sent' },
+    ],
+    autos: ['send', 'tweak'],
+    stage: 760,
+    useWhen:
+      'The agent writes something that goes out under the person’s name: an email, a reply, a message to a customer.',
+    does: [
+      'Shows who gets it, name and address, on the first row. The address is never hidden behind a hover.',
+      'Lets the person type into the subject and the words where they stand: they sink into a box under the pointer and while the caret is in them.',
+      'Offers three quick rewrites under the words: Shorter, Warmer and More formal. The new words are typed in, and a switch steps between the versions.',
+      'Keeps the email from going while a rewrite is still arriving: Send then says so in amber and moves focus to Stop. An empty email says “Write something first”.',
+      'Turns Send into “Sending…” once pressed, never greyed, then into a green “Sent” with Undo for five seconds. A thin line shows the time left and stops while the pointer or the keyboard is on the card.',
+      'Folds to one line with the time it went, and View opens the email that was sent.',
+      'Sends with Cmd+Enter or Ctrl+Enter from the words. Copy puts the shown version on the clipboard.',
+      'Moves focus to the next thing on the card when the control under it goes, and says each change once to a screen reader.',
+    ],
+    tile: { view: 'draft', auto: 'send', variant: 'tile', scale: 0.8 },
+  },
+  'options-side-by-side': {
+    name: 'Options side by side',
+    blurb:
+      'The agent found a few ways to do it and lays them side by side, the same facts on the same rows, with a Pick key under each. Its own lean is marked, never picked for you.',
+    Demo: SideOptionsDemo,
+    states: [
+      { id: 'compare', label: 'Compare' },
+      { id: 'focused', label: 'Reading a column' },
+      { id: 'picked', label: 'Picked' },
+    ],
+    autos: ['pick'],
+    useWhen:
+      'The agent found two to four real options (quotes, plans, times, suppliers) and the choice is the person’s: price against speed, cost against risk.',
+    does: [
+      'Puts the options in columns and the facts on rows, so every value stands level with the ones it is weighed against.',
+      'Draws the best value in each row white and the rest soft, so the trade-offs read at a glance. A screen reader hears “best” after it.',
+      'Marks the agent’s lean with a small grey “Suggested” and says why in one sentence under the card. Nothing is picked for you.',
+      'Gives every option the same Pick key, so the layout never pushes toward one.',
+      'Lifts the column under the pointer or the keyboard a little, so the eye can read down it.',
+      'Once picked, the other columns fold away and the picked one takes their room as plain facts, with one line on what happens next.',
+      'Pick turns into Change in the same place: one press puts all the options back.',
+      'On a phone the labels go over their rows as small captions, and the options stay side by side.',
+    ],
+    stage: 720,
+    tile: { view: 'compare', auto: 'pick', variant: 'card', top: true, whole: true, scale: 0.69, wide: 600 },
+  },
+  'form-in-chat': {
+    name: 'Small form in chat',
+    blurb:
+      'When the agent needs a few details, it asks for all of them at once in a small form in the chat, filled in where it could. What it filled says where it came from, until you change it.',
+    Demo: ChatFormDemo,
+    states: [
+      { id: 'asking', label: 'Asking' },
+      { id: 'filled', label: 'Filled in' },
+      { id: 'missing', label: 'Sent too early' },
+      { id: 'sent', label: 'Sent' },
+    ],
+    autos: ['fill', 'missing'],
+    useWhen:
+      'The agent cannot go on without three to six details, and asking one question at a time would take a dozen turns: booking, ordering, filing a request.',
+    does: [
+      'Asks for everything it needs in one card, under one line in the chat, so the person answers once.',
+      'Fills in what it could find and says where each guess came from under its field (“From your calendar”), until the person changes it.',
+      'Keeps the fields to what the agent needs: text, a count with two quiet keys, and options to pick any of.',
+      'Never switches Send off. Pressed too early, it says under the empty field what is missing, in amber, and takes the keyboard there.',
+      'Once sent, the form folds into the answers as label and value rows, with Change in the corner to open it again.',
+      'Only the digit that changes rolls in a count; the arrow keys move it from the keyboard.',
+      'On a phone each field takes its own row.',
+    ],
+    stage: 700,
+    tile: { view: 'asking', auto: 'fill', variant: 'card', top: true, scale: 0.84, wide: 440 },
+  },
+  'pick-a-time': {
+    name: 'Pick a time',
+    blurb:
+      'The agent found the times that suit everyone. Pick a day, pick a time, and one key books it; the card then becomes the meeting. The time zone never leaves the card.',
+    Demo: PickTimeDemo,
+    states: [
+      { id: 'slots', label: 'Times' },
+      { id: 'picked', label: 'Picked' },
+      { id: 'booked', label: 'Booked' },
+      { id: 'taken', label: 'Just taken' },
+    ],
+    autos: ['book', 'taken'],
+    useWhen:
+      'The agent sets up a meeting across people’s calendars and the person should choose the time, not find an invite already sent.',
+    does: [
+      'Shows only the times that suit everyone, a day at a time, with the days of the week in a strip and the week arrows in the corner.',
+      'Keeps the time zone in the line under the title in every state, so a time is never read in the wrong zone.',
+      'A day when nothing suits everyone still opens, and says so, rather than looking switched off.',
+      'Keeps the room the busiest day needs, so changing day never moves the key under the times.',
+      'The picked time takes a lighter paint, and Book names it: “Book 11:00”. Pressed again, the time is unpicked.',
+      'Book pressed before a time is picked says “Pick a time first” and goes to the times. It is never greyed out.',
+      'Booked, the times fold away and the meeting stays as facts, with a green Booked pill, Change and Add to calendar.',
+      'If the time is taken by someone else first, one red line says so and the times come back without it.',
+    ],
+    tile: { view: 'picked', auto: 'book', variant: 'card', top: true, whole: true, scale: 0.86, wide: 440 },
+  },
+  'record-card': {
+    name: 'Record card',
+    blurb:
+      'The agent found a record in another system and shows it as facts, with quick actions. Every action says which system it lands in, and the card says when its data was read.',
+    Demo: RecordCardDemo,
+    states: [
+      { id: 'card', label: 'Record' },
+      { id: 'logging', label: 'Logging a call' },
+      { id: 'logged', label: 'Logged' },
+      { id: 'stale', label: 'Stale' },
+    ],
+    autos: ['log', 'refresh'],
+    useWhen:
+      'The agent looked something up in a system the person also works in, a customer, a deal, a ticket, and the next step is often a small write back to that system.',
+    does: [
+      'Shows the record as label and value rows, the same as every Results card, with the money and dates as the app writes them.',
+      'Gives one small amber mark to the one thing waiting on someone: “1 overdue” beside the open invoices.',
+      'Says under the facts where they came from and when they were read: “From your CRM · read 2 min ago”.',
+      'Names the system on every action: “Open in CRM”, and the call’s note is saved with “Save to CRM”.',
+      'Log a call folds out a one-line note under the keys and puts the keyboard in it. Escape closes it.',
+      'Saved, the note folds away and Last contact reads “Just now · call”, rising 5px, with a green check.',
+      'Once the record is stale, the quiet refresh icon grows into a white Refresh key in the same place.',
+      'Read again, a band passes once over every value, row after row, and the line says “read just now”.',
+    ],
+    tile: { view: 'stale', auto: 'refresh', variant: 'card', top: true, scale: 0.86, wide: 440 },
   },
 };

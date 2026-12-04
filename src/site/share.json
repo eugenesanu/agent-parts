@@ -63,6 +63,10 @@
     "name": "Document annotations",
     "blurb": "The agent’s notes stand in the margin, level with the words they are about. Select any words to add your own, or to ask about them."
   },
+  "draft-to-send": {
+    "name": "Draft to send",
+    "blurb": "The agent wrote an email for you to send. It shows who gets it, lets you change any word where it stands, and nothing leaves until you press Send."
+  },
   "dry-run-preview": {
     "name": "Dry-run preview",
     "blurb": "The agent rehearses a big action on your real data and shows what would change. Nothing happens until you say so."
@@ -86,6 +90,10 @@
   "fill-from-a-file": {
     "name": "Fill from a file",
     "blurb": "Drop a file on a form and the agent fills it in. Every value points at the words it came from, and what it could not find or is unsure of waits for you."
+  },
+  "form-in-chat": {
+    "name": "Small form in chat",
+    "blurb": "When the agent needs a few details, it asks for all of them at once in a small form in the chat, filled in where it could. What it filled says where it came from, until you change it."
   },
   "found-for-you": {
     "name": "Found for you",
@@ -126,6 +134,14 @@
   "onboarding-that-fills-itself": {
     "name": "Onboarding that fills itself"
   },
+  "options-side-by-side": {
+    "name": "Options side by side",
+    "blurb": "The agent found a few ways to do it and lays them side by side, the same facts on the same rows, with a Pick key under each. Its own lean is marked, never picked for you."
+  },
+  "pick-a-time": {
+    "name": "Pick a time",
+    "blurb": "The agent found the times that suit everyone. Pick a day, pick a time, and one key books it; the card then becomes the meeting. The time zone never leaves the card."
+  },
   "plan-check-beside-the-drawing": {
     "name": "Plan check beside the drawing"
   },
@@ -144,6 +160,10 @@
   "read-back-before-acting": {
     "name": "Read back before acting",
     "blurb": "Before an agent on a call does something that cannot be taken back, it says the action aloud in full while the facts fill in. A spoken yes lights the key, and only a tap sends."
+  },
+  "record-card": {
+    "name": "Record card",
+    "blurb": "The agent found a record in another system and shows it as facts, with quick actions. Every action says which system it lands in, and the card says when its data was read."
   },
   "reply-to-a-line": {
     "name": "Reply to a line",
@@ -207,7 +227,7 @@
   },
   "talk-to-type": {
     "name": "Talk to type",
-    "blurb": "Hold the mic and talk: the words land in the box as you say them, with a live wave under them. Nothing is sent until you have read them and fixed what was misheard."
+    "blurb": "Hold the mic and talk: the words land in the box as you say them, and your voice runs along its edge. Slide away to throw a take out, slide up to keep it listening. Nothing is sent until you have read the words and fixed what was misheard."
   },
   "teach-a-rule": {
     "name": "Teach it a rule",

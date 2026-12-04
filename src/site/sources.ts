@@ -1374,21 +1374,32 @@ Speech is often heard wrong ("at for" for "at four"), and an agent acts on what 
 
 - The same dark box as a prompt box: up to 456px wide, corners of 22px, a fine edge, a soft shadow, the text growing the box up to six lines. Placeholder: "Ask, or say what to do".
 - In the bar under the text, at the right: a round mic key beside a round Send key, both 32px. The mic never moves; only its face changes.
-- Hold the mic to talk; letting go stops. A tap shorter than 250ms locks it hands-free instead, until the mic is tapped again, Send is pressed or Escape is pressed. Escape stops and keeps the words. Space or Enter on the mic works like the pointer: held to talk, tapped to lock. A screen reader's press, which can not be held, turns hands-free on and the next one turns it off.
-- While it listens, the bar's free room fills from the mic leftward with a live wave, and at its left the time spoken as m:ss in small faint figures of even width. While held, "Release to stop" in faint words sits right of the wave; it waits 280ms, so a quick tap never flashes it, and it is left out when the box is narrower than 340px. While hands-free, the mic shows a small stop square and a quiet "Discard" word sits right of the wave: it throws away only what was just heard, never the words that were there before.
-- The wave: bars 3px wide and 3px apart with round ends, at most 18px tall, each centred on the strip's middle line, so silence is a row of dots. A bar is two round ends and a stretch between them that scales, so it stays round at every height. A new bar every 75ms at the right; the row slides left at an even speed, fading in at its right edge and out at its left. In the text colour, never red. The bars move by transform in one animation frame loop that writes to the elements directly: no re-render per frame, no canvas, no filter.
+- Hold the mic to talk; letting go stops and keeps the words. A tap shorter than 250ms locks it hands-free instead, until the mic is tapped again, Send is pressed or Escape is pressed. Space or Enter on the mic works like the pointer: held to talk, tapped to lock. A screen reader's press, which can not be held, turns hands-free on and the next one turns it off.
+- While held, the hand can still change its mind, as in a voice note. Pointer events with touch-action none, so a finger works the same; after 8px the drag picks one way, left or up, and keeps it.
+  - Slide left to throw the take away. At the right of the bar, faint words "Slide to discard" with a left chevron that nudges 3px every 1.6s; they wait 280ms, so a quick tap never flashes them. The words follow the finger exactly, with no easing, and stop at the start of the bar; the time fades out of their way. Past 72px, or 80% of the room on a narrow box, they turn into a bin and a white "Release to discard", the words just heard dim to faint and the wave to 35%. Letting go there throws away only what was just heard, never the words that were there before. Dragged back, it turns back; let go short of it, the words spring home (280ms) and the take is kept.
+  - Slide up to keep it listening. A small lock mark (24 by 34px, radius 12, a fine edge) waits 8px above the mic while held, with a chevron over a padlock. Dragged up, it rises with the finger (up to 16px) and fills from below; at 52px it locks hands-free, the same as a tap, and the finger can let go. While held, the words keep 70px of room at their right, opening with the mark on its curve and given back when the hold ends, so they wrap before the mark, never under it.
+  - Letting go anywhere else stops and keeps the words.
+  - Keyboard, while Space or Enter is held: the hint reads "Esc to discard"; Escape throws the take away, the up arrow locks. Once hands-free, Escape stops and keeps.
+- While it listens, the time spoken sits at the bar's left as m:ss in small faint figures of even width. While hands-free, the mic shows a small stop square and a quiet "Discard" word sits at the right of the bar, which also throws away only what was just heard.
+- The wave comes in two looks, one prop (waveStyle):
+  - Edge: the voice is one ribbon along the foot of the box, its full width, like a bottom border, clipped to the round corners. Every bar, 3px wide and 3px apart, moves at once from the first moment, rising from the edge, round on top, up to 12px; a louder bar is also brighter (42% to full). A bar's height is how loud the voice is now (quick to rise, slower to settle, lifted so an ordinary word fills most of it), times a swell, times a grain of its own. The swell is two slow sines across the width that drift at different speeds and ways, so the loud part wanders and is never a stiff wave; the grain changes a little every 75ms. The box keeps 22px of room at its foot in every state, so nothing moves and the tallest bar stays 10px clear of the keys. Silence lays every bar below the edge, so the foot shows no line of its own; idle, the box shows its normal edge.
+  - Its colour is the only colour of many hues in the kit, so it stays calm and premium: a soft gradient from blue (#6f9bff) at the left through violet (#a58bff) and pink (#ff8fc8) to a warm peach (#ffb47a) at the right, one sweep the width of the box so every hue shows at once, mirrored and drifting left one box width every 32s, so it reads as light, not motion. It is laid over the white bars with darken: every hue is lighter than the box in every channel, so the box shows through unchanged and only the bars take colour, a quiet grey bar a little, a loud one all of it. No glow, no blur, no filter; the drift is a transform and pauses when it is not listening.
+  - Inline: the bar's free room fills from the mic leftward with the wave, at most 18px tall, each bar centred on the strip's middle line, so silence is a row of dots. A bar is two round ends and a stretch between them that scales, so it stays round at every height. In the text colour, never red. As "Slide to discard" slides over it, the wave is cut back under it.
+  - Inline only: a new bar every 75ms; the row slides left at an even speed and fades out at its left end.
+  - In both, the bars move by transform in one animation frame loop that writes to the elements directly: no re-render per frame, no canvas.
 - Its loudness comes from a level() function the page passes in (0 to 1). In the live demo, and only after the person's own press, it reads the real microphone (its loudness over the last moment); if that is refused it falls back to a made-up voice without saying anything. No sound is ever played.
 - Words land one at a time, each rising 4px as it fades in (280ms). Settled words are white. The last one to three words, still a guess, are soft grey and may change in place ("Paul" becomes "call") before they settle.
 - While it listens the text can not be typed into, and Send is quiet; pressed, it stops listening and sends what was heard.
 - On letting go: the caret goes into the text at the end, so the person can fix a word at once, and Send lights white. Nothing is ever sent by itself.
-- A line for screen readers says what is happening: "Listening. Let go to stop.", "Listening. Press the mic again to stop.", "Check the words, then send.", "Discarded what was just heard."
+- A line for screen readers says what is happening: "Listening. Let go to stop. Slide left to discard, or up to keep listening." (with keys: "Escape discards, the up arrow keeps listening."), "Listening. Press the mic again to stop.", "Check the words, then send.", "Discarded what was just heard."
 - Icon-only keys name themselves in a small label after the pointer rests 400ms: "Hold to talk", "Stop listening", "Send", and "Stop and send" while it listens. The mic's label is hidden while it is held.
 
 Motion:
 - The listening row opens from the mic leftward with a clip on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 520ms) and closes in 260ms.
-- The hint and Discard each open their own room beside the wave (440ms on the same curve, 320ms to close), so the wave always reaches the words after it.
+- The hint and Discard each open their own room at the bar's right (440ms on the same curve, 320ms to close), so the inline wave always reaches the words after it.
+- While a finger drags, nothing between it and what follows it is eased; the bin and the chevron swap with a short fade and scale.
 - A press answers at once: a round key dips to 94% of its size for as long as it is held, and a held mic stays pressed.
-- Hover tints only on devices that hover. With prefers-reduced-motion everything changes at once and the wave stands still.
+- Hover tints only on devices that hover. With prefers-reduced-motion everything changes at once, the wave stands still and the colour does not drift.
 
 Speech never sends itself.`,
   },
@@ -1766,6 +1777,205 @@ Motion:
 - With prefers-reduced-motion everything moves at once; the text still arrives as it is written.
 
 A rewrite never replaces what the person read: every version stays one press away, and the chat and the panel always show the same one.`,
+  },
+  'draft-to-send': {
+    folder: 'draft-send',
+    files: [
+      { label: 'React', file: 'draft-send.tsx' },
+      { label: 'CSS', file: 'draft-send.css' },
+    ],
+    prompt: `Build a "draft to send" card for an AI agent product: an email the agent wrote for the person to send.
+
+The person asked the agent to write to someone. The agent wrote the email, but it goes out under the person's name, so it waits for them: they see who gets it, change any word, and press Send themselves. The usual way either sends at once or hands over a block of text to copy into a mail app. Here the email is ready to go where it stands, and nothing leaves until Send.
+
+- A card in the chat, 440px wide at most, padding 20px, radius 20, #1b1b1b with a 1px edge at 6% white. 14px text.
+- Row "To": a label 52px wide (13px, grey rgba(214, 214, 214, 0.62)), then the name (500 weight) and the address beside it in grey 13px ("Dana Whitlock  dana@haldenfreight.example"). The address is always on screen, never behind a hover; on a narrow card it wraps under the name, whole. Rows are 36px at least, with a hairline (7% white) between.
+- Row "Subject": the subject in 500 weight, typed into where it stands. Under the pointer and while the caret is in it, it sinks into a box 32px tall, radius 9: 24% black with a 1px edge at 10% white, at 62% white while typing. The box's padding is pulled back with a negative margin, so no letter moves.
+- A hairline, then the words: 14px on a 22px line, kept as written (line breaks stay). They sink the same way, radius 12, and the box grows with the text. The caret lands where the person pressed. Cmd+Enter or Ctrl+Enter sends from there.
+- Under the words, three quiet chips: "Shorter", "Warmer", "More formal" (28px, radius 9, 6% white, grey 13px medium; 10% white and full text colour on hover).
+- A chip rewrites the email as a new version: the old words fade in 170ms but keep their room, and the new words are typed in with a caret. In the chips' place: "Making it shorter" in grey with a band of light passing through it, and a small raised "Stop" key (a filled 9px square). Stop keeps what has arrived.
+- Once there are two versions, a switch stands at the right end of the chips' row: a left chevron, "2 of 2" in grey 13px tabular figures, a right chevron. Each step swaps the words. A chevron with nowhere to go stays, dimmed to 22% white, and its name says why: "No earlier version", "No later version". It is never disabled. Left and Right step the versions while the switch has focus.
+- The keys, 16px under the chips, side by side at the same width, 40px tall, radius 12: "Copy" (raised, 8% white) and "Send" in white (#ececec, #d2d2d2 on hover, #121212 text).
+- Send with empty words: "Write something first" in amber (#f5b544, 13px) opens under the words, and the caret goes back in. Send while a rewrite is still arriving: "Still writing: wait, or stop it", and focus moves to Stop. Send is never greyed out.
+- Sending: the key says "Sending…" and stays white. The rest of the card stops taking changes.
+- Sent: the keys give way, in the same 40px row, to a green check (#6ee7a0) drawn in, "Sent to Dana Whitlock" and a small "Undo" key. For 5 seconds a 2px line in the 16px room above runs down from full to empty, on transform only. It stops while the pointer or the keyboard is on the card. Undo puts the draft back as it was.
+- Done: the email folds away and the card is one line: the check, "Sent to Dana Whitlock", "14:02" in faint grey tabular figures, and a small "View" key with a chevron. View opens the sent email under the line, read only; the key then says "Hide" and its chevron turns up.
+- Copy puts the shown version on the clipboard; its icon gives way to a green check in the same place for 1.5s.
+- Focus never falls to the page: Send moves it to the line that says it went, Undo back to Send, a chip to Stop, Stop back to the chips. A screen reader hears each change once: "Making it shorter", "Version 2 of 2", "Sent to Dana Whitlock. Undo available for 5 seconds", "Not sent. The draft is back".
+- Names of the icon buttons show in a small near black label (#0c0c0c, a 1px #3a3a3a ring, 12px) after 400ms under a resting mouse, at once from the keyboard, never under a finger. On a touch screen the chevrons are 36px. When the card's inside is narrower than 240px the keys stand one over the other.
+
+Motion:
+- The card fills top-down: each row rises 6px and fades in, 380ms, cubic-bezier(0.23, 1, 0.32, 1), 70ms apart, the keys last.
+- A version step: the words rise 5px and fade in, 320ms. When the words' height changes, their room settles on the new height in 320ms on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1)). In the count only the digit that changes rolls: in from 60% below in 320ms, out upward in 180ms.
+- A fold opens its room from 0fr to 1fr in 440ms and closes it in 320ms on the drawer curve; its words fade in after 70ms, and out in 140ms before the room is gone.
+- "Sending…", "Sent" and "Undo" rise 5px into the same key or row. The check draws in 360ms. A press dips a key at once.
+- With prefers-reduced-motion everything changes at once and the band of light stands still; the rewrite is still typed in as it arrives.
+
+Nothing is sent until the person presses Send, and they always see exactly who gets it.`,
+  },
+  'options-side-by-side': {
+    folder: 'side-options',
+    files: [
+      { label: 'React', file: 'side-options.tsx' },
+      { label: 'CSS', file: 'side-options.css' },
+    ],
+    prompt: `Build an "options side by side" card for an AI agent chat: the agent found a few ways to do something and lays them out to choose from.
+
+The agent came back with three quotes for shipping 40 boxes: Road, Rail and Air. The usual way lists them one under another, so the person scrolls back and forth to compare, or the agent picks one and asks "OK?". Here the same facts stand on the same rows, one column per option, with a Pick key under each. The agent may say which one it leans to, but it never picks for the person.
+
+The card:
+- At most 600px wide, padding 20, radius 20, #1b1b1b with a 1px ring at 6% white and a soft shadow. A title, 15px semibold on 24px ("40 boxes to the new shop"), and under it, 2px down, where the options came from in 13px soft grey (rgba(214, 214, 214, 0.62)): "Quotes from Halden Freight, valid until 6 Mar".
+- 14px down, one grid for every row, so a value always stands level with its label and its neighbours: a 104px label column, then one equal column per option, 10px padding each side.
+- Each column's head: a 24px room for the agent's mark, the name in 14px medium with a 16px filled icon (soft grey) 7px before it, then the price, 4px down, 22px semibold on 28px, tabular figures. Every column keeps the same room for the mark, so the names line up.
+- The agent's mark: a neutral pill, "Suggested", 24px tall, padding 0 9px, radius 8, 7% white, 12px medium white. No colour: a suggestion is neither done nor a warning.
+- Then one row per fact (Arrives, Tracking, Insured to, CO₂): each at least 40px tall with a hairline above (7% white), 13.5px. Labels are soft grey. In each row the best value is white and medium, the others soft grey; the best price is white the same way. A row can have more than one best (Tracking: Road and Air both "Live").
+- Under the rows, one Pick key per column: a raised key, 40px tall, up to 168px wide, radius 12, 8% white lit a little from above, 14px medium white. All three the same weight: the layout never pushes toward one.
+- Under the card, 12px down and lined up with the card's text (20px in), the agent's reason in one sentence, 13px soft grey: "Road is suggested: tracked live and in by Thursday, at a third of the price of air."
+- The part takes formatted strings: prices, dates and amounts come as the app writes them.
+
+Lighting a column:
+- The column under the pointer, or holding the keyboard, lifts: a 14px-radius tint at 3.5% white with a 3.5% ring runs from the head to the key, fading in 150ms. The eye can read down it.
+
+Pick:
+- Pressing Pick keeps that column and folds the others away: their cells fade out in 140ms, then their columns go from 1fr to 0fr over 440ms (cubic-bezier(0.32, 0.72, 0, 1)), so the picked column takes the room. Nothing is left dimmed beside it.
+- The picked column reads as a plain box of facts: all its values and its price turn white, as nothing is left to compare. The mark stays only if the picked option is the suggested one.
+- Under it the card says what happens next, in 13.5px soft grey, on a fold that opens in 440ms: "Next, I book a pallet slot at the rail depot for Mon 9 Mar."
+- The reason under the card folds away: it was only for choosing.
+- The key's word turns to "Change" (new words rise 5px and fade in, 320ms). Change puts all the options back exactly as they were. A resting mouse (400ms) or the keyboard shows its name over it: "Back to all three".
+
+Narrow (the card under 480px wide; it reads its own width, not the window's):
+- The three columns stay side by side. Each label becomes a 12px caption over its row, running the full width with its own hairline, and the three values sit under it. The label column goes to nothing.
+- Prices go to 17px on 24px; names to 13.5px; values to 13px. The column tint is off.
+
+Keyboard and screen reader:
+- Tab reaches each Pick key in turn; holding focus lights its column. A key's own word does not say which option it picks, so a screen reader hears "Pick Rail"; once picked, "Rail is picked. Change".
+- The grid is a table: the option names are column headers, the fact labels row headers. A best value is followed by ", best" for a screen reader, so white is never the only sign.
+- One status line says each change once: "Rail picked. Next, I book a pallet slot at the rail depot for Mon 9 Mar." or "Back to all three options."
+- A key whose column folds away never keeps the focus: it moves to the picked option's key. Folded columns are inert.
+
+Motion:
+- The card rises 6px and fades in (460ms, cubic-bezier(0.23, 1, 0.32, 1)), then fills from the top: the heads, each row 60ms after the one above, the keys last, the reason after them.
+- Going back, the columns open in 440ms and their cells fade in 200ms later.
+- A press dips the key at once (1px down, scale 0.985).
+- With prefers-reduced-motion everything changes at once; Change still waits 400ms for a resting mouse before it shows its name.
+
+The rule never broken: every option looks equally pickable. The agent's suggestion is said, never pre-selected.`,
+  },
+  'form-in-chat': {
+    folder: 'chat-form',
+    files: [
+      { label: 'React', file: 'chat-form.tsx' },
+      { label: 'CSS', file: 'chat-form.css' },
+    ],
+    prompt: `Build a "Small form in chat" card for an AI agent product.
+
+The agent needs a few details before it can go on (a date, how many people, a budget) and asks for all of them at once in a small form inside the chat, under one line of its own. It fills in what it could find itself. Asking one question at a time takes a dozen turns, and a value the agent guessed that looks like one the person typed gets sent unread: here every guess says where it came from until the person changes it.
+
+- A card up to 440px wide, padding 20px, radius 20, #1b1b1b with a 1px edge at white 6% and a soft shadow under it. Words #f2f2f2, soft rgba(214, 214, 214, 0.62), faint white 50%.
+- Head: the title (15/24, 600), "Room for the team day", and under it in soft 13/18 what the details are for: "I’ll look for rooms near the office with these." Level with the title at the right, the head keeps room for a small "Change" key (28px, radius 9), shown only once sent, so the title never moves; the line under the title runs the card's whole width.
+- Fields, 16px under the head, in two columns 12px apart, rows 16px apart; a field may take the whole row. Each has its label above it (12.5/18, 500, soft), with a faint "Optional" at the right of the label for a field that is not required.
+- A text field: 36px, radius 10, rgba(0, 0, 0, 0.24) with a 1px edge at white 10%, 16% under the pointer, 62% while typing; 13.5px words. It may show a soft prefix inside, before the value ("€").
+- A count: the same box, the number at the left with a soft unit after it ("8 people"), and two quiet icon keys at the right (minus and plus, 28px, radius 8). Only the digit that changes rolls: 60% up and fading in 320ms, the old one leaving 60% the other way in 180ms. At the end of the range a key is dimmed on purpose and its name says why ("At least 1"). The number itself is a spinbutton: arrows move it by one, Page Up and Down by five, Home and End to the ends.
+- Options to pick any of: chips 30px tall, radius 9, 13px words, a 1px edge at white 10% and soft words with a faint plus; picked, the chip is pressed into the card: a sunk fill (black 30%, a 1px inner shadow at the top, a 1px edge at white 10%, no light on top), white words, and a check (stroke 2.5) in the plus's place, so the chip never changes width. The plus goes in 80ms and the check draws itself in its place, the stroke running from its short arm up the long one (dash offset from the whole path to 0), 280ms on cubic-bezier(0.32, 0.72, 0, 1). Unpicked, the check fades in 120ms and the plus comes back. Colours ease over 200ms; a press shrinks the chip to 97% in 75ms. A picked chip's hover name says what pressing it does: "Not needed".
+- A guess: a field the agent filled carries a soft note under it, 6px down, 12.5/18, saying where the value came from: "From your calendar: the team’s free day", "From your team list". The moment the person changes the value the note folds away. Nothing else marks it: the value itself reads like any other.
+- Then one white key the width of the card, 20px under the fields, 40px, radius 12: "Send details" (#ececec, words #121212, hover #d2d2d2).
+- Sent too early: Send is never switched off. Pressed with a required field empty, that field's edge turns amber at 55% (full amber while the person is in it), a line in amber folds open under it saying what is missing ("Add the most you’d pay."), and the keyboard goes into the field. As soon as it has a value the line folds away.
+- Sent: the fields fold away while the answers fold in, both 440ms on the drawer curve, so the card's height moves one way only. The line under the title swaps (5px rise) to a green check that draws itself and "Sent. I’ll look with these." The answers are label and value rows, 13.5/20, at least 40px tall: the label soft in a fixed 64px column, the answer (500) left-aligned 12px after it, rows divided by hairlines (white 7%); a value nobody gave reads "None". "Change" rises into the head's corner; pressing it opens the form again with every answer in it.
+- Keyboard: Tab goes through the fields in reading order, one stop for a count and one per chip; Enter in a text field sends. Sent with the keyboard in the form, focus lands on Change; opened again, on the first field. A screen reader hears each field's note with it, "Add the most you’d pay." once when Send finds it empty, and the answers once when sent.
+- A narrow card (under 340px of room): one field to a row.
+
+Motion: the card rises 6px and fades in (460ms, quint), then each field one after another, 60ms apart, the key last. Notes fold open on the grid row (440ms open, 320ms closed, drawer curve), their words fading in 70ms after. With reduced motion everything changes at once.
+
+Never send a value the agent guessed as if the person had said it: every guess shows where it came from until the person touches it.`,
+  },
+  'pick-a-time': {
+    folder: 'pick-time',
+    files: [
+      { label: 'React', file: 'pick-time.tsx' },
+      { label: 'CSS', file: 'pick-time.css' },
+    ],
+    prompt: `Build a "Pick a time" card for an AI agent chat: the agent found the times that suit everyone, and the person books one.
+
+The person asked for 30 minutes with Dana this week. The usual way is a list of times in a sentence ("Tue 11:00, Tue 14:00 or Thu 10:00?"), with no time zone, and an agent that books the first one the person mentions. Here the free times sit on a day strip, the time zone never leaves the card, and nothing is booked until the person presses Book.
+
+The card:
+- At most 440px wide, padding 20, radius 20, #1b1b1b with a 1px ring at 6% white and a soft shadow. Words #f2f2f2, soft rgba(214, 214, 214, 0.62), faint white 50%.
+- Head: the title, 15px semibold on 24px ("30 min with Dana Whitlock"), and under it, 2px down, in soft 13/18: "Times you’re both free · your time, UTC+1". The time zone is in this line in every state. At the head's right, two 28px icon keys (radius 8, 16px chevrons) move a week back or on. At the first or last week an arrow stays, dimmed on purpose (white 24%), and its name says why: "No earlier days".
+- 16px down, the day strip: a sunk track (radius 12, 4px inside, black 18% with an inner shadow) holding five equal days, 48px tall. Each day is a weekday in faint 12/16 over its date in 15/20 medium; today reads "Today" in place of its weekday. A raised thumb (radius 8, #343434 to #2d2d2d, lit from above) sits under the day picked and slides to a new one in 340ms.
+- 12px under it, the day's free times, four to a row, 8px apart: raised keys 56px tall, radius 12, the time centred, 8% white lit a little from above, 13.5px medium, tabular figures. The room is as tall as the day's own times: changing day opens or closes it on the grid rows (440ms open, 320ms closed). A day with nothing free stays pressable and says so in one row, in soft 13px: "Nothing suits you both on Wednesday".
+- A press answers at once: the key shrinks to 0.97 in 75ms and eases back in 200ms.
+- Picked: the key is pressed in. Its top light and shadow go and it sinks into the card (black 30% with an inner shadow), the time stays #f2f2f2, and a small 12px check (stroke 3) tucked in its top-right corner, 7px from the top and right, draws itself from the short arm through the long one, 280ms on cubic-bezier(0.32, 0.72, 0, 1), as if ticked. Picking another time fades the old check in 120ms. Not a white fill: white is Book's alone. Pressing it again unpicks it, and its name says so: "Press again to unpick".
+- 16px down, one white key the width of the card, 40px, radius 12 (#ececec, words #121212, hover #d2d2d2): "Book", and "Book 11:00" once a time is picked. Its width never changes.
+- The part takes formatted strings: days, times, the zone and the meeting's when come as the app writes them.
+
+Book:
+- Book is never switched off. Pressed with no time picked, an amber line folds open under the times, "Pick a time first", and the keyboard goes to the first time.
+- Pressed with a time, the key reads "Booking…" until the answer comes back. A second press does nothing.
+- Booked: the day strip and the times fold away while the meeting folds in, 440ms on the drawer curve. The line under the title swaps to "Invites sent · your time, UTC+1"; the week arrows give their corner to a green "Booked" pill (24px, radius 8, green at 13%) whose check draws itself.
+- The meeting is label and value rows, 40px each, 13.5px, the label soft in a 64px column, divided by hairlines (white 7%): When "Tue 10 Mar, 11:00 – 11:30", With "You and Dana Whitlock", Where the video link. Then two equal raised keys, 8px apart: "Change" and "Add to calendar". Change opens the times again with the booked time still picked.
+- Taken: if the time goes to someone else before it is booked, it fades and shrinks where it stood (180ms, the exit curve), the times after it slide over to their new places (440ms), and the room it freed closes on the grid rows. A line folds open under them: a red "!" disc and, in soft 13px, "11:00 was just taken. The other times are still free." Nothing is picked.
+
+Narrow (the card's own width, not the window's):
+- Under 390px of room, three times to a row, so a picked time's check never touches its words.
+- Under 360px, the time zone takes its own line under "Times you’re both free" instead of breaking after the dot.
+- Under 320px, the weekdays go to 11.5px. Under 280px, Change and Add to calendar stand one over the other.
+
+Keyboard and screen reader:
+- The days are one group of toggle keys, the times another; the arrow keys, Home and End move along each. A day's name says what it holds: "Tuesday 10 March, 5 times free".
+- Booked with the keyboard in the picker, focus moves to the card's head; Change puts it back on the picked time.
+- One status line says each change once: "Tuesday 10 March: 5 times free.", "11:00 picked. Press Book to book it.", "Booking 11:00.", "Booked Tue 10 Mar, 11:00 – 11:30, with You and Dana Whitlock. Invites sent.", "11:00 was just taken. Pick another time."
+
+Motion:
+- The card rises 6px and fades in (460ms, cubic-bezier(0.23, 1, 0.32, 1)); the days come in 30ms apart, then the times the same way, each rising 5px.
+- Changing day or week replays the times; the thumb slides. A press dips a key at once.
+- Folds go from 0fr to 1fr on the grid row (440ms open, 320ms closed); what leaves fades in 140ms, before its room closes.
+- With prefers-reduced-motion everything changes at once: the check appears whole and a taken time simply goes. Names still wait 400ms for a resting mouse.
+
+The rule never broken: the time zone is always on screen, and nothing is booked until the person presses Book.`,
+  },
+  'record-card': {
+    folder: 'record-card',
+    files: [
+      { label: 'React', file: 'record-card.tsx' },
+      { label: 'CSS', file: 'record-card.css' },
+    ],
+    prompt: `Build a "Record card" for an AI agent chat: the agent found a record in another system, a customer in the person's CRM, and shows it with quick actions.
+
+The person asked what's new with a customer. The usual answer is a paragraph of facts with no source and no age, and actions that say "Done" without saying where they went. Here the facts sit in rows, the card says where they came from and when they were read, and every action names the system it lands in.
+
+The card:
+- At most 440px wide, padding 20, radius 20, #1b1b1b with a 1px ring at 6% white and a soft shadow. Words #f2f2f2, soft rgba(214, 214, 214, 0.62), faint white 50%.
+- Head: a 36px tile (radius 10, white 8%) with a filled 18px building icon, then the name, 15px semibold on 24px ("Halden Freight"), and under it in soft 13/18 one line: "Customer since 2021".
+- 12px down, the facts as label and value rows, 40px each, 13.5px, the label soft in an 88px column, the value medium with tabular figures and an ellipsis, divided by hairlines (white 7%): Contact "Dana Whitlock", Plan "Growth, billed yearly", Invoices "2 open · €3,180", Last contact "Tue 3 Mar · email", Owner "Anna Keller".
+- One small amber mark on the card, beside the invoices: "1 overdue", 20px tall, radius 6, 12px medium, amber #f5b544 on amber at 13%.
+- Under the facts, after one more hairline, a 40px row in soft 13px: "From your CRM · read 2 min ago". At its right a 28px refresh icon key (radius 8) whose name says where it reads from: "Read again from your CRM".
+- 12px down, three raised keys of one weight, 40px, radius 12, 8% white lit a little from above, 8px apart: "Email", "Log a call", and "Open in CRM" with a 15px arrow out. They are equal while their words fit; past that each keeps its words and the others share what is left.
+- The part takes formatted strings: money, dates and times come as the app writes them.
+
+Log a call:
+- Pressed, a row folds open under the keys (440ms, drawer curve): a sunk one-line field, 40px, radius 12, "What was said, in a line", and a white key, "Save to CRM" (#ececec, words #121212, hover #d2d2d2). The keyboard goes to the field. Log a call takes a lighter paint while it is open; pressed again, or Escape, folds it away.
+- The note may be empty, so Save is never switched off. Pressed, it reads "Saving…" until the CRM answers; a second press does nothing.
+- Saved, the row folds away (320ms) and Last contact reads "Just now · call", rising 5px, with a 14px green check (#6ee7a0) that draws itself after it.
+
+Stale:
+- Read long enough ago, the line reads "read 2 hours ago" and refresh is the suggested action: the same key grows from its right edge into a white key, the icon and "Refresh". Nothing beside it moves.
+- Pressed, it shrinks back to the icon, which turns once; "read 2 hours ago" becomes "reading…" under a moving band of light; a band passes once over every value, row after row, its dimmest stop the soft grey and both ends the words' own colour. Then the line reads "read just now".
+
+Narrow (the card's own width, not the window's):
+- A value and its mark that do not fit one line put the mark under the value: money is never cut.
+- Under 340px of room the label column is 80px, and "Read 2 min ago" takes its own line under "From your CRM" rather than breaking after the dot. Under 300px, Email and Log a call share a row and Open in CRM takes the row under them.
+
+Keyboard and screen reader:
+- The facts are a description list named "Record"; the check is named "Logged". Open in CRM, as a link, says it opens in a new tab.
+- Log a call says whether its note is open. Saved or closed with the keyboard in the note, focus goes back to Log a call.
+- One status line says each change once: "Saving the call to your CRM.", "Call logged in your CRM.", "Reading Halden Freight again from your CRM.", "Read just now."
+
+Motion:
+- The card rises 6px and fades in (460ms, cubic-bezier(0.23, 1, 0.32, 1)); the head, each row, the source line and then the keys follow 40ms apart.
+- Folds go from 0fr to 1fr on the grid row (440ms open, 320ms closed); what leaves fades in 140ms, before its room closes. A press dips a key at once.
+- With prefers-reduced-motion everything changes at once and the reading words are plain soft text; names still wait 400ms for a resting mouse.
+
+The rule never broken: every action says which system it lands in, and the card says when its data was read.`,
   },
 };
 

@@ -1,0 +1,84 @@
+/* The chat round the part: a question, then the agent's turn, its line typed and the card under it. */
+.opd {
+  /* Between turns, and within one agent turn (its line to its card). */
+  --opd-turn: 32px;
+  --opd-tight: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--opd-turn);
+  width: 100%;
+  max-width: 600px;
+  /* Room for the card before it arrives, so nothing under the scene moves when it does. */
+  min-height: 600px;
+  text-align: left;
+}
+/* Alone on a tile, the card draws at its own full width. */
+.opd[data-alone='true'] {
+  width: 600px;
+  max-width: none;
+  min-height: 0;
+}
+
+.opd-agent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--opd-tight);
+}
+
+.opd-user {
+  align-self: flex-end;
+  max-width: 82%;
+  padding: 9px 14px;
+  border-radius: 18px 18px 6px 18px;
+  background: rgba(255, 255, 255, 0.09);
+  color: #f2f2f2;
+  font-size: 15px;
+  line-height: 22px;
+  overflow-wrap: break-word;
+  animation: opd-rise 420ms var(--kit-quint) backwards;
+}
+
+/* The agent's words are typed, with a caret. The words still to come are there unseen and hold their room. */
+.opd-say {
+  margin: 0;
+  color: #f2f2f2;
+  font-size: 15px;
+  line-height: 24px;
+}
+.opd-untyped {
+  opacity: 0;
+}
+.opd-caret {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 1.1em;
+  vertical-align: -0.18em;
+}
+.opd-caret::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 1px;
+  width: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+@keyframes opd-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.opd[data-still='true'] * {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .opd * {
+    animation-duration: 1ms !important;
+  }
+}

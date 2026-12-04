@@ -1,0 +1,615 @@
+/* Record card: a record the agent found in another system, its facts, when they were read, and quick actions that
+   each say where they land. */
+
+.rd {
+  --rd-surface: #1b1b1b;
+  --rd-text: #f2f2f2;
+  --rd-soft: rgba(214, 214, 214, 0.62);
+  --rd-faint: rgba(255, 255, 255, 0.5);
+  --rd-hair: rgba(255, 255, 255, 0.07);
+  --rd-green: #6ee7a0;
+  --rd-amber: #f5b544;
+  --rd-out: var(--kit-quint);
+  --rd-drawer: var(--kit-drawer);
+  --rd-leave: var(--kit-exit);
+
+  width: 100%;
+  max-width: 440px;
+  padding: 20px;
+  box-sizing: border-box;
+  border-radius: 20px;
+  background: var(--rd-surface);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  color: var(--rd-text);
+  font-size: 14px;
+  line-height: 20px;
+  text-align: left;
+  container-type: inline-size;
+  animation: rd-in 460ms var(--rd-out) backwards;
+}
+
+/* The card fills top-down, its keys last. */
+.rd-fill {
+  animation: rd-in 380ms var(--rd-out) calc(var(--rd-i, 0) * 40ms + 80ms) backwards;
+}
+
+/* Head ---------------------------------------------------------------------- */
+
+.rd-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.rd-tile {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--rd-text);
+}
+.rd-tile svg {
+  width: 18px;
+  height: 18px;
+}
+.rd-heading {
+  min-width: 0;
+}
+.rd-title {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 24px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rd-detail {
+  color: var(--rd-soft);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/* The facts: label and value rows ------------------------------------------- */
+
+.rd-facts {
+  margin: 12px 0 0;
+}
+.rd-fact {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 10px 0;
+  font-size: 13.5px;
+}
+.rd-fact + .rd-fact {
+  border-top: 1px solid var(--rd-hair);
+}
+.rd-label {
+  flex-shrink: 0;
+  width: 88px;
+  color: var(--rd-soft);
+}
+/* When the value and its mark do not fit one line, the mark goes under the value: money is never cut. */
+.rd-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+  margin: 0;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.rd-words {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rd-words > span {
+  display: inline-block;
+}
+
+/* Something waiting on a person: one small amber mark. */
+.rd-mark {
+  flex-shrink: 0;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--rd-amber) 13%, transparent);
+  color: var(--rd-amber);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+/* Written from this card a moment ago: a green check that draws itself. */
+.rd-check {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--rd-green);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 14;
+  animation: rd-draw 380ms var(--rd-out) 200ms both;
+}
+
+/* Read again: a band passes once over every value, row after row. Its dimmest stop is the soft grey, and both ends are
+   the words' own colour, so nothing jumps when it starts or ends. */
+.rd[data-reading='true'] .rd-words {
+  background-image: linear-gradient(100deg, var(--rd-text) 40%, var(--rd-soft) 50%, var(--rd-text) 60%);
+  background-size: 300% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: rd-reread 1000ms linear calc((var(--rd-i) - 1) * 40ms) both;
+}
+
+/* Where it came from, and when ---------------------------------------------- */
+
+.rd-source {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 6px 0;
+  border-top: 1px solid var(--rd-hair);
+}
+.rd-from {
+  min-width: 0;
+  color: var(--rd-soft);
+  font-size: 13px;
+  line-height: 18px;
+}
+.rd-from > span:last-child {
+  display: inline-block;
+}
+
+/* The words while the record is read again: a band of light, for as long as it lasts. */
+.rd-working {
+  background-image: linear-gradient(100deg, var(--rd-soft) 36%, #fff 50%, var(--rd-soft) 64%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: rd-shimmer 2200ms linear infinite;
+}
+
+/* Refresh: a quiet icon key with a name, or, once the record is stale, a white key with its word. The same element
+   grows from its right edge into the word, so nothing beside it moves. */
+.rd-refresh {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  grid-template-columns: 16px 0fr;
+  align-items: center;
+  height: 28px;
+  margin: 0;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 8px;
+  background-color: transparent;
+  color: var(--rd-soft);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    grid-template-columns 320ms var(--rd-drawer),
+    background-color 300ms ease,
+    color 300ms ease,
+    box-shadow 300ms ease,
+    transform 160ms var(--rd-out);
+}
+.rd-refresh[data-suggest='true'] {
+  grid-template-columns: 16px 1fr;
+  background-color: #ececec;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 3px 8px -5px rgba(0, 0, 0, 0.5);
+  color: #121212;
+  transition-duration: 440ms, 300ms, 300ms, 300ms, 160ms;
+}
+.rd-turn {
+  width: 16px;
+  height: 16px;
+}
+.rd-turn[data-turning='true'] {
+  animation: rd-turn 900ms var(--rd-out);
+}
+.rd-refresh-room {
+  min-width: 0;
+  overflow: hidden;
+}
+.rd-refresh-word {
+  display: block;
+  padding: 0 2px 0 6px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 28px;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+.rd-refresh[data-suggest='true'] .rd-refresh-word {
+  opacity: 1;
+  transition: opacity 320ms var(--rd-out) 120ms;
+}
+@media (hover: hover) {
+  .rd-refresh[data-suggest='false']:hover {
+    background-color: rgba(255, 255, 255, 0.07);
+    color: var(--rd-text);
+  }
+  .rd-refresh[data-suggest='true']:hover {
+    background-color: #d2d2d2;
+  }
+}
+.rd-refresh:active {
+  transform: var(--kit-press-icon);
+}
+.rd-refresh[data-suggest='true']:active {
+  transform: var(--kit-press-key);
+}
+.rd-refresh[aria-busy='true'] {
+  cursor: default;
+}
+.rd-refresh:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+.rd-refresh[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  z-index: 5;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #0c0c0c;
+  box-shadow:
+    0 0 0 1px #3a3a3a,
+    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  color: var(--rd-text);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(3px);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rd-refresh[data-tip]:hover::after {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
+      transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms);
+  }
+}
+.rd-refresh[data-tip]:focus-visible::after {
+  opacity: 1;
+  transform: none;
+}
+
+/* Keys ---------------------------------------------------------------------- */
+
+/* Three equal keys while they fit their words; past that, each keeps its words and the rest share what is left. */
+.rd-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(max-content, 1fr));
+  gap: 8px;
+  padding-top: 12px;
+}
+
+.rd-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 40px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  color: var(--rd-text);
+  font: inherit;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease,
+    transform 160ms var(--rd-out);
+}
+/* Log a call while its note is open: a lighter paint, so the open fold reads as its own. */
+.rd-key[aria-expanded='true'] {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+.rd-key[data-main='true'] {
+  background-color: #ececec;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 4px 10px -6px rgba(0, 0, 0, 0.5);
+  color: #121212;
+}
+@media (hover: hover) {
+  .rd-key:hover {
+    background-color: rgba(255, 255, 255, 0.13);
+  }
+  .rd-key[aria-expanded='true']:hover {
+    background-color: rgba(255, 255, 255, 0.17);
+  }
+  .rd-key[data-main='true']:hover {
+    background-color: #d2d2d2;
+  }
+}
+.rd-key:active {
+  transform: var(--kit-press-key);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 1px rgba(0, 0, 0, 0.25),
+    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+}
+.rd-key:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+.rd-key[aria-busy='true'] {
+  cursor: default;
+}
+.rd-out {
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  margin-right: -2px;
+  color: var(--rd-soft);
+}
+
+/* Log a call: the note and Save, folded under the keys ---------------------- */
+
+.rd-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--rd-drawer);
+}
+.rd-fold[data-open='true'] {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+/* Leaving, the content fades in 140ms while the room closes in 320ms. The 6px at the sides and foot keep the keys'
+   focus ring and shadow inside the clip. */
+.rd-fold-in {
+  min-height: 0;
+  margin: 0 -6px -6px;
+  padding: 0 6px 6px;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease;
+}
+.rd-fold[data-open='true'] > .rd-fold-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 320ms var(--rd-out) 70ms,
+    transform 440ms var(--rd-out) 70ms;
+}
+
+.rd-log {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding-top: 8px;
+}
+.rd-log .rd-key {
+  flex-shrink: 0;
+}
+.rd-stack {
+  display: grid;
+  justify-items: center;
+}
+.rd-stack > * {
+  grid-area: 1 / 1;
+}
+.rd-hold {
+  visibility: hidden;
+}
+
+/* A text field: sunk, with a fine edge that brightens under the pointer and while typing. */
+.rd-field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.24);
+}
+.rd-field::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: inherit;
+  pointer-events: none;
+  transition: border-color 200ms ease;
+}
+@media (hover: hover) {
+  .rd-field:hover::before {
+    border-color: rgba(255, 255, 255, 0.16);
+  }
+}
+.rd-field:focus-within::before {
+  border-color: rgba(255, 255, 255, 0.62);
+}
+.rd-field input {
+  display: block;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: inherit;
+  outline: none;
+  background: transparent;
+  color: var(--rd-text);
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 38px;
+  text-overflow: ellipsis;
+}
+.rd-field input::placeholder {
+  color: var(--rd-faint);
+}
+
+/* Words that change: a new React key replays this. */
+.rd-swap {
+  animation: rd-tick 320ms var(--rd-out) both;
+}
+
+.rd-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A narrow card: the label column and the keys give up room. */
+/* Too narrow for one line: when it was read takes its own line rather than breaking after the dot. */
+@container (max-width: 340px) {
+  .rd-label {
+    width: 80px;
+  }
+  .rd-dot {
+    display: none;
+  }
+  .rd-from > span:last-child {
+    display: block;
+  }
+  .rd-from > span:last-child::first-letter {
+    text-transform: uppercase;
+  }
+}
+@container (max-width: 300px) {
+  .rd-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+  .rd-actions > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@keyframes rd-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes rd-tick {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+@keyframes rd-draw {
+  from {
+    stroke-dashoffset: 14;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes rd-reread {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+@keyframes rd-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+@keyframes rd-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* A picture: no motion. */
+.rd[data-still='true'],
+.rd[data-still='true'] *,
+.rd[data-still='true'] *::before,
+.rd[data-still='true'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.rd[data-still='true'] .rd-working {
+  background-position: 50% 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rd,
+  .rd *,
+  .rd *::before,
+  .rd *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+  /* The working words become plain soft text. */
+  .rd-working {
+    background: none;
+    color: var(--rd-soft);
+  }
+}
+/* Reduced motion takes the movement away, not the waits that mean something: a name still waits for a resting pointer. */
+@media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) {
+  .rd-refresh[data-tip]:hover::after {
+    transition-delay: var(--kit-tip-wait, 400ms) !important;
+  }
+}

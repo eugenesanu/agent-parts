@@ -1,6 +1,7 @@
 import type { ComponentType, SVGProps } from 'react';
 import {
   BulbIcon,
+  CardsIcon,
   ChatIcon,
   ClipboardCheckIcon,
   FlowIcon,
@@ -72,6 +73,17 @@ export const SHELVES: Shelf[] = [
       { name: 'Chart answer', slug: 'chart-answer' },
       { name: 'Show the math', slug: 'show-the-math' },
       { name: 'Found for you', slug: 'found-for-you' },
+    ],
+  },
+  {
+    name: 'Results',
+    icon: CardsIcon,
+    items: [
+      { name: 'Draft to send', slug: 'draft-to-send' },
+      { name: 'Options side by side', slug: 'options-side-by-side' },
+      { name: 'Small form in chat', slug: 'form-in-chat' },
+      { name: 'Pick a time', slug: 'pick-a-time' },
+      { name: 'Record card', slug: 'record-card' },
     ],
   },
   {

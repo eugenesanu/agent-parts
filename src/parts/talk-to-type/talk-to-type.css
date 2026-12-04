@@ -57,6 +57,14 @@
   margin: 0 4px;
   overflow-y: auto;
   scrollbar-width: none;
+  transition: padding-right 200ms var(--tt-out);
+}
+/* While held, the words make room for the lock mark over the mic (its far side is 66px in from the box's inner
+   edge, past Send), so they wrap before it, never under it. The room opens with the mark, on its curve and after
+   its wait, and is given back when the hold ends. */
+.tt[data-listening='held'] .tt-field {
+  padding-right: 70px;
+  transition: padding-right 320ms var(--tt-out) 280ms;
 }
 .tt-mirror,
 .tt-input {
@@ -152,6 +160,17 @@
   line-height: 18px;
   font-variant-numeric: tabular-nums;
 }
+/* Inline, the wave fills the room between the clock and the hint. As the hint slides over it, the wave is cut back
+   at its right end, so the words never sit on bars. */
+.tt-inline {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+}
+.tt-room {
+  flex: 1;
+}
 /* Every bar is centred on the strip's middle line, as in the other voice parts: when nothing is heard it is a row
    of dots there. Older bars fade out at the left. */
 .tt-wave {
@@ -161,6 +180,7 @@
   overflow: hidden;
   contain: strict;
   mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 6px), transparent);
+  transition: opacity 200ms ease;
 }
 .tt-wave-row {
   position: absolute;
@@ -227,14 +247,86 @@
 .tt-end-hint[data-on='true'] > .tt-end-in {
   transition-delay: 400ms;
 }
-.tt-hint {
-  display: block;
+/* The hint is free to slide left, out of its own room; it is still cut on its right while its room opens or closes. */
+.tt-end-hint > .tt-end-in {
+  overflow: visible;
+  clip-path: inset(-6px -6px -6px -100vw);
+}
+/* Once a finger moves, the hint and the lock show at once: the drag has started, there is nothing to wait for. */
+.tt[data-pulling='true'] .tt-end-hint,
+.tt[data-pulling='true'] .tt-end-hint > .tt-end-in,
+.tt[data-pulling='true'] .tt-lock {
+  transition-delay: 0ms;
+}
+
+/* "Slide to discard": it follows the finger with no easing, and eases back only when let go. Past the line it
+   turns into what letting go will do: a bin, and the words of this take dim. */
+.tt-slide {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  /* Its own width even while its room is still closed, so the slide can be measured when a hold begins. */
+  width: max-content;
   margin: 6px 6px 6px 10px;
   color: var(--tt-faint);
   font-size: 12.5px;
   line-height: 18px;
   white-space: nowrap;
   user-select: none;
+  transition:
+    transform 280ms var(--tt-out),
+    color 160ms ease;
+}
+.tt[data-pulling='true'] .tt-slide {
+  transition: color 160ms ease;
+}
+.tt[data-discarding='true'] .tt-slide {
+  color: var(--tt-text);
+}
+.tt-slide-words {
+  display: grid;
+}
+.tt-slide-words > span {
+  grid-area: 1 / 1;
+}
+.tt-slide-words > span[data-on='false'] {
+  visibility: hidden;
+}
+/* The hint slides as far as the row's start: the clock steps out of its way. */
+.tt-time {
+  transition: opacity 160ms ease;
+}
+.tt[data-sliding='true'] .tt-time {
+  opacity: 0;
+}
+.tt-slide-icon {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+.tt-slide-icon svg {
+  position: absolute;
+  inset: 0;
+  width: 14px;
+  height: 14px;
+  transition:
+    opacity 160ms ease,
+    transform 240ms var(--tt-out);
+}
+.tt-slide-icon svg[data-on='false'] {
+  opacity: 0;
+  transform: scale(0.6);
+}
+/* A small nudge to the left now and then, while it waits, says which way it goes. */
+.tt[data-listening='held']:not([data-pulling='true']) .tt-slide-icon svg:first-child {
+  animation: tt-nudge 1600ms var(--tt-out) 900ms infinite;
+}
+.tt[data-discarding='true'] .tt-word:not([data-old='true']) {
+  color: var(--tt-faint);
+}
+.tt[data-discarding='true'] .tt-wave {
+  opacity: 0.35;
 }
 /* Throws away only this take. Quiet: a word, with a tint under the pointer. */
 .tt-discard {
@@ -351,6 +443,67 @@
   outline-offset: 2px;
 }
 
+/* Above a held mic, the way to keep it on: slide up to here. It rises with the finger and fills from below; full,
+   it locks. It waits as long as the hint does, so a quick tap never shows it. */
+.tt-mic-at {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+}
+.tt-lock {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  width: 24px;
+  height: 34px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #262626;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.09),
+    0 8px 16px -8px rgba(0, 0, 0, 0.8);
+  color: var(--tt-faint);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 6px);
+  transition:
+    opacity 140ms ease,
+    transform 200ms var(--tt-out),
+    color 160ms ease;
+}
+.tt-lock[data-on='true'] {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  transition:
+    opacity 240ms var(--tt-out) 280ms,
+    transform 320ms var(--tt-out) 280ms,
+    color 160ms ease;
+}
+.tt[data-pulling='true'] .tt-lock {
+  transition:
+    opacity 120ms ease,
+    color 160ms ease;
+}
+.tt-lock[data-full='true'] {
+  color: var(--tt-text);
+}
+.tt-lock svg {
+  position: relative;
+  width: 12px;
+  height: 12px;
+}
+.tt-lock-fill {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.16);
+  transform-origin: bottom;
+}
+
 /* The mic: the mic while it waits and while it is held; a square once a tap left it on, to say a press stops it. */
 .tt-mic {
   touch-action: none;
@@ -444,13 +597,99 @@
   white-space: nowrap;
 }
 
-/* A narrow box: the wave keeps its room, and the hint goes. Holding a key down needs no words on a phone. */
-@container (max-width: 340px) {
-  .tt-end-hint {
-    display: none;
-  }
+/* The edge wave ------------------------------------------------------------ */
+
+/* The voice runs along the foot of the box, the full width of it, as if it were the box's bottom edge, clipped to its
+   round corners. The keys sit higher in every state, 10px clear of the tallest bar, so nothing moves. */
+.tt[data-wave='edge'] .tt-box {
+  position: relative;
+  padding-bottom: 22px;
+}
+.tt-edge {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.tt-ribbon {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+  height: 14px;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+.tt-edge[data-on='true'] .tt-ribbon {
+  opacity: 1;
+  transition: opacity 320ms ease 120ms;
+}
+/* A bar rises from the edge, round on top, and a louder one is brighter. Before any script runs, each lies below it. */
+.tt-ribbon i {
+  flex: none;
+  width: 3px;
+  height: 14px;
+  border-radius: 1.5px;
+  background: #ffffff;
+  transform: translateY(14px);
+}
+/* The only colour of many hues in the kit, so it stays calm: soft blue at the left, through violet and pink, to a
+   warm peach at the right, one sweep the width of the box, so every hue shows at once. It drifts left so slowly it
+   reads as light, not as motion, and the sweep mirrors, so it never jumps. It is laid over the bars with darken:
+   every hue is lighter than the box in every channel, so the box shows through unchanged, and only the bars, which
+   are lighter than the hues, take their colour. A quiet bar is grey, so it takes little colour; a loud one takes all
+   of it. No glow, no blur, no filter; it moves by transform alone. */
+.tt-edge-hue {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 400%;
+  height: 14px;
+  background: linear-gradient(
+    90deg,
+    #6f9bff 0%,
+    #a58bff 8.33%,
+    #ff8fc8 16.67%,
+    #ffb47a 25%,
+    #ff8fc8 33.33%,
+    #a58bff 41.67%,
+    #6f9bff 50%,
+    #a58bff 58.33%,
+    #ff8fc8 66.67%,
+    #ffb47a 75%,
+    #ff8fc8 83.33%,
+    #a58bff 91.67%,
+    #6f9bff 100%
+  );
+  mix-blend-mode: darken;
+  animation: tt-drift 64s linear infinite paused;
+}
+.tt-edge[data-on='true'] .tt-edge-hue {
+  animation-play-state: running;
+}
+.tt[data-discarding='true'] .tt-ribbon {
+  opacity: 0.35;
 }
 
+@keyframes tt-drift {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes tt-nudge {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translateX(-3px);
+  }
+}
 @keyframes tt-word {
   from {
     opacity: 0;

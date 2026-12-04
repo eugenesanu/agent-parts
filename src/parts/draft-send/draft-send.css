@@ -1,0 +1,811 @@
+/* An email the agent wrote for the person to send: who gets it, its words, and nothing leaves until Send. */
+
+.ds {
+  --ds-surface: #1b1b1b;
+  --ds-text: #f2f2f2;
+  --ds-soft: rgba(214, 214, 214, 0.62);
+  --ds-faint: rgba(255, 255, 255, 0.5);
+  --ds-hair: rgba(255, 255, 255, 0.07);
+  --ds-green: #6ee7a0;
+  --ds-amber: #f5b544;
+  /* What arrives or settles: fast off the mark, then a long soft landing. */
+  --ds-out: var(--kit-quint);
+  /* Room that opens or closes. */
+  --ds-drawer: var(--kit-drawer);
+  /* What leaves is short and starts at once. */
+  --ds-leave: var(--kit-exit);
+
+  width: 100%;
+  max-width: 440px;
+  padding: 20px;
+  box-sizing: border-box;
+  border-radius: 20px;
+  background: var(--ds-surface);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  color: var(--ds-text);
+  font-size: 14px;
+  line-height: 20px;
+  text-align: left;
+  /* The layout answers the card's own width, not the window's. */
+  container-type: inline-size;
+  animation: ds-in 460ms var(--ds-out) backwards;
+}
+
+/* The card fills top-down, its keys last. */
+.ds-fill {
+  animation: ds-in 380ms var(--ds-out) calc(var(--ds-i, 0) * 70ms + 80ms) backwards;
+}
+
+/* To and Subject ------------------------------------------------------------------- */
+
+.ds-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 36px;
+}
+.ds-row + .ds-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--ds-hair);
+}
+/* A label sits on its row's first line, also when the address wraps under the name. */
+.ds-label {
+  flex-shrink: 0;
+  align-self: flex-start;
+  width: 52px;
+  padding-top: 9px;
+  color: var(--ds-soft);
+  font-size: 13px;
+  line-height: 18px;
+}
+/* The name and the address, both always on screen: who gets the email is never one hover away. On a narrow card
+   the address goes under the name, whole. */
+.ds-who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+  min-width: 0;
+  padding: 8px 0;
+}
+.ds-name {
+  font-weight: 500;
+}
+.ds-address {
+  min-width: 0;
+  color: var(--ds-soft);
+  font-size: 13px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+.ds-subject-text {
+  min-width: 0;
+  padding: 8px 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+/* Words the person can change where they stand: plain text at rest, a sunk box under the pointer and while typing.
+   The box's padding is pulled back with a negative margin, so no word moves when the box shows. */
+.ds-subject {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  margin: 0 -10px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 9px;
+  outline: none;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px transparent;
+  color: var(--ds-text);
+  font: inherit;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  transition:
+    background-color 200ms ease,
+    box-shadow 200ms ease;
+}
+.ds-subject:read-only {
+  cursor: default;
+}
+
+.ds-rule {
+  height: 1px;
+  background: var(--ds-hair);
+}
+
+/* The words ------------------------------------------------------------------------- */
+
+/* The words' box hangs 12px past the column on each side, so its text lines up with the rows above. */
+.ds-body {
+  margin: 4px -12px 0;
+}
+.ds-page {
+  display: grid;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px transparent;
+  font-size: 14px;
+  line-height: 22px;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  transition:
+    background-color 200ms ease,
+    box-shadow 200ms ease;
+}
+.ds-page[data-edit='true'] {
+  cursor: text;
+}
+.ds-page[data-editing='true'] {
+  background-color: rgba(0, 0, 0, 0.24);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.62);
+}
+/* The words, and under them in the same cell either a hidden copy that sizes the box while typing, or the version
+   that was there before a rewrite: it fades and keeps its room until the new words are out. */
+.ds-page > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.ds-size {
+  visibility: hidden;
+}
+.ds-ghost {
+  pointer-events: none;
+  user-select: none;
+  animation: ds-fade 170ms var(--ds-leave) forwards;
+}
+.ds-field {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  caret-color: var(--ds-text);
+  resize: none;
+}
+/* A version the person steps to rises in, 5px, with no slide. */
+.ds-text[data-arrival='swap'] {
+  animation: ds-tick 320ms var(--ds-out) backwards;
+}
+.ds-caret {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 1.1em;
+  vertical-align: -0.18em;
+}
+.ds-caret::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 1px;
+  width: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+/* What is missing before a send, said under the words, in the room a fold opens. */
+.ds-say {
+  padding-top: 6px;
+  color: var(--ds-amber);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/* Tweaks and versions ---------------------------------------------------------------- */
+
+.ds-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 6px;
+  min-height: 28px;
+  padding-top: 6px;
+  transition: --kit-tip-wait 0s 300ms;
+}
+.ds-tweaks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  animation: ds-tick 320ms var(--ds-out) backwards;
+}
+.ds-chip {
+  height: 28px;
+  margin: 0;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.06);
+  /* Words on a fill read at 7:1, so a chip's grey is lighter than the labels'. */
+  color: #c4c4c4;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    transform 160ms var(--ds-out);
+}
+.ds-chip:active {
+  transform: var(--kit-press-chip);
+}
+.ds-chip:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+/* While a rewrite arrives, the tweaks give way to what is being done, and the way to stop it. */
+.ds-busy {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  animation: ds-tick 320ms var(--ds-out) backwards;
+}
+.ds-working {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  background-image: linear-gradient(100deg, var(--ds-soft) 36%, #fff 50%, var(--ds-soft) 64%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: ds-shimmer 2200ms linear infinite;
+}
+
+/* The versions: which one is shown, and a step to either side. Pinned to the end of the row. */
+.ds-switch {
+  display: inline-flex;
+  align-items: center;
+  margin-right: -6px;
+  margin-left: auto;
+  animation: ds-in 380ms var(--ds-out) backwards;
+}
+.ds-count {
+  padding: 0 4px;
+  color: var(--ds-soft);
+  font-size: 13px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ds-roll {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+}
+.ds-roll-now {
+  display: inline-block;
+  animation: ds-roll-in 320ms var(--ds-out) backwards;
+}
+.ds-roll-gone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  user-select: none;
+  animation: ds-roll-out 180ms var(--ds-leave) forwards;
+}
+
+/* An icon button and its name: after a 400ms rest under a mouse, at once from the keyboard, never under a finger. */
+.ds-icon {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ds-soft);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    transform 160ms var(--ds-out);
+}
+.ds-icon svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.8;
+}
+.ds-icon::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  z-index: 5;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #0c0c0c;
+  box-shadow:
+    0 0 0 1px #3a3a3a,
+    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  color: var(--ds-text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(var(--ds-tip-x, -50%), 3px);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+/* The last button's name hangs from its right edge, so it never runs past the card. */
+.ds-icon[data-step='1']::after {
+  right: 0;
+  left: auto;
+  --ds-tip-x: 0;
+}
+/* The ring hugs a chevron, so it never runs over the count beside it. */
+.ds-icon:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 0;
+}
+.ds-icon:focus-visible::after {
+  opacity: 1;
+  transform: translate(var(--ds-tip-x, -50%), 0);
+}
+.ds-icon:active {
+  transform: var(--kit-press-icon);
+}
+/* A chevron with nowhere to go: dimmed on purpose, still there, and its name says why. */
+.ds-icon[aria-disabled='true'] {
+  color: rgba(255, 255, 255, 0.22);
+  cursor: default;
+}
+.ds-icon[aria-disabled='true']:active {
+  transform: none;
+}
+
+/* The foot: Copy and Send, and once sent, the line that says so ------------------------- */
+
+/* The room above the foot. Once sent, the time left to undo runs along it. It folds away with the email. */
+.ds-gap {
+  position: relative;
+  height: 16px;
+}
+.ds-clock {
+  position: absolute;
+  top: 7px;
+  right: 0;
+  left: 0;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.08);
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+.ds-clock[data-on='true'] {
+  opacity: 1;
+}
+.ds-clock span {
+  display: block;
+  height: 100%;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.55);
+  transform: scaleX(var(--ds-left, 1));
+  transform-origin: left center;
+  transition: transform 120ms linear;
+}
+
+.ds-foot {
+  height: 40px;
+}
+/* Two keys at the same size; Send is the white one. */
+.ds-keys {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  height: 100%;
+}
+.ds-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 100%;
+  min-width: 0;
+  animation: ds-tick 320ms var(--ds-out) backwards;
+}
+.ds-said {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  outline: none;
+}
+.ds-said-words {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ds-when {
+  flex-shrink: 0;
+  color: var(--ds-faint);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  animation: ds-fade-in 320ms ease backwards;
+}
+.ds-mark {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+.ds-check {
+  fill: none;
+  stroke: var(--ds-green);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 14;
+  animation: ds-draw 360ms var(--ds-out) 120ms both;
+}
+
+/* A raised key: a hint of depth, never a heavy shadow. */
+.ds-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  min-width: 0;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  color: var(--ds-text);
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease,
+    transform 160ms var(--ds-out);
+}
+.ds-key svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+.ds-key[data-size='small'] {
+  flex-shrink: 0;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 18px;
+}
+.ds-key[data-size='small'] svg {
+  width: 14px;
+  height: 14px;
+}
+/* The one main action: a white key. While the email goes it says so, and stays white: it is not switched off. */
+.ds-key[data-main='true'] {
+  background-color: #ececec;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 4px 10px -6px rgba(0, 0, 0, 0.5);
+  color: #121212;
+}
+.ds-key[aria-busy='true'] {
+  cursor: default;
+}
+.ds-key:active:not([aria-busy='true']) {
+  transform: var(--kit-press-key);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 1px rgba(0, 0, 0, 0.25),
+    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+}
+.ds-key:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+/* The square of Stop is filled, the way a stop is drawn on any player. */
+.ds-key.ds-stop svg {
+  width: 9px;
+  height: 9px;
+  fill: currentColor;
+  stroke: none;
+}
+.ds-swap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  animation: ds-tick 320ms var(--ds-out) backwards;
+}
+/* View opens the email under the line: the chevron points down, and flips once it is open. */
+.ds-chevron {
+  margin-right: -2px;
+  transition: transform 320ms var(--ds-out);
+}
+.ds-key[aria-expanded='true'] .ds-chevron {
+  transform: rotate(180deg);
+}
+
+/* Copied: the copy icon gives way to a green check in the same cell, and back. */
+.ds-glyphs {
+  display: grid;
+  place-items: center;
+}
+.ds-glyph {
+  grid-area: 1 / 1;
+  transition:
+    opacity 200ms var(--ds-drawer),
+    transform 250ms var(--ds-drawer);
+}
+.ds-glyph[data-on='false'] {
+  opacity: 0;
+  transform: scale(0.5);
+}
+.ds-done {
+  color: var(--ds-green);
+}
+
+/* The sent email, opened under the line once it has gone. */
+.ds-view {
+  position: relative;
+  margin-top: 16px;
+}
+.ds-view::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--ds-hair);
+}
+
+/* Room that opens: the grid row goes from 0fr to 1fr, so nothing is measured -------------- */
+
+.ds-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--ds-drawer);
+}
+.ds-fold[data-open='true'] {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+/* Leaving, the words fade in 140ms while the room closes in 320ms, so they are gone before it is.
+   The 6px of room at the sides keeps a key's focus ring and shadow inside the clip. */
+.ds-fold-in {
+  min-height: 0;
+  margin: 0 -6px;
+  padding: 0 6px;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease;
+}
+.ds-fold[data-open='true'] > .ds-fold-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 320ms var(--ds-out) 70ms,
+    transform 440ms var(--ds-out) 70ms;
+}
+/* The words' box hangs 12px past the column: a fold that holds it keeps that room inside its clip too. */
+.ds-fold-in[data-wide='true'] {
+  margin: 0 -18px;
+  padding: 0 18px;
+}
+
+.ds-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .ds-subject:not(:read-only):hover,
+  .ds-page[data-edit='true']:hover {
+    background-color: rgba(0, 0, 0, 0.24);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  }
+  .ds-chip:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: var(--ds-text);
+  }
+  .ds-key:hover {
+    background-color: rgba(255, 255, 255, 0.13);
+  }
+  .ds-key[data-main='true']:hover {
+    background-color: #d2d2d2;
+  }
+  .ds-key[data-main='true'][aria-busy='true']:hover {
+    background-color: #ececec;
+  }
+}
+/* While typing, the box keeps its bright edge under the pointer too. */
+.ds-subject:not(:read-only):focus,
+.ds-page[data-editing='true']:hover {
+  background-color: rgba(0, 0, 0, 0.24);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.62);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ds-icon:not([aria-disabled='true']):hover {
+    background-color: rgba(255, 255, 255, 0.07);
+    color: var(--ds-text);
+  }
+  .ds-icon:hover::after {
+    opacity: 1;
+    transform: translate(var(--ds-tip-x, -50%), 0);
+    transition:
+      opacity 200ms var(--ds-out) var(--kit-tip-wait, 400ms),
+      transform 200ms var(--ds-out) var(--kit-tip-wait, 400ms);
+  }
+  /* Once one name in this row has shown, the next shows at once, until the pointer has been away for 300ms. */
+  .ds-tools:hover {
+    --kit-tip-wait: 0ms;
+    transition-delay: 400ms;
+  }
+}
+/* A finger has no hover: the step buttons get more room to be hit. */
+@media (hover: none) {
+  .ds-icon {
+    width: 36px;
+    height: 36px;
+  }
+  .ds-switch {
+    margin-right: -10px;
+  }
+}
+
+/* A narrow card: the keys stand one over the other. */
+@container (max-width: 240px) {
+  .ds-keys {
+    grid-template-columns: 1fr;
+  }
+  .ds-foot:has(.ds-keys) {
+    height: 88px;
+  }
+}
+
+@keyframes ds-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes ds-tick {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+@keyframes ds-fade {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes ds-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ds-draw {
+  from {
+    stroke-dashoffset: 14;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes ds-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+@keyframes ds-roll-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--ds-way, 1) * 60%));
+  }
+}
+@keyframes ds-roll-out {
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--ds-way, 1) * -60%));
+  }
+}
+
+/* A picture: no motion, the band of light caught halfway, the words a rewrite replaces already gone. */
+.ds[data-still='true'],
+.ds[data-still='true'] *,
+.ds[data-still='true'] *::before,
+.ds[data-still='true'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.ds[data-still='true'] .ds-working {
+  background-position: 50% 0;
+}
+.ds[data-still='true'] .ds-roll-gone {
+  display: none;
+}
+.ds[data-still='true'] .ds-ghost {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds,
+  .ds *,
+  .ds *::before,
+  .ds *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+  .ds-working {
+    background-image: none;
+    color: var(--ds-soft);
+  }
+}
+/* Reduced motion takes the movement away, not the waits that mean something: a name still waits for a resting pointer. */
+@media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) {
+  .ds-icon:hover::after {
+    transition-delay: var(--kit-tip-wait, 400ms) !important;
+  }
+}

@@ -1,0 +1,515 @@
+/* A quiet line under an answer that says what the agent kept about the person, with a card to change it or drop it.
+   Needs kit.css loaded once in the app for the --kit-* variables. */
+
+.mn {
+  --mn-text: #f2f2f2;
+  --mn-soft: rgba(214, 214, 214, 0.62);
+  --mn-faint: rgba(255, 255, 255, 0.5);
+  --mn-amber: #f5b544;
+  /* The label on the open notice's 7% tint: 8.4 to 1, as words on a small fill need. */
+  --mn-lit: rgba(255, 255, 255, 0.7);
+  /* What arrives or settles: fast off the mark, then a long soft landing. */
+  --mn-out: var(--kit-quint);
+  /* Room that opens or closes. */
+  --mn-drawer: var(--kit-drawer);
+  /* What leaves is short and starts at once. */
+  --mn-leave: var(--kit-exit);
+
+  position: relative;
+  width: 100%;
+  color: var(--mn-text);
+  font-size: 14px;
+  line-height: 20px;
+  text-align: left;
+}
+
+/* The line's room: it opens when the notice settles in, and closes once a forgotten fact is gone for good ---------- */
+
+.mn-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--mn-drawer);
+}
+.mn-fold[data-open='true'] {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+/* Leaving, the words fade in 140ms while the room closes in 320ms, so they are gone before it is.
+   The 12px at the sides keeps the notice's hover and focus ring, which reach past the words, inside the clip. */
+.mn-fold-in {
+  min-height: 0;
+  margin: 0 -12px;
+  padding: 14px 12px 4px;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+.mn-fold[data-open='true'] > .mn-fold-in {
+  opacity: 1;
+  transition: opacity 320ms var(--mn-out) 70ms;
+}
+/* Settling in under the answer: the room opens, then the line rises into it. */
+.mn-fold[data-arrive='true'] {
+  animation: mn-open 440ms var(--mn-drawer) backwards;
+}
+.mn-fold[data-arrive='true'] > .mn-fold-in > .mn-row {
+  animation: mn-rise 420ms var(--mn-out) 90ms backwards;
+}
+
+/* The row: as tall as a small key, with room under it for the line that shows the time left. Every state keeps
+   that room, so nothing under the notice moves when Undo comes. */
+.mn-row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  min-height: 28px;
+  padding-bottom: 8px;
+}
+.mn-row[data-phase='forgotten'],
+.mn-row[data-phase='gone'] {
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* The notice: a quiet button that opens its card. Its mark lines up with the answer's words. */
+.mn-notice,
+.mn-lead {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  min-height: 28px;
+  margin: 0 0 0 -8px;
+  padding: 4px 8px;
+  border-radius: 9px;
+}
+.mn-notice {
+  max-width: calc(100% + 16px);
+  border: 0;
+  background-color: transparent;
+  color: var(--mn-soft);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    transform 160ms var(--mn-out);
+}
+.mn-notice[aria-expanded='true'] {
+  background-color: rgba(255, 255, 255, 0.07);
+}
+.mn-notice:active {
+  transform: var(--kit-press-chip);
+}
+.mn-notice:focus-visible,
+.mn-undo:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+.mn-mark {
+  display: block;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: var(--mn-soft);
+  transition: color var(--kit-hover) ease;
+}
+/* Emptied, the mark comes in soft from a 4px blur: one icon giving way to another. */
+.mn-mark[data-empty='true'] {
+  color: var(--mn-faint);
+  animation: mn-soften 260ms var(--mn-out) backwards;
+}
+
+/* Words: what happened, then the fact. Each part wraps whole onto the next line before it breaks. */
+.mn-words {
+  min-width: 0;
+  animation: mn-tick 320ms var(--mn-out) backwards;
+}
+.mn-label {
+  display: inline-block;
+  color: var(--mn-faint);
+  white-space: pre;
+  transition: color var(--kit-hover) ease;
+}
+.mn-fact {
+  color: var(--mn-soft);
+  overflow-wrap: anywhere;
+  transition: color var(--kit-hover) ease;
+}
+.mn-row[data-phase='forgotten'] .mn-label,
+.mn-row[data-phase='gone'] .mn-label {
+  color: var(--mn-soft);
+}
+.mn-chevron {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  margin: 3px -2px 0 -2px;
+  color: var(--mn-faint);
+  transition:
+    transform 260ms var(--mn-out),
+    color var(--kit-hover) ease;
+}
+.mn-notice[aria-expanded='true'] .mn-chevron {
+  transform: rotate(180deg);
+}
+.mn-notice[aria-expanded='true'] .mn-label,
+.mn-notice[aria-expanded='true'] .mn-mark,
+.mn-notice[aria-expanded='true'] .mn-chevron {
+  color: var(--mn-lit);
+}
+.mn-notice[aria-expanded='true'] .mn-fact {
+  color: var(--mn-text);
+}
+
+/* Undo: a small raised key at the far end, so it never moves. */
+.mn-undo {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  margin: 0;
+  padding: 0 11px 0 9px;
+  border: 0;
+  border-radius: 9px;
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  color: var(--mn-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  animation: mn-tick 320ms var(--mn-out) 40ms backwards;
+  transition:
+    background-color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease,
+    transform 160ms var(--mn-out);
+}
+.mn-undo svg {
+  width: 14px;
+  height: 14px;
+}
+.mn-undo:active {
+  transform: var(--kit-press-key);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 1px rgba(0, 0, 0, 0.25),
+    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+}
+
+/* The time left to undo: a 2px line under the row that drains from the right, by transform only. */
+.mn-left {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.07);
+  animation: mn-fade 320ms var(--mn-out) backwards;
+}
+.mn-left-fill {
+  display: block;
+  height: 100%;
+  border-radius: 1px;
+  background: var(--mn-faint);
+  transform-origin: left center;
+  animation: mn-drain var(--mn-window, 8s) linear forwards;
+}
+/* The clock waits while the row is being read or the keyboard is on Undo, so nobody loses the window. */
+.mn-row:focus-within .mn-left-fill {
+  animation-play-state: paused;
+}
+
+/* The card: it hangs from the notice and grows from that corner, like the house menu ---------------------------- */
+
+.mn-card {
+  position: absolute;
+  top: calc(100% - 6px);
+  left: -8px;
+  z-index: 5;
+  width: min(264px, calc(100% + 16px));
+  padding: 6px;
+  box-sizing: border-box;
+  border-radius: 14px;
+  background: #0c0c0c;
+  box-shadow:
+    0 0 0 1px #3a3a3a,
+    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  transform-origin: left top;
+  animation: mn-show 150ms var(--kit-select) both;
+}
+.mn-card[data-open='false'] {
+  pointer-events: none;
+  animation: mn-hide 150ms ease-in forwards;
+}
+
+/* The fact, and the field it turns into. The words never move: the box is drawn round them where they stand, and a
+   hidden copy of them, in the same grid cell, gives the field its height. */
+.mn-box {
+  position: relative;
+  display: grid;
+  border-radius: 10px;
+  background-color: transparent;
+  transition: background-color 200ms ease;
+}
+.mn-box::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid transparent;
+  border-radius: inherit;
+  pointer-events: none;
+  transition: border-color 200ms ease;
+}
+.mn-box[data-editing='true'] {
+  background-color: rgba(255, 255, 255, 0.05);
+  cursor: text;
+}
+.mn-box[data-editing='true']::before {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+.mn-box[data-editing='true']:focus-within::before {
+  border-color: rgba(255, 255, 255, 0.62);
+}
+.mn-text,
+.mn-field {
+  grid-area: 1 / 1;
+  min-width: 0;
+  padding: 7px 10px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.mn-box[data-editing='true'] .mn-text {
+  visibility: hidden;
+}
+.mn-field {
+  display: block;
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--mn-text);
+  font-family: inherit;
+  letter-spacing: inherit;
+  caret-color: var(--mn-text);
+  resize: none;
+}
+
+/* A sub-line: it hugs the fact, and keeps clear of the field the fact turns into. */
+.mn-from {
+  margin-top: 4px;
+  padding: 0 10px;
+  color: var(--mn-faint);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+.mn-from[data-missing='true'] {
+  color: var(--mn-amber);
+}
+
+/* Two keys that weigh the same, side by side. While editing, the second is the white key: Save. */
+.mn-keys {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 10px;
+}
+.mn-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  margin: 0;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 9px;
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  color: var(--mn-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 200ms ease,
+    box-shadow 200ms ease,
+    color 200ms ease,
+    transform 160ms var(--mn-out);
+}
+.mn-key[data-main='true'] {
+  background-color: #ececec;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 4px 10px -6px rgba(0, 0, 0, 0.5);
+  color: #121212;
+}
+.mn-key:active {
+  transform: var(--kit-press-key);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 1px rgba(0, 0, 0, 0.25),
+    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+}
+.mn-key:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+/* Words that change: a new React key replays this. */
+.mn-swap {
+  display: block;
+  animation: mn-tick 320ms var(--mn-out) backwards;
+}
+
+.mn-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.mn-sr:focus {
+  outline: none;
+}
+
+@media (hover: hover) {
+  .mn-notice:hover {
+    background-color: rgba(255, 255, 255, 0.07);
+  }
+  .mn-notice:hover .mn-label,
+  .mn-notice:hover .mn-mark,
+  .mn-notice:hover .mn-chevron {
+    color: var(--mn-lit);
+  }
+  .mn-notice:hover .mn-fact {
+    color: var(--mn-text);
+  }
+  .mn-row:hover .mn-left-fill {
+    animation-play-state: paused;
+  }
+  .mn-undo:hover,
+  .mn-key:hover {
+    background-color: rgba(255, 255, 255, 0.13);
+  }
+  .mn-key[data-main='true']:hover {
+    background-color: #d2d2d2;
+  }
+}
+/* A finger has no hover: more room to be hit. */
+@media (hover: none) {
+  .mn-key {
+    height: 36px;
+  }
+}
+
+@keyframes mn-open {
+  from {
+    grid-template-rows: 0fr;
+  }
+}
+@keyframes mn-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes mn-tick {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+@keyframes mn-soften {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+@keyframes mn-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes mn-drain {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+@keyframes mn-show {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+@keyframes mn-hide {
+  to {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
+/* A picture: no motion, the time left drawn where it stands. */
+.mn[data-still='true'],
+.mn[data-still='true'] *,
+.mn[data-still='true'] *::before,
+.mn[data-still='true'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.mn[data-still='true'] .mn-box[data-editing='true']::before {
+  border-color: rgba(255, 255, 255, 0.62);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mn,
+  .mn *,
+  .mn *::before,
+  .mn *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+  /* The time left is a wait that means something: it keeps its length. */
+  .mn .mn-left-fill {
+    animation-duration: var(--mn-window, 8s) !important;
+  }
+}

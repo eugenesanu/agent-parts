@@ -1,0 +1,502 @@
+/* The person's message, the row under it, and the answer it got. */
+
+.er {
+  --er-text: #f2f2f2;
+  --er-soft: rgba(214, 214, 214, 0.62);
+  --er-hair: rgba(255, 255, 255, 0.07);
+  --er-amber: #f5b544;
+  /* What arrives or settles: fast off the mark, then a long soft landing. */
+  --er-out: var(--kit-quint);
+  /* Room that opens or closes. */
+  --er-drawer: var(--kit-drawer);
+  /* What leaves is short and starts at once. */
+  --er-leave: var(--kit-exit);
+
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  color: var(--er-text);
+  font-size: 15px;
+  line-height: 22px;
+  text-align: left;
+  container-type: inline-size;
+}
+
+/* The person's turn ---------------------------------------------------------- */
+
+.er-turn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  outline: none;
+}
+
+.er-bubble {
+  position: relative;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 82%;
+  padding: 9px 14px;
+  border-radius: 18px 18px 6px 18px;
+  background-color: rgba(255, 255, 255, 0.09);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  transition: background-color 220ms ease;
+}
+/* The edge only the box shows. It sits over the padding, so the words never shift when it comes. */
+.er-bubble::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid transparent;
+  border-radius: inherit;
+  pointer-events: none;
+  transition: border-color 200ms ease;
+}
+
+/* Editing: the same place, width and shape, sunk into the page. */
+.er-bubble[data-editing='true'] {
+  min-width: min(100%, 240px);
+  background-color: rgba(0, 0, 0, 0.24);
+  cursor: text;
+}
+.er-bubble[data-editing='true']::before {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+.er-bubble[data-editing='true']:focus-within::before {
+  border-color: rgba(255, 255, 255, 0.62);
+}
+
+/* The box grows with its words: a hidden copy of them, in the same grid cell, gives it its height. */
+.er-grow {
+  display: grid;
+}
+.er-grow::after {
+  content: attr(data-value) ' ';
+  grid-area: 1 / 1;
+  visibility: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+.er-field {
+  display: block;
+  grid-area: 1 / 1;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  caret-color: var(--er-text);
+  resize: none;
+}
+
+/* The row under the message: one height whether it holds the actions or the box's keys. */
+.er-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 28px;
+  margin-top: 6px;
+}
+
+/* The last icon's glyph lines up with the bubble's edge: the row is pulled out by the button's own inset. */
+.er-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-right: -6px;
+  transition: --kit-tip-wait 0s 300ms;
+}
+.er-actions {
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity var(--kit-hover) ease;
+}
+/* Shown while the pointer is on the turn, and while the keyboard is in the row. */
+.er-actions:focus-within {
+  opacity: 1;
+}
+
+/* An icon button and its name: after a 400ms rest under a mouse, at once from the keyboard, never under a finger. */
+.er-icon {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--er-soft);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    transform 160ms var(--er-out);
+}
+.er-icon svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.8;
+}
+.er-icon::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  z-index: 5;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #0c0c0c;
+  box-shadow:
+    0 0 0 1px #3a3a3a,
+    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  color: var(--er-text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(var(--er-tip-x, -50%), 3px);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+/* The last button's name hangs from its right edge, so it never runs past the thread. */
+.er-icon[data-step='1']::after {
+  left: auto;
+  right: 0;
+  --er-tip-x: 0;
+}
+.er-icon:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+/* The ring hugs a chevron, so it never runs over the count beside it. */
+.er-switch .er-icon:focus-visible {
+  outline-offset: 0;
+}
+.er-icon:focus-visible::after {
+  opacity: 1;
+  transform: translate(var(--er-tip-x, -50%), 0);
+}
+.er-icon:active {
+  transform: var(--kit-press-icon);
+}
+/* A chevron with nowhere to go: dimmed on purpose, still there, and its name says why. */
+.er-icon[aria-disabled='true'] {
+  color: rgba(255, 255, 255, 0.22);
+  cursor: default;
+}
+.er-icon[aria-disabled='true']:active {
+  transform: none;
+}
+
+/* Copied: the copy icon gives way to a green check in the same cell, and back. Nothing in the row moves. */
+.er-glyphs {
+  display: grid;
+  place-items: center;
+}
+.er-glyph {
+  grid-area: 1 / 1;
+  transition:
+    opacity 200ms var(--er-drawer),
+    transform 250ms var(--er-drawer);
+}
+.er-glyph[data-on='false'] {
+  opacity: 0;
+  transform: scale(0.5);
+}
+.er-done {
+  color: #6ee7a0;
+}
+
+/* The versions: which one is shown, and a step to either side. */
+.er-switch {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 4px;
+}
+/* After a send the switch comes back with the new count. */
+.er-tools[data-arrival='settle'] .er-switch {
+  animation: er-rise 380ms var(--er-out) backwards;
+}
+.er-count {
+  padding: 0 4px;
+  color: var(--er-soft);
+  font-size: 13px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Only the digit that changes moves, like a counter. --er-way is 1 going up, -1 going down. */
+.er-roll {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+}
+.er-roll-now {
+  display: inline-block;
+  animation: er-roll-in 320ms var(--er-out) backwards;
+}
+.er-roll-gone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  user-select: none;
+  animation: er-roll-out 180ms var(--er-leave) forwards;
+}
+
+/* The box's keys ---------------------------------------------------------------- */
+
+.er-keys {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.er-missing {
+  margin-right: 4px;
+  color: var(--er-amber);
+  font-size: 13px;
+  line-height: 18px;
+  animation: er-rise 320ms var(--er-out) backwards;
+}
+
+/* A small raised key: a hint of depth, never a heavy shadow. */
+.er-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  margin: 0;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 9px;
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  color: var(--er-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease,
+    transform 160ms var(--er-out);
+}
+/* The one main action: a white key. */
+.er-key[data-main='true'] {
+  background-color: #ececec;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 4px 10px -6px rgba(0, 0, 0, 0.5);
+  color: #121212;
+}
+.er-key:active {
+  transform: var(--kit-press-key);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 1px rgba(0, 0, 0, 0.25),
+    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+}
+.er-key:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+/* The answer ------------------------------------------------------------------ */
+
+.er-slot {
+  min-width: 0;
+  line-height: 24px;
+}
+
+/* The answer a send replaced: its words fade at once, then its room closes on the drawer curve. The drawer curve does
+   most of its closing early, so it waits for the words to be gone. */
+.er-leaving {
+  display: grid;
+  grid-template-rows: 1fr;
+  animation: er-close 320ms var(--er-drawer) 150ms forwards;
+}
+.er-leaving-in {
+  min-height: 0;
+  overflow: hidden;
+  animation: er-fade 170ms var(--er-leave) forwards;
+}
+
+/* A step to another version: the message and its answer rise in together, 5px, with no slide. */
+.er-bubble[data-arrival='swap'],
+.er-answer[data-arrival='swap'] {
+  animation: er-swap 320ms var(--er-out) backwards;
+}
+/* After a send the box settles back into a bubble where it stands. */
+.er-bubble[data-arrival='settle'] {
+  animation: er-settle 360ms var(--er-out) backwards;
+}
+.er-bubble[data-arrival='settle']::before {
+  animation: er-settle-edge 300ms ease backwards;
+}
+
+.er-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .er-turn:hover .er-actions {
+    opacity: 1;
+  }
+  .er-key:hover {
+    background-color: rgba(255, 255, 255, 0.13);
+  }
+  .er-key[data-main='true']:hover {
+    background-color: #d2d2d2;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .er-icon:not([aria-disabled='true']):hover {
+    background-color: rgba(255, 255, 255, 0.07);
+    color: var(--er-text);
+  }
+  .er-icon:hover::after {
+    opacity: 1;
+    transform: translate(var(--er-tip-x, -50%), 0);
+    transition:
+      opacity 200ms var(--er-out) var(--kit-tip-wait, 400ms),
+      transform 200ms var(--er-out) var(--kit-tip-wait, 400ms);
+  }
+  /* Once one name in this row has shown, the next shows at once, until the pointer has been away for 300ms. */
+  .er-tools:hover {
+    --kit-tip-wait: 0ms;
+    transition-delay: 400ms;
+  }
+}
+/* A finger has no hover: the actions are always there, with more room to be hit. */
+@media (hover: none) {
+  .er-actions {
+    opacity: 1;
+  }
+  .er-row {
+    height: 36px;
+  }
+  .er-tools {
+    margin-right: -10px;
+  }
+  .er-icon {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@keyframes er-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes er-swap {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+@keyframes er-settle {
+  from {
+    background-color: rgba(0, 0, 0, 0.24);
+  }
+}
+@keyframes er-settle-edge {
+  from {
+    border-color: rgba(255, 255, 255, 0.62);
+  }
+}
+@keyframes er-close {
+  to {
+    grid-template-rows: 0fr;
+  }
+}
+@keyframes er-fade {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes er-roll-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--er-way, 1) * 60%));
+  }
+}
+@keyframes er-roll-out {
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--er-way, 1) * -60%));
+  }
+}
+
+/* A picture: no motion. Editing is drawn as it looks with the caret in the box. */
+.er[data-still='true'],
+.er[data-still='true'] *,
+.er[data-still='true'] *::before,
+.er[data-still='true'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.er[data-still='true'] .er-roll-gone {
+  display: none;
+}
+.er[data-still='true'] .er-bubble[data-editing='true']::before {
+  border-color: rgba(255, 255, 255, 0.62);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .er,
+  .er *,
+  .er *::before,
+  .er *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}
+/* Reduced motion takes the movement away, not the waits that mean something: a name still waits for a resting pointer. */
+@media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) {
+  .er-icon:hover::after {
+    transition-delay: var(--kit-tip-wait, 400ms) !important;
+  }
+}

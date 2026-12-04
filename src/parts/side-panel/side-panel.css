@@ -1,0 +1,677 @@
+/* A chat with a document beside it: the cards in the chat, and the panel that shows one version of the document. */
+
+.pn {
+  --pn-surface: #1b1b1b;
+  --pn-text: #f2f2f2;
+  --pn-soft: rgba(214, 214, 214, 0.62);
+  --pn-faint: rgba(255, 255, 255, 0.5);
+  --pn-hair: rgba(255, 255, 255, 0.07);
+  --pn-green: #6ee7a0;
+  /* The document's running text: a shade under the headings, so they lead. */
+  --pn-body: rgba(242, 242, 242, 0.84);
+  /* What arrives or settles: fast off the mark, then a long soft landing. */
+  --pn-out: var(--kit-quint);
+  /* Room that opens or closes, and the panel coming in. */
+  --pn-drawer: var(--kit-drawer);
+  /* What leaves is short and starts at once. */
+  --pn-leave: var(--kit-exit);
+  /* How wide the chat is. It keeps this width with the panel shut too, so no line wraps anew as the panel comes. */
+  --pn-chat: 340px;
+  --pn-gap: 16px;
+
+  position: relative;
+  width: 100%;
+  height: 100%;
+  color: var(--pn-text);
+  font-size: 14px;
+  text-align: left;
+  /* The layout answers its own width, not the window's. */
+  container-type: inline-size;
+  /* The shut panel waits past the right edge. The margin leaves room for shadows and names near the edges. */
+  overflow: clip;
+  overflow-clip-margin: 24px;
+}
+
+.pn-frame {
+  display: grid;
+  grid-template-columns: var(--pn-chat) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: var(--pn-gap);
+  height: 100%;
+}
+
+/* The chat stands in the middle while the panel is shut, and moves aside as it opens. It only moves: its width never
+   changes, so no word in it jumps. */
+.pn-chat {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  transform: translateX(calc((100cqw - var(--pn-chat)) / 2));
+  transition: transform 320ms var(--pn-drawer);
+}
+.pn[data-open='true'] .pn-chat {
+  transform: none;
+  transition-duration: 440ms;
+}
+
+/* The panel ------------------------------------------------------------------- */
+
+.pn-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 20px;
+  background: var(--pn-surface);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  transform: translateX(calc(100% + var(--pn-gap) + 24px));
+  visibility: hidden;
+  transition:
+    transform 320ms var(--pn-drawer),
+    visibility 0s 320ms;
+}
+.pn[data-open='true'] .pn-panel {
+  transform: none;
+  visibility: visible;
+  transition:
+    transform 440ms var(--pn-drawer),
+    visibility 0s;
+}
+
+.pn-head {
+  position: relative;
+  /* Names under the buttons hang over the text. */
+  z-index: 2;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  height: 56px;
+  /* The title starts where the text under it does. */
+  padding: 0 12px 0 24px;
+}
+.pn[data-narrow='true'] .pn-head {
+  gap: 4px;
+  padding-left: 10px;
+}
+.pn-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 24px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  outline: none;
+}
+
+.pn-tools {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 2px;
+  transition: --kit-tip-wait 0s 300ms;
+}
+
+/* An icon button and its name: after a 400ms rest under a mouse, at once from the keyboard, never under a finger.
+   The name hangs under the button: over it, the panel's top edge would cut it. */
+.pn-icon {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--pn-soft);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    transform 160ms var(--pn-out);
+}
+.pn-icon svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.8;
+}
+.pn-icon::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  z-index: 5;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #0c0c0c;
+  box-shadow:
+    0 0 0 1px #3a3a3a,
+    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  color: var(--pn-text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(var(--pn-tip-x, -50%), -3px);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+/* The last button's name hangs from its right edge, a back arrow's from its left, so neither runs past the panel. */
+.pn-icon[data-act='close']::after {
+  --pn-tip-x: 0;
+  right: 0;
+  left: auto;
+}
+.pn-icon[data-act='back']::after {
+  --pn-tip-x: 0;
+  left: 0;
+}
+.pn-icon:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+/* The ring hugs a chevron, so it never runs over the count beside it. */
+.pn-switch .pn-icon:focus-visible {
+  outline-offset: 0;
+}
+.pn-icon:focus-visible::after,
+.pn-icon[data-tip-on='true']::after {
+  opacity: 1;
+  transform: translate(var(--pn-tip-x, -50%), 0);
+}
+.pn-icon:active {
+  transform: var(--kit-press-icon);
+}
+/* A chevron with nowhere to go: dimmed on purpose, still there, and its name says why. */
+.pn-icon[aria-disabled='true'] {
+  color: rgba(255, 255, 255, 0.22);
+  cursor: default;
+}
+.pn-icon[aria-disabled='true']:active {
+  transform: none;
+}
+
+/* Copied: the copy icon gives way to a green check in the same cell, and back. Nothing in the row moves. */
+.pn-glyphs {
+  display: grid;
+  place-items: center;
+}
+.pn-glyph {
+  grid-area: 1 / 1;
+  transition:
+    opacity 200ms var(--pn-drawer),
+    transform 250ms var(--pn-drawer);
+}
+.pn-glyph[data-on='false'] {
+  opacity: 0;
+  transform: scale(0.5);
+}
+.pn-done {
+  color: var(--pn-green);
+}
+
+/* The versions: which one is shown, and a step to either side. */
+.pn-switch {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 6px;
+}
+.pn-count {
+  padding: 0 4px;
+  color: var(--pn-soft);
+  font-size: 13px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Only the digit that changes moves, like a counter. --pn-way is 1 going up, -1 going down. */
+.pn-roll {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+}
+.pn-roll-now {
+  display: inline-block;
+  animation: pn-roll-in 320ms var(--pn-out) backwards;
+}
+.pn-roll-gone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  user-select: none;
+  animation: pn-roll-out 180ms var(--pn-leave) forwards;
+}
+
+/* The text -------------------------------------------------------------------- */
+
+.pn-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.pn-scroll {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 0 0 20px 20px;
+  outline: none;
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+  scrollbar-width: thin;
+}
+.pn-scroll:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: -2px;
+}
+/* Once the text has scrolled under the head, a fine line and a soft shade part the two. */
+.pn-shade {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 12px;
+  border-top: 1px solid var(--pn-hair);
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.26), rgba(0, 0, 0, 0));
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+.pn-shade[data-on='true'] {
+  opacity: 1;
+}
+
+.pn-doc {
+  padding: 4px 24px 32px;
+}
+/* A step to another version: the text rises 5px and fades in, with no slide. */
+.pn-doc[data-arrival='swap'] {
+  animation: pn-swap 320ms var(--pn-out) backwards;
+}
+
+.pn-section {
+  position: relative;
+}
+.pn-section + .pn-section {
+  margin-top: 22px;
+}
+.pn-doc .pn-section > * + * {
+  margin-top: 10px;
+}
+.pn-doc .pn-section > .pn-h + * {
+  margin-top: 6px;
+}
+/* The section a version rewrote: a quiet rule in the margin while it is written, gone 2 seconds after. */
+.pn-section::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: -13px;
+  width: 2px;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.42);
+  opacity: 0;
+  transition: opacity 700ms ease;
+}
+.pn-section[data-marked='true']::before {
+  opacity: 1;
+  transition-duration: 200ms;
+}
+
+.pn-h {
+  margin: 0;
+  color: var(--pn-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 22px;
+}
+.pn-doc p {
+  margin: 0;
+  color: var(--pn-body);
+  font-size: 14px;
+  line-height: 22px;
+}
+.pn-doc ul,
+.pn-doc ol {
+  margin-bottom: 0;
+  padding: 0;
+  list-style: none;
+}
+.pn-doc li {
+  position: relative;
+  padding-left: 18px;
+  color: var(--pn-body);
+  font-size: 14px;
+  line-height: 22px;
+}
+.pn-doc li + li {
+  margin-top: 4px;
+}
+.pn-doc ul > li::before {
+  content: '';
+  position: absolute;
+  top: 9px;
+  left: 4px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--pn-faint);
+}
+.pn-doc ol {
+  counter-reset: pn-item;
+}
+.pn-doc ol > li {
+  counter-increment: pn-item;
+}
+.pn-doc ol > li::before {
+  content: counter(pn-item) '.';
+  position: absolute;
+  left: 0;
+  color: var(--pn-faint);
+  font-variant-numeric: tabular-nums;
+}
+.pn-doc table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.pn-doc th {
+  padding: 0 0 6px;
+  color: var(--pn-soft);
+  font-weight: 500;
+  text-align: left;
+}
+.pn-doc td {
+  padding: 7px 0;
+  border-top: 1px solid var(--pn-hair);
+  color: var(--pn-body);
+}
+/* Figures stand right, under their heading. */
+.pn-doc th + th,
+.pn-doc td + td {
+  padding-left: 16px;
+  text-align: right;
+}
+
+/* The card in the chat ------------------------------------------------------------ */
+
+.pn-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 280px;
+  margin: 0;
+  padding: 8px 14px 8px 8px;
+  border: 0;
+  border-radius: 14px;
+  background-color: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  color: var(--pn-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease,
+    transform 160ms var(--pn-out);
+  animation: pn-in 380ms var(--pn-out) backwards;
+}
+/* The card whose version the panel shows: picked, so the chat and the panel point at the same version. */
+.pn-card[data-open='true'] {
+  background-color: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+.pn-card:active {
+  transform: var(--kit-press-row);
+}
+.pn-card:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+.pn-card-mark {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--pn-soft);
+  transition: color var(--kit-hover) ease;
+}
+.pn-card-mark svg {
+  width: 20px;
+  height: 20px;
+}
+.pn-card[data-open='true'] .pn-card-mark {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--pn-text);
+}
+.pn-card-words {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.pn-card-title {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pn-card-line {
+  align-self: flex-start;
+  color: var(--pn-soft);
+  font-size: 13px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  animation: pn-swap 320ms var(--pn-out) backwards;
+}
+/* What the agent is on right now: a band of light crosses the words for as long as it writes. */
+.pn-card-line[data-working='true'] {
+  background-image: linear-gradient(100deg, var(--pn-soft) 36%, #fff 50%, var(--pn-soft) 64%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation:
+    pn-swap 320ms var(--pn-out) backwards,
+    pn-shimmer 2200ms linear infinite;
+}
+/* The open card's name, over its right end: what pressing it again does. */
+.pn-card[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  z-index: 5;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #0c0c0c;
+  box-shadow:
+    0 0 0 1px #3a3a3a,
+    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  color: var(--pn-text);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(3px);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+.pn-card[data-tip]:focus-visible::after {
+  opacity: 1;
+  transform: none;
+}
+
+.pn-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .pn-card:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+  }
+  .pn-card[data-open='true']:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .pn-icon:not([aria-disabled='true']):hover {
+    background-color: rgba(255, 255, 255, 0.07);
+    color: var(--pn-text);
+  }
+  .pn-icon:hover::after,
+  .pn-card[data-tip]:hover::after {
+    opacity: 1;
+    transform: translate(var(--pn-tip-x, -50%), 0);
+    transition:
+      opacity 200ms var(--pn-out) var(--kit-tip-wait, 400ms),
+      transform 200ms var(--pn-out) var(--kit-tip-wait, 400ms);
+  }
+  .pn-card[data-tip]:hover::after {
+    transform: none;
+  }
+  /* Once one name in this row has shown, the next shows at once, until the pointer has been away for 300ms. */
+  .pn-tools:hover {
+    --kit-tip-wait: 0ms;
+    transition-delay: 400ms;
+  }
+}
+/* A finger has no hover: the buttons get more room to be hit. */
+@media (hover: none) {
+  .pn-icon {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+/* Narrow: the panel covers the chat, coming in from the right, with a back arrow where the close button was. */
+@container (width < 720px) {
+  .pn-frame {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pn-chat,
+  .pn-panel {
+    grid-area: 1 / 1;
+  }
+  .pn-chat,
+  .pn[data-open='true'] .pn-chat {
+    transform: none;
+  }
+  .pn-panel {
+    z-index: 1;
+    transform: translateX(calc(100% + 24px));
+  }
+  .pn-doc {
+    padding-right: 20px;
+    padding-left: 20px;
+  }
+}
+
+@keyframes pn-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes pn-swap {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+@keyframes pn-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+@keyframes pn-roll-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--pn-way, 1) * 60%));
+  }
+}
+@keyframes pn-roll-out {
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--pn-way, 1) * -60%));
+  }
+}
+
+/* A picture: no motion, the band of light caught halfway. */
+.pn[data-still='true'],
+.pn[data-still='true'] *,
+.pn[data-still='true'] *::before,
+.pn[data-still='true'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.pn[data-still='true'] .pn-card-line[data-working='true'] {
+  background-position: 50% 0;
+}
+.pn[data-still='true'] .pn-roll-gone {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pn,
+  .pn *,
+  .pn *::before,
+  .pn *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+  .pn-card-line[data-working='true'] {
+    background-image: none;
+    color: var(--pn-soft);
+  }
+}
+/* Reduced motion takes the movement away, not the waits that mean something: a name still waits for a resting pointer. */
+@media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) {
+  .pn-icon:hover::after,
+  .pn-card[data-tip]:hover::after {
+    transition-delay: var(--kit-tip-wait, 400ms) !important;
+  }
+}

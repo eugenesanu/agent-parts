@@ -1,0 +1,29 @@
+/* The chat stands at a fixed height, so its thread scrolls the way a real one does. */
+.rld {
+  width: 100%;
+  max-width: 456px;
+  height: 520px;
+  text-align: left;
+  animation: rld-rise 420ms var(--kit-quint) backwards;
+}
+/* On the card of the parts page the chat is shorter: the end of the answer, and the box under it. */
+.rld[data-tile='true'] {
+  height: 362px;
+}
+
+@keyframes rld-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.rld[data-still='true'] {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rld {
+    animation-duration: 1ms;
+  }
+}

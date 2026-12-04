@@ -32,6 +32,12 @@ export const SHELVES: Shelf[] = [
       { name: 'Clarifying question', slug: 'clarifying-question' },
       { name: 'Streamed answer', slug: 'streamed-answer' },
       { name: 'Answer actions', slug: 'answer-actions' },
+      { name: 'Edit and resend', slug: 'edit-and-resend' },
+      { name: 'Failed answer', slug: 'failed-answer' },
+      { name: 'Commands and mentions', slug: 'commands-and-mentions' },
+      { name: 'Reply to a line', slug: 'reply-to-a-line' },
+      { name: 'Memory notice', slug: 'memory-notice' },
+      { name: 'Side panel', slug: 'side-panel' },
     ],
   },
   {

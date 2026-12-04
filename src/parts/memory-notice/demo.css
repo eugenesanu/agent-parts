@@ -1,0 +1,71 @@
+/* A small chat: the person's message, the answer under it, and the notice under that. The room below is kept for the
+   card the notice opens. */
+.mnd {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  width: 100%;
+  max-width: 456px;
+  min-height: 400px;
+  padding: 2px 2px 24px;
+  box-sizing: border-box;
+  text-align: left;
+}
+
+.mnd-user {
+  align-self: flex-end;
+  max-width: 82%;
+  padding: 9px 14px;
+  border-radius: 18px 18px 6px 18px;
+  background: rgba(255, 255, 255, 0.09);
+  color: #f2f2f2;
+  font-size: 15px;
+  line-height: 22px;
+  overflow-wrap: anywhere;
+  animation: mnd-rise 420ms var(--kit-quint) backwards;
+}
+
+/* The agent's words are typed, with a caret. The words still to come are there unseen and hold their room. */
+.mnd-say {
+  margin: 0;
+  color: #f2f2f2;
+  font-size: 15px;
+  line-height: 22px;
+}
+.mnd-untyped {
+  opacity: 0;
+}
+.mnd-caret {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 1.1em;
+  vertical-align: -0.18em;
+}
+.mnd-caret::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 1px;
+  width: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+@keyframes mnd-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.mnd[data-still='true'] .mnd-user {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mnd-user {
+    animation-duration: 1ms;
+  }
+}

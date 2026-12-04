@@ -1,0 +1,663 @@
+/* A chat whose answers can be quoted a line at a time: the thread, Reply over picked words, and the box. */
+
+.rl {
+  --rl-text: #f2f2f2;
+  --rl-soft: rgba(214, 214, 214, 0.62);
+  --rl-faint: rgba(255, 255, 255, 0.5);
+  /* Words being picked, by the browser's selection or the arrow keys: a neutral grey, never an accent. */
+  --rl-pick: rgba(255, 255, 255, 0.2);
+  /* The words a quote in the box is about: the same grey, quieter, for as long as the quote is there. */
+  --rl-wash: rgba(255, 255, 255, 0.1);
+  /* Quoted words lit again from the message that quotes them. */
+  --rl-flash: rgba(255, 255, 255, 0.2);
+  /* What arrives or settles: fast off the mark, then a long soft landing. */
+  --rl-out: var(--kit-quint);
+  /* Room that opens or closes. */
+  --rl-drawer: var(--kit-drawer);
+  /* Things that answer a press and float. */
+  --rl-select: var(--kit-select);
+  /* What leaves is short and starts at once. */
+  --rl-leave: var(--kit-exit);
+
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 456px;
+  height: 100%;
+  min-height: 0;
+  color: var(--rl-text);
+  font-size: 15px;
+  line-height: 22px;
+  text-align: left;
+}
+
+.rl ::selection {
+  background-color: var(--rl-pick);
+  color: inherit;
+}
+
+/* The thread ------------------------------------------------------------------ */
+
+/* It scrolls on its own. Its sides reach 8px past the column, so a focus ring round an answer is not cut off. */
+.rl-thread {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0 -8px;
+  padding: 0 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  --rl-fade-top: 0px;
+  --rl-fade-foot: 0px;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 var(--rl-fade-top),
+    #000 calc(100% - var(--rl-fade-foot)),
+    transparent
+  );
+}
+.rl-thread::-webkit-scrollbar {
+  display: none;
+}
+/* An edge fades only while there is more past it. */
+.rl-thread[data-above='true'] {
+  --rl-fade-top: 28px;
+}
+.rl-thread[data-below='true'] {
+  --rl-fade-foot: 28px;
+}
+
+.rl-thread-in {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 6px 0;
+}
+
+.rl-turn {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.rl-turn[data-arrive='true'] {
+  animation: rl-rise 420ms var(--rl-out) backwards;
+}
+
+.rl-bubble {
+  align-self: flex-end;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 82%;
+  padding: 9px 14px;
+  border-radius: 18px 18px 6px 18px;
+  background-color: rgba(255, 255, 255, 0.09);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+/* The words a message replies to, at its top. Pressing them shows them again in their answer. */
+.rl-strip {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  margin: 1px 0 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--rl-soft);
+  font: inherit;
+  font-size: 13px;
+  line-height: 18px;
+  text-align: left;
+  white-space: normal;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color var(--kit-hover) ease,
+    transform 160ms var(--rl-out);
+}
+.rl-strip-words {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.rl-strip:active {
+  transform: var(--kit-press-chip);
+}
+.rl-strip:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+/* The fine rule that says "quoted", in the message and in the box alike. */
+.rl-rule {
+  flex-shrink: 0;
+  align-self: stretch;
+  width: 2px;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.36);
+  transition: background-color var(--kit-hover) ease;
+}
+
+/* The answer ----------------------------------------------------------------- */
+
+.rl-answer {
+  position: relative;
+  border-radius: 8px;
+  line-height: 24px;
+  outline: none;
+}
+.rl-answer p {
+  margin: 0;
+}
+.rl-answer p + p {
+  margin-top: 12px;
+}
+.rl-answer:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 4px;
+}
+
+/* Lit words keep their place: the paint reaches 3px past them on each side, and each line gets its own rounded ends. */
+.rl-mark {
+  margin: 0 -3px;
+  padding: 2px 3px;
+  border-radius: 5px;
+  background-color: transparent;
+  color: inherit;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.rl-mark[data-kind='pick'] {
+  background-color: var(--rl-pick);
+}
+/* Replied to: the picked grey settles to the quieter wash, and stays while the quote is in the box. */
+.rl-mark[data-kind='wash'] {
+  background-color: var(--rl-wash);
+  animation: rl-settle 420ms ease backwards;
+}
+/* The quote was sent or taken out: the wash goes. */
+.rl-mark[data-kind='fade'] {
+  animation: rl-unwash 360ms ease forwards;
+}
+/* Shown again from the message: the wash comes up, holds 600ms, and goes. */
+.rl-mark[data-kind='flash'] {
+  animation: rl-flash 1160ms ease both;
+}
+
+/* While an answer arrives, its words still to come hold their room unseen, so no line jumps. */
+.rl-untyped {
+  opacity: 0;
+  user-select: none;
+}
+.rl-caret {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 1.1em;
+  vertical-align: -0.18em;
+}
+.rl-caret::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 1px;
+  width: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+/* Reply, over the picked words --------------------------------------------------- */
+
+/* Its place is set from code; glides between sentences picked from the keyboard, appears in place for a selection. */
+.rl-spot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 6;
+}
+.rl-spot[data-glide='true'] {
+  transition: transform 260ms var(--rl-out);
+}
+
+.rl-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  margin: 0;
+  padding: 0 11px 0 9px;
+  border: 0;
+  border-radius: 10px;
+  background: #0c0c0c;
+  box-shadow:
+    0 0 0 1px #3a3a3a,
+    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  color: var(--rl-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transform-origin: left bottom;
+  animation: rl-show 150ms var(--rl-select) both;
+  transition: background-color var(--kit-hover) ease;
+}
+.rl-spot[data-right='true'] .rl-key {
+  transform-origin: right bottom;
+}
+.rl-spot[data-below='true'] .rl-key {
+  transform-origin: left top;
+}
+.rl-spot[data-below='true'][data-right='true'] .rl-key {
+  transform-origin: right top;
+}
+.rl-key[data-open='false'] {
+  pointer-events: none;
+  animation: rl-hide 150ms var(--rl-leave) forwards;
+}
+.rl-key svg {
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  color: var(--rl-soft);
+}
+/* From the keyboard, Reply also shows the key that presses it. */
+.rl-key .rl-enter {
+  width: 14px;
+  height: 14px;
+  margin-left: 1px;
+  color: var(--rl-faint);
+}
+.rl-key:active {
+  transform: var(--kit-press-chip);
+}
+
+/* The box ------------------------------------------------------------------------ */
+
+.rl-box {
+  flex-shrink: 0;
+  padding: 8px 8px 8px 16px;
+  border-radius: 22px;
+  background-color: #1c1c1c;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0) 60%);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 14px 28px -18px rgba(0, 0, 0, 0.7);
+  cursor: text;
+  transition:
+    background-color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease;
+}
+.rl-box:focus-within {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 14px 28px -18px rgba(0, 0, 0, 0.7);
+}
+
+/* The quote makes its own room at the top of the box, then rises into it. */
+.rl-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--rl-drawer);
+}
+.rl-fold[data-open='true'] {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+.rl-fold-in {
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease;
+}
+.rl-fold[data-open='true'] > .rl-fold-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 320ms var(--rl-out) 70ms,
+    transform 440ms var(--rl-out) 70ms;
+}
+
+.rl-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+  margin: 2px 0 6px -4px;
+  padding: 0 0 0 4px;
+}
+.rl-chip .rl-rule {
+  align-self: auto;
+  height: 18px;
+}
+.rl-chip-words {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--rl-soft);
+  font-size: 13px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rl-x {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--rl-faint);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    transform 160ms var(--rl-out);
+}
+.rl-x svg {
+  display: block;
+  width: 15px;
+  height: 15px;
+}
+.rl-x:active {
+  transform: var(--kit-press-icon);
+}
+
+.rl-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+/* The text. Typing is never animated: the box takes the height of its text at once. Past five lines it scrolls. */
+.rl-field {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  max-height: 128px;
+  padding: 4px 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.rl-mirror,
+.rl-input {
+  grid-area: 1 / 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  line-height: 24px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.rl-mirror {
+  visibility: hidden;
+  pointer-events: none;
+}
+.rl-input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  caret-color: #fff;
+  resize: none;
+  overflow: hidden;
+}
+.rl-input::placeholder {
+  color: var(--rl-faint);
+}
+
+.rl-send {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: #2e2e2e;
+  color: var(--rl-faint);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    transform 160ms var(--rl-out);
+}
+.rl-send svg {
+  display: block;
+  width: 17px;
+  height: 17px;
+}
+/* Once there is something to send: the white key. */
+.rl-send[data-ready='true'] {
+  background-color: #ececec;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 4px 10px -6px rgba(0, 0, 0, 0.5);
+  color: #121212;
+}
+.rl-send:active {
+  transform: var(--kit-press-icon);
+}
+.rl-send:focus-visible,
+.rl-x:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+/* Names of the round keys: after a 400ms rest under a mouse, at once from the keyboard, never under a finger.
+   Send's hangs above and lines up with the box's right edge; the ×'s sits beside it, inside the quote's row. */
+.rl-send::after,
+.rl-x::after {
+  content: attr(data-tip);
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  z-index: 5;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #0c0c0c;
+  box-shadow:
+    0 0 0 1px #3a3a3a,
+    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  color: var(--rl-text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(3px);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+.rl-x::after {
+  top: 50%;
+  right: calc(100% + 4px);
+  bottom: auto;
+  transform: translate(3px, -50%);
+}
+.rl-send:focus-visible::after,
+.rl-x:focus-visible::after {
+  opacity: 1;
+  transform: none;
+}
+.rl-x:focus-visible::after {
+  transform: translate(0, -50%);
+}
+
+.rl-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .rl-box:hover:not(:focus-within) {
+    background-color: #222222;
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.14),
+      inset 0 1px 0 rgba(255, 255, 255, 0.05),
+      0 1px 2px rgba(0, 0, 0, 0.3),
+      0 14px 28px -18px rgba(0, 0, 0, 0.7);
+  }
+  .rl-strip:hover {
+    color: var(--rl-text);
+  }
+  .rl-strip:hover .rl-rule {
+    background-color: rgba(255, 255, 255, 0.62);
+  }
+  .rl-key:hover {
+    background-color: #1f1f1f;
+  }
+  .rl-x:hover {
+    background-color: rgba(255, 255, 255, 0.07);
+    color: var(--rl-text);
+  }
+  .rl-send[data-ready='false']:hover {
+    background-color: #373737;
+  }
+  .rl-send[data-ready='true']:hover {
+    background-color: #d2d2d2;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .rl-send:hover::after,
+  .rl-x:hover::after {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 200ms var(--rl-out) var(--kit-tip-wait, 400ms),
+      transform 200ms var(--rl-out) var(--kit-tip-wait, 400ms);
+  }
+  .rl-x:hover::after {
+    transform: translate(0, -50%);
+  }
+}
+
+@keyframes rl-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes rl-show {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+@keyframes rl-hide {
+  to {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+@keyframes rl-settle {
+  from {
+    background-color: var(--rl-pick);
+  }
+}
+@keyframes rl-unwash {
+  from {
+    background-color: var(--rl-wash);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+@keyframes rl-flash {
+  0% {
+    background-color: transparent;
+  }
+  17%,
+  69% {
+    background-color: var(--rl-flash);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+/* A picture: no motion. Lit words are drawn at their brightest. */
+.rl[data-still='true'],
+.rl[data-still='true'] *,
+.rl[data-still='true'] *::before,
+.rl[data-still='true'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.rl[data-still='true'] .rl-mark[data-kind='flash'] {
+  background-color: var(--rl-flash);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rl,
+  .rl *,
+  .rl *::before,
+  .rl *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+  /* The lit words still hold long enough to be seen: only the fading in and out goes. */
+  .rl .rl-mark[data-kind='flash'] {
+    animation: rl-flash-still 900ms step-end both !important;
+  }
+}
+@keyframes rl-flash-still {
+  0% {
+    background-color: var(--rl-flash);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+/* Reduced motion takes the movement away, not the waits that mean something: a name still waits for a resting pointer. */
+@media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) {
+  .rl-send:hover::after,
+  .rl-x:hover::after {
+    transition-delay: var(--kit-tip-wait, 400ms) !important;
+  }
+}

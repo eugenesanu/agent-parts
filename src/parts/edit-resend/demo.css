@@ -1,0 +1,57 @@
+/* The chat around the part: the person's message comes in, and the answer is typed under it. */
+.erd {
+  width: 100%;
+  max-width: 456px;
+  text-align: left;
+  animation: erd-rise 420ms var(--kit-quint) backwards;
+}
+
+/* The pointer resting on the message in a recording or a picture: its actions show. */
+.erd[data-point='true'] .er-actions {
+  opacity: 1;
+}
+
+/* The agent's words are typed, with a caret. The words still to come are there unseen and hold their room. */
+.erd-say {
+  margin: 0;
+  color: #f2f2f2;
+  font-size: 15px;
+  line-height: 24px;
+}
+.erd-untyped {
+  opacity: 0;
+}
+.erd-caret {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 1.1em;
+  vertical-align: -0.18em;
+}
+.erd-caret::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 1px;
+  width: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+@keyframes erd-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.erd[data-still='true'] {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .erd {
+    animation-duration: 1ms;
+  }
+}

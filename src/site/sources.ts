@@ -1552,6 +1552,221 @@ Motion:
 
 Every summary line can be checked against the call itself, and what waits for a person is never buried under the summary.`,
   },
+  'edit-and-resend': {
+    folder: 'edit-resend',
+    files: [
+      { label: 'React', file: 'edit-resend.tsx' },
+      { label: 'CSS', file: 'edit-resend.css' },
+    ],
+    prompt: `Build an "edit and resend" block for the person's message in an AI chat.
+
+A person sent a message, read the answer, and wants to change what they asked. The usual way replaces the message and its answer, so the first try is gone, or opens a big box that pushes the whole thread down. Here the message turns into a box where it stands, and each send is a version: the message and the answer it got switch together, and every earlier try stays one press away.
+
+- A chat column, 456px wide at most. The person's message on the right: a bubble at most 82% of the column, padding 9px 14px, radius 18 18 6 18, 9% white, 15px text on a 22px line. The answer on the left under it, as plain text, 15px on a 24px line.
+- Under the bubble, right aligned, 6px down, a row 28px tall. Two icon buttons, 28px with a 16px line icon in grey (rgba(214, 214, 214, 0.62)): "Edit" (a pencil) and "Copy". They show while the pointer is on the message or the keyboard is in the row (150ms fade), and always on a touch screen. The last glyph lines up with the bubble's edge.
+- Edit: the bubble becomes a text box in the same place, at the same width (240px at least) and with the same radius, padding and type, so no word moves. It sinks: 24% black with a 1px edge at 10% white, almost white (62%) while the caret is in it. It grows with the text, one line at a time. The caret lands at the end.
+- In the same 28px row, at the right: two small raised keys (28px, radius 9, 13px medium): "Cancel", then "Send" in white (#ececec, #d2d2d2 on hover). Escape cancels, Enter sends, Shift+Enter starts a new line. Nothing else in the thread moves while editing.
+- Send with an empty box: nothing is sent, "Write something first" shows in amber (#f5b544, 13px) left of the keys, and the caret goes back in the box.
+- Send: the box settles back into a bubble where it stands. The old answer fades out and its room closes; then the new answer is typed in. A version switch now stands at the right end of the row: a left chevron, "2 of 2" in grey 13px tabular figures, a right chevron. When the count changes, only the digit that changed moves.
+- The chevrons step through the versions. Each step swaps the message and its answer together. A chevron with nowhere to go stays, dimmed to 22% white on purpose, and its name says why: "No earlier version", "No later version". It is never disabled.
+- Editing an older version makes a new version at the end ("3 of 3"); the one it came from stays as it was, with its answer.
+- Names of the icon buttons show in a small near black label (#0c0c0c, a 1px #3a3a3a ring, 12px) over them after 400ms under a resting mouse, at once from the keyboard, never under a finger. Once one shows, the next shows at once until the pointer has been away for 300ms.
+- Copy puts the shown message on the clipboard; its icon gives way to a green check (#6ee7a0) in the same place for 1.5s.
+- Keyboard: Tab from the message reaches Edit, Copy, then each chevron; Left and Right step the versions while the switch has focus. Cancel puts focus back on Edit, Send on the message. A screen reader hears "Version 2 of 3" once on each change, and the switch is named the same.
+- On a touch screen the buttons are 36px and the row 36px tall.
+
+Motion:
+- The old answer's words fade in 170ms (cubic-bezier(0.4, 0, 1, 1)); 150ms after the send its room closes in 320ms on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1)). The new answer starts 560ms after the send.
+- The box settles back in 360ms: its 24% black and bright edge ease into the bubble's 9% white.
+- A version step: the message and its answer rise 5px and fade in together, 320ms, cubic-bezier(0.23, 1, 0.32, 1). No slide.
+- A digit in the count rolls: the new one in from 60% below in 320ms, the old one out 60% upward in 180ms; going back, the other way.
+- A press dips the button at once. With prefers-reduced-motion everything changes at once.
+
+An edit never throws away the earlier try: every version, with the answer it got, stays one press away.`,
+  },
+  'failed-answer': {
+    folder: 'failed-answer',
+    files: [
+      { label: 'React', file: 'failed-answer.tsx' },
+      { label: 'CSS', file: 'failed-answer.css' },
+    ],
+    prompt: `Build a "failed answer" block for an AI agent product: the agent's answer in a chat when it stops before its end.
+
+An answer can be cut off half-way: the connection drops, the person reaches their usage limit, or they press Stop. The usual way throws the half answer away or covers it with a red error box. Keep every word that arrived, say in one line what went wrong and what happens next, and give the one action that helps.
+
+The answer:
+- Plain text, 15px on 22px lines. A blank line starts a paragraph, 12px below the last.
+- Typed as it arrives, with a thin caret (1.5px wide, the colour of the text) after the last character: at least 2 characters every 22ms, and whatever is waiting is typed out within about half a second, so a burst never piles up.
+- When it stops, the words end exactly where they stopped. No full stop is added, and no dot or caret is left at the end.
+- What is there when the answer is first drawn is drawn at once. The same words are never typed twice.
+
+The line under it:
+- It opens once the last word that arrived is typed, 14px under it, by a fold: the grid row goes from 0fr to 1fr (440ms open, 320ms closed) and its words fade in.
+- 14px words on 20px lines. An 18px mark on the left, the words 10px after it, the keys pinned at the right end, so they never move when the words change. Each sentence wraps whole. In an answer narrower than 400px the keys stand under the words.
+- Small raised keys: 28px tall, radius 9, 13px words. None is white: no key outweighs the answer.
+
+Connection lost:
+- Mark: a disc tinted with red at 17%, and a red "!".
+- "Lost the connection." in soft grey, then, fainter, "Trying again in 0:04". The app counts down whole seconds. Only the digit that changes rolls: the old one slides down and out in 180ms, the new one comes in from above in 320ms. At nought it tries again by itself.
+- Key: "Retry now".
+- Offline, with no connection at all: "You’re offline. Waiting for the connection", and no countdown. It tries again the moment the connection is back.
+- While it tries: the line becomes one word, "Reconnecting", crossed by a band of light every 2.2s. No mark and no key. A keyboard user who pressed Retry now lands on the line.
+- Once through: the line folds away and the answer carries on typing after its last character.
+
+Limit reached:
+- Not a fault, so no red. Mark: a grey disc with the hands of a clock.
+- "You’ve reached today’s limit." then, fainter, "It resets at 18:00." The app formats the time.
+- Key: "Copy what arrived". Pressed, it says "Copied" with a green check that draws itself in 360ms, for 2 seconds, at the same width.
+
+Stopped by the person:
+- Mark: a grey disc with a small rounded square, the mark of the Stop button they pressed.
+- "Stopped", in faint grey.
+- Two keys of equal weight: "Continue" carries on from where it stopped; "Try again" writes a fresh answer.
+- Try again keeps the old answer as version 1. Under the answer a small switch appears: a chevron left, "2 of 2", a chevron right. Each chevron is a 28px button with its name in a tooltip; one with nowhere to go stays in its place, dimmed. The left and right arrow keys step through. An older version shows its line without keys.
+
+Screen reader:
+- One polite status line, said once when the line opens: "Lost the connection. The answer carries on once it is back." It does not change while counting down, offline or reconnecting. The countdown is never read out.
+- A key that goes hands focus on: Retry now to the line, Continue and Try again to the answer.
+
+Motion:
+- The mark, words and keys of the line rise 5px and fade in over 320ms on cubic-bezier(0.23, 1, 0.32, 1). When only the words change (offline, then back), only the words rise again.
+- Reduced motion: no typing (the words appear at once), no band of light, no roll; the fold and the fades take 1ms.
+
+Never throw away words that already arrived, and never show a failure without saying what happens next.`,
+  },
+  'commands-and-mentions': {
+    folder: 'mention-menu',
+    files: [
+      { label: 'React', file: 'mention-menu.tsx' },
+      { label: 'CSS', file: 'mention-menu.css' },
+    ],
+    prompt: `Build "commands and mentions" for the prompt box of an AI agent chat.
+
+While writing to an agent, a person types "/" to hand it a tool, or "@" to bring in a colleague or a file. A menu opens beside what they typed, narrows as they type, and what they pick becomes a chip in the text.
+
+The box:
+- A dark box (#1c1c1c, radius 22, padding 14px 12px 10px), lit a little from above, with a fine edge at 7% white that turns 20% while the caret is in it. Text 15px on a 24px line; it grows with the text up to six lines, then scrolls inside. Placeholder "Type / for tools, @ to mention" at 50% white. Under the text at the right, a round 32px Send key: quiet grey with nothing to send, white (#ececec, #d2d2d2 under the pointer) once there is text. Enter sends, Shift and Enter makes a new line.
+- The text is typed into a see-through textarea laid over a copy of the same text, and the copy draws the chips, so both wrap the same and a chip sits exactly under its words.
+
+The menu:
+- A "/" or "@" that starts a word opens it. It hangs from that character: below it when there is room, above the box when there is not (a chat box at the foot of a screen opens upward). Which side is settled once, when it opens. 340px wide, or the box's width when that is less, its left edge 12px left of the character and kept inside the box.
+- A floating panel: #0c0c0c, a 1px #3a3a3a ring, a soft shadow (0 10px 22px -8px at 90% black), radius 14, padding 6.
+- "/" rows, 40px: a filled icon (16px) in a 28px soft square (7% white, radius 8), the tool's name (14px medium, grey rgba(214, 214, 214, 0.62)), then one faint line after a dot: "Summarize · Shorten a thread or file".
+- "@" rows come in two groups under small soft titles, "People" and "Files". A person: their initials on a round 28px disc, the name, their team at the right in faint 12.5px. A file: a file icon in the soft square, the name, where it lives at the right ("Finance / Planning").
+- Typing narrows the list at once: a name matches when one of its words starts with the typed letters, and those letters are lit white and semibold in each name.
+- Up to five rows show; past that the list scrolls, and its foot fades over the last 40px only while there is more below.
+- At the foot, after an inset hairline, the keys that work, drawn as signs with no box round them: up and down arrows "Move", a return arrow "Pick", "esc" spelled small "Close". Hidden on a touch screen.
+- No match: one 40px row and no foot. "Nothing called “invoice”" (no full stop) in the soft grey at the left, and at the right a small "Clear" key (24px tall, radius 7, 8% white, words at 80% white) that takes the typed letters away and shows the whole list again. The menu keeps its width and its corner.
+
+Picking and chips:
+- Enter, Tab or a click picks. The typed "/sum" or "@an" is replaced by a chip, "Summarize", "@Anna Keller" or "budget-q3.xlsx", then a space, with the caret after it.
+- A chip is a soft tile behind its words: 9% white, radius 6, white words (7 to 1 on it). Its 2px of padding is given back by a negative margin, so the words keep their place. Two chips one space apart give up half of that on the sides that face, so they never touch. A chip is one unbreakable unit: its spaces are no-break spaces and a word joiner follows each hyphen or slash, so it never splits across two lines and moves to the next line whole.
+- A chip is one thing: a caret that lands inside it jumps to the edge it was heading for. Backspace right after a chip lights it first (20% white, a 1px ring at 32%); the next Backspace takes it out whole. Typing into a chip's words turns it back into plain text.
+
+Keyboard: the caret never leaves the field. The field is a combobox pointing at the highlighted row (aria-activedescendant). Up and Down move the highlight and wrap, Home and End jump to the ends, Enter or Tab picks, Escape closes the menu and keeps what was typed as plain text. The pointer and the keys share one highlight (7% white, the words brightening); only the keys draw a 2px inset ring. A press in the menu never takes focus from the text. A screen reader hears how many rows match as the list narrows.
+
+Motion:
+- The menu grows from the corner nearest its "/" or "@": scale 0.95 to 1 and fade in, 150ms, cubic-bezier(0.16, 1, 0.3, 1). It leaves the same way, 150ms, easing in.
+- A new chip's tile fades in over 240ms. Typing is never animated. With prefers-reduced-motion everything changes at once.
+
+The rule never broken: the menu never takes the caret out of the text, and what was typed stays when nothing is picked.`,
+  },
+  'reply-to-a-line': {
+    folder: 'reply-line',
+    files: [
+      { label: 'React', file: 'reply-line.tsx' },
+      { label: 'CSS', file: 'reply-line.css' },
+    ],
+    prompt: `Build a "reply to a line" chat for an AI agent product: the person quotes a few words of a long answer and asks about just those.
+
+The agent gave a long answer, a plan of several steps, and the person wants to question one line of it. The usual way makes them retype the line or say "the third point", and the agent guesses. Here they select the words, press Reply, and the exact words travel with the question.
+
+- A chat column, 456px wide at most, at the height the page gives it. The thread scrolls inside it, with no scrollbar; an edge fades over 28px only while there is more past it. The box sits under the thread, 16px down.
+- The person's message on the right: a bubble at most 82% of the column, padding 9px 14px, radius 18 18 6 18, 9% white, 15px on a 22px line. The answer on the left under it, 16px down, plain text, 15px on a 24px line, paragraphs 12px apart. Turns stand 28px apart.
+- Selecting words inside an answer paints them a neutral grey (20% white), never an accent. Once the selection rests (at once on a mouse release, 180ms after it stops changing otherwise), a small floating key "Reply" with a quote icon hangs 6px above the end of the selection, reaching 14px back over it: 32px tall, radius 10, near black (#0c0c0c) with a 1px #3a3a3a ring and a soft shadow, 13px medium words, the icon in grey. It grows from the corner nearest the words (scale 0.95 to 1 with a fade, 150ms, cubic-bezier(0.16, 1, 0.3, 1)), and near the column's right side it hangs from its own right edge. With no room above in the thread, or under a finger (the phone's own menu is above), it hangs 6px below. Pressing it never clears the selection. A selection outside an answer, across two answers, or in an answer still arriving gets no key. A press elsewhere or Escape lets it go.
+- Reply: the key leaves (150ms), the browser's selection goes, and the same words take a quieter wash (10% white, radius 5, reaching 3px past the words on each side, each line rounded) that settles from the selection's grey in 420ms and stays while the quote is in the box. At the top inside the box, a quote line opens its room (440ms, cubic-bezier(0.32, 0.72, 0, 1)) and rises in: a 2px rule (36% white, 18px tall), the words in grey 13px on one line ending in an ellipsis, and a round 32px × at the right named "Remove the quote". The caret goes into the box; its placeholder says "Ask about these words". A screen reader hears "Replying to: <words>" once.
+- Send (Enter, or the round key that turns white once there is text): the quote line closes (320ms), the wash in the answer fades (360ms), and the message arrives with the quoted words at its top: the same 2px rule, the words in grey 13px on an 18px line, two lines at most, 6px above the question. A new answer is typed under it. A thread resting at its foot follows the new words; one scrolled up stays where it is.
+- Pressing the quote in a sent message ("Show these words in the answer: <words>") scrolls the thread so the words stand in view (smoothly, and only if they are out of sight), then lights them: the wash comes up to 20% white in 200ms, holds 600ms, and goes in 360ms.
+- Keyboard: every whole answer is a Tab stop. Reached from the keyboard it picks its first sentence at once and shows Reply over it with an Enter sign; the arrow keys step a sentence at a time (Reply glides after it, 260ms), Home and End go to the ends, Enter or Space replies, Escape lets go. A screen reader hears "Sentence 4 of 5: <words>" on each step, and the answer is described as "Arrow keys pick a sentence. Enter replies to it." Tab then reaches each quote in the messages, the box and Send.
+- On a touch screen the selection is the phone's own, and Reply hangs below it.
+
+Motion:
+- New turns rise 6px and fade in (420ms, cubic-bezier(0.23, 1, 0.32, 1)). The answer's words still to come hold their room unseen, so no line jumps.
+- With prefers-reduced-motion everything changes at once, the thread jumps instead of gliding, and lit words still hold 900ms before they go.
+
+The person always sees exactly which words they are replying to, before and after sending.`,
+  },
+  'memory-notice': {
+    folder: 'memory-notice',
+    files: [
+      { label: 'React', file: 'memory-notice.tsx' },
+      { label: 'CSS', file: 'memory-notice.css' },
+    ],
+    prompt: `Build a "memory notice" line for an AI agent chat: the line under an answer that says what the agent kept about the person.
+
+While answering, the agent saved a fact about the person for later chats ("Dana is vegetarian"). The usual way keeps it silently, or says "Memory updated" without saying what. The person must see the words that are kept, once, where it happened, and be able to change them or drop them right there, not in a settings page.
+
+The line:
+- It settles in under the answer once the answer is out: its room opens on a fold (the grid row goes from 0fr to 1fr in 440ms on cubic-bezier(0.32, 0.72, 0, 1)), and the line rises 6px into it and fades in (420ms, 90ms later). 14px words on 20px lines, 14px under the answer.
+- A quiet button, 28px tall, padding 4px 8px, radius 9, pulled 8px left so its mark lines up with the answer's words. In it: a filled bookmark (16px, soft grey), 8px gap, "Saved to memory · " in faint grey (50% white), the fact in soft grey (rgba(214, 214, 214, 0.62)), and a 14px chevron pointing down, faint. Each part wraps whole onto the next line before it breaks.
+- No accent colour: keeping a fact is neither done (green) nor waiting on a person (amber).
+- Under the pointer, or while its card is open: 7% white behind it, the label and mark turn soft, the fact turns white, the chevron flips up.
+- After an edit it reads "Updated memory · Dana is vegetarian, eats fish"; after an undo, "Back in memory · Dana is vegetarian". New words rise 5px and fade in over 320ms.
+
+The card:
+- The line opens it: a press, a mouse resting on it for 400ms, or Enter and Space. A card the mouse opened closes when the pointer has been off both for 300ms; a press pins it. It closes on Escape, on a press anywhere else, and when the keyboard tabs out of it. No close button.
+- It hangs 6px under the line, its left edge on the line's, and grows from that corner: scale 0.95 to 1 and fade in, 150ms, cubic-bezier(0.16, 1, 0.3, 1); it leaves the same way. 264px wide (never wider than the answer plus 16px), padding 6, radius 14, #0c0c0c with a 1px #3a3a3a ring and a soft shadow (0 10px 22px -8px at 90% black).
+- In it: the fact, 14px medium white, inset 10px; under it, 4px down, where and when it was kept as the app words it, "From this chat, just now", 12.5px faint; then, 10px down, two keys of equal weight side by side: "Edit" and "Forget" (28px, radius 9, 13px medium, 8% white, lit a little from above).
+- Opened from the keyboard, focus lands on Edit. The arrow keys move between the two keys and wrap; Home and End go to either end. Escape puts focus back on the line.
+
+Edit:
+- The fact turns into a field where it stands: the same words at the same place, and a box drawn round them (5% white, a 1px edge at 62% white while the caret is in it, radius 10). The words never move. It wraps and grows with the text; Enter saves, and no new line can be typed.
+- The keys turn into "Cancel" and a white "Save" (#ececec, #d2d2d2 under the pointer, words #121212) in the same places: the same two keys, their words rising in.
+- Escape or Cancel leaves the fact as it was and puts focus on Edit. Save with an empty field says "Write something first" in amber in place of the "From this chat" line and puts the caret back in the field; it is never switched off. Save closes the card and the line's words change.
+
+Forget:
+- The card closes and the line becomes "Forgotten", soft grey, beside the same bookmark emptied out (its inside cut away, faint), which comes in from a 4px blur. "Undo" (a small raised key with an undo arrow, 28px) stands at the far right end.
+- Under the row, 8px down, a 2px line as wide as the row (track 7% white, fill 50% white) drains from the right over 8 seconds, by transform only. It waits while the pointer is on the row or the keyboard is on Undo. A finger or keyboard that pressed Forget lands on Undo.
+- Undo puts the fact back exactly. When the line runs out, the fact is dropped for good and the row folds away (320ms). Forget is not red: it can be undone.
+- Every state keeps the room for that line, so nothing under the notice moves when Undo comes.
+
+Screen reader: one status line says each change once: "Saved to memory: Dana is vegetarian" a moment after the line is in the page, "Memory updated: …", "Forgotten. Undo available for 8 seconds", "Restored: Dana is vegetarian". The line is a button with aria-expanded; the card is a dialog named "What is remembered". The time left is never read out.
+
+Reduced motion: everything changes at once, except the 8 seconds of Undo, which keep their length.
+
+The rule never broken: nothing is kept about a person without them seeing the words once, and dropping it is one press, never buried in a settings page.`,
+  },
+  'side-panel': {
+    folder: 'side-panel',
+    files: [
+      { label: 'React', file: 'side-panel.tsx' },
+      { label: 'CSS', file: 'side-panel.css' },
+    ],
+    prompt: `Build a "side panel" for an AI agent chat: a long result opens beside the chat, and every rewrite of it is kept as a version.
+
+The agent wrote something long, a document, that is too big for a chat bubble. The usual way pastes it into the thread, where the next question scrolls it away, or opens it full screen, where the chat is gone. Here a small card stands in the chat and the document opens beside it, so the person reads it while they keep talking. Each change they ask for writes a new version; the earlier ones stay one press away, and the chat and the panel always show the same one.
+
+- A scene 560px tall. The chat is a column 340px wide that never changes width: centred while the panel is shut, at the left while it is open. The panel takes the rest, 16px to its right.
+- The agent's line is typed with a thin caret, 15px on a 24px line. Under it, 10px down, the card: at most 280px wide, padding 8px 14px 8px 8px, radius 14, 5% white with a 1px ring at 6%. In it a 38px tile (radius 10, 7% white) holding a filled document icon (20px, soft grey), then the title in 14px medium white and, under it, a 13px soft grey line: "Document · 5 sections", or "Version 2 · 5 sections" once there are several. The whole card is one button, read as "Open"; while its version is open it reads "Close", lights up (10% white, a 22% ring, the icon white) and a resting mouse shows "Close" over its right end.
+- While the agent writes, the card's line says "Writing…" with a band of light crossing it every 2.2s; then the section count rises in.
+- The panel: #1b1b1b, radius 20, a 1px ring at 6% white and a soft shadow. A head 56px tall: the title (15px semibold) at the left, lined up with the text below; at the right a version switch ("‹ 2 of 2 ›", 13px soft grey tabular figures, shown once there are two versions), Copy and ×. Each is a 28px icon button with a 16px line icon; its name hangs under it after a 400ms rest, at once from the keyboard, never under a finger. A chevron with nowhere to go stays, dimmed to 22% white, named "No earlier version" or "No later version".
+- The body scrolls inside the panel: headings 14px semibold on 22px, paragraphs and lists 14px on 22px at 84% white, 22px between sections, padding 4px 24px 32px. A table in 13px tabular figures, figures right aligned, hairlines between rows. Once scrolled, a 12px shade with a hairline shows under the head; at the top it is gone.
+- Writing: the text arrives into the panel with the caret after the last character; untyped words hold their room. A first draft is followed down as it grows, unless the person scrolled up. The panel opens by itself when the agent starts writing, without taking focus.
+- A change ("Make the costs section shorter"): a new card stands under the new line, the switch says "3 of 3", the panel scrolls to the section that changes and types only that section. A 2px rule (42% white) stands 13px left of it while it is written and fades 2s after it settles.
+- Switching versions: the body swaps and the matching card in the chat lights up. Pressing another card shows its version; pressing the lit card shuts the panel. A version is never changed in place.
+- Copy puts the shown version's text on the clipboard; its icon gives way to a green check (#6ee7a0) for 1.5s and its name says "Copied".
+- Closing: × or Escape (with focus in the panel). Focus goes back to the card of the version that was open.
+- Under 720px wide the panel is a sheet over the chat, full height, with a back arrow ("Back to the chat") at the left of the head instead of ×; the chat behind it is inert.
+- Keyboard: a card is a button with aria-expanded. Opening it with a press puts focus on the panel's title; Tab then reaches the switch, Copy, close and the body, a focusable region named "Q3 board update, version 3 of 3". Left and Right step the versions while the switch has focus. A screen reader hears "Q3 board update opened" and "Version 3 of 3", each once.
+
+Motion:
+- The panel comes in from the right on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1)) in 440ms while the chat slides left in the same time; shutting, both go back in 320ms. Both move by transform only, so no line of text rewraps.
+- A version swap: the body rises 5px and fades in, 320ms, cubic-bezier(0.23, 1, 0.32, 1). In the count only the digit that changes rolls: in from 60% below in 320ms, out upward in 180ms; going back, the other way.
+- A new card rises in over 380ms. A press dips a button at once.
+- With prefers-reduced-motion everything moves at once; the text still arrives as it is written.
+
+A rewrite never replaces what the person read: every version stays one press away, and the chat and the panel always show the same one.`,
+  },
 };
 
 export const SLUGS = Object.keys(SOURCES);

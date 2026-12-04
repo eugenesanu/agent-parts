@@ -1,0 +1,462 @@
+/* An answer in a chat that stopped before its end: the words that arrived, and one line on what went wrong and what
+   happens next. Needs kit.css loaded once in the app for the --kit-* variables. */
+
+.fa {
+  --fa-text: #f2f2f2;
+  --fa-soft: rgba(214, 214, 214, 0.62);
+  --fa-faint: rgba(255, 255, 255, 0.5);
+  --fa-green: #6ee7a0;
+  --fa-red: #ff8a7e;
+  /* What arrives or settles: fast off the mark, then a long soft landing. */
+  --fa-out: var(--kit-quint);
+  /* Room that opens or closes. */
+  --fa-drawer: var(--kit-drawer);
+  /* What leaves is short and starts at once. */
+  --fa-leave: var(--kit-exit);
+
+  width: 100%;
+  color: var(--fa-text);
+  font-size: 15px;
+  line-height: 22px;
+  text-align: left;
+  /* The line answers the answer's own width, not the window's. */
+  container-type: inline-size;
+}
+
+/* The words that arrived ------------------------------------------------------ */
+
+.fa-body p {
+  margin: 0;
+}
+.fa-body p + p {
+  margin-top: 12px;
+}
+/* No ring: it is not a control. Focus reaches it from code, after Continue or Try again goes. */
+.fa-body:focus {
+  outline: none;
+}
+/* Another version takes the answer's place. */
+.fa-body[data-arrival='true'] {
+  animation: fa-tick 320ms var(--fa-out) both;
+}
+/* The caret sits after the last character typed. It goes the moment the typing stops, so the end is the real end. */
+.fa-caret {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 1.1em;
+  vertical-align: -0.18em;
+}
+.fa-caret::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 1px;
+  width: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+/* The line under them: the grid row goes from 0fr to 1fr, so nothing is measured ------------------------------ */
+
+.fa-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--fa-drawer);
+}
+.fa-fold[data-open='true'] {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+/* Leaving, the words fade in 140ms while the room closes in 320ms, so they are gone before it is.
+   The 6px of room at the sides keeps a key's focus ring and shadow inside the clip. */
+.fa-fold-in {
+  min-height: 0;
+  margin: 0 -6px;
+  padding: 0 6px;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+.fa-fold[data-open='true'] > .fa-fold-in {
+  opacity: 1;
+  transition: opacity 320ms var(--fa-out) 70ms;
+}
+
+/* Mark, words, keys. The keys stand at the far end, so they never move when the words beside them change. */
+.fa-line {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 10px;
+  /* Room for the keys' shadow inside the fold. */
+  padding: 14px 0 6px;
+  font-size: 14px;
+  line-height: 20px;
+}
+/* Mark, words and keys rise in together. The words alone rise again when they change. */
+.fa-line > * {
+  animation: fa-tick 320ms var(--fa-out) both;
+}
+.fa-line:focus {
+  outline: none;
+}
+.fa-line[data-phase='reconnecting'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.fa-mark {
+  display: block;
+  width: 18px;
+  height: 18px;
+  /* Centred on the first line of words, which stands as tall as a key. */
+  margin-top: 5px;
+}
+.fa-disc {
+  fill: rgba(255, 255, 255, 0.08);
+}
+.fa-ink {
+  fill: none;
+  stroke: var(--fa-soft);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.fa-fill {
+  fill: var(--fa-faint);
+}
+.fa-mark[data-tone='failed'] .fa-disc {
+  fill: color-mix(in srgb, var(--fa-red) 17%, transparent);
+}
+.fa-mark[data-tone='failed'] .fa-ink {
+  stroke: var(--fa-red);
+}
+/* One line as tall as a key, so a line with keys and one without stand the same. */
+.fa-words {
+  padding: 4px 0;
+  color: var(--fa-soft);
+}
+/* Each sentence wraps whole onto the next line before it breaks. */
+.fa-what,
+.fa-next {
+  display: inline-block;
+}
+.fa-next {
+  color: var(--fa-faint);
+  font-variant-numeric: tabular-nums;
+}
+.fa-line[data-phase='stopped'] .fa-what {
+  color: var(--fa-faint);
+}
+.fa-keys {
+  display: flex;
+  gap: 8px;
+}
+
+/* A small raised key, lit a little from above. */
+.fa-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  margin: 0;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 9px;
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  color: var(--fa-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease,
+    transform 160ms var(--fa-out);
+}
+@media (hover: hover) {
+  .fa-key:hover {
+    background-color: rgba(255, 255, 255, 0.13);
+  }
+}
+/* A press is answered at once: the key sinks a little and its shadow closes up. */
+.fa-key:active {
+  transform: var(--kit-press-key);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 1px rgba(0, 0, 0, 0.25),
+    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+}
+.fa-key:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+/* Copy what arrived, then Copied with a check drawn in, in the same cell. */
+.fa-stack {
+  display: grid;
+}
+.fa-stack > span {
+  display: inline-flex;
+  grid-area: 1 / 1;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: opacity 160ms ease;
+}
+.fa-stack > span[data-on='false'] {
+  opacity: 0;
+}
+.fa-check {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--fa-green);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 14;
+}
+.fa-stack > span[data-on='true'] .fa-check {
+  animation: fa-draw 360ms var(--fa-out) 60ms both;
+}
+
+/* While it tries again: a band of light crosses the word for as long as it works. */
+.fa-working {
+  background-image: linear-gradient(100deg, var(--fa-soft) 36%, #fff 50%, var(--fa-soft) 64%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: fa-shimmer 2200ms linear infinite;
+}
+
+/* The countdown: only the digit that changes moves, like a counter. --fa-way is 1 going up, -1 down. */
+.fa-rolls {
+  display: inline-block;
+}
+.fa-roll {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+  font-variant-numeric: tabular-nums;
+}
+.fa-roll-now {
+  display: inline-block;
+  animation: fa-roll-in 320ms var(--fa-out) backwards;
+}
+.fa-roll-gone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  user-select: none;
+  animation: fa-roll-out 180ms var(--fa-leave) forwards;
+}
+
+/* Versions: the old answer is kept, one step away ----------------------------------------------------------- */
+
+.fa-versions {
+  display: flex;
+  align-items: center;
+  /* The first chevron's glyph lines up with the words above. */
+  margin: 10px 0 0 -9px;
+  animation: fa-tick 320ms var(--fa-out) backwards;
+  transition: --kit-tip-wait 0s 300ms;
+}
+.fa-count {
+  padding: 0 2px;
+  color: var(--fa-soft);
+  font-size: 13px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* An icon button and its name: after a 400ms rest under a mouse, at once from the keyboard, never under a finger. */
+.fa-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--fa-soft);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    transform 160ms var(--fa-out);
+}
+.fa-icon svg {
+  width: 16px;
+  height: 16px;
+}
+.fa-icon::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  z-index: 5;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #0c0c0c;
+  box-shadow:
+    0 0 0 1px #3a3a3a,
+    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  color: var(--fa-text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(var(--fa-tip-x, -50%), 3px);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+/* The first name hangs to the right of its chevron, so it stays over the answer. */
+.fa-versions > .fa-icon:first-child {
+  --fa-tip-x: -14px;
+}
+.fa-icon[aria-disabled='true'] {
+  color: rgba(255, 255, 255, 0.22);
+  cursor: default;
+}
+@media (hover: hover) and (pointer: fine) {
+  .fa-icon:not([aria-disabled='true']):hover {
+    background-color: rgba(255, 255, 255, 0.07);
+    color: var(--fa-text);
+  }
+  .fa-icon:hover::after {
+    opacity: 1;
+    transform: translate(var(--fa-tip-x, -50%), 0);
+    transition:
+      opacity 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
+      transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms);
+  }
+  /* Once one name in the switch has shown, the next shows at once, until the pointer has been away for 300ms. */
+  .fa-versions:hover {
+    --kit-tip-wait: 0ms;
+    transition-delay: 400ms;
+  }
+}
+.fa-icon:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+.fa-icon:focus-visible::after {
+  opacity: 1;
+  transform: translate(var(--fa-tip-x, -50%), 0);
+}
+.fa-icon:not([aria-disabled='true']):active {
+  transform: var(--kit-press-icon);
+}
+
+.fa-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A narrow answer: the keys stand under the words, still at one place. */
+@container (max-width: 400px) {
+  .fa-keys {
+    grid-row: 2;
+    grid-column: 2;
+    margin-top: 4px;
+  }
+}
+
+@keyframes fa-tick {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+@keyframes fa-draw {
+  from {
+    stroke-dashoffset: 14;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes fa-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+@keyframes fa-roll-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--fa-way, 1) * 60%));
+  }
+}
+@keyframes fa-roll-out {
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--fa-way, 1) * -60%));
+  }
+}
+
+/* A picture: no motion, the band of light caught halfway. */
+.fa[data-still='true'],
+.fa[data-still='true'] *,
+.fa[data-still='true'] *::before,
+.fa[data-still='true'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.fa[data-still='true'] .fa-working {
+  background-position: 50% 0;
+}
+.fa[data-still='true'] .fa-roll-gone {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fa,
+  .fa *,
+  .fa *::before,
+  .fa *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+  .fa-working {
+    background-image: none;
+    color: var(--fa-soft);
+  }
+}
+/* Reduced motion takes the movement away, not the waits that mean something: a name still waits for a resting pointer. */
+@media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) {
+  .fa-icon:hover::after {
+    transition-delay: var(--kit-tip-wait, 400ms) !important;
+  }
+}

@@ -175,6 +175,24 @@ const ListenInDemo = dynamic(
 const AfterCallDemo = dynamic(
   loader('after-the-call', () => import('@/parts/after-call/demo').then((mod) => mod.AfterCallDemo)),
 );
+const EditResendDemo = dynamic(
+  loader('edit-and-resend', () => import('@/parts/edit-resend/demo').then((mod) => mod.EditResendDemo)),
+);
+const FailedAnswerDemo = dynamic(
+  loader('failed-answer', () => import('@/parts/failed-answer/demo').then((mod) => mod.FailedAnswerDemo)),
+);
+const MentionMenuDemo = dynamic(
+  loader('commands-and-mentions', () => import('@/parts/mention-menu/demo').then((mod) => mod.MentionMenuDemo)),
+);
+const ReplyLineDemo = dynamic(
+  loader('reply-to-a-line', () => import('@/parts/reply-line/demo').then((mod) => mod.ReplyLineDemo)),
+);
+const MemoryNoticeDemo = dynamic(
+  loader('memory-notice', () => import('@/parts/memory-notice/demo').then((mod) => mod.MemoryNoticeDemo)),
+);
+const SidePanelDemo = dynamic(
+  loader('side-panel', () => import('@/parts/side-panel/demo').then((mod) => mod.SidePanelDemo)),
+);
 
 /** Starts loading a part's demo before its page opens, so following a link to it draws at once. */
 export function preloadPart(slug: string) {
@@ -1581,5 +1599,166 @@ export const PARTS: Record<string, Part> = {
       'The strip is a slider: Space plays and pauses, the arrows move 5 seconds, Home and End jump. The marks answer the pointer only, since each row’s time does the same from the keyboard.',
     ],
     tile: { view: 'ready', auto: 'decide', top: true },
+  },
+  'edit-and-resend': {
+    name: 'Edit and resend',
+    blurb:
+      'Change what you asked, right where you asked it. Each send is a version, and the message and its answer switch together.',
+    Demo: EditResendDemo,
+    states: [
+      { id: 'thread', label: 'One version' },
+      { id: 'editing', label: 'Editing' },
+      { id: 'answering', label: 'New answer' },
+      { id: 'versions', label: '3 of 3' },
+      { id: 'older', label: '1 of 3' },
+    ],
+    autos: ['edit', 'switch'],
+    useWhen: 'People rephrase a question after reading the answer, and want to compare what each wording got them.',
+    does: [
+      'Shows Edit and Copy under the message while the pointer is on it or the keyboard is in the row, and always on a touch screen.',
+      'Turns the message into a box in the same place, at the same width, so nothing else in the thread moves. It grows with the text.',
+      'Sends with Enter or the white key, cancels with Escape. Shift+Enter starts a new line.',
+      'Lets the old answer fade and give up its room, then types the new one in.',
+      'Keeps every try. A switch under the message steps through the versions, and the message and its answer change together.',
+      'Leaves a chevron with nowhere to go in place, dimmed, and its name says why.',
+      'Makes a new version at the end when an older one is edited, so nothing is overwritten.',
+      'Steps the versions with Left and Right from the keyboard, and says “Version 2 of 3” once to a screen reader.',
+    ],
+    tile: { view: 'versions', auto: 'edit' },
+  },
+  'failed-answer': {
+    name: 'Failed answer',
+    blurb:
+      'An answer that stops before its end keeps every word that arrived, says in one line what went wrong and what happens next, and offers the one key that helps.',
+    Demo: FailedAnswerDemo,
+    states: [
+      { id: 'lost', label: 'Connection lost' },
+      { id: 'offline', label: 'Offline' },
+      { id: 'reconnecting', label: 'Reconnecting' },
+      { id: 'limit', label: 'Limit reached' },
+      { id: 'stopped', label: 'Stopped' },
+      { id: 'recovered', label: 'Recovered' },
+    ],
+    autos: ['retry', 'stop'],
+    useWhen: 'An answer can be cut off half-way: by the network, by a usage limit, or by the person pressing Stop.',
+    does: [
+      'Keeps every word that arrived, ending where they stopped. No full stop is added, and no dot or caret is left at the end.',
+      'Lost connection: a red “!”, “Trying again in 0:04” in which only the digit rolls, and “Retry now”. Offline, it waits and tries the moment the connection is back.',
+      'Reconnecting is one word with a band of light. Once through, the line folds away and the answer carries on from its last character, never typing a word twice.',
+      'A reached limit is not a fault, so it has no red: a grey clock, when the limit resets, and “Copy what arrived”.',
+      'Stopped offers “Continue” and “Try again”. A fresh answer keeps the old one as version 1 of 2.',
+      'Is read out once by a screen reader when the line opens. The countdown is never read.',
+    ],
+    tile: { view: 'lost', auto: 'retry', top: true, scale: 0.84 },
+  },
+  'commands-and-mentions': {
+    name: 'Commands and mentions',
+    blurb:
+      'Type “/” for a tool or “@” for a person or a file. A menu opens beside what you typed, and what you pick becomes a chip in the text.',
+    Demo: MentionMenuDemo,
+    states: [
+      { id: 'empty', label: 'Empty' },
+      { id: 'slash', label: 'Tools' },
+      { id: 'filtered', label: 'Filtered' },
+      { id: 'mention', label: 'People and files' },
+      { id: 'picked', label: 'Picked' },
+      { id: 'no-match', label: 'No match' },
+    ],
+    autos: ['slash', 'mention'],
+    useWhen: 'People hand an agent tools, colleagues and files while they write, without leaving the sentence.',
+    does: [
+      'Opens a menu from a “/” or “@” that starts a word, hung beside it and grown from its corner.',
+      'Narrows as you type, and lights the letters you typed in each name.',
+      'Groups “@” into People and Files. Past five rows it scrolls, its foot fading only while there is more.',
+      'Turns what you pick into a chip in the text, with the caret after it and a space.',
+      'Backspace beside a chip lights it first, and the next one takes it out whole.',
+      'Keeps the caret in the text the whole time: arrows, Home and End move the highlight, Enter or Tab picks.',
+      'Escape closes the menu and leaves what you typed as plain text. With no match it says so, with a way to clear.',
+    ],
+    tile: { view: 'slash', auto: 'slash', scale: 0.84 },
+  },
+  'reply-to-a-line': {
+    name: 'Reply to a line',
+    blurb:
+      'Ask about one line of a long answer, not all of it. Select the words, press Reply, and they ride along with your question, so both of you know exactly what you mean.',
+    Demo: ReplyLineDemo,
+    states: [
+      { id: 'answer', label: 'Answer' },
+      { id: 'selected', label: 'Selected' },
+      { id: 'quoted', label: 'Quoted' },
+      { id: 'sent', label: 'Sent' },
+      { id: 'jump', label: 'Back to the line' },
+    ],
+    autos: ['reply', 'jump'],
+    useWhen:
+      'Answers run long: a plan, a review, a summary. People want to question one step of it without retyping the step or leaving the agent to guess which one they mean.',
+    does: [
+      'Hangs a small Reply key just over the end of words selected in an answer, growing from the corner nearest them. A selection anywhere else gets no key.',
+      'Turns the picked words into a quiet grey wash that stays in the answer while the quote waits in the box.',
+      'Puts the words in the box as a quote line, with a fine rule and an × to take it out, and the caret under it.',
+      'Carries the quote into the sent message, two lines at most, above the question.',
+      'Scrolls the answer back to the quoted words when the quote in a sent message is pressed, and lights them for a moment.',
+      'Picks a sentence at a time from the keyboard: Tab to an answer, arrows to step, Enter to reply.',
+      'Hangs Reply below the words under a finger, where the phone’s own menu is not.',
+      'Says “Replying to: …” once to a screen reader when the quote is put in the box.',
+    ],
+    stage: 680,
+    tile: { view: 'quoted', auto: 'reply', variant: 'tile', scale: 0.88 },
+  },
+  'memory-notice': {
+    name: 'Memory notice',
+    blurb:
+      'When the agent keeps something about you for later chats, a quiet line under its answer says what, in plain words. Press it to change the words or forget them, right there.',
+    Demo: MemoryNoticeDemo,
+    states: [
+      { id: 'saved', label: 'Saved' },
+      { id: 'open', label: 'Card open' },
+      { id: 'editing', label: 'Editing' },
+      { id: 'edited', label: 'Edited' },
+      { id: 'forgotten', label: 'Forgotten' },
+      { id: 'restored', label: 'Restored' },
+    ],
+    autos: ['save', 'edit', 'forget'],
+    useWhen:
+      'An agent remembers facts about people across chats: what they eat, how they like a report, who their manager is. Nothing should be kept that the person has not seen.',
+    does: [
+      'Settles in under the answer once it is out: a small bookmark, “Saved to memory” and the fact, as the words that are kept.',
+      'Has no colour: keeping a fact is neither done nor waiting on anyone.',
+      'Opens a small card from the notice on a press, a resting mouse or Enter: the fact, where and when it was kept, and two keys of equal weight, “Edit” and “Forget”. No close button; Escape or a press elsewhere closes it.',
+      'Edit draws a field round the words where they stand, so nothing moves, and the keys turn into “Cancel” and a white “Save”. Enter saves.',
+      'Forget turns the line into “Forgotten” with Undo for 8 seconds. A thin line drains under it, and waits while the pointer or the keyboard is on the row. Then the line folds away.',
+      'Undo puts the fact back exactly, as “Back in memory”.',
+      'Is said once to a screen reader: “Saved to memory: Dana is vegetarian”, then “Forgotten” and “Restored”.',
+    ],
+    tile: { view: 'open', auto: 'forget', top: true },
+  },
+  'side-panel': {
+    name: 'Side panel',
+    blurb:
+      'A long result opens beside the chat, so you can read it while you keep talking. Every rewrite is a new version, and the chat and the panel always point at the same one.',
+    Demo: SidePanelDemo,
+    stage: 720,
+    states: [
+      { id: 'closed', label: 'In the chat' },
+      { id: 'open', label: '2 of 2' },
+      { id: 'writing', label: 'Rewriting' },
+      { id: 'older', label: '1 of 3' },
+      { id: 'copied', label: 'Copied' },
+    ],
+    autos: ['open', 'revise'],
+    useWhen:
+      'An agent writes something too long for a chat bubble, such as a document, a plan or a report, and people ask for changes to it in the chat.',
+    does: [
+      'Puts a card in the chat where the agent made each version: the document’s name, and “Writing…” with a band of light while it is written.',
+      'Opens the panel from the right while the chat moves aside. The chat keeps its width, so no line in it wraps anew.',
+      'Writes the text into the panel as it comes, and follows it down until you scroll up to read.',
+      'Makes each change a new version. A switch over the text steps through them, and only the digit that changes rolls.',
+      'Marks the section a version rewrote with a quiet rule in the margin, and takes it away 2 seconds after the words are in.',
+      'Picks the card of the version the panel shows. Another card shows its version; the picked one shuts the panel.',
+      'Shows a fine line under the head only once the text has scrolled under it.',
+      'Covers the chat on a phone, with a back arrow instead of the close button.',
+      'Moves the keyboard into the panel when a card opens it, and back to the card when it shuts. Escape shuts it.',
+    ],
+    tile: { view: 'open', auto: 'revise', variant: 'tile', top: true, whole: true },
   },
 };

@@ -39,6 +39,10 @@
     "name": "Clarifying question",
     "blurb": "The agent stops before it acts and asks one thing, with three answers at most."
   },
+  "commands-and-mentions": {
+    "name": "Commands and mentions",
+    "blurb": "Type “/” for a tool or “@” for a person or a file. A menu opens beside what you typed, and what you pick becomes a chip in the text."
+  },
   "confidence-threshold": {
     "name": "Confidence threshold",
     "blurb": "A fader sets how sure the agent must be to act alone. Its past decisions stand above it as dots, and every one answers as you drag."
@@ -63,9 +67,17 @@
     "name": "Dry-run preview",
     "blurb": "The agent rehearses a big action on your real data and shows what would change. Nothing happens until you say so."
   },
+  "edit-and-resend": {
+    "name": "Edit and resend",
+    "blurb": "Change what you asked, right where you asked it. Each send is a version, and the message and its answer switch together."
+  },
   "evidence-beside-verdict": {
     "name": "Evidence beside verdict",
     "blurb": "The agent’s verdicts on one side, the document on the other. Pick a rule and the page glides to the words it rests on."
+  },
+  "failed-answer": {
+    "name": "Failed answer",
+    "blurb": "An answer that stops before its end keeps every word that arrived, says in one line what went wrong and what happens next, and offers the one key that helps."
   },
   "failed-step": {
     "name": "Failed step",
@@ -103,6 +115,10 @@
     "name": "Masked before sending",
     "blurb": "A text is about to leave for another service. The personal details in it are covered first, each cover as wide as its words, and you can let one through before you send."
   },
+  "memory-notice": {
+    "name": "Memory notice",
+    "blurb": "When the agent keeps something about you for later chats, a quiet line under its answer says what, in plain words. Press it to change the words or forget them, right there."
+  },
   "named-reviewer": {
     "name": "Named reviewer",
     "blurb": "A sign-off that belongs to one person by name, not to “a reviewer”. Their name is on the card and on the key, and passing it on moves it to one other person."
@@ -129,6 +145,10 @@
     "name": "Read back before acting",
     "blurb": "Before an agent on a call does something that cannot be taken back, it says the action aloud in full while the facts fill in. A spoken yes lights the key, and only a tap sends."
   },
+  "reply-to-a-line": {
+    "name": "Reply to a line",
+    "blurb": "Ask about one line of a long answer, not all of it. Select the words, press Reply, and they ride along with your question, so both of you know exactly what you mean."
+  },
   "review-coverage": {
     "name": "Review coverage",
     "blurb": "A batch the agent prepared, with a bar of what you actually opened. Flagged ones first, then a spot check, then approve."
@@ -152,6 +172,10 @@
   "show-the-math": {
     "name": "Show the math",
     "blurb": "A figure the agent worked out, with the working under it and what it ruled out folded away. Count a line back in and the figure rolls."
+  },
+  "side-panel": {
+    "name": "Side panel",
+    "blurb": "A long result opens beside the chat, so you can read it while you keep talking. Every rewrite is a new version, and the chat and the panel always point at the same one."
   },
   "source-linked-claims": {
     "name": "Source-linked claims",

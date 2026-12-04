@@ -1,6 +1,10 @@
 /* The chat beside the panel: each ask, what the agent says, its card, and the box at the foot.
    The scene has a fixed height and the messages stack up from the box, so the box never moves. */
 .pnd {
+  /* Between turns, and from the last one to the box: the same gap everywhere, so each ask stands apart. */
+  --pnd-turn: 32px;
+  /* Inside the agent's turn: its line and its card stay one group. */
+  --pnd-inside: 10px;
   width: 100%;
   max-width: 832px;
   height: 560px;
@@ -12,9 +16,9 @@
   flex: 1;
   flex-direction: column;
   justify-content: flex-end;
-  gap: 26px;
+  gap: var(--pnd-turn);
   min-height: 0;
-  padding: 6px 4px 22px;
+  padding: 6px 4px var(--pnd-turn);
   overflow: hidden;
   /* Older turns fade out at the top instead of being cut. */
   mask-image: linear-gradient(180deg, transparent, #000 40px);
@@ -23,13 +27,13 @@
   display: flex;
   flex-shrink: 0;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--pnd-inside);
 }
 
 .pnd-user {
   align-self: flex-end;
   max-width: 82%;
-  margin-bottom: 6px;
+  margin-bottom: calc(var(--pnd-turn) - var(--pnd-inside));
   padding: 9px 14px;
   border-radius: 18px 18px 6px 18px;
   background: rgba(255, 255, 255, 0.09);

@@ -1,0 +1,612 @@
+/* Map and places: the places the agent found, on a calm map and in a list that move together. Every place says how
+   far it is from the person and whether it is open now. */
+
+.mp {
+  --mp-surface: #1b1b1b;
+  --mp-text: #f2f2f2;
+  --mp-soft: rgba(214, 214, 214, 0.62);
+  --mp-faint: rgba(255, 255, 255, 0.5);
+  --mp-amber: #f5b544;
+  /* The map's own greys: the ground sits below the card, the pins a step above the streets. */
+  --mp-ground: #141414;
+  --mp-pin: #4a4a4a;
+  --mp-out: var(--kit-quint);
+  --mp-drawer: var(--kit-drawer);
+  --mp-leave: var(--kit-exit);
+
+  width: 100%;
+  max-width: 440px;
+  /* The foot is 10px: the last place carries 10px of its own, for its pointed-at paint, and the keys bring 10px more. */
+  padding: 20px 20px 10px;
+  box-sizing: border-box;
+  border-radius: 20px;
+  background: var(--mp-surface);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  color: var(--mp-text);
+  font-size: 14px;
+  line-height: 20px;
+  text-align: left;
+  container-type: inline-size;
+  animation: mp-in 460ms var(--mp-out) backwards;
+}
+
+/* Head ---------------------------------------------------------------------- */
+
+.mp-title {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 24px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mp-detail {
+  margin-top: 2px;
+  color: var(--mp-soft);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/* The map ------------------------------------------------------------------- */
+
+/* Sunk into the card. The ground is drawn in a 400 by 200 box; pins and the person stand on it by the same numbers,
+   so they stay on their streets at any width while keeping their own size. */
+.mp-map {
+  position: relative;
+  margin-top: 14px;
+  aspect-ratio: 2 / 1;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--mp-ground);
+  animation: mp-in 380ms var(--mp-out) 60ms backwards;
+}
+.mp-map::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 2px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+.mp-ground {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The default ground: blocks, two parks with their trees, a river and the streets, in greys only. */
+.mp-block {
+  fill: #191919;
+}
+.mp-park {
+  fill: #1a1a1a;
+}
+.mp-tree {
+  fill: #242424;
+}
+.mp-river {
+  fill: none;
+  stroke: #0b0b0b;
+  stroke-width: 18;
+  stroke-linecap: round;
+}
+.mp-street {
+  fill: none;
+  stroke: #232323;
+  stroke-width: 7;
+  stroke-linecap: square;
+}
+.mp-street[data-main='true'] {
+  stroke: #282828;
+  stroke-width: 10;
+}
+
+/* The walk to a picked place: dashes, let through by a mask whose stroke draws from the person to the place. */
+.mp-route {
+  fill: none;
+  stroke: var(--mp-text);
+  stroke-width: 3;
+  stroke-dasharray: 5 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+.mp-route[data-on='true'] {
+  opacity: 1;
+  transition: none;
+}
+/* Drawn in pathLength 1: the dash covers the whole walk and the gap after it is longer, so no dot shows at its end. */
+.mp-reveal {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 12;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0s linear 140ms;
+}
+.mp-reveal[data-on='true'] {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 900ms var(--mp-drawer) 160ms;
+}
+
+/* Where the person is: a white dot with a dark edge, and its name in a tag beside it. */
+.mp-you {
+  position: absolute;
+  top: calc(var(--mp-y) * 100% / 200);
+  left: calc(var(--mp-x) * 100% / 400);
+  z-index: 1;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background: var(--mp-text);
+  box-shadow: 0 0 0 3px var(--mp-ground);
+}
+.mp-you-tag {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 8px);
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: #0c0c0c;
+  box-shadow: 0 0 0 1px #3a3a3a;
+  color: var(--mp-text);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+
+/* A pin: its tip on the place, its number in the round head. It stands up 5px while its place is pointed at, in the
+   list or on the map; its shadow stays on the ground, so the rise reads. Picked, it sits back down on the end of the
+   walk and only its paint stays lit. */
+.mp-pin {
+  position: absolute;
+  top: calc(var(--mp-y) * 100% / 200);
+  left: calc(var(--mp-x) * 100% / 400);
+  z-index: 1;
+  width: 0;
+  height: 0;
+  transition: opacity 320ms var(--mp-out);
+}
+.mp-pin[data-lit='true'] {
+  z-index: 2;
+}
+.mp-pin[data-gone='true'] {
+  opacity: 0;
+  transition: opacity 140ms var(--mp-leave);
+}
+.mp-pin-shadow {
+  position: absolute;
+  top: -3px;
+  left: -8px;
+  width: 16px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0));
+  opacity: 0.6;
+  animation: mp-fade 520ms var(--mp-out) calc(var(--mp-i, 0) * 90ms + 220ms) backwards;
+  transition:
+    opacity 200ms ease-out,
+    transform 200ms ease-out;
+}
+.mp-pin[data-up='true'] .mp-pin-shadow {
+  opacity: 1;
+  transform: scale(1.25);
+}
+.mp-pin-lift {
+  position: absolute;
+  bottom: 0;
+  left: -13px;
+  width: 26px;
+  height: 32px;
+  cursor: pointer;
+  transform-origin: 50% 100%;
+  transition: transform 200ms ease-out;
+}
+.mp-pin[data-up='true'] .mp-pin-lift {
+  transform: translateY(-5px);
+}
+.mp-pin[data-gone='true'] .mp-pin-lift {
+  pointer-events: none;
+  transform: scale(0.85);
+  transition: transform 140ms var(--mp-leave);
+}
+.mp-pin-drop {
+  position: absolute;
+  inset: 0;
+  animation: mp-drop 520ms var(--mp-out) calc(var(--mp-i, 0) * 90ms + 220ms) backwards;
+}
+.mp-pin-drop svg {
+  display: block;
+  width: 26px;
+  height: 32px;
+}
+/* The grey head keeps its white number at 7 to 1; its lighter edge keeps the pin at 3 to 1 on the ground. */
+.mp-pin-shape {
+  fill: var(--mp-pin);
+  stroke: #6b6b6b;
+  stroke-width: 1.5;
+  transition:
+    fill 200ms ease-out,
+    stroke 200ms ease-out;
+}
+.mp-pin[data-lit='true'] .mp-pin-shape {
+  fill: var(--mp-text);
+  stroke: var(--mp-text);
+}
+.mp-pin-num {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 26px;
+  color: var(--mp-text);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 26px;
+  text-align: center;
+  transition: color 200ms ease-out;
+}
+.mp-pin[data-lit='true'] .mp-pin-num {
+  color: #121212;
+}
+
+/* The places ---------------------------------------------------------------- */
+
+.mp-places {
+  margin-top: 6px;
+}
+
+/* Each place sits in its own fold, so a pick folds the others away and the picked one rises into their room. */
+.mp-fold {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 440ms var(--mp-drawer);
+}
+.mp-fold[data-open='false'] {
+  grid-template-rows: 0fr;
+  transition-duration: 320ms;
+}
+/* Leaving, the content fades in 140ms while the room closes in 320ms. The room at the sides and foot keeps a focus
+   ring and the keys' shadow inside the clip. */
+.mp-fold-in {
+  min-height: 0;
+  margin: 0 -14px -6px;
+  padding: 0 14px 6px;
+  overflow: hidden;
+  transition:
+    opacity 320ms var(--mp-out) 70ms,
+    transform 440ms var(--mp-out) 70ms;
+}
+.mp-fold[data-open='false'] > .mp-fold-in {
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease;
+}
+
+/* The list fills top-down, each place with its pin. */
+.mp-fill {
+  animation: mp-in 380ms var(--mp-out) calc(var(--mp-i, 0) * 90ms + 260ms) backwards;
+}
+
+/* A place: its number, name and walk on the first line; open now, rating and price under them. The whole row is the
+   key that picks it. */
+.mp-place {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  column-gap: 12px;
+  row-gap: 2px;
+  align-items: center;
+  width: calc(100% + 20px);
+  margin: 0 -10px;
+  padding: 10px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 200ms ease-out,
+    transform 200ms ease-out;
+}
+.mp-place[data-lit='true'] {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+/* Picked, the place is what the card is about: it drops its pointed-at paint. */
+.mp-place[aria-pressed='true'] {
+  background-color: rgba(255, 255, 255, 0);
+}
+.mp-place:active {
+  transform: scale(0.99);
+  transition-duration: 75ms;
+}
+.mp-place:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 0;
+}
+
+/* The number, the same as on its pin, and lit with it. */
+.mp-num {
+  display: grid;
+  grid-row: 1 / span 2;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background-color: var(--mp-pin);
+  color: var(--mp-text);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 22px;
+  transition:
+    background-color 200ms ease-out,
+    color 200ms ease-out;
+}
+.mp-place[data-lit='true'] .mp-num {
+  background-color: var(--mp-text);
+  color: #121212;
+}
+.mp-name {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mp-walk {
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Open now, rating and price, kept apart by room alone. Out of room, the line wraps between facts, never inside one. */
+.mp-facts {
+  display: flex;
+  grid-column: 2 / span 2;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 14px;
+  min-height: 20px;
+  color: var(--mp-soft);
+  font-size: 13px;
+  line-height: 20px;
+}
+.mp-fact {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.mp-star {
+  flex-shrink: 0;
+  width: 11px;
+  height: 11px;
+  margin-right: -2px;
+  fill: currentColor;
+}
+
+/* Closes soon: the one small amber mark on the card. */
+.mp-mark {
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--mp-amber) 13%, transparent);
+  color: var(--mp-amber);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+/* Every place again: a row under the picked one, its chevron in the numbers' column. */
+.mp-all {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: center;
+  width: calc(100% + 20px);
+  height: 36px;
+  margin: 0 -10px;
+  padding: 0 10px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, 0);
+  color: var(--mp-soft);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    transform 200ms ease-out;
+}
+.mp-all svg {
+  justify-self: center;
+  width: 16px;
+  height: 16px;
+}
+@media (hover: hover) {
+  .mp-all:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+    color: var(--mp-text);
+  }
+}
+.mp-all:active {
+  transform: scale(0.99);
+  transition-duration: 75ms;
+}
+.mp-all:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 0;
+}
+
+/* Keys ---------------------------------------------------------------------- */
+
+/* Two keys of the same size under the picked place: the white one is the main thing to do. */
+.mp-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 8px 0 10px;
+}
+.mp-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 40px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  color: var(--mp-text);
+  font: inherit;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease,
+    transform 160ms var(--mp-out);
+}
+.mp-key[data-main='true'] {
+  background-color: #ececec;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 4px 10px -6px rgba(0, 0, 0, 0.5);
+  color: #121212;
+}
+@media (hover: hover) {
+  .mp-place[aria-pressed='false']:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+  }
+  .mp-key:hover {
+    background-color: rgba(255, 255, 255, 0.13);
+  }
+  .mp-key[data-main='true']:hover {
+    background-color: #d2d2d2;
+  }
+}
+.mp-key:active {
+  transform: var(--kit-press-key);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 1px rgba(0, 0, 0, 0.25),
+    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+}
+.mp-key:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+/* Directions open in the person's maps: the arrow says it leaves the card. */
+.mp-out {
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  margin-right: -2px;
+  color: var(--mp-soft);
+}
+
+.mp-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A narrow card: smaller corners on the map, and the keys stand one over the other. */
+@container (max-width: 340px) {
+  .mp-map {
+    border-radius: 12px;
+  }
+  .mp-place {
+    column-gap: 10px;
+  }
+}
+@container (max-width: 260px) {
+  .mp-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@keyframes mp-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes mp-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+@keyframes mp-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* A picture: no motion. */
+.mp[data-still='true'],
+.mp[data-still='true'] *,
+.mp[data-still='true'] *::before,
+.mp[data-still='true'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mp,
+  .mp *,
+  .mp *::before,
+  .mp *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}

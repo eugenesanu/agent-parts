@@ -39,6 +39,10 @@
     "name": "Clarifying question",
     "blurb": "The agent stops before it acts and asks one thing, with three answers at most."
   },
+  "code-change": {
+    "name": "Code change",
+    "blurb": "The agent proposes a code change and the person reads it before anything is written: each file’s diff in grey, with its line numbers, and one key that says how many files it will write."
+  },
   "commands-and-mentions": {
     "name": "Commands and mentions",
     "blurb": "Type “/” for a tool or “@” for a person or a file. A menu opens beside what you typed, and what you pick becomes a chip in the text."
@@ -87,6 +91,10 @@
     "name": "Failed step",
     "blurb": "A run stops at the step that broke, says why, and picks up from there."
   },
+  "file-made": {
+    "name": "File made",
+    "blurb": "The agent made a file and hands it over. The card says what the file is and what is in it before anyone opens it: its sheets by name and their first rows, with a preview that opens in place."
+  },
   "fill-from-a-file": {
     "name": "Fill from a file",
     "blurb": "Drop a file on a form and the agent fills it in. Every value points at the words it came from, and what it could not find or is unsure of waits for you."
@@ -98,6 +106,10 @@
   "found-for-you": {
     "name": "Found for you",
     "blurb": "What the agent found in a connected tool, one finding at a time, with the words it read and why it picked them. Use it, skip it, or say which doc wins."
+  },
+  "generated-images": {
+    "name": "Generated images",
+    "blurb": "The agent made four images. Take one large with variations under it, or put two under one line and drag it to compare. Whatever is chosen is always clear, and every variation says which image it came from."
   },
   "hand-over": {
     "name": "Hand over to a person",
@@ -119,6 +131,10 @@
     "name": "Low-confidence highlight",
     "blurb": "The agent marks what it is not sure of. You settle each one with a click and leave the rest alone."
   },
+  "map-and-places": {
+    "name": "Map and places",
+    "blurb": "The agent found a few places and shows them on a calm map and in a list that move together. Every place says how far it is and whether it is open now; pick one and the walk there draws in."
+  },
   "masked-before-sending": {
     "name": "Masked before sending",
     "blurb": "A text is about to leave for another service. The personal details in it are covered first, each cover as wide as its words, and you can let one through before you send."
@@ -137,6 +153,10 @@
   "options-side-by-side": {
     "name": "Options side by side",
     "blurb": "The agent found a few ways to do it and lays them side by side, the same facts on the same rows, with a Pick key under each. Its own lean is marked, never picked for you."
+  },
+  "order-summary": {
+    "name": "Order summary",
+    "blurb": "The agent put an order together and asks you to pay. Change a count or take a line out and the sums follow; the white key always says the exact total, and nothing is charged until you press it."
   },
   "pick-a-time": {
     "name": "Pick a time",
@@ -188,6 +208,10 @@
   "sample-before-scale": {
     "name": "Sample before scale",
     "blurb": "Before the agent does something 1,200 times, it does it five times for real and stops. You check the five, mark any that is wrong, and only then does the rest run."
+  },
+  "scheduled-task": {
+    "name": "Scheduled task",
+    "blurb": "The agent set up a task that runs on a clock and shows it before it is scheduled. Before and after, the card says when it runs next and what it can touch, and a switch in its corner pauses it in one press."
   },
   "show-the-math": {
     "name": "Show the math",

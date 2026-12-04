@@ -70,13 +70,16 @@ export function ToolPermissionsDemo({
   frozen?: boolean;
 }) {
   const state = STATES[view] ?? null;
-  const [frame, setFrame] = useState<Frame>(state ?? STATES.resting);
+  const film = auto === 'always' || auto === 'once' || auto === 'deny' ? auto : null;
+  // A recording starts with the request already in the panel, as a card shows it still, so nothing jumps when it plays.
+  const first = state ?? (film ? STATES.asking : STATES.resting);
+  const [frame, setFrame] = useState<Frame>(first);
   const [lit, setLit] = useState<string>();
   const shot = `${view}-${nonce}`;
   const [drawn, setDrawn] = useState(shot);
   if (drawn !== shot) {
     setDrawn(shot);
-    setFrame(state ?? STATES.resting);
+    setFrame(first);
     setLit(undefined);
   }
   const now = useRef(frame);
@@ -117,12 +120,12 @@ export function ToolPermissionsDemo({
 
   useEffect(() => {
     clear();
-    put(state ?? STATES.resting);
+    put(first);
     if (state) return clear;
-    later(ASK_AT, () => put({ ...now.current, asking: true }));
-    if (auto === 'always' || auto === 'once' || auto === 'deny') later(ANSWER_AT, () => answer(auto));
+    if (film) later(ANSWER_AT, () => answer(film));
+    else later(ASK_AT, () => put({ ...now.current, asking: true }));
     return clear;
-  }, [state, nonce, auto, clear, later, put, answer]);
+  }, [first, state, film, nonce, clear, later, put, answer]);
 
   return (
     <ToolPermissions

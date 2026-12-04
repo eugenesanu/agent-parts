@@ -1,0 +1,679 @@
+/* A file the agent made: what it is, what is in it, a preview that opens in place, and the keys to take it away. */
+
+.fl {
+  --fl-surface: #1b1b1b;
+  --fl-text: #f2f2f2;
+  --fl-soft: rgba(214, 214, 214, 0.62);
+  --fl-faint: rgba(255, 255, 255, 0.5);
+  --fl-hair: rgba(255, 255, 255, 0.07);
+  --fl-green: #6ee7a0;
+  --fl-red: #ff8a7e;
+  /* The preview's ground. Solid, so the fade over its last row can match it exactly. */
+  --fl-sheet: #161616;
+  --fl-rowh: 28px;
+  /* What arrives or settles: fast off the mark, then a long soft landing. */
+  --fl-out: var(--kit-quint);
+  /* Room that opens or closes. */
+  --fl-drawer: var(--kit-drawer);
+  /* What leaves is short and starts at once. */
+  --fl-leave: var(--kit-exit);
+
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  padding: 20px;
+  box-sizing: border-box;
+  border-radius: 20px;
+  background: var(--fl-surface);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  color: var(--fl-text);
+  font-size: 14px;
+  line-height: 20px;
+  text-align: left;
+  /* The layout answers the card's own width, not the window's. */
+  container-type: inline-size;
+  animation: fl-in 460ms var(--fl-out) backwards;
+}
+
+/* The card fills top-down, its keys last. */
+.fl-fill {
+  animation: fl-in 380ms var(--fl-out) calc(var(--fl-i, 0) * 70ms + 80ms) backwards;
+}
+
+/* Head: the file's mark, its name, and what it is ------------------------------------------------------------------ */
+
+.fl-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.fl-mark {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--fl-soft);
+}
+.fl-mark svg {
+  width: 20px;
+  height: 20px;
+}
+.fl-words {
+  min-width: 0;
+}
+.fl-name {
+  overflow: hidden;
+  outline: none;
+  font-weight: 500;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fl-detail {
+  margin-top: 2px;
+  overflow: hidden;
+  color: var(--fl-soft);
+  font-size: 13px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  animation: fl-tick 320ms var(--fl-out) backwards;
+}
+
+/* What the agent is on right now: a band of light crosses the words for as long as it works. */
+.fl-working {
+  background-image: linear-gradient(100deg, var(--fl-soft) 36%, #fff 50%, var(--fl-soft) 64%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: fl-shimmer 2200ms linear infinite;
+}
+
+/* Room that opens or closes: the grid row goes from 0fr to 1fr ------------------------------------------------------ */
+
+.fl-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--fl-drawer);
+}
+.fl-fold[data-open='true'] {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+/* Leaving, the content fades in 140ms while the room closes in 320ms, so it is gone before its room is. The 6px at the
+   sides keeps the keys' shadows and focus rings inside the clip. */
+.fl-fold-in {
+  min-height: 0;
+  margin: 0 -6px;
+  padding: 0 6px;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease;
+}
+.fl-fold[data-open='true'] > .fl-fold-in {
+  padding-bottom: 6px;
+  margin-bottom: -6px;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 320ms var(--fl-out) 70ms,
+    transform 440ms var(--fl-out) 70ms;
+}
+/* Once the file is made, the keys rise in after the preview. */
+.fl-fold[data-open='true'] .fl-keys {
+  animation: fl-tick 340ms var(--fl-out) 180ms backwards;
+}
+
+/* The preview ------------------------------------------------------------------------------------------------------- */
+
+.fl-pane {
+  margin-top: 16px;
+  padding: 4px 4px 2px;
+  border-radius: 12px;
+  background: var(--fl-sheet);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  transition: box-shadow var(--kit-hover) ease;
+}
+@media (hover: hover) {
+  .fl-pane[data-open='false']:has(.fl-table[data-more='true']:hover) {
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  }
+}
+
+.fl-pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* The sheets: a raised thumb slides under the one shown, measured, since the names are not one width. */
+.fl-tabs {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+}
+.fl-tabs::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--fl-w, 0);
+  border-radius: 8px;
+  background: linear-gradient(180deg, #2f2f2f, #292929);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    0 2px 6px -3px rgba(0, 0, 0, 0.45);
+  transform: translateX(var(--fl-x, 0));
+  transition:
+    transform 340ms var(--fl-out),
+    width 340ms var(--fl-out);
+}
+.fl-tabs[data-measured='false']::before {
+  opacity: 0;
+}
+.fl-tab {
+  position: relative;
+  height: 26px;
+  margin: 0;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--fl-soft);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color var(--kit-hover) ease,
+    background-color var(--kit-hover) ease,
+    transform 160ms var(--fl-out);
+}
+.fl-tab[aria-pressed='true'] {
+  color: var(--fl-text);
+}
+@media (hover: hover) {
+  .fl-tab[aria-pressed='false']:hover {
+    background-color: rgba(255, 255, 255, 0.06);
+    color: var(--fl-text);
+  }
+}
+.fl-tab:active {
+  transform: var(--kit-press-chip);
+}
+.fl-tab:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: -2px;
+}
+.fl-tabs-one {
+  padding: 0 9px;
+  color: var(--fl-text);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 26px;
+}
+
+/* Opens and closes the preview. It points down, and flips once open. */
+.fl-icon {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--fl-soft);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    transform 160ms var(--fl-out);
+}
+.fl-icon svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 320ms var(--fl-drawer);
+}
+.fl-icon[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.fl-icon:active {
+  transform: var(--kit-press-icon);
+}
+.fl-icon:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: -2px;
+}
+
+/* Its name: after a rest under a mouse, at once from the keyboard, never under a finger. It shows to its left, so the
+   fold's clip never cuts it. */
+.fl-tip::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 6px);
+  z-index: 5;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #0c0c0c;
+  box-shadow:
+    0 0 0 1px #3a3a3a,
+    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  color: var(--fl-text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(3px, -50%);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .fl-icon:hover {
+    background-color: rgba(255, 255, 255, 0.07);
+    color: var(--fl-text);
+  }
+  .fl-tip:hover::after {
+    opacity: 1;
+    transform: translate(0, -50%);
+    transition:
+      opacity 200ms var(--fl-out) var(--kit-tip-wait, 400ms),
+      transform 200ms var(--fl-out) var(--kit-tip-wait, 400ms);
+  }
+}
+.fl-tip:focus-visible::after {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+/* The sheet itself: the first rows, and the rest once the preview is open. */
+.fl-table {
+  position: relative;
+  padding: 2px 8px 2px;
+}
+.fl-pane[data-open='false'] .fl-table[data-more='true'] {
+  cursor: pointer;
+}
+/* While there is more below, the last row fades into the sheet. */
+.fl-table::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 26px;
+  border-radius: 0 0 10px 10px;
+  background: linear-gradient(180deg, rgba(22, 22, 22, 0), var(--fl-sheet) 90%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+.fl-pane[data-open='false'] .fl-table[data-more='true']::after {
+  opacity: 1;
+}
+/* Another sheet takes the place of the one shown: it softens in. */
+.fl-sheet {
+  animation: fl-reveal 320ms var(--fl-out) backwards;
+}
+
+.fl-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--fl-cols);
+  column-gap: 12px;
+  align-items: center;
+  height: var(--fl-rowh);
+  font-size: 12.5px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.fl-row:not([data-head])::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--fl-hair);
+}
+.fl-row[data-head='true'] {
+  color: var(--fl-faint);
+  font-size: 12px;
+  font-weight: 500;
+}
+.fl-row[data-total='true'] {
+  font-weight: 500;
+}
+.fl-cell {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fl-cell[data-align='end'] {
+  text-align: right;
+}
+
+/* The rows' room: as many rows as are shown, so it eases from one sheet's height to the next and the keys follow. */
+.fl-body {
+  display: grid;
+  grid-template-rows: calc(var(--fl-n) * var(--fl-rowh));
+  transition: grid-template-rows 320ms var(--fl-drawer);
+}
+.fl-pane[data-open='true'] .fl-body {
+  transition-duration: 440ms;
+}
+.fl-pane .fl-body[data-by='tab'] {
+  transition-duration: 320ms;
+}
+.fl-body-in {
+  min-height: 0;
+  overflow: hidden;
+}
+/* The rest of the sheet, once the preview is open. */
+.fl-more-rows {
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+.fl-more-rows[data-open='true'] {
+  opacity: 1;
+  transition: opacity 320ms var(--fl-out) 70ms;
+}
+
+/* Stopped -------------------------------------------------------------------------------------------------------- */
+
+.fl-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding-top: 14px;
+  color: var(--fl-soft);
+  font-size: 13px;
+  line-height: 18px;
+}
+.fl-note-strong {
+  color: var(--fl-text);
+  font-weight: 500;
+}
+.fl-fail {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+}
+.fl-fail-disc {
+  fill: color-mix(in srgb, var(--fl-red) 17%, transparent);
+}
+.fl-fail-ink {
+  fill: none;
+  stroke: var(--fl-red);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Keys ------------------------------------------------------------------------------------------------------------ */
+
+/* Two keys at one width; Open is the white one. The grid keeps Download's width whatever it says. */
+.fl-keys {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 16px;
+}
+.fl-keys[data-one='true'] {
+  grid-template-columns: 1fr;
+}
+
+/* A raised key: a hint of depth, never a heavy shadow. */
+.fl-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  min-width: 0;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  color: var(--fl-text);
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease,
+    transform 160ms var(--fl-out);
+}
+.fl-key svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+/* The one main action: a white key. */
+.fl-key[data-main='true'] {
+  background-color: #ececec;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 4px 10px -6px rgba(0, 0, 0, 0.5);
+  color: #121212;
+}
+.fl-key:active {
+  transform: var(--kit-press-key);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 1px rgba(0, 0, 0, 0.25),
+    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+}
+.fl-key:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .fl-key:hover {
+    background-color: rgba(255, 255, 255, 0.13);
+  }
+  .fl-key[data-main='true']:hover {
+    background-color: #d2d2d2;
+  }
+}
+
+/* Words that change: a new React key replays this. */
+.fl-swap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  animation: fl-tick 320ms var(--fl-out) backwards;
+}
+.fl-tick {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+.fl-check {
+  fill: none;
+  stroke: var(--fl-green);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 14;
+  animation: fl-draw 360ms var(--fl-out) 80ms both;
+}
+
+/* A count inside words: only the digit that changes rolls. */
+.fl-figure {
+  display: inline-flex;
+  font-variant-numeric: tabular-nums;
+}
+.fl-chars {
+  display: inline-flex;
+}
+.fl-char {
+  position: relative;
+  display: inline-block;
+  white-space: pre;
+}
+.fl-roll-now {
+  display: inline-block;
+  animation: fl-roll-in 320ms var(--fl-out) backwards;
+}
+.fl-roll-gone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  user-select: none;
+  animation: fl-roll-out 180ms var(--fl-leave) forwards;
+}
+
+.fl-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A narrow card: the sheet keeps its first three columns. */
+@container (max-width: 330px) {
+  .fl-row {
+    grid-template-columns: var(--fl-cols-narrow, var(--fl-cols));
+  }
+  .fl-cell[data-col='3'],
+  .fl-cell[data-col='4'],
+  .fl-cell[data-col='5'] {
+    display: none;
+  }
+}
+@container (max-width: 240px) {
+  .fl-keys {
+    grid-template-columns: 1fr;
+  }
+}
+
+@keyframes fl-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes fl-tick {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+@keyframes fl-reveal {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+@keyframes fl-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+@keyframes fl-draw {
+  from {
+    stroke-dashoffset: 14;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes fl-roll-in {
+  from {
+    opacity: 0;
+    transform: translateY(60%);
+  }
+}
+@keyframes fl-roll-out {
+  to {
+    opacity: 0;
+    transform: translateY(-60%);
+  }
+}
+
+/* A picture: no motion, the band of light caught halfway. */
+.fl[data-still='true'],
+.fl[data-still='true'] *,
+.fl[data-still='true'] *::before,
+.fl[data-still='true'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.fl[data-still='true'] .fl-working {
+  background-position: 30% 0;
+}
+.fl[data-still='true'] .fl-roll-gone {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fl,
+  .fl *,
+  .fl *::before,
+  .fl *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+  .fl-working {
+    background: none;
+    color: var(--fl-soft);
+  }
+}
+/* Reduced motion takes the movement away, not the waits that mean something: a name still waits for a resting pointer. */
+@media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) {
+  .fl-tip:hover::after {
+    transition-delay: var(--kit-tip-wait, 400ms) !important;
+  }
+}

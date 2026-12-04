@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 
 import { PARTS, type Part } from './parts';
 import { SHELVES } from './shelves';
@@ -47,21 +47,45 @@ export function PartCard({ slug, view }: { slug: string; view?: string }) {
   const [playing, setPlaying] = useState(false);
   const [nonce, setNonce] = useState(0);
   const column = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLDivElement>(null);
   // How wide the part itself draws inside its column, which is often less than the column.
   const [wide, setWide] = useState(tile.wide ?? PART_WIDE);
   const size = Math.min((tile.scale ?? 1) * GROW, (CANVAS_WIDE - 2 * MIN_SIDE) / wide);
   // A part that hangs from the top sits as far from the top as from the sides.
   const side = (CANVAS_WIDE - wide * size) / 2;
 
+  // A part draws a new root each time it plays, so the measure follows whichever root is in the column. A root on its way
+  // out reads 0 wide: that is never taken, or the part would jump as the card starts to play.
   useEffect(() => {
-    const node = column.current?.firstElementChild;
-    if (!(node instanceof HTMLElement)) return;
-    const measure = () => setWide(node.offsetWidth || PART_WIDE);
-    measure();
+    const box = column.current;
+    if (!box) return;
+    const measure = () => {
+      const node = box.firstElementChild;
+      if (node instanceof HTMLElement && node.offsetWidth) setWide(node.offsetWidth);
+    };
     const watch = new ResizeObserver(measure);
-    watch.observe(node);
-    return () => watch.disconnect();
+    const follow = () => {
+      watch.disconnect();
+      if (box.firstElementChild) watch.observe(box.firstElementChild);
+      measure();
+    };
+    follow();
+    const swaps = new MutationObserver(follow);
+    swaps.observe(box, { childList: true });
+    return () => {
+      watch.disconnect();
+      swaps.disconnect();
+    };
   }, []);
+
+  // The film starts from the still the card shows: the part's own way in (a fade and a small rise) is skipped, so nothing
+  // drops and floats back up under the pointer. Endless loops, and whatever the film starts later, play as they are.
+  useLayoutEffect(() => {
+    if (!playing) return;
+    for (const run of canvas.current?.getAnimations({ subtree: true }) ?? []) {
+      if (run instanceof CSSAnimation && run.effect?.getComputedTiming().iterations !== Infinity) run.finish();
+    }
+  }, [playing, nonce]);
 
   const play = () => {
     setPlaying(true);
@@ -76,6 +100,7 @@ export function PartCard({ slug, view }: { slug: string; view?: string }) {
       >
         {/* The part is a picture here: the card is the link, so nothing inside takes the pointer or the keyboard. */}
         <div
+          ref={canvas}
           aria-hidden
           inert
           className="site-fit pointer-events-none absolute left-0 top-0 flex justify-center"

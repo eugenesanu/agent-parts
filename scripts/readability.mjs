@@ -28,6 +28,10 @@ export const DIMMED_ON_PURPOSE = [
     selector: '.rr-photo:has(.rr-hole[data-on="true"]) .rr-picture',
     why: 'Read a receipt: a field is lit, so the photo goes dark round its words and the lens shows them',
   },
+  {
+    selector: '.gi-pic',
+    why: 'Generated images: words painted inside a made picture are the picture (raster in real use), not the card’s words',
+  },
 ];
 
 const CHIP_HEIGHT = 30;

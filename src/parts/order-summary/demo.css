@@ -1,0 +1,85 @@
+/* The chat round the part: a question, the agent's line typed under it, then the order. */
+.osd {
+  /* The thread's rhythm: one gap between turns, a tight one inside a turn (the agent's line and its card). */
+  --osd-turn: 32px;
+  --osd-tight: 10px;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--osd-turn);
+  width: 100%;
+  max-width: 440px;
+  /* Room for the card before it arrives, so nothing under the scene moves when it does. */
+  min-height: 680px;
+  text-align: left;
+}
+/* Alone on a tile, the card draws at its own full width. */
+.osd[data-alone='true'] {
+  width: 440px;
+  max-width: none;
+  min-height: 0;
+}
+
+.osd-turn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--osd-tight);
+}
+
+.osd-user {
+  align-self: flex-end;
+  max-width: 82%;
+  padding: 9px 14px;
+  border-radius: 18px 18px 6px 18px;
+  background: rgba(255, 255, 255, 0.09);
+  color: #f2f2f2;
+  font-size: 15px;
+  line-height: 22px;
+  overflow-wrap: break-word;
+  animation: osd-rise 420ms var(--kit-quint) backwards;
+}
+
+/* The agent's words are typed, with a caret. The words still to come are there unseen and hold their room. */
+.osd-say {
+  margin: 0;
+  color: #f2f2f2;
+  font-size: 15px;
+  line-height: 24px;
+}
+.osd-untyped {
+  opacity: 0;
+}
+.osd-caret {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 1.1em;
+  vertical-align: -0.18em;
+}
+.osd-caret::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 1px;
+  width: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+@keyframes osd-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.osd[data-still='true'] * {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .osd * {
+    animation-duration: 1ms !important;
+  }
+}

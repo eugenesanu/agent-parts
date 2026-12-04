@@ -1977,6 +1977,292 @@ Motion:
 
 The rule never broken: every action says which system it lands in, and the card says when its data was read.`,
   },
+  'order-summary': {
+    folder: 'order-summary',
+    files: [
+      { label: 'React', file: 'order-summary.tsx' },
+      { label: 'CSS', file: 'order-summary.css' },
+    ],
+    prompt: `Build an "order summary" card for an AI agent chat: the agent put an order together and asks the person to pay for it.
+
+The person asked the agent to reorder the paper and ink they bought in February. The usual way is a sentence ("That's €412.60, shall I go ahead?") and an agent that charges the card on "yes", or a checkout page somewhere else. Here the order sits in the chat as lines the person can change, the sums follow every change, and the one key that pays names the exact total. Nothing is charged until it is pressed.
+
+The card:
+- At most 440px wide, padding 20, radius 20, #1b1b1b with a 1px ring at 6% white and a soft shadow. Words #f2f2f2, soft rgba(214, 214, 214, 0.62), faint white 50%. 14px text.
+- Head: the title, 15px semibold on 24px ("Paper and ink reorder"), and under it, 2px down, where it came from in soft 13/18: "For Okapi Print Studio, from your February list".
+- 12px down, one line per thing, each with a hairline over it (7% white), 9px above and below. A grid: the name (14px medium) over what one is and costs (soft 13/18, "250 sheets, €38.90 each"), then the count, then the line's price (14px medium, tabular figures, right-aligned in 72px), then × (a 28px icon key, radius 8, soft 15px icon). 10px between columns.
+- The count: a sunk box 32px tall, radius 10, black 24% with a 1px edge at white 10%, holding a minus key, the number and a plus key (keys 28px, radius 8, soft 14px icons). At 1 the minus key is dimmed on purpose (white 26%) and its name says why: "At least 1: remove it with ×". The number is a spinbutton: the arrows move it, Home and End go to 1 and the most.
+- Under the lines, a hairline, then Subtotal, Delivery and "VAT 20%" in rows 28px tall (labels soft 13px, amounts 13.5px), then Total, 34px, in 15px semibold with its label in 14px medium. Every amount ends on the same edge as the line prices: the sums keep the room × takes, 38px, at their right.
+- Then one hairline and two rows read the same way as the sums, 28px each with no line between them: "Ship to" and "Pay with" at the left (soft 13px), the value at the right in 13.5px ("14 Kiln Yard, Lindenmoor", "Card ending 4417"), ending where the prices end. In the × column, a quiet pencil key (lucide Pencil, 14px, the same 28px key and grey as ×) named "Change address" and "Change card"; its name shows over it, hung from its right edge, after 400ms under a resting mouse or at once on keyboard focus. So the ×s, the pencils and every right edge make one column. A long address wraps to a second line, right-aligned and whole, never cut; the pencil stays level with its first line.
+- 16px down, two keys side by side at the same width, 40px tall, radius 12: "Cancel" (raised, 8% white) and "Pay €412.60" in white (#ececec, #d2d2d2 on hover, #121212 words). The key always names the exact total, in tabular figures; its width comes from the grid, so a new total never moves it.
+- The part does no sums: the app hands in every amount as it writes it and works them out again after each change. A whole amount reads "€412", never "€412.00"; one with cents keeps two decimals ("€9.90").
+
+Changing the order:
+- A count goes up or down by one; the line's price, the subtotal, the VAT, the total and the key's total all follow. In each amount only the characters that change roll: the new one comes in from 60% below in 320ms (cubic-bezier(0.23, 1, 0.32, 1)) while the old one leaves upward in 180ms; going down, the other way.
+- × takes a line out: in the same room, the line gives way to its name in soft grey over a faint "Removed", and a small "Undo" key with an undo arrow where the count and price were. Nothing under it moves. Undo puts it back as it was.
+- A pencil swaps its row's value; the new words rise 5px and fade in, 320ms.
+
+Pay:
+- Pressed, the key says "Paying…" and stays white; it is never greyed. Cancel fades out in 140ms (there is nothing left to cancel). The count boxes, × and both pencils fade out too (160ms), and the column they stood in closes up: every price, sum and row value slides 38px right to the card's edge, transform only, 320ms on cubic-bezier(0.23, 1, 0.32, 1). Each count stays as a soft number just left of its price, never written with ×.
+- Paid: the keys give way to a green check (#6ee7a0) that draws itself in 360ms, "Paid" in medium and "Receipt sent for order OK-20418" in soft 13px, in a 24px row 10px under the rows, so the gap above it keeps the rhythm of the rows. Removed lines fold away (the grid row goes from 1fr to 0fr in 320ms on cubic-bezier(0.32, 0.72, 0, 1)).
+- Declined: a line folds open over the keys, 12px down: a red "!" disc (#ff8a7e on a 17% red disc, 18px) and "Your bank declined it." in the text colour, then "Nothing was charged." in soft, 13/18. The white key turns into "Use another card"; a new card puts the key back to "Pay €412.60".
+- Pressed with nothing left in the order, Pay says "Nothing left to pay for. Put something back first." in amber (#f5b544, 13px) over the keys, and the keyboard goes to the last Undo.
+- Cancel folds the order away under the title (440ms open, 320ms closed); one line says "Order cancelled" and "Nothing was charged", with a small Undo.
+
+Keyboard and screen reader:
+- Tab reaches each count, each ×, each pencil and the keys. × names itself to its left ("Remove", and "Remove Matte paper, A3" to a screen reader); the count keys under them, after 400ms under a resting mouse, never under a finger.
+- Focus never falls to the page: × moves it to that line's Undo and Undo back to ×; paid or cancelled, it lands on the line that says so.
+- One status line says each change once: "Matte paper, A3: 5. Total €459.28.", "Gloss paper, A4 removed. Total €356.86.", "Paying €412.60.", "Paid. Order OK-20418. Receipt sent.", "Your bank declined it. Nothing was charged. Use another card."
+
+Narrow (the card's own width, not the window's): under 340px of room each line takes two rows, the name with × at its right over the count and the price; the price leaves the × column free, so it still ends where the sums and rows end.
+
+Motion:
+- The card rises 6px and fades in (460ms), then fills from the top: the head, each line 70ms after the one above, the sums, the rows, the keys last.
+- Words that change rise 5px and fade in, 320ms. A press dips a key at once (1px down, scale 0.985).
+- With prefers-reduced-motion everything changes at once; names still wait 400ms for a resting mouse.
+
+The pay key always shows the exact total, and nothing is charged until the person presses it.`,
+  },
+  'generated-images': {
+    folder: 'gen-images',
+    files: [
+      { label: 'React', file: 'gen-images.tsx' },
+      { label: 'CSS', file: 'gen-images.css' },
+    ],
+    prompt: `Build a "Generated images" card for an AI agent chat: the agent made four images, and the person picks one, asks for variations of it, or compares two.
+
+The person asked for a riso poster for Okapi Print Studio’s open day. The usual way is four pictures in a row and a "Which one?" that the person answers in words, then a second row of variations nobody can trace back. Here every image has a number, the one chosen is always pressed in with a check, and every variation says which image it came from.
+
+The card:
+- At most 440px wide, padding 20, radius 20, #1b1b1b with a 1px ring at 6% white and a soft shadow. Words #f2f2f2, soft rgba(214, 214, 214, 0.62), faint white 50%.
+- Head: the title, 15px semibold on 24px ("Open day poster"), and under it, 2px down, in soft 13/18: "Riso print, 1080 × 1080". At the head's right one small raised key, 28px, radius 9, 13px: "Compare".
+- 16px down, a square stage the card’s width. In it the four images, two by two, 8px apart, radius 12, each with its number in its bottom-right corner, 8px in: a tag 20px tall, radius 6, #0c0c0c, 11.5px medium white.
+- On the image under the pointer or the keyboard: "Use" and "Vary" at its bottom-left, 8px in, 6px apart, and a 28px "Look closer" key with a 14px expand icon at its top-right. These are floating keys: 28px, radius 9, #0c0c0c, 13px medium white, so they read over any picture. They fade in (150ms) as they rise 4px (200ms). On a touch screen they are always there.
+- The part takes each image as the app renders it, with its alt text and its number. The pictures may be as colourful as they like; nothing around them is.
+
+Making:
+- The four arrive one by one. Until its picture is ready, each square is a sunk placeholder (white 3.5%, radius 12) with a soft band of light crossing it every 1.9s. The picture then fades in, 560ms. No blur anywhere.
+- The line under the title reads "Making 4 images" under a moving band of light, and goes back to the detail once all four are there.
+
+Use and Vary:
+- Use: the image grows out of its own place in the grid until it fills the stage, 440ms on cubic-bezier(0.23, 1, 0.32, 1), and four subtle variations are made from it. Vary does the same and makes four strong ones. The corner key becomes "All 4" with a 14px chevron left, which goes back to the grid. Its number stays in its corner.
+- Under the stage, a "Variations" row folds open: the label, 13.5px medium, and at its right a Subtle and Strong switch (a sunk track, radius 12, 4px inside, black 18%; keys 28px, 12.5px; a raised thumb, #343434 to #2d2d2d, slides under the chosen one in 340ms). Changing it makes the four again.
+- 12px down, five equal squares, 8px apart, radius 10: the image itself first, captioned "Image 2", then the four variations, each captioned "From 2" (12px soft, white when chosen). While they are being made, the label reads "Making variations" under the moving light, and each square waits like the grid did.
+- Choosing a variation crossfades the large image to it (320ms), and its corner tag reads "From 2". Pressing the chosen variation again goes back to the image it came from; its name says so: "Back to 2".
+- 16px down, two keys side by side at the same width, 40px tall, radius 12: "Download" (raised, 8% white; its arrow turns into a check for 1.6s) and white "Use this" (#ececec, words #121212, hover #d2d2d2).
+- Use this: the keys and the variations fold away, the line under the title swaps to where it went, "Added to the open day post", and the corner key gives its place to a green "Used" pill (24px, radius 8, green #6ee7a0 at 13%) whose check draws itself. The large image keeps its "From 2".
+
+Chosen:
+- A chosen image, in the grid while pairing or in the strip, is pressed in: its picture shrinks to 0.94 (0.86 in the strip) into a well of black 30% with an inner shadow, so the card shows round it. Not a white ring: white is Use this alone.
+- In its top-right corner a small check, 12px, stroke 3, 7px from the top and right edges, on a quiet 18px #0c0c0c disc with a ring of white 14% so it reads over any picture. It draws itself from the short arm through the long one, 280ms on cubic-bezier(0.32, 0.72, 0, 1). Unpicked, it fades in 120ms.
+
+Compare:
+- Compare: the line under the title reads "Pick two to compare", the corner key becomes "Cancel", and the four images become toggle keys. A marked one is pressed in with its check; pressed again it unmarks, and its name says so: "Press again to unmark".
+- The second mark opens the comparison: the two images share the square stage, the first to the left of one line, the second to the right. The line is 2px #f2f2f2 with a 32px round #0c0c0c handle carrying a 16px left-and-right chevron. Their numbers sit in the bottom corners, the first at the left, the second at the right. The detail reads "Drag the line to compare".
+- The pointer drags the line from anywhere on the stage, and it follows at once. A click or a key glides it there in 360ms. Only transforms move: each image is cut by sliding its frame, never by resizing it.
+- Under it, two raised keys, "Use 1" and "Use 3". Either one takes that image as Use does.
+
+Narrow (the card's own width, not the window's):
+- Under 340px of room, the keys on the images go to 12.5px with 9px sides and 4px apart, the strip to 6px apart, its captions to 11.5px.
+- Under 280px, Download and Use this stand one over the other.
+
+Keyboard and screen reader:
+- Each image is named by its number and alt text; Look closer by its number: "Look closer at image 2". Escape leaves Look closer.
+- The comparison is a group named "Image 1 and image 3"; its line is a slider, "Compare line", that says where it stands: "50% image 1, 50% image 3". The arrow keys move it 5%, with Shift 20%; Home and End go to the ends.
+- Left, Right, Home and End move along the strip and along the switch.
+- When the control under the keyboard goes (Use, Vary, Compare, Use this), focus moves to the card's head or to what took its place, never to the page.
+- One status line says each change once: "4 images ready.", "Image 2, shown large.", "Making strong variations of image 2.", "4 variations of image 2 ready.", "Variation 3 from image 2 chosen.", "Pick two images to compare.", "Image 1 marked. Pick one more.", "Comparing image 1 and image 3. Move the line with the arrow keys.", "Used. Added to the open day post."
+
+Motion:
+- The card rises 6px and fades in (460ms, cubic-bezier(0.23, 1, 0.32, 1)); the squares follow 50ms apart.
+- Folds go from 0fr to 1fr on the grid row (440ms open, 320ms closed, on cubic-bezier(0.32, 0.72, 0, 1)); what leaves fades first. A press dips an image to 0.97 in 75ms and a key at once.
+- With prefers-reduced-motion everything changes at once: no band of light (the words go plain soft), no growing, and the check appears whole. Names still wait 400ms for a resting mouse.
+
+The images in the example are stand-ins painted as riso prints in SVG: two inks multiplied over tinted paper, the second a little off register, halftone dots from a small pattern, and paper grain from two small repeating patterns that never line up. Nothing on them moves, so they cost nothing after the first paint.
+
+The rule never broken: the chosen image is always clear, and every variation says which image it came from.`,
+  },
+  'file-made': {
+    folder: 'file-made',
+    files: [
+      { label: 'React', file: 'file-made.tsx' },
+      { label: 'CSS', file: 'file-made.css' },
+    ],
+    prompt: `Build a "file made" card for an AI agent chat: the agent made a file and hands it over.
+
+The person asked for Halden Freight's Q3 costs in a spreadsheet they can send on. The usual way is a bare download link, or a file chip that says nothing but its name, so the person downloads it and opens it to find out what is in it. Here the card says what the file is and what is in it before anyone opens it: its sheets by name and the first rows of one, with a preview that opens in place.
+
+The card:
+- At most 440px wide, padding 20, radius 20, #1b1b1b with a 1px ring at 6% white and a soft shadow. Words #f2f2f2, soft rgba(214, 214, 214, 0.62), faint white 50%. 14px text.
+- Head: a 40px square at 7% white, radius 10, holding the file's filled mark in soft grey (20px; a grid for a spreadsheet, a page for a document), and 12px to its right the file's name, 14px medium on 20px in the card's own font, cut short with an ellipsis ("Halden-Freight-Q3-costs.xlsx"), over what the file is in soft 13/18, as the app writes it: "Spreadsheet, 3 sheets, 48 KB".
+- 16px down, the preview: a box radius 12, solid #161616 with a 1px edge at 6% white, padding 4.
+- Along its top, the sheets by name, 12.5px medium, 26px tall, padding 0 9px: the one shown in the text colour on a raised thumb (radius 8, #2f2f2f to #292929 with a fine light top edge), the others soft. The thumb is measured to the picked name and slides to the next one in 340ms, cubic-bezier(0.23, 1, 0.32, 1). At the far right, a 28px chevron key, radius 8, soft, pointing down; it flips once open.
+- Under them, the sheet as a table, 8px in from the box's sides: rows 28px tall with a hairline over each (7% white), 12.5px words with tabular figures, the column names in faint 12px medium. The first column starts at the left and takes 1.5 shares of the width; the rest end at the right and take 1 each, unless the sheet says otherwise (the notes sheet lines both up at the left, one share and two). Cells cut short with an ellipsis.
+- Closed, it shows the first three rows; while there is more below, the last one fades into the box (a 26px gradient to #161616).
+- 16px down, two keys side by side at the same width, 40px tall, radius 12: "Download" with a download arrow (raised, 8% white) and "Open" in white (#ececec, #d2d2d2 on hover, #121212 words).
+- The part does no sums: the app hands in every cell as it writes it. Money in one column keeps one shape: if one value there has cents, every value shows them.
+
+Making:
+- While the file is being made, the card is the head alone: under the name, "Making the file" with a band of light crossing it (2200ms, endless), then ", sheet 2 of 3" in soft. When the sheet changes only its digit rolls: the new one comes in from 60% below in 320ms while the old leaves upward in 180ms. Nothing stands in for the preview until there is one.
+- Made, the line under the name swaps to what the file is (the new words rise 5px and fade in, 320ms), and the preview and the keys fold open under it (the grid row goes from 0fr to 1fr in 440ms on cubic-bezier(0.32, 0.72, 0, 1)), the keys rising in 180ms after.
+
+Preview:
+- Pressing the rows, or the chevron, opens the whole sheet in place: the rest of its rows and its total (medium) fold open under the first three, 440ms, and the fade goes.
+- Pressing another sheet's name shows that sheet; it softens in from a 2px blur and a fade in 320ms. The preview is as tall as that sheet's own rows: every row is 28px, so the room is a count of rows, and it eases to the new sheet's height in 320ms on cubic-bezier(0.32, 0.72, 0, 1), the keys following. Never pad a short sheet with empty rows. Pressing the chevron again closes it, 320ms.
+
+Download and Open:
+- Pressed, Download's arrow becomes a green check (#6ee7a0) that draws itself in 360ms, and the key says "Downloaded" for 2.4 seconds, then goes back. It never greys, and its width never changes.
+- Open hands the file to its own app.
+
+Failed:
+- If the file could not be finished, the line under the name says where it stopped, "Stopped at sheet 2 of 3"; under it, 14px down, a red "!" disc (#ff8a7e on a 17% red disc, 18px), "Couldn't finish the file." in the text colour and the reason in soft, 13/18 ("Billing didn't answer."). 16px down, one white key across the card: "Try again". Pressed, the card starts making again from sheet 1.
+
+Keyboard and screen reader:
+- Tab reaches each sheet's name, the chevron, Download and Open. The chevron names itself to its left after 400ms under a resting mouse, at once from the keyboard, never under a finger: "Preview", or "Close preview" once open. The sheets' names are buttons with aria-pressed; the table is a table to a screen reader.
+- When Try again leaves, focus goes to the file's name, never to the page.
+- One status line says each change once: "Making Halden-Freight-Q3-costs.xlsx.", "Halden-Freight-Q3-costs.xlsx is ready. Spreadsheet, 3 sheets, 48 KB.", "Preview open: Costs by lane.", "Showing Fuel.", "Halden-Freight-Q3-costs.xlsx downloaded.", "Couldn't finish the file. Billing didn't answer." The rolling count is never read out.
+
+Narrow (the card's own width, not the window's): under 330px of room the table keeps its first three columns. Under 240px the keys stand one over the other.
+
+Motion:
+- The card rises 6px and fades in (460ms), then fills from the top, 70ms apart: the head, the preview, the keys last.
+- What leaves fades in 140ms while its room closes in 320ms. With reduced motion everything changes at once, and the band of light becomes plain soft words.
+
+Never let the file be the only place to find out what is in it: the card always says what the file is and shows the first rows of what it holds before anyone downloads or opens it.`,
+  },
+  'code-change': {
+    folder: 'code-change',
+    files: [
+      { label: 'React', file: 'code-change.tsx' },
+      { label: 'CSS', file: 'code-change.css' },
+    ],
+    prompt: `Build a "code change" card for an AI agent chat: the agent proposes a change to code, and the person reads the diff and applies it.
+
+The person said Halden Freight's invoices come out a cent off. The usual way is an agent that edits the files itself and says so afterwards, or a wall of patch text in the chat. Here the card shows each file's diff, file by file, and nothing is written until the person presses one key that says how many files it writes.
+
+The card:
+- At most 440px wide, padding 20, radius 20, #1b1b1b with a 1px ring at 6% white and a soft shadow. Words #f2f2f2, soft rgba(214, 214, 214, 0.62), faint white 50%. 14px text.
+- Head: what the change does, 15px semibold on 24px ("Round VAT on each line"), and under it where it would be written, soft 13/18, as the app names it: "billing-api on main".
+- 16px down, the diff's box: radius 12, solid #161616 with a 1px edge at 6% white, padding 4.
+- Along its top, a bar of tabs as an editor shows them: the files by name, 13px medium, 40px tall, padding 0 10px, each followed 6px on by how many lines it gains and loses in 12px tabular figures: "invoice.ts +6 −2", "tax.ts +1 −1". A hairline (8% white) runs under the whole bar. The file shown has its name in the text colour, soft counts, and a 2px white line under it, as wide as its words; the others are soft with faint counts and brighten under the pointer. The line is measured to the picked name and slides to the next in 340ms, cubic-bezier(0.23, 1, 0.32, 1). The part counts the lines from the diff itself, so a tab can never disagree with what it shows.
+- 6px under the bar, the lines: 12px monospace (ui-monospace, SF Mono, Menlo) on 20px, no syntax colour. Three columns: the line number in faint, right-aligned, as wide as the longest number in any of the files so it never shifts between them; a 16px column for the sign; the code.
+- Red and green mean failed and done in this kit, so the diff uses neither. A line taken out is faint (50%) and struck through from its first character (never across the indent) with a 1px line at 28% white, with a "−" and no number (it has none in the file as it will be). A line added is the text colour with a "+" and a 2px white edge at the box's left. A line kept sits soft between the two: the text colour at 66%, so the eye lands on the change. No line takes a fill: in the diff only what can be pressed does. The numbers are the file's once the change is applied.
+- A long line wraps under itself rather than running off the edge, so every character of the change stays in view.
+- Lines the change leaves alone fold behind a small raised key that starts where the code starts: 26px, radius 8, 8% white with a fine light top edge (13% under the pointer), a soft 14px chevron down, then "Show 12 unchanged lines" in 12.5px medium; 5px of room above and below. Pressed, the lines open in place under it (the grid row goes from 0fr to 1fr in 440ms on cubic-bezier(0.32, 0.72, 0, 1), the lines fading in 70ms after) the chevron flips and the key says "Hide 12 unchanged lines"; pressed again, they close in 320ms. Each run opens on its own.
+- 16px down, two keys side by side at the same width, 40px tall, radius 12: "Copy" with a copy mark (raised, 8% white) and "Apply 2 files" in white (#ececec, #d2d2d2 on hover, #121212 words). Apply always names how many files it writes: "Apply 1 file" for one.
+
+Switching files:
+- Pressing another file's name shows its diff, fading in over 280ms, and the box eases from the last file's height to the new one's in 320ms on cubic-bezier(0.32, 0.72, 0, 1), through its grid row, the keys following. Never pad a short file with empty lines.
+
+Copy:
+- Pressed, the copy mark becomes a green check (#6ee7a0) that draws itself in 360ms, and the key says "Copied" for 2.4 seconds, then goes back. It never greys, and its width never changes.
+
+Apply:
+- Pressed, the white key says "Applying…" (the words rise 5px and fade in, 320ms). It stays white, is never greyed, and a second press does nothing.
+- Written, the keys fold away (their words fade in 140ms while the room closes in 320ms) and one line opens in their place, 14px down: a green check that draws itself, "Applied" in medium, the files by name in soft 13px ("invoice.ts, tax.ts"), and at its right end a small raised "Undo" key (28px, radius 9, 13px, with an undo arrow). Undo puts the files back as they were, and the keys come back.
+
+Conflict:
+- If a file changed since the diff was written, nothing is written, not even the files that did not change. The keys fold away and, 14px down, a red "!" disc (#ff8a7e on a 17% red disc, 18px) sits beside "invoice.ts changed since this was written." in the text colour, medium, then "Nothing was applied." in soft, 13/18. 16px down, one white key across the card: "Show the new file", which opens the file as it stands now.
+
+Keyboard and screen reader:
+- Tab reaches each file's name, each folded row, Copy and Apply. The names are buttons with aria-pressed, read with their counts in words: "invoice.ts: 6 added, 2 removed". A folded row says whether it is open; while closed, its lines are inert.
+- A screen reader hears "Added:" or "Removed:" before each changed line; the numbers and signs are hidden from it.
+- When a control leaves, focus goes to the next thing on the card, never to the page: from Apply to the line that says "Applied", or to "Show the new file"; from Undo back to Apply.
+- One status line says each change once: "Applying 2 files.", "Applied to invoice.ts and tax.ts.", "Nothing was applied. invoice.ts changed since this was written.", "Undone. invoice.ts and tax.ts are back as they were.", "Showing tax.ts: 1 line added, 1 taken out.", "12 unchanged lines shown.", "Change copied."
+
+Narrow (the card's own width, not the window's): under 340px of room the code steps down to 11.5px and its columns close up. Under 250px the keys stand one over the other.
+
+Motion:
+- The card rises 6px and fades in (460ms), then fills from the top, 70ms apart: the head, the diff, the keys last.
+- With reduced motion everything changes at once.
+
+Never write a file before the person presses Apply, and never let Apply hide how many files it touches: the key always names the count, and every one of those files is a tab on the card with its whole change.`,
+  },
+  'map-and-places': {
+    folder: 'map-places',
+    files: [
+      { label: 'React', file: 'map-places.tsx' },
+      { label: 'CSS', file: 'map-places.css' },
+    ],
+    prompt: `Build a "map and places" card for an AI agent chat: the agent found a few places near the person and shows them on a map and in a list that move together.
+
+Dana asked for somewhere vegetarian for lunch near the office. The usual way is a list of names and links in a sentence, with no sense of where anything is, or a busy map service dropped into the chat. Here a calm drawn map and a short list are one card: every place says how far it is and whether it is open now, and picking one draws the walk there.
+
+The card:
+- At most 440px wide, padding 20 at the top and sides and 10 at the foot (the last place carries 10 of its own), radius 20, #1b1b1b with a 1px ring at 6% white and a soft shadow. Words #f2f2f2, soft rgba(214, 214, 214, 0.62), faint white 50%. 14px text.
+- Head: what was looked for, 15px semibold on 24px ("Vegetarian lunch nearby"), and under it where the walks are measured from, soft 13/18: "3 places, walking from the office". The line under the title always has the card's whole width.
+- 14px down, the map: 2 to 1, radius 14 (12 on a card under 340px), sunk into the card (#141414, a 1px inner edge at 6% white, a 2px inner shadow). No map service: it is an SVG drawn in a 400 by 200 box, in greys only: blocks #191919 with 3px corners, two parks #1a1a1a with tree dots #242424 every 9 units, a river #0b0b0b 18 wide, side streets #232323 7 wide, and two main streets #282828 10 wide that cross where the person is. Your own streets can replace it, drawn in the same box.
+- The person: a 12px white dot with a 3px edge in the ground's colour, and beside it, 8px to its left, a "You" tag: 18px tall, radius 6, #0c0c0c with a 1px #3a3a3a ring, 11px semibold.
+- The places: numbered pins, 26 by 32, a round head of radius 12 with its tip on the place. #4a4a4a with a 1.5px #6b6b6b edge, so the pin holds 3 to 1 on the ground and its white 12px semibold number 7 to 1. A soft 16 by 6 shadow stays on the ground under the tip. Pins and the person stand on the map by the box's numbers, so they stay on their streets at any width while keeping their own size.
+- 6px under the map, one row per place, as one key each: a 22px grey disc with the same number as its pin, the name in 14px medium, the walk at the right in 13px medium ("6 min walk"), and under them, in soft 13/20, whether it is open now, a filled 11px star and the rating, and the price level, kept apart by 14px of room and no dots: "Open until 22:00   ★ 4.6   €€". Out of room, the line wraps between facts, never inside one. The row has 10px of padding and its own radius 12, so its paint reaches 10px past the text.
+- A place that closes soon says it in the card's one small amber mark, in place of its open words: 20px tall, radius 6, amber #f5b544 on amber at 13%, 12px medium, "Closes in 20 min".
+- The part takes formatted strings: the walk, the open words, the rating and the price come as the app writes them.
+
+Pointing:
+- Pointing at a row, or focusing it, paints it white 5% and stands its pin up 5px (200ms ease-out), its shadow growing to 1.25. Pointing at a pin lights its row. In both, the number on the row and on the pin turns white (#f2f2f2, number #121212) together, in 200ms.
+
+Pick:
+- Pressing a row or a pin picks the place. The other rows fold away (each in its own grid row, 0fr in 320ms on cubic-bezier(0.32, 0.72, 0, 1), their words fading in 140ms) and their pins fade in 140ms, shrinking to 0.85: the losing places leave, never stay dimmed.
+- The picked pin stays white and sits back down on the end of the walk. The walk draws in on the map: a dashed white line, 3 wide, dashes 5 with gaps of 6 and round caps, revealed from the person to the place by a mask whose stroke is drawn through stroke-dashoffset, 900ms on the drawer curve after 160ms. The walk always reaches the pin's tip from the side or from below, so the pin never stands on its own line.
+- Right under the picked place, where the others folded away, a quiet row comes in: "Show all 3 places" (36px, radius 10, soft 13px medium) with a 16px chevron down centred in the numbers' column and the words in the names' column, a 5% white fill under the pointer. It, or pressing the picked place again, brings every place back.
+- Under it, 8px down, two keys at the same width, 8px apart, 40px tall, radius 12 (one over the other under 260px): "Directions" (raised, 8% white, a soft arrow up and to the right, opening the walk in the person's maps in a new tab) and "Book a table" in white (#ececec, #d2d2d2 on hover, #121212 words).
+
+Keyboard and screen reader:
+- The rows are toggle keys in one group, "Places"; Up and Down move along the places on show, Home and End go to the ends. Each row reads its number, name, walk, open words, "Rated 4.6" and the price.
+- What folds away never keeps the focus: it goes to the picked place, or back to the place that was picked.
+- The map is one picture by name ("Map of where you are and the 3 places"): the list says everything it does.
+- One status line says each change once: "Fennel Yard picked, 6 min walk. The walk there is drawn on the map.", "Back to all 3 places."
+
+Motion:
+- The card rises 6px and fades in (460ms, cubic-bezier(0.23, 1, 0.32, 1)); the map 60ms later. The pins drop 12px into place, 520ms each, 90ms apart from 220ms; each row rises 6px with its pin, 90ms apart from 260ms.
+- A row dips to 0.99 when pressed, in 75ms. A key sinks 1px.
+- With prefers-reduced-motion everything changes at once: the walk appears whole.
+
+The rule never broken: every place shows how far it is from the person and whether it is open now.`,
+  },
+  'scheduled-task': {
+    folder: 'scheduled-task',
+    files: [
+      { label: 'React', file: 'scheduled-task.tsx' },
+      { label: 'CSS', file: 'scheduled-task.css' },
+    ],
+    prompt: `Build a "Scheduled task" card for an AI agent chat: the agent set up a task that runs on a clock, and the person confirms it before it is scheduled.
+
+The person asked "Every Monday at 9, send me a summary of new invoices." The usual answer is "Done, I'll do that every week": no next date, no word on what it reads, and no way to stop it short of asking again. Here the card says when it runs next and what it can touch, before it is scheduled and every moment after, and a switch in its corner pauses it in one press.
+
+The card:
+- At most 440px wide, padding 20, radius 20, #1b1b1b with a 1px ring at 6% white and a soft shadow. Words #f2f2f2, soft rgba(214, 214, 214, 0.62).
+- Head: a 36px tile (radius 10, white 8%) with a filled 18px calendar icon, then the name, 15px semibold on 24px ("Monday invoice summary"), and under it in soft 13/18 when it runs, with the time zone: "Every Monday at 09:00 (your time)". At the right a 40px corner is kept empty, so the words never rewrap when the switch arrives.
+- 12px down, the facts as label and value rows, 13.5px, the label soft in an 88px column, the value medium with tabular figures, divided by hairlines (white 7%), each at least 40px: Next runs "Mon 2 Mar" with "Mon 9 Mar" and "Mon 16 Mar" under it in soft regular; Sends to "This chat and your email"; Can read "Billing".
+- 12px down, two raised keys at one width, 40px, radius 12, 8% white lit a little from above, 8px apart: "Cancel" and a white "Schedule" (#ececec, words #121212, hover #d2d2d2).
+- The part takes formatted strings: dates and times come as the app writes them.
+
+Schedule:
+- Pressed, it reads "Scheduling…" until the app answers (never greyed; a second press does nothing). Then a line folds open under the facts (440ms, drawer curve) after a hairline, 40px, 13px: a green check (#6ee7a0) in an 18px mark that draws itself, and "Scheduled" in green.
+- The switch comes into the corner (scale 0.95 to 1 and a fade, 340ms, 180ms late): a 34 × 20 track on a 40 × 28 key, on with a green knob on green at 28%. Its name is "Runs on schedule"; under a resting mouse it says what a press does, "Pause" or "Resume".
+- The keys become "Run now" and "Edit", in the same places. The first key is always the next thing to do with the task: "Run now"; "Running…" while it runs; a white "Run again" after a failed run; a white "Resume" while paused.
+
+Live:
+- Paused, the knob slides left and goes grey (#8c8c8c on a sunk track), the next runs fold away (320ms) and the row reads "Paused", and the Scheduled line folds away.
+- Run now: the line reads "Reading Billing" under a moving band of light, after an open soft ring. Done, it reads "Ran just now, 14 invoices", a check drawn before it and a 28px "View" key at its end. The dates don't move: a run by hand is not a run on the clock.
+- After a Monday run: "Ran Mon 2 Mar, 14 invoices", and the next runs read Mon 9, 16 and 23 Mar.
+- Failed: a red "!" on a red disc (#ff8a7e at 17%) and "Last run failed: Billing didn't answer", the reason soft. The first key reads "Run again".
+- Cancel instead of Schedule: the keys fold away, the next runs read "None" and the line says "Not scheduled".
+
+Keyboard and screen reader:
+- The facts are a description list named "Task". The switch is a switch, checked while it runs on schedule.
+- When Schedule leaves, focus goes to the task's name, never the page.
+- One status line says each change once: "Scheduled. First run Mon 2 Mar.", "Paused. It won't run until you resume it.", "Running now, reading Billing.", "Ran just now. 14 invoices.", "Last run failed: Billing didn't answer".
+
+Narrow (the card's own width, not the window's): a no-break space keeps "(your time)" in one piece when the line wraps. Under 340px of room the label column is 80px; under 260px the keys stand one over the other.
+
+Motion:
+- The card rises 6px and fades in (460ms, cubic-bezier(0.23, 1, 0.32, 1)); the head, each row and then the keys follow 40ms apart.
+- Words that change rise 5px into place (320ms). Folds go from 0fr to 1fr on the grid row (440ms open, 320ms closed); what leaves fades in 140ms, before its room closes. A press dips a key at once; the switch shrinks to 0.97.
+- With prefers-reduced-motion everything changes at once and the running words are plain soft text; the switch's name still waits 400ms for a resting mouse.
+
+The rule never broken: the person always sees when it runs next and what it can touch, and can pause it in one press.`,
+  },
 };
 
 export const SLUGS = Object.keys(SOURCES);

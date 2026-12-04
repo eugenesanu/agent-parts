@@ -80,6 +80,8 @@ const STATES: Record<string, Frame> = {
 const OPEN_DAY_AT = 1100;
 const PICK_AT = 2000;
 const BOOK_AT = 3100;
+/** Book, when the film starts with the time already picked. */
+const BOOK_PICKED_AT = 1300;
 
 export function PickTimeDemo({
   view,
@@ -101,7 +103,9 @@ export function PickTimeDemo({
 }) {
   const alone = variant === 'card';
   const state = STATES[view] ?? null;
-  const first = state ?? (alone ? WHOLE : START);
+  // The card alone books from the time already picked, as its still shows it, so nothing jumps when it starts to play.
+  const picked = alone && auto === 'book';
+  const first = state ?? (picked ? STATES.picked : alone ? WHOLE : START);
   const [frame, setFrame] = useState<Frame>(first);
   // A new view starts from its own first frame, not from wherever the last one stood.
   const shot = `${view}-${nonce}-${auto ?? ''}`;
@@ -143,16 +147,18 @@ export function PickTimeDemo({
     if (!alone) later(ready, () => put({ ...now.current, card: true }));
 
     if (auto === 'book' || auto === 'taken') {
-      later(ready + OPEN_DAY_AT, () => press('.pt-day:nth-child(2)'));
-      later(ready + PICK_AT, () => press('.pt-slot:nth-child(2)'));
-      later(ready + BOOK_AT, () => press('.pt-key[data-main="true"]'));
+      if (!picked) {
+        later(ready + OPEN_DAY_AT, () => press('.pt-day:nth-child(2)'));
+        later(ready + PICK_AT, () => press('.pt-slot:nth-child(2)'));
+      }
+      later(ready + (picked ? BOOK_PICKED_AT : BOOK_AT), () => press('.pt-key[data-main="true"]'));
     }
     return clear;
 
     function press(selector: string) {
       stage.current?.querySelector<HTMLElement>(selector)?.click();
     }
-  }, [first, state, nonce, auto, alone, clear, later, put]);
+  }, [first, state, nonce, auto, alone, picked, clear, later, put]);
 
   // A taken time is gone from its day; the rest stay.
   const weeks = useMemo(

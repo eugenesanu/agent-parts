@@ -83,7 +83,13 @@ export const SHELVES: Shelf[] = [
       { name: 'Options side by side', slug: 'options-side-by-side' },
       { name: 'Small form in chat', slug: 'form-in-chat' },
       { name: 'Pick a time', slug: 'pick-a-time' },
+      { name: 'Order summary', slug: 'order-summary' },
       { name: 'Record card', slug: 'record-card' },
+      { name: 'Generated images', slug: 'generated-images' },
+      { name: 'File made', slug: 'file-made' },
+      { name: 'Code change', slug: 'code-change' },
+      { name: 'Map and places', slug: 'map-and-places' },
+      { name: 'Scheduled task', slug: 'scheduled-task' },
     ],
   },
   {

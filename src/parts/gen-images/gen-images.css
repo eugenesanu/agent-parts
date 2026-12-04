@@ -1,0 +1,952 @@
+/* Generated images: four made in a grid, one taken large with variations under it, or two under one line. */
+
+.gi {
+  --gi-surface: #1b1b1b;
+  --gi-text: #f2f2f2;
+  --gi-soft: rgba(214, 214, 214, 0.62);
+  --gi-faint: rgba(255, 255, 255, 0.5);
+  --gi-hair: rgba(255, 255, 255, 0.07);
+  --gi-green: #6ee7a0;
+  /* What arrives or settles: fast off the mark, then a long soft landing. */
+  --gi-out: var(--kit-quint);
+  /* Room that opens or closes. */
+  --gi-drawer: var(--kit-drawer);
+  /* What leaves is short and starts at once. */
+  --gi-leave: var(--kit-exit);
+  /* The picked option's curve, from the booking site's time slots. */
+  --gi-pick: cubic-bezier(0.32, 0.72, 0, 1);
+
+  width: 100%;
+  max-width: 440px;
+  padding: 20px;
+  box-sizing: border-box;
+  border-radius: 20px;
+  background: var(--gi-surface);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  color: var(--gi-text);
+  font-size: 14px;
+  line-height: 20px;
+  text-align: left;
+  /* The layout answers the card's own width, not the window's. */
+  container-type: inline-size;
+  animation: gi-in 460ms var(--gi-out) backwards;
+}
+
+/* Head: what was made, one line under it, and a corner that holds one key or the Used pill -------------------- */
+
+.gi-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.gi-heading {
+  min-width: 0;
+  outline: none;
+}
+.gi-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 24px;
+}
+.gi-detail {
+  margin-top: 2px;
+  overflow: hidden;
+  color: var(--gi-soft);
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.gi-detail .gi-swap {
+  display: inline;
+}
+.gi-corner {
+  display: grid;
+  flex-shrink: 0;
+  justify-items: end;
+}
+.gi-swap.gi-corner-words {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.gi-corner-words svg {
+  width: 14px;
+  height: 14px;
+  margin-left: -3px;
+}
+
+.gi-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 9px 0 7px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--gi-green) 13%, transparent);
+  color: var(--gi-green);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  white-space: nowrap;
+  animation: gi-in 340ms var(--gi-out) 120ms backwards;
+}
+.gi-draw {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 14;
+  animation: gi-draw 360ms var(--gi-out) 240ms both;
+}
+
+/* The square the images live in: the grid, a closer look, the large image or the two compared ----------------- */
+
+.gi-stage {
+  position: relative;
+  margin-top: 16px;
+  aspect-ratio: 1;
+}
+.gi-grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  transition: opacity 240ms ease;
+}
+.gi-grid[data-on='false'] {
+  opacity: 0;
+  pointer-events: none;
+  transition-duration: 140ms;
+}
+.gi-tile {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  animation: gi-in 380ms var(--gi-out) calc(var(--gi-i, 0) * 50ms + 80ms) backwards;
+}
+/* Made: the image fades in where its shimmer was. */
+.gi-tile[data-ready='true'] {
+  animation: gi-appear 560ms ease backwards;
+}
+
+/* Being made: a sunk square, and a band of light crossing it slowly. */
+.gi-wait {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.035);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.045);
+}
+.gi-wait::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.06) 50%, transparent 70%);
+  transform: translateX(-100%);
+  animation: gi-sweep 1900ms linear infinite;
+  animation-delay: calc(var(--gi-i, 0) * -300ms);
+}
+
+/* One image. At rest it is flat; picked, it sinks into the card with a check in its corner. */
+.gi-face {
+  position: absolute;
+  inset: 0;
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.3);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 200ms ease-out;
+}
+.gi-face[data-look='closer'] {
+  cursor: zoom-in;
+}
+.gi-face[data-look='smaller'] {
+  cursor: zoom-out;
+}
+button.gi-face {
+  cursor: pointer;
+}
+.gi-face::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease-out;
+}
+.gi-pic {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  border-radius: inherit;
+  background: #2a2a2a;
+  transition: transform 200ms ease-out;
+}
+.gi-pic > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Pressed in: the image sinks inside a dark well, never a white fill (white is the main key's). */
+.gi-face[aria-pressed='true']::before {
+  opacity: 1;
+}
+.gi-face[aria-pressed='true'] .gi-pic {
+  transform: scale(var(--gi-sink, 0.94));
+}
+button.gi-face:active {
+  transform: scale(0.97);
+  transition-duration: 75ms;
+}
+.gi-face:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+/* The check: 12px, tucked 7px from the top and right, drawn in 280ms. Over a picture it needs something behind it to
+   read, so it sits on a small dark disc in the corner. */
+.gi-tick {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #0c0c0c;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+.gi-tick svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: var(--gi-text);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+}
+.gi-face[aria-pressed='true'] > .gi-tick {
+  opacity: 1;
+  transition: none;
+}
+.gi-face[aria-pressed='true'] > .gi-tick path {
+  animation: gi-tick 280ms var(--gi-pick) both;
+}
+
+/* A number on the image: which one it is. Floating, so it reads on any picture. In the bottom corner, where
+   pictures keep the least type. */
+.gi-tag {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 2;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: #0c0c0c;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14);
+  color: var(--gi-text);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 20px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.gi-tag[data-side='start'] {
+  right: auto;
+  left: 8px;
+}
+
+/* Use, Vary and Look closer: over the image under a pointer or the keyboard, always on a touch screen. */
+.gi-acts {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  z-index: 2;
+  display: flex;
+  gap: 6px;
+}
+.gi-acts,
+.gi-closer {
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 150ms ease,
+    transform 200ms var(--gi-out);
+}
+.gi-closer {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  transform: translateY(-4px);
+}
+.gi-tile:focus-within .gi-acts,
+.gi-tile:focus-within .gi-closer,
+.gi-tile[data-reveal='true'] .gi-acts,
+.gi-tile[data-reveal='true'] .gi-closer,
+.gi-acts[data-on='true'],
+.gi-closer[data-on='true'] {
+  opacity: 1;
+  transform: none;
+}
+@media (hover: hover) {
+  .gi-tile:hover .gi-acts,
+  .gi-tile:hover .gi-closer {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (hover: none) {
+  .gi-acts,
+  .gi-closer {
+    opacity: 1;
+    transform: none;
+  }
+}
+.gi-act {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  margin: 0;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 9px;
+  background: #0c0c0c;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 6px 14px -6px rgba(0, 0, 0, 0.7);
+  color: var(--gi-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.gi-act {
+  transition:
+    background-color var(--kit-hover) ease,
+    transform 160ms var(--gi-out);
+}
+.gi-closer.gi-act {
+  position: absolute;
+  width: 28px;
+  padding: 0;
+  transition:
+    opacity 150ms ease,
+    transform 200ms var(--gi-out),
+    background-color var(--kit-hover) ease;
+}
+.gi-act svg {
+  width: 14px;
+  height: 14px;
+}
+@media (hover: hover) {
+  .gi-act:hover {
+    background-color: #262626;
+  }
+}
+.gi-act:active {
+  transform: var(--kit-press-chip);
+}
+.gi-act:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+/* Names: Look closer under its button, "Press again to unmark" and "Back to 2" over a picked image. */
+.gi-closer::after,
+.gi-face[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  z-index: 5;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #0c0c0c;
+  box-shadow:
+    0 0 0 1px #3a3a3a,
+    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  color: var(--gi-text);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+.gi-closer::after {
+  top: calc(100% + 6px);
+  right: 0;
+  transform: translateY(-3px);
+}
+.gi-face[data-tip]::after {
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translate(-50%, 3px);
+}
+@media (hover: hover) and (pointer: fine) {
+  .gi-closer:hover::after {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 200ms var(--gi-out) var(--kit-tip-wait, 400ms),
+      transform 200ms var(--gi-out) var(--kit-tip-wait, 400ms);
+  }
+  .gi-face[data-tip]:hover::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    transition:
+      opacity 200ms var(--gi-out) var(--kit-tip-wait, 400ms),
+      transform 200ms var(--gi-out) var(--kit-tip-wait, 400ms);
+  }
+}
+.gi-closer:focus-visible::after {
+  opacity: 1;
+  transform: none;
+}
+.gi-face[data-tip]:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* What covers the grid: a closer look and the large image grow from the image's own place; compare fades in. */
+.gi-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  transform-origin: 0 0;
+}
+.gi-layer .gi-face,
+.gi-layer .gi-pic,
+.gi-big .gi-now,
+.gi-big .gi-under {
+  border-radius: 14px;
+}
+.gi-look,
+.gi-big[data-enter='grow'] {
+  animation: gi-grow 440ms var(--gi-out) both;
+}
+.gi-big[data-enter='fade'] {
+  animation: gi-appear 320ms ease backwards;
+}
+.gi-look .gi-tag,
+.gi-look .gi-acts,
+.gi-look .gi-closer,
+.gi-big[data-enter='grow'] .gi-tag {
+  animation: gi-appear 220ms ease 300ms backwards;
+}
+.gi-big .gi-now,
+.gi-big .gi-under {
+  position: absolute;
+  inset: 0;
+}
+.gi-big .gi-now[data-swap='true'] {
+  animation: gi-appear 320ms ease both;
+}
+
+/* Two images under one line: the left one is cut at the line, and both the cut and the line move by transform. */
+.gi-compare {
+  overflow: hidden;
+  border-radius: 14px;
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+  animation: gi-appear 320ms ease backwards;
+}
+.gi-compare .gi-pic {
+  border-radius: 0;
+}
+.gi-cut {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transform: translateX(calc((var(--gi-split) - 1) * 100%));
+}
+.gi-cut-in {
+  position: absolute;
+  inset: 0;
+  transform: translateX(calc((1 - var(--gi-split)) * 100%));
+}
+.gi-line {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translateX(calc(var(--gi-split) * 100%));
+}
+.gi-line::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -1px;
+  width: 2px;
+  background: var(--gi-text);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.16);
+}
+.gi-compare[data-glide='true'] :is(.gi-cut, .gi-cut-in, .gi-line) {
+  transition: transform 360ms var(--gi-out);
+}
+.gi-handle {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: -16px 0 0 -16px;
+  border-radius: 50%;
+  background: #0c0c0c;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 6px 14px -6px rgba(0, 0, 0, 0.7);
+  color: var(--gi-text);
+  cursor: ew-resize;
+  pointer-events: auto;
+}
+.gi-handle svg {
+  width: 16px;
+  height: 16px;
+}
+.gi-handle:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+/* Room that opens: the grid row goes from 0fr to 1fr, so nothing is measured ---------------------------------- */
+
+.gi-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--gi-drawer);
+}
+.gi-fold[data-open='true'] {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+/* The 6px of room at the sides keeps the keys' focus rings and shadows inside the clip. */
+.gi-fold-in {
+  min-height: 0;
+  margin: 0 -6px;
+  padding: 0 6px;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease;
+}
+.gi-fold[data-open='true'] > .gi-fold-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 320ms var(--gi-out) 70ms,
+    transform 440ms var(--gi-out) 70ms;
+}
+
+/* Variations ---------------------------------------------------------------------------------------------- */
+
+.gi-strip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  /* Room above for a picked image's name. */
+  padding-top: 16px;
+}
+.gi-strip-label {
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.gi-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.gi-cell {
+  min-width: 0;
+}
+.gi-thumb {
+  --gi-sink: 0.86;
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+}
+.gi-thumb .gi-face,
+.gi-thumb .gi-wait {
+  border-radius: 10px;
+}
+.gi-thumb[data-fresh='true'] {
+  animation: gi-appear 520ms ease backwards;
+}
+.gi-caption {
+  display: block;
+  margin-top: 6px;
+  overflow: hidden;
+  color: var(--gi-soft);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  transition: color 200ms ease-out;
+}
+.gi-cell[data-on='true'] .gi-caption {
+  color: var(--gi-text);
+}
+
+/* Subtle or Strong: a sunk track, and a raised thumb that slides under the one picked. */
+.gi-switch {
+  position: relative;
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  flex-shrink: 0;
+  padding: 4px;
+  gap: 4px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.18);
+  box-shadow:
+    inset 0 1px 1px rgba(0, 0, 0, 0.4),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 0 rgba(255, 255, 255, 0.025);
+}
+.gi-switch::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 12px) / 2);
+  border-radius: 8px;
+  background: linear-gradient(180deg, #343434, #2d2d2d);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    0 2px 6px -3px rgba(0, 0, 0, 0.45);
+  transform: translateX(calc(var(--gi-at, 0) * (100% + 4px)));
+  transition: transform 340ms var(--gi-out);
+}
+.gi-switch button {
+  position: relative;
+  height: 28px;
+  margin: 0;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--gi-soft);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color var(--kit-hover) ease,
+    background-color var(--kit-hover) ease,
+    transform 160ms var(--gi-out);
+}
+.gi-switch button[aria-pressed='true'] {
+  color: var(--gi-text);
+}
+@media (hover: hover) {
+  .gi-switch button[aria-pressed='false']:hover {
+    background-color: rgba(255, 255, 255, 0.06);
+    color: var(--gi-text);
+  }
+}
+.gi-switch button:active {
+  transform: var(--kit-press-chip);
+}
+.gi-switch button:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+/* Keys ---------------------------------------------------------------------------------------------------- */
+
+.gi-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  /* Room for the keys' shadow inside a fold. */
+  padding: 16px 0 6px;
+  margin-bottom: -6px;
+}
+.gi-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  color: var(--gi-text);
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease,
+    transform 160ms var(--gi-out);
+}
+.gi-key[data-size='small'] {
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 18px;
+}
+.gi-key[data-main='true'] {
+  background-color: #ececec;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 4px 10px -6px rgba(0, 0, 0, 0.5);
+  color: #121212;
+}
+@media (hover: hover) {
+  .gi-key:hover {
+    background-color: rgba(255, 255, 255, 0.13);
+  }
+  .gi-key[data-main='true']:hover {
+    background-color: #d2d2d2;
+  }
+}
+.gi-key:active {
+  transform: var(--kit-press-key);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 1px rgba(0, 0, 0, 0.25),
+    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+}
+.gi-key:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+/* Download's arrow turns into a check for a moment, nothing else. */
+.gi-key-icon {
+  display: grid;
+  width: 16px;
+  height: 16px;
+  animation: gi-icon 240ms var(--gi-out) backwards;
+}
+.gi-key-icon svg {
+  width: 16px;
+  height: 16px;
+}
+.gi-key-icon path:only-child {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Words that change: a new React key replays this. */
+.gi-swap {
+  display: inline-block;
+  animation: gi-tick-in 320ms var(--gi-out) both;
+}
+
+/* What is being made right now: a band of light crosses the words for as long as it works. */
+.gi-working {
+  background-image: linear-gradient(100deg, var(--gi-soft) 36%, #fff 50%, var(--gi-soft) 64%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation:
+    gi-tick-in 320ms var(--gi-out) both,
+    gi-shimmer 2200ms linear infinite;
+}
+
+.gi-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A narrow card: smaller keys on the images, and the switch beside a shorter label. */
+@container (max-width: 340px) {
+  .gi-act {
+    padding: 0 9px;
+    font-size: 12.5px;
+  }
+  .gi-acts {
+    gap: 4px;
+  }
+  .gi-strip {
+    gap: 6px;
+  }
+  .gi-caption {
+    font-size: 11.5px;
+  }
+}
+@container (max-width: 279px) {
+  .gi-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@keyframes gi-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes gi-tick-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+@keyframes gi-appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes gi-grow {
+  from {
+    transform: translate(var(--gi-fx, 0px), var(--gi-fy, 0px)) scale(0.49);
+  }
+}
+@keyframes gi-sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes gi-tick {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes gi-draw {
+  from {
+    stroke-dashoffset: 14;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes gi-icon {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes gi-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* A picture: no motion. The band of light rests partway across what is being made. */
+.gi[data-still='true'],
+.gi[data-still='true'] *,
+.gi[data-still='true'] *::before,
+.gi[data-still='true'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.gi[data-still='true'] .gi-working {
+  background-position: 50% 0;
+}
+.gi[data-still='true'] .gi-wait::after {
+  transform: translateX(-12%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gi,
+  .gi *,
+  .gi *::before,
+  .gi *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+  .gi-working {
+    background-image: none;
+    color: var(--gi-soft);
+  }
+  .gi-wait::after {
+    display: none;
+  }
+}
+/* Reduced motion takes the movement away, not the waits that mean something: a name still waits for a resting pointer. */
+@media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) {
+  .gi-closer:hover::after,
+  .gi-face[data-tip]:hover::after {
+    transition-delay: var(--kit-tip-wait, 400ms) !important;
+  }
+}

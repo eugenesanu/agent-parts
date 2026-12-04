@@ -1,0 +1,559 @@
+/* Scheduled task: a job the agent will run on a clock. Before it is scheduled the card says when it runs and what it
+   can touch; once scheduled it keeps saying so, with a switch that pauses it in one press. */
+
+.sk {
+  --sk-surface: #1b1b1b;
+  --sk-text: #f2f2f2;
+  --sk-soft: rgba(214, 214, 214, 0.62);
+  --sk-faint: rgba(255, 255, 255, 0.5);
+  --sk-hair: rgba(255, 255, 255, 0.07);
+  --sk-green: #6ee7a0;
+  --sk-red: #ff8a7e;
+  /* What arrives or settles: fast off the mark, then a long soft landing. */
+  --sk-out: var(--kit-quint);
+  /* Room that opens or closes. */
+  --sk-drawer: var(--kit-drawer);
+  /* What leaves is short and starts at once. */
+  --sk-leave: var(--kit-exit);
+
+  width: 100%;
+  max-width: 440px;
+  padding: 20px;
+  box-sizing: border-box;
+  border-radius: 20px;
+  background: var(--sk-surface);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  color: var(--sk-text);
+  font-size: 14px;
+  line-height: 20px;
+  text-align: left;
+  /* The layout answers the card's own width, not the window's. */
+  container-type: inline-size;
+  animation: sk-in 460ms var(--sk-out) backwards;
+}
+
+/* The card fills top-down, its keys last. */
+.sk-fill {
+  animation: sk-in 380ms var(--sk-out) calc(var(--sk-i, 0) * 40ms + 80ms) backwards;
+}
+
+/* Head: what the task is, when it runs, and a corner kept for the switch ------------------------------------------ */
+
+.sk-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sk-tile {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--sk-text);
+}
+.sk-tile svg {
+  width: 18px;
+  height: 18px;
+}
+.sk-heading {
+  flex: 1;
+  min-width: 0;
+  outline: none;
+}
+.sk-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 24px;
+}
+.sk-detail {
+  color: var(--sk-soft);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/* The corner holds its room before the switch arrives, so the words beside it never rewrap. */
+.sk-corner {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: flex-end;
+  width: 40px;
+  transform-origin: top right;
+  transition:
+    opacity 340ms var(--sk-out) 180ms,
+    transform 340ms var(--sk-out) 180ms;
+}
+.sk-corner[data-shown='false'] {
+  opacity: 0;
+  transform: scale(0.95);
+  transition:
+    opacity 120ms var(--sk-leave),
+    transform 120ms var(--sk-leave);
+}
+
+/* The switch: on runs the task on its clock, off pauses it. One press either way, and its name says what it does. */
+.sk-toggle {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 160ms var(--sk-out);
+}
+.sk-track {
+  position: relative;
+  width: 34px;
+  height: 20px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.24);
+  box-shadow:
+    inset 0 1px 1px rgba(0, 0, 0, 0.4),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  transition:
+    background-color 200ms ease,
+    box-shadow 200ms ease;
+}
+.sk-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #8c8c8c;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  transition:
+    transform 240ms var(--sk-out),
+    background-color 200ms ease;
+}
+.sk-toggle[aria-checked='true'] .sk-track {
+  background: color-mix(in srgb, var(--sk-green) 28%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sk-green) 30%, transparent);
+}
+.sk-toggle[aria-checked='true'] .sk-knob {
+  background: var(--sk-green);
+  transform: translateX(14px);
+}
+@media (hover: hover) {
+  .sk-toggle[aria-checked='false']:hover .sk-knob {
+    background: #a6a6a6;
+  }
+}
+.sk-toggle:active {
+  transform: var(--kit-press-chip);
+}
+.sk-toggle:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+/* Its name: after a 400ms rest under a mouse, at once from the keyboard, never under a finger. */
+.sk-toggle::after {
+  content: attr(data-tip);
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  z-index: 5;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #0c0c0c;
+  box-shadow:
+    0 0 0 1px #3a3a3a,
+    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  color: var(--sk-text);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(3px);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sk-toggle:hover::after {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
+      transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms);
+  }
+}
+.sk-toggle:focus-visible::after {
+  opacity: 1;
+  transform: none;
+}
+
+/* The facts: label and value rows -------------------------------------------------------------------------------- */
+
+.sk-facts {
+  margin: 12px 0 0;
+}
+.sk-fact {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 10px 0;
+  font-size: 13.5px;
+}
+.sk-fact + .sk-fact {
+  border-top: 1px solid var(--sk-hair);
+}
+.sk-label {
+  flex-shrink: 0;
+  width: 88px;
+  color: var(--sk-soft);
+}
+.sk-value {
+  min-width: 0;
+  margin: 0;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The runs after the next one, soft, folded away while the task is paused. */
+.sk-later {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 440ms var(--sk-drawer);
+}
+.sk-later[data-open='false'] {
+  grid-template-rows: 0fr;
+  transition-duration: 320ms;
+}
+.sk-later-in {
+  min-height: 0;
+  overflow: hidden;
+  color: var(--sk-soft);
+  font-weight: 400;
+  transition: opacity 320ms var(--sk-out) 70ms;
+}
+.sk-later[data-open='false'] > .sk-later-in {
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+.sk-later-in > span {
+  display: block;
+}
+
+/* The latest news: scheduled, running, ran or failed, with what can be done about it ----------------------------- */
+
+.sk-line {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 5px 0;
+  border-top: 1px solid var(--sk-hair);
+  outline: none;
+}
+.sk-event {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 18px;
+}
+.sk-event[data-new='true'] {
+  animation: sk-tick 320ms var(--sk-out) both;
+}
+.sk-said {
+  flex: 1;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+.sk-said[data-tone='done'] {
+  color: var(--sk-green);
+  font-weight: 500;
+}
+.sk-said[data-tone='quiet'] {
+  color: var(--sk-soft);
+}
+.sk-strong {
+  font-weight: 500;
+}
+.sk-soft {
+  color: var(--sk-soft);
+}
+.sk-event .sk-key {
+  flex-shrink: 0;
+}
+
+.sk-mark {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+}
+.sk-mark svg {
+  width: 18px;
+  height: 18px;
+}
+/* Done: a green check that draws itself. */
+.sk-check {
+  fill: none;
+  stroke: var(--sk-green);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 14;
+}
+.sk-event[data-new='true'] .sk-check {
+  animation: sk-draw 360ms var(--sk-out) 120ms both;
+}
+/* Running: an open ring, not yet a mark of how it went. */
+.sk-ring {
+  fill: none;
+  stroke: var(--sk-soft);
+  stroke-width: 1.6;
+}
+/* Failed: a "!" on a red disc. */
+.sk-fail-disc {
+  fill: color-mix(in srgb, var(--sk-red) 17%, transparent);
+}
+.sk-fail-ink {
+  fill: none;
+  stroke: var(--sk-red);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* What the agent is on right now: a band of light crosses the words for as long as it works. */
+.sk-working {
+  background-image: linear-gradient(100deg, var(--sk-soft) 36%, #fff 50%, var(--sk-soft) 64%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: sk-shimmer 2200ms linear infinite;
+}
+
+/* Room that opens: the grid row goes from 0fr to 1fr, so nothing is measured ------------------------------------- */
+
+.sk-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--sk-drawer);
+}
+.sk-fold[data-open='true'] {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+/* Leaving, the words fade in 140ms while the room closes in 320ms, so they are gone before it is.
+   The 6px of room at the sides keeps a key's focus ring and shadow inside the clip. */
+.sk-fold-in {
+  min-height: 0;
+  margin: 0 -6px;
+  padding: 0 6px;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease;
+}
+.sk-fold[data-open='true'] > .sk-fold-in {
+  padding-bottom: 6px;
+  margin-bottom: -6px;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 320ms var(--sk-out) 70ms,
+    transform 440ms var(--sk-out) 70ms;
+}
+
+/* Keys ------------------------------------------------------------------------------------------------------------- */
+
+/* Two keys at one width. Their places never change: the first is always the next thing to do with the task. */
+.sk-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding-top: 12px;
+}
+
+/* A raised key: a hint of depth, never a heavy shadow. */
+.sk-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  min-width: 0;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  color: var(--sk-text);
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    transform 160ms var(--sk-out);
+}
+/* The small key, for an action inside a line (View after a run). */
+.sk-key[data-size='small'] {
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 18px;
+}
+/* The one main action: a white key. */
+.sk-key[data-main='true'] {
+  background-color: #ececec;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 4px 10px -6px rgba(0, 0, 0, 0.5);
+  color: #121212;
+}
+@media (hover: hover) {
+  .sk-key:hover {
+    background-color: rgba(255, 255, 255, 0.13);
+  }
+  .sk-key[data-main='true']:hover {
+    background-color: #d2d2d2;
+  }
+}
+/* A press is answered at once: the key sinks a little and its shadow closes up. */
+.sk-key:active {
+  transform: var(--kit-press-key);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 1px rgba(0, 0, 0, 0.25),
+    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+}
+.sk-key:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+.sk-key[aria-busy='true'] {
+  cursor: default;
+}
+
+/* Words that change: a new React key replays this. */
+.sk-swap {
+  display: block;
+  animation: sk-tick 320ms var(--sk-out) both;
+}
+
+.sk-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A narrow card: the label column gives up room, then the keys stand one over the other. */
+@container (max-width: 340px) {
+  .sk-label {
+    width: 80px;
+  }
+}
+@container (max-width: 260px) {
+  .sk-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@keyframes sk-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes sk-tick {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+@keyframes sk-draw {
+  from {
+    stroke-dashoffset: 14;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes sk-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* A picture: no motion, the band of light caught halfway. */
+.sk[data-still='true'],
+.sk[data-still='true'] *,
+.sk[data-still='true'] *::before,
+.sk[data-still='true'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.sk[data-still='true'] .sk-working {
+  background-position: 50% 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk,
+  .sk *,
+  .sk *::before,
+  .sk *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+  .sk-working {
+    background-image: none;
+    color: var(--sk-soft);
+  }
+}
+/* Reduced motion takes the movement away, not the waits that mean something: a name still waits for a resting pointer. */
+@media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) {
+  .sk-toggle:hover::after {
+    transition-delay: var(--kit-tip-wait, 400ms) !important;
+  }
+}

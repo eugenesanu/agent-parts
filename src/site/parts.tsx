@@ -208,6 +208,24 @@ const PickTimeDemo = dynamic(
 const RecordCardDemo = dynamic(
   loader('record-card', () => import('@/parts/record-card/demo').then((mod) => mod.RecordCardDemo)),
 );
+const OrderSummaryDemo = dynamic(
+  loader('order-summary', () => import('@/parts/order-summary/demo').then((mod) => mod.OrderSummaryDemo)),
+);
+const GenImagesDemo = dynamic(
+  loader('generated-images', () => import('@/parts/gen-images/demo').then((mod) => mod.GenImagesDemo)),
+);
+const FileMadeDemo = dynamic(
+  loader('file-made', () => import('@/parts/file-made/demo').then((mod) => mod.FileMadeDemo)),
+);
+const CodeChangeDemo = dynamic(
+  loader('code-change', () => import('@/parts/code-change/demo').then((mod) => mod.CodeChangeDemo)),
+);
+const MapPlacesDemo = dynamic(
+  loader('map-and-places', () => import('@/parts/map-places/demo').then((mod) => mod.MapPlacesDemo)),
+);
+const ScheduledTaskDemo = dynamic(
+  loader('scheduled-task', () => import('@/parts/scheduled-task/demo').then((mod) => mod.ScheduledTaskDemo)),
+);
 
 /** Starts loading a part's demo before its page opens, so following a link to it draws at once. */
 export function preloadPart(slug: string) {
@@ -1911,5 +1929,171 @@ export const PARTS: Record<string, Part> = {
       'Read again, a band passes once over every value, row after row, and the line says “read just now”.',
     ],
     tile: { view: 'stale', auto: 'refresh', variant: 'card', top: true, scale: 0.86, wide: 440 },
+  },
+  'order-summary': {
+    name: 'Order summary',
+    blurb:
+      'The agent put an order together and asks you to pay. Change a count or take a line out and the sums follow; the white key always says the exact total, and nothing is charged until you press it.',
+    Demo: OrderSummaryDemo,
+    states: [
+      { id: 'review', label: 'To check' },
+      { id: 'changed', label: 'Changed' },
+      { id: 'paying', label: 'Paying' },
+      { id: 'paid', label: 'Paid' },
+      { id: 'declined', label: 'Declined' },
+    ],
+    autos: ['pay', 'edit'],
+    stage: 820,
+    useWhen:
+      'The agent is about to spend the person’s money on something it put together: a reorder, a basket, a booking with extras.',
+    does: [
+      'Lists each thing with its count, what it costs and ×, then the subtotal, delivery, VAT and total, then where it goes and what pays, each with a pencil in the × column.',
+      'Puts the exact total on the white key: “Pay €412.60”. Change a count and the key says the new one; only the digits that change roll.',
+      'Keeps a removed line in its place as one quiet line with Undo, so nothing under it moves and nothing is lost by a slip.',
+      'Turns Pay into “Paying…” once pressed, never greyed; Cancel goes, as there is nothing left to cancel. The count boxes, × and the pencils go too, and every amount slides to the edge as plain facts.',
+      'Paid, the keys give way to a green tick, “Paid” and the order number. Removed lines fold away.',
+      'If the bank says no, one red line says so and that nothing was charged, and the white key becomes “Use another card”.',
+      'Pressed with nothing left in the order, Pay says so in amber and takes the keyboard to Undo.',
+      'The counts move with the arrow keys; a screen reader hears each change once, with the new total.',
+    ],
+    tile: { view: 'review', auto: 'pay', variant: 'card', scale: 0.65, wide: 440 },
+  },
+  'generated-images': {
+    name: 'Generated images',
+    blurb:
+      'The agent made four images. Take one large with variations under it, or put two under one line and drag it to compare. Whatever is chosen is always clear, and every variation says which image it came from.',
+    Demo: GenImagesDemo,
+    states: [
+      { id: 'making', label: 'Making' },
+      { id: 'grid', label: 'Four made' },
+      { id: 'picked', label: 'Picked' },
+      { id: 'varying', label: 'Varying' },
+      { id: 'compare', label: 'Compare' },
+      { id: 'used', label: 'Used' },
+    ],
+    autos: ['make', 'vary', 'compare'],
+    useWhen:
+      'The agent makes pictures (a poster, a cover, a product shot) and the person chooses: one of a few takes, a closer variation of one, or the better of two.',
+    does: [
+      'Makes the four one by one: each square shimmers quietly until its picture fades in.',
+      'Numbers every image, and shows Use, Vary and Look closer over the one under the pointer or the keyboard. On a touch screen they are always there.',
+      'Use grows the image out of its place in the grid and makes four subtle variations under it; Vary makes strong ones. A Subtle or Strong switch makes them again.',
+      'Writes “From 2” under every variation, and on the large image once a variation is chosen, so nothing loses where it came from.',
+      'Shows the chosen one pressed into the card with a small check in its corner, and the large image is always that one. Pressed again, a variation goes back to the image it came from.',
+      'Compare marks two images, then lays them under one line that the pointer drags or the arrow keys move.',
+      'Use this says where the image went, with a green Used pill; Download’s arrow turns into a check for a moment.',
+      'Moves focus to the card’s head when the control under it goes, and says each change once to a screen reader.',
+    ],
+    stage: 880,
+    tile: { view: 'grid', auto: 'compare', variant: 'card', top: true, scale: 0.7, wide: 440 },
+  },
+  'file-made': {
+    name: 'File made',
+    blurb:
+      'The agent made a file and hands it over. The card says what the file is and what is in it before anyone opens it: its sheets by name and their first rows, with a preview that opens in place.',
+    Demo: FileMadeDemo,
+    states: [
+      { id: 'making', label: 'Making' },
+      { id: 'ready', label: 'Ready' },
+      { id: 'preview', label: 'Preview' },
+      { id: 'downloaded', label: 'Downloaded' },
+      { id: 'failed', label: 'Failed' },
+    ],
+    autos: ['make', 'preview'],
+    stage: 680,
+    useWhen:
+      'The agent’s answer is a file: a spreadsheet, a report, an export. The person should see what is in it before they download it or send it on.',
+    does: [
+      'Names the file, with what it is under the name as the app writes it: “Spreadsheet · 3 sheets · 48 KB”.',
+      'While the file is being made, says so in one line with a band of light, and which sheet it is on; only the digit rolls. Nothing stands in for the preview until there is one.',
+      'Made, the preview folds open under the name: the sheets by name along its top, and the first three rows of the one picked, the last fading into the sheet.',
+      'Pressing the rows or the chevron opens the whole sheet in place; switching sheets softens the new one in, and the preview eases to that sheet’s own height, the keys following.',
+      'Download turns its arrow into a green check and says “Downloaded” for a moment; Open is the white key.',
+      'If the file could not be finished, says where it stopped and why, with a red “!” and one white key, “Try again”.',
+      'The chevron says “Preview” or “Close preview” to the left of itself; a screen reader hears each change once, in words.',
+    ],
+    tile: { view: 'ready', auto: 'preview', variant: 'card', top: true, whole: true, scale: 0.68, wide: 440 },
+  },
+  'code-change': {
+    name: 'Code change',
+    blurb:
+      'The agent proposes a code change and the person reads it before anything is written: each file’s diff in grey, with its line numbers, and one key that says how many files it will write.',
+    Demo: CodeChangeDemo,
+    states: [
+      { id: 'proposed', label: 'Proposed' },
+      { id: 'expanded', label: 'Expanded' },
+      { id: 'applied', label: 'Applied' },
+      { id: 'conflict', label: 'Conflict' },
+    ],
+    autos: ['apply', 'review'],
+    stage: 720,
+    useWhen:
+      'The agent wants to change code, config or any text file it can write. The person should read the change and decide, so nothing lands in their files on the agent’s word alone.',
+    does: [
+      'Names the change and where it would be written: “Round VAT on each line”, “billing-api · main”.',
+      'Shows each file it touches as a tab with how many lines it gains and loses, “invoice.ts +6 −2”; a raised thumb slides to the file shown, and the box eases to that file’s height.',
+      'Draws the diff in grey, never red and green, which mean failed and done in this kit: lines taken out are soft with a “−”, lines added are white with a “+” on a faint wash, and the lines kept sit between the two.',
+      'Folds the lines the change leaves alone into one row, “12 unchanged lines”, that opens them in place; its chevron points down and flips.',
+      'Long lines wrap under themselves instead of running off the edge, so every character of the change stays in view on a phone.',
+      'The white key says how many files it writes, “Apply 2 files”, says “Applying…” while it writes them, and never greys.',
+      'Applied, the keys give way to a green check, “Applied”, the files by name, and Undo.',
+      'If a file changed since the diff was written, nothing is written: a red “!” says which file, with one white key, “Show the new file”.',
+      'A screen reader hears “Added:” or “Removed:” before each changed line, and each change of the card once.',
+    ],
+    tile: { view: 'proposed', auto: 'review', variant: 'card', top: true, scale: 0.84, wide: 440 },
+  },
+  'map-and-places': {
+    name: 'Map and places',
+    blurb:
+      'The agent found a few places and shows them on a calm map and in a list that move together. Every place says how far it is and whether it is open now; pick one and the walk there draws in.',
+    Demo: MapPlacesDemo,
+    states: [
+      { id: 'list', label: 'Places' },
+      { id: 'hover', label: 'Pointed at' },
+      { id: 'picked', label: 'Picked' },
+      { id: 'closing', label: 'Closes soon' },
+    ],
+    autos: ['find', 'pick'],
+    useWhen:
+      'The agent looked for places near the person (somewhere to eat, a pharmacy, a room to meet in) and they should choose with the map in front of them.',
+    does: [
+      'Draws the map itself in calm greys, streets, a river and parks, with no map service: numbered pins and a “You” mark stand on it.',
+      'Gives every place its walk from the person and whether it is open now, on its row, in every state.',
+      'Pointing at a row stands its pin up, and pointing at a pin lights its row; the number on both turns white together.',
+      'A place that closes soon says so in the card’s one small amber mark: “Closes in 20 min”.',
+      'Picking a place folds the others away, and their pins with them; the walk there draws in on the map as a dashed line.',
+      'Under the picked place, Directions opens the walk in the person’s maps, and the white Book a table is the main thing to do.',
+      'All places, in the head, brings every place back; pressing the picked place again does the same.',
+      'The arrow keys move along the places; a screen reader hears each pick once, with its walk.',
+    ],
+    stage: 700,
+    tile: { view: 'list', auto: 'pick', variant: 'card', top: true, scale: 0.82, wide: 440 },
+  },
+  'scheduled-task': {
+    name: 'Scheduled task',
+    blurb:
+      'The agent set up a task that runs on a clock and shows it before it is scheduled. Before and after, the card says when it runs next and what it can touch, and a switch in its corner pauses it in one press.',
+    Demo: ScheduledTaskDemo,
+    states: [
+      { id: 'confirm', label: 'To confirm' },
+      { id: 'scheduled', label: 'Scheduled' },
+      { id: 'ran', label: 'Ran' },
+      { id: 'paused', label: 'Paused' },
+      { id: 'failed', label: 'Run failed' },
+    ],
+    autos: ['schedule', 'pause', 'run'],
+    useWhen:
+      'The person asks for something to happen again and again (a weekly summary, a daily check, a monthly report) and the agent will do it later, on its own, without them watching.',
+    does: [
+      'Shows the task as label and value rows before anything is scheduled: the next three runs, where it sends what it makes, and what it can read.',
+      'Says the time zone with the time, “Every Monday at 09:00 (your time)”, as the app writes it.',
+      'Schedule reads “Scheduling…” until the app answers. Then a green check draws “Scheduled”, the switch comes into the corner, and the keys become Run now and Edit.',
+      'Keeps the first key the next thing to do with the task: Run now, “Running…” while it runs, Run again after a failed run, Resume while paused.',
+      'Pauses in one press on the switch: the next runs fold away and read “Paused”.',
+      'While a run is going, says what it is touching: “Reading Billing”, under a moving band of light.',
+      'After a run, one line says when it ran and what it made, with View; a failed run gets a red “!” and why.',
+      'Moves focus to the task’s name when Schedule leaves, and says each change once to a screen reader.',
+    ],
+    tile: { view: 'confirm', auto: 'schedule', variant: 'card', top: true, scale: 0.86, wide: 440 },
   },
 };

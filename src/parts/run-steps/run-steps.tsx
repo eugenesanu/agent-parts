@@ -36,6 +36,8 @@ export interface RunStepsProps {
   words?: Partial<typeof WORDS>;
   /** Draws the current state with no motion, for a picture or a docs page. */
   still?: boolean;
+  /** Shows a reason at once instead of typing it. */
+  instant?: boolean;
 }
 
 const WORDS = {
@@ -123,23 +125,25 @@ function Typed({ text, instant, onDone }: { text: string; instant: boolean; onDo
 function Issue({
   step,
   still,
+  instant,
   words,
   onRetry,
   onSkip,
 }: {
   step: RunStep;
   still: boolean;
+  instant: boolean;
   words: typeof WORDS;
   onRetry?: (stepId: string) => void;
   onSkip?: (stepId: string) => void;
 }) {
-  const [ready, setReady] = useState(still);
+  const [ready, setReady] = useState(still || instant);
   const failed = step.status === 'failed';
 
   return (
     <div className="rs-issue" data-ready={ready} role={failed ? 'alert' : undefined}>
       <p className="rs-reason">
-        <Typed text={step.reason ?? ''} instant={still} onDone={() => setReady(true)} />
+        <Typed text={step.reason ?? ''} instant={still || instant} onDone={() => setReady(true)} />
       </p>
       {step.note && <p className="rs-note">{step.note}</p>}
       <div className="rs-actions">
@@ -160,6 +164,7 @@ function Step({
   step,
   index,
   still,
+  instant,
   words,
   onRetry,
   onSkip,
@@ -167,6 +172,7 @@ function Step({
   step: RunStep;
   index: number;
   still: boolean;
+  instant: boolean;
   words: typeof WORDS;
   onRetry?: (stepId: string) => void;
   onSkip?: (stepId: string) => void;
@@ -226,7 +232,14 @@ function Step({
         <div className="rs-fold" data-open={failed}>
           <div className="rs-fold-in">
             {(failed || issueShown) && step.reason && (
-              <Issue step={step} still={still} words={words} onRetry={press(onRetry)} onSkip={press(onSkip)} />
+              <Issue
+                step={step}
+                still={still}
+                instant={instant}
+                words={words}
+                onRetry={press(onRetry)}
+                onSkip={press(onSkip)}
+              />
             )}
           </div>
         </div>
@@ -244,6 +257,7 @@ export function RunSteps({
   onSkip,
   words: ownWords,
   still = false,
+  instant = false,
 }: RunStepsProps) {
   const words = { ...WORDS, ...ownWords };
 
@@ -259,7 +273,16 @@ export function RunSteps({
       </header>
       <ol className="rs-list">
         {steps.map((step, index) => (
-          <Step key={step.id} step={step} index={index} still={still} words={words} onRetry={onRetry} onSkip={onSkip} />
+          <Step
+            key={step.id}
+            step={step}
+            index={index}
+            still={still}
+            instant={instant}
+            words={words}
+            onRetry={onRetry}
+            onSkip={onSkip}
+          />
         ))}
       </ol>
     </section>

@@ -176,6 +176,9 @@
   font-size: 13px;
   animation: sa-drop 240ms var(--sa-ease) both;
 }
+.sa-card[data-instant='true'] {
+  animation: none;
+}
 .sa-card-head {
   display: flex;
   align-items: center;

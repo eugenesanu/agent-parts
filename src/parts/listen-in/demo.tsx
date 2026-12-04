@@ -33,6 +33,8 @@ const REST = 560;
 /** A recording: how long after the flag it takes over, and how long after the caller's thanks it hands back. */
 const TAKE_AT = 1400;
 const BACK_AT = 1500;
+/** The take-over, when the film starts with the flag already up: it lands while the agent is mid-sentence. */
+const TAKE_SOON = 1000;
 
 interface Frame {
   state: ListenState;
@@ -147,6 +149,7 @@ export function ListenInDemo({
   nonce,
   auto,
   frozen = false,
+  from,
 }: {
   /** "play", or one state: "listening", "flagged", "yours", "back", "ended". */
   view: string;
@@ -156,15 +159,18 @@ export function ListenInDemo({
   auto?: string;
   /** True when the state came from ?state=: draw it with no motion, for a picture. A state picked on the stage stays alive. */
   frozen?: boolean;
+  /** The state a gallery card showed still: the film picks up from it. */
+  from?: string;
 }) {
   const state = STATES[view] ?? null;
-  const [frame, setFrame] = useState<Frame>(state ?? START);
+  const first = state ?? (from ? STATES[from] : undefined) ?? START;
+  const [frame, setFrame] = useState<Frame>(first);
   // A new view starts from its own first frame, not from wherever the last one stood.
-  const shot = `${view}-${nonce}`;
+  const shot = `${view}-${nonce}-${from ?? ''}`;
   const [drawn, setDrawn] = useState(shot);
   if (drawn !== shot) {
     setDrawn(shot);
-    setFrame(state ?? START);
+    setFrame(first);
   }
   // The latest frame, for the timers: they read it here and write through put, never inside a state update.
   const now = useRef(frame);
@@ -207,14 +213,19 @@ export function ListenInDemo({
     [put],
   );
 
-  /** Says a line bit by bit, then rests a moment and does what comes after it. */
+  /**
+   * Says a line bit by bit, then rests a moment and does what comes after it. `going` goes on with a line already under
+   * way, as a card's still shows it, from where it stands and under its own id.
+   */
   const say = useCallback(
-    (said: Line, then: () => void) => {
-      const item = { ...said, id: fresh(said.id) };
+    (said: Line, then: () => void, going = false) => {
+      const item: Line = going
+        ? { id: said.id, kind: 'line', from: said.from, text: said.text }
+        : { ...said, id: fresh(said.id) };
       const stops = item.from === 'agent' ? letters(item.text) : wordEnds(item.text);
       const every = item.from === 'agent' ? LETTER : WORD;
-      let index = 0;
-      write({ ...item, said: 0 }, { speaking: item.from });
+      let index = going ? stops.filter((stop) => stop <= (said.said ?? 0)).length : 0;
+      if (!going) write({ ...item, said: 0 }, { speaking: item.from });
       const step = () => {
         if (index >= stops.length) {
           write(item);
@@ -301,8 +312,15 @@ export function ListenInDemo({
   useEffect(() => {
     clear();
     after.current = null;
-    put(state ?? START);
+    put(first);
     if (state) return clear;
+    // A card's still may hold the flag already, the agent mid-sentence: it goes on with it, and the take-over lands.
+    const going = first.items.find((item): item is Line => item.kind === 'line' && item.said !== undefined);
+    if (going && first.waiting) {
+      say(going, () => put({ ...now.current, speaking: undefined }), true);
+      if (auto === 'take') later(TAKE_SOON, () => take(false));
+      return clear;
+    }
     if (auto === 'quiet') {
       later(600, () => sayAll([A1, C1, A2, C5, A6], () => later(REST, end)));
       return clear;
@@ -320,7 +338,7 @@ export function ListenInDemo({
       }),
     );
     return clear;
-  }, [state, nonce, auto, clear, end, later, put, sayAll, take, write]);
+  }, [first, state, nonce, auto, clear, end, later, put, say, sayAll, take, write]);
 
   // The call time, once a second, for as long as the call is live. A picture stands still.
   const live = frame.state !== 'ended' && !(state && frozen);

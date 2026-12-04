@@ -59,6 +59,7 @@ export function ToolPermissionsDemo({
   nonce,
   auto,
   frozen = false,
+  from,
 }: {
   /** "play", or one state: "resting", "asking", "allowed". */
   view: string;
@@ -68,11 +69,12 @@ export function ToolPermissionsDemo({
   auto?: string;
   /** True when the state came from ?state=: draw it with no motion, for a picture. A state picked on the stage stays alive. */
   frozen?: boolean;
+  /** The state a gallery card showed still: the film picks up from it. */
+  from?: string;
 }) {
   const state = STATES[view] ?? null;
   const film = auto === 'always' || auto === 'once' || auto === 'deny' ? auto : null;
-  // A recording starts with the request already in the panel, as a card shows it still, so nothing jumps when it plays.
-  const first = state ?? (film ? STATES.asking : STATES.resting);
+  const first = state ?? (from ? STATES[from] : undefined) ?? STATES.resting;
   const [frame, setFrame] = useState<Frame>(first);
   const [lit, setLit] = useState<string>();
   const shot = `${view}-${nonce}`;
@@ -122,8 +124,8 @@ export function ToolPermissionsDemo({
     clear();
     put(first);
     if (state) return clear;
+    if (!first.asking) later(ASK_AT, () => put({ ...now.current, asking: true }));
     if (film) later(ANSWER_AT, () => answer(film));
-    else later(ASK_AT, () => put({ ...now.current, asking: true }));
     return clear;
   }, [first, state, film, nonce, clear, later, put, answer]);
 

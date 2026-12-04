@@ -304,6 +304,8 @@ export function FollowScroll({
   const inner = useRef<HTMLDivElement>(null);
   const following = useRef(true);
   const lastTop = useRef(0);
+  // Text that is there when the box opens is met at its end, with no scroll to watch.
+  const opened = useRef(false);
   // True once the reader has left the end and there is text below.
   const [away, setAway] = useState(false);
   // Whether there is text out of sight above and below, for the soft edges.
@@ -322,7 +324,8 @@ export function FollowScroll({
   const toEnd = useCallback(() => {
     const element = view.current;
     if (!element) return;
-    const calm = still || reducedMotion();
+    const calm = still || reducedMotion() || !opened.current;
+    opened.current = true;
     element.scrollTo({ top: element.scrollHeight, behavior: calm ? 'auto' : 'smooth' });
     // Remembered here too, so a move up right after this one is still seen as a move up.
     lastTop.current = element.scrollTop;

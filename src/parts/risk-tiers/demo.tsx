@@ -44,11 +44,15 @@ const STILLS: Record<string, Frame> = {
   declined: { ...WAITING, decision: 'declined' },
 };
 
+/** How long a film that starts on the waiting box waits before it answers. */
+const DECIDE_AFTER = 1500;
+
 export function RiskTiersDemo({
   view,
   nonce,
   auto,
   frozen = false,
+  from,
 }: {
   /** "play", or one state drawn still: "running", "waiting", "approved", "declined". */
   view: string;
@@ -58,9 +62,19 @@ export function RiskTiersDemo({
   auto?: string;
   /** True when the state came from ?state=: draw it with no motion, for a picture. A state picked on the stage stays alive. */
   frozen?: boolean;
+  /** The state a gallery card showed still: the film picks up from it. */
+  from?: string;
 }) {
   const stillFrame = STILLS[view] ?? null;
-  const [frame, setFrame] = useState<Frame>(stillFrame ?? START);
+  const first = stillFrame ?? (from ? STILLS[from] : undefined) ?? START;
+  const [frame, setFrame] = useState<Frame>(first);
+  // A new view starts from its own first frame, not from wherever the last one stood.
+  const shot = `${view}-${nonce}-${from ?? ''}`;
+  const [drawn, setDrawn] = useState(shot);
+  if (drawn !== shot) {
+    setDrawn(shot);
+    setFrame(first);
+  }
   const timers = useRef<number[]>([]);
 
   const clear = useCallback(() => {
@@ -86,20 +100,25 @@ export function RiskTiersDemo({
       setFrame(stillFrame);
       return clear;
     }
-    setFrame(START);
-    later(900, (f) => ({ ...f, own: { count: 32, note: 'Tagged invoice 1042 as paid' } }));
-    later(1700, (f) => ({ ...f, own: { count: 33, note: 'Added a note to Anna Keller' } }));
-    later(2500, (f) => ({ ...f, told: { count: 6, note: 'Emailed the weekly summary' } }));
-    later(3300, (f) => ({ ...f, own: { count: 34, note: 'Filed 2 receipts' } }));
-    later(4300, (f) => ({ ...f, asking: true }));
-    if (auto === 'approve') later(7400, (f) => ({ ...f, decision: 'approved' }));
-    if (auto === 'decline') later(7400, (f) => ({ ...f, decision: 'declined' }));
+    setFrame(first);
+    if (first.decision) return clear;
+    if (first === START) {
+      later(900, (f) => ({ ...f, own: { count: 32, note: 'Tagged invoice 1042 as paid' } }));
+      later(1700, (f) => ({ ...f, own: { count: 33, note: 'Added a note to Anna Keller' } }));
+      later(2500, (f) => ({ ...f, told: { count: 6, note: 'Emailed the weekly summary' } }));
+      later(3300, (f) => ({ ...f, own: { count: 34, note: 'Filed 2 receipts' } }));
+      later(4300, (f) => ({ ...f, asking: true }));
+    }
+    if (!first.asking && first !== START) return clear;
+    const answerAt = first.asking ? DECIDE_AFTER : 7400;
+    if (auto === 'approve') later(answerAt, (f) => ({ ...f, decision: 'approved' }));
+    if (auto === 'decline') later(answerAt, (f) => ({ ...f, decision: 'declined' }));
     return clear;
-  }, [stillFrame, nonce, auto, clear, later]);
+  }, [first, stillFrame, nonce, auto, clear, later]);
 
   return (
     <RiskTiers
-      key={`${view}-${nonce}`}
+      key={shot}
       heading="Today"
       tiers={[
         { id: 'own', icon: <BoltIcon />, name: 'Ran on its own', note: frame.own.note, count: frame.own.count },

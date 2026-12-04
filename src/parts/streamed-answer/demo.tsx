@@ -35,6 +35,8 @@ const GAP_AT = 15;
 const GAP = 1400;
 /** The question stands alone for a moment before the answer starts. */
 const LEAD = 500;
+/** On a card that picks the film up mid-answer: how long the words run before the reader scrolls up. */
+const SCROLL_AFTER = 1300;
 
 const at = (words: string) => ANSWER.indexOf(words);
 /** Where the connection drops, for the recording that shows it. */
@@ -66,6 +68,7 @@ export function StreamedAnswerDemo({
   nonce,
   auto,
   frozen = false,
+  from,
 }: {
   /** "play", or one state: "streaming", "away", "done", "stopped", "failed". */
   view: string;
@@ -75,19 +78,23 @@ export function StreamedAnswerDemo({
   auto?: string;
   /** True when the state came from ?state=: draw it with no motion, for a picture. A state picked on the stage stays alive. */
   frozen?: boolean;
+  /** The state a gallery card showed still: the film picks up from it. */
+  from?: string;
 }) {
   const state = STATES[view] ?? null;
-  const [frame, setFrame] = useState<Frame>(state ?? START);
+  const start = state ? undefined : from ? STATES[from] : undefined;
+  const first = state ?? start ?? START;
+  const [frame, setFrame] = useState<Frame>(first);
   // Counts the answers, so a new one starts from an empty line.
   const [turn, setTurn] = useState(0);
   // The server can be done a moment before the last words are out. Stop stays up until they are.
   const [settled, setSettled] = useState(true);
   // A new view starts from its own first frame, not from wherever the last one stood.
-  const shot = `${view}-${nonce}`;
+  const shot = `${view}-${nonce}-${from ?? ''}`;
   const [drawn, setDrawn] = useState(shot);
   if (drawn !== shot) {
     setDrawn(shot);
-    setFrame(state ?? START);
+    setFrame(first);
     setSettled(Boolean(state));
   }
   // The latest frame, for the timers: they read it here and write through put, never inside a state update.
@@ -165,7 +172,7 @@ export function StreamedAnswerDemo({
   useEffect(() => {
     clear();
     drops.current = false;
-    put(state ?? START);
+    put(first);
     setSettled(Boolean(state) && state?.status !== 'streaming');
     const area = () => stage.current?.querySelector<HTMLElement>('.st-view');
     if (state) {
@@ -179,7 +186,7 @@ export function StreamedAnswerDemo({
       if (view === 'away') later(120, () => leave(0));
       return clear;
     }
-    later(LEAD, pump);
+    later(start ? 0 : LEAD, pump);
     if (auto === 'drop') {
       drops.current = true;
       // It drops, stands for a moment, and is tried again.
@@ -208,10 +215,11 @@ export function StreamedAnswerDemo({
           later(200, watch);
         }
       };
-      later(LEAD, watch);
+      // Picked up mid-answer, the words go on for a moment before the reader scrolls.
+      later(start ? SCROLL_AFTER : LEAD, watch);
     }
     return clear;
-  }, [state, view, nonce, auto, frozen, clear, later, put, pump, stop]);
+  }, [first, start, state, view, nonce, auto, frozen, clear, later, put, pump, stop]);
 
   const still = Boolean(state) && frozen;
 

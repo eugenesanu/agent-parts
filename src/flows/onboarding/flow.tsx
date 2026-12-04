@@ -1,6 +1,15 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+} from 'react';
 import { Pause, Play, RotateCcw } from 'lucide-react';
 
 import {
@@ -379,6 +388,8 @@ const entryOf = (step: StepId, mode: Mode): World => {
 
 /** The step a card of the flow rests on. */
 const TILE_STEP: StepId = 'start';
+/** How long the first press waits when a card's film picks up from its still: the screen has been read already. */
+const PICK_UP_MS = 900;
 
 /** A button the film presses next, how long it waits before it does, and a key so each press happens once. */
 interface Cue {
@@ -595,7 +606,7 @@ function awayTiers(away: Away): AwayTier[] {
  * in hand is its screen. A strip over it says who sets it up, a strip under it runs the film. It plays by itself; a
  * press inside the app hands it to the person, and the agent's own work goes on. `lead` and `aside` are the site's own
  * ends of the top strip. With `tile` it draws only the app, as a picture for a card: still on one step, and playing
- * from the start while `playing` is on.
+ * on from that step while `playing` is on.
  */
 export function OnboardingFlow({
   lead,
@@ -627,6 +638,8 @@ export function OnboardingFlow({
   const held = useRef(false);
   // The agent's opening line is typed once for each visit to its side, not again on every step.
   const agentLed = useRef(false);
+  // True from the moment a card starts to play until its first press.
+  const pickedUp = useRef(false);
   // While a step's opening sentence is being typed, the film waits with its next press.
   const [leading, setLeading] = useState(false);
   const mode = run.mode;
@@ -994,15 +1007,24 @@ export function OnboardingFlow({
     }
   }, [tile]);
 
-  // On a card: at rest it is a still of one step; under the pointer the film runs from the start.
+  // On a card: at rest it is a still of one step; under the pointer the film picks up from that still, in the same
+  // scene, so its sentence is not typed again and nothing rises in a second time.
   useEffect(() => {
     if (!tile) return;
     stop();
-    if (playing) put(entryOf('start', 'person'));
     setFilm(true);
     setStill(!playing);
-    setRun((last) => ({ step: playing ? 'start' : TILE_STEP, mode: 'person', nonce: last.nonce + 1 }));
+    pickedUp.current = playing;
+    if (!playing) setRun((last) => ({ step: TILE_STEP, mode: 'person', nonce: last.nonce + 1 }));
   }, [tile, playing]);
+
+  // The parts' own ways in were held while the card stood still; letting go of the still must not play them now.
+  useLayoutEffect(() => {
+    if (!tile || still) return;
+    for (const run of frame.current?.getAnimations({ subtree: true }) ?? []) {
+      if (run instanceof CSSAnimation && run.effect?.getComputedTiming().iterations !== Infinity) run.finish();
+    }
+  }, [tile, still]);
 
   useEffect(() => {
     stop();
@@ -1021,7 +1043,13 @@ export function OnboardingFlow({
   const cueWait = cue?.wait ?? 0;
   useEffect(() => {
     if (!cueKey) return;
-    const timer = window.setTimeout(() => frame.current?.querySelector<HTMLButtonElement>(cuePress)?.click(), cueWait);
+    const timer = window.setTimeout(
+      () => {
+        pickedUp.current = false;
+        frame.current?.querySelector<HTMLButtonElement>(cuePress)?.click();
+      },
+      pickedUp.current ? Math.min(cueWait, PICK_UP_MS) : cueWait,
+    );
     return () => window.clearTimeout(timer);
   }, [cueKey, cuePress, cueWait]);
 

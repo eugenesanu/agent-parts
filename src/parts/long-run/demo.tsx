@@ -39,6 +39,8 @@ const END = PLAN[PLAN.length - 1].to;
 /** The demo runs a seven minute job in thirteen seconds: one of its seconds counts for this many. */
 const SCALE = 32;
 const TICK = 100;
+/** A recording picked up from a still presses its key this soon. */
+const PRESS_PICKED_UP = 1000;
 
 interface Frame {
   /** Where the demo's clock stands, in seconds. */
@@ -78,6 +80,7 @@ export function LongRunDemo({
   nonce,
   auto,
   frozen = false,
+  from,
 }: {
   /** "play", or one state: "running", "open", "slow", "done". */
   view: string;
@@ -87,15 +90,19 @@ export function LongRunDemo({
   auto?: string;
   /** True when the state came from ?state=: draw it with no motion, for a picture. A state picked on the stage stays alive. */
   frozen?: boolean;
+  /** The state a gallery card showed still: the film picks up from it. */
+  from?: string;
 }) {
   const state = STATES[view] ?? null;
-  const [frame, setFrame] = useState<Frame>(state ?? START);
+  const start = state ? undefined : from ? STATES[from] : undefined;
+  const first = state ?? start ?? START;
+  const [frame, setFrame] = useState<Frame>(first);
   // A new view starts from its own first frame, not from wherever the last one stood.
-  const shot = `${view}-${nonce}`;
+  const shot = `${view}-${nonce}-${from ?? ''}`;
   const [drawn, setDrawn] = useState(shot);
   if (drawn !== shot) {
     setDrawn(shot);
-    setFrame(state ?? START);
+    setFrame(first);
   }
   const timers = useRef<number[]>([]);
   const stage = useRef<HTMLDivElement>(null);
@@ -110,9 +117,10 @@ export function LongRunDemo({
 
   useEffect(() => {
     clear();
-    setFrame(state ?? START);
+    setFrame(first);
     if (state) return clear;
-    const began = performance.now();
+    // Picked up from a still, the clock goes on from where that still stands.
+    const began = performance.now() - first.at * 1000;
     const clock = window.setInterval(() => {
       const at = Math.min(END, (performance.now() - began) / 1000);
       setFrame((current) => ({ ...current, at }));
@@ -120,10 +128,12 @@ export function LongRunDemo({
     }, TICK);
     timers.current.push(clock);
     const press = (selector: string) => stage.current?.querySelector<HTMLElement>(selector)?.click();
-    if (auto === 'open') timers.current.push(window.setTimeout(() => press('.lr-now'), 3000));
-    if (auto === 'notify') timers.current.push(window.setTimeout(() => press('.lr-key'), 2600));
+    if (auto === 'open' && !first.open)
+      timers.current.push(window.setTimeout(() => press('.lr-now'), start ? PRESS_PICKED_UP : 3000));
+    if (auto === 'notify')
+      timers.current.push(window.setTimeout(() => press('.lr-key'), start ? PRESS_PICKED_UP : 2600));
     return clear;
-  }, [state, nonce, auto, clear]);
+  }, [first, start, state, nonce, auto, clear]);
 
   const status: Status = frame.at >= END ? 'done' : frame.slow ? 'slow' : 'running';
 
@@ -138,7 +148,7 @@ export function LongRunDemo({
         left={(END - frame.at) * SCALE}
         result={RESULT}
         onOpenResult={() => undefined}
-        defaultOpen={Boolean(state?.open)}
+        defaultOpen={Boolean(first.open)}
         words={{ result: 'Open the drafts' }}
         still={Boolean(state) && frozen}
       />

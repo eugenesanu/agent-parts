@@ -27,6 +27,8 @@ const HOLD_MS = 1200;
 /** When a recording presses the first key, and how long it rests before the next press. */
 const FIRST_AT = 2600;
 const REST = 2200;
+/** When a film that starts on the raised card presses the first key. */
+const TAKE_AFTER = 1200;
 /** How long the next person takes to answer a page, and then to decide. */
 const ANSWER = 2600;
 const DECIDE = 2600;
@@ -59,6 +61,7 @@ export function CriticalAlertDemo({
   nonce,
   auto,
   frozen = false,
+  from,
 }: {
   /** "play", or one state: "raised", "paged", "taken", "holding", "theirs", "cancelled", "released". */
   view: string;
@@ -68,15 +71,19 @@ export function CriticalAlertDemo({
   auto?: string;
   /** True when the state came from ?state=: draw it with no motion, for a picture. A state picked on the stage stays alive. */
   frozen?: boolean;
+  /** The state a gallery card showed still: the film picks up from it. */
+  from?: string;
 }) {
   const state = STATES[view] ?? null;
-  const [frame, setFrame] = useState<Frame>(state ?? START);
+  const start = state ? undefined : from ? STATES[from] : undefined;
+  const first = state ?? start ?? START;
+  const [frame, setFrame] = useState<Frame>(first);
   // A new view starts from its own first frame, not from wherever the last one stood.
-  const shot = `${view}-${nonce}`;
+  const shot = `${view}-${nonce}-${from ?? ''}`;
   const [drawn, setDrawn] = useState(shot);
   if (drawn !== shot) {
     setDrawn(shot);
-    setFrame(state ?? START);
+    setFrame(first);
   }
   // The latest frame, for the timers: they read it here and write through put, never inside a state update.
   const now = useRef(frame);
@@ -136,15 +143,15 @@ export function CriticalAlertDemo({
 
   useEffect(() => {
     clear();
-    put(state ?? START);
+    put(first);
     // The page plays by itself: its clock runs out and the card pages the next person.
     if (state || !auto || auto === 'page') return clear;
-    later(FIRST_AT, () => {
+    later(start ? TAKE_AFTER : FIRST_AT, () => {
       take();
       later(REST, auto === 'release' ? hold : () => decide(CANCELLED));
     });
     return clear;
-  }, [state, nonce, auto, clear, later, put, take, decide, hold]);
+  }, [first, start, state, nonce, auto, clear, later, put, take, decide, hold]);
 
   return (
     <>
@@ -169,6 +176,7 @@ export function CriticalAlertDemo({
         onRisky={() => decide(RELEASED)}
         still={Boolean(state) && frozen}
         stillAt={STILL_AT}
+        startAt={start?.state === 'raised' ? STILL_AT : undefined}
         heldAt={frame.held}
       />
       <span ref={probe} hidden />

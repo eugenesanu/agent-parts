@@ -77,6 +77,9 @@ export interface EvidencePaneProps {
   words?: Partial<typeof WORDS>;
   /** Draws the current state with no motion, for a picture or a docs page. */
   still?: boolean;
+  /** Plays the part's way in: what it opens with moves into place. Off, it stands in place from the first frame, for a
+   *  part that takes over from a picture of itself. */
+  arrive?: boolean;
 }
 
 const VERDICTS: EvidenceVerdict[] = ['pass', 'fail', 'ask', 'na'];
@@ -172,6 +175,7 @@ export function EvidencePane({
   onSend,
   words: ownWords,
   still = false,
+  arrive = true,
 }: EvidencePaneProps) {
   const words = { ...WORDS, ...ownWords };
   const base = useId();
@@ -192,6 +196,16 @@ export function EvidencePane({
   const [spot, setSpot] = useState<{ top: number; left: number; width: number; from: number } | null>(null);
   // Counts layouts of the sheet, so the note follows when the pane changes width.
   const [laid, setLaid] = useState(0);
+  const root = useRef<HTMLDivElement>(null);
+  // True once the first frame is drawn.
+  const shown = useRef(false);
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      shown.current = true;
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
 
   const verdictOf = (check: EvidenceCheck) => changed[check.id] ?? check.verdict;
   const current = checks.find((check) => check.id === at) ?? null;
@@ -283,9 +297,17 @@ export function EvidencePane({
     if (!pane || !note || !spot) return;
     const bottom = spot.top + note.offsetHeight;
     const target = Math.max(0, Math.min(Math.max(spot.from - 44, bottom + 72 - pane.clientHeight), spot.from - 16));
-    const calm = still || reducedMotion();
+    const calm = still || (!arrive && !shown.current) || reducedMotion();
     pane.scrollTo({ top: target, behavior: calm ? 'auto' : 'smooth' });
-  }, [spot, still]);
+  }, [spot, still, arrive]);
+
+  // Off arrive, what is measured and drawn before the first frame stands in place, its way in already done.
+  useLayoutEffect(() => {
+    if (arrive || shown.current) return;
+    for (const run of root.current?.getAnimations({ subtree: true }) ?? []) {
+      if (run.effect?.getComputedTiming().iterations !== Infinity) run.finish();
+    }
+  });
 
   // Up and down walk the rules. 1 to 4 give the rule in view its verdict.
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -379,7 +401,7 @@ export function EvidencePane({
   const status = flagged.length > 0 ? words.flagged(flagged.length) : words.allClear;
 
   return (
-    <div className="ev" data-still={still} data-sent={sent}>
+    <div ref={root} className="ev" data-still={still} data-sent={sent}>
       <div className="ev-in">
         <div ref={side} className="ev-side" onKeyDown={onKeyDown}>
           <div className="ev-head">

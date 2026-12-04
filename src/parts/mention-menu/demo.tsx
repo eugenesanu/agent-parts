@@ -126,6 +126,7 @@ export function MentionMenuDemo({
   nonce,
   auto,
   frozen = false,
+  from,
 }: {
   /** "play", or one state: "empty", "slash", "filtered", "mention", "picked", "no-match". */
   view: string;
@@ -135,15 +136,20 @@ export function MentionMenuDemo({
   auto?: string;
   /** True when the state came from ?state=: draw it with no motion, for a picture. A state picked on the stage stays alive. */
   frozen?: boolean;
+  /** The state a gallery card showed still: the film picks up from it. */
+  from?: string;
 }) {
   const state = STATES[view] ?? null;
-  const [frame, setFrame] = useState<Frame>({ value: state ?? EMPTY, sent: [] });
+  // A card that showed the menu open goes on from there: the key that opened it is already typed.
+  const opened = !state && from === auto && (auto === 'slash' || auto === 'mention') ? STATES[auto] : undefined;
+  const first = state ?? opened ?? EMPTY;
+  const [frame, setFrame] = useState<Frame>({ value: first, sent: [] });
   // A new view starts from its own first frame, not from wherever the last one stood.
-  const shot = `${view}-${nonce}`;
+  const shot = `${view}-${nonce}-${from ?? ''}`;
   const [drawn, setDrawn] = useState(shot);
   if (drawn !== shot) {
     setDrawn(shot);
-    setFrame({ value: state ?? EMPTY, sent: [] });
+    setFrame({ value: first, sent: [] });
   }
   const menu = useRef<MentionMenuHandle>(null);
   const timers = useRef<number[]>([]);
@@ -165,19 +171,21 @@ export function MentionMenuDemo({
       [...words].forEach((letter, index) => later(from + index * each, () => menu.current?.type(letter)));
       return from + words.length * each;
     };
-    let at = 700;
-    if (auto === 'mention') at = type(at, 'Ask ') + 120;
-    at = type(at, auto === 'slash' ? '/' : '@');
+    let at = opened ? 0 : 700;
+    if (!opened) {
+      if (auto === 'mention') at = type(at, 'Ask ') + 120;
+      at = type(at, auto === 'slash' ? '/' : '@');
+    }
     at = type(at + 800, auto === 'slash' ? 'sum' : 'an', SEARCHING);
     later(at + 800, () => menu.current?.press('Enter'));
     type(at + 1400, auto === 'slash' ? 'the refund thread from Monday' : 'to check the March numbers');
     return clear;
-  }, [state, nonce, auto, clear, later]);
+  }, [state, opened, nonce, auto, clear, later]);
 
   const still = Boolean(state) && frozen;
 
   return (
-    <div key={shot} className="mmd" data-still={still}>
+    <div key={shot} className="mmd" data-still={still} data-opened={Boolean(opened) || undefined}>
       <div className="mmd-thread">
         {frame.sent.map((message, index) => (
           <div key={index} className="mmd-user">

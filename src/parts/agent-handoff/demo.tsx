@@ -27,6 +27,8 @@ type Choice = keyof typeof LINES;
 const WORK = 2000;
 const PICK_AT = 1900;
 const DECIDE_AT = PICK_AT + 1700;
+/** When a film that starts with the job already picked up presses its key. */
+const DECIDE_PICKED_AT = 1300;
 
 interface Frame {
   phase: HandoffPhase;
@@ -59,6 +61,7 @@ export function AgentHandoffDemo({
   nonce,
   auto,
   frozen = false,
+  from,
 }: {
   /** "play", or one state: "waiting", "picked", "back", "done". */
   view: string;
@@ -68,14 +71,18 @@ export function AgentHandoffDemo({
   auto?: string;
   /** True when the state came from ?state=: draw it with no motion, for a picture. A state picked on the stage stays alive. */
   frozen?: boolean;
+  /** The state a gallery card showed still: the film picks up from it. */
+  from?: string;
 }) {
   const state = STATES[view] ?? null;
-  const [frame, setFrame] = useState<Frame>(state ?? START);
-  const shot = `${view}-${nonce}`;
+  const picked = from === 'picked';
+  const first = state ?? (picked ? STATES.picked : START);
+  const [frame, setFrame] = useState<Frame>(first);
+  const shot = `${view}-${nonce}-${from ?? ''}`;
   const [drawn, setDrawn] = useState(shot);
   if (drawn !== shot) {
     setDrawn(shot);
-    setFrame(state ?? START);
+    setFrame(first);
   }
   const now = useRef(frame);
   const rest = useRef<HTMLSpanElement>(null);
@@ -111,12 +118,12 @@ export function AgentHandoffDemo({
 
   useEffect(() => {
     clear();
-    put(state ?? START);
+    put(first);
     if (state) return clear;
-    if (auto) later(PICK_AT, pickUp);
-    if (auto === 'approve' || auto === 'decline') later(DECIDE_AT, () => decide(auto));
+    if (auto && !picked) later(PICK_AT, pickUp);
+    if (auto === 'approve' || auto === 'decline') later(picked ? DECIDE_PICKED_AT : DECIDE_AT, () => decide(auto));
     return clear;
-  }, [state, nonce, auto, clear, later, put, pickUp, decide]);
+  }, [first, state, picked, nonce, auto, clear, later, put, pickUp, decide]);
 
   // The card leaves the page on Dismiss. A keyboard that sat on it goes to the word left in its place, not to the top of the page.
   const dismiss = () => {

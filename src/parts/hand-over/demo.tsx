@@ -46,12 +46,17 @@ const FIND_MS = 900;
 const WORK_MS = 1700;
 const JOIN_MS = 3300;
 const WRITE_MS = 800;
+/** When a recording hands the job back. */
+const BACK_AT = 1600;
+/** How soon a film that starts further on presses its next key: Send to Maya, or Hand back once she is in. */
+const NEXT_AT = 1300;
 
 export function HandOverDemo({
   view,
   nonce,
   auto,
   frozen = false,
+  from,
 }: {
   /** "play", or one state: "offered", "brief", "waiting", "joined", "back", "offline". */
   view: string;
@@ -61,12 +66,15 @@ export function HandOverDemo({
   auto?: string;
   /** True when the state came from ?state=: draw it with no motion, for a picture. A state picked on the stage stays alive. */
   frozen?: boolean;
+  /** The state a gallery card showed still: the film picks up from it. */
+  from?: string;
 }) {
   const state = STATES[view] ?? null;
-  const first = state ?? (auto === 'back' ? JOINED : START);
+  const resumed = (from ? STATES[from] : undefined) ?? null;
+  const first = state ?? resumed ?? (auto === 'back' ? JOINED : START);
   const [frame, setFrame] = useState<Frame>(first);
   const [brief, setBrief] = useState(BRIEF);
-  const shot = `${view}-${nonce}`;
+  const shot = `${view}-${nonce}-${from ?? ''}`;
   const [drawn, setDrawn] = useState(shot);
   if (drawn !== shot) {
     setDrawn(shot);
@@ -124,8 +132,13 @@ export function HandOverDemo({
       setFrame(state);
       return stop;
     }
-    now.current = auto === 'back' ? JOINED : START;
+    now.current = first;
     setFrame(now.current);
+    if (resumed && resumed !== START) {
+      if (resumed.step === 'brief') later(NEXT_AT, send);
+      if (resumed.step === 'joined') later(NEXT_AT, handBack);
+      return stop;
+    }
     // Each step clears what is pending, so the next one is set only once the step before it has run.
     if (auto === 'handoff') {
       later(1900, () => {
@@ -133,9 +146,9 @@ export function HandOverDemo({
         later(FIND_MS + 1600, send);
       });
     }
-    if (auto === 'back') later(1600, handBack);
+    if (auto === 'back') later(BACK_AT, handBack);
     return stop;
-  }, [state, view, nonce, auto, stop, later, bring, send, handBack]);
+  }, [first, state, resumed, view, nonce, auto, stop, later, bring, send, handBack]);
 
   return (
     <HandOver

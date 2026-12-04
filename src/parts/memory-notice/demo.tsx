@@ -72,6 +72,7 @@ export function MemoryNoticeDemo({
   nonce,
   auto,
   frozen = false,
+  from,
 }: {
   /** "play", or one state: "saved", "open", "editing", "edited", "forgotten", "restored". */
   view: string;
@@ -81,12 +82,16 @@ export function MemoryNoticeDemo({
   auto?: string;
   /** True when the state came from ?state=: draw it with no motion, for a picture. A state picked on the stage stays alive. */
   frozen?: boolean;
+  /** The state a gallery card showed still: the film picks up from it. */
+  from?: string;
 }) {
   const state = STATES[view] ?? null;
-  const first = state ?? START;
+  // A card that showed the notice open drops the fact from there and takes it back.
+  const opened = !state && auto === 'forget' && from === 'open';
+  const first = state ?? (opened ? STATES.open : START);
   const [frame, setFrame] = useState<Frame>(first);
   // A new view starts from its own first frame, not from wherever the last one stood.
-  const shot = `${view}-${nonce}-${auto ?? ''}`;
+  const shot = `${view}-${nonce}-${auto ?? ''}-${from ?? ''}`;
   const [drawn, setDrawn] = useState(shot);
   if (drawn !== shot) {
     setDrawn(shot);
@@ -175,10 +180,13 @@ export function MemoryNoticeDemo({
   useEffect(() => {
     clear();
     put(first);
-    plan.current = state ? undefined : auto;
-    if (!state) typer.current = window.setTimeout(() => again.current(), LEAD);
+    plan.current = state || opened ? undefined : auto;
+    if (opened) {
+      later(1100, () => press('.mn-key', 'Forget'));
+      later(3900, () => press('.mn-undo'));
+    } else if (!state) typer.current = window.setTimeout(() => again.current(), LEAD);
     return clear;
-  }, [first, state, nonce, auto, clear, put]);
+  }, [first, state, opened, nonce, auto, clear, later, press, put]);
 
   const still = Boolean(state) && frozen;
 

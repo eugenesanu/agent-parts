@@ -19,12 +19,16 @@ const STILLS: Record<string, { state: UndoState; at?: number }> = {
   kept: { state: 'kept' },
 };
 
+/** When a film that starts mid-count presses Undo. */
+const UNDO_AFTER = 1500;
+
 export function UndoWindowDemo({
   view,
   nonce,
   auto,
   variant,
   frozen = false,
+  from,
 }: {
   /** "play", or one state drawn still: "counting", "undone", "kept". */
   view: string;
@@ -36,11 +40,14 @@ export function UndoWindowDemo({
   variant?: string;
   /** True when the state came from ?state=: draw it with no motion, for a picture. A state picked on the stage stays alive. */
   frozen?: boolean;
+  /** The state a gallery card showed still: the film picks up from it. */
+  from?: string;
 }) {
   const stacked = variant !== 'alone';
   const stillView = STILLS[view] ?? null;
-  const [shown, setShown] = useState(Boolean(stillView));
-  const [state, setState] = useState<UndoState>(stillView?.state ?? 'counting');
+  const start = stillView ? undefined : from ? STILLS[from] : undefined;
+  const [shown, setShown] = useState(Boolean(stillView ?? start));
+  const [state, setState] = useState<UndoState>((stillView ?? start)?.state ?? 'counting');
   const timers = useRef<number[]>([]);
 
   const clear = useCallback(() => {
@@ -55,12 +62,19 @@ export function UndoWindowDemo({
       setState(stillView.state);
       return clear;
     }
+    if (start) {
+      setShown(true);
+      setState(start.state);
+      if (auto === 'undo' && start.state === 'counting')
+        timers.current.push(window.setTimeout(() => setState('undone'), UNDO_AFTER));
+      return clear;
+    }
     setShown(false);
     setState('counting');
     timers.current.push(window.setTimeout(() => setShown(true), 500));
     if (auto === 'undo') timers.current.push(window.setTimeout(() => setState('undone'), 4900));
     return clear;
-  }, [stillView, nonce, auto, clear]);
+  }, [stillView, start, nonce, auto, clear]);
 
   return (
     <div className="uwd">
@@ -83,6 +97,7 @@ export function UndoWindowDemo({
             onKeep={() => setState('kept')}
             still={Boolean(stillView) && frozen}
             stillAt={frozen ? stillView?.at : undefined}
+            startAt={start?.at}
           />
         )}
       </div>

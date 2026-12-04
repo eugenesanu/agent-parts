@@ -156,6 +156,7 @@ export function FormFillDemo({
   auto,
   variant,
   frozen = false,
+  from,
 }: {
   /** "play", or one state: "empty", "over", "reading", "filled", "source", "ready", "added". */
   view: string;
@@ -167,6 +168,8 @@ export function FormFillDemo({
   variant?: string;
   /** True when the state came from ?state=: draw it with no motion, for a picture. A state picked on the stage stays alive. */
   frozen?: boolean;
+  /** The state a gallery card showed still: the film picks up from it. */
+  from?: string;
 }) {
   const state = STATES[view] ?? null;
   // What plays by itself. A plain play drops a file and reads it. The Reading state, picked on the stage, reads from
@@ -263,6 +266,7 @@ export function FormFillDemo({
       sent={frame.sent}
       onSend={() => put({ ...now.current, sent: true })}
       still={Boolean(state) && frozen}
+      arrive={from === undefined}
     >
       <Invoice />
     </FormFill>

@@ -140,6 +140,7 @@ export function ToolCallDemo({
   nonce,
   auto,
   frozen = false,
+  from,
 }: {
   /** "play", or one state: "running", "done", "open", "failed". */
   view: string;
@@ -149,15 +150,19 @@ export function ToolCallDemo({
   auto?: string;
   /** True when the state came from ?state=: draw it with no motion, for a picture. A state picked on the stage stays alive. */
   frozen?: boolean;
+  /** The state a gallery card showed still: the film picks up from it. */
+  from?: string;
 }) {
   const state = STATES[view] ?? null;
-  const [frame, setFrame] = useState<Frame>(state ?? START);
+  const start = state ? undefined : from ? STATES[from] : undefined;
+  const first = state ?? start ?? START;
+  const [frame, setFrame] = useState<Frame>(first);
   // A new view starts from its own first frame, not from wherever the last one stood.
-  const shot = `${view}-${nonce}`;
+  const shot = `${view}-${nonce}-${from ?? ''}`;
   const [drawn, setDrawn] = useState(shot);
   if (drawn !== shot) {
     setDrawn(shot);
-    setFrame(state ?? START);
+    setFrame(first);
   }
   // The latest frame, for the timers: they read it here and write through put, never inside a state update.
   const now = useRef(frame);
@@ -197,10 +202,19 @@ export function ToolCallDemo({
 
   useEffect(() => {
     clear();
-    put(state ?? START);
+    put(first);
     if (state) return clear;
     const press = (selector: string, index = 0) =>
       stage.current?.querySelectorAll<HTMLButtonElement>(selector)[index]?.click();
+    if (start?.answered) {
+      // Picked up with every call back and one open: the recording closes it and opens the next.
+      const open = CALLS.findIndex((call) => call.id === start.open);
+      if (auto === 'open' && open >= 0 && open < LAST) {
+        later(1300, () => press('.tc-line', open));
+        later(2100, () => press('.tc-line', open + 1));
+      }
+      return clear;
+    }
     const fails = auto === 'retry';
     CALLS.forEach((call, index) => {
       later(LEAD + call.from, () => set(index, 'running'));
@@ -211,7 +225,7 @@ export function ToolCallDemo({
     else later(end + 300, answer);
     if (auto === 'open') later(LEAD + CALLS[1].to + 500, () => press('.tc-line', 1));
     return clear;
-  }, [state, nonce, auto, clear, later, put, set, answer]);
+  }, [first, start, state, nonce, auto, clear, later, put, set, answer]);
 
   const still = Boolean(state) && frozen;
 
@@ -237,14 +251,14 @@ export function ToolCallDemo({
                   got={call.got}
                   tool={call.tool}
                   took={call.took}
-                  defaultOpen={state?.open === call.id}
+                  defaultOpen={first.open === call.id}
                   onRetry={retry}
                   still={still}
                 />
               );
             })}
           </div>
-          {frame.answered && <Typed text={ANSWER} instant={Boolean(state)} />}
+          {frame.answered && <Typed text={ANSWER} instant={Boolean(state) || Boolean(start?.answered)} />}
         </div>
       )}
     </div>

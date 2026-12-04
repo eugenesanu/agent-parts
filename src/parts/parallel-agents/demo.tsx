@@ -39,6 +39,9 @@ const DELIVERY_AT = 5100;
 const ANSWER_AT = 3200;
 const AFTER_ANSWER = 1500;
 const MERGE = 1400;
+/** Where the clock stands in the "stuck" still, and when a film that starts there answers. */
+const STUCK_AT = 2500;
+const ANSWER_STUCK_AT = 1200;
 
 interface Frame {
   state: ParallelState;
@@ -74,6 +77,7 @@ export function ParallelAgentsDemo({
   nonce,
   auto,
   frozen = false,
+  from,
 }: {
   /** "play", or one state: "running", "stuck", "held", "merging", "done". */
   view: string;
@@ -83,15 +87,19 @@ export function ParallelAgentsDemo({
   auto?: string;
   /** True when the state came from ?state=: draw it with no motion, for a picture. A state picked on the stage stays alive. */
   frozen?: boolean;
+  /** The state a gallery card showed still: the film picks up from it. */
+  from?: string;
 }) {
   const state = STATES[view] ?? null;
-  const [frame, setFrame] = useState<Frame>(state ?? START);
+  const stuck = from === 'stuck';
+  const first = state ?? (stuck ? STATES.stuck : START);
+  const [frame, setFrame] = useState<Frame>(first);
   // A new view starts from its own first frame, not from wherever the last one stood.
-  const shot = `${view}-${nonce}`;
+  const shot = `${view}-${nonce}-${from ?? ''}`;
   const [drawn, setDrawn] = useState(shot);
   if (drawn !== shot) {
     setDrawn(shot);
-    setFrame(state ?? START);
+    setFrame(first);
   }
   // The latest frame, for the timers: they read it here and write through put, never inside a state update.
   const now = useRef(frame);
@@ -137,7 +145,7 @@ export function ParallelAgentsDemo({
 
   useEffect(() => {
     clear();
-    put(state ?? START);
+    put(first);
     if (state) {
       // A state picked on the stage is alive: the agents that still run in it come back, so its question can be answered.
       if (frozen) return clear;
@@ -151,13 +159,17 @@ export function ParallelAgentsDemo({
       if (state.state === 'merging') later(MERGE, () => put({ ...now.current, state: 'done' }));
       return clear;
     }
-    later(ASK_AT, () => change('papers', { state: 'asking' }));
-    later(REVIEWS_AT, () => change('reviews', { state: 'done', line: BACK.reviews }));
-    later(PRICES_AT, () => change('prices', { state: 'done', line: BACK.prices }));
-    later(DELIVERY_AT, () => change('delivery', { state: 'done', line: BACK.delivery }));
-    if (auto === 'answer') later(ANSWER_AT, () => answer('papers', 'count'));
+    // A film that starts stuck is already past the question and the reviews; it answers a little sooner.
+    const skipped = stuck ? STUCK_AT : 0;
+    if (!stuck) {
+      later(ASK_AT, () => change('papers', { state: 'asking' }));
+      later(REVIEWS_AT, () => change('reviews', { state: 'done', line: BACK.reviews }));
+    }
+    later(PRICES_AT - skipped, () => change('prices', { state: 'done', line: BACK.prices }));
+    later(DELIVERY_AT - skipped, () => change('delivery', { state: 'done', line: BACK.delivery }));
+    if (auto === 'answer') later(stuck ? ANSWER_STUCK_AT : ANSWER_AT, () => answer('papers', 'count'));
     return clear;
-  }, [state, nonce, auto, frozen, clear, later, put, change, answer]);
+  }, [first, state, stuck, nonce, auto, frozen, clear, later, put, change, answer]);
 
   const kept = frame.answer === 'leave' ? 2 : 3;
 

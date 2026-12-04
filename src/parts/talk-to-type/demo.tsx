@@ -186,6 +186,7 @@ export function TalkToTypeDemo({
   auto,
   variant,
   frozen = false,
+  from,
 }: {
   /** "play", or one state: "idle", "listening", "locked", "heard", "sent". */
   view: string;
@@ -200,15 +201,18 @@ export function TalkToTypeDemo({
   variant?: string;
   /** True when the state came from ?state=: draw it with no motion, for a picture. A state picked on the stage stays alive. */
   frozen?: boolean;
+  /** The state a gallery card showed still: the film picks up from it. */
+  from?: string;
 }) {
   const state = STATES[view] ?? null;
-  const [frame, setFrame] = useState<Frame>(state ?? START);
+  const first = state ?? (from ? STATES[from] : undefined) ?? START;
+  const [frame, setFrame] = useState<Frame>(first);
   // A new view starts from its own first frame, not from wherever the last one stood.
-  const shot = `${view}-${nonce}`;
+  const shot = `${view}-${nonce}-${from ?? ''}`;
   const [drawn, setDrawn] = useState(shot);
   if (drawn !== shot) {
     setDrawn(shot);
-    setFrame(state ?? START);
+    setFrame(first);
   }
   // The latest frame, for the timers: they read it here and write through put, never inside a state update.
   const now = useRef(frame);
@@ -236,20 +240,23 @@ export function TalkToTypeDemo({
     words.current = [];
   }, []);
 
-  /** The mic goes down: from here on the words of this take land one by one, for as long as it listens. */
+  /**
+   * The mic goes down: from here on the words of this take land one by one, for as long as it listens. `going` picks up
+   * a take already under way, as a card's still shows it, from the words it has heard.
+   */
   const listen = useCallback(
-    (from: Frame) => {
+    (at: Frame, going = false) => {
       quiet();
-      const next: Frame = { ...from, listening: 'held', base: from.text, heard: 0 };
+      const next: Frame = going ? at : { ...at, listening: 'held', base: at.text, heard: 0 };
       put(next);
       const count = TAKES[next.take % TAKES.length].length;
-      for (let step = 1; step <= count + 1; step++) {
+      for (let step = next.heard + 1; step <= count + 1; step++) {
         words.current.push(
           window.setTimeout(
             () => {
               if (now.current.listening) put({ ...now.current, heard: step });
             },
-            step * WORD_MS + (step > count ? SETTLE_MS - WORD_MS : 0),
+            (step - next.heard) * WORD_MS + (step > count ? SETTLE_MS - WORD_MS : 0),
           ),
         );
       }
@@ -316,7 +323,7 @@ export function TalkToTypeDemo({
   useEffect(() => {
     clear();
     quiet();
-    put(state ?? START);
+    put(first);
     const stopAll = () => {
       clear();
       quiet();
@@ -334,19 +341,22 @@ export function TalkToTypeDemo({
       later(600 + allWords + 3400, stop);
     } else if (auto === 'slide') {
       // Held, then slid left past the line and let go: the take is gone, the box is as it was.
-      const first = 1200;
-      later(first, () => listen(now.current));
-      drag(first + 1800, { x: -130, y: 0 }, 650);
-      later(first + 3050, discard);
+      const firstAt = 1200;
+      later(firstAt, () => listen(now.current));
+      drag(firstAt + 1800, { x: -130, y: 0 }, 650);
+      later(firstAt + 3050, discard);
       // Held again, then slid up to the lock: it keeps listening with no hand on it, until a tap stops it.
-      const second = first + 3950;
+      const second = firstAt + 3950;
       later(second, () => listen(now.current));
       drag(second + 900, { x: 0, y: -60 }, 420);
       later(second + 1400, lock);
       later(second + allWords + 700, stop);
     } else {
-      later(press, () => listen(now.current));
-      const letGo = press + (TAKES[0].length + 1) * WORD_MS + SETTLE_MS + 500;
+      // From a card's still the mic is already down: the take goes on from the words it has heard.
+      const going = Boolean(first.listening);
+      if (going) listen(now.current, true);
+      else later(press, () => listen(now.current));
+      const letGo = (going ? 0 : press) + (TAKES[0].length + 1 - first.heard) * WORD_MS + SETTLE_MS + 500;
       later(letGo, stop);
       // Picks out “for” as a person would, then types over it.
       later(letGo + 900, () => {
@@ -362,7 +372,7 @@ export function TalkToTypeDemo({
       later(letGo + 2600, () => send(now.current.text));
     }
     return stopAll;
-  }, [state, nonce, auto, clear, quiet, later, put, listen, lock, stop, discard, drag, send]);
+  }, [first, state, nonce, auto, clear, quiet, later, put, listen, lock, stop, discard, drag, send]);
 
   const live = !auto && !frozen;
   // The edge film shows the edge wave whatever is picked on the stage.
@@ -405,7 +415,7 @@ export function TalkToTypeDemo({
         waveStyle={waveStyle}
         pull={frame.pull}
         still={still}
-        stillAt={frame.seconds}
+        stillAt={still || from ? frame.seconds : undefined}
       />
     </div>
   );

@@ -71,6 +71,8 @@ const AFTER: [number, Now][] = [
 ];
 /** When a recording presses Approve. */
 const APPROVE_AT = 3800;
+/** Where the clock stands when Halden asks: a film that starts on that question picks up there. */
+const MIXED_AT = 2000;
 
 const toRuns = (frame: Frame): Run[] =>
   (Object.keys(NAMES) as Id[]).map((id) => ({
@@ -88,6 +90,7 @@ export function StepStatesDemo({
   nonce,
   auto,
   frozen = false,
+  from,
 }: {
   /** "play", or one state: "mixed", "approved", "done". */
   view: string;
@@ -97,14 +100,18 @@ export function StepStatesDemo({
   auto?: string;
   /** True when the state came from ?state=: draw it with no motion, for a picture. A state picked on the stage stays alive. */
   frozen?: boolean;
+  /** The state a gallery card showed still: the film picks up from it. */
+  from?: string;
 }) {
   const state = STATES[view] ?? null;
-  const [frame, setFrame] = useState<Frame>(state ?? START);
-  const shot = `${view}-${nonce}`;
+  const mixed = from === 'mixed';
+  const first = state ?? (mixed ? STATES.mixed : START);
+  const [frame, setFrame] = useState<Frame>(first);
+  const shot = `${view}-${nonce}-${from ?? ''}`;
   const [drawn, setDrawn] = useState(shot);
   if (drawn !== shot) {
     setDrawn(shot);
-    setFrame(state ?? START);
+    setFrame(first);
   }
   const now = useRef(frame);
   const timers = useRef<number[]>([]);
@@ -133,13 +140,16 @@ export function StepStatesDemo({
 
   useEffect(() => {
     clear();
-    now.current = state ?? START;
+    now.current = first;
     setFrame(now.current);
     if (state) return clear;
-    SCRIPT.forEach(([at, id, next]) => later(at, () => move(id, next)));
-    if (auto === 'approve') later(APPROVE_AT, () => approve('halden'));
+    const skipped = mixed ? MIXED_AT : 0;
+    SCRIPT.forEach(([at, id, next]) => {
+      if (at > skipped) later(at - skipped, () => move(id, next));
+    });
+    if (auto === 'approve') later(APPROVE_AT - skipped, () => approve('halden'));
     return clear;
-  }, [state, nonce, auto, clear, later, move, approve]);
+  }, [first, state, mixed, nonce, auto, clear, later, move, approve]);
 
   return (
     <StepStates

@@ -77,6 +77,9 @@ export interface DocumentNotesProps {
   words?: Partial<typeof WORDS>;
   /** Draws the current state with no motion, for a picture or a docs page. */
   still?: boolean;
+  /** Plays the part's way in: what it opens with moves into place. Off, it stands in place from the first frame, for a
+   *  part that takes over from a picture of itself. */
+  arrive?: boolean;
   /** The pages: one DocPage each. */
   children: ReactNode;
 }
@@ -410,6 +413,7 @@ export function DocumentNotes({
   pageCount,
   words: ownWords,
   still = false,
+  arrive = true,
   children,
 }: DocumentNotesProps) {
   const words = { ...WORDS, ...ownWords };
@@ -482,6 +486,8 @@ export function DocumentNotes({
   // True once a person has scrolled the pages while the agent reads: the pages stop following it.
   const roamed = useRef(false);
   const revealed = useRef<string | null>(null);
+  // True once the first frame is drawn.
+  const opened = useRef(false);
   /** The note in hand and how tall it last was, to follow it as it grows. */
   const grown = useRef<{ id: string; tall: number } | null>(null);
   // Whether the keys for picked words hang under them, decided once for each pick so they never hop.
@@ -653,9 +659,25 @@ export function DocumentNotes({
     else if (bottom > to + pane.clientHeight) to = Math.min(top, bottom - pane.clientHeight);
     to = Math.max(0, to);
     if (Math.abs(to - pane.scrollTop) > 1) {
-      pane.scrollTo({ top: to, behavior: still || reducedMotion() ? 'auto' : 'smooth' });
+      const calm = still || (!arrive && !opened.current) || reducedMotion();
+      pane.scrollTo({ top: to, behavior: calm ? 'auto' : 'smooth' });
     }
   });
+
+  // Off arrive, what is measured and drawn before the first frame stands in place, its way in already done.
+  useLayoutEffect(() => {
+    if (arrive || opened.current) return;
+    for (const run of root.current?.getAnimations({ subtree: true }) ?? []) {
+      if (run.effect?.getComputedTiming().iterations !== Infinity) run.finish();
+    }
+  });
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      opened.current = true;
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
 
   useEffect(() => {
     const ids = Object.keys(lay.places);

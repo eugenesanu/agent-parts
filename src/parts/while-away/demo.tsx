@@ -75,6 +75,8 @@ const STATES: Record<string, Frame> = {
 
 /** How long the agent takes to put the summary together. */
 const READ_MS = 900;
+/** When a film that starts on the summary opens a list. */
+const OPEN_AFTER = 1000;
 
 function tiersOf(frame: Frame): AwayTier[] {
   if (frame.quiet) return [];
@@ -102,6 +104,7 @@ export function WhileAwayDemo({
   nonce,
   auto,
   frozen = false,
+  from,
 }: {
   /** "play", or one state: "summary", "open", "undone", "waiting", "caught-up", "quiet". */
   view: string;
@@ -111,14 +114,17 @@ export function WhileAwayDemo({
   auto?: string;
   /** True when the state came from ?state=: draw it with no motion, for a picture. A state picked on the stage stays alive. */
   frozen?: boolean;
+  /** The state a gallery card showed still: the film picks up from it. */
+  from?: string;
 }) {
   const state = STATES[view] ?? null;
-  const [frame, setFrame] = useState<Frame>(state ?? START);
-  const shot = `${view}-${nonce}`;
+  const first = state ?? (from ? STATES[from] : undefined) ?? START;
+  const [frame, setFrame] = useState<Frame>(first);
+  const shot = `${view}-${nonce}-${from ?? ''}`;
   const [drawn, setDrawn] = useState(shot);
   if (drawn !== shot) {
     setDrawn(shot);
-    setFrame(state ?? START);
+    setFrame(first);
   }
   const timers = useRef<number[]>([]);
 
@@ -142,12 +148,14 @@ export function WhileAwayDemo({
   useEffect(() => {
     stop();
     if (state) return () => stop();
-    setFrame(START);
-    later(READ_MS, () => patch({ read: true }));
-    if (auto === 'open' || auto === 'undo') later(READ_MS + 1300, () => patch({ open: 'undo' }));
-    if (auto === 'undo') later(READ_MS + 2600, () => undo('tickets'));
+    setFrame(first);
+    if (!first.read) later(READ_MS, () => patch({ read: true }));
+    if (first.open || first.quiet || first.seen) return () => stop();
+    const opens = first.read ? OPEN_AFTER : READ_MS + 1300;
+    if (auto === 'open' || auto === 'undo') later(opens, () => patch({ open: 'undo' }));
+    if (auto === 'undo') later(opens + 1300, () => undo('tickets'));
     return () => stop();
-  }, [state, view, nonce, auto, stop, later, patch, undo]);
+  }, [first, state, view, nonce, auto, stop, later, patch, undo]);
 
   return (
     <WhileAway

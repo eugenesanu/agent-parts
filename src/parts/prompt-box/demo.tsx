@@ -44,6 +44,7 @@ export function PromptBoxDemo({
   auto,
   variant,
   frozen = false,
+  from,
 }: {
   /** "play", or one state: "empty", "typing", "running", "queued". */
   view: string;
@@ -55,15 +56,20 @@ export function PromptBoxDemo({
   variant?: string;
   /** True when the state came from ?state=: draw it with no motion, for a picture. A state picked on the stage stays alive. */
   frozen?: boolean;
+  /** The state a gallery card showed still: the film picks up from it. */
+  from?: string;
 }) {
   const state = STATES[view] ?? null;
-  const [frame, setFrame] = useState<Frame>(state ?? START);
+  // A card that showed the message typed sends it from there.
+  const ready = !state && auto === 'send' && from === 'typing';
+  const first = state ?? (ready ? STATES.typing : START);
+  const [frame, setFrame] = useState<Frame>(first);
   // A new view starts from its own first frame, not from wherever the last one stood.
-  const shot = `${view}-${nonce}`;
+  const shot = `${view}-${nonce}-${from ?? ''}`;
   const [drawn, setDrawn] = useState(shot);
   if (drawn !== shot) {
     setDrawn(shot);
-    setFrame(state ?? START);
+    setFrame(first);
   }
   const timers = useRef<number[]>([]);
   const ids = useRef(10);
@@ -127,7 +133,7 @@ export function PromptBoxDemo({
 
   useEffect(() => {
     clear();
-    setFrame(state ?? START);
+    setFrame(first);
     if (state || auto !== 'send') return clear;
     const type = (from: number, words: string) => {
       [...words].forEach((_, index) => {
@@ -135,13 +141,18 @@ export function PromptBoxDemo({
       });
       return from + words.length * 42;
     };
+    if (ready) {
+      later(1000, () => send(FIRST));
+      later(type(1900, SECOND) + 500, () => send(SECOND));
+      return clear;
+    }
     const typed = type(700, FIRST);
     later(typed + 400, () => setFrame((current) => ({ ...current, files: [FILE] })));
     later(typed + 1400, () => send(FIRST));
     const again = type(typed + 2300, SECOND);
     later(again + 500, () => send(SECOND));
     return clear;
-  }, [state, nonce, auto, clear, later, send]);
+  }, [first, state, ready, nonce, auto, clear, later, send]);
 
   const still = Boolean(state) && frozen;
 

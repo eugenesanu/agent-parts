@@ -74,6 +74,7 @@ export function ThinkingLineDemo({
   nonce,
   auto,
   frozen = false,
+  from,
 }: {
   /** "play", or one state: "thinking", "open", "done", "trail", "stopped". */
   view: string;
@@ -83,17 +84,22 @@ export function ThinkingLineDemo({
   auto?: string;
   /** True when the state came from ?state=: draw it with no motion, for a picture. A state picked on the stage stays alive. */
   frozen?: boolean;
+  /** The state a gallery card showed still: the film picks up from it. */
+  from?: string;
 }) {
   const state = STATES[view] ?? null;
-  const [frame, setFrame] = useState<Frame>(state ?? START);
-  const [agent, setAgent] = useState(Boolean(state));
+  // Only a thinking state lies on the film's clock, so only one can be picked up mid-way.
+  const start = !state && from && STATES[from]?.status === 'thinking' ? STATES[from] : undefined;
+  const first = state ?? start ?? START;
+  const [frame, setFrame] = useState<Frame>(first);
+  const [agent, setAgent] = useState(first !== START);
   // A new view starts from its own first frame, not from wherever the last one stood.
-  const run = `${view}-${nonce}`;
+  const run = `${view}-${nonce}-${from ?? ''}`;
   const [drawn, setDrawn] = useState(run);
   if (drawn !== run) {
     setDrawn(run);
-    setFrame(state ?? START);
-    setAgent(Boolean(state));
+    setFrame(first);
+    setAgent(first !== START);
   }
   const timers = useRef<number[]>([]);
 
@@ -114,9 +120,13 @@ export function ThinkingLineDemo({
       setAgent(true);
       return clear;
     }
-    const later = (ms: number, run: () => void) => timers.current.push(window.setTimeout(run, ms));
-    setFrame(START);
-    setAgent(false);
+    // Picked up from a still, the clock starts where that still stands and what came before it is skipped.
+    const skip = start ? LEAD + start.seconds * 1000 : 0;
+    const later = (ms: number, run: () => void) => {
+      if (ms > skip) timers.current.push(window.setTimeout(run, ms - skip));
+    };
+    setFrame(first);
+    setAgent(Boolean(start));
     later(LEAD, () => setAgent(true));
     PLAN.forEach((step, index) => {
       later(LEAD + step.at, () => setFrame((current) => ({ ...current, reached: index + 1 })));
@@ -131,7 +141,7 @@ export function ThinkingLineDemo({
     }
     if (auto === 'stop') later(LEAD + 4400, stop);
     return clear;
-  }, [state, nonce, auto, clear, stop]);
+  }, [first, start, state, nonce, auto, clear, stop]);
 
   const still = Boolean(state) && frozen;
 

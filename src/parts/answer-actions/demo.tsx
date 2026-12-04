@@ -62,6 +62,7 @@ export function AnswerActionsDemo({
   nonce,
   auto,
   frozen = false,
+  from,
 }: {
   /** "play", or one state: "resting", "liked", "asking", "retried". */
   view: string;
@@ -71,18 +72,21 @@ export function AnswerActionsDemo({
   auto?: string;
   /** True when the state came from ?state=: draw it with no motion, for a picture. A state picked on the stage stays alive. */
   frozen?: boolean;
+  /** The state a gallery card showed still: the film picks up from it. */
+  from?: string;
 }) {
   const state = STATES[view] ?? null;
-  const [frame, setFrame] = useState<Frame>(state ?? START);
+  const first = state ?? (from ? STATES[from] : undefined) ?? START;
+  const [frame, setFrame] = useState<Frame>(first);
   // The server can be done a moment before the last words are out. The actions wait for the words.
-  const [settled, setSettled] = useState(Boolean(state));
+  const [settled, setSettled] = useState(first.done);
   // A new view starts from its own first frame, not from wherever the last one stood.
-  const shot = `${view}-${nonce}`;
+  const shot = `${view}-${nonce}-${from ?? ''}`;
   const [drawn, setDrawn] = useState(shot);
   if (drawn !== shot) {
     setDrawn(shot);
-    setFrame(state ?? START);
-    setSettled(Boolean(state));
+    setFrame(first);
+    setSettled(first.done);
   }
   // The latest frame, for the timers: they read it here and write through put, never inside a state update.
   const now = useRef(frame);
@@ -126,6 +130,20 @@ export function AnswerActionsDemo({
     [],
   );
 
+  /** The recording's press, once the answer is whole. A thumbs down already given goes straight to a reason. */
+  const act = useCallback(
+    (todo: string | undefined) => {
+      if (todo === 'copy') later(1100, () => press('.aa-btn', 0));
+      if (todo === 'retry') later(1100, () => press('.aa-retry'));
+      if (todo === 'down' && now.current.asking) later(1100, () => press('.aa-chip', 1));
+      else if (todo === 'down') {
+        later(1100, () => press('.aa-btn[aria-expanded]'));
+        later(2700, () => press('.aa-chip', 1));
+      }
+    },
+    [later, press],
+  );
+
   /** Lets the newest try arrive, piece by piece. Once it is whole, the recording presses its button. */
   const pump = useCallback(() => {
     const frame = now.current;
@@ -134,19 +152,14 @@ export function AnswerActionsDemo({
       put({ ...frame, done: true });
       const todo = plan.current;
       plan.current = undefined;
-      if (todo === 'copy') later(1100, () => press('.aa-btn', 0));
-      if (todo === 'retry') later(1100, () => press('.aa-retry'));
-      if (todo === 'down') {
-        later(1100, () => press('.aa-btn[aria-expanded]'));
-        later(2700, () => press('.aa-chip', 1));
-      }
+      act(todo);
       return;
     }
     later(EVERY, () => {
       put({ ...now.current, arrived: Math.min(whole, now.current.arrived + PIECE) });
       again.current();
     });
-  }, [later, press, put]);
+  }, [act, later, put]);
   const again = useRef(pump);
   useEffect(() => {
     again.current = pump;
@@ -163,11 +176,16 @@ export function AnswerActionsDemo({
 
   useEffect(() => {
     clear();
-    put(state ?? START);
-    plan.current = state ? undefined : auto;
-    if (!state) later(LEAD, pump);
+    put(first);
+    plan.current = undefined;
+    if (state) return clear;
+    if (first.done) act(auto);
+    else {
+      plan.current = auto;
+      later(LEAD, pump);
+    }
     return clear;
-  }, [state, nonce, auto, clear, later, put, pump]);
+  }, [first, state, nonce, auto, clear, later, put, pump, act]);
 
   const still = Boolean(state) && frozen;
   const newest = frame.shown === frame.versions;

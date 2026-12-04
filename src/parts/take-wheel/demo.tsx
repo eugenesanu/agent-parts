@@ -26,6 +26,8 @@ const LETTER = 34;
 const REST = 520;
 /** A recording: when it takes over, types, signs in and hands back. */
 const TAKE_AT = 1500;
+/** The same, when the film starts with the agent already stopped at the sign-in. */
+const TAKE_SOON = 900;
 const TYPE_AT = 900;
 const SIGN_AT = 900;
 const BACK_AT = 1100;
@@ -149,6 +151,7 @@ export function TakeTheWheelDemo({
   nonce,
   auto,
   frozen = false,
+  from,
 }: {
   /** "play", or one state: "driving", "asking", "yours", "back", "done". */
   view: string;
@@ -158,15 +161,18 @@ export function TakeTheWheelDemo({
   auto?: string;
   /** True when the state came from ?state=: draw it with no motion, for a picture. A state picked on the stage stays alive. */
   frozen?: boolean;
+  /** The state a gallery card showed still: the film picks up from it. */
+  from?: string;
 }) {
   const state = STATES[view] ?? null;
-  const [frame, setFrame] = useState<Frame>(state ?? START);
+  const first = state ?? (from ? STATES[from] : undefined) ?? START;
+  const [frame, setFrame] = useState<Frame>(first);
   // A new view starts from its own first frame, not from wherever the last one stood.
-  const shot = `${view}-${nonce}`;
+  const shot = `${view}-${nonce}-${from ?? ''}`;
   const [drawn, setDrawn] = useState(shot);
   if (drawn !== shot) {
     setDrawn(shot);
-    setFrame(state ?? START);
+    setFrame(first);
   }
   // The latest frame, for the timers: they read it here and write through put, never inside a state update.
   const now = useRef(frame);
@@ -261,15 +267,16 @@ export function TakeTheWheelDemo({
 
   useEffect(() => {
     clear();
-    put(state ?? START);
+    put(first);
     if (state) return clear;
-    later(REST + 300, drive);
+    if (first.state === 'agent') later(REST + 300, drive);
     if (auto !== 'take') return clear;
+    const stopped = first.state === 'asking';
     // A recording waits for the stop, then does what a person would: take over, type, sign in, hand back.
     const watch = window.setInterval(() => {
       if (now.current.state !== 'asking') return;
       window.clearInterval(watch);
-      later(TAKE_AT, () => {
+      later(stopped ? TAKE_SOON : TAKE_AT, () => {
         take();
         const type = () => {
           const code = now.current.form.code + 1;
@@ -287,7 +294,7 @@ export function TakeTheWheelDemo({
       window.clearInterval(watch);
       clear();
     };
-  }, [state, nonce, auto, clear, later, put, drive, take, setCode, signIn, handBack]);
+  }, [first, state, nonce, auto, clear, later, put, drive, take, setCode, signIn, handBack]);
 
   return (
     <TakeTheWheel

@@ -110,6 +110,8 @@ const STILLS: Record<StepId, World> = {
 
 /** The step a card of the flow rests on. */
 const TILE_STEP: StepId = 'review';
+/** How long the first press waits when a card's film picks up from its still: the screen has been read already. */
+const PICK_UP_MS = 1200;
 
 /** How long the agent looks at each rule while it checks, and how long it takes to turn to the next sheet. */
 const LOOK_MS = 560;
@@ -483,7 +485,7 @@ function Mark() {
  * The agent checks the set rule by rule, each verdict lands on its place on the sheet, the reviewer changes one the
  * agent got wrong, and one press sends the notes. It plays by itself; a press inside the app hands it to the person.
  * `lead` and `aside` are the site's own ends of the top strip. With `tile` it draws only the app, as a picture for a
- * card: still on one step, and playing from the start while `playing` is on.
+ * card: still on one step, and playing on from that step while `playing` is on.
  */
 export function PlanCheckFlow({
   lead,
@@ -508,6 +510,8 @@ export function PlanCheckFlow({
   const timers = useRef<Map<string, number[]>>(new Map());
   const frame = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
+  // True from the moment a card starts to play until its first press.
+  const pickedUp = useRef(false);
   const panel = useId();
 
   const put = (next: World) => {
@@ -579,15 +583,29 @@ export function PlanCheckFlow({
     }
   }, [tile]);
 
-  // On a card: at rest it is a still of one step; under the pointer the film runs from the start.
+  // On a card: at rest it is a still of one step; under the pointer the film picks up from that still as it stands,
+  // with the rule it shows still open, and goes on from there.
   useEffect(() => {
     if (!tile) return;
     stop();
-    if (playing) put(CHECK_START);
     setFilm(true);
     setStill(!playing);
-    setRun((last) => ({ step: playing ? 'check' : TILE_STEP, nonce: last.nonce + 1 }));
+    pickedUp.current = playing;
+    if (!playing) setRun((last) => ({ step: TILE_STEP, nonce: last.nonce + 1 }));
   }, [tile, playing]);
+
+  // The parts' own ways in were held while the card stood still; letting go of the still must not play them now,
+  // and a card that comes to rest shows its still as it first stood, with the list back at its top.
+  useLayoutEffect(() => {
+    if (!tile) return;
+    if (still) {
+      list.current?.scrollTo({ top: 0 });
+      return;
+    }
+    for (const run of frame.current?.getAnimations({ subtree: true }) ?? []) {
+      if (run instanceof CSSAnimation && run.effect?.getComputedTiming().iterations !== Infinity) run.finish();
+    }
+  }, [tile, still]);
 
   useEffect(() => {
     stop();
@@ -595,7 +613,7 @@ export function PlanCheckFlow({
       put(STILLS[run.step]);
       return;
     }
-    enterRef.current(run.step);
+    if (!pickedUp.current) enterRef.current(run.step);
     return () => stop();
   }, [run, still]);
 
@@ -626,12 +644,16 @@ export function PlanCheckFlow({
   const cueWait = cue?.wait ?? 0;
   useEffect(() => {
     if (!cueKey) return;
-    const timer = window.setTimeout(() => {
-      const next = cueNow.current;
-      if (!next || next.key !== cueKey) return;
-      if (next.press) frame.current?.querySelector<HTMLButtonElement>(next.press)?.click();
-      next.run?.();
-    }, cueWait);
+    const timer = window.setTimeout(
+      () => {
+        const next = cueNow.current;
+        if (!next || next.key !== cueKey) return;
+        pickedUp.current = false;
+        if (next.press) frame.current?.querySelector<HTMLButtonElement>(next.press)?.click();
+        next.run?.();
+      },
+      pickedUp.current ? Math.min(cueWait, PICK_UP_MS) : cueWait,
+    );
     return () => window.clearTimeout(timer);
   }, [cueKey, cueWait]);
 
@@ -664,11 +686,12 @@ export function PlanCheckFlow({
     patch({ sheet: id, open: open?.sheet === id ? open.id : null, aim: now.current.aim + 1 });
   };
 
-  // An opened rule ends up fully in view in the list, once it has made its room.
+  // An opened rule ends up fully in view in the list, once it has made its room. A card that picks up from its still
+  // leaves the list where the still had it.
   useEffect(() => {
     const id = world.open;
     const pane = list.current;
-    if (!id || !pane || still) return;
+    if (!id || !pane || still || pickedUp.current) return;
     const timer = window.setTimeout(() => {
       const row = pane.querySelector<HTMLElement>(`[data-rule="${id}"]`);
       if (!row || pane.scrollHeight <= pane.clientHeight) return;

@@ -32,6 +32,8 @@ export interface UndoWindowProps {
   still?: boolean;
   /** Seconds left in a still picture. */
   stillAt?: number;
+  /** Seconds left when the first window opens, for a demo that picks up part way through. A Redo still opens it full. */
+  startAt?: number;
   words?: Partial<typeof WORDS>;
 }
 
@@ -62,11 +64,14 @@ export function UndoWindow({
   quiet = false,
   still = false,
   stillAt,
+  startAt,
   words: ownWords,
 }: UndoWindowProps) {
   const words = { ...WORDS, ...ownWords };
   const full = seconds * 1000;
-  const [left, setLeft] = useState(still && stillAt !== undefined ? stillAt * 1000 : full);
+  const [left, setLeft] = useState(
+    still && stillAt !== undefined ? stillAt * 1000 : !still && startAt !== undefined ? startAt * 1000 : full,
+  );
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const keep = useRef(onKeep);
@@ -87,10 +92,13 @@ export function UndoWindow({
     if (gone && key.current === document.activeElement) status.current?.focus({ preventScroll: true });
   }, [gone]);
 
-  // A new window starts full: the first one, and each one a Redo opens.
+  // A window that opens later starts full: each one a Redo opens, one a picture comes back to life in, a new length.
+  const live = counting && !still;
+  const was = useRef({ live, full });
   useEffect(() => {
-    if (counting && !still) setLeft(full);
-  }, [counting, still, full]);
+    if (live && (!was.current.live || was.current.full !== full)) setLeft(full);
+    was.current = { live, full };
+  }, [live, full]);
 
   // The clock stops while the pointer or the keyboard is on the bar, so nobody loses the window while reading.
   useEffect(() => {

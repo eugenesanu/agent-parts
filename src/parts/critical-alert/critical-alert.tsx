@@ -52,6 +52,8 @@ export interface CriticalAlertProps {
   still?: boolean;
   /** Seconds left on the clock in a still picture. */
   stillAt?: number;
+  /** Seconds left when the clock starts, for a demo that picks up part way through. */
+  startAt?: number;
   /** Draws the held key part-way, from 0 to 1, until it is touched: for a picture. */
   heldAt?: number;
 }
@@ -234,11 +236,14 @@ export function CriticalAlert({
   words: ownWords,
   still = false,
   stillAt,
+  startAt,
   heldAt,
 }: CriticalAlertProps) {
   const words = { ...WORDS, ...ownWords };
   const full = seconds * 1000;
-  const [left, setLeft] = useState(still && stillAt !== undefined ? stillAt * 1000 : full);
+  const [left, setLeft] = useState(
+    still && stillAt !== undefined ? stillAt * 1000 : !still && startAt !== undefined ? startAt * 1000 : full,
+  );
   const page = useRef(onPage);
   useLayoutEffect(() => {
     page.current = onPage;
@@ -249,10 +254,13 @@ export function CriticalAlert({
   const mine = state === 'taken' && !owner;
   const resolved = state === 'resolved';
 
-  // A new clock starts full.
+  // A clock that starts later starts full, as does one a picture comes back to life in, or one given a new length.
+  const live = counting && !still;
+  const was = useRef({ live, full });
   useEffect(() => {
-    if (counting && !still) setLeft(full);
-  }, [counting, still, full]);
+    if (live && (!was.current.live || was.current.full !== full)) setLeft(full);
+    was.current = { live, full };
+  }, [live, full]);
 
   // The clock does not stop for a pointer that rests on the card: reading an alert is not answering it.
   useEffect(() => {

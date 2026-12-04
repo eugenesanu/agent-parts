@@ -244,6 +244,8 @@ export interface DemoProps {
   auto?: string;
   /** The id of the staging picked on the stage, for a part that has more than one. */
   variant?: string;
+  /** On a gallery card that starts to play: the state it showed still. The film picks up from there, so nothing jumps. */
+  from?: string;
 }
 
 export interface Part {
@@ -346,7 +348,7 @@ export const PARTS: Record<string, Part> = {
       'On a narrow card the photo stands over the form.',
     ],
     stage: 720,
-    tile: { view: 'filled', auto: 'read', variant: 'tile', top: true },
+    tile: { view: 'filled', auto: 'check', variant: 'tile', top: true },
   },
   'fill-from-a-file': {
     name: 'Fill from a file',
@@ -377,7 +379,7 @@ export const PARTS: Record<string, Part> = {
       'On a narrow card the file stands over the form, as a strip that scrolls to the words.',
     ],
     stage: 720,
-    tile: { view: 'filled', auto: 'fill', variant: 'tile', top: true },
+    tile: { view: 'filled', auto: 'check', variant: 'tile', top: true },
   },
   'show-the-math': {
     name: 'Show the math',
@@ -483,7 +485,7 @@ export const PARTS: Record<string, Part> = {
       'On a narrow card the margin goes, and the open note stands over the foot of the pages.',
     ],
     stage: 700,
-    tile: { view: 'answered', auto: 'ask', variant: 'tile', top: true },
+    tile: { view: 'answered', auto: 'note', variant: 'tile', top: true },
   },
   'run-timeline': {
     name: 'Run timeline',
@@ -630,7 +632,7 @@ export const PARTS: Record<string, Part> = {
       'Stopped or cut off, it keeps what arrived and offers one way on: “Continue” or “Try again”.',
       'Is read out by a screen reader once, when the answer is complete, not word by word.',
     ],
-    tile: { view: 'done', auto: 'scroll', top: true, scale: 0.84 },
+    tile: { view: 'streaming', auto: 'scroll', top: true, scale: 0.84 },
   },
   'tool-call': {
     name: 'Tool call',
@@ -1131,7 +1133,7 @@ export const PARTS: Record<string, Part> = {
       'Takes the job back with one line on what the person did.',
       'Says plainly when nobody is online and when the team will reply, and leaves it for them.',
     ],
-    tile: { view: 'joined', auto: 'handoff', top: true, scale: 0.8, wide: 420 },
+    tile: { view: 'brief', auto: 'handoff', top: true, scale: 0.8, wide: 420 },
   },
   'tool-permissions': {
     name: 'Tool permissions',
@@ -1661,7 +1663,7 @@ export const PARTS: Record<string, Part> = {
       'Makes a new version at the end when an older one is edited, so nothing is overwritten.',
       'Steps the versions with Left and Right from the keyboard, and says “Version 2 of 3” once to a screen reader.',
     ],
-    tile: { view: 'versions', auto: 'edit' },
+    tile: { view: 'versions', auto: 'switch' },
   },
   'failed-answer': {
     name: 'Failed answer',

@@ -43,6 +43,11 @@ interface Frame {
 }
 
 const START: Frame = { done: 0, now: 'running' };
+/** When the step asks, and when a recording answers each question. */
+const ASK_AT = 1800;
+const ANSWER_AT = [3600, 5400];
+/** A film that starts on the question answers it this soon. */
+const ANSWER_ASKED_AT = 1300;
 
 const STATES: Record<string, Frame & { given?: Record<string, string> }> = {
   running: START,
@@ -67,6 +72,7 @@ export function PlanDemo({
   nonce,
   auto,
   frozen = false,
+  from,
 }: {
   /** "play", or one state: "running", "asking", "second", "resumed", "done". */
   view: string;
@@ -76,15 +82,19 @@ export function PlanDemo({
   auto?: string;
   /** True when the state came from ?state=: draw it with no motion, for a picture. A state picked on the stage stays alive. */
   frozen?: boolean;
+  /** The state a gallery card showed still: the film picks up from it. */
+  from?: string;
 }) {
   const state = STATES[view] ?? null;
-  const [frame, setFrame] = useState<Frame>(state ?? START);
+  const asked = from === 'asking';
+  const first = state ?? (asked ? STATES.asking : START);
+  const [frame, setFrame] = useState<Frame>(first);
   // A new view starts from its own first frame, not from wherever the last one stood.
-  const shot = `${view}-${nonce}`;
+  const shot = `${view}-${nonce}-${from ?? ''}`;
   const [drawn, setDrawn] = useState(shot);
   if (drawn !== shot) {
     setDrawn(shot);
-    setFrame(state ?? START);
+    setFrame(first);
   }
   const timers = useRef<number[]>([]);
   const stage = useRef<HTMLDivElement>(null);
@@ -111,16 +121,16 @@ export function PlanDemo({
 
   useEffect(() => {
     clear();
-    setFrame(state ?? START);
+    setFrame(first);
     if (state) return clear;
-    later(1800, () => setFrame({ done: 1, now: 'waiting' }));
+    const skipped = asked ? ANSWER_AT[0] - ANSWER_ASKED_AT : 0;
+    if (!asked) later(ASK_AT, () => setFrame({ done: 1, now: 'waiting' }));
     if (auto === 'answer') {
       const press = () => stage.current?.querySelector<HTMLButtonElement>('.pl-choice')?.click();
-      later(3600, press);
-      later(5400, press);
+      ANSWER_AT.forEach((at) => later(at - skipped, press));
     }
     return clear;
-  }, [state, nonce, auto, clear, later]);
+  }, [first, state, asked, nonce, auto, clear, later]);
 
   return (
     <div ref={stage} style={{ display: 'contents' }}>

@@ -53,6 +53,10 @@
 .mmd[data-still='true'] * {
   animation: none !important;
 }
+/* A card that showed the menu open plays on from it: the menu is already there, so it does not grow in again. */
+.mmd[data-opened='true'] .mm-menu[data-open='true'] {
+  animation: none;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .mmd * {

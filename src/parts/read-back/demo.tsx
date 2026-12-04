@@ -26,6 +26,8 @@ const ANSWER_AT = 900;
 const WORD_MS = 260;
 const SETTLE_MS = 600;
 const TAP_AT = 1700;
+/** The tap, when the film starts with the yes already heard. */
+const TAP_SOON = 1200;
 
 type Answer = 'yes' | 'no';
 
@@ -56,6 +58,7 @@ export function ReadBackDemo({
   nonce,
   auto,
   frozen = false,
+  from,
 }: {
   /** "play", or one state: "reading", "listening", "heard-yes", "held", "sent", "cancelled". */
   view: string;
@@ -65,16 +68,19 @@ export function ReadBackDemo({
   auto?: string;
   /** True when the state came from ?state=: draw it with no motion, for a picture. A state picked on the stage stays alive. */
   frozen?: boolean;
+  /** The state a gallery card showed still: the film picks up from it. */
+  from?: string;
 }) {
   const state = STATES[view] ?? null;
-  const [frame, setFrame] = useState<Frame>(state ?? START);
+  const first = state ?? (from ? STATES[from] : undefined) ?? START;
+  const [frame, setFrame] = useState<Frame>(first);
   // A new view starts from its own first frame, not from wherever the last one stood. The recording can arrive after the
   // line is out (at once under reduced motion), so it starts a new telling too.
-  const shot = `${view}-${nonce}-${auto ?? ''}`;
+  const shot = `${view}-${nonce}-${auto ?? ''}-${from ?? ''}`;
   const [drawn, setDrawn] = useState(shot);
   if (drawn !== shot) {
     setDrawn(shot);
-    setFrame(state ?? START);
+    setFrame(first);
   }
   // The latest frame, for the timers: they read it here and write through put, never inside a state update.
   const now = useRef(frame);
@@ -130,9 +136,11 @@ export function ReadBackDemo({
 
   useEffect(() => {
     clear();
-    put(state ?? START);
+    put(first);
+    // A card's still may already have heard the yes: then the film goes straight to the tap.
+    if (!state && first.state === 'heard-yes' && auto === 'confirm') later(TAP_SOON, () => press(ACT));
     return clear;
-  }, [state, nonce, auto, clear, put]);
+  }, [first, state, nonce, auto, clear, put, later, press]);
 
   const decide = (to: ReadBackState) => {
     const at = now.current.state;

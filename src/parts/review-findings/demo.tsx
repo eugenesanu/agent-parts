@@ -58,6 +58,8 @@ const CARD_AT = SAY_AT + Math.ceil(OPENING.length / TYPE_CHARS) * TYPE_MS + 260;
 /** How long one fix takes, in ms, and the beat between the press and the first fix. */
 const FIX_MS = 1250;
 const START_MS = 460;
+/** When a film that starts on the card presses its key. */
+const PRESS_AFTER = 1200;
 
 interface Frame {
   /** How far the chat has come: 0 the request, 1 the agent's line, 2 the card. */
@@ -121,6 +123,7 @@ export function ReviewFindingsDemo({
   nonce,
   auto,
   frozen = false,
+  from,
 }: {
   /** "play", or one state: "choosing", "picked", "fixing", "stopped", "done". */
   view: string;
@@ -130,15 +133,19 @@ export function ReviewFindingsDemo({
   auto?: string;
   /** True when the state came from ?state=: draw it with no motion, for a picture. A state picked on the stage stays alive. */
   frozen?: boolean;
+  /** The state a gallery card showed still: the film picks up from it. */
+  from?: string;
 }) {
   const state = STATES[view] ?? null;
-  const [frame, setFrame] = useState<Frame>(state ?? START);
+  const start = state ? undefined : from ? STATES[from] : undefined;
+  const first = state ?? start ?? START;
+  const [frame, setFrame] = useState<Frame>(first);
   // A new view starts from its own first frame, not from wherever the last one stood.
-  const shot = `${view}-${nonce}`;
+  const shot = `${view}-${nonce}-${from ?? ''}`;
   const [drawn, setDrawn] = useState(shot);
   if (drawn !== shot) {
     setDrawn(shot);
-    setFrame(state ?? START);
+    setFrame(first);
   }
   // The latest frame, for the timers: they read it here and write through put, never inside a state update.
   const now = useRef(frame);
@@ -200,32 +207,36 @@ export function ReviewFindingsDemo({
 
   useEffect(() => {
     clear();
-    put(state ?? START);
+    put(first);
     if (state) return clear;
-    later(SAY_AT, () => put({ ...now.current, step: 1 }));
-    later(CARD_AT, () => put({ ...now.current, step: 2 }));
-    if (auto) {
+    if (!start) {
+      later(SAY_AT, () => put({ ...now.current, step: 1 }));
+      later(CARD_AT, () => put({ ...now.current, step: 2 }));
+    }
+    if (auto && first.phase === 'choosing') {
       const press = () => stage.current?.querySelector<HTMLButtonElement>('.rf-key')?.click();
-      later(CARD_AT + 2400, press);
-      if (auto === 'stop') later(CARD_AT + 2400 + START_MS + FIX_MS * 2 + 300, press);
+      const pressAt = start ? PRESS_AFTER : CARD_AT + 2400;
+      later(pressAt, press);
+      if (auto === 'stop') later(pressAt + START_MS + FIX_MS * 2 + 300, press);
     }
     return clear;
-  }, [state, nonce, auto, clear, later, put]);
+  }, [first, start, state, nonce, auto, clear, later, put]);
 
   const still = Boolean(state) && frozen;
+  const shown = state ?? start;
   const findings = FINDINGS.map((finding) => ({ ...finding, state: frame.states[finding.id] }));
 
   return (
     <div ref={stage} className="rfd" data-still={still}>
       <div className="rfd-user">Review my branch before I merge</div>
-      {frame.step >= 1 && <Typed key={`open-${shot}`} text={OPENING} instant={Boolean(state)} />}
+      {frame.step >= 1 && <Typed key={`open-${shot}`} text={OPENING} instant={Boolean(shown)} />}
       {frame.step >= 2 && (
         <ReviewFindings
           key={shot}
           findings={findings}
           phase={frame.phase}
-          defaultSelected={state?.picked}
-          defaultOpen={state?.open}
+          defaultSelected={shown?.picked}
+          defaultOpen={shown?.open}
           onApply={apply}
           onStop={stop}
           onReview={() => undefined}

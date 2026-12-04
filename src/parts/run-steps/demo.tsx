@@ -64,12 +64,15 @@ const STILLS: Record<string, Frame> = {
 };
 
 const START: Frame = { steps: PLAN, status: 'running', summary: 'Starting' };
+/** When a film that starts on the failure presses its button. */
+const PRESS_RESUMED_AT = 1300;
 
 export function RunStepsDemo({
   view,
   nonce,
   auto,
   frozen = false,
+  from,
 }: {
   /** "play", or one state drawn still: "running", "needs-you", "done", "skipped". */
   view: string;
@@ -79,9 +82,12 @@ export function RunStepsDemo({
   auto?: string;
   /** True when the state came from ?state=: draw it with no motion, for a picture. A state picked on the stage stays alive. */
   frozen?: boolean;
+  /** The state a gallery card showed still: the film picks up from it. */
+  from?: string;
 }) {
   const stillFrame = STILLS[view] ?? null;
-  const [frame, setFrame] = useState<Frame>(stillFrame ?? START);
+  const resumed = (from ? STILLS[from] : undefined) ?? null;
+  const [frame, setFrame] = useState<Frame>(stillFrame ?? resumed ?? START);
   const timers = useRef<number[]>([]);
 
   const clear = useCallback(() => {
@@ -147,6 +153,15 @@ export function RunStepsDemo({
       return clear;
     }
 
+    if (resumed) {
+      setFrame(resumed);
+      if (resumed.status === 'needs-you') {
+        if (auto === 'retry') later(PRESS_RESUMED_AT, retry);
+        if (auto === 'skip') later(PRESS_RESUMED_AT, skip);
+      }
+      return clear;
+    }
+
     setFrame(START);
     later(650, () => {
       patch('read', { status: 'running', detail: 'Reading 1 of 42' }, { summary: 'Step 1 of 4' });
@@ -163,11 +178,11 @@ export function RunStepsDemo({
     if (auto === 'retry') later(9600, retry);
     if (auto === 'skip') later(9600, skip);
     return clear;
-  }, [stillFrame, nonce, auto, clear, countUp, later, patch, retry, skip]);
+  }, [stillFrame, resumed, nonce, auto, clear, countUp, later, patch, retry, skip]);
 
   return (
     <RunSteps
-      key={`${view}-${nonce}`}
+      key={`${view}-${nonce}-${from ?? ''}`}
       title={TITLE}
       steps={frame.steps}
       status={frame.status}
@@ -175,6 +190,7 @@ export function RunStepsDemo({
       onRetry={retry}
       onSkip={skip}
       still={Boolean(stillFrame) && frozen}
+      instant={Boolean(resumed)}
     />
   );
 }

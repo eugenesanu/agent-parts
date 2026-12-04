@@ -59,6 +59,7 @@ export function ReplyLineDemo({
   auto,
   frozen = false,
   variant,
+  from,
 }: {
   /** "play", or one state: "answer", "selected", "quoted", "sent", "jump". */
   view: string;
@@ -70,12 +71,16 @@ export function ReplyLineDemo({
   frozen?: boolean;
   /** "tile": a shorter chat, for the card on the parts page. */
   variant?: string;
+  /** The state a gallery card showed still: the film picks up from it. */
+  from?: string;
 }) {
   const state = STATES[view] ?? null;
-  const first = state ?? (auto === 'jump' ? BOTH : START);
+  // A card that showed the reply half written finishes it and sends.
+  const quoted = !state && auto === 'reply' && from === 'quoted';
+  const first = state ?? (quoted ? STATES.quoted : auto === 'jump' ? BOTH : START);
   const [frame, setFrame] = useState<Frame>(first);
   // A new view starts from its own first frame, not from wherever the last one stood.
-  const shot = `${view}-${nonce}-${auto ?? ''}`;
+  const shot = `${view}-${nonce}-${auto ?? ''}-${from ?? ''}`;
   const [drawn, setDrawn] = useState(shot);
   if (drawn !== shot) {
     setDrawn(shot);
@@ -179,15 +184,23 @@ export function ReplyLineDemo({
   useEffect(() => {
     clear();
     put(first);
-    plan.current = state ? undefined : auto;
+    plan.current = state || quoted ? undefined : auto;
     document.getSelection()?.removeAllRanges();
+    if (quoted) {
+      const kept = first.draft?.length ?? 0;
+      FOLLOW.slice(kept)
+        .split('')
+        .forEach((_, index) => later(600 + index * KEY_MS, () => typeInto(FOLLOW.slice(0, kept + index + 1))));
+      later(600 + (FOLLOW.length - kept) * KEY_MS + 700, () => press('.rl-send'));
+      return clear;
+    }
     // A state picked on the stage stays alive: an answer it caught halfway goes on. A picture from ?state= stays put.
     if (!(state && frozen) && auto !== 'jump') {
       typer.current = window.setTimeout(() => again.current(), state ? 300 : LEAD);
     }
     if (!state && auto === 'jump') later(1400, () => press('.rl-strip'));
     return clear;
-  }, [first, state, frozen, nonce, auto, clear, later, press, put]);
+  }, [first, state, quoted, frozen, nonce, auto, clear, later, press, put, typeInto]);
 
   const still = Boolean(state) && frozen;
 

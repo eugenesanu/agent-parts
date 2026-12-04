@@ -131,6 +131,7 @@ export function PartCard({ slug, view }: { slug: string; view?: string }) {
               view={playing ? 'play' : (view ?? tile.view)}
               nonce={nonce}
               auto={playing ? tile.auto : undefined}
+              from={playing ? (view ?? tile.view) : undefined}
               variant={tile.variant}
               frozen={!playing}
             />

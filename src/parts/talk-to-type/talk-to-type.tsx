@@ -67,7 +67,7 @@ export interface TalkToTypeProps {
   placeholder?: string;
   /** Draws one moment with no motion and no clock, for a picture or a docs page. */
   still?: boolean;
-  /** In a still picture: how many seconds it has listened. */
+  /** How many seconds it has listened when it is drawn: a still picture shows that moment, a live box goes on from it. */
   stillAt?: number;
   words?: Partial<typeof WORDS>;
 }
@@ -150,7 +150,24 @@ const grainAt = (index: number) => 0.7 + 0.3 * Math.abs((Math.sin(index * 12.989
  * the voice is now, times where the swell is, times a grain of its own that keeps changing. Silence lays the whole
  * ribbon down to the line. One animation frame loop writes each bar's transform: React draws nothing again.
  */
-const Ribbon = memo(function Ribbon({ live, still, level }: { live: boolean; still: boolean; level?: () => number }) {
+/** How long a box drawn mid-take takes to ease from the still picture's ribbon into the live one. */
+const WARM_MS = 400;
+
+/** The edge bar a still picture shows. */
+const stillEdge = (index: number, count: number) => 0.8 * swell(index / (count - 1), 3.2) * grainAt(index);
+
+const Ribbon = memo(function Ribbon({
+  live,
+  still,
+  level,
+  at,
+}: {
+  live: boolean;
+  still: boolean;
+  level?: () => number;
+  /** Seconds it has already listened: past 0 it starts from the still picture's ribbon, not from silence. */
+  at: number;
+}) {
   const strip = useRef<HTMLSpanElement>(null);
   const [count, setCount] = useState(76);
   const reading = useRef(level);
@@ -171,9 +188,7 @@ const Ribbon = memo(function Ribbon({ live, still, level }: { live: boolean; sti
   useLayoutEffect(() => {
     if (!still || !strip.current) return;
     const bars = strip.current.children as HTMLCollectionOf<HTMLElement>;
-    for (let index = 0; index < bars.length; index++) {
-      setEdgeBar(bars[index], 0.8 * swell(index / (bars.length - 1), 3.2) * grainAt(index));
-    }
+    for (let index = 0; index < bars.length; index++) setEdgeBar(bars[index], stillEdge(index, bars.length));
   }, [still, count]);
 
   useEffect(() => {
@@ -183,12 +198,14 @@ const Ribbon = memo(function Ribbon({ live, still, level }: { live: boolean; sti
     const aim = grain.slice();
     const calm = reducedMotion();
     const started = performance.now();
+    const warm = at > 0;
     let rolled = started;
-    let loud = 0;
+    // Mid-take the voice is already up, as loud as the still picture draws it.
+    let loud = warm ? 0.33 : 0;
     let frame = 0;
-    for (let index = 0; index < bars.length; index++) setEdgeBar(bars[index], 0);
+    for (let index = 0; index < bars.length; index++) setEdgeBar(bars[index], warm ? stillEdge(index, bars.length) : 0);
     const tick = (now: number) => {
-      const heard = reading.current?.() ?? madeUpVoice((now - started) / 1000);
+      const heard = reading.current?.() ?? madeUpVoice(at + (now - started) / 1000);
       // Quick to rise with the voice, slower to settle, so a word swells and a pause lays it down.
       loud += (heard - loud) * (heard > loud ? 0.35 : 0.08);
       // A voice is mostly quiet in level terms: lifted, an ordinary word fills most of the strip where the swell is. The
@@ -198,16 +215,21 @@ const Ribbon = memo(function Ribbon({ live, still, level }: { live: boolean; sti
         rolled = now;
         for (let index = 0; index < aim.length; index++) aim[index] = 0.6 + Math.random() * 0.4;
       }
-      const seconds = calm ? 3.2 : (now - started) / 1000;
+      const seconds = calm ? 3.2 : (warm ? 3.2 : 0) + (now - started) / 1000;
+      const blend = warm ? Math.min(1, (now - started) / WARM_MS) : 1;
       for (let index = 0; index < bars.length; index++) {
         grain[index] += (aim[index] - grain[index]) * 0.25;
-        setEdgeBar(bars[index], voice * (0.22 + 0.78 * swell(index / (bars.length - 1), seconds)) * grain[index]);
+        const heardHere = voice * (0.22 + 0.78 * swell(index / (bars.length - 1), seconds)) * grain[index];
+        setEdgeBar(
+          bars[index],
+          blend < 1 ? stillEdge(index, bars.length) * (1 - blend) + heardHere * blend : heardHere,
+        );
       }
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [live, still, count]);
+  }, [live, still, count, at]);
 
   return (
     <span ref={strip} className="tt-ribbon" aria-hidden>
@@ -222,7 +244,24 @@ const Ribbon = memo(function Ribbon({ live, still, level }: { live: boolean; sti
  * The voice as it is heard: the newest bar enters at the right while the rest slide left. Each bar is moved by a
  * transform from an animation frame, so React draws nothing again while it listens.
  */
-const Wave = memo(function Wave({ live, still, level }: { live: boolean; still: boolean; level?: () => number }) {
+/** The bars a still picture shows, its newest at the right. */
+const stillShape = (count: number) => {
+  const offset = STILL_SHAPE.length * 4 - count;
+  return Array.from({ length: count }, (_, index) => STILL_SHAPE[(offset + index) % STILL_SHAPE.length]);
+};
+
+const Wave = memo(function Wave({
+  live,
+  still,
+  level,
+  at,
+}: {
+  live: boolean;
+  still: boolean;
+  level?: () => number;
+  /** Seconds it has already listened: past 0 it starts from the still picture's bars, not from silence. */
+  at: number;
+}) {
   const strip = useRef<HTMLSpanElement>(null);
   const row = useRef<HTMLSpanElement>(null);
   const [count, setCount] = useState(48);
@@ -244,17 +283,15 @@ const Wave = memo(function Wave({ live, still, level }: { live: boolean; still: 
   useLayoutEffect(() => {
     if (!still || !row.current) return;
     const bars = row.current.children;
-    const offset = STILL_SHAPE.length * 4 - bars.length;
-    for (let index = 0; index < bars.length; index++) {
-      setBar(bars[index], STILL_SHAPE[(offset + index) % STILL_SHAPE.length]);
-    }
+    const shape = stillShape(bars.length);
+    for (let index = 0; index < bars.length; index++) setBar(bars[index], shape[index]);
     row.current.style.transform = '';
   }, [still, count]);
 
   useEffect(() => {
     if (!live || still || !row.current) return;
     const bars = row.current.children;
-    const history = new Array<number>(bars.length).fill(0);
+    const history = at > 0 ? stillShape(bars.length) : new Array<number>(bars.length).fill(0);
     const calm = reducedMotion();
     const started = performance.now();
     let pushed = started;
@@ -268,7 +305,7 @@ const Wave = memo(function Wave({ live, still, level }: { live: boolean; still: 
         pushed = now;
         history.shift();
         const heard = reading.current?.();
-        history.push(heard === undefined ? madeUpVoice((now - started) / 1000) : heard);
+        history.push(heard === undefined ? madeUpVoice(at + (now - started) / 1000) : heard);
         draw();
       }
       // Between two bars the whole row slides on, so the wave moves at an even speed instead of in steps.
@@ -278,7 +315,7 @@ const Wave = memo(function Wave({ live, still, level }: { live: boolean; still: 
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [live, still, count]);
+  }, [live, still, count, at]);
 
   return (
     <span ref={strip} className="tt-wave" aria-hidden>
@@ -314,7 +351,7 @@ function Clock({
     let shown = -1;
     let frame = 0;
     const tick = (now: number) => {
-      const seconds = Math.floor((now - started) / 1000);
+      const seconds = stillAt + Math.floor((now - started) / 1000);
       if (seconds !== shown && node.current) {
         shown = seconds;
         node.current.textContent = format(seconds);
@@ -323,10 +360,10 @@ function Clock({
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [live, still, format]);
+  }, [live, still, stillAt, format]);
   return (
     <span ref={node} className="tt-time" aria-hidden>
-      {format(still ? stillAt : 0)}
+      {format(stillAt)}
     </span>
   );
 }
@@ -602,7 +639,7 @@ export function TalkToType({
         {/* The edge wave: the foot of the box itself, clipped to its round corners, under everything else in it. */}
         {edge && (
           <div className="tt-edge" data-on={live} aria-hidden>
-            <Ribbon live={live} still={still} level={level} />
+            <Ribbon live={live} still={still} level={level} at={stillAt} />
             <span className="tt-edge-hue" />
           </div>
         )}
@@ -633,7 +670,7 @@ export function TalkToType({
               <span className="tt-room" />
             ) : (
               <span className="tt-inline" style={{ clipPath: travel ? `inset(0 ${-travel - 2}px 0 0)` : undefined }}>
-                <Wave live={live} still={still} level={level} />
+                <Wave live={live} still={still} level={level} at={stillAt} />
               </span>
             )}
             {/* Each opens its own room beside the wave, so the wave always reaches the words after it. */}

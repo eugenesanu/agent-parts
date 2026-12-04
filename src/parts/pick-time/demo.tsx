@@ -89,6 +89,7 @@ export function PickTimeDemo({
   auto,
   variant,
   frozen = false,
+  from,
 }: {
   /** "play", or one state: "slots", "picked", "booked", "taken". */
   view: string;
@@ -100,11 +101,12 @@ export function PickTimeDemo({
   variant?: string;
   /** True when the state came from ?state=: draw it with no motion, for a picture. A state picked on the stage stays alive. */
   frozen?: boolean;
+  /** The state a gallery card showed still: the film picks up from it. */
+  from?: string;
 }) {
   const alone = variant === 'card';
   const state = STATES[view] ?? null;
-  // The card alone books from the time already picked, as its still shows it, so nothing jumps when it starts to play.
-  const picked = alone && auto === 'book';
+  const picked = alone && from === 'picked';
   const first = state ?? (picked ? STATES.picked : alone ? WHOLE : START);
   const [frame, setFrame] = useState<Frame>(first);
   // A new view starts from its own first frame, not from wherever the last one stood.

@@ -109,6 +109,9 @@ export function SourcedAnswer({
   const [count, setCount] = useState(whole ? total : 0);
   const [openId, setOpenId] = useState<string | null>(defaultOpen ?? null);
   const [pinned, setPinned] = useState(Boolean(defaultOpen));
+  // The card a part opens with is there from its first frame. Only a card opened after that drops in.
+  const [openedWith, setOpenedWith] = useState(defaultOpen ?? null);
+  if (openedWith !== null && openId !== openedWith) setOpenedWith(null);
   const [place, setPlace] = useState<{ left: number; top: number } | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const chips = useRef(new Map<string, HTMLButtonElement>());
@@ -294,6 +297,7 @@ export function SourcedAnswer({
           ref={card}
           key={openClaim.id}
           className="sa-card"
+          data-instant={openClaim.id === openedWith}
           style={{ left: place.left, top: place.top }}
           role="dialog"
           aria-label={openSource ? openSource.name : guessName}

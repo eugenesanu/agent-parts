@@ -77,6 +77,9 @@ export interface FormFillProps {
   words?: Partial<typeof WORDS>;
   /** Draws the current state with no motion, for a picture or a docs page. */
   still?: boolean;
+  /** Plays the part's way in: what it opens with moves into place. Off, it stands in place from the first frame, for a
+   *  part that takes over from a picture of itself. */
+  arrive?: boolean;
   /** The file's pages: one FilePage each. */
   children?: ReactNode;
 }
@@ -467,6 +470,7 @@ export function FormFill({
   onSend,
   words: wordsProp,
   still = false,
+  arrive = true,
   children,
 }: FormFillProps) {
   const words = { ...WORDS, ...wordsProp };
@@ -515,6 +519,9 @@ export function FormFill({
   const nodes = useRef(new Map<number, HTMLElement>());
   const sheet = useRef<HTMLDivElement>(null);
   const doc = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
+  // True once the first frame is drawn.
+  const shown = useRef(false);
   const [pagesIn, setPagesIn] = useState(0);
   const [size, setSize] = useState(0);
   const [spots, setSpots] = useState<Record<string, Spot>>({});
@@ -546,6 +553,21 @@ export function FormFill({
     setTall(sheet.current?.scrollHeight ?? 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- measured again only when the words, the pages or the sheet's width change, not on every typed letter.
   }, [sources, pagesIn, size, file]);
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      shown.current = true;
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
+
+  // Off arrive, what is measured and drawn before the first frame stands in place, its way in already done.
+  useLayoutEffect(() => {
+    if (arrive || shown.current) return;
+    for (const run of root.current?.getAnimations({ subtree: true }) ?? []) {
+      if (run.effect?.getComputedTiming().iterations !== Infinity) run.finish();
+    }
+  });
 
   useEffect(() => {
     const node = sheet.current;
@@ -685,6 +707,7 @@ export function FormFill({
 
   return (
     <div
+      ref={root}
       className="fm"
       data-still={still}
       data-ink={inks}

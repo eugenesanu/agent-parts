@@ -20,6 +20,8 @@ const LINES = {
 const REHEARSAL = 1900;
 const STEPS = 12;
 const STEP_EVERY = 220;
+/** How long a film that starts on the preview waits before it presses. */
+const PRESS_AFTER = 1200;
 
 interface Frame {
   phase: Phase;
@@ -41,6 +43,7 @@ export function DryRunDemo({
   nonce,
   auto,
   frozen = false,
+  from,
 }: {
   /** "play", or one state: "rehearsing", "ready", "running", "done", "cancelled". */
   view: string;
@@ -50,15 +53,18 @@ export function DryRunDemo({
   auto?: string;
   /** True when the state came from ?state=: draw it with no motion, for a picture. A state picked on the stage stays alive. */
   frozen?: boolean;
+  /** The state a gallery card showed still: the film picks up from it. */
+  from?: string;
 }) {
   const state = STATES[view] ?? null;
-  const [frame, setFrame] = useState<Frame>(state ?? START);
+  const first = state ?? (from ? STATES[from] : undefined) ?? START;
+  const [frame, setFrame] = useState<Frame>(first);
   // A new view starts from its own first frame, not from wherever the last one stood.
-  const shot = `${view}-${nonce}`;
+  const shot = `${view}-${nonce}-${from ?? ''}`;
   const [drawn, setDrawn] = useState(shot);
   if (drawn !== shot) {
     setDrawn(shot);
-    setFrame(state ?? START);
+    setFrame(first);
   }
   const timers = useRef<number[]>([]);
 
@@ -87,13 +93,15 @@ export function DryRunDemo({
 
   useEffect(() => {
     clear();
-    setFrame(state ?? START);
+    setFrame(first);
     if (state) return clear;
-    later(REHEARSAL, () => setFrame({ phase: 'ready', progress: 0 }));
-    if (auto === 'run') later(REHEARSAL + 2400, run);
-    if (auto === 'cancel') later(REHEARSAL + 2400, cancel);
+    if (first.phase === 'rehearsing') later(REHEARSAL, () => setFrame({ phase: 'ready', progress: 0 }));
+    else if (first.phase !== 'ready') return clear;
+    const press = first.phase === 'ready' ? PRESS_AFTER : REHEARSAL + 2400;
+    if (auto === 'run') later(press, run);
+    if (auto === 'cancel') later(press, cancel);
     return clear;
-  }, [state, nonce, auto, clear, later, run, cancel]);
+  }, [first, state, nonce, auto, clear, later, run, cancel]);
 
   return (
     <DryRun

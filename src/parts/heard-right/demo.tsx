@@ -38,6 +38,8 @@ const HEARD_AT = LANDS[WORD_COUNT - 1] + 700;
 /** A recording: how long the agent's line takes to type and its key to open, then the presses. */
 const READY = 1500;
 const BEAT = 1200;
+/** The first press, when the film starts with the line already out and the words waiting. */
+const CHECK_AT = 900;
 
 interface Frame {
   state: HeardState;
@@ -85,6 +87,7 @@ export function HeardRightDemo({
   nonce,
   auto,
   frozen = false,
+  from,
 }: {
   /** "play", or one state: "hearing", "unsure", "open", "settled", "done". */
   view: string;
@@ -94,15 +97,18 @@ export function HeardRightDemo({
   auto?: string;
   /** True when the state came from ?state=: draw it with no motion, for a picture. A state picked on the stage stays alive. */
   frozen?: boolean;
+  /** The state a gallery card showed still: the film picks up from it. */
+  from?: string;
 }) {
   const state = STATES[view] ?? null;
-  const [frame, setFrame] = useState<Frame>(state ?? START);
+  const first = state ?? (from ? STATES[from] : undefined) ?? START;
+  const [frame, setFrame] = useState<Frame>(first);
   // A new view starts from its own first frame, not from wherever the last one stood.
-  const shot = `${view}-${nonce}`;
+  const shot = `${view}-${nonce}-${from ?? ''}`;
   const [drawn, setDrawn] = useState(shot);
   if (drawn !== shot) {
     setDrawn(shot);
-    setFrame(state ?? START);
+    setFrame(first);
   }
   // The latest frame, for the timers: they read it here and write through put, never inside a state update.
   const now = useRef(frame);
@@ -133,14 +139,18 @@ export function HeardRightDemo({
 
   useEffect(() => {
     clear();
-    put(state ?? START);
+    put(first);
     if (state) return clear;
-    LANDS.forEach((at, index) => later(at, () => put({ ...now.current, landed: index + 1 })));
-    for (let second = 1; second * 1000 < HEARD_AT; second++)
-      later(second * 1000, () => put({ ...now.current, seconds: second }));
-    later(HEARD_AT, () => put({ ...now.current, state: 'checking' }));
+    // A card's still may already have heard it all: then the film goes straight to the checking.
+    const heard = first.state !== 'hearing';
+    if (!heard) {
+      LANDS.forEach((at, index) => later(at, () => put({ ...now.current, landed: index + 1 })));
+      for (let second = 1; second * 1000 < HEARD_AT; second++)
+        later(second * 1000, () => put({ ...now.current, seconds: second }));
+      later(HEARD_AT, () => put({ ...now.current, state: 'checking' }));
+    }
     if (auto === 'fix' || auto === 'early') {
-      let at = HEARD_AT + READY + BEAT;
+      let at = heard ? CHECK_AT : HEARD_AT + READY + BEAT;
       const step = (run: () => void, gap = BEAT) => {
         later(at, run);
         at += gap;
@@ -154,7 +164,7 @@ export function HeardRightDemo({
       step(() => press('.hr-key'));
     }
     return clear;
-  }, [state, nonce, auto, clear, later, put, press]);
+  }, [first, state, nonce, auto, clear, later, put, press]);
 
   const still = Boolean(state) && frozen;
 
@@ -171,6 +181,7 @@ export function HeardRightDemo({
         outcome={OUTCOME}
         defaultOpen={frame.open}
         still={still}
+        instant={Boolean(from) && first.state !== 'hearing'}
       />
     </div>
   );

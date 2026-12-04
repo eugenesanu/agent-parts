@@ -56,6 +56,8 @@ export interface HeardRightProps {
   defaultOpen?: string;
   /** Draws one moment with no motion, for a picture or a docs page. */
   still?: boolean;
+  /** Shows the agent's line at once instead of typing it. */
+  instant?: boolean;
   words?: Partial<typeof WORDS>;
 }
 
@@ -271,6 +273,7 @@ export function HeardRight({
   outcome = '',
   defaultOpen,
   still = false,
+  instant = false,
   words: ownWords,
 }: HeardRightProps) {
   const words = { ...WORDS, ...ownWords };
@@ -294,7 +297,7 @@ export function HeardRight({
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
   const [play, setPlay] = useState(0);
-  const [askDone, setAskDone] = useState(still);
+  const [askDone, setAskDone] = useState(still || instant);
   const [said, setSaid] = useState('');
 
   const root = useRef<HTMLDivElement>(null);
@@ -521,7 +524,7 @@ export function HeardRight({
 
       {!hearing && (
         <div className="hr-agent">
-          <Typed text={words.ask} instant={still || done} onDone={() => setAskDone(true)} />
+          <Typed text={words.ask} instant={still || instant || done} onDone={() => setAskDone(true)} />
           <div className="hr-fold" data-open={checking && askDone} inert={!checking}>
             <div className="hr-fold-in">
               <div ref={keyRow} className="hr-row">

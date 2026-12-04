@@ -29,6 +29,8 @@ const BACK = 220;
 /** When a recording presses Stop, and how long it rests on the stopped card before the next press. */
 const STOP_AT = 3180;
 const REST = 2400;
+/** When a film that starts already stopped presses Resume, or Undo for that recording. */
+const PRESS_STOPPED_AT = 1300;
 
 interface Frame {
   phase: Phase;
@@ -52,6 +54,7 @@ export function SafeStopDemo({
   nonce,
   auto,
   frozen = false,
+  from,
 }: {
   /** "play", or one state: "running", "stopping", "stopped", "undone", "done". */
   view: string;
@@ -61,15 +64,19 @@ export function SafeStopDemo({
   auto?: string;
   /** True when the state came from ?state=: draw it with no motion, for a picture. A state picked on the stage stays alive. */
   frozen?: boolean;
+  /** The state a gallery card showed still: the film picks up from it. */
+  from?: string;
 }) {
   const state = STATES[view] ?? null;
-  const [frame, setFrame] = useState<Frame>(state ?? START);
+  const stopped = from === 'stopped';
+  const first = state ?? (stopped ? STATES.stopped : START);
+  const [frame, setFrame] = useState<Frame>(first);
   // A new view starts from its own first frame, not from wherever the last one stood.
-  const shot = `${view}-${nonce}`;
+  const shot = `${view}-${nonce}-${from ?? ''}`;
   const [drawn, setDrawn] = useState(shot);
   if (drawn !== shot) {
     setDrawn(shot);
-    setFrame(state ?? START);
+    setFrame(first);
   }
   // The latest frame, for the timers: they read it here and write through put, never inside a state update.
   const now = useRef(frame);
@@ -153,14 +160,19 @@ export function SafeStopDemo({
 
   useEffect(() => {
     clear();
-    put(state ?? START);
+    put(first);
     if (state) return clear;
+    // Already stopped, the film goes on with the next press: Resume, or Undo for that recording.
+    if (stopped) {
+      if (auto) later(PRESS_STOPPED_AT, auto === 'undo' ? undo : resume);
+      return clear;
+    }
     work();
     if (auto) later(STOP_AT, stop);
     if (auto === 'resume') later(STOP_AT + TICKS * TICK + REST, resume);
     if (auto === 'undo') later(STOP_AT + TICKS * TICK + REST, undo);
     return clear;
-  }, [state, nonce, auto, clear, later, put, work, stop, resume, undo]);
+  }, [first, state, stopped, nonce, auto, clear, later, put, work, stop, resume, undo]);
 
   const person = PEOPLE[Math.min(frame.done, TOTAL - 1)];
   const current =

@@ -54,6 +54,8 @@ const END = 252;
 /** The demo plays a four minute run in about eleven seconds: one of its seconds counts for this many. */
 const SCALE = 22;
 const TICK = 100;
+/** How long the finished run rests before a recording opens the step that failed. */
+const OPEN_AFTER = 1100;
 
 interface Frame {
   /** Where the run's clock stands, in seconds. */
@@ -100,6 +102,7 @@ export function RunTimelineDemo({
   nonce,
   auto,
   frozen = false,
+  from,
 }: {
   /** "play", or one state: "running", "waiting", "done", "open". */
   view: string;
@@ -109,33 +112,44 @@ export function RunTimelineDemo({
   auto?: string;
   /** True when the state came from ?state=: draw it with no motion, for a picture. A state picked on the stage stays alive. */
   frozen?: boolean;
+  /** The state a gallery card showed still: the film picks up from it. */
+  from?: string;
 }) {
   const state = STATES[view] ?? null;
-  const [frame, setFrame] = useState<Frame>(state ?? START);
+  const first = state ?? (from ? STATES[from] : undefined) ?? START;
+  const [frame, setFrame] = useState<Frame>(first);
   // A new view starts from its own first frame, not from wherever the last one stood.
-  const shot = `${view}-${nonce}`;
+  const shot = `${view}-${nonce}-${from ?? ''}`;
   const [drawn, setDrawn] = useState(shot);
   if (drawn !== shot) {
     setDrawn(shot);
-    setFrame(state ?? START);
+    setFrame(first);
   }
 
   useEffect(() => {
     if (state) return;
-    let at = 0;
+    let at = first.at;
+    let clock: number | undefined;
     let opener: number | undefined;
-    const clock = window.setInterval(() => {
-      at = Math.min(END, at + (SCALE * TICK) / 1000);
-      setFrame((frame) => ({ ...frame, at }));
-      if (at < END) return;
-      window.clearInterval(clock);
-      if (auto === 'open') opener = window.setTimeout(() => setFrame((frame) => ({ ...frame, open: 'send' })), 1100);
-    }, TICK);
+    const ended = () => {
+      if (auto === 'open')
+        opener = window.setTimeout(() => setFrame((frame) => ({ ...frame, open: 'send' })), OPEN_AFTER);
+    };
+    if (at >= END) ended();
+    else {
+      clock = window.setInterval(() => {
+        at = Math.min(END, at + (SCALE * TICK) / 1000);
+        setFrame((frame) => ({ ...frame, at }));
+        if (at < END) return;
+        window.clearInterval(clock);
+        ended();
+      }, TICK);
+    }
     return () => {
       window.clearInterval(clock);
       window.clearTimeout(opener);
     };
-  }, [state, nonce, auto]);
+  }, [first, state, nonce, auto]);
 
   return (
     <RunTimeline

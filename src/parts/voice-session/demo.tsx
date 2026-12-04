@@ -103,6 +103,7 @@ export function VoiceSessionDemo({
   nonce,
   auto,
   frozen = false,
+  from,
 }: {
   /** "play", or one state: "listening", "thinking", "speaking", "interrupted", "muted", "ended". */
   view: string;
@@ -112,15 +113,18 @@ export function VoiceSessionDemo({
   auto?: string;
   /** True when the state came from ?state=: draw it with no motion, for a picture. A state picked on the stage stays alive. */
   frozen?: boolean;
+  /** The state a gallery card showed still: the film picks up from it. */
+  from?: string;
 }) {
   const state = STATES[view] ?? null;
-  const [frame, setFrame] = useState<Frame>(state ?? START);
+  const first = state ?? (from ? STATES[from] : undefined) ?? START;
+  const [frame, setFrame] = useState<Frame>(first);
   // A new view starts from its own first frame, not from wherever the last one stood.
-  const shot = `${view}-${nonce}`;
+  const shot = `${view}-${nonce}-${from ?? ''}`;
   const [drawn, setDrawn] = useState(shot);
   if (drawn !== shot) {
     setDrawn(shot);
-    setFrame(state ?? START);
+    setFrame(first);
   }
   // The latest frame, for the timers: they read it here and write through put, never inside a state update.
   const now = useRef(frame);
@@ -190,28 +194,48 @@ export function VoiceSessionDemo({
     [later, put, say],
   );
 
+  /** The agent gets as far as "the annual plan", the person cuts in, and it puts the answer right. */
+  const cutIn = useCallback(() => {
+    say(LONG, letters(CUT_AT), LETTER, () => {
+      put({
+        ...now.current,
+        phase: 'interrupted',
+        previous: { ...LONG, said: CUT_AT, cut: true },
+        line: undefined,
+      });
+      say(CUT_IN, wordEnds(CUT_IN.text), WORD, () => {
+        put({ ...now.current, phase: 'thinking', previous: CUT_IN, line: undefined });
+        later(THINK, () => {
+          put({ ...now.current, phase: 'speaking' });
+          say(FIX, letters(FIX.text.length), LETTER, () =>
+            put({ ...now.current, phase: 'listening', previous: FIX, line: undefined }),
+          );
+        });
+      });
+    });
+  }, [later, put, say]);
+
   const film = useCallback(
-    (name: string) => {
+    (name: string, answering = false) => {
+      if (name === 'interrupt' && answering) {
+        // From a card's still the agent is mid-answer: it finishes, the person asks the next thing and cuts in on that.
+        say(ANSWER, letters(ANSWER.text.length).slice(now.current.line?.said ?? 0), LETTER, () => {
+          put({ ...now.current, phase: 'listening', previous: ANSWER, line: undefined });
+          later(600, () =>
+            say(NEXT, wordEnds(NEXT.text), WORD, () => {
+              put({ ...now.current, phase: 'thinking', previous: NEXT, line: undefined });
+              later(THINK, () => {
+                put({ ...now.current, phase: 'speaking' });
+                cutIn();
+              });
+            }),
+          );
+        });
+        return;
+      }
       if (name === 'interrupt') {
         put({ phase: 'speaking', muted: false, seconds: 88, previous: NEXT });
-        // The agent gets as far as "the annual plan", and the person cuts in.
-        say(LONG, letters(CUT_AT), LETTER, () => {
-          put({
-            ...now.current,
-            phase: 'interrupted',
-            previous: { ...LONG, said: CUT_AT, cut: true },
-            line: undefined,
-          });
-          say(CUT_IN, wordEnds(CUT_IN.text), WORD, () => {
-            put({ ...now.current, phase: 'thinking', previous: CUT_IN, line: undefined });
-            later(THINK, () => {
-              put({ ...now.current, phase: 'speaking' });
-              say(FIX, letters(FIX.text.length), LETTER, () =>
-                put({ ...now.current, phase: 'listening', previous: FIX, line: undefined }),
-              );
-            });
-          });
-        });
+        cutIn();
         return;
       }
       if (name === 'mute') {
@@ -223,16 +247,16 @@ export function VoiceSessionDemo({
       put(START);
       later(900, () => exchange(ASK, ANSWER));
     },
-    [exchange, later, put, say],
+    [exchange, later, put, say, cutIn],
   );
 
   useEffect(() => {
     clear();
-    put(state ?? START);
+    put(first);
     if (state) return clear;
-    film(auto ?? 'talk');
+    film(auto ?? 'talk', first.phase === 'speaking' && first.line?.text === ANSWER.text);
     return clear;
-  }, [state, nonce, auto, clear, put, film]);
+  }, [first, state, nonce, auto, clear, put, film]);
 
   // The call time, once a second, for as long as the call is live. A picture stands still.
   const live = frame.phase !== 'ended' && !(state && frozen);

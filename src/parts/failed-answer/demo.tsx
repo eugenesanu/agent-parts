@@ -96,6 +96,7 @@ export function FailedAnswerDemo({
   nonce,
   auto,
   frozen = false,
+  from,
 }: {
   /** "play", or one state: "lost", "offline", "reconnecting", "limit", "stopped", "recovered". */
   view: string;
@@ -105,15 +106,19 @@ export function FailedAnswerDemo({
   auto?: string;
   /** True when the state came from ?state=: draw it with no motion, for a picture. A state picked on the stage stays alive. */
   frozen?: boolean;
+  /** The state a gallery card showed still: the film picks up from it. */
+  from?: string;
 }) {
   const state = STATES[view] ?? null;
-  const [frame, setFrame] = useState<Frame>(state ?? START);
+  const start = from ? STATES[from] : undefined;
+  const first = state ?? start ?? START;
+  const [frame, setFrame] = useState<Frame>(first);
   // A new view starts from its own first frame, not from wherever the last one stood.
-  const shot = `${view}-${nonce}`;
+  const shot = `${view}-${nonce}-${from ?? ''}`;
   const [drawn, setDrawn] = useState(shot);
   if (drawn !== shot) {
     setDrawn(shot);
-    setFrame(state ?? START);
+    setFrame(first);
   }
   // The latest frame, for the timers: they read it here and write through put, never inside a state update.
   const now = useRef(frame);
@@ -260,13 +265,14 @@ export function FailedAnswerDemo({
   useEffect(() => {
     clear();
     cut.current = null;
-    put(state ?? START);
-    if (state) {
-      // A state picked on the stage stays alive: the countdown runs, the connection comes back.
-      if (frozen) return clear;
-      if (view === 'lost') countDown(COUNT_FROM);
-      if (view === 'offline') later(OFFLINE_MS, reconnect);
-      if (view === 'reconnecting') {
+    put(first);
+    // A state picked on the stage, or the one a card showed, stays alive: the countdown runs, the connection comes back.
+    const alive = state ? view : start && from;
+    if (alive) {
+      if (state && frozen) return clear;
+      if (alive === 'lost') countDown(COUNT_FROM);
+      if (alive === 'offline') later(OFFLINE_MS, reconnect);
+      if (alive === 'reconnecting') {
         later(RECONNECT_MS, () => {
           put(patch(now.current, { status: 'streaming', reason: undefined }));
           pump();
@@ -285,7 +291,7 @@ export function FailedAnswerDemo({
     }
     later(LEAD, pump);
     return clear;
-  }, [state, view, nonce, auto, frozen, clear, later, put, pump, press, countDown, reconnect]);
+  }, [first, state, start, from, view, nonce, auto, frozen, clear, later, put, pump, press, countDown, reconnect]);
 
   const still = Boolean(state) && frozen;
   const shown = frame.versions[frame.at - 1] ?? latest(frame);

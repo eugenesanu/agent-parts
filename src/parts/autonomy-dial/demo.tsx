@@ -51,6 +51,9 @@ const STILLS: Record<string, number> = {
   'by-hand': 2,
 };
 const START_AT = 2;
+/** When the film turns the dial: after the knob has turned up on arrival, or at once when it picks up from a card's still. */
+const MOVE_AT = 2400;
+const MOVE_FROM_STILL_AT = 1000;
 
 export function AutonomyDialDemo({
   view,
@@ -58,6 +61,7 @@ export function AutonomyDialDemo({
   auto,
   variant,
   frozen = false,
+  from,
 }: {
   /** "play", or one state drawn still: a level ("suggest", "ask-first", "act-and-tell", "on-its-own") or "by-hand". */
   view: string;
@@ -69,23 +73,30 @@ export function AutonomyDialDemo({
   variant?: string;
   /** True when the state came from ?state=: draw it with no motion, for a picture. A state picked on the stage stays alive. */
   frozen?: boolean;
+  /** The state a gallery card showed still: the film picks up from it. */
+  from?: string;
 }) {
   const stateAt = STILLS[view];
   const still = stateAt !== undefined && frozen;
   const byHand = view === 'by-hand';
-  const [level, setLevel] = useState(stateAt ?? START_AT);
+  const fromAt = from === undefined ? undefined : STILLS[from];
+  const startAt = fromAt ?? START_AT;
+  const [level, setLevel] = useState(stateAt ?? startAt);
 
   useEffect(() => {
     if (stateAt !== undefined) {
       setLevel(stateAt);
       return;
     }
-    setLevel(START_AT);
+    setLevel(startAt);
     const move = auto === 'raise' ? 1 : auto === 'lower' ? -1 : 0;
     if (!move) return;
-    const timer = window.setTimeout(() => setLevel(START_AT + move), 2400);
+    const timer = window.setTimeout(
+      () => setLevel(startAt + move),
+      fromAt === undefined ? MOVE_AT : MOVE_FROM_STILL_AT,
+    );
     return () => window.clearTimeout(timer);
-  }, [stateAt, nonce, auto]);
+  }, [stateAt, startAt, fromAt, nonce, auto]);
 
   return (
     <AutonomyDial
@@ -101,6 +112,8 @@ export function AutonomyDialDemo({
       defaultPicks={byHand ? { send: 'own' } : undefined}
       defaultOpen={byHand ? 'send' : undefined}
       still={still}
+      // Picking up from a card's still, the knob already stands on its level.
+      arrive={fromAt === undefined}
     />
   );
 }

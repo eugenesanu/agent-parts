@@ -44,6 +44,9 @@ const FOLLOW_UPS: Suggestion[] = [
   { id: 'share', label: 'Send it to the team', prompt: 'Draft a message to the team with this.' },
 ];
 
+/** The one follow-up the demo answers for real: a card under the pointer presses it. */
+const SHORTER = '**142 tickets**, mostly late parcels. **11 are still open**, and one refund of €480 needs you.';
+
 /** What the demo says to anything it has no answer for. */
 const REPLY =
   'This page only shows the chips, so I cannot answer that for real.\n\nNotice what they did: a press wrote the prompt into the box and left the sending to you.';
@@ -83,6 +86,7 @@ export function SuggestionChipsDemo({
   nonce,
   auto,
   frozen = false,
+  from,
 }: {
   /** "play", or one state: "start", "picked", "follow". */
   view: string;
@@ -92,17 +96,20 @@ export function SuggestionChipsDemo({
   auto?: string;
   /** True when the state came from ?state=: draw it with no motion, for a picture. A state picked on the stage stays alive. */
   frozen?: boolean;
+  /** The state a gallery card showed still: the film picks up from it. */
+  from?: string;
 }) {
   const state = STATES[view] ?? null;
-  const [frame, setFrame] = useState<Frame>(state ?? START);
+  const first = state ?? (from ? STATES[from] : undefined) ?? START;
+  const [frame, setFrame] = useState<Frame>(first);
   // Counts the answers, so a new one starts from an empty line.
   const [turn, setTurn] = useState(0);
   // A new view starts from its own first frame, not from wherever the last one stood.
-  const shot = `${view}-${nonce}`;
+  const shot = `${view}-${nonce}-${from ?? ''}`;
   const [drawn, setDrawn] = useState(shot);
   if (drawn !== shot) {
     setDrawn(shot);
-    setFrame(state ?? START);
+    setFrame(first);
   }
   // The latest frame, for the timers: they read it here and write through put, never inside a state update.
   const now = useRef(frame);
@@ -143,9 +150,11 @@ export function SuggestionChipsDemo({
   const send = useCallback(
     (question: string) => {
       clear();
-      const known = STARTERS.find((item) => (item.prompt ?? item.label) === question);
+      const known =
+        STARTERS.find((item) => (item.prompt ?? item.label) === question)?.answer ??
+        (question === FOLLOW_UPS[0].prompt ? SHORTER : undefined);
       setTurn((count) => count + 1);
-      put({ text: '', question, answer: known?.answer ?? REPLY, arrived: 0, stage: 'answering' });
+      put({ text: '', question, answer: known ?? REPLY, arrived: 0, stage: 'answering' });
       later(500, pump);
     },
     [clear, later, put, pump],
@@ -158,14 +167,16 @@ export function SuggestionChipsDemo({
 
   useEffect(() => {
     clear();
-    put(state ?? START);
+    put(first);
     if (state || auto !== 'pick') return clear;
     const press = (selector: string, index = 0) =>
       stage.current?.querySelectorAll<HTMLElement>(selector)[index]?.click();
-    later(1400, () => press('.sc-chip', 0));
-    later(3200, () => press('.pb-send'));
+    // Picked up after an answer, it presses the first follow-up as soon as the card is under the pointer.
+    const lead = first.stage === 'answered' ? 900 : 1400;
+    later(lead, () => press('.sc-chip', 0));
+    later(lead + 1800, () => press('.pb-send'));
     return clear;
-  }, [state, nonce, auto, clear, later, put]);
+  }, [first, state, nonce, auto, clear, later, put]);
 
   const still = Boolean(state) && frozen;
   const answered = frame.stage === 'answered';

@@ -46,6 +46,7 @@ export function ClarifyingQuestionDemo({
   nonce,
   auto,
   frozen = false,
+  from,
 }: {
   /** "play", or one state drawn still: "thinking", "asking", "searching", "no-match", "picked". */
   view: string;
@@ -55,9 +56,13 @@ export function ClarifyingQuestionDemo({
   auto?: string;
   /** True when the state came from ?state=: draw it with no motion, for a picture. A state picked on the stage stays alive. */
   frozen?: boolean;
+  /** The state a gallery card showed still: the film picks up from it. */
+  from?: string;
 }) {
   const stillView = STILLS[view] ?? null;
-  const [phase, setPhase] = useState<Phase>(stillView?.phase ?? 'request');
+  // A card that showed the question picks from it: nothing before it plays again.
+  const asked = !stillView && auto === 'pick' && from === 'asking';
+  const [phase, setPhase] = useState<Phase>(stillView?.phase ?? (asked ? 'asking' : 'request'));
   const [picked, setPicked] = useState<Picked | null>(stillView?.picked ?? null);
   const [answering, setAnswering] = useState(Boolean(stillView?.picked));
   const timers = useRef<number[]>([]);
@@ -90,9 +95,14 @@ export function ClarifyingQuestionDemo({
       return clear;
     }
 
-    setPhase('request');
     setPicked(null);
     setAnswering(false);
+    if (asked) {
+      setPhase('asking');
+      later(1500, () => pick(FIRST));
+      return clear;
+    }
+    setPhase('request');
     later(650, () => setPhase('thinking'));
     later(2300, () => setPhase('asking'));
     if (auto === 'pick') later(6200, () => pick(FIRST));
@@ -113,10 +123,10 @@ export function ClarifyingQuestionDemo({
       });
     }
     return clear;
-  }, [stillView, nonce, auto, clear, later, pick]);
+  }, [stillView, asked, nonce, auto, clear, later, pick]);
 
   return (
-    <div key={`${view}-${nonce}`} ref={thread} className="cqd" data-still={Boolean(stillView) && frozen}>
+    <div key={`${view}-${nonce}-${from ?? ''}`} ref={thread} className="cqd" data-still={Boolean(stillView) && frozen}>
       <div className="cqd-user">{REQUEST}</div>
 
       {phase !== 'request' && (
@@ -132,7 +142,7 @@ export function ClarifyingQuestionDemo({
                 defaultQuery={stillView?.query}
                 picked={picked}
                 onPick={pick}
-                instant={Boolean(stillView)}
+                instant={Boolean(stillView) || asked}
                 still={Boolean(stillView) && frozen}
               />
             )}

@@ -64,6 +64,7 @@ export function SourcedAnswerDemo({
   nonce,
   auto,
   frozen = false,
+  from,
 }: {
   /** "play", or one state drawn still: "thinking", "answer", "source", "no-source". */
   view: string;
@@ -73,9 +74,13 @@ export function SourcedAnswerDemo({
   auto?: string;
   /** True when the state came from ?state=: draw it with no motion, for a picture. A state picked on the stage stays alive. */
   frozen?: boolean;
+  /** The state a gallery card showed still: the film picks up from it. */
+  from?: string;
 }) {
   const stillView = STILLS[view] ?? null;
-  const [phase, setPhase] = useState<'question' | 'thinking' | 'answer'>(stillView?.phase ?? 'question');
+  const start = stillView ? null : from ? (STILLS[from] ?? null) : null;
+  const begin = stillView ?? start;
+  const [phase, setPhase] = useState<'question' | 'thinking' | 'answer'>(begin?.phase ?? 'question');
   const [check, setCheck] = useState<'thinking' | 'done' | null>(null);
   const [links, setLinks] = useState<Record<string, string>>({});
   const timers = useRef<number[]>([]);
@@ -118,6 +123,18 @@ export function SourcedAnswerDemo({
       return clear;
     }
     const later = (ms: number, run: () => void) => timers.current.push(window.setTimeout(run, ms));
+    if (start?.phase === 'answer') {
+      setPhase('answer');
+      // Picked up with the answer out: the recording goes on through the other claims, the unsourced one last.
+      if (auto === 'open') {
+        const claims = () => thread.current?.querySelectorAll<HTMLButtonElement>('.sa-chip') ?? [];
+        const first = start.open
+          ? [...claims()].findIndex((chip) => chip.getAttribute('aria-expanded') === 'true')
+          : -1;
+        [1, 2, 3].forEach((step) => later(1300 + (step - 1) * 1600, () => claims()[first + step]?.click()));
+      }
+      return clear;
+    }
     setPhase('question');
     later(650, () => setPhase('thinking'));
     later(2200, () => setPhase('answer'));
@@ -125,10 +142,10 @@ export function SourcedAnswerDemo({
       later(5200, () => thread.current?.querySelector<HTMLButtonElement>('.sa-chip')?.click());
     }
     return clear;
-  }, [stillView, nonce, auto, clear]);
+  }, [stillView, start, nonce, auto, clear]);
 
   return (
-    <div key={`${view}-${nonce}`} ref={thread} className="sad" data-still={Boolean(stillView) && frozen}>
+    <div key={`${view}-${nonce}-${from ?? ''}`} ref={thread} className="sad" data-still={Boolean(stillView) && frozen}>
       <div className="sad-user">{QUESTION}</div>
 
       {phase !== 'question' && (
@@ -139,8 +156,8 @@ export function SourcedAnswerDemo({
               <SourcedAnswer
                 parts={ANSWER}
                 sources={sources}
-                defaultOpen={stillView?.open}
-                instant={Boolean(stillView)}
+                defaultOpen={begin?.open}
+                instant={begin?.phase === 'answer'}
                 still={Boolean(stillView) && frozen}
                 onCheck={askToCheck}
               />

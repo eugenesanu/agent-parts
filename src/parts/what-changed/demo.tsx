@@ -94,6 +94,8 @@ const FIX_MS = 1100;
 const START_MS = 460;
 /** When the panel opens by itself. */
 const OPEN_AT = 900;
+/** When a film that starts with the panel open presses the first Undo. */
+const UNDO_AFTER = 1200;
 
 interface Frame {
   phase: Phase;
@@ -139,6 +141,7 @@ export function WhatChangedDemo({
   nonce,
   auto,
   frozen = false,
+  from,
 }: {
   /** "play", or one state: "applied", "undone", "proposed", "left-out". */
   view: string;
@@ -148,15 +151,18 @@ export function WhatChangedDemo({
   auto?: string;
   /** True when the state came from ?state=: draw it with no motion, for a picture. A state picked on the stage stays alive. */
   frozen?: boolean;
+  /** The state a gallery card showed still: the film picks up from it. */
+  from?: string;
 }) {
   const state = STATES[view] ?? null;
-  const [frame, setFrame] = useState<Frame>(state ?? DONE);
+  const first = state ?? (from ? STATES[from] : undefined) ?? DONE;
+  const [frame, setFrame] = useState<Frame>(first);
   // A new view starts from its own first frame, not from wherever the last one stood.
-  const shot = `${view}-${nonce}`;
+  const shot = `${view}-${nonce}-${from ?? ''}`;
   const [drawn, setDrawn] = useState(shot);
   if (drawn !== shot) {
     setDrawn(shot);
-    setFrame(state ?? DONE);
+    setFrame(first);
   }
   // The latest frame, for the timers: they read it here and write through put, never inside a state update.
   const now = useRef(frame);
@@ -227,13 +233,15 @@ export function WhatChangedDemo({
 
   useEffect(() => {
     clear();
-    put(state ?? DONE);
+    put(first);
     if (state) return clear;
-    later(OPEN_AT, () => put({ ...now.current, open: true }));
-    if (auto === 'undo')
-      later(OPEN_AT + 2000, () => stage.current?.querySelector<HTMLButtonElement>('.wc-undo')?.click());
+    if (!first.open) later(OPEN_AT, () => put({ ...now.current, open: true }));
+    if (auto === 'undo' && first.mode === 'applied')
+      later(first.open ? UNDO_AFTER : OPEN_AT + 2000, () =>
+        stage.current?.querySelector<HTMLButtonElement>('.wc-undo')?.click(),
+      );
     return clear;
-  }, [state, nonce, auto, clear, later, put]);
+  }, [first, state, nonce, auto, clear, later, put]);
 
   useEffect(() => {
     const want = handBack.current;

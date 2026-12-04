@@ -69,6 +69,9 @@ export interface AutonomyDialProps {
   words?: Partial<typeof WORDS>;
   /** Draws the current state with no motion, for a picture or a docs page. */
   still?: boolean;
+  /** Turns the knob up from the first stop as the dial appears, so the ring fills. Off, it stands on its level from the
+   *  first frame, for a dial that takes over from a picture of itself. */
+  arrive?: boolean;
 }
 
 // The scale starts at eight o'clock and runs clockwise to four o'clock.
@@ -348,6 +351,7 @@ export function AutonomyDial({
   modeNames,
   words: ownWords,
   still = false,
+  arrive = true,
 }: AutonomyDialProps) {
   const rail = shape === 'rail';
   const last = levels.length - 1;
@@ -356,7 +360,7 @@ export function AutonomyDial({
   const [own, setOwn] = useState(defaultValue);
   const current = Math.max(0, Math.min(value ?? own, last));
   // The knob starts at zero and turns to its level a moment after it arrives, so the ring fills on entry.
-  const [arrived, setArrived] = useState(still);
+  const [arrived, setArrived] = useState(still || !arrive);
   // Where a drag holds the knob, in degrees from the start of the scale. Null while it rests on a stop.
   const [held, setHeld] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);

@@ -9,7 +9,8 @@
   its own edge instead; a tick box, radio or switch draws it round the control, not its words.
 
   Screen readers: every piece is a native element or carries its role, its name and its state (pressed, picked, on,
-  open, invalid), and the words under a control are read as its description.
+  open, invalid), and the words under a control are read as its description. A control still wrong when the person
+  tries to go on takes the focus, so its error is read out.
 
   Each piece's rules weigh one class, so a part's own class can place or size a piece without !important.
 */
@@ -28,6 +29,8 @@
   /* Plain red on its own tint is only 6 to 1: words on a red tint are red mixed with white. */
   --kit-red-words: color-mix(in srgb, var(--kit-red) 60%, #fff);
   --kit-focus: rgba(255, 255, 255, 0.5);
+  /* The edge of an empty field, tick box, radio or switch track: 3.3 to 1 on the card, enough to find it. */
+  --kit-edge: rgba(255, 255, 255, 0.38);
   --kit-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
 
   /* Fills: white at low strength paints everything else. */
@@ -316,7 +319,8 @@
 /*
   A name over a control: after a 400ms rest under a mouse, at once from the keyboard, never under a finger.
   data-tip holds the words; data-tip-side moves it below, left or right. Inside a .kit-tools row, once one name has
-  shown the next shows at once, until the pointer has been away for 300ms.
+  shown the next shows at once, until the pointer has been away for 300ms. The pointer can move onto the name and it
+  stays. Escape hides it: ui.tsx marks it data-tip-hidden until the pointer and the focus have left.
 */
 /* Only with words to show: a control that has no name yet draws nothing. */
 .kit-tip:where([data-tip])::after {
@@ -336,11 +340,14 @@
   line-height: 18px;
   white-space: nowrap;
   pointer-events: none;
+  visibility: hidden;
   opacity: 0;
   transform: translate(-50%, 3px);
+  /* It lingers a moment before it goes, so a pointer crossing the gap onto it keeps it. */
   transition:
-    opacity 120ms ease,
-    transform 120ms ease;
+    opacity 120ms ease 150ms,
+    transform 120ms ease 150ms,
+    visibility 0s 270ms;
 }
 .kit-tip:where([data-tip-side='bottom'])::after {
   top: calc(100% + 6px);
@@ -361,12 +368,16 @@
   transform: translate(-3px, -50%);
 }
 @media (hover: hover) and (pointer: fine) {
+  /* Shown, the name takes the pointer: it is part of its control, so resting on it keeps it. */
   .kit-tip:where(:hover)::after {
+    pointer-events: auto;
+    visibility: visible;
     opacity: 1;
     transform: translate(-50%, 0);
     transition:
       opacity 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
-      transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms);
+      transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
+      visibility 0s var(--kit-tip-wait, 400ms);
   }
   .kit-tip:where([data-tip-side='left'], [data-tip-side='right']):where(:hover)::after {
     transform: translate(0, -50%);
@@ -375,13 +386,26 @@
     --kit-tip-wait: 0ms;
     transition-delay: 400ms;
   }
+  /* Along a row, the name before goes at once, so two never stand together. */
+  .kit-tools:where(:hover) .kit-tip:where(:not(:hover))::after {
+    transition-delay: 0s, 0s, 120ms;
+  }
 }
 .kit-tip:where(:focus-visible)::after {
+  visibility: visible;
   opacity: 1;
   transform: translate(-50%, 0);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
 }
 .kit-tip:where([data-tip-side='left'], [data-tip-side='right']):where(:focus-visible)::after {
   transform: translate(0, -50%);
+}
+.kit-tip:where([data-tip-hidden='true'])::after {
+  visibility: hidden;
+  opacity: 0;
+  transition: none;
 }
 .kit-tools {
   display: flex;
@@ -577,7 +601,8 @@
 /* @kit option */
 /*
   One of a few tiles to pick from: a time, a plan, a picture. Raised at rest; picked, it is pressed into the card and a
-  check draws itself in its top-right corner. Never a white fill: white stays the main key's.
+  check draws itself in its top-right corner. Never a white fill: white stays the main key's. In an OptionGroup a tile
+  is a radio (aria-checked); on its own it is a key that stays pressed (aria-pressed).
 */
 .kit-option {
   position: relative;
@@ -606,13 +631,13 @@
     box-shadow 200ms ease-out,
     transform var(--kit-press-time) ease-out;
 }
-.kit-option:where([aria-pressed='true']) {
+.kit-option:where([aria-pressed='true'], [aria-checked='true']) {
   background-color: var(--kit-sunk);
   background-image: none;
   box-shadow: var(--kit-shadow-sunk);
 }
 @media (hover: hover) {
-  .kit-option:where(:not([aria-pressed='true']):hover) {
+  .kit-option:where(:not([aria-pressed='true'], [aria-checked='true']):hover) {
     background-color: var(--kit-key-hover);
   }
 }
@@ -640,10 +665,10 @@
   opacity: 0;
   transition: opacity 120ms ease;
 }
-.kit-option:where([aria-pressed='true']) .kit-option-check {
+.kit-option:where([aria-pressed='true'], [aria-checked='true']) .kit-option-check {
   opacity: 1;
 }
-.kit-option:where([aria-pressed='true']) .kit-option-check path {
+.kit-option:where([aria-pressed='true'], [aria-checked='true']) .kit-option-check path {
   animation: kit-check-draw 280ms var(--kit-drawer) both;
 }
 @keyframes kit-check-draw {
@@ -889,8 +914,8 @@
 /*
   A text field and the words round it. The label sits over the field, with Optional at its right when the field may be
   left empty. A hint sits under the label (above) or under the field (below); an error takes the place of a hint below
-  and turns the edge amber, full amber while the person is in it. The box is sunk, with a fine edge that brightens under
-  the pointer and while typing: that bright edge is its focus state.
+  and turns the edge amber, full amber while the person is in it. The box is sunk, with an edge at 3.3 to 1 that
+  brightens under the pointer and goes near white while typing: that bright edge is its focus state.
 */
 .kit-label-row {
   display: flex;
@@ -943,18 +968,18 @@
   content: '';
   position: absolute;
   inset: 0;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--kit-edge);
   border-radius: inherit;
   pointer-events: none;
   transition: border-color 200ms ease;
 }
 @media (hover: hover) {
   .kit-field:where(:hover)::before {
-    border-color: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.5);
   }
 }
 .kit-field:where(:focus-within)::before {
-  border-color: rgba(255, 255, 255, 0.62);
+  border-color: rgba(255, 255, 255, 0.82);
 }
 .kit-field:where([data-error='true'])::before {
   border-color: color-mix(in srgb, var(--kit-amber) 55%, transparent);
@@ -993,6 +1018,12 @@
 }
 .kit-field-prefix + input {
   padding-left: 4px;
+}
+/* The colours above give way to the system's own, so focus is a thicker edge in its highlight colour. */
+@media (forced-colors: active) {
+  .kit-field:where(:focus-within)::before {
+    border: 2px solid Highlight;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .kit-field::before {
@@ -1135,7 +1166,7 @@
   background: var(--kit-sunk);
   box-shadow:
     inset 0 1px 1px rgba(0, 0, 0, 0.35),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.36);
+    inset 0 0 0 1px var(--kit-edge);
   color: var(--kit-on-main);
   transition:
     background-color 150ms var(--kit-quint),
@@ -1242,7 +1273,7 @@
   background: var(--kit-sunk);
   box-shadow:
     inset 0 1px 1px rgba(0, 0, 0, 0.35),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.36);
+    inset 0 0 0 1px var(--kit-edge);
   transition:
     background-color 150ms var(--kit-quint),
     box-shadow 150ms var(--kit-quint);
@@ -1318,8 +1349,9 @@
 
 /* @kit switch */
 /*
-  On or off, for a setting that takes effect at once. Off, a sunk track with a grey knob; on, the track turns a green
-  tint and the knob green and slides across with a small overshoot (350ms). A screen reader hears a switch, on or off.
+  On or off, for a setting that takes effect at once. Off, a sunk track with the tick box's edge and a grey knob; on,
+  the track turns a green tint and the knob green and slides across with a small overshoot (350ms). A screen reader
+  hears a switch, on or off.
 */
 .kit-switch {
   position: relative;
@@ -1331,7 +1363,7 @@
   background: rgba(0, 0, 0, 0.24);
   box-shadow:
     inset 0 1px 1px rgba(0, 0, 0, 0.4),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+    inset 0 0 0 1px var(--kit-edge);
   transition:
     background-color 150ms var(--kit-quint),
     box-shadow 150ms var(--kit-quint);
@@ -1392,13 +1424,14 @@
 
 /* @kit menu */
 /*
-  A key that opens a short list of actions, grown from its key's corner in 150ms. Opened from the keyboard, the first
-  action has the focus; the arrow keys, Home, End and a first letter move it; Escape closes the
-  list and gives the focus back to the key; Tab closes it and moves on. Actions take the filled marks from icons.tsx,
-  16px, soft; the key that opens the list keeps its plain line.
+  A key that opens a short list of actions, grown from its key's corner in 150ms. The list opens in the page's top
+  layer, over everything and never cropped by the card; ui.tsx places it under its key, or over it when only there is
+  room. Opened from the keyboard, the first action has the focus; the arrow keys, Home, End and a first letter move it;
+  Escape closes the list and gives the focus back to the key; Tab closes it and moves on. A hint at the right is read
+  after the action's name, not in it. Actions take the filled marks from icons.tsx, 16px, soft; the key that opens the
+  list keeps its plain line.
 */
 .kit-menu {
-  position: relative;
   display: inline-flex;
 }
 .kit-menu-chevron {
@@ -1407,16 +1440,19 @@
 .kit-menu > :where([aria-expanded='true']) .kit-menu-chevron {
   transform: rotate(180deg);
 }
+/* Placed in the window by ui.tsx, so the browser's own popover look is set aside. */
 .kit-menu-list {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
+  position: fixed;
+  inset: auto;
   z-index: 20;
   display: grid;
   box-sizing: border-box;
+  max-height: calc(100vh - 16px);
+  margin: 0;
+  border: 0;
+  overflow: auto;
   min-width: 200px;
   max-width: min(320px, calc(100vw - 32px));
-  margin: 0;
   padding: 6px;
   border-radius: 14px;
   background: var(--kit-raised);
@@ -1425,13 +1461,9 @@
   animation: kit-float-in 150ms var(--kit-select) both;
 }
 .kit-menu-list:where([data-align='end']) {
-  right: 0;
-  left: auto;
   transform-origin: right top;
 }
 .kit-menu-list:where([data-side='top']) {
-  top: auto;
-  bottom: calc(100% + 6px);
   transform-origin: left bottom;
 }
 .kit-menu-list:where([data-side='top'][data-align='end']) {
@@ -1521,21 +1553,25 @@
 
 /* @kit popover */
 /*
-  A small panel a key opens: a few lines, a setting or two. It holds the focus while open; Escape, a press outside it
-  or Tab past its end close it, and Escape gives the focus back to its key.
+  A small panel a key opens: a few lines, a setting or two. Like a menu, it opens in the page's top layer, beside its
+  key. It holds the focus while open; Escape, a press outside it or Tab past its end close it, and Escape gives the
+  focus back to its key.
 */
 .kit-popover {
-  position: relative;
   display: inline-flex;
 }
+/* Placed in the window by ui.tsx, so the browser's own popover look is set aside. */
 .kit-popover-panel {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 0;
+  position: fixed;
+  inset: auto;
   z-index: 20;
   box-sizing: border-box;
   width: max-content;
   max-width: min(300px, calc(100vw - 32px));
+  max-height: calc(100vh - 16px);
+  margin: 0;
+  border: 0;
+  overflow: auto;
   padding: 14px 16px;
   border-radius: 14px;
   background: var(--kit-raised);
@@ -1548,13 +1584,9 @@
   animation: kit-pop-in 150ms var(--kit-select) both;
 }
 .kit-popover-panel:where([data-align='end']) {
-  right: 0;
-  left: auto;
   transform-origin: right top;
 }
 .kit-popover-panel:where([data-side='top']) {
-  top: auto;
-  bottom: calc(100% + 8px);
   transform-origin: left bottom;
 }
 .kit-popover-panel:where([data-side='top'][data-align='end']) {
@@ -1754,7 +1786,7 @@
 /* @kit meter */
 /*
   A meter or progress bar: a reading, never the look of a key. --kit-share (0 to 1) on the fill; it glides at an even
-  speed between two reports.
+  speed between two reports, and jumps when motion is turned down.
 */
 .kit-meter {
   height: 4px;
@@ -1770,6 +1802,11 @@
   transform: scaleX(var(--kit-share, 0));
   transform-origin: left center;
   transition: transform 240ms linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-meter > span {
+    transition-duration: 1ms;
+  }
 }
 
 /* @kit card */

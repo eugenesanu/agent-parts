@@ -28,6 +28,24 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-rendering: optimizeLegibility;
+  /* The top bar stays on screen: a key the keyboard reaches, or a link's target, stops below it rather than under it. */
+  scroll-padding-top: 80px;
+}
+
+/* Skip to content: out of sight until the keyboard reaches it, then a white key in the top-left corner. */
+a.site-skip {
+  position: fixed;
+  top: 12px;
+  left: 16px;
+  z-index: 50;
+}
+a.site-skip:not(:focus) {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 body {

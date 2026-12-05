@@ -65,6 +65,45 @@ export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>
   ref?: Ref<HTMLButtonElement>;
 }
 
+/*
+  A name drawn by its own control (the tip piece in kit.css) answers like any tooltip: Escape hides it until the
+  pointer and the focus have left the control, and a press on the name does not press the control under it, though
+  the pointer can rest on it. Set up once, for every .kit-tip on the page.
+*/
+function watchTips() {
+  const HIDDEN = 'data-tip-hidden';
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    for (const tip of document.querySelectorAll('.kit-tip[data-tip]:is(:hover, :focus-visible)')) {
+      tip.setAttribute(HIDDEN, 'true');
+    }
+  });
+  // Neither event bubbles, so both are caught on their way down. The check waits a turn, for the browser to move on.
+  const wake = (event: Event) => {
+    const tip = event.target;
+    if (!(tip instanceof Element) || !tip.hasAttribute(HIDDEN)) return;
+    setTimeout(() => {
+      if (!tip.matches(':hover, :focus')) tip.removeAttribute(HIDDEN);
+    });
+  };
+  document.addEventListener('pointerleave', wake, true);
+  document.addEventListener('blur', wake, true);
+  // The name is part of its control, so a press on it lands on the control: only a press inside the control counts.
+  document.addEventListener(
+    'click',
+    (event) => {
+      const tip = event.target;
+      if (event.detail === 0 || !(tip instanceof HTMLElement) || !tip.matches('.kit-tip[data-tip]')) return;
+      const { offsetX: x, offsetY: y } = event;
+      if (x >= 0 && y >= 0 && x <= tip.offsetWidth && y <= tip.offsetHeight) return;
+      event.preventDefault();
+      event.stopPropagation();
+    },
+    true,
+  );
+}
+if (typeof document !== 'undefined') watchTips();
+
 /** An icon with no words. Its name shows after a rest under the pointer, at once from the keyboard. */
 export function IconButton({ label, tip = 'top', size, className, type = 'button', ...rest }: IconButtonProps) {
   return (
@@ -145,15 +184,74 @@ export function Chip({ picked, icon, className, type = 'button', children, ...re
   );
 }
 
+interface OptionContext {
+  value: string | undefined;
+  pick: (value: string) => void;
+}
+
+const OptionGroupContext = createContext<OptionContext | null>(null);
+
+export interface OptionGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'onChange'> {
+  /** What is being picked, read out as the group's name. */
+  label: string;
+  value: string | undefined;
+  onValueChange: (value: string) => void;
+}
+
+const OPTION_STEPS: Partial<Record<string, number>> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+
+/**
+ * Tiles of which one is picked, read out as one choice of several. As in any radio group, the picked tile takes the
+ * Tab stop and the arrow keys move the pick. The group only sets the meaning: lay the tiles out with className.
+ */
+export function OptionGroup({ label, value, onValueChange, onKeyDown, children, ...rest }: OptionGroupProps) {
+  const move = (event: KeyboardEvent<HTMLDivElement>) => {
+    onKeyDown?.(event);
+    const step = OPTION_STEPS[event.key];
+    if (step === undefined || event.defaultPrevented) return;
+    const tiles = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]:not(:disabled)')];
+    const at = tiles.indexOf(document.activeElement as HTMLButtonElement);
+    if (at < 0) return;
+    event.preventDefault();
+    const next = tiles[(at + step + tiles.length) % tiles.length];
+    next.focus();
+    next.click();
+  };
+  return (
+    <div role="radiogroup" aria-label={label} onKeyDown={move} {...rest}>
+      <OptionGroupContext.Provider value={{ value, pick: onValueChange }}>{children}</OptionGroupContext.Provider>
+    </div>
+  );
+}
+
 export interface OptionProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  picked: boolean;
+  /** In an OptionGroup: what the tile stands for. */
+  value?: string;
+  /** On its own: picked or not, read out as a key pressed in. In an OptionGroup the group's value says. */
+  picked?: boolean;
   ref?: Ref<HTMLButtonElement>;
 }
 
 /** One of a few tiles to pick from. Picked, it is pressed in and a check draws itself in its corner. */
-export function Option({ picked, className, type = 'button', children, ...rest }: OptionProps) {
+export function Option({ value, picked, className, type = 'button', onClick, children, ...rest }: OptionProps) {
+  const group = useContext(OptionGroupContext);
+  const grouped = group !== null && value !== undefined;
+  const on = grouped ? group.value === value : Boolean(picked);
+  // With nothing picked yet, every tile keeps a Tab stop, so the keyboard can still reach the group.
+  const state = grouped
+    ? { role: 'radio', 'aria-checked': on, tabIndex: on || group.value === undefined ? 0 : -1 }
+    : { 'aria-pressed': on };
   return (
-    <button type={type} className={cx('kit-option', className)} aria-pressed={picked} {...rest}>
+    <button
+      type={type}
+      className={cx('kit-option', className)}
+      {...state}
+      onClick={(event) => {
+        onClick?.(event);
+        if (grouped && !event.defaultPrevented) group.pick(value);
+      }}
+      {...rest}
+    >
       {children}
       <svg className="kit-option-check" viewBox="0 0 24 24" aria-hidden>
         <path d="M4 12l5 5L20 6" pathLength={1} />
@@ -441,8 +539,10 @@ export function Field({
 }
 
 /**
- * Shakes an element once each time `trigger` moves to a count that has not shaken yet, while `enabled` holds. Bump the
- * count on each try to go on (a send, a save); an error that clears and comes back under the same count stays still.
+ * Shakes an element once each time `trigger` moves to a count that has not shaken yet, while `enabled` holds, and
+ * moves the focus to the control in it, so the keyboard lands on what is wrong and a screen reader reads its error.
+ * Bump the count on each try to go on (a send, a save); an error that clears and comes back under the same count stays
+ * still. When several are wrong, the first takes the focus, and one that already holds it keeps it.
  */
 export function useShake<T extends HTMLElement>(trigger: number, enabled = true) {
   const node = useRef<T>(null);
@@ -456,15 +556,22 @@ export function useShake<T extends HTMLElement>(trigger: number, enabled = true)
     el.removeAttribute('data-shake');
     void el.offsetWidth;
     el.setAttribute('data-shake', 'true');
+    if (!document.activeElement?.closest('[data-shake="true"]')) {
+      // In a radio group, the picked radio holds the group's Tab stop.
+      const control =
+        el.querySelector<HTMLElement>('input:checked:not(:disabled)') ??
+        el.querySelector<HTMLElement>('input:not(:disabled), select:not(:disabled), textarea:not(:disabled)');
+      control?.focus();
+    }
     const done = setTimeout(() => el.removeAttribute('data-shake'), 500);
     return () => clearTimeout(done);
   }, [trigger, enabled]);
   return node;
 }
 
-/** A tick box and a switch also turn with Enter, as a key does; a form gets the plain checkbox either way. */
+/** Outside a form, a tick box and a switch also turn with Enter, as a key does. In a form, Enter still sends it. */
 function turnOnEnter(event: KeyboardEvent<HTMLInputElement>) {
-  if (event.key !== 'Enter' || event.defaultPrevented) return;
+  if (event.key !== 'Enter' || event.defaultPrevented || event.currentTarget.form) return;
   event.preventDefault();
   event.currentTarget.click();
 }
@@ -782,6 +889,56 @@ function usePressOutside(holder: { current: HTMLElement | null }, open: boolean,
   }, [holder, open]);
 }
 
+/** The room a panel keeps from the window's edge. */
+const EDGE = 8;
+
+/**
+ * Opens a menu or a popover's panel in the page's top layer, so no box round its key can crop or cover it, and keeps
+ * it beside its key: on the side asked for, the other side when only that one has room, and always inside the window.
+ * It follows the key through a scroll or a resize.
+ */
+function useFloat(
+  open: boolean,
+  key: { current: HTMLElement | null },
+  panel: { current: HTMLElement | null },
+  { side, align, gap }: { side: Side; align: Align; gap: number },
+) {
+  useLayoutEffect(() => {
+    const el = panel.current;
+    const anchor = key.current;
+    if (!open || !el || !anchor) return;
+    if (el.showPopover && !el.matches(':popover-open')) el.showPopover();
+    const place = () => {
+      const at = anchor.getBoundingClientRect();
+      const { clientWidth: width, clientHeight: height } = document.documentElement;
+      const tall = el.offsetHeight;
+      const wide = el.offsetWidth;
+      const below = height - at.bottom - gap - EDGE;
+      const above = at.top - gap - EDGE;
+      const up = side === 'top' ? above >= tall || above >= below : below < tall && above > below;
+      const top = up ? at.top - gap - tall : at.bottom + gap;
+      const left = align === 'end' ? at.right - wide : at.left;
+      el.style.top = `${Math.round(Math.max(EDGE, Math.min(top, height - EDGE - tall)))}px`;
+      el.style.left = `${Math.round(Math.max(EDGE, Math.min(left, width - EDGE - wide)))}px`;
+      el.dataset.side = up ? 'top' : 'bottom';
+    };
+    place();
+    let frame = 0;
+    const follow = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(place);
+    };
+    window.addEventListener('resize', follow);
+    // Caught on the way down, so a scroll inside any box moves it too.
+    window.addEventListener('scroll', follow, true);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('resize', follow);
+      window.removeEventListener('scroll', follow, true);
+    };
+  }, [open, key, panel, side, align, gap]);
+}
+
 export interface MenuAction {
   id: string;
   label: ReactNode;
@@ -835,6 +992,7 @@ export function Menu({ label, items, icon, look, align = 'start', side = 'bottom
     if (refocus) key.current?.focus();
   };
   usePressOutside(holder, open, () => setOpen(false));
+  useFloat(open, key, list, { side, align, gap: 6 });
 
   // Opened from the keyboard, an action takes the focus; opened with a pointer, the list does.
   useLayoutEffect(() => {
@@ -908,12 +1066,12 @@ export function Menu({ label, items, icon, look, align = 'start', side = 'bottom
           role="menu"
           aria-label={label}
           tabIndex={-1}
+          popover="manual"
           className="kit-menu-list"
           data-align={align === 'end' ? 'end' : undefined}
-          data-side={side === 'top' ? 'top' : undefined}
           onKeyDown={onListKey}
         >
-          {items.map((item) =>
+          {items.map((item, index) =>
             'line' in item ? (
               <div key={item.id} role="separator" className="kit-menu-line" />
             ) : (
@@ -925,6 +1083,9 @@ export function Menu({ label, items, icon, look, align = 'start', side = 'bottom
                 className="kit-menu-item"
                 data-tone={item.tone}
                 aria-disabled={item.disabled || undefined}
+                // The hint, a shortcut or a count, is read after the name, not as part of it.
+                aria-labelledby={`${listId}-${index}`}
+                aria-describedby={item.hint ? `${listId}-${index}-hint` : undefined}
                 onClick={() => {
                   if (item.disabled) return;
                   close(true);
@@ -932,8 +1093,12 @@ export function Menu({ label, items, icon, look, align = 'start', side = 'bottom
                 }}
               >
                 {item.icon}
-                <span>{item.label}</span>
-                {item.hint && <span className="kit-menu-hint">{item.hint}</span>}
+                <span id={`${listId}-${index}`}>{item.label}</span>
+                {item.hint && (
+                  <span id={`${listId}-${index}-hint`} className="kit-menu-hint">
+                    {item.hint}
+                  </span>
+                )}
               </button>
             ),
           )}
@@ -978,6 +1143,7 @@ export function Popover({
   const own = useId();
   const ids = { panel: `${own}-panel`, title: `${own}-title` };
   usePressOutside(holder, open, () => setOpen(false));
+  useFloat(open, key, panel, { side, align, gap: 8 });
 
   // Open, the panel holds the focus: its first control, or the panel itself.
   useLayoutEffect(() => {
@@ -1021,9 +1187,9 @@ export function Popover({
           role="dialog"
           aria-labelledby={ids.title}
           tabIndex={-1}
+          popover="manual"
           className="kit-popover-panel"
           data-align={align === 'end' ? 'end' : undefined}
-          data-side={side === 'top' ? 'top' : undefined}
           onKeyDown={(event) => {
             if (event.key !== 'Escape') return;
             event.preventDefault();
@@ -1102,7 +1268,11 @@ export function Disclosure({
   );
 }
 
-/** Copies words to the clipboard, falling back to the older copy command; answers whether it worked. */
+/**
+ * Copies words to the clipboard and answers whether it worked. The clipboard is only open to a secure page (https or
+ * localhost) and to a frame allowed to write to it, so a page served over plain http, or a part shown in someone
+ * else's frame, falls back to the older copy command.
+ */
 export function copyText(text: string): Promise<boolean> {
   if (navigator.clipboard?.writeText) {
     return navigator.clipboard
@@ -1266,15 +1436,17 @@ export interface MeterProps {
   value: number;
   /** What it measures, read out. */
   label: string;
+  /** meter, the default: a reading, such as a share of a limit. progress: how far a task has got. */
+  kind?: 'meter' | 'progress';
   className?: string;
 }
 
 /** A meter or progress bar: a reading, never a key. */
-export function Meter({ value, label, className }: MeterProps) {
+export function Meter({ value, label, kind = 'meter', className }: MeterProps) {
   const share = Math.min(1, Math.max(0, value));
   return (
     <div
-      role="progressbar"
+      role={kind === 'progress' ? 'progressbar' : 'meter'}
       aria-label={label}
       aria-valuemin={0}
       aria-valuemax={100}

@@ -243,6 +243,91 @@ try {
     if (page === '/') await checkFilm();
   }
 
+  // 2b. The design system's pieces, from the keyboard alone: what a keyboard or screen reader user leans on.
+  const KEYS = {
+    Tab: { code: 'Tab', windowsVirtualKeyCode: 9 },
+    Enter: { code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' },
+    Escape: { code: 'Escape', windowsVirtualKeyCode: 27 },
+    ArrowDown: { code: 'ArrowDown', windowsVirtualKeyCode: 40 },
+    ArrowRight: { code: 'ArrowRight', windowsVirtualKeyCode: 39 },
+  };
+  const press = async (key) => {
+    const { text, ...rest } = KEYS[key];
+    await tab('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', key, text, ...rest });
+    await tab('Input.dispatchKeyEvent', { type: 'keyUp', key, ...rest });
+    await sleep(300);
+  };
+  // The words a screen reader reads as the focused element's name: its aria-labelledby, or its own words.
+  const NAME = `((el) => el.getAttribute('aria-labelledby')?.split(' ').map((id) => document.getElementById(id)?.textContent).join(' ') ?? el.textContent.trim())(document.activeElement)`;
+  const focusKey = (selector, words) =>
+    run(
+      `(() => { const key = [...document.querySelectorAll(${JSON.stringify(selector)})].find((el) => el.textContent.trim() === ${JSON.stringify(words)}); key?.scrollIntoView({ block: 'center' }); key?.focus(); return Boolean(key); })()`,
+    );
+  const expect = async (what, expression) => {
+    if (!(await run(expression).catch(() => false))) problems.push(`${where}: ${what}`);
+  };
+  if (!ONLY.length) {
+    await open(`${BASE}/design-system/`, `document.querySelector('main')?.innerText.trim()`);
+    await press('Tab');
+    await expect(
+      'Skip to content does not show on the first Tab',
+      `document.activeElement.textContent === 'Skip to content' && document.activeElement.getBoundingClientRect().height >= 24`,
+    );
+
+    await focusKey('button[aria-haspopup="menu"]', 'Actions');
+    await press('Enter');
+    await expect(
+      'Enter on a menu key does not focus its first action, named without its hint, in the top layer',
+      `${NAME} === 'Edit rule' && document.querySelector('[role="menu"]')?.matches(':popover-open')`,
+    );
+    await press('ArrowDown');
+    await expect('ArrowDown in a menu does not move to the next action', `${NAME} === 'Share'`);
+    await press('Escape');
+    await expect(
+      'Escape in a menu does not close it and give the focus back to its key',
+      `!document.querySelector('[role="menu"]') && document.activeElement.textContent.trim() === 'Actions'`,
+    );
+
+    await focusKey('button[aria-haspopup="dialog"]', 'Why this answer?');
+    await press('Enter');
+    await expect(
+      'Enter on a popover key does not move the focus into its panel, in the top layer',
+      `document.activeElement.closest('[role="dialog"]')?.matches(':popover-open')`,
+    );
+    await press('Escape');
+    await expect(
+      'Escape in a popover does not close it and give the focus back to its key',
+      `!document.querySelector('[role="dialog"]') && document.activeElement.textContent.trim() === 'Why this answer?'`,
+    );
+
+    await run(`document.querySelector('.kit-tools [aria-label="Copy"]').focus()`);
+    await press('Tab');
+    await expect(
+      'an icon key reached by Tab does not show its name',
+      `getComputedStyle(document.activeElement, '::after').opacity === '1'`,
+    );
+    await press('Escape');
+    await expect(
+      'Escape does not hide an icon key’s name',
+      `getComputedStyle(document.activeElement, '::after').visibility === 'hidden'`,
+    );
+
+    await focusKey('button', 'Send summary');
+    await press('Enter');
+    await expect(
+      'a failed try does not move the focus to the control that is wrong',
+      `document.activeElement.type === 'checkbox' && document.activeElement.getAttribute('aria-invalid') === 'true'`,
+    );
+
+    await run(`document.querySelector('[role="radiogroup"][aria-label="Time"] [aria-checked="true"]').focus()`);
+    const before = await run(`document.activeElement.textContent`);
+    await press('ArrowRight');
+    await expect(
+      'ArrowRight in a group of tiles does not move the pick',
+      `document.activeElement.getAttribute('aria-checked') === 'true' && document.activeElement.textContent !== ${JSON.stringify(before)}`,
+    );
+  }
+
   // 3. Each part, and each of its states pressed in turn.
   const stateIds = new Map();
   for (const href of parts) {

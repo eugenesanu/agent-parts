@@ -26,6 +26,7 @@ import {
   Menu,
   Meter,
   Option,
+  OptionGroup,
   Pill,
   Popover,
   Radio,
@@ -240,7 +241,7 @@ export function DesignSystemPage() {
 
       <Piece
         title="Icon buttons"
-        use="An icon with no words, quiet until the pointer is on it. Its name shows after a short rest, at once from the keyboard. In a row, the next name shows at once."
+        use="An icon with no words, quiet until the pointer is on it. Its name shows after a short rest, at once from the keyboard. In a row, the next name shows at once. The pointer can move onto the name, and Escape hides it."
         name="<IconButton label>"
       >
         <Stage>
@@ -314,15 +315,17 @@ export function DesignSystemPage() {
 
       <Piece
         title="Options"
-        use="One of a few tiles to pick from: a time, a plan, a picture. Picked, it is pressed into the card with a check in its corner, never white: white stays the main key’s."
-        name="<Option picked>"
+        use="One of a few tiles to pick from: a time, a plan, a picture. Picked, it is pressed into the card with a check in its corner, never white: white stays the main key’s. A screen reader hears one choice of several, and the arrow keys move the pick."
+        name="<OptionGroup> and <Option value>"
       >
-        <Stage className="!grid grid-cols-4">
-          {TIMES.map((slot) => (
-            <Option key={slot} picked={slot === time} onClick={() => setTime(slot)}>
-              {slot}
-            </Option>
-          ))}
+        <Stage className="!block">
+          <OptionGroup label="Time" value={time} onValueChange={setTime} className="grid grid-cols-4 gap-3">
+            {TIMES.map((slot) => (
+              <Option key={slot} value={slot}>
+                {slot}
+              </Option>
+            ))}
+          </OptionGroup>
         </Stage>
       </Piece>
 
@@ -379,7 +382,7 @@ export function DesignSystemPage() {
 
       <Piece
         title="Tick boxes, radios and switches"
-        use="The whole row is the press target, and a screen reader hears a plain checkbox, radio or switch with its words. A tick draws itself on, a radio’s dot springs in, a switch’s knob slides over. Something still missing turns amber and shakes once each time the person tries to go on."
+        use="The whole row is the press target, and a screen reader hears a plain checkbox, radio or switch with its words. A tick draws itself on, a radio’s dot springs in, a switch’s knob slides over. Something still missing turns amber, shakes once and takes the focus each time the person tries to go on, so a screen reader reads what is wrong."
         name="<Checkbox> <RadioGroup> <Radio> <Switch>"
       >
         <Stage className="!grid !items-start gap-8 sm:grid-cols-3">
@@ -437,7 +440,7 @@ export function DesignSystemPage() {
 
       <Piece
         title="Menus"
-        use="A key that opens a short list of actions. From the keyboard the first action has the focus; the arrow keys and a first letter move it, and Escape gives it back to the key. A hairline splits groups, and red is kept for what can’t be taken back."
+        use="A key that opens a short list of actions, over everything, so a card never cuts it off. From the keyboard the first action has the focus; the arrow keys and a first letter move it, and Escape gives it back to the key. A hairline splits groups, a shortcut at the right is read after the name, and red is kept for what can’t be taken back."
         name="<Menu label items>"
       >
         <Stage>
@@ -480,7 +483,7 @@ export function DesignSystemPage() {
 
       <Piece
         title="Popovers"
-        use="A small panel a key opens: why the agent did something, a setting or two. It takes the focus while open. Escape or a press outside closes it."
+        use="A small panel a key opens, over everything: why the agent did something, a setting or two. It takes the focus while open. Escape or a press outside closes it."
         name="<Popover label title>"
       >
         <Stage>
@@ -518,7 +521,7 @@ export function DesignSystemPage() {
 
       <Piece
         title="Segmented and meter"
-        use="Pick one of two to four on a sunk track. A meter is a reading, so it never looks like a key."
+        use="Pick one of two to four on a sunk track. A meter is a reading, so it never looks like a key; a screen reader hears a meter, or a progress bar when it says how far a task has got."
         name="<Segmented> and <Meter>"
       >
         <Stage className="!grid gap-5 sm:grid-cols-2">

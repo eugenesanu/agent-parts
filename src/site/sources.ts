@@ -2303,6 +2303,7 @@ const PIECES_OF: Record<string, string[]> = {
   LinkButton: ['link'],
   Chip: ['chip'],
   Option: ['option'],
+  OptionGroup: ['option'],
   Pill: ['pill'],
   Segmented: ['segmented'],
   Tabs: ['tabs'],

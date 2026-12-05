@@ -200,13 +200,7 @@ function Sidebar({ path }: { path: string }) {
 /** Out of sight until the keyboard reaches it: the first stop on every page, so the list of parts can be passed in one press. */
 function SkipLink() {
   return (
-    <a
-      href="#main"
-      {...buttonLook(
-        { variant: 'primary' },
-        'sr-only focus:fixed focus:left-4 focus:top-[12px] focus:z-50 focus:m-0 focus:w-auto focus:overflow-visible focus:[clip:auto]',
-      )}
-    >
+    <a href="#main" {...buttonLook({ variant: 'primary' }, 'site-skip')}>
       Skip to content
     </a>
   );

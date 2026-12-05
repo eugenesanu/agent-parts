@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type SVGProps } from 'react';
 
-import { buttonLook } from '@/parts/kit/ui';
+import { buttonLook, ClearMirror, useClearMirror } from '@/parts/kit/ui';
 
 import { FlowCard } from './flow-card';
 import { FLOWS } from './flows';
@@ -63,6 +63,7 @@ export function LibraryPage() {
   const [shelf, setShelf] = useState(ALL);
   const [query, setQuery] = useState('');
   const field = useRef<HTMLInputElement>(null);
+  const { snapshot, clearing, capture, end } = useClearMirror(field);
   const panel = useId();
   // Only shelves that already hold a part get a filter.
   const shelves = [
@@ -149,24 +150,28 @@ export function LibraryPage() {
           autoComplete="off"
           spellCheck={false}
           className="site-search-input"
+          data-clearing={clearing || undefined}
         />
-        {query ? (
-          <button
-            type="button"
-            className="site-search-clear"
-            aria-label="Clear search"
-            onClick={() => {
-              setQuery('');
-              field.current?.focus();
-            }}
-          >
-            <CloseIcon />
-          </button>
-        ) : (
-          <kbd className="site-search-key" aria-hidden>
-            /
-          </kbd>
-        )}
+        <ClearMirror snapshot={snapshot} onDone={end} />
+        <kbd className="site-search-key" data-hidden={Boolean(query)} aria-hidden>
+          /
+        </kbd>
+        {/* Stays in place when there is nothing to clear, so it can grow in and out. */}
+        <button
+          type="button"
+          className="site-search-clear kit-clear-key"
+          data-shown={Boolean(query)}
+          aria-hidden={!query || undefined}
+          disabled={!query}
+          aria-label="Clear search"
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => {
+            capture();
+            setQuery('');
+          }}
+        >
+          <CloseIcon />
+        </button>
       </div>
 
       {/* The shelves are tabs over the grid. On a phone the track runs past the edge and scrolls sideways. */}

@@ -230,7 +230,11 @@ body {
   font-weight: 500;
   pointer-events: none;
 }
-.site-search:focus-within .site-search-key {
+.site-search-key {
+  transition: opacity 200ms var(--kit-select);
+}
+.site-search:focus-within .site-search-key,
+.site-search-key[data-hidden='true'] {
   opacity: 0;
 }
 @media (hover: none) {
@@ -248,10 +252,6 @@ body {
   border-radius: 8px;
   color: rgba(202, 202, 202, 0.7);
   -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color var(--kit-hover) ease,
-    color var(--kit-hover) ease,
-    transform 160ms var(--kit-quint);
 }
 .site-search-clear svg {
   width: 16px;

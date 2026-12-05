@@ -1031,6 +1031,83 @@
   }
 }
 
+/* @kit clear */
+/*
+  Clearing a field with its X: the old words drop 12px and blur away while the placeholder settles in from 12px above
+  (400ms). Only the X does this; typing, Escape or a reset clear at once, and so does everything with reduced motion.
+  The X grows in from half size out of a blur when there is something to clear, and leaves the same way (200ms).
+*/
+.kit-clear-mirror {
+  position: absolute;
+  pointer-events: none;
+}
+.kit-clear-layer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  white-space: pre;
+}
+.kit-clear-out {
+  display: inline-block;
+  animation: kit-clear-out 400ms var(--kit-quint) both;
+}
+.kit-clear-in {
+  display: inline-block;
+  animation: kit-clear-in 400ms var(--kit-quint) both;
+}
+@keyframes kit-clear-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(12px);
+    filter: blur(2px);
+  }
+}
+@keyframes kit-clear-in {
+  from {
+    opacity: 0.9;
+    transform: translateY(-12px);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+/* While the copy plays over it, the field's own words and placeholder hide; its caret stays. */
+:where(input[data-clearing='true']) {
+  -webkit-text-fill-color: transparent;
+}
+:where(input[data-clearing='true'])::placeholder {
+  color: transparent;
+}
+.kit-clear-key {
+  transition:
+    opacity 200ms var(--kit-select),
+    transform 200ms var(--kit-select),
+    filter 200ms var(--kit-select),
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease;
+}
+.kit-clear-key:where([data-shown='false']) {
+  opacity: 0;
+  transform: scale(0.5);
+  filter: blur(4px);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-clear-key {
+    transition-duration: 1ms;
+  }
+}
+
 /* @kit shake */
 /* A control that is still wrong when the person tries to go on gives a small shake, once per try. */
 @keyframes kit-shake {

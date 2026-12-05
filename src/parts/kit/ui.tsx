@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
   type AnchorHTMLAttributes,
+  type AnimationEvent,
   type ButtonHTMLAttributes,
   type CSSProperties,
   type HTMLAttributes,
@@ -16,6 +17,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
   type Ref,
+  type RefObject,
   type SVGProps,
 } from 'react';
 
@@ -533,6 +535,115 @@ export function Field({
         <p id={ids.error} className="kit-hint" data-position="below" data-tone="error">
           {error}
         </p>
+      )}
+    </div>
+  );
+}
+
+/** The box, words and font of a text field, read just before the X clears it. */
+export interface ClearSnapshot {
+  value: string;
+  placeholder: string;
+  scrollLeft: number;
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  insetLeft: number;
+  insetRight: number;
+  font: CSSProperties;
+  color: string;
+  placeholderColor: string;
+}
+
+function snapshotInput(input: HTMLInputElement): ClearSnapshot {
+  const style = getComputedStyle(input);
+  return {
+    value: input.value,
+    placeholder: input.placeholder,
+    scrollLeft: input.scrollLeft,
+    left: input.offsetLeft,
+    top: input.offsetTop,
+    width: input.offsetWidth,
+    height: input.offsetHeight,
+    insetLeft: parseFloat(style.paddingLeft) + parseFloat(style.borderLeftWidth),
+    insetRight: parseFloat(style.paddingRight) + parseFloat(style.borderRightWidth),
+    font: {
+      fontFamily: style.fontFamily,
+      fontSize: style.fontSize,
+      fontWeight: style.fontWeight,
+      fontStyle: style.fontStyle,
+      lineHeight: style.lineHeight,
+      letterSpacing: style.letterSpacing,
+      fontFeatureSettings: style.fontFeatureSettings,
+      fontVariantNumeric: style.fontVariantNumeric,
+    },
+    color: style.color,
+    placeholderColor: getComputedStyle(input, '::placeholder').color,
+  };
+}
+
+/**
+ * Plays the X's clear over one text field. Call capture from the X before emptying the value: the focus goes back to
+ * the field and, unless motion is reduced or the field is already empty, the old words fall away. Typing while it
+ * plays ends it at once. Put data-clearing on the field while clearing is true.
+ */
+export function useClearMirror(input: RefObject<HTMLInputElement | null>) {
+  const [snapshot, setSnapshot] = useState<ClearSnapshot | null>(null);
+  const end = () => setSnapshot(null);
+  const capture = () => {
+    const node = input.current;
+    if (!node) return;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Read before the focus moves: focus can move the caret and scroll a long value.
+    const next = !still && node.value !== '' && node.type !== 'password' ? snapshotInput(node) : null;
+    node.focus({ preventScroll: true });
+    if (next) setSnapshot(next);
+  };
+  useEffect(() => {
+    const node = input.current;
+    if (!snapshot || !node) return;
+    const stop = () => setSnapshot(null);
+    node.addEventListener('input', stop);
+    return () => node.removeEventListener('input', stop);
+  }, [snapshot, input]);
+  return { snapshot, clearing: snapshot !== null, capture, end };
+}
+
+/** The copy of the old words that falls away, and the placeholder that settles in. Sits beside the field, in its box. */
+export function ClearMirror({ snapshot, onDone }: { snapshot: ClearSnapshot | null; onDone: () => void }) {
+  if (!snapshot) return null;
+  const placeholder = snapshot.placeholder !== '';
+  const finished = (event: AnimationEvent<HTMLSpanElement>) => {
+    if (event.target === event.currentTarget) onDone();
+  };
+  return (
+    <div
+      aria-hidden
+      className="kit-clear-mirror"
+      style={{
+        ...snapshot.font,
+        left: snapshot.left,
+        top: snapshot.top,
+        width: snapshot.width,
+        height: snapshot.height,
+        clipPath: `inset(0 ${snapshot.insetRight}px 0 ${snapshot.insetLeft}px)`,
+      }}
+    >
+      <span
+        className="kit-clear-layer"
+        style={{ left: snapshot.insetLeft, transform: `translateX(${-snapshot.scrollLeft}px)`, color: snapshot.color }}
+      >
+        <span className="kit-clear-out" onAnimationEnd={placeholder ? undefined : finished}>
+          {snapshot.value}
+        </span>
+      </span>
+      {placeholder && (
+        <span className="kit-clear-layer" style={{ left: snapshot.insetLeft, color: snapshot.placeholderColor }}>
+          <span className="kit-clear-in" onAnimationEnd={finished}>
+            {snapshot.placeholder}
+          </span>
+        </span>
       )}
     </div>
   );

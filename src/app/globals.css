@@ -9,7 +9,7 @@
 /* Zero specificity, so any class that hides or restyles a bar still wins. */
 :where(:not(:root)) {
   scrollbar-width: thin;
-  scrollbar-color: rgba(0, 0, 0, 0.15) transparent;
+  scrollbar-color: rgba(255, 255, 255, 0.24) transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {

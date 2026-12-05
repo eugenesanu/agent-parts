@@ -2313,6 +2313,8 @@ const PIECES_OF: Record<string, string[]> = {
   RadioGroup: ['control', 'radio', 'shake', 'sr'],
   Radio: ['control', 'radio'],
   useShake: ['shake'],
+  ClearMirror: ['clear'],
+  useClearMirror: ['clear'],
   Menu: ['menu', 'button', 'icon-button', 'tip'],
   Popover: ['popover', 'button', 'icon-button', 'tip', 'sr'],
   Disclosure: ['disclosure'],

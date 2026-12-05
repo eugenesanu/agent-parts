@@ -34,6 +34,7 @@ export function RefundNotice() {
 `;
 
 const EXPECTS = [
+  'React 19. The parts rely on what it added, and break on React 18.',
   'A dark page. The parts are drawn for a dark background.',
   'The usual CSS reset: border-box sizing, no default margins, and buttons that take the page’s font. Tailwind’s preflight gives it, and so does any modern reset.',
   'Your font. A part uses the font of the page it is on.',
@@ -87,8 +88,8 @@ export async function InstallPage() {
       <h2 className={HEADING}>By hand</h2>
       <p className={`mt-3 ${TEXT}`}>
         Open the React tab and the CSS tab, and copy each file into one folder of your project. Some parts have a Kit
-        tab (save it once as <Mono>ui.tsx</Mono>, for all parts) or an Icons tab too. If the React file imports{' '}
-        <Mono>lucide-react</Mono>, install it:
+        tab or an Icons tab too. Save each once, as <Mono>ui.tsx</Mono> and <Mono>icons.tsx</Mono>, for all parts. If
+        the React file imports <Mono>lucide-react</Mono>, install it:
       </p>
       <CodeLine line="npm install lucide-react" label="Command to install lucide-react" className="mt-4" />
 
@@ -102,7 +103,7 @@ export async function InstallPage() {
         from your own file, for example <Mono>{`./${INSTALL_FOLDER}/${EXAMPLE}`}</Mono>. The props are listed at the top
         of the part’s React file.
       </p>
-      <p className={`mt-4 ${TEXT}`}>A part expects three things from your page:</p>
+      <p className={`mt-4 ${TEXT}`}>A part expects four things from your project:</p>
       <ul className={`mt-3 list-disc space-y-2 pl-5 marker:text-faint ${TEXT}`}>
         {EXPECTS.map((line) => (
           <li key={line}>{line}</li>

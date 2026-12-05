@@ -136,6 +136,21 @@ export function Plan({
   const host = useRef<string | undefined>(undefined);
   if (waiting) host.current = waiting.id;
   const hostId = host.current;
+  // A step that asks again, or the next one to ask, starts its questions afresh. Undefined until the first ask, so it
+  // keeps defaultAnswers; null between asks.
+  const [askFor, setAskFor] = useState<string | null | undefined>(waiting?.id);
+  const asksNow = waiting ? waiting.id : askFor === undefined ? undefined : null;
+  if (asksNow !== askFor) {
+    setAskFor(asksNow);
+    if (waiting && askFor !== undefined) {
+      setAnswers({});
+      setIndex(0);
+      setPicked(null);
+      setTyping(false);
+      setDraft('');
+      setFading(false);
+    }
+  }
   const asking = Boolean(waiting) && questions.length > 0;
   const question = questions[index];
   const allDone = steps.every((step) => step.state === 'done');
@@ -143,6 +158,13 @@ export function Plan({
   const status = allDone ? words.done : waiting ? words.waiting : words.step(at, steps.length);
 
   useEffect(() => () => timers.current.forEach((timer) => window.clearTimeout(timer)), []);
+
+  // What the last ask still had on its way must not move the new one on.
+  useLayoutEffect(() => {
+    if (!askFor) return;
+    timers.current.forEach((timer) => window.clearTimeout(timer));
+    timers.current = [];
+  }, [askFor]);
 
   // The question's room follows its height, so a longer question opens the card smoothly instead of jumping.
   useLayoutEffect(() => {
@@ -153,8 +175,8 @@ export function Plan({
     const watch = new ResizeObserver(measure);
     watch.observe(element);
     return () => watch.disconnect();
-    // The panel is only in the page once a step has asked, so the watch starts then.
-  }, [hostId]);
+    // The panel is only in the page once a step asks, so the watch starts then, again for each new ask.
+  }, [hostId, askFor]);
 
   useEffect(() => {
     const want = refocus.current;

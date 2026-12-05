@@ -179,7 +179,7 @@ function Check({ on }: { on: boolean }) {
 }
 
 /** The quote, word for word. In a conflict only the words that differ are marked. */
-function Quote({ text, marks }: { text: string; marks?: string[] }) {
+function Quote({ text, marks }: { text: string; marks?: string[] | undefined }) {
   const found = (marks ?? []).filter((mark) => text.includes(mark));
   if (!found.length) return <>“{text}”</>;
   const pattern = new RegExp(`(${found.map((mark) => mark.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`);
@@ -215,7 +215,17 @@ function QuoteText({ doc, read }: { doc: FoundDoc; read: boolean }) {
 }
 
 /** Under the words, the doc they come from: its name and how fresh it is, or a note that takes the place of the age. */
-function SourceLine({ doc, read, note, words }: { doc: FoundDoc; read: boolean; note?: string; words: Words }) {
+function SourceLine({
+  doc,
+  read,
+  note,
+  words,
+}: {
+  doc: FoundDoc;
+  read: boolean;
+  note?: string | undefined;
+  words: Words;
+}) {
   return (
     <>
       <span className="ff-tile ff-tile-tiny" aria-hidden>
@@ -404,7 +414,7 @@ function Finder({ finding, props, words }: { finding: Finding; props: FoundForYo
 
 function Found({ finding, props, words }: { finding: Finding; props: FoundForYouProps; words: Words }) {
   const { id, status, skipped } = finding;
-  const doc = finding.docs[0];
+  const doc = finding.docs[0]!;
   const read = finding.read !== false;
   const usePicked = status === 'asking' || (status === 'closing' && !skipped);
   const pick = usePicked ? 'first' : status === 'closing' && skipped ? 'second' : 'none';

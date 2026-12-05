@@ -189,8 +189,12 @@ export function SampleFirst({
         </div>
       </div>
 
-      <div className="sb-line" data-tone={review && flagged > 0 ? 'ask' : state === 'done' ? 'done' : undefined}>
-        <span key={`${state}-${line}`} className="sb-swap sb-line-in" role="status">
+      <div
+        className="sb-line"
+        data-tone={review && flagged > 0 ? 'ask' : state === 'done' ? 'done' : undefined}
+        role="status"
+      >
+        <span key={`${state}-${line}`} className="sb-swap sb-line-in">
           {state === 'done' && (
             <svg viewBox="0 0 18 18" aria-hidden>
               <path className="sb-check sb-check-done" d="M4.6 9.4l2.9 2.9 5.9-6.3" />

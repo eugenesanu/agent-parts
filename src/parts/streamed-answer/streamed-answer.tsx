@@ -1,6 +1,16 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+} from 'react';
 import { ArrowDown } from 'lucide-react';
 
 import './streamed-answer.css';
@@ -73,6 +83,8 @@ interface Block {
   kind: 'p' | 'ul' | 'ol';
   /** A paragraph has one item. A list has one for each row. */
   items: Run[][];
+  /** The text it was read from: a block whose text has not changed is not drawn again. */
+  src: string;
 }
 
 /**
@@ -108,7 +120,10 @@ function blocksOf(text: string) {
   const blocks: Block[] = [];
   let lines: string[] = [];
   const flush = () => {
-    if (lines.length > 0) blocks.push({ kind: 'p', items: [runsOf(lines.join(' '))] });
+    if (lines.length > 0) {
+      const src = lines.join(' ');
+      blocks.push({ kind: 'p', items: [runsOf(src)], src });
+    }
     lines = [];
   };
   for (const raw of text.split('\n')) {
@@ -126,10 +141,13 @@ function blocksOf(text: string) {
     }
     flush();
     const kind = bullet ? 'ul' : 'ol';
-    const item = runsOf(row[1] ?? '');
+    const src = row[1] ?? '';
+    const item = runsOf(src);
     const last = blocks.at(-1);
-    if (last && last.kind === kind) last.items.push(item);
-    else blocks.push({ kind, items: [item] });
+    if (last && last.kind === kind) {
+      last.items.push(item);
+      last.src += `\n${src}`;
+    } else blocks.push({ kind, items: [item], src });
   }
   flush();
   return blocks;
@@ -159,6 +177,30 @@ function Runs({ runs }: { runs: Run[] }) {
   );
 }
 
+/** One paragraph or list. While the answer grows, only the block whose text changed is drawn again. */
+const BlockView = memo(
+  function BlockView({ block }: { block: Block }) {
+    if (block.kind === 'p') {
+      return (
+        <p>
+          <Runs runs={block.items[0]!} />
+        </p>
+      );
+    }
+    const List = block.kind;
+    return (
+      <List>
+        {block.items.map((item, at) => (
+          <li key={at}>
+            <Runs runs={item} />
+          </li>
+        ))}
+      </List>
+    );
+  },
+  (before, after) => before.block.src === after.block.src && before.block.kind === after.block.kind,
+);
+
 export function StreamedAnswer({
   text,
   status,
@@ -174,8 +216,16 @@ export function StreamedAnswer({
   // What is there at the start is drawn at once. Only what arrives later is let out at a pace.
   const [shown, setShown] = useState(total);
   const mark = useRef({ shown: total, total });
-  useEffect(() => {
+  // A new answer in the same place, not more of the last one, starts over as if the part were new.
+  const [base, setBase] = useState(text);
+  if (text !== base) {
+    if (!text.startsWith(base)) setShown(total);
+    setBase(text);
+  }
+  // Before paint, so the pace never reads a count from before a new answer.
+  useLayoutEffect(() => {
     mark.current.total = total;
+    mark.current.shown = shown;
   });
 
   // A stopped answer stays where it stood. Anything else runs until every word that arrived is out.
@@ -251,25 +301,9 @@ export function StreamedAnswer({
     <div ref={root} className="st" data-status={status} data-still={still}>
       {/* Read out once, when the answer is complete, not word by word. */}
       <div ref={body} className="st-body" aria-live="polite" aria-busy={live} tabIndex={-1}>
-        {blocks.map((block, index) => {
-          if (block.kind === 'p') {
-            return (
-              <p key={index}>
-                <Runs runs={block.items[0]} />
-              </p>
-            );
-          }
-          const List = block.kind;
-          return (
-            <List key={index}>
-              {block.items.map((item, at) => (
-                <li key={at}>
-                  <Runs runs={item} />
-                </li>
-              ))}
-            </List>
-          );
-        })}
+        {blocks.map((block, index) => (
+          <BlockView key={index} block={block} />
+        ))}
       </div>
 
       <div className="st-fold" data-open={Boolean(end)}>

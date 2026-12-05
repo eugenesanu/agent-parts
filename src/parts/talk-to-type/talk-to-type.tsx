@@ -48,7 +48,7 @@ export interface TalkToTypeProps {
    */
   guess?: string;
   /** "held" while the mic is held down, "locked" after a quick tap left it on. Leave out when it does not listen. */
-  listening?: Listening;
+  listening?: Listening | undefined;
   /**
    * The mic was pressed: start listening, and set `listening` to "held". Leave it out where speech can't be used (no
    * microphone, or leave refused): the box then has no mic, and the caret takes the keyboard if the mic had it.
@@ -139,8 +139,8 @@ function drawVoice(
       0,
       1,
     );
-    bars[index].style.transform = `translateY(${(TALL - loud * MOST).toFixed(2)}px)`;
-    bars[index].style.opacity = (0.42 + loud * 0.58).toFixed(3);
+    bars[index]!.style.transform = `translateY(${(TALL - loud * MOST).toFixed(2)}px)`;
+    bars[index]!.style.opacity = (0.42 + loud * 0.58).toFixed(3);
   }
 }
 
@@ -149,7 +149,15 @@ function drawVoice(
  * now, times where the swell is, times a grain of its own that keeps changing. One animation frame loop writes each
  * bar's transform: React draws nothing again while it listens.
  */
-const Ribbon = memo(function Ribbon({ live, still, level }: { live: boolean; still: boolean; level?: () => number }) {
+const Ribbon = memo(function Ribbon({
+  live,
+  still,
+  level,
+}: {
+  live: boolean;
+  still: boolean;
+  level?: (() => number) | undefined;
+}) {
   const strip = useRef<HTMLSpanElement>(null);
   const [count, setCount] = useState(76);
   const reading = useRef(level);
@@ -194,9 +202,9 @@ const Ribbon = memo(function Ribbon({ live, still, level }: { live: boolean; sti
       for (let index = 0; index < bars.length; index++) {
         grain[index] ??= grainAt(index);
         if (roll) aim[index] = 0.6 + Math.random() * 0.4;
-        grain[index] += ((aim[index] ?? grain[index]) - grain[index]) * 0.25;
+        grain[index]! += ((aim[index] ?? grain[index]!) - grain[index]!) * 0.25;
       }
-      drawVoice(bars, lift(loud), calm ? SWELL_AT : SWELL_AT + (now - started) / 1000, (index) => grain[index]);
+      drawVoice(bars, lift(loud), calm ? SWELL_AT : SWELL_AT + (now - started) / 1000, (index) => grain[index]!);
     };
     const tick = (now: number) => {
       draw(now);
@@ -263,7 +271,7 @@ const countWords = (text: string) => text.split(/\s+/).filter(Boolean).length;
 type Ending = 'discard' | 'send' | null;
 
 interface Take {
-  listening?: Listening;
+  listening?: Listening | undefined;
   /** The box's words when the mic went down, or when the box was first drawn mid-take. */
   base: string;
   /** The box saw the mic go down, so `base` is what it held before this take. */
@@ -349,6 +357,7 @@ export function TalkToType({
   const baseWords = countWords(take.base);
   const settledWords = countWords(text);
 
+  const root = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const mic = useRef<HTMLButtonElement>(null);
@@ -456,6 +465,10 @@ export function TalkToType({
   useEffect(() => {
     if (!live || still) return;
     const onKey = (event: globalThis.KeyboardEvent) => {
+      // Not a key another menu or dialog already took, and not one pressed in something else on the page.
+      if (event.defaultPrevented) return;
+      const from = event.composedPath()[0];
+      if (from !== document.body && !(from instanceof Node && root.current?.contains(from))) return;
       const now = keys.current;
       if (event.key === 'Escape') {
         event.preventDefault();
@@ -609,6 +622,7 @@ export function TalkToType({
 
   return (
     <div
+      ref={root}
       className="tt"
       data-listening={listening ?? 'no'}
       data-drawing={drawing}

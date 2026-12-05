@@ -127,7 +127,15 @@ function Line({ id, className, children }: { id: string; className?: string; chi
   return (
     <span className={`ho-line ${className ?? ''}`}>
       {gone !== null && (
-        <span key={`gone-${now.turn}`} className="ho-line-gone" aria-hidden>
+        <span
+          key={`gone-${now.turn}`}
+          className="ho-line-gone"
+          aria-hidden
+          // Once faded it goes, so the loops inside it (a skeleton, the ear) stop with it.
+          onAnimationEnd={(event) => {
+            if (event.target === event.currentTarget && event.animationName === 'ho-conceal') setGone(null);
+          }}
+        >
           {gone}
         </span>
       )}
@@ -324,7 +332,16 @@ function Box({ props, words }: { props: HandOverProps; words: Words }) {
         </Fold>
       </div>
       <Fold open={ready}>
-        <button type="button" className="ho-key ho-send" data-lit={!waiting} onClick={press}>
+        <button
+          type="button"
+          className="ho-key ho-send"
+          data-lit={!waiting}
+          onClick={(event) => {
+            // Send turns into Cancel and back where it stands: the end of a double click would undo the first.
+            if (event.detail > 1) return;
+            press();
+          }}
+        >
           <Line id={key}>{key}</Line>
         </button>
       </Fold>

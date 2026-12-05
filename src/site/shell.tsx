@@ -206,9 +206,10 @@ function SkipLink() {
   );
 }
 
-function NavKey({ href, on, children }: { href: string; on: boolean; children: ReactNode }) {
+/** `current` is "page" on the key's own page, and "true" on the other pages of the section it leads to. */
+function NavKey({ href, current, children }: { href: string; current?: 'page' | 'true'; children: ReactNode }) {
   return (
-    <SiteLink href={href} aria-current={on ? 'page' : undefined} {...buttonLook()}>
+    <SiteLink href={href} aria-current={current} {...buttonLook()}>
       {children}
     </SiteLink>
   );
@@ -295,10 +296,10 @@ export function Shell({ children }: { children: ReactNode }) {
         <div className="mx-auto flex h-16 max-w-[1296px] items-center justify-between px-5 sm:px-7">
           <Wordmark />
           <nav aria-label="Site" className="flex items-center gap-2">
-            <NavKey href="/parts/" on={shelf}>
+            <NavKey href="/parts/" current={path === '/parts' ? 'page' : shelf ? 'true' : undefined}>
               See parts
             </NavKey>
-            <NavKey href="/about/" on={about}>
+            <NavKey href="/about/" current={about ? 'page' : undefined}>
               About
             </NavKey>
           </nav>

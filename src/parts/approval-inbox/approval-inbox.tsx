@@ -54,6 +54,9 @@ const WORDS = {
   clearNote: 'Nothing waits for you',
 };
 
+/** A decision this soon after the last one, in ms, is ignored. */
+const REPEAT = 400;
+
 /** The count. Going down, the new number drops in from above. Going up, it rises from below. */
 function Roll({ value }: { value: number }) {
   const [now, setNow] = useState({ value, turn: 0, down: true });
@@ -121,7 +124,12 @@ export function ApprovalInbox({
 
   const holdsFocus = () => Boolean(root.current?.contains(document.activeElement));
 
+  // The second press of a double click lands on the card that moved up under the pointer, before it can be read.
+  const decidedAt = useRef(-Infinity);
   const decide = (id: string, verdict: ApprovalVerdict) => {
+    const at = performance.now();
+    if (at - decidedAt.current < REPEAT) return;
+    decidedAt.current = at;
     if (holdsFocus()) refocus.current = { place: placeOf(id), verdict };
     if (decided === undefined) setOwnDecided([...history, { id, verdict }]);
     onDecide?.(id, verdict);
@@ -152,7 +160,9 @@ export function ApprovalInbox({
         : cards.find((item) => Number(item.dataset.place) === Math.min(want.place, cards.length - 1));
     const verdict = 'id' in want ? 'approved' : want.verdict;
     const target =
-      card?.querySelector<HTMLElement>(`[data-verdict="${verdict}"]`) ?? node.querySelector<HTMLElement>('.ap-undo');
+      card?.querySelector<HTMLElement>(`[data-verdict="${verdict}"]`) ??
+      node.querySelector<HTMLElement>('.ap-undo') ??
+      node.querySelector<HTMLElement>('.ap-empty');
     target?.focus({ preventScroll: true });
   }, [history.length]);
 
@@ -218,6 +228,10 @@ export function ApprovalInbox({
                       className="ap-btn"
                       data-verdict="approved"
                       aria-label={`${words.approve}: ${request.title}`}
+                      // A held Enter clicks on every repeat, and focus moves on to the next card's same key unread.
+                      onKeyDown={(event) => {
+                        if (event.repeat) event.preventDefault();
+                      }}
                       onClick={() => decide(request.id, 'approved')}
                     >
                       {words.approve}
@@ -227,6 +241,9 @@ export function ApprovalInbox({
                       className="ap-btn"
                       data-verdict="declined"
                       aria-label={`${words.decline}: ${request.title}`}
+                      onKeyDown={(event) => {
+                        if (event.repeat) event.preventDefault();
+                      }}
                       onClick={() => decide(request.id, 'declined')}
                     >
                       {words.decline}
@@ -238,7 +255,7 @@ export function ApprovalInbox({
           })}
         </ul>
 
-        <div className="ap-empty" aria-hidden={waiting.length > 0}>
+        <div className="ap-empty" aria-hidden={waiting.length > 0} tabIndex={-1}>
           <span className="ap-empty-disc">
             <svg viewBox="0 0 16 16" aria-hidden>
               <path d="M3.5 8.5l3 3 6-6.5" pathLength={1} />

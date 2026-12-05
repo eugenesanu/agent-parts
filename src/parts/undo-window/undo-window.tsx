@@ -95,12 +95,13 @@ export function UndoWindow({
   }, [gone]);
 
   // A window that opens later starts full: each one a Redo opens, one a picture comes back to life in, a new length.
+  // Set during render, not in an effect: the run-out check below must never see the last window's 0.
   const live = counting && !still;
-  const was = useRef({ live, full });
-  useEffect(() => {
-    if (live && (!was.current.live || was.current.full !== full)) setLeft(full);
-    was.current = { live, full };
-  }, [live, full]);
+  const [opened, setOpened] = useState({ live, full });
+  if (opened.live !== live || opened.full !== full) {
+    setOpened({ live, full });
+    if (live) setLeft(full);
+  }
 
   // The clock stops while the pointer or the keyboard is on the bar, so nobody loses the window while reading.
   useEffect(() => {
@@ -192,7 +193,11 @@ export function UndoWindow({
               size="small"
               data-redo={redo}
               tabIndex={counting || redo ? 0 : -1}
-              onClick={gone ? undefined : redo ? onRedo : onUndo}
+              onClick={(event) => {
+                // The key turns into Redo under the pointer: the second click of a double-click must not redo.
+                if (gone || event.detail > 1) return;
+                (redo ? onRedo : onUndo)?.();
+              }}
               onKeyDown={() => setFocused(true)}
             >
               {redo ? <Redo2 aria-hidden /> : <Undo2 aria-hidden />}

@@ -56,18 +56,33 @@ const MELT_MS = 240;
 /** How long the prompt then takes to appear in the box, in ms. */
 const SHOW_MS = 110;
 
-const fill = (element: Element) =>
-  (getComputedStyle(element).backgroundColor.match(/[\d.]+/g) ?? []).map(Number) as [number, number, number, number?];
+let probe: CanvasRenderingContext2D | null = null;
+
+// A colour written as oklch(), lab() or color() keeps that form when computed, so it is read back through a canvas pixel.
+const fill = (element: Element) => {
+  const css = getComputedStyle(element).backgroundColor;
+  if (/^rgba?\(/.test(css)) return (css.match(/[\d.]+/g) ?? []).map(Number) as [number, number, number, number?];
+  probe ??= Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', {
+    willReadFrequently: true,
+  });
+  if (!probe) return [0, 0, 0, 0] as [number, number, number, number?];
+  probe.clearRect(0, 0, 1, 1);
+  probe.fillStyle = 'transparent';
+  probe.fillStyle = css;
+  probe.fillRect(0, 0, 1, 1);
+  const [r, g, b, a] = probe.getImageData(0, 0, 1, 1).data;
+  return [r, g, b, a! / 255] as [number, number, number, number?];
+};
 
 /** The colour an element shows, with the see-through fills behind it mixed in. Two drops only join cleanly when both are solid. */
 function shown(element: Element) {
-  const layers: number[][] = [];
+  const layers: [number, number, number, number][] = [];
   for (let node: Element | null = element; node; node = node.parentElement) {
     const [r, g, b, a = 1] = fill(node);
     if (a > 0) layers.push([r, g, b, a]);
     if (a >= 1) break;
   }
-  const [r, g, b] = layers.reduceRight(
+  const [r, g, b] = layers.reduceRight<[number, number, number]>(
     (under, [red, green, blue, a]) => [
       red * a + under[0] * (1 - a),
       green * a + under[1] * (1 - a),
@@ -262,7 +277,12 @@ export function SuggestionChips({
       window.setTimeout(() => {
         layer.remove();
         onPick(item);
-        if (hadFocus && (document.activeElement === document.body || document.activeElement === null)) {
+        if (
+          hadFocus &&
+          (document.activeElement === chip ||
+            document.activeElement === document.body ||
+            document.activeElement === null)
+        ) {
           target.focus({ preventScroll: true });
         }
       }, MELT_MS),
@@ -285,6 +305,8 @@ export function SuggestionChips({
     setMore((old) => (old.start === next.start && old.end === next.end ? old : next));
   }, []);
 
+  // Other chips of the same count change the row's width but not the list's own box, which is all the observer sees.
+  const shape = items.map((item) => `${item.id}:${item.label}`).join('\n');
   useEffect(() => {
     const element = list.current;
     if (!element) return;
@@ -292,7 +314,7 @@ export function SuggestionChips({
     const watch = new ResizeObserver(read);
     watch.observe(element);
     return () => watch.disconnect();
-  }, [read, items.length]);
+  }, [read, shape]);
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const last = items.length - 1;

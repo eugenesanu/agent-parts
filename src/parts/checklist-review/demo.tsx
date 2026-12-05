@@ -154,7 +154,6 @@ export function ChecklistReviewDemo({
         defaultOpen={state?.open ?? null}
         sent={frame.sent}
         onSend={() => put({ ...now.current, sent: true })}
-        onSource={() => undefined}
         still={Boolean(state) && frozen}
       />
     </div>

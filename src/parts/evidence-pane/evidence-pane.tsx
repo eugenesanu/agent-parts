@@ -129,7 +129,7 @@ function pieces(text: string) {
   for (const match of text.matchAll(MARKED)) {
     const at = match.index ?? 0;
     if (at > last) out.push({ text: text.slice(last, at) });
-    out.push({ text: match[2], check: match[1] });
+    out.push({ text: match[2]!, check: match[1]! });
     last = at + match[0].length;
   }
   if (last < text.length) out.push({ text: text.slice(last) });
@@ -239,8 +239,10 @@ export function EvidencePane({
   const step = (by: 1 | -1) => {
     const index = checks.findIndex((check) => check.id === at);
     const to = index < 0 ? (by === 1 ? 0 : checks.length - 1) : (index + by + checks.length) % checks.length;
-    select(checks[to].id);
-    return checks[to].id;
+    const next = checks[to];
+    if (!next) return null;
+    select(next.id);
+    return next.id;
   };
 
   useEffect(() => {
@@ -315,7 +317,7 @@ export function EvidencePane({
     const number = Number(event.key);
     if (current && number >= 1 && number <= 4) {
       event.preventDefault();
-      give(current, VERDICTS[number - 1]);
+      give(current, VERDICTS[number - 1]!);
       return;
     }
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {

@@ -109,6 +109,8 @@ const WORDS = {
 type Words = typeof WORDS;
 
 const STEPS: Record<string, number> = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 };
+/** A press on × or Undo this soon after the last one, in ms, is ignored. */
+const REPEAT = 400;
 
 /**
  * An order the agent put together, to check and pay: the lines with their counts, what it all comes to, where it goes
@@ -406,7 +408,7 @@ function Line({
   locked: boolean;
   most: number;
   words: Words;
-  onQuantity?: (id: string, quantity: number) => void;
+  onQuantity?: ((id: string, quantity: number) => void) | undefined;
   onRemove: (id: string) => void;
   onRestore: (id: string) => void;
 }) {
@@ -424,6 +426,14 @@ function Line({
     else if (event.key === 'End') set(most);
     else return;
     event.preventDefault();
+  };
+  // × and Undo share one spot: the second press of a double click would take straight back what the first did.
+  const actedAt = useRef(-Infinity);
+  const once = (run: () => void) => {
+    const at = performance.now();
+    if (at - actedAt.current < REPEAT) return;
+    actedAt.current = at;
+    run();
   };
 
   return (
@@ -498,7 +508,7 @@ function Line({
               data-tip={words.remove}
               aria-label={words.removeLabel(line.name)}
               inert={locked}
-              onClick={() => onRemove(line.id)}
+              onClick={() => once(() => onRemove(line.id))}
             >
               <X aria-hidden />
             </button>
@@ -514,7 +524,7 @@ function Line({
               className="os-key os-restore"
               data-size="small"
               aria-label={words.restoreLabel(line.name)}
-              onClick={() => onRestore(line.id)}
+              onClick={() => once(() => onRestore(line.id))}
             >
               <Undo2 aria-hidden />
               {words.undo}
@@ -538,7 +548,7 @@ function Row({
   value: string;
   tip: string;
   locked: boolean;
-  onChange?: () => void;
+  onChange?: (() => void) | undefined;
 }) {
   return (
     <div className="os-row">

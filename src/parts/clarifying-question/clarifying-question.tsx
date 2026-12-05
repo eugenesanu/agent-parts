@@ -225,7 +225,7 @@ export function ClarifyingQuestion({
     if (!Number.isInteger(index) || index < 0) return;
     if (index < shown.length) {
       event.preventDefault();
-      choose(shown[index]);
+      choose(shown[index]!);
     } else if (other && index === shown.length) {
       event.preventDefault();
       setTyping(true);
@@ -281,6 +281,7 @@ export function ClarifyingQuestion({
                   key={choice.id}
                   className="cq-item"
                   data-gone={Boolean(picked) && !chosen}
+                  inert={Boolean(picked) && !chosen}
                   style={{ '--cq-i': index } as CSSProperties}
                 >
                   <div className="cq-item-in">
@@ -309,6 +310,7 @@ export function ClarifyingQuestion({
               <li
                 className="cq-item"
                 data-gone={Boolean(picked) && !third}
+                inert={Boolean(picked) && !third}
                 style={{ '--cq-i': shown.length } as CSSProperties}
               >
                 <div className="cq-item-in">

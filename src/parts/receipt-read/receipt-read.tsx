@@ -338,9 +338,15 @@ function Field({
 }) {
   const id = useId();
   // A value is typed in only if it came while the field was on the page. One that was there already just stands.
-  const [waited] = useState(!field.value);
+  const [waited, setWaited] = useState(!field.value);
   const [typed, setTyped] = useState(false);
   const [started, setStarted] = useState(false);
+  // Emptied for a new read: the value that comes next is typed in again.
+  if (!field.value && (!waited || typed || started)) {
+    setWaited(true);
+    setTyped(false);
+    setStarted(false);
+  }
   const typing = waited && !typed && Boolean(field.value) && field.by !== 'you' && !still;
   // Its value has come but its turn has not: it still waits, and says nothing about the value yet.
   const pending = typing && !started;
@@ -574,13 +580,22 @@ export function ReceiptRead({
   const take = (picked: File | undefined) => {
     if (picked && onPhoto && !reading && !sent) onPhoto(picked);
   };
+  // The key a photo was chosen with goes away with the drop zone, so the photo takes the keyboard instead.
+  const chose = useRef(false);
+  useLayoutEffect(() => {
+    if (!photo) return;
+    if (chose.current && (document.activeElement === document.body || document.activeElement === null)) {
+      frame.current?.focus({ preventScroll: true });
+    }
+    chose.current = false;
+  }, [photo]);
 
   const press = () => {
     if (sent) return;
     if (left.length) {
       // Goes to the next field that needs a person, after the one it went to last.
       const order = list.map((field) => field.id);
-      const next = left.find((field) => order.indexOf(field.id) > walked.current) ?? left[0];
+      const next = left.find((field) => order.indexOf(field.id) > walked.current) ?? left[0]!;
       walked.current = order.indexOf(next.id);
       inputs.current.get(next.id)?.focus({ preventScroll: true });
       return;
@@ -588,6 +603,12 @@ export function ReceiptRead({
     setSentOwn(true);
     onSend?.(list);
   };
+  // The key hides once the form is sent, so a keyboard that sent it goes on to the line saying so.
+  const key = useRef<HTMLButtonElement>(null);
+  const hint = useRef<HTMLParagraphElement>(null);
+  useLayoutEffect(() => {
+    if (sent && document.activeElement === key.current) hint.current?.focus({ preventScroll: true });
+  }, [sent]);
 
   // While the agent reads, a fine line sweeps down the receipt, again and again, until its first value comes.
   const scanOn = reading && squared && !list.some((field) => field.value && field.box && field.by !== 'you');
@@ -656,6 +677,7 @@ export function ReceiptRead({
                 ref={frame}
                 className="rr-photo"
                 role="img"
+                tabIndex={-1}
                 aria-label={`${words.photo}: ${photo.name}`}
                 data-squared={squared}
                 data-over={hover?.from === 'photo'}
@@ -755,7 +777,14 @@ export function ReceiptRead({
                 <Swap text={over ? words.dropping : words.drop} />
               </p>
               <p className="rr-drop-sub">{words.dropSub}</p>
-              <button type="button" className="rr-choose" onClick={() => chooser.current?.click()}>
+              <button
+                type="button"
+                className="rr-choose"
+                onClick={() => {
+                  chose.current = true;
+                  chooser.current?.click();
+                }}
+              >
                 {words.choose}
               </button>
               <input
@@ -801,7 +830,7 @@ export function ReceiptRead({
       </div>
 
       <div className="rr-foot">
-        <p className="rr-hint" role="status">
+        <p ref={hint} className="rr-hint" role="status" tabIndex={-1}>
           {sent ? (
             <span className="rr-swap rr-done">
               <Check aria-hidden strokeWidth={2.5} />
@@ -812,6 +841,7 @@ export function ReceiptRead({
           ) : null}
         </p>
         <button
+          ref={key}
           type="button"
           className="rr-key"
           data-gone={reading || sent}

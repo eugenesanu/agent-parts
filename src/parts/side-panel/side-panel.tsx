@@ -266,7 +266,8 @@ export function SidePanel({
   const heading = useRef<HTMLHeadingElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const doc = useRef<HTMLDivElement>(null);
-  // Opened by a press on a card: the keyboard goes into the panel. Opened by the agent: it stays where it was.
+  // Opened by a press on a card: the keyboard goes into the panel. Opened by the agent: it stays where it was, unless
+  // the panel now covers it.
   const pressed = useRef(false);
   // While the newest version is written, the text is followed down, until the person scrolls up to read.
   const follow = useRef(true);
@@ -294,16 +295,17 @@ export function SidePanel({
     return () => watch.disconnect();
   }, []);
 
-  // A layout effect, so focus moves before the browser drops it from a panel that has just turned inert.
+  // A layout effect, so focus moves before the browser drops it from a panel, or a chat, that has just turned inert.
   useLayoutEffect(() => {
-    if (isOpen && pressed.current) {
+    const chat = root.current?.querySelector('.pn-chat');
+    if (isOpen && (pressed.current || (narrow && chat?.contains(document.activeElement)))) {
       pressed.current = false;
       heading.current?.focus({ preventScroll: true });
     }
     if (!isOpen && panel.current?.contains(document.activeElement)) {
       root.current?.querySelector<HTMLElement>(`.pn-card[data-version="${shown}"]`)?.focus({ preventScroll: true });
     }
-  }, [isOpen, shown]);
+  }, [isOpen, shown, narrow]);
 
   // A version that rewrote one section brings that section into view as its writing starts, and only then.
   const changedNow = writing ? versions[count - 1]?.changed : undefined;

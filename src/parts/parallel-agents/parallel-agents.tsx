@@ -115,18 +115,22 @@ export function ParallelAgents({
           : words.running(running);
   const joinLine = state === 'done' ? outcome : state === 'merging' ? merging : words.waitingFor(out, workers.length);
 
+  const root = useRef<HTMLDivElement>(null);
   const pill = useRef<HTMLSpanElement>(null);
   // Set by a press on an answer: its keys fold away a moment later, and the keyboard goes to the pill.
   const answered = useRef(false);
   const askingIds = asking.map((worker) => worker.id).join(' ');
 
   useLayoutEffect(() => {
-    if (answered.current) pill.current?.focus({ preventScroll: true });
+    // A late answer must not pull the keyboard out of a field the person has moved on to.
+    const at = document.activeElement;
+    if (answered.current && (at === document.body || root.current?.contains(at)))
+      pill.current?.focus({ preventScroll: true });
     answered.current = false;
   }, [askingIds]);
 
   return (
-    <div className="pa" data-state={state} data-still={still}>
+    <div ref={root} className="pa" data-state={state} data-still={still}>
       <div className="pa-head">
         <div className="pa-title">{title}</div>
         <span ref={pill} className="pa-pill" data-tone={state === 'done' ? 'done' : undefined} tabIndex={-1}>

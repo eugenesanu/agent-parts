@@ -32,7 +32,6 @@
   --kit-focus: rgba(255, 255, 255, 0.5);
   /* The edge of an empty field, tick box, radio or switch track: 3.3 to 1 on the card, enough to find it. */
   --kit-edge: rgba(255, 255, 255, 0.38);
-  --kit-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
 
   /* Fills: white at low strength paints everything else. */
   --kit-key: rgba(255, 255, 255, 0.08);
@@ -412,6 +411,13 @@
   left: calc(100% + 6px);
   transform: translate(-3px, -50%);
 }
+/* Before the hover rules, at the same weight: on hover their 400ms wait wins over this 300ms linger. */
+.kit-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  transition: --kit-tip-wait 0s 300ms;
+}
 @media (hover: hover) and (pointer: fine) {
   /* Shown, the name takes the pointer: it is part of its control, so resting on it keeps it. */
   .kit-tip:where(:hover)::after {
@@ -451,12 +457,6 @@
   visibility: hidden;
   opacity: 0;
   transition: none;
-}
-.kit-tools {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  transition: --kit-tip-wait 0s 300ms;
 }
 @media (prefers-reduced-motion: reduce) {
   .kit-tip::after {
@@ -638,8 +638,8 @@
 @media (prefers-reduced-motion: reduce) {
   .kit-chip,
   .kit-chip-mark svg {
-    transition-duration: 1ms;
-    transition-delay: 0ms;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
   }
 }
 
@@ -730,7 +730,7 @@
     transition-duration: 1ms;
   }
   .kit-option-check path {
-    animation-duration: 1ms;
+    animation-duration: 1ms !important;
   }
 }
 
@@ -1835,8 +1835,8 @@
   .kit-disclosure-chevron,
   .kit-disclosure-panel,
   .kit-disclosure-in {
-    transition-duration: 1ms;
-    transition-delay: 0ms;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
   }
 }
 
@@ -2197,9 +2197,11 @@
 .kit-dialog:where([data-nested='true'])::backdrop {
   background: transparent;
 }
-/* The page behind stands still. Its scrollbar keeps its room, so nothing shifts. */
+/* The page behind stands still. A scrollbar it had keeps its room (ui.tsx marks data-kit-gutter), so nothing shifts. */
 html:has(.kit-dialog[open]) {
   overflow: hidden;
+}
+html:has(.kit-dialog[open])[data-kit-gutter] {
   scrollbar-gutter: stable;
 }
 .kit-dialog-box {

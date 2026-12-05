@@ -105,11 +105,6 @@
 .dr-swap-now[data-shine='true'] {
   animation: dr-shimmer 2200ms linear infinite;
 }
-.dr-swap-now[data-shine='true'][data-fresh='true'] {
-  animation:
-    dr-in 340ms var(--dr-out) 60ms backwards,
-    dr-shimmer 2200ms linear infinite;
-}
 .dr-sr {
   position: absolute;
   width: 1px;
@@ -117,11 +112,6 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-.dr-swap-gone[data-shine='true'] {
-  animation:
-    dr-out 170ms var(--dr-leave) forwards,
-    dr-shimmer 2200ms linear infinite;
 }
 /* A status line types its new words in, one letter after the other, and the old ones go at once. */
 .dr-swap-now[data-typed='true'] {

@@ -1,6 +1,5 @@
 .aa {
   --aa-text: #f2f2f2;
-  --aa-soft: rgba(214, 214, 214, 0.62);
   --aa-dim: rgba(255, 255, 255, 0.46);
   --aa-faint: rgba(255, 255, 255, 0.5);
   --aa-green: #6ee7a0;
@@ -179,7 +178,7 @@
   white-space: nowrap;
   pointer-events: none;
   transform: translateX(-50%);
-  transition: left 200ms var(--aa-out);
+  transition: translate 200ms var(--aa-out);
   animation: aa-tip-in 200ms var(--aa-out) backwards;
 }
 

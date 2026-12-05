@@ -59,28 +59,15 @@ const WORDS = {
 };
 
 /**
- * Swaps one piece of text for the next: the old one leaves upward as the new one rises in.
- * With `fit` the box also eases to the new width, so what stands after it glides instead of jumping.
- * With `typed` the new words type in, one letter after the other, and the old ones go at once: an agent's status line.
+ * An agent's status line: new words type in, one letter after the other, and the old ones go at once. The box eases to
+ * the new width, so what stands after it glides instead of jumping.
  */
-function Swap({
-  value,
-  shine = false,
-  typed = false,
-  fit = false,
-}: {
-  value: string;
-  shine?: boolean;
-  typed?: boolean;
-  fit?: boolean;
-}) {
+function Swap({ value, shine = false }: { value: string; shine?: boolean }) {
   const [now, setNow] = useState({ value, shine, turn: 0 });
-  const [gone, setGone] = useState<{ value: string; shine: boolean } | null>(null);
   const [wide, setWide] = useState<number>();
   const node = useRef<HTMLSpanElement>(null);
 
   if (value !== now.value) {
-    setGone({ value: now.value, shine: now.shine });
     setNow({ value, shine, turn: now.turn + 1 });
   } else if (shine !== now.shine) {
     setNow({ ...now, shine });
@@ -88,34 +75,23 @@ function Swap({
 
   useLayoutEffect(() => {
     const element = node.current;
-    if (!fit || !element) return;
+    if (!element) return;
     const measure = () => setWide(element.offsetWidth);
     measure();
     const watch = new ResizeObserver(measure);
     watch.observe(element);
     return () => watch.disconnect();
-  }, [fit, now.turn]);
+  }, [now.turn]);
 
-  const typing = typed && now.turn > 0;
+  const typing = now.turn > 0;
 
   return (
-    <span className="tc-swap" data-fit={fit} style={fit && wide !== undefined ? { width: wide } : undefined}>
-      {gone && !typing && (
-        <span
-          key={`gone-${now.turn}`}
-          className={gone.shine ? 'tc-swap-gone tc-shine' : 'tc-swap-gone'}
-          data-shine={gone.shine}
-          aria-hidden
-        >
-          {gone.value}
-        </span>
-      )}
+    <span className="tc-swap" style={wide !== undefined ? { width: wide } : undefined}>
       <span
         key={now.turn}
         ref={node}
         className={now.shine ? 'tc-swap-now tc-shine' : 'tc-swap-now'}
         data-shine={now.shine}
-        data-fresh={now.turn > 0}
         data-typed={typing}
       >
         {typing ? <Keys text={now.value} /> : now.value}
@@ -142,7 +118,17 @@ function Keys({ text }: { text: string }) {
 }
 
 /** One half of the open row: its name, a small note at the far end, and the values under it. */
-function Half({ name, side, mono = false, fields }: { name: string; side?: string; mono?: boolean; fields: Field[] }) {
+function Half({
+  name,
+  side,
+  mono = false,
+  fields,
+}: {
+  name: string;
+  side?: string | undefined;
+  mono?: boolean;
+  fields: Field[];
+}) {
   return (
     <div className="tc-half">
       <div className="tc-half-head">
@@ -236,7 +222,7 @@ export function ToolCall({
           </span>
           <span className="tc-head">
             <span className="tc-text">
-              <Swap value={says[status]} shine={running} fit typed />
+              <Swap value={says[status]} shine={running} />
             </span>
             <ChevronDown className="tc-chev" data-on={opens} data-open={isOpen} />
           </span>

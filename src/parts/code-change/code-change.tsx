@@ -108,7 +108,7 @@ export function CodeChange({
   const words: Words = { ...WORDS, ...ownWords };
   const names = files.map((file) => file.name);
   const [at, setAt] = useState(0);
-  const file = files[Math.min(at, files.length - 1)];
+  const file = files[Math.min(at, files.length - 1)]!;
   const id = useId();
 
   // Each run of unchanged lines opens on its own; a new `expanded` opens or closes them all.
@@ -455,6 +455,6 @@ function digitsOf(files: CodeFile[]) {
 
 function runLength(files: CodeFile[], key: string) {
   const [fileAt, lineAt] = key.split(':').map(Number);
-  const line = files[fileAt]?.lines[lineAt];
+  const line = files[fileAt!]?.lines[lineAt!];
   return line?.kind === 'unchanged' ? line.lines.length : 0;
 }

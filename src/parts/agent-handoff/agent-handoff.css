@@ -137,6 +137,8 @@
   flex: 1;
   min-width: 24px;
   height: 6px;
+  /* The rail's moved box reaches past the track; clip keeps it from giving the fold a sideways scroll. */
+  overflow: clip;
 }
 .ah-track::before {
   content: '';
@@ -148,22 +150,30 @@
   border-radius: 1px;
   background: rgba(255, 255, 255, 0.12);
 }
+/* The dot rides a rail as wide as the track, so it travels by transform: a percentage there is the rail's own width. */
+.ah-rail {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translateX(calc(var(--ah-at) * (100% - 6px)));
+  transition: transform 900ms var(--ah-travel);
+}
 .ah-dot {
   position: absolute;
   top: 0;
-  left: calc(var(--ah-at) * (100% - 6px));
+  left: 0;
   width: 6px;
   height: 6px;
   border-radius: 50%;
   background: #fff;
-  transition:
-    left 900ms var(--ah-travel),
-    background-color 300ms ease;
+  transition: background-color 300ms ease;
 }
 /* Handed over: the dot sets off from the agent on arrival, and waits at the person's end in amber. */
+.ah[data-phase='waiting'] .ah-rail {
+  animation: ah-go 900ms var(--ah-travel) 300ms backwards;
+}
 .ah[data-phase='waiting'] .ah-dot {
   background: var(--ah-amber);
-  animation: ah-go 900ms var(--ah-travel) 300ms backwards;
 }
 .ah[data-phase='done'] .ah-dot {
   background: var(--ah-green);
@@ -529,7 +539,7 @@
 }
 @keyframes ah-go {
   from {
-    left: 0;
+    transform: translateX(0);
   }
 }
 @keyframes ah-letter {

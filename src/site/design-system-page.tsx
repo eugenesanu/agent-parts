@@ -184,7 +184,9 @@ export function DesignSystemPage() {
                 <div key={token} className="flex items-center gap-3">
                   <span
                     className="grid h-12 w-12 flex-shrink-0 place-items-center rounded-[12px] text-[15px] font-semibold shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]"
-                    style={words ? { background: 'var(--kit-surface)', color: value } : { background: value }}
+                    style={
+                      words ? { background: 'var(--kit-surface)', color: `var(--kit-${token})` } : { background: value }
+                    }
                     aria-hidden
                   >
                     {words ? 'Aa' : null}
@@ -542,7 +544,7 @@ export function DesignSystemPage() {
             <Meter label="Spent of the limit" value={share} />
             <div className="flex items-center justify-between text-[12.5px] text-[color:var(--kit-faint)]">
               <span className="tabular-nums">{Math.round(share * 100)}% of €10.00</span>
-              <LinkButton tone="soft" onClick={() => setShare((now) => (now >= 0.9 ? 0.12 : now + 0.2))}>
+              <LinkButton tone="soft" onClick={() => setShare((now) => (now >= 0.8 ? 0.12 : now + 0.2))}>
                 Spend more
               </LinkButton>
             </div>

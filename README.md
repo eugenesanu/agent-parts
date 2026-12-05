@@ -35,10 +35,10 @@ Open a part on the site and try it. Then take it one of three ways:
    npx shadcn@latest add https://agentsparts.com/r/undo-window.json
    ```
 
-   It copies the part's React file and CSS file into `components/agent-parts` (inside `src` if your project has one), with two shared files, `kit.css` and `icons.tsx`. The line uses the shadcn CLI only to copy files: your project does not need shadcn or Tailwind.
+   It copies the part's React file and CSS file into `components/agent-parts` (inside `src` if your project has one), with three shared files, `kit.css`, `ui.tsx` and `icons.tsx`. The line uses the shadcn CLI only to copy files: your project does not need shadcn or Tailwind.
 
 2. **Prompt**: copy the prompt and paste it into your coding agent. It describes the part in plain words, with every state and how it moves, so the agent can build it in your own stack.
-3. **Code**: copy every code tab into your project and import the part. That is the React file, the CSS file and, for some parts, an icons file.
+3. **Code**: copy every code tab into your project and import the part. That is the React file, the CSS file and, for some parts, the kit file (`ui.tsx`) and the icons file (`icons.tsx`).
 
 Then import the part and pass in your data as props:
 

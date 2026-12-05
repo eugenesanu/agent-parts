@@ -118,7 +118,7 @@ interface TableColumn {
   sortable: boolean;
   copy: boolean;
   hidden: boolean;
-  dropBelow?: number;
+  dropBelow?: number | undefined;
 }
 
 interface TableRow {
@@ -132,7 +132,7 @@ interface TableRow {
   line?: ReactNode;
   end?: ReactNode;
   status: Status | null;
-  group?: string;
+  group?: string | undefined;
   menu: MenuItem[];
 }
 
@@ -149,7 +149,7 @@ export interface TableView {
   grouped: boolean;
   bulk: BulkAction[];
   reorder: boolean;
-  empty?: { title: string; note?: string };
+  empty?: { title: string; note?: string } | undefined;
 }
 
 export function tableView<T>(view: View<T>): TableView {
@@ -300,8 +300,8 @@ export function DataTable(props: DataTableProps) {
     still = false,
   } = props;
   const words: Words = { ...WORDS, ...props.words };
-  const view = views.find((item) => item.id === viewId) ?? views[0];
-  const [first] = view.columns;
+  const view = views.find((item) => item.id === viewId) ?? views[0]!;
+  const first = view.columns[0]!;
 
   const root = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
@@ -340,7 +340,9 @@ export function DataTable(props: DataTableProps) {
   const openRow = view.rows.find((row) => row.id === open) ?? null;
   const [panelRow, panelLeaving] = usePresence(openRow, PANEL_EXIT_MS, calm);
   const [asking, setAsking] = useState<string | null>(defaultAsking);
-  const [menu, setMenu] = useState<{ kind: 'row' | 'columns'; row?: TableRow; anchor: HTMLElement } | null>(null);
+  const [menu, setMenu] = useState<{ kind: 'row' | 'columns'; row?: TableRow | undefined; anchor: HTMLElement } | null>(
+    null,
+  );
   const [menuShown, menuLeaving] = usePresence(menu, MENU_EXIT_MS, calm);
   const [toast, setToast] = useState<{ text: string; turn: number } | null>(null);
   const [toastShown, toastLeaving] = usePresence(toast, 200, calm);
@@ -348,8 +350,7 @@ export function DataTable(props: DataTableProps) {
 
   const say = useCallback((text: string) => setTold((now) => (now === text ? `${text} ` : text)), []);
 
-  const glideBox = body;
-  const snap = useGlide(glideBox, ids.join('\n'), calm);
+  const snap = useGlide(body, ids.join('\n'), calm);
 
   useEffect(() => {
     if (!toast) return;
@@ -926,7 +927,7 @@ export function DataTable(props: DataTableProps) {
 
       {menuShown && (
         <Menu
-          key={menuShown.anchor.dataset.menuKey ?? `${menuShown.kind}-${menuShown.row?.id ?? ''}`}
+          key={`${menuShown.kind}-${menuShown.row?.id ?? ''}`}
           entries={menuEntries}
           anchor={menuShown.anchor}
           host={root}
@@ -1149,7 +1150,17 @@ function useRowDrag({
   });
   const stop = useRef<() => void>(() => {});
 
-  useEffect(() => () => stop.current(), []);
+  useEffect(
+    () => () => {
+      const drag = now.current;
+      stop.current();
+      now.current = null;
+      if (!drag?.live) return;
+      window.cancelAnimationFrame(drag.frame);
+      document.body.style.cursor = '';
+    },
+    [],
+  );
 
   const contentY = (clientY: number) => {
     const port = latest.current.scroller?.current;
@@ -1161,11 +1172,11 @@ function useRowDrag({
     if (!drag?.live) return;
     const { rows, tops, heights, from, slot } = drag;
     const dy = contentY(drag.clientY) - drag.startY;
-    rows[from].style.transform = `translateY(${dy}px)`;
-    const middle = tops[from] + heights[from] / 2 + dy;
+    rows[from]!.style.transform = `translateY(${dy}px)`;
+    const middle = tops[from]! + heights[from]! / 2 + dy;
     let to = from;
-    for (let i = from + 1; i < rows.length; i++) if (middle > tops[i] + heights[i] / 2) to = i;
-    for (let i = from - 1; i >= 0; i--) if (middle < tops[i] + heights[i] / 2) to = i;
+    for (let i = from + 1; i < rows.length; i++) if (middle > tops[i]! + heights[i]! / 2) to = i;
+    for (let i = from - 1; i >= 0; i--) if (middle < tops[i]! + heights[i]! / 2) to = i;
     drag.to = to;
     rows.forEach((row, i) => {
       if (i === from) return;
@@ -1205,7 +1216,8 @@ function useRowDrag({
     drag.rows = rows;
     drag.tops = rects.map((rect) => contentY(rect.top));
     drag.heights = rects.map((rect) => rect.height);
-    drag.slot = from < rows.length - 1 ? drag.tops[from + 1] - drag.tops[from] : drag.tops[from] - drag.tops[from - 1];
+    drag.slot =
+      from < rows.length - 1 ? drag.tops[from + 1]! - drag.tops[from]! : drag.tops[from]! - drag.tops[from - 1]!;
     drag.from = from;
     drag.to = from;
     drag.live = true;
@@ -1213,7 +1225,7 @@ function useRowDrag({
     rows.forEach((row, i) => {
       if (i !== from) row.style.transition = glide;
     });
-    rows[from].dataset.lifted = 'true';
+    rows[from]!.dataset.lifted = 'true';
     document.body.style.cursor = 'grabbing';
     setDragging(drag.id);
     drag.frame = window.requestAnimationFrame(edge);
@@ -1228,7 +1240,7 @@ function useRowDrag({
     window.cancelAnimationFrame(drag.frame);
     document.body.style.cursor = '';
     setDragging(null);
-    const lifted = drag.rows[drag.from];
+    const lifted = drag.rows[drag.from]!;
     delete lifted.dataset.lifted;
     if (commit && drag.to !== drag.from) {
       // Notes where every row stands right now, so each one glides from there into its new place.
@@ -1323,7 +1335,7 @@ function useWidth(node: RefObject<HTMLElement | null>) {
     if (!element) return;
     setWidth(element.offsetWidth);
     const watch = new ResizeObserver(([entry]) => {
-      const size = entry.borderBoxSize?.[0]?.inlineSize ?? entry.contentRect.width;
+      const size = entry!.borderBoxSize?.[0]?.inlineSize ?? entry!.contentRect.width;
       setWidth(Math.round(size));
     });
     watch.observe(element);
@@ -1486,7 +1498,7 @@ function Tabs({
     if (next === undefined) return;
     event.preventDefault();
     const to = next % views.length;
-    onChange(views[to].id);
+    onChange(views[to]!.id);
     track.current?.querySelectorAll<HTMLElement>('[role="tab"]')[to]?.focus();
   };
 
@@ -1629,7 +1641,9 @@ function Menu({
     >
       {entries.map((entry, index) => (
         <Fragment key={entry.id}>
-          {entry.danger && index > 0 && !entries[index - 1].danger && <div className="dt-menu-line" role="separator" />}
+          {entry.danger && index > 0 && !entries[index - 1]!.danger && (
+            <div className="dt-menu-line" role="separator" />
+          )}
           <button
             type="button"
             role={entry.checked === undefined ? 'menuitem' : 'menuitemcheckbox'}
@@ -1850,7 +1864,21 @@ function Panel({
         aria-modal="true"
         aria-labelledby={titleId}
         onKeyDown={(event) => {
-          if (event.key === 'Tab') event.preventDefault();
+          // Tab stays inside the panel, going round the close key and any link or button a cell draws.
+          if (event.key === 'Tab') {
+            const stops = [
+              ...event.currentTarget.querySelectorAll<HTMLElement>(
+                'a[href],button:not([disabled]),input,select,textarea,[tabindex]:not([tabindex="-1"])',
+              ),
+            ];
+            const firstStop = stops[0];
+            const lastStop = stops[stops.length - 1];
+            if (!firstStop || !lastStop) event.preventDefault();
+            else if (document.activeElement === (event.shiftKey ? firstStop : lastStop)) {
+              event.preventDefault();
+              (event.shiftKey ? lastStop : firstStop).focus();
+            }
+          }
           if (event.key !== 'Escape') return;
           event.preventDefault();
           event.stopPropagation();

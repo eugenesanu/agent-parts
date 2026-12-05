@@ -176,6 +176,8 @@ const DRAFT = '~draft';
 /** A note stands this much above the line it is about, so its first line of words sits level with it. */
 const RISE = 10;
 const GAP = 6;
+/** Keys that scroll the pages, or walk them from the keyboard: either way the person has taken them over. */
+const SCROLL_KEYS = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '];
 
 const round = (value: number) => Math.round(value * 2) / 2;
 
@@ -271,8 +273,8 @@ function blocksOf(page: number, root: HTMLElement) {
   const out: { anchor: NoteAnchor; block: Element }[] = [];
   for (const run of runs) {
     let { start, end } = run;
-    while (start < end && /\s/.test(index.text[start])) start += 1;
-    while (end > start && /\s/.test(index.text[end - 1])) end -= 1;
+    while (start < end && /\s/.test(index.text[start]!)) start += 1;
+    while (end > start && /\s/.test(index.text[end - 1]!)) end -= 1;
     if (end - start < 2) continue;
     const quote = index.text.slice(start, end);
     out.push({ anchor: { page, quote, nth: nthOf(index.text, quote, start) }, block: run.block });
@@ -599,17 +601,17 @@ export function DocumentNotes({
     const first = list.findIndex((item) => item.id === lead);
     // The open note stands level with its words. The ones above it give way upward, the rest downward.
     for (let index = first - 1; index >= 0; index -= 1) {
-      const gap = list[index].tall ? GAP : 0;
-      tops[index] = Math.min(list[index].want, tops[index + 1] - gap - list[index].tall);
+      const gap = list[index]!.tall ? GAP : 0;
+      tops[index] = Math.min(list[index]!.want, tops[index + 1]! - gap - list[index]!.tall);
     }
     let floor = 0;
     list.forEach((item, index) => {
-      tops[index] = Math.max(tops[index], floor);
-      floor = tops[index] + item.tall + (item.tall ? GAP : 0);
+      tops[index] = Math.max(tops[index]!, floor);
+      floor = tops[index]! + item.tall + (item.tall ? GAP : 0);
     });
     const places: Record<string, Place> = {};
     list.forEach((item, index) => {
-      places[item.id] = { top: round(tops[index]), tall: item.tall };
+      places[item.id] = { top: round(tops[index]!), tall: item.tall };
     });
     const pane = scroller.current;
     const pickSpot = next[PICK];
@@ -697,6 +699,7 @@ export function DocumentNotes({
     const indexes = new Map<number, ReturnType<typeof textOf>>();
     for (const part of inks ? inkKey.split('|') : []) {
       const [page, start, end] = part.split(' ').map(Number);
+      if (page === undefined || start === undefined || end === undefined) continue;
       const words = roots.current.get(page);
       if (!words || !(end > start)) continue;
       const index = indexes.get(page) ?? textOf(words);
@@ -781,8 +784,8 @@ export function DocumentNotes({
           end = from + last;
         }
         if (start < 0) return null;
-        while (start < end && /\s/.test(index.text[start])) start += 1;
-        while (end > start && /\s/.test(index.text[end - 1])) end -= 1;
+        while (start < end && /\s/.test(index.text[start]!)) start += 1;
+        while (end > start && /\s/.test(index.text[end - 1]!)) end -= 1;
         if (end - start < 2) return null;
         const quote = index.text.slice(start, end);
         return { page, quote, nth: nthOf(index.text, quote, start) };
@@ -983,8 +986,8 @@ export function DocumentNotes({
     if (!walk.length) return null;
     const index = walk.findIndex((note) => note.id === at);
     const to = index < 0 ? (by === 1 ? 0 : walk.length - 1) : (index + by + walk.length) % walk.length;
-    setOpen(walk[to].id);
-    return walk[to].id;
+    setOpen(walk[to]!.id);
+    return walk[to]!.id;
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -1017,6 +1020,7 @@ export function DocumentNotes({
 
   // With the keyboard on the pages, Up and Down pick one paragraph after the other, and Enter goes to the two keys.
   const onDocKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (isReading && event.target === event.currentTarget && SCROLL_KEYS.includes(event.key)) roamed.current = true;
     if (!keyed || event.target !== event.currentTarget || event.metaKey || event.ctrlKey || event.altKey) return;
     if (event.key === 'Enter') {
       const key = root.current?.querySelector<HTMLElement>('.dn-pick-key');
@@ -1045,7 +1049,7 @@ export function DocumentNotes({
       });
       to = down ? seen.indexOf(true) : seen.lastIndexOf(true);
     }
-    const next = blocks[Math.min(Math.max(to, 0), blocks.length - 1)];
+    const next = blocks[Math.min(Math.max(to, 0), blocks.length - 1)]!;
     native.current = false;
     window.getSelection()?.removeAllRanges();
     setPick(next.anchor);
@@ -1123,25 +1127,28 @@ export function DocumentNotes({
             }}
             onScroll={onScroll}
             onWheel={() => {
-              roamed.current = true;
+              if (isReading) roamed.current = true;
             }}
             onTouchMove={() => {
-              roamed.current = true;
+              if (isReading) roamed.current = true;
             }}
           >
-            <div
-              ref={sheet}
-              className="dn-sheet"
-              data-reading={isReading}
-              data-jump={jump}
-              style={{ '--dn-read': `${Math.round((reading ?? 1) * lay.tall)}px` } as CSSProperties}
-            >
+            <div ref={sheet} className="dn-sheet" data-reading={isReading} data-jump={jump}>
               <div ref={leaves} className="dn-leaves">
                 {children}
               </div>
               {/* How far the agent has read: a line down the edge of the pane, and a tick at its end, level with the line it is on. */}
-              <span className="dn-rail" aria-hidden />
-              <span className="dn-tick" aria-hidden />
+              {/* The value sits on the two marks that read it, so its glide restyles them and not the whole sheet. */}
+              <span
+                className="dn-rail"
+                style={{ '--dn-read': `${Math.round((reading ?? 1) * lay.tall)}px` } as CSSProperties}
+                aria-hidden
+              />
+              <span
+                className="dn-tick"
+                style={{ '--dn-read': `${Math.round((reading ?? 1) * lay.tall)}px` } as CSSProperties}
+                aria-hidden
+              />
 
               <div
                 ref={margin}
@@ -1293,7 +1300,7 @@ export function DocumentNotes({
                       pickSpot.left + pickSpot.wide - 92,
                     ),
                     top: lay.below
-                      ? pickSpot.top - pickSpot.boxes[0].top + pickBox.top + pickBox.height + 8
+                      ? pickSpot.top - pickSpot.boxes[0]!.top + pickBox.top + pickBox.height + 8
                       : pickSpot.top - 8,
                   }}
                   // A press here must not let go of the selected words.
@@ -1325,6 +1332,10 @@ export function DocumentNotes({
           <span className="dn-sr" aria-live="polite">
             {keyed && pick ? pick.quote : ''}
           </span>
+          {/* Always there, so "Note removed" is read out: a live region that mounts with its words is often not. */}
+          <span className="dn-sr" role="status">
+            {gone ? words.removed : ''}
+          </span>
           <div
             className="dn-bar"
             onPointerEnter={() => setHeld(true)}
@@ -1333,7 +1344,7 @@ export function DocumentNotes({
             onBlur={() => setHeld(false)}
           >
             {gone ? (
-              <div key="gone" className="dn-bar-in" role="status">
+              <div key="gone" className="dn-bar-in" data-gone="true">
                 <span className="dn-where">{words.removed}</span>
                 <button type="button" className="dn-undo" onClick={undo}>
                   {words.undo}

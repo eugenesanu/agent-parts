@@ -299,6 +299,8 @@ export function ReviewFindings({
                     aria-checked={choosing ? isPicked : undefined}
                     aria-expanded={choosing || !finding.detail ? undefined : isOpen}
                     aria-controls={choosing || !finding.detail ? undefined : detailId}
+                    tabIndex={!choosing && !finding.detail ? -1 : undefined}
+                    aria-disabled={!choosing && !finding.detail ? true : undefined}
                     // A row is there to be picked. Once the fixes run there is nothing to pick, so it opens its detail.
                     onClick={() => (choosing ? toggle(finding.id) : finding.detail && showDetail())}
                   >

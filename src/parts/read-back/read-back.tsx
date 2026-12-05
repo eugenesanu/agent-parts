@@ -114,7 +114,7 @@ function Wave({
 }: {
   voice: 'agent' | 'you';
   live: boolean;
-  level?: () => number;
+  level?: (() => number) | undefined;
   still: boolean;
 }) {
   const box = useRef<HTMLSpanElement>(null);
@@ -325,7 +325,7 @@ export function ReadBack({
         {facts.map((fact, index) => (
           <div key={fact.id ?? index} className="rb-fact">
             <dt>{fact.label}</dt>
-            <dd data-said={reached >= landsAt[index]}>{fact.value}</dd>
+            <dd data-said={reached >= landsAt[index]!}>{fact.value}</dd>
           </div>
         ))}
       </dl>

@@ -218,19 +218,19 @@ function ModePicker({
     switch (event.key) {
       case 'ArrowDown':
         event.preventDefault();
-        move(choices[(at + 1) % choices.length]);
+        move(choices[(at + 1) % choices.length]!);
         break;
       case 'ArrowUp':
         event.preventDefault();
-        move(choices[(at - 1 + choices.length) % choices.length]);
+        move(choices[(at - 1 + choices.length) % choices.length]!);
         break;
       case 'Home':
         event.preventDefault();
-        move(choices[0]);
+        move(choices[0]!);
         break;
       case 'End':
         event.preventDefault();
-        move(choices[choices.length - 1]);
+        move(choices[choices.length - 1]!);
         break;
       case 'Enter':
       case ' ':
@@ -489,7 +489,7 @@ export function AutonomyDial({
     choose(current + move);
   };
 
-  const level = levels[current];
+  const level = levels[current]!;
 
   const pick = (action: Action, mode: Mode) => {
     // Picking what the dial gives hands the action back to the dial, also when it was pinned to that same choice.

@@ -110,7 +110,7 @@ const DESIGNS: Record<PosterDesign, (spec: PosterSpec, ref: Ref) => ReactNode> =
       [102, 94],
       [148, 70],
       [116, 102],
-    ][spec.turn % 4];
+    ][spec.turn % 4]!;
     return (
       <>
         <Ink>
@@ -144,7 +144,7 @@ const DESIGNS: Record<PosterDesign, (spec: PosterSpec, ref: Ref) => ReactNode> =
       [154, 176],
       [44, 176],
       [104, 178],
-    ][spec.turn % 4];
+    ][spec.turn % 4]!;
     const tilt = spec.tilt ?? 0;
     return (
       <>
@@ -186,8 +186,8 @@ const DESIGNS: Record<PosterDesign, (spec: PosterSpec, ref: Ref) => ReactNode> =
           <circle cx={cx} cy={cy} r="19" fill={spec.inks[1]} />
         </Ink>
         <text
-          x={cx + spec.drift[0]}
-          y={cy + spec.drift[1] + 3.6}
+          x={cx! + spec.drift[0]}
+          y={cy! + spec.drift[1] + 3.6}
           fontSize="10.5"
           textAnchor="middle"
           fill={spec.paper}
@@ -201,7 +201,7 @@ const DESIGNS: Record<PosterDesign, (spec: PosterSpec, ref: Ref) => ReactNode> =
 
   /** Teal arcs rising over a yellow sun. */
   arcs: (spec, ref) => {
-    const cx = [100, 76, 124, 100][spec.turn % 4];
+    const cx = [100, 76, 124, 100][spec.turn % 4]!;
     const disc = [58, 50, 64, 46][spec.turn % 4];
     return (
       <>
@@ -244,7 +244,7 @@ const DESIGNS: Record<PosterDesign, (spec: PosterSpec, ref: Ref) => ReactNode> =
       [84, 96],
       [68, 80],
       [92, 84],
-    ][spec.turn % 4];
+    ][spec.turn % 4]!;
     return (
       <>
         <Ink>

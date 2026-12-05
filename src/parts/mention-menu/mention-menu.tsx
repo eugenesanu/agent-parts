@@ -171,10 +171,10 @@ interface Drawn {
 function findQuery(text: string, caret: number, tokens: MentionToken[]): Query | null {
   if (tokens.some((token) => caret > token.start && caret < token.end)) return null;
   for (let at = caret - 1; at >= 0 && caret - at <= LONGEST; at -= 1) {
-    const sign = text[at];
+    const sign = text[at]!;
     if (/\s/.test(sign)) return null;
     if (sign !== '/' && sign !== '@') continue;
-    if (at > 0 && !/\s/.test(text[at - 1])) return null;
+    if (at > 0 && !/\s/.test(text[at - 1]!)) return null;
     if (tokens.some((token) => at >= token.start && at < token.end)) return null;
     return { at, caret, sign, typed: text.slice(at + 1, caret) };
   }
@@ -187,7 +187,7 @@ function hitAt(name: string, typed: string): number {
   const lower = name.toLowerCase();
   const query = typed.toLowerCase();
   for (let at = 0; at <= lower.length - query.length; at += 1) {
-    if ((at === 0 || /[\s\-_.]/.test(lower[at - 1])) && lower.startsWith(query, at)) return at;
+    if ((at === 0 || /[\s\-_.]/.test(lower[at - 1]!)) && lower.startsWith(query, at)) return at;
   }
   return -1;
 }
@@ -322,7 +322,8 @@ export function MentionText({ value, commands = [] }: { value: MentionValue; com
       command ? (
         <span key={index} className="mm-chip" data-kind="command" tabIndex={0} aria-describedby={`${base}${index}`}>
           {label}
-          <span id={`${base}${index}`} className="mm-peek" role="tooltip">
+          {/* Out of the reading order, so a message reads as written. The chip's description still names it. */}
+          <span id={`${base}${index}`} className="mm-peek" role="tooltip" aria-hidden>
             <CommandCard command={command} />
           </span>
         </span>
@@ -474,7 +475,7 @@ export function MentionMenu({
         return true;
       }
       if (count && (key === 'Enter' || (key === 'Tab' && !shift))) {
-        pick(options[index]);
+        pick(options[index]!);
         return true;
       }
       // Nothing to pick: Enter does nothing rather than send a half-typed name.

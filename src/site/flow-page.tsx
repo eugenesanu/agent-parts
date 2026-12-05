@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useState, type ReactNode } from 'react';
+import dynamic from 'next/dynamic';
 import {
   ArrowLeftRight,
   ArrowRight,
@@ -28,12 +29,14 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
-import { OnboardingFlow } from '@/flows/onboarding/flow';
-import { PlanCheckFlow } from '@/flows/plan-check/flow';
 import { FLOWS } from './flows';
-import { PARTS } from './parts';
 import { SiteLink } from './shell';
+import { SHELVES } from './shelves';
 import { SidePanel } from './side-panel';
+
+// Loaded apart, so a flow's page fetches only its own app.
+const OnboardingFlow = dynamic(() => import('@/flows/onboarding/flow').then((mod) => mod.OnboardingFlow));
+const PlanCheckFlow = dynamic(() => import('@/flows/plan-check/flow').then((mod) => mod.PlanCheckFlow));
 
 /** Each flow draws its own page. It gets the two ends of the strip over it: the way back, and what opens the notes. */
 const STAGES: Record<string, (ends: { lead: ReactNode; aside: ReactNode }) => ReactNode> = {
@@ -181,6 +184,8 @@ function Tests({ items }: { items: { icon: LucideIcon; name: string; a: string; 
   );
 }
 
+const SHELF_ITEMS = SHELVES.flatMap((shelf) => shelf.items);
+
 /** The parts a flow is built from, each a link to its own page. */
 function PartLinks({ items }: { items: { icon: LucideIcon; slug: string }[] }) {
   return (
@@ -192,7 +197,7 @@ function PartLinks({ items }: { items: { icon: LucideIcon; slug: string }[] }) {
             className="-mx-2 flex items-center gap-3 rounded-[10px] px-2 py-1.5 text-sm leading-6 text-ink transition-colors hover:bg-white/[0.04]"
           >
             <Mark icon={item.icon} />
-            <span className="min-w-0 flex-1">{PARTS[item.slug]?.name}</span>
+            <span className="min-w-0 flex-1">{SHELF_ITEMS.find((part) => part.slug === item.slug)?.name}</span>
             <ArrowRight aria-hidden className="size-3.5 text-faint" />
           </SiteLink>
         </li>

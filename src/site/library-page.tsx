@@ -7,6 +7,7 @@ import { buttonLook, ClearMirror, useClearMirror } from '@/parts/kit/ui';
 import { FlowCard } from './flow-card';
 import { FLOWS } from './flows';
 import { PART_ORDER, PartCard, SHELF_OF } from './part-card';
+import { PART_COPY } from './part-copy';
 import { PARTS } from './parts';
 import { buildIndex, search, termsOf } from './search';
 import { Segmented, tabId } from './segmented';
@@ -20,13 +21,13 @@ const TRY = ['Approval', 'Streaming', 'Voice'];
 const INDEX = buildIndex([
   ...FLOWS.map((flow) => ({ slug: flow.slug, name: flow.name, shelf: 'Flow', blurb: flow.blurb, detail: flow.nav })),
   ...PART_ORDER.map((slug) => {
-    const part = PARTS[slug];
+    const copy = PART_COPY[slug];
     return {
       slug,
-      name: part.name,
+      name: PARTS[slug].name,
       shelf: SHELF_OF[slug] ?? '',
-      blurb: part.blurb,
-      detail: [part.useWhen, ...part.does].join(' '),
+      blurb: copy.blurb,
+      detail: [copy.useWhen, ...copy.does].join(' '),
     };
   }),
 ]);

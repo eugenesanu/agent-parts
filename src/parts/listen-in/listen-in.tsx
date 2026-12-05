@@ -58,7 +58,7 @@ const WORDS = {
   /** Who says a line, in the transcript. */
   agentName: 'Agent',
   you: 'You',
-  callerName: (caller: string) => caller.split(' ')[0],
+  callerName: (caller: string) => caller.split(' ')[0]!,
   /** Between what the call is about and the call time. */
   join: ', ',
   take: 'Take over',
@@ -95,7 +95,7 @@ const REST = 0.3;
  * With no level, with reduced motion or in a picture, they stand still, up while anyone talks and short while nobody
  * does.
  */
-function LiveMeter({ live, level, still }: { live: boolean; level?: () => number; still: boolean }) {
+function LiveMeter({ live, level, still }: { live: boolean; level?: (() => number) | undefined; still: boolean }) {
   const row = useRef<HTMLSpanElement>(null);
   const read = useRef(level);
   useLayoutEffect(() => {
@@ -112,7 +112,7 @@ function LiveMeter({ live, level, still }: { live: boolean; level?: () => number
     const tick = () => {
       const value = Math.min(1, Math.max(0, read.current?.() || 0));
       bars.forEach((bar, index) => {
-        shown[index] += (REST + (1 - REST) * value * SHARE[index] - shown[index]) * EASE[index];
+        shown[index]! += (REST + (1 - REST) * value * SHARE[index]! - shown[index]!) * EASE[index]!;
         bar.style.transform = `scaleY(${shown[index]})`;
       });
       frame = requestAnimationFrame(tick);
@@ -173,7 +173,7 @@ function Clock({ text }: { text: string }) {
 }
 
 /** What of a line shows. The agent's letters are typed; a person's words land one at a time. */
-function Said({ from, text, said }: { from: Speaker; text: string; said?: number }) {
+function Said({ from, text, said }: { from: Speaker; text: string; said?: number | undefined }) {
   const upTo = Math.min(said ?? text.length, text.length);
   if (from === 'agent') {
     return (

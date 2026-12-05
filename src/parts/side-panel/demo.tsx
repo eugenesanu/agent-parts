@@ -443,7 +443,12 @@ export function SidePanelDemo({
   }, [first, state, frozen, nonce, auto, clear, later, put]);
 
   const send = (text: string) => {
-    if (writingIn(now.current)) return;
+    const frame = now.current;
+    const last = frame.turns.at(-1);
+    // The agent's turn runs to its end first: its line typed, its card out and the panel open, unless it was stopped.
+    const answering =
+      last !== undefined && (last.said < last.line.length || (last.makes !== undefined && frame.versions < last.makes));
+    if (writingIn(frame) || answering || (frame.opening && !frame.cut)) return;
     window.clearTimeout(typer.current);
     put({ ...now.current, draft: '', turns: [...now.current.turns, { ask: text, line: REPLY, said: 0 }] });
     typer.current = window.setTimeout(() => again.current(), 600);

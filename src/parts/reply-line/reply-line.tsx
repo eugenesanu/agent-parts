@@ -103,8 +103,8 @@ function paragraphsOf(text: string): Span[] {
 
 /** The span with the spaces at its ends left off, or null when nothing else is in it. */
 function trimmed(text: string, start: number, end: number): Span | null {
-  while (start < end && /\s/.test(text[start])) start++;
-  while (end > start && /\s/.test(text[end - 1])) end--;
+  while (start < end && /\s/.test(text[start]!)) start++;
+  while (end > start && /\s/.test(text[end - 1]!)) end--;
   return end > start ? { start, end } : null;
 }
 
@@ -274,7 +274,7 @@ export function ReplyLine({
     const bottom = (end.bottom - frame.top) / scale;
     // Under a finger the phone's own menu takes the room above, and over the last line of a longer pick stand its own
     // words: in both cases Reply hangs below.
-    const wraps = end.top > lines[0].top + 4;
+    const wraps = end.top > lines[0]!.top + 4;
     const below = keyPick.via === 'touch' || wraps || top - GAP - height < box.scrollTop + EDGE;
     const fromRight = x - REACH + width > inner.offsetWidth - EDGE;
     const left = Math.max(EDGE, fromRight ? x + REACH - width : x - REACH);
@@ -328,8 +328,8 @@ export function ReplyLine({
     if (!flash || !box || !marks?.length) return;
     const frame = box.getBoundingClientRect();
     const scale = frame.width / box.offsetWidth || 1;
-    const top = (marks[0].getBoundingClientRect().top - frame.top) / scale;
-    const bottom = (marks[marks.length - 1].getBoundingClientRect().bottom - frame.top) / scale;
+    const top = (marks[0]!.getBoundingClientRect().top - frame.top) / scale;
+    const bottom = (marks[marks.length - 1]!.getBoundingClientRect().bottom - frame.top) / scale;
     const room = box.clientHeight;
     if (top >= 24 && bottom <= room - 24) return;
     const smooth = !still && !reducedMotion();
@@ -525,7 +525,7 @@ export function ReplyLine({
       );
     };
     for (let index = 0; index < points.length - 1; index++) {
-      const [from, to] = [points[index], points[index + 1]];
+      const [from, to] = [points[index]!, points[index + 1]!];
       const top =
         lit.filter((item) => item.start <= from && item.end >= to).sort((a, b) => RANK[b.kind] - RANK[a.kind])[0] ??
         null;

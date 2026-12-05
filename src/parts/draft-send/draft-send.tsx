@@ -89,7 +89,6 @@ const WORDS = {
   hide: 'Hide',
   empty: 'Write something first',
   busy: 'Still writing: wait, or stop it',
-  versions: 'Versions',
   earlier: 'Earlier version',
   later: 'Later version',
   first: 'No earlier version',
@@ -254,6 +253,14 @@ export function DraftSend({
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const counting = state === 'sent';
+  // Each window opens full. Set during render, not in an effect: the run-out check below must never see the last
+  // window's 0.
+  const live = counting && !still;
+  const [opened, setOpened] = useState({ live, full });
+  if (opened.live !== live || opened.full !== full) {
+    setOpened({ live, full });
+    if (live) setLeft(full);
+  }
   const keep = useRef(onKeep);
   useLayoutEffect(() => {
     keep.current = onKeep;
@@ -291,10 +298,6 @@ export function DraftSend({
     // Only for the first draw: a picture or a stage that opens on the words being typed into.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  useEffect(() => {
-    if (counting && !still) setLeft(full);
-  }, [counting, still, full]);
 
   const paused = hovered || focused;
   useEffect(() => {

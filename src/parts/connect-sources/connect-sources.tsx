@@ -190,7 +190,7 @@ interface RowProps {
 
 function Row({ source, admin, request, open, nudge, index, props, words, still }: RowProps) {
   const { id, status } = source;
-  const first = admin.name.split(' ')[0];
+  const first = admin.name.split(' ')[0]!;
   const about = useId();
   const row = useRef<HTMLDivElement>(null);
   const key = useRef<HTMLButtonElement>(null);
@@ -212,6 +212,13 @@ function Row({ source, admin, request, open, nudge, index, props, words, still }
         : null;
   const [shownThird, setShownThird] = useState(third);
   if (third && third.id !== shownThird?.id) setShownThird(third);
+  const hasThird = third !== null;
+  // Let go of it once the fold has closed (320ms), so a hidden shimmer does not run on.
+  useEffect(() => {
+    if (hasThird) return;
+    const timer = window.setTimeout(() => setShownThird(null), 320);
+    return () => window.clearTimeout(timer);
+  }, [hasThird]);
 
   // The request types itself in whenever the box opens. A press in the field before it is done shows it whole.
   useEffect(() => {
@@ -284,7 +291,9 @@ function Row({ source, admin, request, open, nudge, index, props, words, still }
   }[status];
 
   const send = () => {
-    const message = draft.trim();
+    // A send while it still types itself in sends the whole request, never the letters typed so far.
+    const message = (typing ? request : draft).trim();
+    finishTyping();
     if (message) props.onSend(id, message);
     else field.current?.focus();
   };

@@ -87,11 +87,11 @@ const PIN = 'M13 31C10.4 27.2 1 21.6 1 13a12 12 0 1 1 24 0c0 8.6-9.4 14.2-12 18z
 const RIVER = 'M-20 84C60 64 120 104 210 92S340 70 420 92';
 const SIDE_STREETS = ['M-10 48H410', 'M-10 178H410', 'M64 -10V210', 'M268 -10V210', 'M350 -10V210'];
 const MAIN_STREETS = ['M-10 132H410', 'M168 -10V210'];
-const PARKS = [
+const PARKS: [number, number, number, number][] = [
   [278, -10, 340, 38],
   [74, 143, 157, 168],
 ];
-const BLOCKS = [
+const BLOCKS: [number, number, number, number][] = [
   [-10, -10, 54, 38],
   [74, -10, 111, 38],
   [117, -10, 157, 38],

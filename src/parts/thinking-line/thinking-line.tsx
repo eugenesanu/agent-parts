@@ -79,12 +79,12 @@ function Swap({
   fit?: boolean;
 }) {
   const [now, setNow] = useState({ value, shine, turn: 0 });
-  const [gone, setGone] = useState<{ value: string; shine: boolean } | null>(null);
+  const [gone, setGone] = useState<string | null>(null);
   const [wide, setWide] = useState<number>();
   const node = useRef<HTMLSpanElement>(null);
 
   if (value !== now.value) {
-    setGone({ value: now.value, shine: now.shine });
+    setGone(now.value);
     setNow({ value, shine, turn: now.turn + 1 });
   } else if (shine !== now.shine) {
     setNow({ ...now, shine });
@@ -104,14 +104,9 @@ function Swap({
 
   return (
     <span className="tl-swap" data-fit={fit} style={fit && wide !== undefined ? { width: wide } : undefined}>
-      {gone && !typing && (
-        <span
-          key={`gone-${now.turn}`}
-          className={gone.shine ? 'tl-swap-gone tl-shine' : 'tl-swap-gone'}
-          data-shine={gone.shine}
-          aria-hidden
-        >
-          {gone.value}
+      {gone !== null && !typing && (
+        <span key={`gone-${now.turn}`} className="tl-swap-gone" aria-hidden>
+          {gone}
         </span>
       )}
       <span

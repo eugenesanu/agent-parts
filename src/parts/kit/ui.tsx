@@ -36,10 +36,10 @@ export type ButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'danger';
 export type ButtonSize = 'small' | 'medium' | 'large';
 
 export interface ButtonLook {
-  variant?: ButtonVariant;
-  size?: ButtonSize;
+  variant?: ButtonVariant | undefined;
+  size?: ButtonSize | undefined;
   /** As wide as the row it stands in. */
-  wide?: boolean;
+  wide?: boolean | undefined;
 }
 
 /** The key's class and attributes, for a link or anything else that has to look like a key. */
@@ -216,7 +216,7 @@ export interface ChipProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   picked?: boolean;
   /** A line icon before the words, on a chip that is not picked. */
   icon?: ReactNode;
-  ref?: Ref<HTMLButtonElement>;
+  ref?: Ref<HTMLButtonElement> | undefined;
 }
 
 /** A small raised key with a few words: a suggestion, a filter, an answer to pick. */
@@ -245,6 +245,8 @@ export function Chip({ picked, icon, className, type = 'button', children, ...re
 
 interface OptionContext {
   value: string | undefined;
+  /** No tile is picked: the value is empty, or no tile has it (a slot taken away). */
+  none: boolean;
   pick: (value: string) => void;
 }
 
@@ -264,6 +266,11 @@ const OPTION_STEPS: Partial<Record<string, number>> = { ArrowRight: 1, ArrowDown
  * Tab stop and the arrow keys move the pick. The group only sets the meaning: lay the tiles out with className.
  */
 export function OptionGroup({ label, value, onValueChange, onKeyDown, children, ...rest }: OptionGroupProps) {
+  const root = useRef<HTMLDivElement>(null);
+  const [none, setNone] = useState(false);
+  useLayoutEffect(() => {
+    setNone(!root.current?.querySelector('[role="radio"][aria-checked="true"]'));
+  }, [value, children]);
   const move = (event: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event);
     const step = OPTION_STEPS[event.key];
@@ -272,13 +279,13 @@ export function OptionGroup({ label, value, onValueChange, onKeyDown, children, 
     const at = tiles.indexOf(document.activeElement as HTMLButtonElement);
     if (at < 0) return;
     event.preventDefault();
-    const next = tiles[(at + step + tiles.length) % tiles.length];
+    const next = tiles[(at + step + tiles.length) % tiles.length]!;
     next.focus();
     next.click();
   };
   return (
-    <div role="radiogroup" aria-label={label} onKeyDown={move} {...rest}>
-      <OptionGroupContext.Provider value={{ value, pick: onValueChange }}>{children}</OptionGroupContext.Provider>
+    <div ref={root} role="radiogroup" aria-label={label} onKeyDown={move} {...rest}>
+      <OptionGroupContext.Provider value={{ value, none, pick: onValueChange }}>{children}</OptionGroupContext.Provider>
     </div>
   );
 }
@@ -298,7 +305,7 @@ export function Option({ value, picked, className, type = 'button', onClick, chi
   const on = grouped ? group.value === value : Boolean(picked);
   // With nothing picked yet, every tile keeps a Tab stop, so the keyboard can still reach the group.
   const state = grouped
-    ? { role: 'radio', 'aria-checked': on, tabIndex: on || group.value === undefined ? 0 : -1 }
+    ? { role: 'radio', 'aria-checked': on, tabIndex: on || group.value === undefined || group.none ? 0 : -1 }
     : { 'aria-pressed': on };
   return (
     <button
@@ -411,6 +418,8 @@ export function Tabs<T extends string>({ id, items, value, onChange, label, clas
     measure();
     const watch = new ResizeObserver(measure);
     watch.observe(node);
+    // A track that scrolls keeps its size while a tab's words change width.
+    node.querySelectorAll('[role="tab"]').forEach((tab) => watch.observe(tab));
     return () => watch.disconnect();
   }, [value, items.length]);
 
@@ -431,7 +440,7 @@ export function Tabs<T extends string>({ id, items, value, onChange, label, clas
     const next = keys[event.key];
     if (next === undefined) return;
     event.preventDefault();
-    onChange(items[next].value);
+    onChange(items[next]!.value);
     track.current?.querySelectorAll<HTMLElement>('[role="tab"]')[next]?.focus();
   };
 
@@ -715,6 +724,9 @@ export function ClearMirror({ snapshot, onDone }: { snapshot: ClearSnapshot | nu
 export function useShake<T extends HTMLElement>(trigger: number, enabled = true) {
   const node = useRef<T>(null);
   const shaken = useRef(trigger);
+  // Only a new shake or unmounting cancels the mark's removal: an error fixed mid-shake must not leave it on.
+  const unmark = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(unmark.current), []);
   useEffect(() => {
     if (!enabled || trigger === 0 || trigger === shaken.current) return;
     shaken.current = trigger;
@@ -731,8 +743,8 @@ export function useShake<T extends HTMLElement>(trigger: number, enabled = true)
         el.querySelector<HTMLElement>('input:not(:disabled), select:not(:disabled), textarea:not(:disabled)');
       control?.focus();
     }
-    const done = setTimeout(() => el.removeAttribute('data-shake'), 500);
-    return () => clearTimeout(done);
+    clearTimeout(unmark.current);
+    unmark.current = setTimeout(() => el.removeAttribute('data-shake'), 500);
   }, [trigger, enabled]);
   return node;
 }
@@ -781,7 +793,7 @@ function ControlRow({
   ...rest
 }: ControlBase & {
   kind: 'checkbox' | 'switch';
-  placement?: 'start' | 'end';
+  placement?: 'start' | 'end' | undefined;
   error?: ReactNode;
   shake?: number;
   children: ReactNode;
@@ -1316,9 +1328,7 @@ export function Popover({
   // Open, the panel holds the focus: its first control, or the panel itself.
   useLayoutEffect(() => {
     if (!open || !panel.current) return;
-    const first = panel.current.querySelector<HTMLElement>(
-      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
-    );
+    const first = panel.current.querySelector<HTMLElement>(FOCUSABLE);
     (first ?? panel.current).focus();
   }, [open]);
 
@@ -1965,6 +1975,16 @@ function watchDialogs(watch: () => void) {
 }
 const NO_DIALOGS: readonly string[] = [];
 
+/* The windows in the top layer, back to front: one on its way out is still there, and the page still inert. */
+let topDialogs: readonly string[] = [];
+function setTopDialogs(next: readonly string[]) {
+  topDialogs = next;
+  dialogWatchers.forEach((watch) => watch());
+}
+function leaveTop(id: string) {
+  if (topDialogs.includes(id)) setTopDialogs(topDialogs.filter((other) => other !== id));
+}
+
 export interface DialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -2036,7 +2056,13 @@ export function Dialog({
   const show = () => {
     const el = node.current;
     if (!el || el.open) return;
+    // Read before the scroll lock: a page that did not scroll keeps no room for a scrollbar, so nothing shifts.
+    const root = document.documentElement;
+    if (!document.querySelector('.kit-dialog[open]')) {
+      root.toggleAttribute('data-kit-gutter', window.innerWidth > root.clientWidth);
+    }
     el.showModal();
+    setTopDialogs([...topDialogs.filter((id) => id !== own), own]);
     const first =
       box.current?.querySelector<HTMLElement>('[data-autofocus]') ?? box.current?.querySelector<HTMLElement>(FOCUSABLE);
     (first ?? box.current)?.focus();
@@ -2049,6 +2075,7 @@ export function Dialog({
     show();
     setDialogOrder([...dialogOrder.filter((id) => id !== own), own]);
     return () => setDialogOrder(dialogOrder.filter((id) => id !== own));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- show reads only refs and own, which never changes.
   }, [open, own]);
 
   // Closed by the browser while the page still holds it open: it opens again.
@@ -2062,6 +2089,7 @@ export function Dialog({
     done.current = true;
     const el = node.current;
     if (el?.open) el.close();
+    leaveTop(own);
     setMounted(false);
     const back = opener.current;
     if (back?.isConnected) back.focus({ preventScroll: true });
@@ -2086,10 +2114,11 @@ export function Dialog({
       const el = node.current;
       const had = !!el?.contains(document.activeElement);
       if (el?.open) el.close();
+      leaveTop(own);
       const back = opener.current;
       if (had && back?.isConnected) back.focus({ preventScroll: true });
     },
-    [],
+    [own],
   );
 
   if (!mounted) return null;
@@ -2128,6 +2157,7 @@ export function Dialog({
           return;
         }
         if (latest.current.open) latest.current.onOpenChange(false);
+        leaveTop(own);
         setMounted(false);
       }}
       onPointerDown={(event) => {
@@ -2199,9 +2229,9 @@ export interface ToastOptions {
 interface ToastNote {
   id: string;
   words: string;
-  detail?: string;
-  tone?: Tone;
-  action?: { label: string; onPress: () => void };
+  detail?: string | undefined;
+  tone?: Tone | undefined;
+  action?: { label: string; onPress: () => void } | undefined;
   duration: number;
   blocking: boolean;
   closing: boolean;
@@ -2272,7 +2302,7 @@ interface ToastPlace {
   at: number;
   y: number;
   scale: number;
-  height?: number;
+  height?: number | undefined;
   behind: boolean;
   gone: boolean;
 }
@@ -2434,16 +2464,39 @@ export function Toaster({ label = 'Notifications', closeLabel = 'Close' }: Toast
     () => NO_DIALOGS,
   );
   const frontDialog = dialogs[dialogs.length - 1];
-  const [host, setHost] = useState<HTMLElement | null>(null);
+  const top = useSyncExternalStore(
+    watchDialogs,
+    () => topDialogs,
+    () => NO_DIALOGS,
+  );
+  // A window on its way out still makes the page inert, notes too, so what they say waits until it has gone.
+  const inFront = top[top.length - 1];
+  const heard = inFront === undefined || dialogs.includes(inFront);
+  // One holder for the life of the Toaster, moved rather than swapped: a new portal would mount every note again.
+  const [holder, setHolder] = useState<HTMLDivElement | null>(null);
+  useLayoutEffect(() => {
+    const div = document.createElement('div');
+    div.style.display = 'contents';
+    document.body.appendChild(div);
+    setHolder(div);
+    return () => div.remove();
+  }, []);
 
   // A window open over the page makes the rest of it inert, notes and their live regions too: they show inside the
   // window in front while there is one.
   useLayoutEffect(() => {
+    if (!holder) return;
     const inWindow = frontDialog
       ? document.querySelector<HTMLElement>(`[data-kit-dialog="${CSS.escape(frontDialog)}"]`)
       : null;
-    setHost(inWindow ?? document.body);
-  }, [frontDialog]);
+    const host = inWindow ?? document.body;
+    if (holder.parentElement === host) return;
+    // Put back in the document, the shade would start its dim again: it carries on where it was instead.
+    const shade = holder.querySelector('.kit-toast-shade');
+    const was = shade?.getAnimations()[0]?.currentTime ?? null;
+    host.appendChild(holder);
+    shade?.getAnimations().forEach((run) => (was === null ? run.finish() : (run.currentTime = was)));
+  }, [frontDialog, holder]);
 
   const living = notes.filter((note) => !note.closing);
   const open = (hovered || focused) && living.length > 0;
@@ -2464,6 +2517,9 @@ export function Toaster({ label = 'Notifications', closeLabel = 'Close' }: Toast
 
   // Each new note is said once: a failure at once, the rest politely.
   useEffect(() => {
+    // The render's copy can still list a window that began to leave in this same commit.
+    const inFrontNow = topDialogs[topDialogs.length - 1];
+    if (!heard || (inFrontNow !== undefined && !dialogOrder.includes(inFrontNow))) return;
     const fresh = notes.filter((note) => !note.closing && note.serial > said.current);
     if (!fresh.length) return;
     said.current = Math.max(...fresh.map((note) => note.serial));
@@ -2476,7 +2532,7 @@ export function Toaster({ label = 'Notifications', closeLabel = 'Close' }: Toast
         .join('. ');
     if (lines(true)) sayUrgent(lines(true));
     if (lines(false)) sayPolite(lines(false));
-  }, [notes, sayPolite, sayUrgent]);
+  }, [notes, heard, sayPolite, sayUrgent]);
 
   // A note that waits on a person closes with Escape, unless something nearer took the key first.
   useEffect(() => {
@@ -2537,7 +2593,7 @@ export function Toaster({ label = 'Notifications', closeLabel = 'Close' }: Toast
     ? shownSizes.reduce((sum, size) => sum + size, 0) + TOAST_GAP * Math.max(0, shownSizes.length - 1)
     : front;
 
-  if (!host) return null;
+  if (!holder) return null;
   return createPortal(
     <>
       {shade && (
@@ -2593,7 +2649,7 @@ export function Toaster({ label = 'Notifications', closeLabel = 'Close' }: Toast
         </span>
       </section>
     </>,
-    host,
+    holder,
   );
 }
 
@@ -2796,10 +2852,14 @@ export function SortableList<T>({
     const { items: now, ids: nowIds, onReorder: reorder } = latest.current;
     const next = [...now];
     const [item] = next.splice(from, 1);
-    next.splice(to, 0, item);
-    reorder(next, { id: nowIds[from], from, to });
+    next.splice(to, 0, item as T);
+    reorder(next, { id: nowIds[from]!, from, to });
   };
-  const nameAt = (index: number) => latest.current.itemLabel(latest.current.items[index]);
+  // A drag keeps the index it lifted at, and the list may have grown shorter under it.
+  const nameAt = (index: number) => {
+    const item = latest.current.items[index];
+    return item === undefined ? '' : latest.current.itemLabel(item);
+  };
 
   const onGripKey = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
     if (disabled || drag.current) return;
@@ -2821,7 +2881,7 @@ export function SortableList<T>({
       say(w.edge(name, index + 1, ids.length));
       return;
     }
-    refocus.current = ids[index];
+    refocus.current = ids[index]!;
     snap(ids[index]);
     move(index, to);
     say(w.moved(name, to + 1, ids.length));
@@ -2834,18 +2894,18 @@ export function SortableList<T>({
     if (!now?.live) return;
     const { rows, tops, heights, from, step } = now;
     const dy = now.clientY - listTop() - (now.pressY - now.pressTop);
-    rows[from].style.transform = `translateY(${dy}px)`;
-    const middle = tops[from] + heights[from] / 2 + dy;
+    rows[from]!.style.transform = `translateY(${dy}px)`;
+    const middle = tops[from]! + heights[from]! / 2 + dy;
     let to = from;
-    for (let i = from + 1; i < rows.length; i++) if (middle > tops[i] + heights[i] / 2) to = i;
-    for (let i = from - 1; i >= 0; i--) if (middle < tops[i] + heights[i] / 2) to = i;
+    for (let i = from + 1; i < rows.length; i++) if (middle > tops[i]! + heights[i]! / 2) to = i;
+    for (let i = from - 1; i >= 0; i--) if (middle < tops[i]! + heights[i]! / 2) to = i;
     rows.forEach((row, i) => {
       if (i === from) return;
       const shift = from < i && i <= to ? -step : to <= i && i < from ? step : 0;
       row.style.transform = shift ? `translateY(${shift}px)` : '';
     });
-    const landing = to > from ? tops[to] + heights[to] - heights[from] : tops[to];
-    if (slot.current) slot.current.style.transform = `translateY(${landing - tops[from]}px)`;
+    const landing = to > from ? tops[to]! + heights[to]! - heights[from]! : tops[to]!;
+    if (slot.current) slot.current.style.transform = `translateY(${landing - tops[from]!}px)`;
     if (to !== now.to) {
       now.to = to;
       latest.current.say(latest.current.w.over(nameAt(from), to + 1, rows.length));
@@ -2878,7 +2938,11 @@ export function SortableList<T>({
     now.rows = rows;
     now.tops = rects.map((rect) => rect.top - top);
     now.heights = rects.map((rect) => rect.height);
-    now.step = from < rows.length - 1 ? now.tops[from + 1] - now.tops[from] : now.tops[from] - now.tops[from - 1];
+    // The last row has none under it: its own height and the gap above it.
+    now.step =
+      from < rows.length - 1
+        ? now.tops[from + 1]! - now.tops[from]!
+        : now.heights[from]! + (now.tops[from]! - now.tops[from - 1]! - now.heights[from - 1]!);
     now.from = from;
     now.to = from;
     now.live = true;
@@ -2886,7 +2950,7 @@ export function SortableList<T>({
     rows.forEach((row, i) => {
       if (i !== from) row.style.transition = glide;
     });
-    rows[from].dataset.lifted = 'drag';
+    rows[from]!.dataset.lifted = 'drag';
     const well = slot.current;
     if (well) {
       well.style.transition = 'none';
@@ -2912,7 +2976,7 @@ export function SortableList<T>({
     cancelAnimationFrame(now.frame);
     document.body.style.cursor = '';
     setDragging(null);
-    delete now.rows[now.from].dataset.lifted;
+    delete now.rows[now.from]!.dataset.lifted;
     if (slot.current) delete slot.current.dataset.shown;
     const { w: said, say: tell, ids: idsNow } = latest.current;
     // The list may have changed under the drag: the rows are found again by id.
@@ -3007,7 +3071,7 @@ export function SortableList<T>({
       <div ref={slot} className="kit-sort-slot" aria-hidden />
       <ul ref={list} className="kit-sort-list" aria-label={label}>
         {items.map((item, index) => {
-          const id = ids[index];
+          const id = ids[index]!;
           return (
             <li key={id} data-sort-id={id} className="kit-sort-row">
               <button

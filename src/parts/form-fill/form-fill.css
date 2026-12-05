@@ -735,6 +735,7 @@
   color: var(--fm-faint);
   font-size: 13px;
   line-height: 18px;
+  outline: none;
 }
 .fm-hint .fm-done {
   display: inline-flex;

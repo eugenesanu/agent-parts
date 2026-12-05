@@ -133,8 +133,8 @@ function Wave({
   still,
 }: {
   live: boolean;
-  level?: () => number;
-  shape?: number[];
+  level?: (() => number) | undefined;
+  shape?: number[] | undefined;
   still: boolean;
 }) {
   const box = useRef<HTMLSpanElement>(null);

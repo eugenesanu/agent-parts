@@ -18,7 +18,6 @@
   /* What arrives or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
   --ev-out: var(--kit-quint);
   --ev-drawer: var(--kit-drawer);
-  --ev-leave: var(--kit-exit);
 
   /* What is inside lays itself out by the width of the card, not of the screen. */
   container-type: inline-size;

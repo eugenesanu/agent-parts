@@ -66,6 +66,8 @@ const WORDS = {
 
 /** How long the card takes to leave before onDismiss is called. */
 const LEAVE_MS = 220;
+/** A press on Decline this soon after Pick it up, in ms, is ignored. */
+const REPEAT = 400;
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -140,7 +142,7 @@ export function AgentHandoff({
   // The keys fold away once the person has decided, so the keyboard follows the job: to the pill, then to the last line.
   const refocus = useRef(false);
 
-  const first = person.name.split(' ')[0];
+  const first = person.name.split(' ')[0]!;
   const deciding = phase === 'waiting' || phase === 'picked';
   const done = phase === 'done' && Boolean(outcome);
   const pill = {
@@ -163,6 +165,8 @@ export function AgentHandoff({
     refocus.current = Boolean(root.current?.contains(document.activeElement));
     then();
   };
+  // Decline grows in under the pointer as the job is picked up: the end of a double click must not press it.
+  const pickedAt = useRef(-Infinity);
 
   const dismiss = () => {
     if (leaving) return;
@@ -242,7 +246,9 @@ export function AgentHandoff({
               <span className="ah-name">{agent ?? words.agent}</span>
             </div>
             <div className="ah-track" style={{ '--ah-at': deciding ? 1 : 0 } as CSSProperties} aria-hidden>
-              <i className="ah-dot" />
+              <span className="ah-rail">
+                <i className="ah-dot" />
+              </span>
             </div>
             <div className="ah-side" data-holds={deciding}>
               <span className="ah-badge">{person.initials}</span>
@@ -272,7 +278,10 @@ export function AgentHandoff({
             data-gone={phase !== 'picked'}
             tabIndex={phase === 'picked' ? undefined : -1}
             aria-hidden={phase === 'picked' ? undefined : true}
-            onClick={() => decide(onDecline)}
+            onClick={() => {
+              if (performance.now() - pickedAt.current < REPEAT) return;
+              decide(onDecline);
+            }}
           >
             <Label text={decline ?? words.decline} />
           </button>
@@ -280,7 +289,15 @@ export function AgentHandoff({
             type="button"
             className="ah-key"
             data-lit="true"
-            onClick={phase === 'picked' ? () => decide(onApprove) : onPickUp}
+            onClick={(event) => {
+              // The same key turns from Pick it up to Approve: the end of a double click must not approve.
+              if (event.detail > 1) return;
+              if (phase === 'picked') decide(onApprove);
+              else {
+                pickedAt.current = performance.now();
+                onPickUp();
+              }
+            }}
           >
             <Label text={phase === 'picked' ? approve : words.pickUp} />
           </button>

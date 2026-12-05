@@ -64,8 +64,8 @@ function doubtIn(value: string, other?: string) {
     shared += 1;
   let stop = value.length - shared;
   if (LETTER.test(value.slice(start, stop))) {
-    while (start > 0 && LETTER.test(value[start - 1])) start -= 1;
-    while (stop < value.length && LETTER.test(value[stop])) stop += 1;
+    while (start > 0 && LETTER.test(value[start - 1]!)) start -= 1;
+    while (stop < value.length && LETTER.test(value[stop]!)) stop += 1;
   }
   return { before: value.slice(0, start), part: value.slice(start, stop), after: value.slice(stop) };
 }

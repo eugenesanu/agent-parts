@@ -141,36 +141,60 @@ export function HeroBackdrop() {
       if (plate) ctx.drawImage(plate, 0, 0, plate.width / ratio, tall);
 
       // The dots: on each ray one per row, fainter and smaller the further out, lit below where the row has got to.
+      // No two touch, so the dots of one shade are filled as one path: a few fills a row, not one a dot.
       for (let row = 0; row < knob.rows; row += 1) {
         const far = row / ROWS;
         const at = ring + (14 + 15 * row) * unit;
         const size = (1.45 - 0.5 * far) * unit;
         const low = 0.1 * (1 - far);
         const high = 0.62 * (1 - far) ** 1.4;
+        const dots = new Map<string, number[]>();
         for (let index = -62; index <= 62; index += 1) {
           const deg = index * TICK;
           const lit = clamp((deg - rows[row] + 0.9) / 1.6, 0, 1);
-          ctx.fillStyle = `rgba(255, 255, 255, ${(low + (high - low) * lit).toFixed(3)})`;
+          const shade = `rgba(255, 255, 255, ${(low + (high - low) * lit).toFixed(3)})`;
+          const same = dots.get(shade);
+          if (same) same.push(deg);
+          else dots.set(shade, [deg]);
+        }
+        for (const [shade, degs] of dots) {
+          ctx.fillStyle = shade;
           ctx.beginPath();
-          ctx.arc(x + Math.cos(deg * RAD) * at, y + Math.sin(deg * RAD) * at, size, 0, Math.PI * 2);
+          for (const deg of degs) {
+            const cx = x + Math.cos(deg * RAD) * at;
+            const cy = y + Math.sin(deg * RAD) * at;
+            // Each circle starts where its arc does, or the path would join it to the one before.
+            ctx.moveTo(cx + size, cy);
+            ctx.arc(cx, cy, size, 0, Math.PI * 2);
+          }
           ctx.fill();
         }
       }
 
-      // The scale: every tick below the mark is lit, and the one the mark is passing is on its way.
+      // The scale: every tick below the mark is lit, and the one the mark is passing is on its way. Ticks of one shade
+      // are stroked as one path.
       ctx.lineCap = 'round';
       ctx.lineWidth = Math.max(1.2, 1.7 * unit);
       const from = body + 20 * unit;
+      const ticks = new Map<string, number[]>();
       for (let index = -62; index <= 62; index += 1) {
-        const deg = index * TICK;
-        const lit = clamp((deg - turn + 0.9) / 1.6, 0, 1);
-        const to = from + (index % 10 === 0 ? 22 : 13) * unit;
-        const cos = Math.cos(deg * RAD);
-        const sin = Math.sin(deg * RAD);
-        ctx.strokeStyle = `rgba(255, 255, 255, ${(0.12 + 0.72 * lit).toFixed(3)})`;
+        const lit = clamp((index * TICK - turn + 0.9) / 1.6, 0, 1);
+        const shade = `rgba(255, 255, 255, ${(0.12 + 0.72 * lit).toFixed(3)})`;
+        const same = ticks.get(shade);
+        if (same) same.push(index);
+        else ticks.set(shade, [index]);
+      }
+      for (const [shade, indexes] of ticks) {
+        ctx.strokeStyle = shade;
         ctx.beginPath();
-        ctx.moveTo(x + cos * from, y + sin * from);
-        ctx.lineTo(x + cos * to, y + sin * to);
+        for (const index of indexes) {
+          const deg = index * TICK;
+          const to = from + (index % 10 === 0 ? 22 : 13) * unit;
+          const cos = Math.cos(deg * RAD);
+          const sin = Math.sin(deg * RAD);
+          ctx.moveTo(x + cos * from, y + sin * from);
+          ctx.lineTo(x + cos * to, y + sin * to);
+        }
         ctx.stroke();
       }
 

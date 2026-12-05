@@ -102,7 +102,7 @@ export function ConfidenceFader({
     const height: number[] = Array(span).fill(0);
     const placed = decisions.map((decision) => {
       const col = Math.max(0, Math.min(Math.floor(decision.confidence) - min, span - 1));
-      const row = height[col]++;
+      const row = height[col]!++;
       return { ...decision, col, row };
     });
     return { dots: placed, rows: Math.max(...height, 1) };

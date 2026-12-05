@@ -177,7 +177,7 @@ export function TeachRule({
                 onRuleChange(event.target.value);
               }}
               onKeyDown={(event) => {
-                if (event.key === 'Enter') save();
+                if (event.key === 'Enter' && !event.nativeEvent.isComposing && event.keyCode !== 229) save();
               }}
             />
           </div>

@@ -163,6 +163,7 @@ export function AboutBackdrop() {
       const lit = (y: number, mark: number) => clamp((y - mark + 0.6 * step) / (1.1 * step), 0, 1);
 
       // The dots: on each line one per row, fainter and smaller the further in, lit below where the row has got to.
+      // No two touch, so the dots of one shade are filled as one path: a few fills a row, not one a dot.
       const ring = edge + 42 * unit;
       for (let row = 0; row < fader.rows; row += 1) {
         const far = row / ROWS;
@@ -171,24 +172,45 @@ export function AboutBackdrop() {
         const low = 0.1 * (1 - far);
         const high = 0.62 * (1 - far) ** 1.4;
         const mark = from + rows[row] * length;
+        const dots = new Map<string, number[]>();
         for (let index = 0; index <= count; index += 1) {
           const y = first + index * step;
-          ctx.fillStyle = `rgba(255, 255, 255, ${(low + (high - low) * lit(y, mark)).toFixed(3)})`;
+          const shade = `rgba(255, 255, 255, ${(low + (high - low) * lit(y, mark)).toFixed(3)})`;
+          const same = dots.get(shade);
+          if (same) same.push(y);
+          else dots.set(shade, [y]);
+        }
+        for (const [shade, ys] of dots) {
+          ctx.fillStyle = shade;
           ctx.beginPath();
-          ctx.arc(x, y, size, 0, Math.PI * 2);
+          for (const y of ys) {
+            // Each circle starts where its arc does, or the path would join it to the one before.
+            ctx.moveTo(x + size, y);
+            ctx.arc(x, y, size, 0, Math.PI * 2);
+          }
           ctx.fill();
         }
       }
 
-      // The scale: every tick below the cap is lit, and the one the cap is passing is on its way.
+      // The scale: every tick below the cap is lit, and the one the cap is passing is on its way. Ticks of one shade
+      // are stroked as one path.
       ctx.lineCap = 'round';
       ctx.lineWidth = Math.max(1.2, 1.7 * unit);
+      const ticks = new Map<string, number[]>();
       for (let index = 0; index <= count; index += 1) {
-        const y = first + index * step;
-        ctx.strokeStyle = `rgba(255, 255, 255, ${(0.12 + 0.72 * lit(y, cap)).toFixed(3)})`;
+        const shade = `rgba(255, 255, 255, ${(0.12 + 0.72 * lit(first + index * step, cap)).toFixed(3)})`;
+        const same = ticks.get(shade);
+        if (same) same.push(index);
+        else ticks.set(shade, [index]);
+      }
+      for (const [shade, indexes] of ticks) {
+        ctx.strokeStyle = shade;
         ctx.beginPath();
-        ctx.moveTo(edge + 20 * unit, y);
-        ctx.lineTo(edge + (index % 10 === 0 ? 42 : 33) * unit, y);
+        for (const index of indexes) {
+          const y = first + index * step;
+          ctx.moveTo(edge + 20 * unit, y);
+          ctx.lineTo(edge + (index % 10 === 0 ? 42 : 33) * unit, y);
+        }
         ctx.stroke();
       }
 

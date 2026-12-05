@@ -197,6 +197,9 @@
 .rr-photo[data-over='true'] {
   cursor: pointer;
 }
+.rr-photo:focus {
+  outline: none;
+}
 /* A plain shadow, not a filter: a filter is drawn again with every frame the photo turns. */
 .rr-picture {
   position: absolute;
@@ -809,6 +812,9 @@
   color: var(--rr-faint);
   font-size: 13px;
   line-height: 18px;
+}
+.rr-hint:focus {
+  outline: none;
 }
 .rr-hint .rr-done {
   display: inline-flex;

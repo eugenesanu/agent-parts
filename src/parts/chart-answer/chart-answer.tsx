@@ -139,6 +139,7 @@ export function ChartAnswer({
 
   // The chart is one stop for the Tab key. The arrow keys walk the bars, and the readout says each one.
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (points.length === 0) return;
     const last = points.length - 1;
     const at = picked ? points.indexOf(picked) : -1;
     const next =
@@ -158,7 +159,7 @@ export function ChartAnswer({
     }
     if (next === null) return;
     event.preventDefault();
-    pick(points[next].id);
+    pick(points[next]!.id);
   };
 
   const nameOf = (point: Point) => (point.partial ? `${point.name}, ${words.partial}` : point.name);
@@ -183,8 +184,8 @@ export function ChartAnswer({
           <span className="ca-figure-label">{total.label}</span>
         </div>
         <div className="ca-read-line" data-on={Boolean(picked)} aria-hidden={!picked}>
-          <span className="ca-figure">{format(kept.value)}</span>
-          <span className="ca-figure-label">{nameOf(kept)}</span>
+          <span className="ca-figure">{kept ? format(kept.value) : ''}</span>
+          <span className="ca-figure-label">{kept ? nameOf(kept) : ''}</span>
         </div>
       </div>
 

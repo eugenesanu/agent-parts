@@ -507,7 +507,8 @@
   content: attr(data-tip);
   position: absolute;
   bottom: calc(100% + 6px);
-  left: 50%;
+  /* It sits at the panel's left edge, so its name starts where the button starts. */
+  left: 0;
   z-index: 5;
   padding: 4px 9px;
   border-radius: 8px;
@@ -523,7 +524,7 @@
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
-  transform: translate(var(--pl-tip-x, -50%), 3px);
+  transform: translate(0, 3px);
   transition:
     opacity 120ms ease,
     transform 120ms ease;
@@ -531,7 +532,7 @@
 @media (hover: hover) and (pointer: fine) {
   .pl-back:hover::after {
     opacity: 1;
-    transform: translate(var(--pl-tip-x, -50%), 0);
+    transform: translate(0, 0);
     transition:
       opacity 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
       transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms);
@@ -539,12 +540,7 @@
 }
 .pl-back:focus-visible::after {
   opacity: 1;
-  transform: translate(var(--pl-tip-x, -50%), 0);
-}
-/* It sits at the panel's left edge, so its name starts where the button starts. */
-.pl-back::after {
-  --pl-tip-x: 0;
-  left: 0;
+  transform: translate(0, 0);
 }
 .pl-skip {
   height: 26px;

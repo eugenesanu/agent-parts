@@ -174,7 +174,16 @@ function Swap({
   return (
     <span className="cr-swap" style={fitting && wide !== undefined ? { width: wide } : undefined}>
       {gone !== null && (
-        <span key={`gone-${now.turn}`} className="cr-swap-gone" data-shine={gone.shine} aria-hidden>
+        <span
+          key={`gone-${now.turn}`}
+          className="cr-swap-gone"
+          data-shine={gone.shine}
+          aria-hidden
+          // Once it has left it goes, so its band of light stops crossing words nobody sees.
+          onAnimationEnd={(event) => {
+            if (event.target === event.currentTarget && event.animationName === 'cr-out') setGone(null);
+          }}
+        >
           {gone.said}
         </span>
       )}
@@ -440,7 +449,7 @@ export function ChecklistReview({
     const number = Number(event.key);
     if (index >= 0 && number >= 1 && number <= 4) {
       event.preventDefault();
-      give(checks[index], VERDICTS[number - 1]);
+      give(checks[index]!, VERDICTS[number - 1]!);
       return;
     }
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
@@ -448,8 +457,8 @@ export function ChecklistReview({
         index < 0 ? (event.key === 'ArrowDown' ? 0 : checks.length - 1) : index + (event.key === 'ArrowDown' ? 1 : -1);
       if (to < 0 || to >= checks.length) return;
       event.preventDefault();
-      if ((event.target as HTMLElement).closest('.cr-body')) refocus.current = checks[to].id;
-      setOpen(checks[to].id);
+      if ((event.target as HTMLElement).closest('.cr-body')) refocus.current = checks[to]!.id;
+      setOpen(checks[to]!.id);
     }
   };
 

@@ -104,7 +104,7 @@ export function FileMade({
   const ready = state === 'ready';
   const showing = ready && open;
   const [at, setAt] = useState(0);
-  const sheet = sheets[Math.min(at, sheets.length - 1)];
+  const sheet = sheets[Math.min(at, sheets.length - 1)] ?? { name: '', columns: [], rows: [] };
   const Mark = kind === 'doc' ? DocIcon : SheetIcon;
 
   const root = useRef<HTMLDivElement>(null);

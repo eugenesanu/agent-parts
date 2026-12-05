@@ -4,8 +4,9 @@
 //
 //   npx shadcn@latest add https://…/r/undo-window.json
 //
-// It runs before every build and every start of the dev server, from the list of parts in src/site/parts.tsx, so
-// the JSON always matches the code and a new part needs nothing written by hand. public/r is git-ignored.
+// It runs before every build and every start of the dev server, from the list of parts in src/site/parts.tsx and their
+// words in src/site/part-copy.ts, so the JSON always matches the code and a new part needs nothing written by hand.
+// public/r is git-ignored.
 // Node 22, no packages.
 //
 //   node scripts/registry.mjs                                    for the site's own address (SITE_URL)
@@ -34,8 +35,8 @@ if (!SITE_URL || !author) throw new Error('registry: src/site/site.ts no longer 
 const BASE = (process.env.REGISTRY_BASE_URL || SITE_URL).replace(/\/+$/, '');
 const address = (name) => `${BASE}/r/${name}.json`;
 
-// --- The parts, as src/site/parts.tsx lists them: the folder from each demo's import, the name and the one line
-// about it from PARTS.
+// --- The parts, as src/site/parts.tsx lists them: the folder from each demo's import and the name from PARTS, and the
+// one line about it from PART_COPY in src/site/part-copy.ts.
 
 const list = read('src/site/parts.tsx');
 const folders = new Map(
@@ -49,14 +50,19 @@ const text = (source) => {
   const found = source?.match(LITERAL);
   return found ? found[2].replace(/\\(.)/g, (_, char) => (char === 'n' ? '\n' : char)) : undefined;
 };
-const entries = list.slice(list.indexOf('export const PARTS'));
-const parts = [...entries.matchAll(/^ {2}(?:'([^']+)'|([\w$]+)): \{\n([\s\S]*?)^ {2}\},?$/gm)].map(
-  ([, quoted, bare, body]) => ({
-    slug: quoted ?? bare,
-    name: text(body.match(/^ {4}name:\s*(.+)$/m)?.[1]),
-    blurb: text(body.match(/^ {4}blurb:\s*([\s\S]+?),\n {4}\w+:/m)?.[1]),
-  }),
-);
+/** Each entry of a list like PARTS, by its slug: the text between its braces. */
+const entriesOf = (source, name) =>
+  [
+    ...source
+      .slice(source.indexOf(`export const ${name}`))
+      .matchAll(/^ {2}(?:'([^']+)'|([\w$]+)): \{\n([\s\S]*?)^ {2}\},?$/gm),
+  ].map(([, quoted, bare, body]) => [quoted ?? bare, body]);
+const copy = new Map(entriesOf(read('src/site/part-copy.ts'), 'PART_COPY'));
+const parts = entriesOf(list, 'PARTS').map(([slug, body]) => ({
+  slug,
+  name: text(body.match(/^ {4}name:\s*(.+)$/m)?.[1]),
+  blurb: text(copy.get(slug)?.match(/^ {4}blurb:\s*([\s\S]+?),\n {4}\w+:/m)?.[1]),
+}));
 
 for (const slug of folders.keys()) {
   if (!parts.some((part) => part.slug === slug)) fail(`${slug}: has a demo but no entry in PARTS`);

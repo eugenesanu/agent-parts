@@ -301,7 +301,11 @@ export function PromptBox({
               data-kind={halts ? 'stop' : 'send'}
               aria-label={halts ? words.stop : running ? words.sendLater : words.send}
               data-tip={halts ? words.stop : running ? words.sendLater : words.send}
-              onClick={halts ? onStop : send}
+              onClick={(event) => {
+                if (!halts) send();
+                // Send turns into Stop under the pointer: the second click of a double-click must not stop the run.
+                else if (event.detail < 2) onStop?.();
+              }}
             >
               <ArrowUp />
               <i />

@@ -121,6 +121,7 @@ export function DecideFirst({
     refocus.current = holdsFocus();
     if (pick === undefined) setOwnPick(id);
     onPick?.(id);
+    if (id === agent.pick) onSettle?.(id);
   };
 
   const settle = (id: string) => {

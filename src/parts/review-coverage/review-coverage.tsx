@@ -73,7 +73,7 @@ function shuffle<T>(list: T[]) {
   const out = [...list];
   for (let index = out.length - 1; index > 0; index -= 1) {
     const other = Math.floor(Math.random() * (index + 1));
-    [out[index], out[other]] = [out[other], out[index]];
+    [out[index], out[other]] = [out[other]!, out[index]!];
   }
   return out;
 }
@@ -226,7 +226,7 @@ export function ReviewCoverage({
     setOpen((now) => new Set([...now, ...ids]));
     setSeen((now) => new Set([...now, ...ids]));
     // The highest of the rows that just opened, so the others are below it, not out of sight above.
-    setReveal(items.find((item) => ids.includes(item.id) && !open.has(item.id))?.id ?? ids[0]);
+    setReveal(items.find((item) => ids.includes(item.id) && !open.has(item.id))?.id ?? ids[0]!);
   };
 
   const toggle = (id: string) => {
@@ -307,7 +307,7 @@ export function ReviewCoverage({
     const room = list.current;
     const mark = end.current;
     if (!room || !mark || typeof IntersectionObserver === 'undefined') return;
-    const watch = new IntersectionObserver(([entry]) => setMore(!entry.isIntersecting), { root: room });
+    const watch = new IntersectionObserver(([entry]) => setMore(!entry!.isIntersecting), { root: room });
     watch.observe(mark);
     return () => {
       watch.disconnect();
@@ -506,6 +506,7 @@ export function ReviewCoverage({
           className="rc-key rc-key-quiet"
           data-gone={unseen.length === 0}
           tabIndex={unseen.length === 0 ? -1 : undefined}
+          aria-hidden={unseen.length === 0 || undefined}
           onClick={spotCheck}
         >
           {words.spot(Math.min(sample, Math.max(unseen.length, 1)))}

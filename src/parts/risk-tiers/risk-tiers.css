@@ -294,27 +294,9 @@
     box-shadow var(--kit-hover) ease,
     transform 160ms var(--kit-quint);
 }
-.ra-key svg {
-  flex-shrink: 0;
-  width: 16px;
-  height: 16px;
-}
-.ra-key[data-lit='true'] {
-  background-color: #ececec;
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 4px 10px -6px rgba(0, 0, 0, 0.5);
-  color: #121212;
-}
 @media (hover: hover) {
   .ra-key:hover {
     background-color: rgba(255, 255, 255, 0.13);
-  }
-  .ra-key[data-lit='true']:hover {
-    background-color: #d2d2d2;
   }
 }
 .ra-key:active {

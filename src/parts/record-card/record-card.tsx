@@ -210,7 +210,7 @@ export function RecordCard({
           className="rd-refresh"
           data-suggest={suggest}
           data-tip={suggest ? undefined : words.refreshName(system)}
-          aria-label={words.refreshName(system)}
+          aria-label={suggest ? undefined : words.refreshName(system)}
           aria-busy={reading}
           onClick={() => {
             if (!reading) onRefresh?.();

@@ -59,11 +59,6 @@
     transform: translateY(6px);
   }
 }
-@keyframes sad-fade {
-  from {
-    opacity: 0;
-  }
-}
 @keyframes sad-shimmer {
   from {
     background-position: 100% 0;

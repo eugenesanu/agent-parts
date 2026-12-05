@@ -339,7 +339,7 @@ export function GenImages({
     };
     if (!(event.key in to)) return;
     event.preventDefault();
-    setAt(to[event.key], true);
+    setAt(to[event.key]!, true);
   };
 
   const escape = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -390,7 +390,16 @@ export function GenImages({
         </div>
         <div className="gi-corner">
           {corner && (
-            <button type="button" className="gi-key" data-size="small" onClick={corner.press}>
+            <button
+              type="button"
+              className="gi-key"
+              data-size="small"
+              onClick={(event) => {
+                // The key turns into the next thing it can do: the second click of a double click would press that.
+                if (event.detail > 1) return;
+                corner.press();
+              }}
+            >
               <span key={corner.id} className="gi-swap gi-corner-words">
                 {corner.back && <ChevronLeft aria-hidden />}
                 {corner.text}
@@ -727,7 +736,7 @@ function Thumb({
 }: {
   caption: string;
   on: boolean;
-  tip?: string;
+  tip?: string | undefined;
   image: ReactNode;
   alt: string;
   /** Just made: it fades in where its shimmer was. */

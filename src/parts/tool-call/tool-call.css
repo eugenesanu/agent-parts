@@ -23,8 +23,6 @@
   --tc-out: var(--kit-quint);
   /* Height: the curve of a drawer, so a row starts to open the moment it is asked to. */
   --tc-drawer: var(--kit-drawer);
-  /* What leaves goes faster than what arrives. */
-  --tc-leave: var(--kit-exit);
   /* Where the words start: the tile and the gap after it. */
   --tc-inset: 36px;
 
@@ -190,23 +188,10 @@
   display: inline-block;
   vertical-align: top;
   white-space: nowrap;
-}
-.tc-swap[data-fit='true'] {
   transition: width 340ms var(--tc-out);
 }
 .tc-swap-now {
   display: inline-block;
-}
-.tc-swap-now[data-fresh='true'] {
-  animation: tc-in 340ms var(--tc-out) 60ms backwards;
-}
-.tc-swap-gone {
-  position: absolute;
-  top: 0;
-  left: 0;
-  pointer-events: none;
-  user-select: none;
-  animation: tc-out 170ms var(--tc-leave) forwards;
 }
 
 /* A soft band of light that crosses the words, then rests for as long as it took to cross. */
@@ -219,16 +204,6 @@
 }
 .tc-swap-now[data-shine='true'] {
   animation: tc-shimmer 2200ms linear infinite;
-}
-.tc-swap-now[data-shine='true'][data-fresh='true'] {
-  animation:
-    tc-in 340ms var(--tc-out) 60ms backwards,
-    tc-shimmer 2200ms linear infinite;
-}
-.tc-swap-gone[data-shine='true'] {
-  animation:
-    tc-out 170ms var(--tc-leave) forwards,
-    tc-shimmer 2200ms linear infinite;
 }
 /* A status line types its new words in, one letter after the other, and the old ones go at once. */
 .tc-swap-now[data-typed='true'] {
@@ -499,12 +474,6 @@
     transform: translateY(6px);
   }
 }
-@keyframes tc-out {
-  to {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-}
 @keyframes tc-letter {
   from {
     visibility: hidden;
@@ -530,9 +499,6 @@
 .tc[data-still='true'] *::before {
   animation: none !important;
   transition: none !important;
-}
-.tc[data-still='true'] .tc-swap-gone {
-  display: none;
 }
 .tc[data-still='true'] .tc-shine {
   background-position: 50% 0;

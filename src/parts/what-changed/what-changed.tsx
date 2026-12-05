@@ -236,6 +236,7 @@ export function WhatChanged({
 
   const flip = (ids: string[], id: string) => (ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id]);
   const toggle = (id: string) => {
+    if (!open) return;
     if (mode === 'proposed') {
       if (picked === undefined) setOwnPicked((ids) => flip(ids, id));
       onPickedChange?.(flip(pickedIds, id));
@@ -249,15 +250,17 @@ export function WhatChanged({
 
   /** Moves on to the next change, or back, and brings it into view. Past the last one it starts again at the first. */
   const go = (step: number) => {
+    if (!changes.length) return;
     const next = (placeNow.current + step + changes.length) % changes.length;
     placeNow.current = next;
     setAt(next);
-    const block = blocks.current.get(changes[next].id);
+    const block = blocks.current.get(changes[next]!.id);
     if (block && body.current)
       body.current.scrollTo({ top: block.offsetTop - 16, behavior: still || reducedMotion() ? 'auto' : 'smooth' });
   };
 
   const press = () => {
+    if (!open) return;
     if (mode === 'applied') close();
     else if (counted.length > 0) onApply?.(counted.map((change) => change.id));
     else setNudge((count) => count + 1);
@@ -273,8 +276,8 @@ export function WhatChanged({
     if (event.key !== 'Tab' || !panel.current) return;
     const stops = [...panel.current.querySelectorAll<HTMLElement>('button')].filter((item) => !item.closest('[inert]'));
     if (stops.length === 0) return;
-    const first = stops[0];
-    const last = stops[stops.length - 1];
+    const first = stops[0]!;
+    const last = stops[stops.length - 1]!;
     const active = document.activeElement;
     if (event.shiftKey && (active === first || active === panel.current)) {
       event.preventDefault();

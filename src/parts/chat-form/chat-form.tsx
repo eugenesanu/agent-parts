@@ -14,7 +14,7 @@ interface FieldBase {
    * Where the agent got the value it filled in, for example "From your calendar". It shows under the field while the
    * value is still the agent's guess; the page drops it once the person changes the value.
    */
-  from?: string;
+  from?: string | undefined;
   /** The form is not sent while this is empty. */
   required?: boolean;
   /** Said under the field when Send is pressed while it is empty, for example "Add the most you’d pay." */
@@ -293,7 +293,7 @@ function Count({
 }: {
   field: ChatCountField;
   labelId: string;
-  described?: string;
+  described?: string | undefined;
   flagged: boolean;
   words: Words;
   change: Change;

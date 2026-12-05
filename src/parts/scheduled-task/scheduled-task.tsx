@@ -322,7 +322,7 @@ function Event({
   fresh: boolean;
   canRead: string;
   words: Words;
-  onView?: () => void;
+  onView?: (() => void) | undefined;
 }) {
   return (
     <div className="sk-event" data-kind={event.kind} data-new={fresh}>

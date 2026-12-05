@@ -280,7 +280,7 @@ export function LongRun({
             </span>
             <ChevronDown className="lr-chev" data-open={isOpen} />
           </button>
-          <span className="lr-total" data-on={done}>
+          <span className="lr-total" data-on={done} aria-hidden={!done || undefined}>
             {words.took(span(elapsed))}
           </span>
         </div>
@@ -311,7 +311,7 @@ export function LongRun({
 
         {/* The bar, and what stands under it, are for a run that is still going. Once it is done they fold away. */}
         <div className="lr-fold" data-open={!done}>
-          <div className="lr-fold-in">
+          <div className="lr-fold-in" inert={done}>
             <div className="lr-progress">
               <div
                 className="lr-bar"
@@ -368,7 +368,7 @@ export function LongRun({
 
       {/* It is safe to leave: said on a strip that hangs under the card and belongs to it. Gone once the run is done. */}
       <div className="lr-fold" data-open={!done}>
-        <div className="lr-fold-in">
+        <div className="lr-fold-in" inert={done}>
           <p className="lr-leave">{words.leave}</p>
         </div>
       </div>

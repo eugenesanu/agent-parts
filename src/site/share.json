@@ -59,6 +59,10 @@
     "name": "Critical alert",
     "blurb": "The agent stopped something that cannot wait. The card says what it held and why, pages the next person if nobody answers, and makes the way out that cannot be taken back a key you hold down."
   },
+  "data-table": {
+    "name": "Data table",
+    "blurb": "Runs, approvals and agents in one table, with tabs to switch. Pick rows and a bar rises from the foot; on a phone it turns into a list."
+  },
   "decide-first": {
     "name": "Decide first, then reveal",
     "blurb": "You make your call before you see the agent’s. Then the two sit side by side."

@@ -212,16 +212,6 @@
 .tl-swap-now[data-shine='true'] {
   animation: tl-shimmer 2200ms linear infinite;
 }
-.tl-swap-now[data-shine='true'][data-fresh='true'] {
-  animation:
-    tl-in 340ms var(--tl-out) 60ms backwards,
-    tl-shimmer 2200ms linear infinite;
-}
-.tl-swap-gone[data-shine='true'] {
-  animation:
-    tl-out 170ms var(--tl-leave) forwards,
-    tl-shimmer 2200ms linear infinite;
-}
 /* A status line types its new words in, one letter after the other, and the old ones go at once. */
 .tl-swap-now[data-typed='true'] {
   animation: none;
@@ -502,6 +492,10 @@
   border-radius: 50%;
   background: var(--tl-text);
   animation: tl-pulse 1500ms ease-in-out infinite;
+  animation-play-state: paused;
+}
+.tl-step[data-state='live'] .tl-mark-live i {
+  animation-play-state: running;
 }
 .tl-mark-check {
   display: block;

@@ -5,7 +5,7 @@ import homeSmall from './boards/agent-parts-home-1920.webp';
 import parts from './boards/agent-parts-parts.webp';
 import partsSmall from './boards/agent-parts-parts-1920.webp';
 import { FLOWS, flowHref } from './flows';
-import { TEXT_LINK } from './prose';
+import { Mono, TEXT_LINK } from './prose';
 import { KeyLink, SiteLink } from './shell';
 import { SHELVES } from './shelves';
 import { AUTHOR } from './site';
@@ -166,9 +166,10 @@ export function IntroPage() {
           it are the part’s states, and Replay plays it again from the start.
         </p>
         <p className={`mt-4 ${TEXT}`}>
-          The next tabs hold the code: one React file, one CSS file and, for some parts, an icons file. A part imports
-          React and lucide-react (for a few line icons). It brings no design system with it and it does not call a
-          model, so you pass in your own data as props.
+          The next tabs hold the code: one React file, one CSS file and, for some parts, the kit file (
+          <Mono>ui.tsx</Mono>) and the icons file (<Mono>icons.tsx</Mono>). A part imports React and lucide-react (for a
+          few line icons). It brings no design system with it and it does not call a model, so you pass in your own data
+          as props.
         </p>
         <p className={`mt-4 ${TEXT}`}>
           The Prompt tab describes the part in plain words, with every state and how it moves. Paste it into your coding
@@ -195,8 +196,8 @@ export function IntroPage() {
           page explains each one.
         </p>
         <p className={`mt-4 ${TEXT}`}>
-          A part needs only React and lucide-react. It expects the usual CSS reset (border-box sizing, no default
-          margins, buttons that take the page’s font), which Tailwind’s preflight or any modern reset gives.
+          A part needs React 19 and lucide-react. It expects the usual CSS reset (border-box sizing, no default margins,
+          buttons that take the page’s font), which Tailwind’s preflight or any modern reset gives.
         </p>
         <p className={`mt-4 ${TEXT}`}>
           The accent colours of a part are variables at the top of its CSS. Change them there and every tint follows.

@@ -76,6 +76,8 @@ const WORDS = {
 const RADIUS = 8;
 const ROUND = 2 * Math.PI * RADIUS;
 const TICK_MS = 100;
+/** A press this soon after the last one, in ms, is ignored. */
+const REPEAT = 400;
 
 const clockOf = (ms: number) => {
   const seconds = Math.max(0, Math.ceil(ms / 1000));
@@ -135,8 +137,8 @@ function HoldKey({
   more: string;
   again: string;
   ms: number;
-  onDone?: () => void;
-  heldAt?: number;
+  onDone?: (() => void) | undefined;
+  heldAt?: number | undefined;
 }) {
   const [phase, setPhase] = useState<Hold>('idle');
   const [touched, setTouched] = useState(false);
@@ -283,6 +285,14 @@ export function CriticalAlert({
   const keys = useRef<'ask' | 'decide'>(mine ? 'decide' : 'ask');
   if (open) keys.current = 'ask';
   if (mine) keys.current = 'decide';
+  // "I'm on it" and the safe key share one spot: the end of a double click would press a key not yet shown.
+  const pressedAt = useRef(-Infinity);
+  const press = (run?: () => void) => {
+    const at = performance.now();
+    if (at - pressedAt.current < REPEAT) return;
+    pressedAt.current = at;
+    run?.();
+  };
   // What the outcome said stays drawn the same way.
   const ended = useRef(outcome);
   if (outcome) ended.current = outcome;
@@ -406,12 +416,12 @@ export function CriticalAlert({
       <Fold open={open || mine} wide>
         <div className="al-keys">
           <div className="al-set" data-on={keys.current === 'ask'} inert={!open}>
-            <button type="button" className="al-key al-key-lit" onClick={onTake}>
+            <button type="button" className="al-key al-key-lit" onClick={() => press(onTake)}>
               {words.take}
             </button>
           </div>
           <div className="al-set" data-on={keys.current === 'decide'} inert={!mine}>
-            <button type="button" className="al-key al-key-lit" onClick={onSafe}>
+            <button type="button" className="al-key al-key-lit" onClick={() => press(onSafe)}>
               {safe}
             </button>
             <HoldKey

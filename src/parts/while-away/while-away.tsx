@@ -114,7 +114,15 @@ function Line({ id, className, children }: { id: string; className?: string; chi
   return (
     <span className={`wa-line ${className ?? ''}`}>
       {gone !== null && (
-        <span key={`gone-${now.turn}`} className="wa-line-gone" aria-hidden>
+        <span
+          key={`gone-${now.turn}`}
+          className="wa-line-gone"
+          aria-hidden
+          // Once faded it goes, so a skeleton inside it stops shimmering.
+          onAnimationEnd={(event) => {
+            if (event.target === event.currentTarget && event.animationName === 'wa-conceal') setGone(null);
+          }}
+        >
           {gone}
         </span>
       )}
@@ -175,11 +183,11 @@ function viewOf(tier: AwayTier, beat: string | null, words: Words): TierView {
   }
   if (kind === 'waiting') {
     const left = changes.filter((change) => !change.decision || change.id === beat);
-    if (left.length) return { name: tier.name, count: left.length, note: left[0].what, tone: 'waits' };
-    const same = changes.every((change) => change.decision === latest.decision);
-    const decision = latest.decision ?? 'approved';
+    if (left.length) return { name: tier.name, count: left.length, note: left[0]!.what, tone: 'waits' };
+    const same = changes.every((change) => change.decision === latest!.decision);
+    const decision = latest!.decision ?? 'approved';
     const name = !same ? words.answered : decision === 'approved' ? words.approved : words.declined;
-    return { name, count: changes.length, note: latest.what, tone: same ? decision : 'approved' };
+    return { name, count: changes.length, note: latest!.what, tone: same ? decision : 'approved' };
   }
   return { name: tier.name, count: changes.length, note: latest?.what ?? '', tone: 'plain' };
 }
@@ -390,7 +398,7 @@ export function WhileAway(props: WhileAwayProps) {
   const views = tiers.map((tier) => viewOf(tier, beat, words));
   const waits = views.some((view) => view.tone === 'waits');
   const caught = seen && !waits && !quiet;
-  const shownOf = (index: number) => !seen || views[index].tone === 'waits';
+  const shownOf = (index: number) => !seen || views[index]!.tone === 'waits';
 
   const decide = (change: string, decision: AwayDecision) => {
     if (beat) return;
@@ -475,7 +483,7 @@ export function WhileAway(props: WhileAwayProps) {
               <TierRow
                 key={tier.id}
                 tier={tier}
-                view={views[index]}
+                view={views[index]!}
                 open={open === tier.id && shownOf(index)}
                 shown={shownOf(index)}
                 read={read}

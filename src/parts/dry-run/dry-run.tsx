@@ -61,12 +61,12 @@ const WORDS = {
  */
 function Swap({ value, shine = false, typed = false }: { value: string; shine?: boolean; typed?: boolean }) {
   const [now, setNow] = useState({ value, shine, turn: 0 });
-  const [gone, setGone] = useState<{ value: string; shine: boolean } | null>(null);
+  const [gone, setGone] = useState<string | null>(null);
   const [wide, setWide] = useState<number>();
   const node = useRef<HTMLSpanElement>(null);
 
   if (value !== now.value) {
-    setGone({ value: now.value, shine: now.shine });
+    setGone(now.value);
     setNow({ value, shine, turn: now.turn + 1 });
   } else if (shine !== now.shine) {
     setNow({ ...now, shine });
@@ -86,9 +86,9 @@ function Swap({ value, shine = false, typed = false }: { value: string; shine?: 
 
   return (
     <span className="dr-swap" style={wide !== undefined ? { width: wide } : undefined}>
-      {gone && !typing && (
-        <span key={`gone-${now.turn}`} className="dr-swap-gone" data-shine={gone.shine} aria-hidden>
-          {gone.value}
+      {gone !== null && !typing && (
+        <span key={`gone-${now.turn}`} className="dr-swap-gone" aria-hidden>
+          {gone}
         </span>
       )}
       <span
@@ -235,7 +235,14 @@ export function DryRun({
       </Fold>
 
       <Fold open={phase === 'running'}>
-        <div className="dr-bar" role="progressbar" aria-valuemin={0} aria-valuemax={count} aria-valuenow={progress}>
+        <div
+          className="dr-bar"
+          role="progressbar"
+          aria-label={action}
+          aria-valuemin={0}
+          aria-valuemax={count}
+          aria-valuenow={progress}
+        >
           <span style={{ transform: `scaleX(${ratio})` }} />
         </div>
       </Fold>

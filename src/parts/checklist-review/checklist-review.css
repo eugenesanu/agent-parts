@@ -491,6 +491,8 @@
 }
 /* The place in the document, in faint type at the end of the reason. */
 .cr-source {
+  /* What a button already is: as plain text it would pull the reason's last word down with it when it wraps. */
+  display: inline-block;
   margin: 0 0 0 7px;
   padding: 0;
   border: 0;

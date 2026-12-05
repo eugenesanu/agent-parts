@@ -311,7 +311,11 @@ export function ListenInDemo({
         openMicrophone().then((opened) => {
           if (!opened) return;
           if (gone.current || now.current.state !== 'yours') opened.close();
-          else microphone.current = opened;
+          else {
+            // A take, hand back and take inside the browser's prompt opens two: only the newest is kept.
+            microphone.current?.close();
+            microphone.current = opened;
+          }
         });
       }
       whenFree(() =>

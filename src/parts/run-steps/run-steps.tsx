@@ -174,8 +174,8 @@ function Step({
   still: boolean;
   instant: boolean;
   words: typeof WORDS;
-  onRetry?: (stepId: string) => void;
-  onSkip?: (stepId: string) => void;
+  onRetry?: ((stepId: string) => void) | undefined;
+  onSkip?: ((stepId: string) => void) | undefined;
 }) {
   const failed = step.status === 'failed';
   const row = useRef<HTMLLIElement>(null);

@@ -193,7 +193,7 @@ export function AnswerActions({
   const [pointed, setPointed] = useState<{ id: TipId; x: number } | null>(null);
   // Names wait before the first one shows. Once one is showing the row is warm: the next shows at once.
   const [warm, setWarm] = useState(false);
-  const tipTimers = useRef<{ warm?: number; hide?: number; cool?: number }>({});
+  const tipTimers = useRef<{ warm?: number | undefined; hide?: number | undefined; cool?: number | undefined }>({});
 
   const now = vote === undefined ? ownVote : vote;
 
@@ -415,7 +415,7 @@ export function AnswerActions({
 
         {/* One label for the whole row. It rises in over the first button, then glides to whichever comes next. */}
         {tip && pointed && (
-          <span className="aa-tip" style={{ left: pointed.x }} aria-hidden>
+          <span className="aa-tip" style={{ translate: `${pointed.x}px 0` }} aria-hidden>
             {tip}
           </span>
         )}

@@ -206,8 +206,8 @@ export function SourcedAnswer({
   useEffect(() => {
     if (!pinned) return;
     const onDown = (event: MouseEvent) => {
-      const target = event.target as HTMLElement;
-      if (!target.closest('.sa-card') && !target.closest('.sa-chip') && !target.closest('.sa-foot-guess')) close();
+      const target = event.target as Element;
+      if (!(root.current?.contains(target) && target.closest('.sa-card, .sa-chip, .sa-foot-guess'))) close();
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') close();
@@ -285,7 +285,7 @@ export function SourcedAnswer({
         <div className="sa-foot">
           <span>{words.checked(order.length)}</span>
           {guesses.length > 0 && (
-            <button type="button" className="sa-foot-guess" onClick={() => pin(guesses[0].id)}>
+            <button type="button" className="sa-foot-guess" onClick={() => pin(guesses[0]!.id)}>
               {words.unsourced(guesses.length)}
             </button>
           )}

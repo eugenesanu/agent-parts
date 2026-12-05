@@ -151,7 +151,11 @@ export function TakeTheWheel({
               type="button"
               className="tw-key"
               data-main={state !== 'agent'}
-              onClick={yours ? onHandBack : onTake}
+              onClick={(event) => {
+                // The key turns under the pointer: the second click of a double-click must not hand the wheel back.
+                if (event.detail > 1) return;
+                (yours ? onHandBack : onTake)?.();
+              }}
             >
               <span key={yours ? 'back' : 'take'} className="tw-swap">
                 {yours ? words.back : words.take}

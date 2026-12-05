@@ -186,7 +186,7 @@ function barsOf(count: number, duration: number, turns: CallTurn[], levels?: num
     const first = Math.floor((start / duration) * levels.length);
     const last = Math.min(levels.length, Math.max(first + 1, Math.ceil((end / duration) * levels.length)));
     let peak = 0;
-    for (let sample = first; sample < last; sample++) if (levels[sample] > peak) peak = levels[sample];
+    for (let sample = first; sample < last; sample++) if (levels[sample]! > peak) peak = levels[sample]!;
     return { who: turn.from, level: Math.min(1, peak) };
   });
 }
@@ -518,7 +518,7 @@ export function AfterCall({
   const onStripKey = (event: KeyboardEvent<HTMLDivElement>) => {
     const moves: Record<string, number> = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5 };
     if (event.key === ' ' || event.key === 'Enter') toggle();
-    else if (event.key in moves) seekTo(at + moves[event.key]);
+    else if (event.key in moves) seekTo(at + moves[event.key]!);
     else if (event.key === 'Home') seekTo(0);
     else if (event.key === 'End') seekTo(length);
     else return;
@@ -534,7 +534,7 @@ export function AfterCall({
 
   const marks = [
     ...(ask && askLine ? [{ line: askLine, label: record || ask.what, waits: !settled }] : []),
-    ...actions.map((action, index) => ({ line: didLines[index], label: action.what, waits: false })),
+    ...actions.map((action, index) => ({ line: didLines[index]!, label: action.what, waits: false })),
   ];
 
   return (
@@ -675,7 +675,7 @@ export function AfterCall({
         <div className="ac-section">
           <div className="ac-label">{words.did}</div>
           {actions.map((action, index) => {
-            const line = didLines[index];
+            const line = didLines[index]!;
             return (
               <ActionRow
                 key={line.key}
@@ -696,7 +696,7 @@ export function AfterCall({
         <div className="ac-section">
           <div className="ac-label">{words.said}</div>
           {quotes.map((quote, index) => {
-            const line = saidLines[index];
+            const line = saidLines[index]!;
             // The line being heard lights word by word as the call plays through it.
             const mine = lit === line.key;
             const span = Math.max(quote.until - quote.at, 0.001);

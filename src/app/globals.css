@@ -12,10 +12,11 @@
   scrollbar-color: rgba(255, 255, 255, 0.24) transparent;
 }
 
+/* An icon key's name and its row are left out: kit.css keeps their waits under reduced motion on purpose. */
 @media (prefers-reduced-motion: reduce) {
-  *,
+  :where(:not(.kit-tools)),
   ::before,
-  ::after {
+  :not(.kit-tip)::after {
     animation-duration: 0.01ms !important;
     animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
@@ -74,12 +75,13 @@ body {
 .site-bar .kit-button:not([data-variant='primary']) {
   background-color: #252525;
 }
-.site-bar .kit-button[aria-current='page'] {
+.site-bar .kit-button[aria-current] {
   background-color: #333333;
+  color: #ffffff;
 }
 @media (hover: hover) {
   .site-art .kit-button:not([data-variant='primary']):hover,
-  .site-bar .kit-button:not([data-variant='primary']):not([aria-current='page']):hover {
+  .site-bar .kit-button:not([data-variant='primary']):not([aria-current]):hover {
     background-color: #313131;
   }
 }

@@ -2,12 +2,8 @@
   --sl-surface: #1b1b1b;
   --sl-text: #f2f2f2;
   --sl-soft: rgba(214, 214, 214, 0.62);
-  --sl-faint: rgba(255, 255, 255, 0.5);
-  --sl-hair: rgba(255, 255, 255, 0.07);
   --sl-green: #6ee7a0;
   --sl-amber: #f5b544;
-  --sl-red: #ff8a7e;
-  --sl-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
   /* What arrives or settles: fast off the mark, then a long soft landing. */
   --sl-out: var(--kit-quint);
   /* Room that opens or closes. */

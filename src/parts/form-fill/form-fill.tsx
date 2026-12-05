@@ -15,6 +15,7 @@ import {
   type DragEvent,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
+  type Ref,
 } from 'react';
 import { Check } from 'lucide-react';
 
@@ -292,11 +293,21 @@ function Swap({ text, className }: { text: string; className?: string }) {
  * A field's mark, so its state is not told by colour alone: a ring for a value read from the file, an amber ring with
  * a point for one to check, a dashed ring for one the file does not have, a filled dot for one a person gave.
  */
-function Mark({ status, label, onUncheck }: { status: Status; label: string; onUncheck: () => void }) {
+function Mark({
+  status,
+  label,
+  onUncheck,
+  ref,
+}: {
+  status: Status;
+  label: string;
+  onUncheck: () => void;
+  ref?: Ref<HTMLButtonElement>;
+}) {
   if (status === 'empty') return null;
   if (status === 'checked') {
     return (
-      <button type="button" className="fm-mark-key" data-tip={label} aria-label={label} onClick={onUncheck}>
+      <button ref={ref} type="button" className="fm-mark-key" data-tip={label} aria-label={label} onClick={onUncheck}>
         <span className="fm-dot" data-kind="you" />
       </button>
     );
@@ -352,6 +363,16 @@ function Field({
           ? words.fromFile(field.from.quote)
           : '';
 
+  // Looks right and Back to check each go once pressed: a keyboard on one is handed to the one that takes its place.
+  const okKey = useRef<HTMLButtonElement>(null);
+  const backKey = useRef<HTMLButtonElement>(null);
+  const handOn = useRef(false);
+  useLayoutEffect(() => {
+    if (!handOn.current) return;
+    handOn.current = false;
+    (status === 'checked' ? backKey : okKey).current?.focus({ preventScroll: true });
+  }, [status]);
+
   return (
     <div
       className="fm-field"
@@ -365,7 +386,15 @@ function Field({
         <label htmlFor={id} className="fm-label">
           {field.label}
         </label>
-        <Mark status={status} label={words.uncheck} onUncheck={() => onChecked(false)} />
+        <Mark
+          ref={backKey}
+          status={status}
+          label={words.uncheck}
+          onUncheck={() => {
+            handOn.current = backKey.current === document.activeElement;
+            onChecked(false);
+          }}
+        />
       </div>
       <div className="fm-box">
         <input
@@ -394,7 +423,15 @@ function Field({
         <div className="fm-why">
           <p id={`${id}-why`}>{why}</p>
           {status === 'check' && !sent && (
-            <button type="button" className="fm-ok" onClick={() => onChecked(true)}>
+            <button
+              ref={okKey}
+              type="button"
+              className="fm-ok"
+              onClick={() => {
+                handOn.current = okKey.current === document.activeElement;
+                onChecked(true);
+              }}
+            >
               <Check aria-hidden strokeWidth={2.25} />
               {words.ok}
             </button>
@@ -488,7 +525,7 @@ export function FormFill({
     );
     setGiven(fields);
     setList(fields);
-    if (arrived.length && !still) setLast(arrived[arrived.length - 1].id);
+    if (arrived.length && !still) setLast(arrived[arrived.length - 1]!.id);
   }
 
   const [sentOwn, setSentOwn] = useState(false);
@@ -595,7 +632,7 @@ export function FormFill({
     const painted = [lit, last].filter((id): id is string => Boolean(id && spots[id]));
     ink(
       owner.current,
-      [...new Set(painted)].flatMap((id) => spots[id].ranges),
+      [...new Set(painted)].flatMap((id) => spots[id]!.ranges),
     );
   }, [lit, last, spots]);
   useEffect(() => {
@@ -646,7 +683,7 @@ export function FormFill({
         .map((field) => ({
           id: field.id,
           tone: statuses.get(field.id) === 'check' ? 'check' : 'plain',
-          boxes: spots[field.id].boxes,
+          boxes: spots[field.id]!.boxes,
           lit: lit === field.id,
           fresh: last === field.id,
         })),
@@ -678,12 +715,28 @@ export function FormFill({
     if (picked && onFile && !reading && !sent) onFile(picked);
   };
 
+  // Choose a file goes with the drop zone once the file is in: the keyboard that chose it moves on to the file.
+  const chose = useRef(false);
+  useLayoutEffect(() => {
+    if (!file || !chose.current) return;
+    chose.current = false;
+    if (!document.activeElement || document.activeElement === document.body)
+      doc.current?.focus({ preventScroll: true });
+  }, [file]);
+
+  // Once sent, the key fades and leaves the reading order: a keyboard on it goes to the line that says it was sent.
+  const sendKey = useRef<HTMLButtonElement>(null);
+  const hint = useRef<HTMLParagraphElement>(null);
+  useLayoutEffect(() => {
+    if (sent && document.activeElement === sendKey.current) hint.current?.focus({ preventScroll: true });
+  }, [sent]);
+
   const press = () => {
     if (sent) return;
     if (left.length) {
       // Goes to the next field that needs a person, after the one it went to last.
       const order = list.map((field) => field.id);
-      const next = left.find((field) => order.indexOf(field.id) > walked.current) ?? left[0];
+      const next = left.find((field) => order.indexOf(field.id) > walked.current) ?? left[0]!;
       walked.current = order.indexOf(next.id);
       inputs.current.get(next.id)?.focus({ preventScroll: true });
       return;
@@ -694,7 +747,7 @@ export function FormFill({
 
   const scanAt = (() => {
     if (!reading) return tall;
-    const bottoms = list.filter((field) => field.value && spots[field.id]).map((field) => spots[field.id].bottom);
+    const bottoms = list.filter((field) => field.value && spots[field.id]).map((field) => spots[field.id]!.bottom);
     return bottoms.length ? Math.max(...bottoms) + 6 : 14;
   })();
   const [scanning, setScanning] = useState(reading);
@@ -787,6 +840,7 @@ export function FormFill({
                 accept=".pdf,image/*"
                 hidden
                 onChange={(event) => {
+                  chose.current = true;
                   take(event.target.files?.[0]);
                   event.target.value = '';
                 }}
@@ -821,7 +875,7 @@ export function FormFill({
       </div>
 
       <div className="fm-foot">
-        <p className="fm-hint" role="status">
+        <p ref={hint} className="fm-hint" role="status" tabIndex={-1}>
           {sent ? (
             <span className="fm-swap fm-done">
               <Check aria-hidden strokeWidth={2.5} />
@@ -832,6 +886,7 @@ export function FormFill({
           ) : null}
         </p>
         <button
+          ref={sendKey}
           type="button"
           className="fm-key"
           data-gone={reading || sent}

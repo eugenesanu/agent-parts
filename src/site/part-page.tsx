@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { RotateCcw } from 'lucide-react';
 
 import { CodeLine } from './code-box';
 import { CopyButton } from './copy-button';
 import type { Run } from './highlight';
+import type { PartCopy } from './part-copy';
 import { PARTS } from './parts';
 import { Segmented, tabId } from './segmented';
 import { Mono, TEXT_LINK } from './prose';
@@ -20,14 +21,34 @@ const PREVIEW = 'Preview';
 const PROMPT = 'Prompt';
 const INSTALL = 'Install';
 
+/** Coloured code fetched by its address, kept for the visit: the kit's two files are the same on every part's page. */
+const fetched = new Map<string, Promise<Run[]>>();
+
+function fetchRuns(src: string) {
+  let load = fetched.get(src);
+  if (!load) {
+    load = fetch(src).then((response) => {
+      if (!response.ok) throw new Error(`${src} answered ${response.status}`);
+      return response.json() as Promise<Run[]>;
+    });
+    // A load that fails is tried again on the next press.
+    load.catch(() => fetched.delete(src));
+    fetched.set(src, load);
+  }
+  return load;
+}
+
 export function PartPage({
   slug,
+  copy,
   files,
   prompt,
   install,
 }: {
   slug: string;
-  files: { label: string; runs: Run[] }[];
+  copy: PartCopy;
+  /** Each code tab: its coloured code, or for a file every part shares, the address to fetch it from. */
+  files: ({ label: string; runs: Run[] } | { label: string; src: string })[];
   prompt: string;
   /** The one line that adds the part to a project. */
   install: string;
@@ -35,6 +56,8 @@ export function PartPage({
   const part = PARTS[slug];
   const tabs = [PREVIEW, ...files.map((file) => file.label), PROMPT, INSTALL];
   const [tab, setTab] = useState(PREVIEW);
+  const [shared, setShared] = useState<Record<string, Run[]>>({});
+  const wanted = useRef(PREVIEW);
   const panel = useId();
   const [view, setView] = useState('play');
   // Only a state from the address bar is frozen. One picked on the stage keeps its motion.
@@ -57,15 +80,50 @@ export function PartPage({
     if (staging && part.variants?.some((item) => item.id === staging)) setVariant(staging);
   }, [part]);
 
-  const runs = files.find((file) => file.label === tab)?.runs;
+  // The shared files are fetched once the page is idle, so their tabs open at once.
+  useEffect(() => {
+    const sources = files.flatMap((file) => ('src' in file ? [file.src] : []));
+    if (!sources.length) return;
+    const warm = () => {
+      for (const src of sources) {
+        fetchRuns(src).then(
+          (runs) => setShared((now) => ({ ...now, [src]: runs })),
+          () => {},
+        );
+      }
+    };
+    const idle = typeof requestIdleCallback === 'function';
+    const id = idle ? requestIdleCallback(warm, { timeout: 2000 }) : window.setTimeout(warm, 1);
+    return () => (idle ? cancelIdleCallback(id) : window.clearTimeout(id));
+  }, [files]);
+
+  const pick = (label: string) => {
+    wanted.current = label;
+    const file = files.find((item) => item.label === label);
+    if (!file || 'runs' in file || shared[file.src]) {
+      setTab(label);
+      return;
+    }
+    // A shared file's tab opens once its code is here, so it never shows an empty box.
+    fetchRuns(file.src).then(
+      (runs) => {
+        setShared((now) => ({ ...now, [file.src]: runs }));
+        if (wanted.current === label) setTab(label);
+      },
+      () => {},
+    );
+  };
+
+  const file = files.find((item) => item.label === tab);
+  const runs = file && ('runs' in file ? file.runs : shared[file.src]);
   const code = runs ? runs.map(([, text]) => text).join('') : prompt;
   const Demo = part.Demo;
 
   return (
     <div className="mx-auto max-w-[880px]">
       <h1 className="text-[36px] font-medium leading-[44px] tracking-[-0.025em]">{part.name}</h1>
-      <p className="mt-2 text-base text-soft">{part.blurb}</p>
-      {part.note && <p className="mt-3 text-base text-soft">{part.note}</p>}
+      <p className="mt-2 text-base text-soft">{copy.blurb}</p>
+      {copy.note && <p className="mt-3 text-base text-soft">{copy.note}</p>}
 
       <div className="mt-7 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <Segmented
@@ -75,7 +133,7 @@ export function PartPage({
           label="View"
           items={tabs.map((label) => ({ id: label, label }))}
           value={tab}
-          onChange={setTab}
+          onChange={pick}
         />
         <CopyButton text={prompt} label="Copy prompt" />
       </div>
@@ -136,8 +194,8 @@ export function PartPage({
         <div id={panel} role="tabpanel" aria-labelledby={tabId(panel, tab)} className="mt-4">
           <CodeLine line={install} label="Install command" />
           <p className="mt-4 text-pretty text-sm leading-6 text-soft">
-            Run it in your project’s folder. It saves the part in <Mono>{INSTALL_FOLDER}</Mono>, with the two shared
-            files it needs.{' '}
+            Run it in your project’s folder. It saves the part in <Mono>{INSTALL_FOLDER}</Mono>, with the three shared
+            files: <Mono>kit.css</Mono>, <Mono>ui.tsx</Mono> and <Mono>icons.tsx</Mono>.{' '}
             <SiteLink href="/installation/" className={TEXT_LINK}>
               How installing works
             </SiteLink>
@@ -182,12 +240,12 @@ export function PartPage({
       <div className="mt-10 grid gap-10 sm:grid-cols-2">
         <section>
           <h2 className="text-[13px] font-medium text-ink">Use when</h2>
-          <p className="mt-2 text-sm leading-6 text-soft">{part.useWhen}</p>
+          <p className="mt-2 text-sm leading-6 text-soft">{copy.useWhen}</p>
         </section>
         <section>
           <h2 className="text-[13px] font-medium text-ink">What it does</h2>
           <ul className="mt-2 space-y-3 text-sm leading-6 text-soft">
-            {part.does.map((line) => (
+            {copy.does.map((line) => (
               <li key={line}>{line}</li>
             ))}
           </ul>

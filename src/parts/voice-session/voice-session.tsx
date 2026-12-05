@@ -101,10 +101,10 @@ function Wave({
   cutIn,
 }: {
   mode: Mode;
-  level?: () => number;
-  agentLevel?: () => number;
+  level?: (() => number) | undefined;
+  agentLevel?: (() => number) | undefined;
   still: boolean;
-  stillLevels?: number[];
+  stillLevels?: number[] | undefined;
   cutIn: boolean;
 }) {
   const row = useRef<HTMLDivElement>(null);
@@ -134,9 +134,9 @@ function Wave({
     const draw = (shift: number, light: number, dim: number) => {
       node.style.transform = `translateX(${-shift * STEP}px)`;
       bars.forEach((bar, index) => {
-        const tall = DOT + (TALL - DOT) * s.history[index] * s.amp;
+        const tall = DOT + (TALL - DOT) * s.history[index]! * s.amp;
         const top = (TALL - tall) / 2;
-        const [head, body, foot] = Array.from(bar.children) as HTMLElement[];
+        const [head, body, foot] = Array.from(bar.children) as [HTMLElement, HTMLElement, HTMLElement];
         head.style.transform = `translateY(${top}px)`;
         foot.style.transform = `translateY(${top + tall - DOT}px)`;
         body.style.transform = `translateY(${top + DOT / 2}px) scaleY(${(tall - DOT) / TALL})`;
@@ -423,7 +423,16 @@ export function VoiceSession({
             </button>
           </div>
           <div className="vs-slot">
-            <button ref={endKey} type="button" className="vs-key" onClick={ended ? onRestart : onEnd}>
+            <button
+              ref={endKey}
+              type="button"
+              className="vs-key"
+              onClick={(event) => {
+                // End turns into Call again under the pointer: the second click of a double-click must not call back.
+                if (event.detail > 1) return;
+                (ended ? onRestart : onEnd)?.();
+              }}
+            >
               <span key={String(ended)} className="vs-icon">
                 {ended ? <Phone /> : <i className="vs-square" />}
               </span>

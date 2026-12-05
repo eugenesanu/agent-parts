@@ -2295,7 +2295,7 @@ const PIECES = new Map(
 );
 /** What each React piece draws with, beyond its own name. */
 const PIECES_OF: Record<string, string[]> = {
-  Button: ['button', 'spinner'],
+  Button: ['button', 'spinner', 'sr'],
   buttonLook: ['button'],
   IconButton: ['icon-button', 'tip'],
   ToolRow: ['tip'],
@@ -2365,28 +2365,18 @@ function withKit(css: string, pieces: string[]) {
 }
 
 const KIT_ICONS = /import \{([^}]+)\} from '@\/parts\/kit\/icons';/;
+const KIT_ICONS_FILE = readFileSync(path.join(process.cwd(), 'src/parts/kit/icons.tsx'), 'utf8');
 
-/** A part that draws filled icons gets them in a tab of their own: the shared helper and only the icons it uses. */
-function iconsFor(codes: string[]) {
-  const names = new Set(
-    codes.flatMap(
-      (code) =>
-        code
-          .match(KIT_ICONS)?.[1]
-          .split(',')
-          .map((name) => name.trim()) ?? [],
-    ),
-  );
-  if (!names.size) return null;
-  const blocks = readFileSync(path.join(process.cwd(), 'src/parts/kit/icons.tsx'), 'utf8').trimEnd().split('\n\n');
-  const icons = blocks.filter((block) => names.has(block.match(/^export function (\w+)/)?.[1] ?? ''));
-  const shared = blocks.filter((block) => {
-    const constant = block.match(/^const (\w+) =/)?.[1];
-    return constant && icons.some((icon) => icon.includes(constant));
-  });
-  const head = blocks.filter((block) => !/^(export function|const) /.test(block));
-  return `${[...head, ...shared, ...icons].join('\n\n')}\n`;
-}
+/**
+ * The kit's React pieces and its icons: two files every part that uses them shares, whole, so each is saved once.
+ * A page names where its coloured code is fetched (the routes in src/app/code) rather than carrying it.
+ */
+export const SHARED_FILES = {
+  kit: { label: 'Kit', src: '/code/kit.json', code: KIT_UI },
+  icons: { label: 'Icons', src: '/code/icons.json', code: KIT_ICONS_FILE },
+};
+
+export const sharedRuns = (file: keyof typeof SHARED_FILES) => colour(SHARED_FILES[file].code, 'tsx');
 
 export async function readPart(slug: string) {
   const source = SOURCES[slug];
@@ -2405,16 +2395,15 @@ export async function readPart(slug: string) {
             .replace("from '@/parts/kit/ui'", "from './ui'"),
         },
   );
-  const icons = iconsFor(codes);
-  // The React pieces are one small file, shared by every part that uses them: it comes whole.
-  const kit = codes.some((code) => UI_IMPORT.test(code)) ? { label: 'Kit', lang: 'tsx' as const, code: KIT_UI } : null;
-  const tabs = [
-    ...files,
-    ...(kit ? [kit] : []),
-    ...(icons ? [{ label: 'Icons', lang: 'tsx' as const, code: icons }] : []),
+  const shared = [
+    ...(codes.some((code) => UI_IMPORT.test(code)) ? [SHARED_FILES.kit] : []),
+    ...(codes.some((code) => KIT_ICONS.test(code)) ? [SHARED_FILES.icons] : []),
   ];
   return {
-    files: await Promise.all(tabs.map(async ({ label, lang, code }) => ({ label, runs: await colour(code, lang) }))),
+    files: [
+      ...(await Promise.all(files.map(async ({ label, lang, code }) => ({ label, runs: await colour(code, lang) })))),
+      ...shared.map(({ label, src }) => ({ label, src })),
+    ],
     prompt: source.prompt,
   };
 }

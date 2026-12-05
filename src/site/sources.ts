@@ -2295,7 +2295,7 @@ const PIECES = new Map(
 );
 /** What each React piece draws with, beyond its own name. */
 const PIECES_OF: Record<string, string[]> = {
-  Button: ['button'],
+  Button: ['button', 'spinner'],
   buttonLook: ['button'],
   IconButton: ['icon-button', 'tip'],
   ToolRow: ['tip'],
@@ -2321,6 +2321,15 @@ const PIECES_OF: Record<string, string[]> = {
   Disclosure: ['disclosure'],
   CopyButton: ['copy', 'button', 'icon-button', 'tip', 'sr'],
   Meter: ['meter'],
+  Spinner: ['spinner', 'sr'],
+  Skeleton: ['skeleton'],
+  SkeletonReveal: ['skeleton', 'sr'],
+  RollingNumber: ['roll', 'sr'],
+  Dialog: ['dialog', 'icon-button', 'tip'],
+  Toaster: ['toast', 'button', 'icon-button', 'sr'],
+  toast: ['toast', 'button', 'icon-button', 'sr'],
+  SortableList: ['sort', 'icon-button', 'sr'],
+  PickedBar: ['picked', 'roll', 'icon-button', 'tip', 'sr'],
   Card: ['card'],
 };
 const UI_IMPORT = /import \{([^}]+)\} from '@\/parts\/kit\/ui';/;

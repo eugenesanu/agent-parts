@@ -36,9 +36,20 @@ import {
   TabPanel,
   Tabs,
   TextLink,
+  Toaster,
   ToolRow,
 } from '@/parts/kit/ui';
 
+import {
+  BusyDemo,
+  DialogDemo,
+  PickedDemo,
+  RevealDemo,
+  RollDemo,
+  SortDemo,
+  SpinnerDemo,
+  ToastDemo,
+} from './design-system-motion';
 import { Mono } from './prose';
 import { SITE_URL } from './site';
 
@@ -151,7 +162,8 @@ export function DesignSystemPage() {
       <h1 className="text-[36px] font-medium leading-[44px] tracking-[-0.025em]">Design system</h1>
       <p className="mt-4 max-w-[640px] text-pretty text-[17px] leading-[28px] text-ink">
         Every part is built from the same colours and the same pieces: keys, links, chips, tabs, fields, tick boxes,
-        switches, menus and popovers. They live in one kit, so a change there changes every part.
+        switches, menus, popovers, windows and notes, and the same motion for loading, waiting and sorting. They live in
+        one kit, so a change there changes every part.
       </p>
       <p className={`mt-4 ${TEXT}`}>
         The kit is three files: <Mono>kit.css</Mono> holds the look, <Mono>ui.tsx</Mono> the React pieces and{' '}
@@ -538,6 +550,86 @@ export function DesignSystemPage() {
         </Stage>
       </Piece>
 
+      <Piece
+        title="Busy keys"
+        use="A key that started something waits in place: its words sink away and a spinner drops in, the key keeping its size. Another press does nothing until the work ends, and a screen reader hears it is busy. Pass busy only to keys that wait."
+        name="<Button busy>"
+      >
+        <Stage>
+          <BusyDemo />
+        </Stage>
+      </Piece>
+
+      <Piece
+        title="Spinner"
+        use="Eight bars fading in turn, in the colour and size of the words beside it. Alone it says what is loading to a screen reader; next to words that say it, it stays quiet. With motion turned down the bars hold still."
+        name="<Spinner label>"
+      >
+        <Stage>
+          <SpinnerDemo />
+        </Stage>
+      </Piece>
+
+      <Piece
+        title="Loading and reveal"
+        use="Bones hold the room of what is loading, each as tall as the line it stands for, with a slow light through them. When the content comes, the two fade across each other in one spot, so nothing moves, and the light stops. A load quicker than 150ms never shows bones at all. A screen reader hears Loading once, then the content."
+        name="<SkeletonReveal>, <Skeleton> and useDelayedLoading"
+      >
+        <Stage>
+          <RevealDemo />
+        </Stage>
+      </Piece>
+
+      <Piece
+        title="Rolling numbers"
+        use="A number that changes in place: only the figures that changed roll, up when it grows, down when it falls, one after another. Figures keep one width, so nothing beside it moves. A screen reader reads the whole number, and the part says the change once in its status line."
+        name="<RollingNumber value>"
+      >
+        <Stage>
+          <RollDemo />
+        </Stage>
+      </Piece>
+
+      <Piece
+        title="Windows"
+        use="A window over the page for a choice that needs all of someone’s attention. A card grows in from the middle and leaves the same way; on a phone it is a sheet from the foot of the screen. A panel slides in from the right, and a panel opened from it stacks on top while the one behind steps back. The focus moves in, Tab stays inside, and Escape, a press on the dim or the close key shut it, giving the focus back. While a request runs, nothing closes it."
+        name="<Dialog kind icon tone busy>"
+      >
+        <Stage>
+          <DialogDemo />
+        </Stage>
+      </Piece>
+
+      <Piece
+        title="Notes"
+        use="A short note at the foot of the window that something happened. A new one rises over the last, which steps back; under the pointer or the keyboard the pile opens and every clock stops. Notes go by themselves after 4s. One that needs a look or failed stays until it is closed and dims the page behind it. A screen reader hears each note once, a failure at once."
+        name="toast() and <Toaster>"
+      >
+        <Stage>
+          <ToastDemo />
+        </Stage>
+      </Piece>
+
+      <Piece
+        title="Putting in order"
+        use="Drag a row by its grip: it lifts, the others glide out of its way over the slot where it will land, and Escape puts it back. From the keyboard the arrow keys, Home and End on a grip move its row at once. A screen reader hears every step with the row’s name and place."
+        name="<SortableList>"
+      >
+        <Stage>
+          <SortDemo />
+        </Stage>
+      </Piece>
+
+      <Piece
+        title="Picked bar"
+        use="The bar for what is picked in a list: how many, what can be done with them, and a key to unpick them all. It rises in at the foot of the list’s box with the first pick and sinks away with the last; the count rolls. A screen reader hears the count each time it changes."
+        name="<PickedBar count onClear>"
+      >
+        <Stage>
+          <PickedDemo />
+        </Stage>
+      </Piece>
+
       <h2 className={HEADING}>Icons</h2>
       <p className={`mt-3 ${TEXT}`}>
         Things are filled: files, people, money, mail, and every action in a menu. What is cut out of a shape lets the
@@ -559,8 +651,8 @@ export function DesignSystemPage() {
       <p className={`mt-3 ${TEXT}`}>
         Press Tab on this page. Every piece you can press shows the same ring, 2px of half white with 2px of air, and
         only from the keyboard, never on a click. A tick box, radio or switch draws it round the control, not the words.
-        Rows in a list and tabs on a track draw it inside their edge. A field brightens its own edge instead. Menus and
-        popovers take the focus when they open and give it back to their key when they close.
+        Rows in a list and tabs on a track draw it inside their edge. A field brightens its own edge instead. Menus,
+        popovers and windows take the focus when they open and give it back to their key when they close.
       </p>
 
       <Piece
@@ -588,6 +680,7 @@ export function DesignSystemPage() {
           </div>
         </Stage>
       </Piece>
+      <Toaster />
     </div>
   );
 }

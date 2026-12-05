@@ -72,7 +72,7 @@ const KIT_UI = "from '@/parts/kit/ui'";
 const packagesOf = (code) =>
   [...code.matchAll(/^import\s[^;]*?from\s+'([^'.@][^']*|@[^'/]+\/[^']+)';/gm)]
     .map(([, name]) => name)
-    .filter((name) => name !== 'react' && !name.startsWith('@/'))
+    .filter((name) => name !== 'react' && name !== 'react-dom' && !name.startsWith('@/'))
     .map((name) =>
       name
         .split('/')

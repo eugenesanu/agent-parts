@@ -1,0 +1,388 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+
+import { ArchiveIcon, DocIcon, MailIcon, ReceiptIcon, TrashIcon } from '@/parts/kit/icons';
+import {
+  Button,
+  Checkbox,
+  Dialog,
+  PickedBar,
+  RollingNumber,
+  Skeleton,
+  SkeletonReveal,
+  SortableList,
+  Spinner,
+  toast,
+  useDelayedLoading,
+} from '@/parts/kit/ui';
+
+/** A timer that a later call, or leaving the page, cancels. */
+function useLater() {
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  return (run: () => void, ms: number) => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(run, ms);
+  };
+}
+
+export function BusyDemo() {
+  const [saving, setSaving] = useState(false);
+  const [sending, setSending] = useState(false);
+  const later = useLater();
+  const laterToo = useLater();
+  return (
+    <>
+      <Button
+        variant="primary"
+        busy={saving}
+        onClick={() => {
+          setSaving(true);
+          later(() => {
+            setSaving(false);
+            toast('Rule saved', { tone: 'done' });
+          }, 1600);
+        }}
+      >
+        Save rule
+      </Button>
+      <Button
+        busy={sending}
+        onClick={() => {
+          setSending(true);
+          laterToo(() => {
+            setSending(false);
+            toast('Report sent', { detail: 'To the finance team, 4 people.', tone: 'done' });
+          }, 2200);
+        }}
+      >
+        Send report
+      </Button>
+    </>
+  );
+}
+
+export function SpinnerDemo() {
+  return (
+    <>
+      <Spinner label="Loading runs" />
+      <span className="inline-flex items-center gap-2 text-[13px] leading-[18px] text-[color:var(--kit-soft)]">
+        <Spinner size={14} />
+        Reading Billing
+      </span>
+      <Button size="small" busy>
+        Save
+      </Button>
+    </>
+  );
+}
+
+const RUNS = [
+  { name: 'Morning refunds', detail: '14 invoices, all paid', time: '08:02', icon: <ReceiptIcon /> },
+  { name: 'Weekly report', detail: 'Sent to the team', time: 'Mon', icon: <DocIcon /> },
+  { name: 'Inbox sort', detail: '42 mails filed', time: 'Yesterday', icon: <MailIcon /> },
+];
+
+function RunBones() {
+  return (
+    <div className="grid gap-4">
+      {RUNS.map((run) => (
+        <div key={run.name} className="flex items-center gap-3">
+          <Skeleton shape="block" width={36} height={36} style={{ borderRadius: 10 }} />
+          <div className="grid min-w-0 flex-1">
+            <Skeleton line="row" width="55%" />
+            <Skeleton line="detail" width="38%" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function RevealDemo() {
+  const [loading, setLoading] = useState(false);
+  const [took, setTook] = useState('');
+  const later = useLater();
+  // A reload: content is on screen already, so a load quicker than this never swaps it for bones.
+  const bones = useDelayedLoading(loading, 150);
+  const load = (ms: number) => {
+    setLoading(true);
+    setTook('');
+    later(() => {
+      setLoading(false);
+      setTook(ms < 150 ? `Loaded in ${ms}ms: too quick for bones.` : `Loaded in ${ms / 1000}s.`);
+    }, ms);
+  };
+  return (
+    <div className="grid w-full gap-4 sm:grid-cols-[minmax(0,420px)_1fr] sm:items-start">
+      <div className="kit-card">
+        <div className="text-[15px] font-semibold leading-6 tracking-[-0.01em]">Last runs</div>
+        <SkeletonReveal loading={bones} skeleton={<RunBones />} loadingLabel="Loading runs" className="mt-4">
+          <div className="grid gap-4">
+            {RUNS.map((run) => (
+              <div key={run.name} className="flex items-center gap-3">
+                <span className="grid h-9 w-9 flex-shrink-0 place-items-center rounded-[10px] bg-[color:var(--kit-chip)] [&>svg]:h-[18px] [&>svg]:w-[18px]">
+                  {run.icon}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="text-[14px] font-medium leading-5">{run.name}</div>
+                  <div className="text-[13px] leading-[18px] text-[color:var(--kit-soft)]">{run.detail}</div>
+                </div>
+                <span className="text-[12.5px] leading-[18px] text-[color:var(--kit-faint)]">{run.time}</span>
+              </div>
+            ))}
+          </div>
+        </SkeletonReveal>
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button size="small" onClick={() => load(1400)}>
+          Reload, slow
+        </Button>
+        <Button size="small" onClick={() => load(90)}>
+          Reload, quick
+        </Button>
+        <span className="w-full text-[12.5px] leading-[18px] text-[color:var(--kit-faint)]" role="status">
+          {took}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+const euros = (cents: number) =>
+  `€${(cents / 100).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+export function RollDemo() {
+  const [cents, setCents] = useState(120450);
+  const [said, setSaid] = useState('');
+  const change = (by: number) => {
+    const next = Math.max(0, cents + by);
+    setCents(next);
+    setSaid(`Refunded this month: ${euros(next)}`);
+  };
+  return (
+    <div className="grid gap-4">
+      <div>
+        <div className="text-[13px] leading-[18px] text-[color:var(--kit-soft)]">Refunded this month</div>
+        <div className="mt-1 text-[32px] font-semibold leading-10 tracking-[-0.03em]">
+          <RollingNumber value={euros(cents)} />
+        </div>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Button size="small" onClick={() => change(4800)}>
+          Refund €48.00
+        </Button>
+        <Button size="small" onClick={() => change(-4800)}>
+          Take one back
+        </Button>
+        <Button size="small" onClick={() => change(91275)}>
+          Refund €912.75
+        </Button>
+      </div>
+      <span role="status" className="kit-sr">
+        {said}
+      </span>
+    </div>
+  );
+}
+
+export function DialogDemo() {
+  const [confirm, setConfirm] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [details, setDetails] = useState(false);
+  const [invoice, setInvoice] = useState(false);
+  const later = useLater();
+  const remove = () => {
+    setDeleting(true);
+    later(() => {
+      setDeleting(false);
+      setConfirm(false);
+      toast('Rule deleted', {
+        detail: 'Refunds over €500 no longer wait for you.',
+        action: { label: 'Undo', onPress: () => toast('Rule back', { tone: 'done' }) },
+      });
+    }, 1500);
+  };
+  return (
+    <>
+      <Button variant="danger" onClick={() => setConfirm(true)}>
+        Delete rule
+      </Button>
+      <Button onClick={() => setDetails(true)}>Run details</Button>
+      <Dialog
+        open={confirm}
+        onOpenChange={setConfirm}
+        icon={<TrashIcon />}
+        tone="failed"
+        title="Delete “Refunds over €500”?"
+        description="Big refunds will go through without you. Past runs stay as they are."
+        busy={deleting}
+        footer={
+          <>
+            <Button
+              variant="tertiary"
+              aria-disabled={deleting || undefined}
+              onClick={() => !deleting && setConfirm(false)}
+            >
+              Keep it
+            </Button>
+            <Button variant="danger" busy={deleting} onClick={remove}>
+              Delete for good
+            </Button>
+          </>
+        }
+      />
+      <Dialog
+        kind="panel"
+        open={details}
+        onOpenChange={setDetails}
+        title="Morning refunds"
+        description="Ran today at 08:02, took 41s"
+        footer={<Button onClick={() => setDetails(false)}>Done</Button>}
+      >
+        <p className="m-0">The agent read 14 invoices from Billing and paid each one back to the card it came from.</p>
+        <div className="mt-4 grid gap-2">
+          {['0412', '0413', '0417'].map((number) => (
+            <div
+              key={number}
+              className="flex items-center justify-between gap-3 rounded-[12px] bg-[color:var(--kit-tint)] px-3 py-2"
+            >
+              <span className="text-[14px] font-medium leading-5 text-[color:var(--kit-text)]">Invoice {number}</span>
+              <Button size="small" variant="tertiary" onClick={() => setInvoice(true)}>
+                Open
+              </Button>
+            </div>
+          ))}
+        </div>
+      </Dialog>
+      <Dialog
+        kind="panel"
+        open={invoice}
+        onOpenChange={setInvoice}
+        title="Invoice 0412"
+        description="Anna Keller, €48.00"
+        footer={<Button onClick={() => setInvoice(false)}>Back</Button>}
+      >
+        <p className="m-0">
+          Paid on 12 February by card. The box came back unopened on Tuesday, so the agent paid it back in full.
+        </p>
+      </Dialog>
+    </>
+  );
+}
+
+export function ToastDemo() {
+  return (
+    <>
+      <Button size="small" onClick={() => toast('Rule saved', { tone: 'done' })}>
+        Saved
+      </Button>
+      <Button
+        size="small"
+        onClick={() =>
+          toast('3 runs archived', {
+            action: { label: 'Undo', onPress: () => toast('3 runs back', { tone: 'done' }) },
+          })
+        }
+      >
+        With undo
+      </Button>
+      <Button
+        size="small"
+        onClick={() => toast('A refund over €500', { tone: 'waiting', detail: 'It waits for you in Approvals.' })}
+      >
+        Needs you
+      </Button>
+      <Button
+        size="small"
+        onClick={() =>
+          toast('The report didn’t send', { tone: 'failed', detail: 'Billing didn’t answer. Try again in a minute.' })
+        }
+      >
+        Failed
+      </Button>
+    </>
+  );
+}
+
+const FIRST_STEPS = [
+  { id: 'order', label: 'Find the order' },
+  { id: 'policy', label: 'Read the returns policy' },
+  { id: 'scan', label: 'Check the carrier’s scan' },
+  { id: 'reply', label: 'Write the answer' },
+];
+
+export function SortDemo() {
+  const [steps, setSteps] = useState(FIRST_STEPS);
+  return (
+    <div className="kit-card !p-2">
+      <SortableList
+        label="Steps, in the order the agent takes them"
+        items={steps}
+        itemId={(step) => step.id}
+        itemLabel={(step) => step.label}
+        onReorder={setSteps}
+      >
+        {(step) => (
+          <span className="flex items-center justify-between gap-3">
+            <span className="text-[14px] font-medium leading-5">{step.label}</span>
+            <span className="text-[12.5px] leading-[18px] text-[color:var(--kit-faint)] tabular-nums">
+              {steps.indexOf(step) + 1}
+            </span>
+          </span>
+        )}
+      </SortableList>
+    </div>
+  );
+}
+
+const MAILS = [
+  { id: 'm1', subject: 'Where is my parcel?', from: 'Anna Keller' },
+  { id: 'm2', subject: 'Refund for order 4421', from: 'Tom Byrne' },
+  { id: 'm3', subject: 'Wrong size sent', from: 'Lea Martin' },
+  { id: 'm4', subject: 'Invoice for March', from: 'Billing' },
+  { id: 'm5', subject: 'Can I change the address?', from: 'Sam Ortiz' },
+  { id: 'm6', subject: 'Box came damaged', from: 'Nina Haas' },
+  { id: 'm7', subject: 'Thank you!', from: 'Ola Berg' },
+];
+
+export function PickedDemo() {
+  const [mails, setMails] = useState(MAILS);
+  const [picked, setPicked] = useState<string[]>([]);
+  const archive = () => {
+    const gone = mails.filter((mail) => picked.includes(mail.id));
+    setMails((now) => now.filter((mail) => !picked.includes(mail.id)));
+    setPicked([]);
+    toast(gone.length === 1 ? '1 mail archived' : `${gone.length} mails archived`, {
+      action: {
+        label: 'Undo',
+        onPress: () => setMails((now) => MAILS.filter((mail) => now.includes(mail) || gone.includes(mail))),
+      },
+    });
+  };
+  return (
+    <div className="relative h-[300px] w-full max-w-[420px] overflow-y-auto overscroll-contain rounded-[20px] bg-[color:var(--kit-surface)] shadow-[var(--kit-shadow-card)]">
+      <div className="grid gap-3 px-5 pb-24 pt-5">
+        {mails.map((mail) => (
+          <Checkbox
+            key={mail.id}
+            label={mail.subject}
+            subtext={mail.from}
+            checked={picked.includes(mail.id)}
+            onCheckedChange={(on) => setPicked((now) => (on ? [...now, mail.id] : now.filter((id) => id !== mail.id)))}
+          />
+        ))}
+        {mails.length === 0 && (
+          <p className="m-0 text-[13px] leading-[18px] text-[color:var(--kit-soft)]">Nothing left to sort.</p>
+        )}
+      </div>
+      <PickedBar count={picked.length} onClear={() => setPicked([])}>
+        <Button size="small" onClick={archive}>
+          <ArchiveIcon aria-hidden />
+          Archive
+        </Button>
+      </PickedBar>
+    </div>
+  );
+}

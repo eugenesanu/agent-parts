@@ -2,12 +2,14 @@
 
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useId,
   useLayoutEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type AnchorHTMLAttributes,
   type AnimationEvent,
   type ButtonHTMLAttributes,
@@ -15,11 +17,14 @@ import {
   type HTMLAttributes,
   type InputHTMLAttributes,
   type KeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
   type ReactNode,
   type Ref,
   type RefObject,
   type SVGProps,
 } from 'react';
+import { createPortal } from 'react-dom';
 
 /* The pieces every part is built from. Their look lives in kit.css; these only set the class and the attributes. */
 
@@ -48,12 +53,64 @@ export function buttonLook({ variant = 'secondary', size = 'medium', wide }: But
 }
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, ButtonLook {
+  /**
+   * While what the key started runs: a spinner takes the words' place, the key keeps its size, and a press does
+   * nothing. Give a key that can be busy false rather than nothing, so its spinner is ready to come in.
+   */
+  busy?: boolean;
+  /** Said once when the key turns busy. */
+  busyLabel?: string;
   ref?: Ref<HTMLButtonElement>;
 }
 
+/** A busy key answers a press with nothing: no click, no form sent. */
+function holdPress(event: ReactMouseEvent<HTMLButtonElement>) {
+  event.preventDefault();
+  event.stopPropagation();
+}
+
 /** A key. Secondary is the default; a card has one primary key at most. */
-export function Button({ variant, size, wide, className, type = 'button', ...rest }: ButtonProps) {
-  return <button type={type} {...buttonLook({ variant, size, wide }, className)} {...rest} />;
+export function Button({
+  variant,
+  size,
+  wide,
+  busy,
+  busyLabel = 'Working',
+  className,
+  type = 'button',
+  children,
+  ...rest
+}: ButtonProps) {
+  const look = buttonLook({ variant, size, wide }, className);
+  if (busy === undefined) {
+    return (
+      <button type={type} {...look} {...rest}>
+        {children}
+      </button>
+    );
+  }
+  return (
+    <>
+      <button
+        type={type}
+        {...look}
+        {...rest}
+        data-busy={busy}
+        aria-busy={busy || undefined}
+        aria-disabled={busy || rest['aria-disabled'] || undefined}
+        onClick={busy ? holdPress : rest.onClick}
+      >
+        <span className="kit-button-face">{children}</span>
+        <span className="kit-button-busy" aria-hidden>
+          <Spinner />
+        </span>
+      </button>
+      {/* Beside the key, not in it, so its name stays its words. A screen reader does not read aria-busy on a key. */}
+      <span role="status" className="kit-sr">
+        {busy ? busyLabel : ''}
+      </span>
+    </>
+  );
 }
 
 export type TipSide = 'top' | 'bottom' | 'left' | 'right';
@@ -1576,4 +1633,1499 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
 /** The card a part sits in. */
 export function Card({ className, ...rest }: CardProps) {
   return <div className={cx('kit-card', className)} {...rest} />;
+}
+
+/** Whether the person has asked for less motion; read after the first paint, and followed when it changes. */
+function useReducedMotion() {
+  const [calm, setCalm] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const read = () => setCalm(query.matches);
+    read();
+    query.addEventListener('change', read);
+    return () => query.removeEventListener('change', read);
+  }, []);
+  return calm;
+}
+
+/** Keeps something on screen for `ms` after it is told to go, so it can leave with motion: [mounted, leaving]. */
+function useLeaving(shown: boolean, ms: number): [boolean, boolean] {
+  const [mounted, setMounted] = useState(shown);
+  if (shown && !mounted) setMounted(true);
+  useEffect(() => {
+    if (shown || !mounted) return;
+    const timer = setTimeout(() => setMounted(false), ms);
+    return () => clearTimeout(timer);
+  }, [shown, mounted, ms]);
+  return [mounted, mounted && !shown];
+}
+
+/** Says a line once through a live region; the same line again gets a trailing space, so it is said again. */
+function useSay(): [string, (text: string) => void] {
+  const [told, setTold] = useState('');
+  const say = useCallback((text: string) => setTold((before) => (before === text ? `${text} ` : text)), []);
+  return [told, say];
+}
+
+const FOCUSABLE =
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+function CloseGlyph(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      aria-hidden
+      {...props}
+    >
+      <path d="M6 6l12 12M18 6 6 18" />
+    </svg>
+  );
+}
+
+/** A fail or a warning is "!", never ×. */
+function BangGlyph(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2.4}
+      strokeLinecap="round"
+      aria-hidden
+      {...props}
+    >
+      <path d="M12 4.5v10" />
+      <path d="M12 19.5h.01" strokeWidth={3} />
+    </svg>
+  );
+}
+
+function GripGlyph(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden {...props}>
+      <circle cx="9" cy="6" r="1.6" />
+      <circle cx="15" cy="6" r="1.6" />
+      <circle cx="9" cy="12" r="1.6" />
+      <circle cx="15" cy="12" r="1.6" />
+      <circle cx="9" cy="18" r="1.6" />
+      <circle cx="15" cy="18" r="1.6" />
+    </svg>
+  );
+}
+
+/** Words for a live region: empty on the first paint, then the words, since a region that is born full is often not read. */
+function useLateWords(words: string) {
+  const [shown, setShown] = useState('');
+  useEffect(() => setShown(words), [words]);
+  return shown;
+}
+
+const SPINNER_BARS = [0, 1, 2, 3, 4, 5, 6, 7];
+
+export interface SpinnerProps extends SVGProps<SVGSVGElement> {
+  /** Read out as a status when the spinner stands alone. Leave out inside something that already says it is busy. */
+  label?: string;
+  /** Its width and height, 16 by default. In a key it takes the key's icon size. */
+  size?: number;
+}
+
+/** Eight bars fading in turn: work under way. It takes the colour and the size of the words beside it. */
+export function Spinner({ label, size, className, style, ...rest }: SpinnerProps) {
+  const said = useLateWords(label ?? '');
+  const bars = (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden
+      className={cx('kit-spinner', className)}
+      style={size ? ({ '--kit-spinner-size': `${size}px`, ...style } as CSSProperties) : style}
+      {...rest}
+    >
+      {SPINNER_BARS.map((bar) => (
+        <line
+          key={bar}
+          x1="12"
+          y1="2"
+          x2="12"
+          y2="6.5"
+          transform={`rotate(${bar * 45} 12 12)`}
+          style={{ '--kit-bar': bar } as CSSProperties}
+        />
+      ))}
+    </svg>
+  );
+  if (!label) return bars;
+  return (
+    <span role="status" className="kit-spinner-status">
+      {bars}
+      <span className="kit-sr">{said}</span>
+    </span>
+  );
+}
+
+/** The line a text bone stands in: the bone as tall as the words' letters, its box as tall as their line. */
+const SKELETON_LINES = {
+  figure: { bone: 28, line: 40 },
+  title: { bone: 14, line: 24 },
+  row: { bone: 12, line: 20 },
+  detail: { bone: 11, line: 18 },
+  note: { bone: 10, line: 18 },
+} as const;
+
+export type SkeletonLine = keyof typeof SKELETON_LINES;
+
+export interface SkeletonProps {
+  /** A bone for a line of words: the kind of line it stands for (a title, a row, a detail…). */
+  line?: SkeletonLine;
+  /** line, the default: a rounded bar. circle: a picture or an avatar. block: a box, a chart. */
+  shape?: 'line' | 'circle' | 'block';
+  width?: number | string;
+  height?: number | string;
+  className?: string;
+  style?: CSSProperties;
+}
+
+/** A bone: room held for something that is loading, with a slow light through it. Hidden from screen readers. */
+export function Skeleton({ line, shape = 'line', width, height, className, style }: SkeletonProps) {
+  if (line) {
+    const size = SKELETON_LINES[line];
+    return (
+      <span aria-hidden className="kit-skeleton-line" style={{ width: width ?? '100%', height: size.line }}>
+        <span className={cx('kit-skeleton', className)} style={{ width: '100%', height: size.bone, ...style }} />
+      </span>
+    );
+  }
+  return (
+    <span
+      aria-hidden
+      className={cx('kit-skeleton', className)}
+      data-shape={shape === 'line' ? undefined : shape}
+      style={
+        shape === 'circle' ? { width: height ?? width, height: height ?? width, ...style } : { width, height, ...style }
+      }
+    />
+  );
+}
+
+export interface SkeletonRevealProps {
+  loading: boolean;
+  /** The bones, laid out like the content they stand for. */
+  skeleton: ReactNode;
+  children: ReactNode;
+  /** Said once while it loads. */
+  loadingLabel?: string;
+  className?: string;
+}
+
+/**
+ * The bones while loading, then the content in their place: both share one spot and fade across each other, so
+ * nothing moves. The content is drawn the whole time (hidden while loading), so its effects run; anything that loads
+ * when it is drawn belongs behind a plain condition instead.
+ */
+export function SkeletonReveal({
+  loading,
+  skeleton,
+  children,
+  loadingLabel = 'Loading',
+  className,
+}: SkeletonRevealProps) {
+  const said = useLateWords(loading ? loadingLabel : '');
+  const root = useRef<HTMLDivElement>(null);
+  const content = useRef<HTMLDivElement>(null);
+  const held = useRef<HTMLElement | null>(null);
+  // The content hides while it reloads, which would drop the focus to the page: the reveal holds it, and hands it
+  // back to the same control when the content is in again.
+  useLayoutEffect(() => {
+    const active = document.activeElement;
+    if (loading && active instanceof HTMLElement && content.current?.contains(active)) {
+      held.current = active;
+      root.current?.focus({ preventScroll: true });
+    } else if (!loading && held.current) {
+      const back = held.current;
+      held.current = null;
+      if (document.activeElement === root.current && back.isConnected) back.focus({ preventScroll: true });
+    }
+  }, [loading]);
+  return (
+    <div ref={root} tabIndex={-1} className={cx('kit-reveal', className)} data-state={loading ? 'loading' : 'ready'}>
+      <span role="status" className="kit-sr">
+        {said}
+      </span>
+      <div className="kit-reveal-bones" aria-hidden>
+        {skeleton}
+      </div>
+      {/* Hidden by visibility once the fade ends, which takes it from the tab order and a screen reader together. */}
+      <div ref={content} className="kit-reveal-content" aria-busy={loading}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Holds a loading flag back for its first `delay` ms, so a load that ends quickly never shows bones at all: bones that
+ * come and go inside a tenth of a second read as a glitch. Hold back only a reload, when content is already showing;
+ * on a first load pass 0, or the content would show empty for that long. There is no shortest time on screen: the
+ * reveal's fade already gives the bones their moment.
+ */
+export function useDelayedLoading(loading: boolean, delay = 0) {
+  const [elapsed, setElapsed] = useState(false);
+  useEffect(() => {
+    // Cleared on the way out of loading, not in a cleanup: a delay changed mid-load must not pull bones off screen.
+    if (!loading) {
+      setElapsed(false);
+      return;
+    }
+    if (delay <= 0) {
+      setElapsed(true);
+      return;
+    }
+    const timer = setTimeout(() => setElapsed(true), delay);
+    return () => clearTimeout(timer);
+  }, [loading, delay]);
+  return loading && (delay <= 0 || elapsed);
+}
+
+/** Which way a number written as text went, by its figures. */
+function figureWay(from: string, to: string): 'up' | 'down' {
+  const before = from.replace(/\D/g, '').replace(/^0+/, '');
+  const after = to.replace(/\D/g, '').replace(/^0+/, '');
+  if (before.length !== after.length) return after.length > before.length ? 'up' : 'down';
+  return after >= before ? 'up' : 'down';
+}
+
+export interface RollingNumberProps {
+  /** The number as the app writes it: "€1,204.50", "3 picked". */
+  value: string;
+  /** Which way it rolls; read from the figures when left out. */
+  way?: 'up' | 'down';
+  className?: string;
+}
+
+interface RollTurn {
+  value: string;
+  turn: number;
+  way: 'up' | 'down';
+  moved: boolean[];
+}
+
+/** A number that changes in place: the figures that changed roll in, one after another. The first draw is still. */
+export function RollingNumber({ value, way, className }: RollingNumberProps) {
+  const [now, setNow] = useState<RollTurn>({ value, turn: 0, way: 'up', moved: [] });
+  if (value !== now.value) {
+    const before = Array.from(now.value);
+    const after = Array.from(value);
+    // Lined up from the right, where a number's figures change most.
+    const moved = after.map((glyph, at) => before[before.length - after.length + at] !== glyph);
+    setNow({ value, turn: now.turn + 1, way: way ?? figureWay(now.value, value), moved });
+  }
+  const glyphs = Array.from(now.value);
+  let order = 0;
+  return (
+    <span className={cx('kit-roll', className)}>
+      <span className="kit-sr">{now.value}</span>
+      {glyphs.map((glyph, at) => {
+        const place = glyphs.length - at;
+        const moves = now.turn > 0 && now.moved[at];
+        const delay = moves ? Math.min(order++ * 60, 120) : 0;
+        return (
+          <span
+            key={moves ? `${place}-${now.turn}` : place}
+            className="kit-roll-glyph"
+            aria-hidden
+            data-way={moves ? now.way : undefined}
+            style={delay ? { animationDelay: `${delay}ms` } : undefined}
+          >
+            {glyph}
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
+export type Tone = 'done' | 'waiting' | 'failed';
+
+/* The windows open now, back to front: the one in front is the last. */
+let dialogOrder: readonly string[] = [];
+const dialogWatchers = new Set<() => void>();
+function setDialogOrder(next: readonly string[]) {
+  dialogOrder = next;
+  dialogWatchers.forEach((watch) => watch());
+}
+function watchDialogs(watch: () => void) {
+  dialogWatchers.add(watch);
+  return () => {
+    dialogWatchers.delete(watch);
+  };
+}
+const NO_DIALOGS: readonly string[] = [];
+
+export interface DialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  title: ReactNode;
+  /** A line under the title, read out as the window's description. */
+  description?: ReactNode;
+  children?: ReactNode;
+  /** The keys at the foot: the way out first, the main action last. */
+  footer?: ReactNode;
+  /** dialog: a card in the middle (a sheet from the foot on a phone). panel: a tall pane from the right. */
+  kind?: 'dialog' | 'panel';
+  /** A mark over a dialog's title, settling in on every open, in the colour of its tone. */
+  icon?: ReactNode;
+  tone?: Tone;
+  /** A request is running: nothing closes the window until it ends. */
+  busy?: boolean;
+  closeLabel?: string;
+  className?: string;
+}
+
+/**
+ * A window over the page. It opens in the top layer and holds the focus: the first control in it takes it (or one
+ * marked data-autofocus), and it goes back to what opened it on close. Escape, a press on the dim and the close key ask
+ * onOpenChange(false); while busy, none of them does.
+ */
+export function Dialog({
+  open,
+  onOpenChange,
+  title,
+  description,
+  children,
+  footer,
+  kind = 'dialog',
+  icon,
+  tone,
+  busy = false,
+  closeLabel = 'Close',
+  className,
+}: DialogProps) {
+  const [mounted, setMounted] = useState(open);
+  if (open && !mounted) setMounted(true);
+  const leaving = mounted && !open;
+  const own = useId();
+  const ids = { title: `${own}-title`, text: `${own}-text` };
+  const node = useRef<HTMLDialogElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const opener = useRef<HTMLElement | null>(null);
+  const pressedDim = useRef(false);
+  const latest = useRef({ open, busy, onOpenChange });
+  useLayoutEffect(() => {
+    latest.current = { open, busy, onOpenChange };
+  });
+
+  const order = useSyncExternalStore(
+    watchDialogs,
+    () => dialogOrder,
+    () => NO_DIALOGS,
+  );
+  const at = order.indexOf(own);
+  // On its way out it keeps the place it had, so its dim does not flash on as it goes.
+  const place = useRef({ depth: 0, stacked: false, nested: false });
+  if (at >= 0) place.current = { depth: order.length - 1 - at, stacked: order.length > 1, nested: at > 0 };
+  const { depth, stacked, nested } = place.current;
+
+  const ask = () => {
+    if (!latest.current.busy) latest.current.onOpenChange(false);
+  };
+
+  const show = () => {
+    const el = node.current;
+    if (!el || el.open) return;
+    el.showModal();
+    const first =
+      box.current?.querySelector<HTMLElement>('[data-autofocus]') ?? box.current?.querySelector<HTMLElement>(FOCUSABLE);
+    (first ?? box.current)?.focus();
+  };
+
+  useLayoutEffect(() => {
+    const el = node.current;
+    if (!open || !el) return;
+    if (!el.open) opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    show();
+    setDialogOrder([...dialogOrder.filter((id) => id !== own), own]);
+    return () => setDialogOrder(dialogOrder.filter((id) => id !== own));
+  }, [open, own]);
+
+  // Closed by the browser while the page still holds it open: it opens again.
+  useLayoutEffect(() => {
+    if (open) show();
+  });
+
+  const done = useRef(false);
+  const finish = () => {
+    if (done.current) return;
+    done.current = true;
+    const el = node.current;
+    if (el?.open) el.close();
+    setMounted(false);
+    const back = opener.current;
+    if (back?.isConnected) back.focus({ preventScroll: true });
+  };
+  const finishLater = useRef(finish);
+  finishLater.current = finish;
+
+  useEffect(() => {
+    if (!leaving) {
+      done.current = false;
+      return;
+    }
+    // In case no animation ends: a hidden tab, or a style that leaves without one.
+    const timer = setTimeout(() => finishLater.current(), 450);
+    return () => clearTimeout(timer);
+  }, [leaving]);
+
+  // Taken away while open: the window goes at once and gives the focus back. A layout cleanup, which runs before
+  // React lets go of the dialog's ref.
+  useLayoutEffect(
+    () => () => {
+      const el = node.current;
+      const had = !!el?.contains(document.activeElement);
+      if (el?.open) el.close();
+      const back = opener.current;
+      if (had && back?.isConnected) back.focus({ preventScroll: true });
+    },
+    [],
+  );
+
+  if (!mounted) return null;
+
+  return (
+    <dialog
+      ref={node}
+      className={cx('kit-dialog', className)}
+      data-kind={kind}
+      data-state={leaving ? 'closed' : 'open'}
+      data-depth={depth}
+      data-stacked={(depth === 0 && stacked) || undefined}
+      data-nested={nested || undefined}
+      aria-labelledby={ids.title}
+      aria-describedby={description ? ids.text : undefined}
+      aria-busy={busy || undefined}
+      data-kit-dialog={own}
+      onKeyDown={(event) => {
+        // A menu or a popover inside closes first, and says so by taking the key.
+        if (event.key !== 'Escape' || event.defaultPrevented) return;
+        event.preventDefault();
+        ask();
+      }}
+      onCancel={(event) => {
+        event.preventDefault();
+        ask();
+      }}
+      onClose={() => {
+        const el = node.current;
+        // The event comes a moment after the close: a window open again by then stays open.
+        if (!el || el.open) return;
+        // Closed by the browser itself: a back swipe, a second Escape it would not let the page refuse, a form's
+        // dialog method. Mid-request it opens again; otherwise the page hears it.
+        if (latest.current.open && latest.current.busy) {
+          show();
+          return;
+        }
+        if (latest.current.open) latest.current.onOpenChange(false);
+        setMounted(false);
+      }}
+      onPointerDown={(event) => {
+        pressedDim.current = event.target === event.currentTarget;
+      }}
+      onClick={(event) => {
+        // Only a press that began and ended on the dim: a drag out of a field does not close it.
+        if (pressedDim.current && event.target === event.currentTarget) ask();
+        pressedDim.current = false;
+      }}
+    >
+      <div
+        ref={box}
+        className="kit-dialog-box"
+        tabIndex={-1}
+        // On its way out nothing in it answers, not even a key the focus is still on.
+        inert={leaving || undefined}
+        onAnimationEnd={(event: AnimationEvent<HTMLDivElement>) => {
+          if (leaving && event.target === event.currentTarget && /-out$/.test(event.animationName)) finish();
+        }}
+      >
+        <div className="kit-dialog-head">
+          {icon && kind === 'dialog' && (
+            <span className="kit-dialog-mark" data-tone={tone} aria-hidden>
+              {icon}
+            </span>
+          )}
+          <h2 id={ids.title} className="kit-dialog-title">
+            {title}
+          </h2>
+          {description && (
+            <p id={ids.text} className="kit-dialog-text">
+              {description}
+            </p>
+          )}
+        </div>
+        {children && <div className="kit-dialog-body">{children}</div>}
+        {footer && <div className="kit-dialog-keys">{footer}</div>}
+        {/* Last, so the focus starts on the window's own controls. */}
+        <IconButton
+          label={closeLabel}
+          tip="left"
+          className="kit-dialog-close"
+          aria-disabled={busy || undefined}
+          onClick={ask}
+        >
+          <CloseGlyph />
+        </IconButton>
+      </div>
+    </dialog>
+  );
+}
+
+export interface ToastOptions {
+  /** A second line, in grey. */
+  detail?: string;
+  /** done (a green check), waiting (an amber !) or failed (a red !). Plain when left out. */
+  tone?: Tone;
+  /** One key on the note: Undo, View. Pressing it closes the note. */
+  action?: { label: string; onPress: () => void };
+  /** How long it stays, in ms (4000). */
+  duration?: number;
+  /** Stays until closed and dims the page behind it. On for waiting and failed unless set to false. */
+  blocking?: boolean;
+  /** A note with the same id takes the old one's place. */
+  id?: string;
+}
+
+interface ToastNote {
+  id: string;
+  words: string;
+  detail?: string;
+  tone?: Tone;
+  action?: { label: string; onPress: () => void };
+  duration: number;
+  blocking: boolean;
+  closing: boolean;
+  serial: number;
+}
+
+const TOAST_FOR = 4000;
+const TOAST_LEAVE = 200;
+const TOAST_GAP = 8;
+const TOAST_PEEK = 10;
+const TOAST_SHOWN = 3;
+
+let toastNotes: readonly ToastNote[] = [];
+let toastSerial = 0;
+const toastWatchers = new Set<() => void>();
+const NO_NOTES: readonly ToastNote[] = [];
+
+function setToastNotes(next: readonly ToastNote[]) {
+  toastNotes = next;
+  toastWatchers.forEach((watch) => watch());
+}
+function watchToasts(watch: () => void) {
+  toastWatchers.add(watch);
+  return () => {
+    toastWatchers.delete(watch);
+  };
+}
+
+function showToast(words: string, options: ToastOptions = {}) {
+  toastSerial += 1;
+  const id = options.id ?? `kit-toast-${toastSerial}`;
+  const blocking = options.blocking ?? (options.tone === 'waiting' || options.tone === 'failed');
+  const note: ToastNote = {
+    id,
+    words,
+    detail: options.detail,
+    tone: options.tone,
+    action: options.action,
+    duration: blocking ? Infinity : (options.duration ?? TOAST_FOR),
+    blocking,
+    closing: false,
+    serial: toastSerial,
+  };
+  setToastNotes([note, ...toastNotes.filter((other) => other.id !== id)]);
+  return id;
+}
+
+function closeToasts(which: (note: ToastNote) => boolean) {
+  const going = toastNotes.filter((note) => !note.closing && which(note));
+  if (!going.length) return;
+  setToastNotes(toastNotes.map((note) => (going.includes(note) ? { ...note, closing: true } : note)));
+  const serials = new Set(going.map((note) => note.serial));
+  setTimeout(
+    () => setToastNotes(toastNotes.filter((note) => !(note.closing && serials.has(note.serial)))),
+    TOAST_LEAVE,
+  );
+}
+
+/**
+ * Shows a note at the foot of the window, through the one Toaster on the page, and answers its id. toast.dismiss(id)
+ * closes it, or every note when given no id.
+ */
+export const toast = Object.assign(showToast, {
+  dismiss: (id?: string) => closeToasts((note) => id === undefined || note.id === id),
+});
+
+interface ToastPlace {
+  at: number;
+  y: number;
+  scale: number;
+  height?: number;
+  behind: boolean;
+  gone: boolean;
+}
+
+function ToastItem({
+  note,
+  place,
+  paused,
+  closeLabel,
+  onSize,
+}: {
+  note: ToastNote;
+  place: ToastPlace;
+  paused: boolean;
+  closeLabel: string;
+  onSize: (id: string, height: number) => void;
+}) {
+  const content = useRef<HTMLDivElement>(null);
+  const [mounted, setMounted] = useState(false);
+  const [swipe, setSwipe] = useState(0);
+  const [swiping, setSwiping] = useState(false);
+  const from = useRef<number | null>(null);
+  const left = useRef(note.duration);
+
+  useLayoutEffect(() => {
+    const el = content.current;
+    if (!el) return;
+    const measure = () => onSize(note.id, el.offsetHeight);
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [note.id, onSize]);
+
+  // Drawn once where it starts, below, then let go to where it belongs, so it rises in.
+  useEffect(() => {
+    let second = 0;
+    const first = requestAnimationFrame(() => {
+      second = requestAnimationFrame(() => setMounted(true));
+    });
+    return () => {
+      cancelAnimationFrame(first);
+      cancelAnimationFrame(second);
+    };
+  }, []);
+
+  useEffect(() => {
+    left.current = note.duration;
+  }, [note.serial, note.duration]);
+  useEffect(() => {
+    if (paused || note.closing || !Number.isFinite(note.duration)) return;
+    const began = Date.now();
+    const timer = setTimeout(() => toast.dismiss(note.id), Math.max(0, left.current));
+    return () => {
+      clearTimeout(timer);
+      left.current -= Date.now() - began;
+    };
+  }, [paused, note.closing, note.duration, note.id, note.serial]);
+
+  const endSwipe = (keep: boolean) => {
+    from.current = null;
+    setSwiping(false);
+    if (keep) toast.dismiss(note.id);
+    else setSwipe(0);
+  };
+
+  return (
+    <li
+      data-toast-id={note.id}
+      className="kit-toast"
+      data-mounted={mounted}
+      data-state={note.closing ? 'closed' : 'open'}
+      data-behind={place.behind || undefined}
+      data-gone={place.gone || undefined}
+      inert={place.gone || undefined}
+      data-swiping={swiping || undefined}
+      style={
+        {
+          '--kit-toast-y': `${place.y}px`,
+          '--kit-toast-scale': place.scale,
+          '--kit-swipe': swipe ? `${swipe}px` : undefined,
+          height: place.height || undefined,
+          zIndex: 100 - place.at,
+        } as CSSProperties
+      }
+      onPointerDown={(event) => {
+        if (event.button !== 0 || (event.target as Element).closest('button, a')) return;
+        from.current = event.clientY;
+        setSwiping(true);
+        event.currentTarget.setPointerCapture(event.pointerId);
+      }}
+      onPointerMove={(event) => {
+        if (from.current !== null) setSwipe(Math.max(0, event.clientY - from.current));
+      }}
+      onPointerUp={() => {
+        if (from.current !== null) endSwipe(swipe > 45);
+      }}
+      onPointerCancel={() => {
+        if (from.current !== null) endSwipe(false);
+      }}
+    >
+      <div ref={content} className="kit-toast-content">
+        {note.tone && (
+          <span className="kit-toast-mark" data-tone={note.tone} aria-hidden>
+            {note.tone === 'done' ? <CheckGlyph /> : <BangGlyph />}
+          </span>
+        )}
+        <div className="kit-toast-words">
+          <p className="kit-toast-title">{note.words}</p>
+          {note.detail && <p className="kit-toast-detail">{note.detail}</p>}
+        </div>
+        <div className="kit-toast-keys">
+          {note.action && (
+            <Button
+              size="small"
+              onClick={() => {
+                note.action?.onPress();
+                toast.dismiss(note.id);
+              }}
+            >
+              {note.action.label}
+            </Button>
+          )}
+          <IconButton size="small" label={closeLabel} tip={false} onClick={() => toast.dismiss(note.id)}>
+            <CloseGlyph />
+          </IconButton>
+        </div>
+      </div>
+    </li>
+  );
+}
+
+export interface ToasterProps {
+  /** The name of the place the notes show, read out when the keyboard reaches it. */
+  label?: string;
+  closeLabel?: string;
+}
+
+/** Where toast() notes show. Put one on the page, once. */
+export function Toaster({ label = 'Notifications', closeLabel = 'Close' }: ToasterProps) {
+  const notes = useSyncExternalStore(
+    watchToasts,
+    () => toastNotes,
+    () => NO_NOTES,
+  );
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const [heights, setHeights] = useState<Record<string, number>>({});
+  const [polite, sayPolite] = useSay();
+  const [urgent, sayUrgent] = useSay();
+  const region = useRef<HTMLElement>(null);
+  const cameFrom = useRef<HTMLElement | null>(null);
+  const said = useRef(0);
+  const lastPlaces = useRef(new Map<string, ToastPlace>());
+  const dialogs = useSyncExternalStore(
+    watchDialogs,
+    () => dialogOrder,
+    () => NO_DIALOGS,
+  );
+  const frontDialog = dialogs[dialogs.length - 1];
+  const [host, setHost] = useState<HTMLElement | null>(null);
+
+  // A window open over the page makes the rest of it inert, notes and their live regions too: they show inside the
+  // window in front while there is one.
+  useLayoutEffect(() => {
+    const inWindow = frontDialog
+      ? document.querySelector<HTMLElement>(`[data-kit-dialog="${CSS.escape(frontDialog)}"]`)
+      : null;
+    setHost(inWindow ?? document.body);
+  }, [frontDialog]);
+
+  const living = notes.filter((note) => !note.closing);
+  const open = (hovered || focused) && living.length > 0;
+  const paused = open || hidden;
+  const blocking = living.some((note) => note.blocking);
+  const [shade, shadeLeaving] = useLeaving(blocking, 200);
+
+  const onSize = useCallback(
+    (id: string, height: number) => setHeights((all) => (all[id] === height ? all : { ...all, [id]: height })),
+    [],
+  );
+
+  useEffect(() => {
+    const read = () => setHidden(document.hidden);
+    document.addEventListener('visibilitychange', read);
+    return () => document.removeEventListener('visibilitychange', read);
+  }, []);
+
+  // Each new note is said once: a failure at once, the rest politely.
+  useEffect(() => {
+    const fresh = notes.filter((note) => !note.closing && note.serial > said.current);
+    if (!fresh.length) return;
+    said.current = Math.max(...fresh.map((note) => note.serial));
+    // Notes that come together are said together: one line set after another in the same moment is lost.
+    const lines = (failed: boolean) =>
+      [...fresh]
+        .reverse()
+        .filter((note) => (note.tone === 'failed') === failed)
+        .map((note) => (note.detail ? `${note.words}. ${note.detail}` : note.words))
+        .join('. ');
+    if (lines(true)) sayUrgent(lines(true));
+    if (lines(false)) sayPolite(lines(false));
+  }, [notes, sayPolite, sayUrgent]);
+
+  // A note that waits on a person closes with Escape, unless something nearer took the key first.
+  useEffect(() => {
+    if (!blocking) return;
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      closeToasts((note) => note.blocking);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [blocking]);
+
+  // A note that goes with the focus in it hands the focus on: to the next note, or back where it came from.
+  useLayoutEffect(() => {
+    const active = document.activeElement;
+    const going = notes.find(
+      (note) =>
+        note.closing && region.current?.querySelector(`[data-toast-id="${CSS.escape(note.id)}"]`)?.contains(active),
+    );
+    if (!going) return;
+    const next = notes
+      .filter((note) => !note.closing)
+      .map((note) => region.current?.querySelector<HTMLElement>(`[data-toast-id="${CSS.escape(note.id)}"] button`))
+      .find(Boolean);
+    const back = next ?? (cameFrom.current?.isConnected ? cameFrom.current : null);
+    if (back) back.focus({ preventScroll: true });
+    else setFocused(false);
+  }, [notes]);
+
+  const sizes = living.map((note) => heights[note.id] ?? 0);
+  const front = sizes[0] ?? 0;
+  const placeOf = (note: ToastNote): ToastPlace => {
+    const at = living.indexOf(note);
+    if (at < 0) return lastPlaces.current.get(note.id) ?? { at: 0, y: 0, scale: 1, behind: false, gone: false };
+    const own = heights[note.id];
+    const place: ToastPlace = open
+      ? {
+          at,
+          y: -(sizes.slice(0, at).reduce((sum, size) => sum + size, 0) + TOAST_GAP * at),
+          scale: 1,
+          height: own,
+          behind: false,
+          gone: at >= TOAST_SHOWN,
+        }
+      : {
+          at,
+          y: -TOAST_PEEK * at,
+          scale: 1 - 0.05 * at,
+          height: at > 0 && front ? front : own,
+          behind: at > 0,
+          gone: at >= TOAST_SHOWN,
+        };
+    lastPlaces.current.set(note.id, place);
+    return place;
+  };
+  const shownSizes = sizes.slice(0, TOAST_SHOWN);
+  const listHeight = open
+    ? shownSizes.reduce((sum, size) => sum + size, 0) + TOAST_GAP * Math.max(0, shownSizes.length - 1)
+    : front;
+
+  if (!host) return null;
+  return createPortal(
+    <>
+      {shade && (
+        <div
+          className="kit-toast-shade"
+          data-state={shadeLeaving ? 'closed' : 'open'}
+          aria-hidden
+          onClick={() => closeToasts((note) => note.blocking)}
+        />
+      )}
+      <section
+        ref={region}
+        className="kit-toaster"
+        aria-label={label}
+        onPointerEnter={(event) => {
+          if (event.pointerType === 'mouse') setHovered(true);
+        }}
+        onPointerLeave={() => setHovered(false)}
+        onFocus={(event) => {
+          const fromOutside = !region.current?.contains(event.relatedTarget as Node | null);
+          if (fromOutside) cameFrom.current = event.relatedTarget instanceof HTMLElement ? event.relatedTarget : null;
+          // Opened by the keyboard only: a tap that focuses a key on a phone must not stop the clocks for good.
+          if ((event.target as Element).matches(':focus-visible')) setFocused(true);
+        }}
+        onBlur={(event) => {
+          if (!region.current?.contains(event.relatedTarget as Node | null)) setFocused(false);
+        }}
+        onKeyDown={(event) => {
+          if (event.key !== 'Escape') return;
+          const id = (event.target as Element).closest('[data-toast-id]')?.getAttribute('data-toast-id');
+          if (!id) return;
+          event.preventDefault();
+          toast.dismiss(id);
+        }}
+      >
+        <ol className="kit-toast-list" data-open={open || undefined} style={{ height: listHeight }}>
+          {notes.map((note) => (
+            <ToastItem
+              key={note.id}
+              note={note}
+              place={placeOf(note)}
+              paused={paused}
+              closeLabel={closeLabel}
+              onSize={onSize}
+            />
+          ))}
+        </ol>
+        <span role="status" className="kit-sr">
+          {polite}
+        </span>
+        <span role="alert" className="kit-sr">
+          {urgent}
+        </span>
+      </section>
+    </>,
+    host,
+  );
+}
+
+/** How neighbours glide out of the way, and into a new order. */
+const SORT_GLIDE = { duration: 250, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' };
+/** How far a press on a grip moves before it becomes a drag. */
+const SORT_FROM = 4;
+/** How near the edge of what it scrolls in a drag starts to scroll it, and how fast at most, a frame. */
+const SORT_EDGE = 48;
+const SORT_SPEED = 16;
+
+/** The nearest box round a node that scrolls; null for the page. */
+function scrollParentOf(node: HTMLElement | null) {
+  for (let box = node?.parentElement; box && box !== document.body; box = box.parentElement) {
+    if (/auto|scroll/.test(getComputedStyle(box).overflowY) && box.scrollHeight > box.clientHeight) return box;
+  }
+  return null;
+}
+
+export interface SortMove {
+  id: string;
+  from: number;
+  to: number;
+}
+
+export interface SortWords {
+  grip: (label: string) => string;
+  hint: string;
+  picked: (label: string, at: number, of: number) => string;
+  over: (label: string, at: number, of: number) => string;
+  dropped: (label: string, at: number, of: number) => string;
+  back: (label: string, at: number, of: number) => string;
+  moved: (label: string, at: number, of: number) => string;
+  edge: (label: string, at: number, of: number) => string;
+}
+
+const SORT_WORDS: SortWords = {
+  grip: (label) => `Move ${label}`,
+  hint: 'Drag it, or press the arrow keys, Home or End.',
+  picked: (label, at, of) => `Picked up ${label}, position ${at} of ${of}.`,
+  over: (label, at, of) => `${label} is over position ${at} of ${of}.`,
+  dropped: (label, at, of) => `${label} dropped at position ${at} of ${of}.`,
+  back: (label, at, of) => `Move cancelled. ${label} is back at position ${at} of ${of}.`,
+  moved: (label, at, of) => `${label} moved to position ${at} of ${of}.`,
+  edge: (label, at, of) => `${label} is at position ${at} of ${of}.`,
+};
+
+/**
+ * Each row glides from where it stood into its new place whenever the order changes. snap() notes where every row
+ * stands on screen, a glide under way included: call it just before a move of your own, so a row caught mid-glide
+ * goes on from where it is. The row it names rides over the others on its way, then settles.
+ */
+function useGlide(list: RefObject<HTMLElement | null>, orderKey: string, calm: boolean) {
+  const tops = useRef(new Map<string, number>());
+  const lastKey = useRef(orderKey);
+  const running = useRef(new Map<string, Animation>());
+  const rider = useRef<string | null>(null);
+  const riding = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  const rowsOf = (node: HTMLElement) => Array.from(node.querySelectorAll<HTMLElement>(':scope > [data-sort-id]'));
+
+  const snap = (moving?: string) => {
+    const node = list.current;
+    if (!node) return;
+    const origin = node.getBoundingClientRect().top;
+    tops.current = new Map(
+      rowsOf(node).map((row) => [row.dataset.sortId ?? '', row.getBoundingClientRect().top - origin]),
+    );
+    rider.current = moving ?? null;
+  };
+
+  useEffect(() => () => clearTimeout(riding.current), []);
+
+  useLayoutEffect(() => {
+    const node = list.current;
+    if (!node) return;
+    const rows = rowsOf(node);
+    const changed = lastKey.current !== orderKey;
+    lastKey.current = orderKey;
+    if (changed && !calm) {
+      for (const row of rows) {
+        const id = row.dataset.sortId ?? '';
+        running.current.get(id)?.cancel();
+        running.current.delete(id);
+        const before = tops.current.get(id);
+        // offsetTop is where the row stands in the list, whatever glide or lift it is drawn with.
+        const shift = before === undefined ? 0 : before - row.offsetTop;
+        if (Math.abs(shift) < 0.5) continue;
+        const glide = row.animate([{ transform: `translateY(${shift}px)` }, { transform: 'none' }], SORT_GLIDE);
+        running.current.set(id, glide);
+      }
+      const moved = rows.find((row) => row.dataset.sortId === rider.current);
+      if (moved) {
+        clearTimeout(riding.current);
+        rows.forEach((row) => row.dataset.lifted === 'ride' && delete row.dataset.lifted);
+        moved.dataset.lifted = 'ride';
+        riding.current = setTimeout(() => {
+          if (moved.dataset.lifted === 'ride') delete moved.dataset.lifted;
+        }, SORT_GLIDE.duration);
+      }
+    }
+    rider.current = null;
+    // For a new order that comes from elsewhere, with no snap before it.
+    tops.current = new Map(rows.map((row) => [row.dataset.sortId ?? '', row.offsetTop]));
+  });
+
+  return snap;
+}
+
+interface SortDrag {
+  id: string;
+  grip: HTMLElement;
+  pressY: number;
+  pressTop: number;
+  clientY: number;
+  live: boolean;
+  from: number;
+  to: number;
+  rows: HTMLElement[];
+  tops: number[];
+  heights: number[];
+  step: number;
+  frame: number;
+  scroller: HTMLElement | null;
+  /** The pointer that pressed: a second finger neither moves nor drops the row. */
+  pointer: number;
+}
+
+export interface SortableListProps<T> {
+  items: readonly T[];
+  itemId: (item: T) => string;
+  /** The row's name, read out as it moves. */
+  itemLabel: (item: T) => string;
+  /** What a row shows, beside its grip. */
+  children: (item: T) => ReactNode;
+  /** The new order, and the move that made it. */
+  onReorder: (items: T[], move: SortMove) => void;
+  /** The list's name, read out. */
+  label: string;
+  /** While a new order saves: the grips stay, and do nothing. */
+  disabled?: boolean;
+  words?: Partial<SortWords>;
+  className?: string;
+}
+
+/** A list people put in order, by dragging a row's grip or with the arrow keys, Home and End on it. */
+export function SortableList<T>({
+  items,
+  itemId,
+  itemLabel,
+  children,
+  onReorder,
+  label,
+  disabled = false,
+  words,
+  className,
+}: SortableListProps<T>) {
+  const w = { ...SORT_WORDS, ...words };
+  const list = useRef<HTMLUListElement>(null);
+  const slot = useRef<HTMLDivElement>(null);
+  const hintId = `${useId()}-hint`;
+  const [told, say] = useSay();
+  const [dragging, setDragging] = useState<string | null>(null);
+  const refocus = useRef<string | null>(null);
+  const drag = useRef<SortDrag | null>(null);
+  const stop = useRef<() => void>(() => {});
+  const calm = useReducedMotion();
+  const ids = items.map(itemId);
+  const order = ids.join('\n');
+  const snap = useGlide(list, order, calm);
+  const latest = useRef({ items, ids, itemLabel, onReorder, w, calm, snap, say });
+  useLayoutEffect(() => {
+    latest.current = { items, ids, itemLabel, onReorder, w, calm, snap, say };
+  });
+
+  // React moves a row by taking it out of the page and back, which drops the focus: the moved grip takes it again.
+  useLayoutEffect(() => {
+    const id = refocus.current;
+    if (!id) return;
+    refocus.current = null;
+    list.current
+      ?.querySelector<HTMLElement>(`[data-sort-id="${CSS.escape(id)}"] .kit-sort-grip`)
+      ?.focus({ preventScroll: true });
+  }, [order]);
+
+  // Taken away mid-drag: the edge scroll and the grabbing hand go with it.
+  useEffect(
+    () => () => {
+      stop.current();
+      const now = drag.current;
+      drag.current = null;
+      if (!now) return;
+      cancelAnimationFrame(now.frame);
+      if (now.live) document.body.style.cursor = '';
+    },
+    [],
+  );
+
+  const move = (from: number, to: number) => {
+    const { items: now, ids: nowIds, onReorder: reorder } = latest.current;
+    const next = [...now];
+    const [item] = next.splice(from, 1);
+    next.splice(to, 0, item);
+    reorder(next, { id: nowIds[from], from, to });
+  };
+  const nameAt = (index: number) => latest.current.itemLabel(latest.current.items[index]);
+
+  const onGripKey = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    if (disabled || drag.current) return;
+    const last = ids.length - 1;
+    const to =
+      event.key === 'ArrowUp'
+        ? index - 1
+        : event.key === 'ArrowDown'
+          ? index + 1
+          : event.key === 'Home'
+            ? 0
+            : event.key === 'End'
+              ? last
+              : null;
+    if (to === null) return;
+    event.preventDefault();
+    const name = nameAt(index);
+    if (to < 0 || to > last || to === index) {
+      say(w.edge(name, index + 1, ids.length));
+      return;
+    }
+    refocus.current = ids[index];
+    snap(ids[index]);
+    move(index, to);
+    say(w.moved(name, to + 1, ids.length));
+  };
+
+  const listTop = () => list.current?.getBoundingClientRect().top ?? 0;
+
+  const place = () => {
+    const now = drag.current;
+    if (!now?.live) return;
+    const { rows, tops, heights, from, step } = now;
+    const dy = now.clientY - listTop() - (now.pressY - now.pressTop);
+    rows[from].style.transform = `translateY(${dy}px)`;
+    const middle = tops[from] + heights[from] / 2 + dy;
+    let to = from;
+    for (let i = from + 1; i < rows.length; i++) if (middle > tops[i] + heights[i] / 2) to = i;
+    for (let i = from - 1; i >= 0; i--) if (middle < tops[i] + heights[i] / 2) to = i;
+    rows.forEach((row, i) => {
+      if (i === from) return;
+      const shift = from < i && i <= to ? -step : to <= i && i < from ? step : 0;
+      row.style.transform = shift ? `translateY(${shift}px)` : '';
+    });
+    const landing = to > from ? tops[to] + heights[to] - heights[from] : tops[to];
+    if (slot.current) slot.current.style.transform = `translateY(${landing - tops[from]}px)`;
+    if (to !== now.to) {
+      now.to = to;
+      latest.current.say(latest.current.w.over(nameAt(from), to + 1, rows.length));
+    }
+  };
+
+  const scrollNearEdge = () => {
+    const now = drag.current;
+    if (!now?.live) return;
+    const box = now.scroller?.getBoundingClientRect();
+    const top = Math.max(box?.top ?? 0, 0);
+    const bottom = Math.min(box?.bottom ?? window.innerHeight, window.innerHeight);
+    const speed =
+      now.clientY < top + SORT_EDGE
+        ? -Math.min(SORT_SPEED, Math.ceil((top + SORT_EDGE - now.clientY) / 4))
+        : now.clientY > bottom - SORT_EDGE
+          ? Math.min(SORT_SPEED, Math.ceil((now.clientY - bottom + SORT_EDGE) / 4))
+          : 0;
+    if (speed) (now.scroller ?? window).scrollBy(0, speed);
+    now.frame = requestAnimationFrame(scrollNearEdge);
+  };
+
+  const lift = (now: SortDrag) => {
+    const rows = Array.from(list.current?.querySelectorAll<HTMLElement>(':scope > [data-sort-id]') ?? []);
+    const from = rows.findIndex((row) => row.dataset.sortId === now.id);
+    if (from < 0 || rows.length < 2) return false;
+    now.scroller = scrollParentOf(list.current);
+    const top = listTop();
+    const rects = rows.map((row) => row.getBoundingClientRect());
+    now.rows = rows;
+    now.tops = rects.map((rect) => rect.top - top);
+    now.heights = rects.map((rect) => rect.height);
+    now.step = from < rows.length - 1 ? now.tops[from + 1] - now.tops[from] : now.tops[from] - now.tops[from - 1];
+    now.from = from;
+    now.to = from;
+    now.live = true;
+    const glide = latest.current.calm ? '' : `transform ${SORT_GLIDE.duration}ms ${SORT_GLIDE.easing}`;
+    rows.forEach((row, i) => {
+      if (i !== from) row.style.transition = glide;
+    });
+    rows[from].dataset.lifted = 'drag';
+    const well = slot.current;
+    if (well) {
+      well.style.transition = 'none';
+      well.style.top = `${now.tops[from]}px`;
+      well.style.height = `${now.heights[from]}px`;
+      well.style.transform = '';
+      void well.offsetWidth;
+      well.style.transition = '';
+      well.dataset.shown = 'true';
+    }
+    document.body.style.cursor = 'grabbing';
+    setDragging(now.id);
+    latest.current.say(latest.current.w.picked(nameAt(from), from + 1, rows.length));
+    now.frame = requestAnimationFrame(scrollNearEdge);
+    return true;
+  };
+
+  const finish = (commit: boolean) => {
+    const now = drag.current;
+    stop.current();
+    drag.current = null;
+    if (!now?.live) return;
+    cancelAnimationFrame(now.frame);
+    document.body.style.cursor = '';
+    setDragging(null);
+    delete now.rows[now.from].dataset.lifted;
+    if (slot.current) delete slot.current.dataset.shown;
+    const { w: said, say: tell, ids: idsNow } = latest.current;
+    // The list may have changed under the drag: the rows are found again by id.
+    const from = idsNow.indexOf(now.id);
+    const landing = now.rows[now.to]?.dataset.sortId;
+    const to = landing === undefined ? -1 : idsNow.indexOf(landing);
+    const name = from >= 0 ? nameAt(from) : '';
+    if (document.activeElement === now.grip) refocus.current = now.id;
+    if (commit && from >= 0 && to >= 0 && to !== from) {
+      // Notes where every row stands now, so each glides from there into its new place.
+      latest.current.snap();
+      now.rows.forEach((row) => {
+        row.style.transition = '';
+        row.style.transform = '';
+      });
+      move(from, to);
+      tell(said.dropped(name, to + 1, idsNow.length));
+      return;
+    }
+    refocus.current = null;
+    const glide = latest.current.calm ? '' : `transform ${SORT_GLIDE.duration}ms ${SORT_GLIDE.easing}`;
+    now.rows.forEach((row) => {
+      row.style.transition = glide;
+      row.style.transform = '';
+    });
+    setTimeout(() => now.rows.forEach((row) => (row.style.transition = '')), SORT_GLIDE.duration);
+    if (from < 0) return;
+    tell(commit ? said.dropped(name, from + 1, idsNow.length) : said.back(name, from + 1, idsNow.length));
+  };
+
+  const start = (event: ReactPointerEvent<HTMLButtonElement>, id: string) => {
+    if (disabled || event.button !== 0 || drag.current) return;
+    const now: SortDrag = {
+      id,
+      grip: event.currentTarget,
+      pressY: event.clientY,
+      pressTop: listTop(),
+      clientY: event.clientY,
+      live: false,
+      from: 0,
+      to: 0,
+      rows: [],
+      tops: [],
+      heights: [],
+      step: 0,
+      frame: 0,
+      scroller: null,
+      pointer: event.pointerId,
+    };
+    drag.current = now;
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      // A pointer the browser no longer follows: the window still hears it move.
+    }
+    const onMove = (moveEvent: PointerEvent) => {
+      if (moveEvent.pointerId !== now.pointer) return;
+      now.clientY = moveEvent.clientY;
+      if (!now.live) {
+        if (Math.abs(moveEvent.clientY - now.pressY) < SORT_FROM) return;
+        if (!lift(now)) return finish(false);
+      }
+      moveEvent.preventDefault();
+      place();
+    };
+    const onUp = (upEvent: PointerEvent) => upEvent.pointerId === now.pointer && finish(true);
+    const onCancel = (cancelEvent: PointerEvent) => cancelEvent.pointerId === now.pointer && finish(false);
+    const onKey = (keyEvent: globalThis.KeyboardEvent) => {
+      if (keyEvent.key !== 'Escape' || !now.live) return;
+      // Only the drag ends: a window or menu round the list stays open.
+      keyEvent.preventDefault();
+      keyEvent.stopPropagation();
+      finish(false);
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onCancel);
+    window.addEventListener('keydown', onKey, true);
+    window.addEventListener('scroll', place, { capture: true, passive: true });
+    stop.current = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onCancel);
+      window.removeEventListener('keydown', onKey, true);
+      window.removeEventListener('scroll', place, { capture: true });
+      stop.current = () => {};
+    };
+  };
+
+  return (
+    <div className={cx('kit-sort', className)} data-dragging={dragging ? 'true' : undefined}>
+      <div ref={slot} className="kit-sort-slot" aria-hidden />
+      <ul ref={list} className="kit-sort-list" aria-label={label}>
+        {items.map((item, index) => {
+          const id = ids[index];
+          return (
+            <li key={id} data-sort-id={id} className="kit-sort-row">
+              <button
+                type="button"
+                className="kit-icon-button kit-sort-grip"
+                aria-label={w.grip(itemLabel(item))}
+                aria-describedby={hintId}
+                aria-disabled={disabled || undefined}
+                onKeyDown={(event) => onGripKey(event, index)}
+                onPointerDown={(event) => start(event, id)}
+              >
+                <GripGlyph />
+              </button>
+              <div className="kit-sort-body">{children(item)}</div>
+            </li>
+          );
+        })}
+      </ul>
+      <span id={hintId} hidden>
+        {w.hint}
+      </span>
+      <span role="status" className="kit-sr">
+        {told}
+      </span>
+    </div>
+  );
+}
+
+export interface PickedBarWords {
+  /** The count, as the bar shows it and a screen reader hears it. */
+  picked: (count: number) => string;
+  clear: string;
+  /** The bar's name. */
+  label: string;
+  /** Said when the last one is unpicked. */
+  none: string;
+}
+
+const PICKED_WORDS: PickedBarWords = {
+  picked: (count) => `${count} picked`,
+  clear: 'Unpick all',
+  label: 'Picked',
+  none: 'Nothing picked',
+};
+
+export interface PickedBarProps {
+  /** How many rows are picked. The bar shows from one. */
+  count: number;
+  onClear: () => void;
+  /** The keys for what is picked: small keys, the one that deletes last. */
+  children?: ReactNode;
+  words?: Partial<PickedBarWords>;
+  className?: string;
+}
+
+/**
+ * The bar for what is picked in a list. Put it after the list, inside the box the list scrolls in: it stands at the
+ * foot of that box while there is something picked.
+ */
+export function PickedBar({ count, onClear, children, words, className }: PickedBarProps) {
+  const w = { ...PICKED_WORDS, ...words };
+  const [last, setLast] = useState(count);
+  if (count > 0 && count !== last) setLast(count);
+  const [mounted, leaving] = useLeaving(count > 0, 200);
+  const bar = useRef<HTMLDivElement>(null);
+  const dock = useRef<HTMLDivElement>(null);
+  const cameFrom = useRef<HTMLElement | null>(null);
+  const [told, say] = useSay();
+  const said = useRef(count);
+  const wordsNow = useRef(w);
+  wordsNow.current = w;
+
+  useEffect(() => {
+    if (said.current === count) return;
+    said.current = count;
+    say(count > 0 ? wordsNow.current.picked(count) : wordsNow.current.none);
+  }, [count, say]);
+
+  // The keyboard was in the bar as it went: it goes back to where it came from, or, if that went too, to the list.
+  useLayoutEffect(() => {
+    if (!leaving || !bar.current?.contains(document.activeElement)) return;
+    const back = cameFrom.current?.isConnected
+      ? cameFrom.current
+      : Array.from(dock.current?.parentElement?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? []).find(
+          (el) => !dock.current?.contains(el),
+        );
+    back?.focus({ preventScroll: true });
+  }, [leaving]);
+
+  return (
+    <div ref={dock} className="kit-picked-dock">
+      <span role="status" className="kit-sr">
+        {told}
+      </span>
+      {mounted && (
+        <div
+          ref={bar}
+          role="group"
+          aria-label={w.label}
+          className={cx('kit-picked', className)}
+          data-state={leaving ? 'closed' : 'open'}
+          inert={leaving || undefined}
+          onFocus={(event) => {
+            if (!bar.current?.contains(event.relatedTarget as Node | null)) {
+              cameFrom.current = event.relatedTarget instanceof HTMLElement ? event.relatedTarget : null;
+            }
+          }}
+        >
+          <span className="kit-picked-count">
+            <RollingNumber value={w.picked(last)} />
+          </span>
+          {children && <span className="kit-picked-keys">{children}</span>}
+          <span className="kit-picked-line" aria-hidden />
+          <IconButton size="small" label={w.clear} onClick={onClear}>
+            <CloseGlyph />
+          </IconButton>
+        </div>
+      )}
+    </div>
+  );
 }

@@ -895,8 +895,12 @@
   pointer-events: none;
   animation: dt-bar-out 200ms ease-in forwards;
 }
-/* The bar eases to the width of what it says. A little padding keeps the rings of its keys in view. */
+/*
+  The bar eases to the width of what it says. A little padding keeps the rings of its keys in view; the width set on
+  it is the words' own, so the padding goes outside it, whatever box sizing the page sets.
+*/
 .dt-bar-room {
+  box-sizing: content-box;
   display: flex;
   align-items: center;
   margin: -4px;

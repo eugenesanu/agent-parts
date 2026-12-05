@@ -205,11 +205,11 @@ const ChatFormDemo = dynamic(
 const PickTimeDemo = dynamic(
   loader('pick-a-time', () => import('@/parts/pick-time/demo').then((mod) => mod.PickTimeDemo)),
 );
-const RecordCardDemo = dynamic(
-  loader('record-card', () => import('@/parts/record-card/demo').then((mod) => mod.RecordCardDemo)),
-);
 const OrderSummaryDemo = dynamic(
   loader('order-summary', () => import('@/parts/order-summary/demo').then((mod) => mod.OrderSummaryDemo)),
+);
+const RecordCardDemo = dynamic(
+  loader('record-card', () => import('@/parts/record-card/demo').then((mod) => mod.RecordCardDemo)),
 );
 const GenImagesDemo = dynamic(
   loader('generated-images', () => import('@/parts/gen-images/demo').then((mod) => mod.GenImagesDemo)),
@@ -1492,17 +1492,14 @@ export const PARTS: Record<string, Part> = {
     does: [
       'Hold the mic to talk, let go to stop. A quick tap keeps it listening hands-free until you tap again.',
       'While held, slide left to throw the take away: past the line the hint turns into a bin and the words dim. Slide up to the lock to keep it listening with no hand on it.',
-      'Draws your voice along the box’s bottom edge, in a slow drift of soft colour, or as a wave in the bar beside the keys.',
+      'Draws your voice along the box’s bottom edge, in a slow drift of soft colour, from the loudness your app hands it.',
       'Lands the words in the box one by one as they are said. The last few, still being guessed, stay grey and may change before they settle.',
       'Never sends by itself. When you let go, the caret waits at the end of the words, so you can fix one before you send.',
+      'Send while it listens stops first and waits for the last words to settle, so it never sends a word speech was still unsure of.',
       'Keeps the mic and Send in their places in every state. Only the mic’s face changes: a square once it listens hands-free.',
       'Works from the keyboard: hold Space on the mic to talk, Escape while held to discard, the up arrow to keep it on, Escape when hands-free to stop. A screen reader presses once to start and once to stop.',
     ],
-    variants: [
-      { id: 'inline', label: 'Inline' },
-      { id: 'edge', label: 'Edge' },
-    ],
-    tile: { view: 'listening', auto: 'talk', variant: 'edge' },
+    tile: { view: 'listening', auto: 'talk' },
   },
   'heard-it-right': {
     name: 'Heard it right?',
@@ -1523,11 +1520,12 @@ export const PARTS: Record<string, Part> = {
       'Lands the words in the person’s bubble one by one as they are heard, with their voice as a wave under it.',
       'Marks only the words it is not sure of, with a dotted amber line. Everything it is sure of stays plain.',
       'One press on a marked word opens a small card right under it: the two ways it could have heard it, at the same weight, and a pencil to type another.',
-      'The card also holds just that bit of the recording, to hear it again before choosing.',
+      'When the app can play the recording, the card also holds just that bit of it, lit from left to right as it plays, to hear it again before choosing.',
       'Picking swaps the word in place: only that word moves, and the line under it goes.',
-      'The key to go ahead is never switched off. Pressed while words still wait, it opens the first of them.',
+      'The key to go ahead is never switched off. Pressed while words still wait, it opens the first of them; pressed once all are settled, it acts once, so a double tap never books twice.',
       'Counts what is left beside the key, rolling only the digit, and lights the key once nothing is.',
       'A screen reader hears each marked word with what else it could be: “50, not sure, also heard 15”.',
+      'Leaves the agent’s own lines to the app: it places the one that asks between the bubble and the key, and can hold the key back until that line is out.',
     ],
     tile: { view: 'unsure', auto: 'fix' },
   },
@@ -1555,7 +1553,7 @@ export const PARTS: Record<string, Part> = {
       'Shows the line in progress: the person’s words land whole, the agent’s are typed in step with its voice. The line before steps back, smaller and faint.',
       'Lets the person cut in. The agent stops mid-sentence, its line ends on a dash where it was cut, and the rest is never shown.',
       'Keeps Mute and End the same size and in the same place for the whole call. Muted, the key stays lit and says Unmute.',
-      'Takes the voice’s loudness from your app once a frame, so a real microphone drives the bars.',
+      'Takes each voice’s loudness from your app once a frame, the person’s microphone and the agent’s own audio, so real sound drives the bars. Without it the bars stay flat, never a made-up wave.',
     ],
     tile: { view: 'speaking', auto: 'interrupt', scale: 0.8, wide: 420 },
   },
@@ -1570,7 +1568,9 @@ export const PARTS: Record<string, Part> = {
       { id: 'listening', label: 'Listening' },
       { id: 'heard-yes', label: 'Heard yes' },
       { id: 'held', label: 'Heard no' },
+      { id: 'sending', label: 'Sending' },
       { id: 'sent', label: 'Sent' },
+      { id: 'failed', label: 'Failed' },
       { id: 'cancelled', label: 'Not sent' },
     ],
     autos: ['confirm', 'cancel', 'no'],
@@ -1584,7 +1584,8 @@ export const PARTS: Record<string, Part> = {
       'A spoken yes lights Send and says why nothing happened yet: voice never sends money on its own.',
       'A spoken no or wait holds it, and the keys stay as they were.',
       '“Say it again” reads the action once more, as often as you like.',
-      'Tapped, the pressed key takes the row, then what was done takes its place with the time.',
+      'Tapped, the keys give way to what is being done, then to what was done, with the time. If it fails, the keys come back with the reason, and a tap tries again.',
+      'Takes from your app how far the agent’s voice has read, and each voice’s loudness once a frame, so the facts land and the bars move with the real voices.',
     ],
     tile: { view: 'heard-yes', auto: 'confirm' },
   },
@@ -1605,13 +1606,15 @@ export const PARTS: Record<string, Part> = {
     useWhen:
       'An agent answers calls and a person watches over several at once: support, billing, bookings. Most calls need nobody, but when one asks for more than the agent may give, the person must step in at once, in the same place every time, while the caller keeps hearing someone.',
     does: [
-      'Shows the call as it is said: the agent’s words typed in step with its voice, the caller’s landing one at a time, the newest at the foot.',
-      'Draws whoever talks as a small voice under the transcript, with their name: the agent in grey, the caller and you in white.',
+      'Shows the call as it is said: the agent’s words typed in step with its voice, the caller’s landing one at a time, the newest at the foot. Scroll up to read back, and it stays put until you return to the foot.',
+      'Keeps a small live meter in the pill that rises while anyone on the call talks, and rests while nobody does.',
       'Says in one line when the call goes past the agent’s limit, with a ring mark, and turns the key white. Nothing else on the card is amber.',
-      'Takes over with one press or T, at any moment, flagged or not. The agent tells the caller a colleague is coming, then you are on.',
+      'Takes over with one press or T, at any moment, flagged or not. The agent tells the caller a colleague is coming, then you are on. A press within 400ms of the last is ignored, so a double click never takes over and hands straight back.',
       'Marks each hand-over in the transcript with the time, so the record says who spoke when.',
+      'Gives a screen reader each line once, when it is final (all of it shown, unless your app says otherwise), so live speech recognition is never read out word by word.',
       'Keeps one key in one place: it turns from Take over into Hand back, and its width never changes.',
-      'Takes the voice’s loudness from your app once a frame, so your own microphone drives the bars once you are on.',
+      'Prints T on the key as a key cap, on screens with a keyboard. One key as wide as the card, so there is nothing else at the foot.',
+      'Takes the voice’s loudness from your app once a frame, so the call’s own audio drives the meter. Without it the meter stands still: it never makes up a voice.',
     ],
     tile: { view: 'flagged', auto: 'take', scale: 0.85, wide: 460 },
   },
@@ -1631,9 +1634,10 @@ export const PARTS: Record<string, Part> = {
     useWhen:
       'An agent answers calls on its own, for support, bookings or billing, and a person reads them afterwards. A summary alone asks them to trust it. Here each line can be checked against the call with one press, and the one thing the agent could not decide comes first.',
     does: [
-      'Draws the whole call as one strip: the caller’s voice in white, the agent’s in grey, silences as dots. Marks above it show where the ask and each action happened.',
+      'Draws the whole call as one strip from your recording’s loudness: the caller’s voice in white, the agent’s in grey, silences as dots. With no loudness given, each turn is level bars, never a made-up voice. Marks above it show where the ask and each action happened.',
       'Puts what waits for a person first, with two keys of the same weight. The pressed one takes the row, then the row settles into a record: “Refunded €340.00 to Maya”, “By you at 14:20”.',
-      'Gives every line its time in the call. A press plays that moment: the rest of the strip steps back, what has been heard lights, and a quoted line lights word by word.',
+      'Gives every line its own stretch of the call, and the whole row plays it: press “Refund €340.00 to Maya” to hear the moment it was asked for, and press again to pause. The rest of the strip steps back, what has been heard lights, and a quoted line lights word by word.',
+      'Keeps the stretches the card points at bright on the strip and lets the rest of the call step back.',
       'Keeps Undo beside what can still be taken back, and folds it away once used.',
       'The strip is a slider: Space plays and pauses, the arrows move 5 seconds, Home and End jump. The marks answer the pointer only, since each row’s time does the same from the keyboard.',
     ],
@@ -1707,6 +1711,7 @@ export const PARTS: Record<string, Part> = {
     useWhen: 'People hand an agent tools, colleagues and files while they write, without leaving the sentence.',
     does: [
       'Opens a menu from a “/” or “@” that starts a word, hung beside it and grown from its corner.',
+      'Draws a command’s chip in violet, apart from people and files. Rest the pointer on it, in the box or in a sent message, and a small card says what the command does.',
       'Narrows as you type, and lights the letters you typed in each name.',
       'Groups “@” into People and Files. Past five rows it scrolls, its foot fading only while there is more.',
       'Turns what you pick into a chip in the text, with the caret after it and a space.',
@@ -1906,32 +1911,6 @@ export const PARTS: Record<string, Part> = {
     ],
     tile: { view: 'picked', auto: 'book', variant: 'card', top: true, whole: true, scale: 0.86, wide: 440 },
   },
-  'record-card': {
-    name: 'Record card',
-    blurb:
-      'The agent found a record in another system and shows it as facts, with quick actions. Every action says which system it lands in, and the card says when its data was read.',
-    Demo: RecordCardDemo,
-    states: [
-      { id: 'card', label: 'Record' },
-      { id: 'logging', label: 'Logging a call' },
-      { id: 'logged', label: 'Logged' },
-      { id: 'stale', label: 'Stale' },
-    ],
-    autos: ['log', 'refresh'],
-    useWhen:
-      'The agent looked something up in a system the person also works in, a customer, a deal, a ticket, and the next step is often a small write back to that system.',
-    does: [
-      'Shows the record as label and value rows, the same as every Results card, with the money and dates as the app writes them.',
-      'Gives one small amber mark to the one thing waiting on someone: “1 overdue” beside the open invoices.',
-      'Says under the facts where they came from and when they were read: “From your CRM · read 2 min ago”.',
-      'Names the system on every action: “Open in CRM”, and the call’s note is saved with “Save to CRM”.',
-      'Log a call folds out a one-line note under the keys and puts the keyboard in it. Escape closes it.',
-      'Saved, the note folds away and Last contact reads “Just now · call”, rising 5px, with a green check.',
-      'Once the record is stale, the quiet refresh icon grows into a white Refresh key in the same place.',
-      'Read again, a band passes once over every value, row after row, and the line says “read just now”.',
-    ],
-    tile: { view: 'stale', auto: 'refresh', variant: 'card', top: true, scale: 0.86, wide: 440 },
-  },
   'order-summary': {
     name: 'Order summary',
     blurb:
@@ -1959,6 +1938,32 @@ export const PARTS: Record<string, Part> = {
       'The counts move with the arrow keys; a screen reader hears each change once, with the new total.',
     ],
     tile: { view: 'review', auto: 'pay', variant: 'card', scale: 0.65, wide: 440 },
+  },
+  'record-card': {
+    name: 'Record card',
+    blurb:
+      'The agent found a record in another system and shows it as facts, with quick actions. Every action says which system it lands in, and the card says when its data was read.',
+    Demo: RecordCardDemo,
+    states: [
+      { id: 'card', label: 'Record' },
+      { id: 'logging', label: 'Logging a call' },
+      { id: 'logged', label: 'Logged' },
+      { id: 'stale', label: 'Stale' },
+    ],
+    autos: ['log', 'refresh'],
+    useWhen:
+      'The agent looked something up in a system the person also works in, a customer, a deal, a ticket, and the next step is often a small write back to that system.',
+    does: [
+      'Shows the record as label and value rows, the same as every Results card, with the money and dates as the app writes them.',
+      'Gives one small amber mark to the one thing waiting on someone: “1 overdue” beside the open invoices.',
+      'Says under the facts where they came from and when they were read: “From your CRM · read 2 min ago”.',
+      'Names the system on every action: “Open in CRM”, and the call’s note is saved with “Save to CRM”.',
+      'Log a call folds out a one-line note under the keys and puts the keyboard in it. Escape closes it.',
+      'Saved, the note folds away and Last contact reads “Just now · call”, rising 5px, with a green check.',
+      'Once the record is stale, the quiet refresh icon grows into a white Refresh key in the same place.',
+      'Read again, a band passes once over every value, row after row, and the line says “read just now”.',
+    ],
+    tile: { view: 'stale', auto: 'refresh', variant: 'card', top: true, scale: 0.86, wide: 440 },
   },
   'generated-images': {
     name: 'Generated images',

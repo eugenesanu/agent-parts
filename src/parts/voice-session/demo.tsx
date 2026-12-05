@@ -2,25 +2,58 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { VoiceSession, speechLevel, type VoiceLine, type VoicePhase } from './voice-session';
+import { VoiceSession, type VoiceLine, type VoicePhase } from './voice-session';
+
+const hash = (n: number) => {
+  const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return x - Math.floor(x);
+};
+const noise = (t: number) => {
+  const whole = Math.floor(t);
+  const part = t - whole;
+  const ease = part * part * (3 - 2 * part);
+  return hash(whole) * (1 - ease) + hash(whole + 1) * ease;
+};
+
+/** A made-up voice, from 0 to 1: syllables, louder and softer words, and short pauses. */
+function speechLevel(seconds: number) {
+  const syllable = Math.abs(Math.sin(seconds * 8.6 + noise(seconds * 2) * 3)) ** 0.6;
+  const phrase = 0.35 + 0.65 * noise(seconds * 1.6 + 7);
+  const pause = noise(seconds * 0.9 + 3) < 0.22 ? 0.12 : 1;
+  return Math.min(1, 0.06 + 0.9 * syllable * phrase * pause);
+}
+
+/** The made-up voice drawn across the 32 bars of a still picture. */
+const shape = (from: number) => Array.from({ length: 32 }, (_, index) => speechLevel(from + index * 0.075));
+const AGENT_SHAPE = shape(3.1);
+const YOUR_SHAPE = shape(8.4);
+/** A still picture of each state that has a voice. A cut-in shows the agent, then the person from bar 18 on. */
+const STILL_LEVELS: Record<string, number[]> = {
+  listening: YOUR_SHAPE,
+  speaking: AGENT_SHAPE,
+  interrupted: [...AGENT_SHAPE.slice(0, 18), ...YOUR_SHAPE.slice(18)],
+};
 
 const TITLE = 'Billing agent';
 
-const GREETING: VoiceLine = { from: 'agent', text: 'Hi, this is Billing. What can I help with?' };
-const ASK: VoiceLine = { from: 'you', text: 'Why was I charged twice this month?' };
+const GREETING: VoiceLine = { id: 'greeting', from: 'agent', text: 'Hi, this is Billing. What can I help with?' };
+const ASK: VoiceLine = { id: 'ask', from: 'you', text: 'Why was I charged twice this month?' };
 const ANSWER: VoiceLine = {
+  id: 'answer',
   from: 'agent',
   text: 'I see two charges of €48.00 on the 2nd. The second is a duplicate, so I’ve asked for it back.',
 };
-const NEXT: VoiceLine = { from: 'you', text: 'And when is my next invoice?' };
+const NEXT: VoiceLine = { id: 'next', from: 'you', text: 'And when is my next invoice?' };
 const LONG: VoiceLine = {
+  id: 'long',
   from: 'agent',
   text: 'On 3 January. It includes the annual plan you moved to last week, which comes to €480.00.',
 };
 /** Where the person cuts in: after "the annual plan". */
 const CUT_AT = LONG.text.indexOf(' you moved');
-const CUT_IN: VoiceLine = { from: 'you', text: 'Wait, I never moved to annual.' };
+const CUT_IN: VoiceLine = { id: 'cut-in', from: 'you', text: 'Wait, I never moved to annual.' };
 const FIX: VoiceLine = {
+  id: 'fix',
   from: 'agent',
   text: 'You’re right, sorry. You’re still on monthly, so nothing changes on 3 January.',
 };
@@ -167,7 +200,8 @@ export function VoiceSessionDemo({
           then();
           return;
         }
-        put({ ...now.current, line: { ...line, said: stops[index] } });
+        // The last step hands in the whole line, with no count: that is when a screen reader reads it.
+        put({ ...now.current, line: stops[index] < line.text.length ? { ...line, said: stops[index] } : line });
         index += 1;
         later(every, step);
       };
@@ -254,7 +288,7 @@ export function VoiceSessionDemo({
     clear();
     put(first);
     if (state) return clear;
-    film(auto ?? 'talk', first.phase === 'speaking' && first.line?.text === ANSWER.text);
+    film(auto ?? 'talk', first.phase === 'speaking' && first.line?.id === ANSWER.id);
     return clear;
   }, [first, state, nonce, auto, clear, put, film]);
 
@@ -275,12 +309,11 @@ export function VoiceSessionDemo({
   }, [closeMicrophone]);
 
   const level = useCallback(() => {
-    const at = now.current;
     const seconds = performance.now() / 1000;
-    if (at.phase === 'speaking') return speechLevel(seconds);
     if (microphone.current) return microphone.current.read();
     return talking.current ? speechLevel(seconds + 11) : 0.02 + 0.02 * Math.sin(seconds * 2.3);
   }, []);
+  const agentLevel = useCallback(() => speechLevel(performance.now() / 1000), []);
 
   const mute = (muted: boolean) => {
     put({ ...now.current, muted });
@@ -318,10 +351,12 @@ export function VoiceSessionDemo({
       line={frame.line}
       previous={frame.previous}
       level={level}
+      agentLevel={agentLevel}
       onMute={mute}
       onEnd={end}
       onRestart={restart}
       still={Boolean(state) && frozen}
+      stillLevels={STILL_LEVELS[view]}
     />
   );
 }

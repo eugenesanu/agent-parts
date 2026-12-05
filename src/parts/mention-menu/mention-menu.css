@@ -1,8 +1,12 @@
-.mm {
+.mm,
+.mm-text {
   --mm-text: #f2f2f2;
   --mm-soft: rgba(214, 214, 214, 0.62);
   --mm-faint: rgba(255, 255, 255, 0.5);
   --mm-hair: rgba(255, 255, 255, 0.09);
+  /* A command, a tool the person hands the agent, is violet: its words stand at 7 to 1 on its own tint. */
+  --mm-command: #a58bff;
+  --mm-command-words: #cbbcff;
   /* What arrives or settles: fast off the mark, then a long soft landing. */
   --mm-out: var(--kit-quint);
 
@@ -119,10 +123,103 @@
   margin-right: -1px;
   padding-right: 1px;
 }
+.mm-chip[data-kind='command'] {
+  background-color: rgba(165, 139, 255, 0.18);
+  color: var(--mm-command-words);
+}
 /* Backspace beside a chip lights it first; the next Backspace takes it out whole. */
 .mm-chip[data-lit='true'] {
   background-color: rgba(255, 255, 255, 0.2);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32);
+}
+.mm-chip[data-kind='command'][data-lit='true'] {
+  background-color: rgba(165, 139, 255, 0.3);
+  box-shadow: inset 0 0 0 1px rgba(165, 139, 255, 0.55);
+  color: #ddd3ff;
+}
+
+/* A sent message's chips: the same tiles, and a command's chip opens what it does. */
+.mm-text .mm-chip {
+  animation: none;
+}
+.mm-text .mm-chip[data-kind='command'] {
+  position: relative;
+  cursor: default;
+  outline: none;
+}
+.mm-text .mm-chip[data-kind='command']:focus-visible {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.5);
+}
+
+/* What a command does: a small card over its chip, after the pointer rests there, at once for the keyboard. */
+.mm-peek {
+  position: absolute;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 260px;
+  padding: 8px 14px 8px 8px;
+  border-radius: 12px;
+  background: #0c0c0c;
+  box-shadow:
+    0 0 0 1px #3a3a3a,
+    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  color: var(--mm-text);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 18px;
+  text-align: left;
+  white-space: normal;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.95);
+  transform-origin: 12px 100%;
+  transition:
+    opacity 120ms ease-in,
+    transform 120ms ease-in;
+}
+.mm-chip > .mm-peek {
+  bottom: calc(100% + 8px);
+  left: -6px;
+}
+.mm-peek[data-open='true'],
+.mm-chip:focus-visible > .mm-peek {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 150ms var(--kit-select) var(--kit-tip-wait, 400ms),
+    transform 150ms var(--kit-select) var(--kit-tip-wait, 400ms);
+}
+.mm-chip:focus-visible > .mm-peek {
+  transition-delay: 0ms;
+}
+@media (hover: hover) and (pointer: fine) {
+  .mm-chip:hover > .mm-peek {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 150ms var(--kit-select) var(--kit-tip-wait, 400ms),
+      transform 150ms var(--kit-select) var(--kit-tip-wait, 400ms);
+  }
+}
+.mm-peek .mm-mark {
+  display: grid;
+}
+.mm-peek-words {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.mm-peek-name {
+  color: var(--mm-text);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.mm-peek-hint {
+  color: var(--mm-soft);
 }
 
 /* Send, under the text at the right ---------------------------------------- */
@@ -321,6 +418,11 @@
   width: 16px;
   height: 16px;
 }
+/* A command's own mark, in the popover over its chip. */
+.mm-mark[data-kind='command'] {
+  background: rgba(165, 139, 255, 0.16);
+  color: var(--mm-command-words);
+}
 /* A person: their initials on a round disc. */
 .mm-mark[data-round='true'] {
   border-radius: 50%;
@@ -506,6 +608,8 @@
 }
 /* Reduced motion takes the movement away, not the waits that mean something: a name still waits for a resting pointer. */
 @media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) {
+  .mm-peek[data-open='true'],
+  .mm-chip:hover > .mm-peek,
   .mm-send:hover::after {
     transition-delay: var(--kit-tip-wait, 400ms) !important;
   }

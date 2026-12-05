@@ -5,6 +5,7 @@
   --rb-faint: rgba(255, 255, 255, 0.5);
   --rb-hair: rgba(255, 255, 255, 0.07);
   --rb-green: #6ee7a0;
+  --rb-red: #ff8a7e;
   /* What arrives or settles: fast off the mark, then a long soft landing. */
   --rb-out: var(--kit-quint);
   /* Room that opens or closes. */
@@ -41,23 +42,6 @@
 }
 .rb-unsaid {
   opacity: 0;
-}
-.rb-caret {
-  position: relative;
-  display: inline-block;
-  width: 0;
-  height: 1.1em;
-  vertical-align: -0.18em;
-}
-.rb-caret::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 1px;
-  width: 1.5px;
-  border-radius: 1px;
-  background: currentColor;
 }
 
 /* The facts. The labels stand from the start; each value lands as the agent names it. */
@@ -102,9 +86,11 @@
     opacity 320ms var(--rb-out),
     transform 340ms var(--rb-out);
 }
+/* Only the landing moves: a value not said yet, such as one in a corrected line, is hidden at once. */
 .rb-fact dd[data-said='false'] {
   opacity: 0;
   transform: translateY(4px);
+  transition: none;
 }
 
 /* Who has the floor ---------------------------------------------------------------------------------------- */
@@ -138,21 +124,28 @@
 .rb-caption {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
   color: var(--rb-soft);
   font-size: 13.5px;
   line-height: 20px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .rb-caption-in {
-  display: inline-block;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   animation: rb-tick 320ms var(--rb-out) backwards;
 }
-/* What the person said, word by word as it is heard. */
+/* What the person said, word by word as it is heard. A long answer is cut at its start, so the newest words stay in
+   view: the box runs right to left, so the cut and the ellipsis fall on the left, and the words inside run as usual. */
 .rb-heard {
+  direction: rtl;
   color: var(--rb-text);
   font-weight: 500;
+  text-align: left;
+}
+.rb-heard-in {
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 .rb-w {
   display: inline-block;
@@ -253,11 +246,12 @@
   grid-template-rows: 1fr;
   transition-duration: 440ms;
 }
-/* The 6px of room at the sides and the foot keep the keys' focus ring and shadow inside the clip. */
+/* Room at the sides and the foot keeps the keys' focus ring and shadow inside the clip. The foot needs 12px: the line
+   under the keys hangs 6px into it. */
 .rb-fold-in {
   min-height: 0;
-  margin: 0 -6px -6px;
-  padding: 0 6px 6px;
+  margin: 0 -6px -12px;
+  padding: 0 6px 12px;
   overflow: hidden;
   opacity: 0;
   transform: translateY(6px);
@@ -275,13 +269,6 @@
 .rb-fold .rb-fold {
   margin-bottom: -6px;
 }
-/* Once a tap settles it, the line under the keys waits for the picked key to take the row, then goes with it. */
-.rb:is([data-state='sent'], [data-state='cancelled']) .rb-hint-fold {
-  transition-delay: 420ms;
-}
-.rb:is([data-state='sent'], [data-state='cancelled']) .rb-hint-fold > .rb-fold-in {
-  transition-delay: 420ms;
-}
 
 /* The keys, and what came of them, share one place ------------------------------------------------------- */
 
@@ -292,13 +279,30 @@
 .rb-act > * {
   grid-area: 1 / 1;
 }
+/* Once a tap answers, the keys fade and the room they leave closes round what is happening. Under 300px they stand
+   two high, so their room is taller than the line that takes their place. */
+.rb-keys-fold {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 440ms var(--rb-drawer);
+}
+.rb-keys-fold[data-open='false'] {
+  grid-template-rows: 0fr;
+  transition-duration: 320ms;
+}
+/* The 6px of room all round keep the keys' focus ring and shadow inside the clip. */
 .rb-keys {
   display: flex;
-  margin: 0 -4px;
-  transition: opacity 170ms var(--rb-leave) 460ms;
+  gap: 8px;
+  min-height: 0;
+  margin: -6px;
+  padding: 6px;
+  overflow: hidden;
+  transition: opacity 320ms var(--rb-out) 70ms;
 }
-.rb-keys[data-picked] {
+.rb-keys-fold[data-open='false'] > .rb-keys {
   opacity: 0;
+  transition: opacity 170ms var(--rb-leave);
 }
 
 /* Two raised keys at the same weight: the layout never pushes toward yes. */
@@ -309,7 +313,6 @@
   justify-content: center;
   min-width: 0;
   height: 40px;
-  margin: 0 4px;
   padding: 0 12px;
   overflow: hidden;
   border: 0;
@@ -333,11 +336,7 @@
     background-color var(--rb-tint) ease,
     box-shadow var(--rb-tint) ease,
     color var(--rb-tint) ease,
-    opacity 160ms ease,
-    transform 160ms var(--rb-out),
-    flex-grow 460ms var(--rb-out),
-    margin 460ms var(--rb-out),
-    padding 460ms var(--rb-out);
+    transform 160ms var(--rb-out);
 }
 /* Lit white once a voice yes is heard: the send is one tap away, and still a tap. */
 .rb-key[data-main='true'] {
@@ -372,42 +371,45 @@
   outline: 2px solid rgba(255, 255, 255, 0.5);
   outline-offset: 2px;
 }
-/* The pressed key takes the whole row and the other folds away under it. */
-.rb-key[data-lost='true'] {
-  flex-grow: 0;
-  margin: 0;
-  padding: 0;
-  opacity: 0;
-}
 
-/* What came of it, in the keys' place once they have gone. */
+/* What is being done, then what came of it, in the keys' place. Each line rises in once what stood there has faded, and
+   fades out at once when the next takes its place. */
 .rb-outcome {
-  display: flex;
+  display: grid;
   align-items: center;
-  gap: 8px;
+  min-width: 0;
   height: 40px;
-  outline: none;
   font-weight: 500;
   pointer-events: none;
-  opacity: 0;
-  transform: translateY(6px);
-  transition:
-    opacity 140ms ease,
-    transform 140ms ease;
 }
-.rb-outcome[data-shown='true'] {
-  pointer-events: auto;
+.rb-swap {
+  display: flex;
+  grid-area: 1 / 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  opacity: 0;
+  transform: translateY(5px);
+  transition:
+    opacity 170ms var(--rb-leave),
+    transform 0s 170ms;
+}
+.rb-swap[data-on='true'] {
   opacity: 1;
   transform: none;
   transition:
-    opacity 320ms var(--rb-out) 560ms,
-    transform 440ms var(--rb-out) 560ms;
+    opacity 320ms var(--rb-out) 170ms,
+    transform 340ms var(--rb-out) 170ms;
 }
-.rb-outcome[data-tone='cancel'] {
+/* Held back, so a quick answer from the app never flashes it (HOLD_BACK in the script). */
+.rb-swap[data-tone='sending'][data-on='true'] {
+  transition-delay: 400ms;
+}
+.rb-swap[data-tone='cancelled'] {
   color: var(--rb-soft);
   font-weight: 400;
 }
-.rb-outcome svg {
+.rb-swap svg {
   flex-shrink: 0;
   width: 18px;
   height: 18px;
@@ -419,7 +421,19 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-dasharray: 14;
-  animation: rb-draw 380ms var(--rb-out) 680ms both;
+  animation: rb-draw 380ms var(--rb-out) 300ms both;
+}
+/* Working words: a band of light passes for as long as the app works, and stops once they fade. */
+.rb-working {
+  color: var(--rb-soft);
+}
+.rb-swap[data-on='true'] .rb-working {
+  background-image: linear-gradient(100deg, var(--rb-soft) 36%, #fff 50%, var(--rb-soft) 64%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: rb-shimmer 2200ms linear infinite;
 }
 
 /* Under the keys, once it has heard an answer aloud. */
@@ -432,6 +446,28 @@
   text-wrap: balance;
   animation: rb-tick 320ms var(--rb-out) backwards;
 }
+/* It did not go through: a "!" mark, and the words a step stronger than a hint. */
+.rb-hint[data-tone='failed'] {
+  color: var(--rb-soft);
+}
+/* The mark sits in the text before the first word, so it stays with the words when they wrap. */
+.rb-fail {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  margin-right: 6px;
+  vertical-align: top;
+}
+.rb-fail-disc {
+  fill: color-mix(in srgb, var(--rb-red) 17%, transparent);
+}
+.rb-fail-ink {
+  fill: none;
+  stroke: var(--rb-red);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 
 .rb-sr {
   position: absolute;
@@ -439,30 +475,17 @@
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
+  outline: none;
   white-space: nowrap;
 }
 
-/* A narrow card: the keys stand one over the other, and the one not pressed closes up. */
+/* A narrow card: the keys stand one over the other. */
 @container (max-width: 300px) {
   .rb-keys {
     flex-direction: column;
-    margin: -4px 0;
   }
   .rb-key {
     flex: none;
-    margin: 4px 0;
-    transition:
-      background-color 300ms ease,
-      box-shadow 300ms ease,
-      color 300ms ease,
-      opacity 160ms ease,
-      transform 160ms var(--rb-out),
-      height 460ms var(--rb-out),
-      margin 460ms var(--rb-out);
-  }
-  .rb-key[data-lost='true'] {
-    height: 0;
-    margin: 0;
   }
 }
 
@@ -484,6 +507,14 @@
     transform: translateY(4px);
   }
 }
+@keyframes rb-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
 @keyframes rb-draw {
   from {
     stroke-dashoffset: 14;
@@ -501,6 +532,10 @@
   animation: none !important;
   transition: none !important;
 }
+.rb[data-still='true'] .rb-working {
+  background: none;
+  color: var(--rb-soft);
+}
 
 @media (prefers-reduced-motion: reduce) {
   .rb,
@@ -513,8 +548,20 @@
     transition-duration: 1ms !important;
     transition-delay: 0ms !important;
   }
+  .rb-swap[data-on='true'] .rb-working {
+    background: none;
+    color: var(--rb-soft);
+  }
+  /* The line is not typed out: it stands whole while the voice says it. */
+  .rb-unsaid {
+    opacity: 1;
+  }
+  /* Reduced motion takes the movement away, not the waits that mean something: "Sending" is still held back. */
+  .rb-swap[data-tone='sending'][data-on='true'] {
+    transition-delay: 400ms !important;
+  }
 }
-/* Reduced motion takes the movement away, not the waits that mean something: a name still waits for a resting pointer. */
+/* A name still waits for a resting pointer. */
 @media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) {
   .rb-icon:hover::after {
     transition-delay: var(--kit-tip-wait, 400ms) !important;

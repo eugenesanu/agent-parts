@@ -2,12 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { ListenIn, speechLevel, type ListenItem, type ListenState, type Speaker } from './listen-in';
+import { ListenIn, type ListenItem, type ListenState, type Speaker } from './listen-in';
 
 type Line = Extract<ListenItem, { kind: 'line' }>;
 
 const CALLER = 'Maya Lindqvist';
-const ABOUT = 'Billing · refund';
+const ABOUT = 'Refund request';
 
 const line = (id: string, from: Speaker, text: string): Line => ({ id, kind: 'line', from, text });
 
@@ -45,7 +45,8 @@ interface Frame {
 }
 
 const START: Frame = { state: 'agent', seconds: 188, items: [], waiting: false };
-const part = (item: Line, upTo: number): Line => ({ ...item, said: upTo });
+/** A line still being said, as a card's still shows it. */
+const part = (item: Line, upTo: number): Line => ({ ...item, said: upTo, final: false });
 const mark = (id: string, which: 'joined' | 'back' | 'ended', at: number): ListenItem => ({
   id,
   kind: 'mark',
@@ -111,6 +112,25 @@ const fresh = (id: string) => `${id}-${(spoken += 1)}`;
 const wordEnds = (text: string) => [...text.matchAll(/\S+/g)].map((word) => (word.index ?? 0) + word[0].length);
 /** Every letter: the agent's words are typed in step with its voice. */
 const letters = (text: string) => Array.from({ length: text.length }, (_, index) => index + 1);
+
+const hash = (n: number) => {
+  const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return x - Math.floor(x);
+};
+const noise = (t: number) => {
+  const whole = Math.floor(t);
+  const step = t - whole;
+  const ease = step * step * (3 - 2 * step);
+  return hash(whole) * (1 - ease) + hash(whole + 1) * ease;
+};
+
+/** A made-up voice, from 0 to 1: syllables, louder and softer words, and short pauses. */
+function speechLevel(seconds: number) {
+  const syllable = Math.abs(Math.sin(seconds * 8.6 + noise(seconds * 2) * 3)) ** 0.6;
+  const phrase = 0.35 + 0.65 * noise(seconds * 1.6 + 7);
+  const pause = noise(seconds * 0.9 + 3) < 0.22 ? 0.12 : 1;
+  return Math.min(1, 0.06 + 0.9 * syllable * phrase * pause);
+}
 
 /** The real microphone, read as a level from 0 to 1. Null when there is none or the person said no. */
 async function openMicrophone() {
@@ -225,7 +245,7 @@ export function ListenInDemo({
       const stops = item.from === 'agent' ? letters(item.text) : wordEnds(item.text);
       const every = item.from === 'agent' ? LETTER : WORD;
       let index = going ? stops.filter((stop) => stop <= (said.said ?? 0)).length : 0;
-      if (!going) write({ ...item, said: 0 }, { speaking: item.from });
+      if (!going) write({ ...item, said: 0, final: false }, { speaking: item.from });
       const step = () => {
         if (index >= stops.length) {
           write(item);
@@ -234,7 +254,7 @@ export function ListenInDemo({
           later(REST, next);
           return;
         }
-        write({ ...item, said: stops[index] });
+        write({ ...item, said: stops[index], final: false });
         index += 1;
         later(every, step);
       };
@@ -255,7 +275,7 @@ export function ListenInDemo({
   /** A press never cuts anyone off: whoever is talking ends their sentence, then the call does what was asked. */
   const whenFree = useCallback(
     (run: () => void) => {
-      if (now.current.items.some((item) => item.kind === 'line' && item.said !== undefined)) {
+      if (now.current.items.some((item) => item.kind === 'line' && item.final === false)) {
         after.current = run;
         return;
       }
@@ -315,7 +335,7 @@ export function ListenInDemo({
     put(first);
     if (state) return clear;
     // A card's still may hold the flag already, the agent mid-sentence: it goes on with it, and the take-over lands.
-    const going = first.items.find((item): item is Line => item.kind === 'line' && item.said !== undefined);
+    const going = first.items.find((item): item is Line => item.kind === 'line' && item.final === false);
     if (going && first.waiting) {
       say(going, () => put({ ...now.current, speaking: undefined }), true);
       if (auto === 'take') later(TAKE_SOON, () => take(false));

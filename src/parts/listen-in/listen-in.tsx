@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 
 import './listen-in.css';
 
@@ -8,8 +8,12 @@ export type ListenState = 'agent' | 'yours' | 'ended';
 export type Speaker = 'agent' | 'caller' | 'you';
 
 export type ListenItem =
-  /** Something said. `said` is how many characters are out so far; leave it out once the whole line is said. */
-  | { id: string; kind: 'line'; from: Speaker; text: string; said?: number }
+  /**
+   * Something said. `said` is how many of its characters show so far; leave it out to show them all. `final: false`
+   * while its words may still change (live speech recognition, a line still being said): a screen reader hears each
+   * line once, when it is final. Left out, a line is final once all of it shows.
+   */
+  | { id: string; kind: 'line'; from: Speaker; text: string; said?: number; final?: boolean }
   /** Where the call went past what the agent may decide alone. */
   | { id: string; kind: 'flag'; text: string }
   /** A moment in the call, with the call time it happened at, in seconds. */
@@ -18,7 +22,7 @@ export type ListenItem =
 export interface ListenInProps {
   /** Who is on the line, "Maya Lindqvist". */
   caller: string;
-  /** What the call is about, "Billing · refund". */
+  /** What the call is about, "Refund request". */
   about?: string;
   /** Seconds since the call began. */
   seconds: number;
@@ -26,13 +30,21 @@ export interface ListenInProps {
   state: ListenState;
   /** The transcript so far, oldest first. */
   items: ListenItem[];
-  /** Who is talking now. Their voice is drawn at the foot. */
+  /** Who is talking now. While anyone talks, the meter in the pill is up. */
   speaking?: Speaker;
   /** A flag waits for a person: the key turns white. Taking over is open at any moment either way. */
   waiting?: boolean;
-  /** How loud whoever talks is right now, from 0 to 1, read once a frame. Leave out for a calm made-up voice. */
+  /**
+   * How loud whoever talks is right now, from 0 to 1, read once a frame. Without it the meter stands still while
+   * anyone talks: the part never makes up a voice.
+   */
   level?: () => number;
+  /**
+   * Flip `state` to "yours" as soon as this is called. A press within 400ms of the last one is ignored, so a double
+   * click never takes over and hands straight back.
+   */
   onTake?: () => void;
+  /** Flip `state` to "agent" as soon as this is called. A press within 400ms of the last one is ignored. */
   onHandBack?: () => void;
   /** Draws one moment with no motion, for a picture or a docs page. */
   still?: boolean;
@@ -43,194 +55,103 @@ const WORDS = {
   agent: 'Agent on call',
   yours: 'You’re on',
   ended: 'Ended',
-  /** Who says a line, in the transcript and beside the voice at the foot. */
+  /** Who says a line, in the transcript. */
   agentName: 'Agent',
   you: 'You',
   callerName: (caller: string) => caller.split(' ')[0],
+  /** Between what the call is about and the call time. */
+  join: ', ',
   take: 'Take over',
   back: 'Hand back',
-  /** The key on the keyboard that takes over, printed beside the key. */
+  /** The key on the keyboard that takes over, printed on the key. */
   shortcut: 'T',
-  clock: (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`,
-  joined: (time: string) => `You joined · ${time}`,
-  handed: (time: string) => `Handed back · ${time}`,
-  over: (time: string) => `Call ended · ${time}`,
-  /** Read once by screen readers, as each line is said in full. */
+  clock: (seconds: number) => {
+    const whole = Math.max(0, Math.floor(seconds));
+    return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
+  },
+  joined: (time: string) => `You joined at ${time}`,
+  handed: (time: string) => `Handed back at ${time}`,
+  over: (time: string) => `Call ended at ${time}`,
+  /** The transcript's name, for screen readers. */
+  transcript: 'Transcript',
+  /** Read once by screen readers, as each line is final. */
   line: (who: string, text: string) => `${who}: ${text}`,
   flag: (text: string) => `Needs you. ${text}`,
 };
 
-/* The voice at the foot -------------------------------------------------------------------------------------- */
+const PHASES: ListenState[] = ['agent', 'yours', 'ended'];
+/** A press this soon after the last one, in ms, is ignored. */
+const REPEAT = 400;
 
-/** Bars 3px wide, 3px apart, from a 3px dot to the strip's height. One more bar waits past the right edge. */
-const TALL = 20;
-const DOT = 3;
-const STEP = 6;
-const BARS = 18;
-/** A new bar comes in at the right every 70ms. */
-const PERIOD = 70;
+/* The live meter in the pill ------------------------------------------------------------------------------ */
 
-const hash = (n: number) => {
-  const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
-  return x - Math.floor(x);
-};
-const noise = (t: number) => {
-  const whole = Math.floor(t);
-  const part = t - whole;
-  const ease = part * part * (3 - 2 * part);
-  return hash(whole) * (1 - ease) + hash(whole + 1) * ease;
-};
-
-/** A made-up voice, from 0 to 1: syllables, louder and softer words, and short pauses. For demos and tests. */
-export function speechLevel(seconds: number) {
-  const syllable = Math.abs(Math.sin(seconds * 8.6 + noise(seconds * 2) * 3)) ** 0.6;
-  const phrase = 0.35 + 0.65 * noise(seconds * 1.6 + 7);
-  const pause = noise(seconds * 0.9 + 3) < 0.22 ? 0.12 : 1;
-  return Math.min(1, 0.06 + 0.9 * syllable * phrase * pause);
-}
+/** How much of the level each of the three bars takes, and how fast it follows, so they never move as one. */
+const SHARE = [0.75, 1, 0.6];
+const EASE = [0.4, 0.25, 0.15];
+const REST = 0.3;
 
 /**
- * Whoever talks, as their voice, scrolling from right to left: the agent grey, a person white. Each bar keeps the
- * colour of who made it, so when the voice changes hands the old bars scroll away in their own colour. Moved by
- * transform in a frame loop, never by a render. At rest the bars sit as dots and the loop stops.
+ * Three bars that follow the app's level while anyone talks, moved by transform in a frame loop, never by a render.
+ * With no level, with reduced motion or in a picture, they stand still, up while anyone talks and short while nobody
+ * does.
  */
-function Voice({
-  speaker,
-  live,
-  level,
-  still,
-}: {
-  speaker?: Speaker;
-  live: boolean;
-  level?: () => number;
-  still: boolean;
-}) {
-  const row = useRef<HTMLDivElement>(null);
-  const kept = useRef({ history: new Float32Array(BARS), agent: new Uint8Array(BARS), amp: 0, frac: 0, peak: 0 });
-  const now = useRef({ speaker, live, level });
+function LiveMeter({ live, level, still }: { live: boolean; level?: () => number; still: boolean }) {
+  const row = useRef<HTMLSpanElement>(null);
+  const read = useRef(level);
   useLayoutEffect(() => {
-    now.current = { speaker, live, level };
+    read.current = level;
   });
+  const follows = Boolean(level);
 
-  useEffect(() => {
-    const node = row.current;
-    if (!node) return;
-    const bars = Array.from(node.children) as HTMLElement[];
-    const s = kept.current;
-
-    // A bar is two round ends and the stretch between them, so it stays round at every height: a dot when quiet.
-    const draw = (shift: number) => {
-      node.style.transform = `translateX(${-shift * STEP}px)`;
-      bars.forEach((bar, index) => {
-        const tall = DOT + (TALL - DOT) * Math.min(1, s.history[index]) * s.amp;
-        const top = (TALL - tall) / 2;
-        const [head, body, foot] = Array.from(bar.children) as HTMLElement[];
-        head.style.transform = `translateY(${top}px)`;
-        foot.style.transform = `translateY(${top + tall - DOT}px)`;
-        body.style.transform = `translateY(${top + DOT / 2}px) scaleY(${(tall - DOT) / TALL})`;
-        const agent = String(s.agent[index] === 1);
-        if (bar.dataset.agent !== agent) bar.dataset.agent = agent;
-      });
-    };
-
-    if (still) {
-      const agent = speaker === 'agent';
-      for (let index = 0; index < BARS; index++) {
-        s.history[index] = live ? speechLevel(index * 0.075 + (agent ? 3.1 : 8.4)) : 0;
-        s.agent[index] = agent ? 1 : 0;
-      }
-      s.amp = live ? 1 : 0;
-      s.frac = 0;
-      draw(0);
-      return;
-    }
-
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // A layout effect, so the bars start from rest in the first frame drawn, not from where the CSS stands them.
+  useLayoutEffect(() => {
+    if (!live || !follows || still || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const bars = Array.from(row.current?.children ?? []) as HTMLElement[];
+    const shown = SHARE.map(() => REST);
     let frame = 0;
-    let last = performance.now();
-    const tick = (time: number) => {
-      const dt = Math.min(64, time - last);
-      last = time;
-      const at = now.current;
-      const value = at.live ? (at.level?.() ?? speechLevel(time / 1000 + (at.speaker === 'agent' ? 0 : 11))) : 0;
-      // The loudest moment of each 70ms is what its bar shows, so a short peak from a real microphone is not lost.
-      s.peak = Math.max(s.peak, value);
-      s.frac += dt / PERIOD;
-      while (s.frac >= 1) {
-        s.history.copyWithin(0, 1);
-        s.history[BARS - 1] = s.peak;
-        s.agent.copyWithin(0, 1);
-        s.agent[BARS - 1] = at.speaker === 'agent' ? 1 : 0;
-        s.peak = 0;
-        s.frac -= 1;
-      }
-      // When the call ends the bars glide down to dots, never drop.
-      const ease = reduce ? 1 : 1 - Math.exp(-dt / 110);
-      s.amp += ((at.live ? 1 : 0) - s.amp) * ease;
-      // With reduced motion the bars step instead of sliding.
-      draw(reduce ? 0 : s.frac);
-      if (!at.live && s.amp < 0.002) return;
+    const tick = () => {
+      const value = Math.min(1, Math.max(0, read.current?.() || 0));
+      bars.forEach((bar, index) => {
+        shown[index] += (REST + (1 - REST) * value * SHARE[index] - shown[index]) * EASE[index];
+        bar.style.transform = `scaleY(${shown[index]})`;
+      });
       frame = requestAnimationFrame(tick);
     };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-    // A loop that stopped at rest starts again when the voice comes back.
-  }, [still, live, speaker]);
+    tick();
+    return () => {
+      cancelAnimationFrame(frame);
+      // The CSS takes them back to rest, easing down from where the voice left them.
+      bars.forEach((bar) => bar.style.removeProperty('transform'));
+    };
+  }, [live, follows, still]);
 
   return (
-    <div className="li-voice" aria-hidden>
-      <div ref={row} className="li-voice-row">
-        {Array.from({ length: BARS }, (_, index) => (
-          <span key={index} className="li-bar" style={{ left: index * STEP }}>
-            <i className="li-end" />
-            <i className="li-body" />
-            <i className="li-end" />
-          </span>
-        ))}
-      </div>
-    </div>
+    <span ref={row} className="li-live" data-live={live} data-follow={follows && !still} aria-hidden>
+      <i />
+      <i />
+      <i />
+    </span>
   );
 }
 
 /* Words ------------------------------------------------------------------------------------------------------ */
 
-/**
- * Swaps one piece of text for the next in the same place: the old one leaves upward as the new one rises in.
- * With fit, the room it takes eases to the new width, so the pill round it never jumps.
- */
-function Swap({ value, roll = false, fit = false }: { value: string; roll?: boolean; fit?: boolean }) {
+/** One digit of the call time: a new one rolls in from below as the old one rolls out above, like a counter's wheel. */
+function Digit({ value }: { value: string }) {
   const [now, setNow] = useState({ value, turn: 0 });
   const [gone, setGone] = useState<string | null>(null);
-  const [wide, setWide] = useState<number>();
-  const node = useRef<HTMLSpanElement>(null);
   if (value !== now.value) {
     setGone(now.value);
     setNow({ value, turn: now.turn + 1 });
   }
-
-  useLayoutEffect(() => {
-    const element = node.current;
-    if (!fit || !element) return;
-    const measure = () => setWide(element.offsetWidth);
-    measure();
-    const watch = new ResizeObserver(measure);
-    watch.observe(element);
-    return () => watch.disconnect();
-  }, [fit, now.turn]);
-
   return (
-    <span
-      className="li-swap"
-      data-roll={roll}
-      data-fit={fit}
-      style={fit && wide !== undefined ? { width: wide } : undefined}
-    >
+    <span className="li-digit">
       {gone !== null && (
-        <span key={`gone-${now.turn}`} className="li-swap-gone" aria-hidden>
+        <span key={`gone-${now.turn}`} className="li-digit-gone">
           {gone}
         </span>
       )}
-      <span key={now.turn} ref={node} className="li-swap-now" data-fresh={now.turn > 0}>
+      <span key={now.turn} className="li-digit-now" data-fresh={now.turn > 0}>
         {now.value}
       </span>
     </span>
@@ -245,28 +166,24 @@ function Clock({ text }: { text: string }) {
       {chars.map((char, index) => {
         // Counted from the right, so the last digit stays the same piece while the minutes grow.
         const place = chars.length - index;
-        return /\d/.test(char) ? <Swap key={place} value={char} roll /> : <span key={place}>{char}</span>;
+        return /\d/.test(char) ? <Digit key={place} value={char} /> : <span key={place}>{char}</span>;
       })}
     </>
   );
 }
 
-const whole = (item: { text: string; said?: number }) => item.said === undefined || item.said >= item.text.length;
-
-/** What of a line is out. The agent's letters are typed, with a caret; a person's words land one at a time. */
+/** What of a line shows. The agent's letters are typed; a person's words land one at a time. */
 function Said({ from, text, said }: { from: Speaker; text: string; said?: number }) {
   const upTo = Math.min(said ?? text.length, text.length);
   if (from === 'agent') {
     return (
       <>
         {text.slice(0, upTo)}
-        {upTo < text.length && <span className="li-caret" />}
         {/* The words still to come hold their room, so the line never jumps as it fills. */}
         <span className="li-untyped">{text.slice(upTo)}</span>
       </>
     );
   }
-  // Every word is there from the start, the ones still to come unseen, so the line holds its room as it fills.
   return (
     <>
       {[...text.matchAll(/\S+/g)].map((word, index) => (
@@ -282,7 +199,14 @@ function Said({ from, text, said }: { from: Speaker; text: string; said?: number
 /**
  * A supervisor listens in on a live call between an agent and a customer. The transcript runs as it is said; when
  * the call goes past what the agent may decide alone, one amber line says so and the key turns white. One press, or
- * T, takes over; the same key, in the same place, hands back.
+ * T, takes over; the same key, in the same place, hands back. The app owns the call: it flips `state` when told to,
+ * and hands in the transcript, who is talking and, if it has it, how loud.
+ *
+ *   <ListenIn
+ *     caller="Maya Lindqvist" about="Refund request" seconds={call.seconds}
+ *     state={call.state} items={call.items} speaking={call.speaking} waiting={call.flagged}
+ *     level={call.level} onTake={call.takeOver} onHandBack={call.handBack}
+ *   />
  */
 export function ListenIn({
   caller,
@@ -311,35 +235,81 @@ export function ListenIn({
   const key = useRef<HTMLButtonElement>(null);
   const pill = useRef<HTMLSpanElement>(null);
   const box = useRef<HTMLDivElement>(null);
-  const log = useRef<HTMLDivElement>(null);
+  const lines = useRef<HTMLDivElement>(null);
   const tall = useRef(0);
-  const [more, setMore] = useState(false);
+  const following = useRef(true);
+  const lastTop = useRef(0);
+  const [edge, setEdge] = useState({ top: false, end: false });
 
   // The key folds away once the call ends. A keyboard on it lands on the pill, the line that says what happened.
   useLayoutEffect(() => {
     if (ended && document.activeElement === key.current) pill.current?.focus({ preventScroll: true });
   }, [ended]);
 
-  // The newest words sit at the foot. When the transcript grows it slides up into place instead of jumping, and a
-  // fade comes in at the top once older lines run out of view.
+  /** Fades the edges that have more past them. */
+  const edges = useCallback(() => {
+    const view = box.current;
+    if (!view) return;
+    const next = { top: view.scrollTop > 1, end: view.scrollHeight - view.clientHeight - view.scrollTop > 1 };
+    setEdge((old) => (old.top === next.top && old.end === next.end ? old : next));
+  }, []);
+
+  /** Keeps the newest words in view while you read at the foot. Never run from a scroll, so it never fights one. */
+  const follow = useCallback(() => {
+    const view = box.current;
+    if (view && following.current) view.scrollTop = view.scrollHeight;
+    edges();
+  }, [edges]);
+
+  // When the transcript grows at the foot it slides up into place instead of jumping. Scrolled up, it stays put.
   useLayoutEffect(() => {
-    const node = log.current;
-    const frame = box.current;
-    if (!node || !frame) return;
+    const node = lines.current;
+    if (!node) return;
     const height = node.offsetHeight;
     const grew = height - tall.current;
     tall.current = height;
-    const over = height > frame.clientHeight + 1;
-    if (over !== more) setMore(over);
-    if (still || grew <= 0 || grew > 80 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    follow();
+    if (!following.current || still || grew <= 0 || grew > 80) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     node.animate([{ transform: `translateY(${grew}px)` }, { transform: 'none' }], {
       duration: 320,
       easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
     });
-  }, [items, more, still]);
+  }, [items, still, follow]);
 
-  const take = () => {
-    if (state === 'agent') onTake?.();
+  // A narrower card or a late font wraps the lines again: the foot stays in view.
+  useEffect(() => {
+    const view = box.current;
+    const node = lines.current;
+    if (!view || !node) return;
+    const watch = new ResizeObserver(() => {
+      tall.current = node.offsetHeight;
+      follow();
+    });
+    watch.observe(view);
+    watch.observe(node);
+    return () => watch.disconnect();
+  }, [follow]);
+
+  // Back at the foot it follows again; any step up, however small, lets you read back.
+  const onScroll = () => {
+    const view = box.current;
+    if (!view) return;
+    const top = view.scrollTop;
+    if (view.scrollHeight - view.clientHeight - top <= 2) following.current = true;
+    else if (top < lastTop.current) following.current = false;
+    lastTop.current = top;
+    edges();
+  };
+
+  // A second press inside the key's swap is the end of a double click: it would take over and hand straight back.
+  const pressedAt = useRef(-Infinity);
+  const press = () => {
+    const at = performance.now();
+    if (ended || at - pressedAt.current < REPEAT) return;
+    pressedAt.current = at;
+    if (yours) onHandBack?.();
+    else onTake?.();
   };
   // T takes over from anywhere in the card; a click on the card gives it the keyboard.
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -347,11 +317,12 @@ export function ListenIn({
     if (event.metaKey || event.ctrlKey || event.altKey || event.repeat || state !== 'agent') return;
     if ((event.target as HTMLElement).closest('input, textarea, [contenteditable="true"]')) return;
     event.preventDefault();
-    take();
+    press();
   };
 
-  // What a screen reader hears: each line once it is whole, each flag and moment once. Never a word at a time.
-  const heard = items.filter((item) => item.kind !== 'line' || whole(item));
+  const heard = items.filter(
+    (item) => item.kind !== 'line' || (item.final ?? (item.said === undefined || item.said >= item.text.length)),
+  );
 
   return (
     <div className="li" data-state={state} data-still={still} tabIndex={-1} onKeyDown={onKeyDown}>
@@ -359,68 +330,97 @@ export function ListenIn({
         <div className="li-who">
           <div className="li-title">{caller}</div>
           <div className="li-detail">
-            {about && `${about} · `}
+            {about && (
+              <>
+                <span className="li-about">{about}</span>
+                <span className="li-join">{words.join}</span>
+              </>
+            )}
             <span className="li-time" aria-hidden>
               <Clock text={words.clock(seconds)} />
             </span>
           </div>
         </div>
+        {/* The three words share one cell, so the pill keeps one width while they swap. */}
         <span ref={pill} className="li-pill" tabIndex={-1}>
-          <Swap value={words[state]} fit />
+          {PHASES.map((phase) => (
+            <span key={phase} className="li-turn" data-on={state === phase} aria-hidden={state !== phase || undefined}>
+              {phase !== 'ended' && (
+                <LiveMeter live={state === phase && Boolean(speaking)} level={level} still={still} />
+              )}
+              {words[phase]}
+            </span>
+          ))}
         </span>
       </div>
 
-      <div className="li-transcript" aria-hidden>
-        <div ref={box} className="li-window" data-more={more}>
-          <div ref={log} className="li-log">
-            {items.map((item) => {
-              if (item.kind === 'mark') {
+      <div className="li-transcript">
+        <div
+          ref={box}
+          className="li-window"
+          data-top={edge.top}
+          data-end={edge.end}
+          role="log"
+          aria-live="polite"
+          aria-label={words.transcript}
+          tabIndex={0}
+          onScroll={onScroll}
+        >
+          <div className="li-log" aria-hidden>
+            <div ref={lines} className="li-lines">
+              {items.map((item) => {
+                if (item.kind === 'mark') {
+                  return (
+                    <div key={item.id} className="li-mark">
+                      <span>{markText(item.mark, item.at)}</span>
+                    </div>
+                  );
+                }
+                if (item.kind === 'flag') {
+                  return (
+                    <div key={item.id} className="li-item li-flag">
+                      <span className="li-label">
+                        {/* A flag is a ring with a point in it, so it is not told by colour alone. */}
+                        <svg viewBox="0 0 18 18">
+                          <circle className="li-ring" cx="9" cy="9" r="6" />
+                          <circle className="li-point" cx="9" cy="9" r="2" />
+                        </svg>
+                      </span>
+                      <p className="li-text">{item.text}</p>
+                    </div>
+                  );
+                }
                 return (
-                  <div key={item.id} className="li-mark">
-                    <span>{markText(item.mark, item.at)}</span>
+                  <div key={item.id} className="li-item" data-from={item.from}>
+                    <span className="li-label">{who(item.from)}</span>
+                    <p className="li-text">
+                      <Said from={item.from} text={item.text} said={item.said} />
+                    </p>
                   </div>
                 );
-              }
-              if (item.kind === 'flag') {
-                return (
-                  <div key={item.id} className="li-item li-flag">
-                    <span className="li-label">
-                      {/* A flag is a ring with a point in it, so it is not told by colour alone. */}
-                      <svg viewBox="0 0 18 18">
-                        <circle className="li-ring" cx="9" cy="9" r="6" />
-                        <circle className="li-point" cx="9" cy="9" r="2" />
-                      </svg>
-                    </span>
-                    <p className="li-text">{item.text}</p>
-                  </div>
-                );
-              }
-              return (
-                <div key={item.id} className="li-item" data-from={item.from}>
-                  <span className="li-label">{who(item.from)}</span>
-                  <p className="li-text">
-                    <Said from={item.from} text={item.text} said={item.said} />
-                  </p>
-                </div>
-              );
-            })}
+              })}
+            </div>
+          </div>
+          {/* What a screen reader hears: each line once it is final, each flag and moment once. Never a word at a time. */}
+          <div className="li-sr">
+            {heard.map((item) => (
+              <p key={item.id}>
+                {item.kind === 'line'
+                  ? words.line(who(item.from), item.text)
+                  : item.kind === 'flag'
+                    ? words.flag(item.text)
+                    : markText(item.mark, item.at)}
+              </p>
+            ))}
           </div>
         </div>
       </div>
 
-      {/* The voice of whoever talks, and the one key. Both fold away once the call ends. */}
+      {/* The one key, as wide as the card. It folds away once the call ends. */}
       <div className="li-fold" data-open={!ended} inert={ended}>
         <div className="li-fold-in">
           <div className="li-foot">
-            <div className="li-now" aria-hidden>
-              <Voice speaker={speaking} live={!ended && Boolean(speaking)} level={level} still={still} />
-              <span className="li-speaker">{speaking && <Swap value={who(speaking)} />}</span>
-            </div>
-            <span className="li-hint" data-shown={state === 'agent'} aria-hidden>
-              {words.shortcut}
-            </span>
-            {/* One key in one place: it turns from Take over into Hand back, so the hand never looks for it. Both
-                words share its cell, so it keeps the width of the longer one and never moves. */}
+            {/* One key in one place: it turns from Take over into Hand back, so the hand never looks for it. */}
             <button
               ref={key}
               type="button"
@@ -428,12 +428,13 @@ export function ListenIn({
               data-main={yours || waiting}
               aria-label={yours ? words.back : words.take}
               aria-keyshortcuts={state === 'agent' ? words.shortcut : undefined}
-              onClick={yours ? onHandBack : take}
+              onClick={press}
             >
-              <span className="li-key-word" data-on={!yours} aria-hidden>
+              <span className="li-turn" data-on={!yours} aria-hidden>
                 {words.take}
+                <kbd className="li-kbd">{words.shortcut}</kbd>
               </span>
-              <span className="li-key-word" data-on={yours} aria-hidden>
+              <span className="li-turn" data-on={yours} aria-hidden>
                 {words.back}
               </span>
             </button>
@@ -441,17 +442,6 @@ export function ListenIn({
         </div>
       </div>
 
-      <div className="li-sr" role="log" aria-live="polite">
-        {heard.map((item) => (
-          <p key={item.id}>
-            {item.kind === 'line'
-              ? words.line(who(item.from), item.text)
-              : item.kind === 'flag'
-                ? words.flag(item.text)
-                : markText(item.mark, item.at)}
-          </p>
-        ))}
-      </div>
       <span className="li-sr" role="status">
         {words[state]}
       </span>

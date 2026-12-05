@@ -16,7 +16,7 @@ export function HomePage() {
   return (
     <>
       {/* Pulled out to the page's edges and up under the top bar, so the knobs behind the title run off three sides. */}
-      <div className="relative isolate -mx-5 -mt-16 overflow-hidden px-5 pt-16 sm:-mx-7 sm:px-7">
+      <div className="site-art relative isolate -mx-5 -mt-16 overflow-hidden px-5 pt-16 sm:-mx-7 sm:px-7">
         <HeroBackdrop />
         <section className="mx-auto flex max-w-[720px] flex-col items-center pb-24 pt-20 text-center sm:pb-32 sm:pt-28">
           <h1 className="text-[clamp(24px,calc((100vw_-_44px)/9.8),44px)] font-medium leading-[1.04] tracking-[-0.035em] sm:text-[clamp(44px,6.2vw,64px)]">

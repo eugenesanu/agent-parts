@@ -13,7 +13,7 @@ const HEARD: HeardPart[] = [
     id: 'count',
     text: '50',
     other: '15',
-    length: '0:01',
+    ms: 1100,
     wave: [0.06, 0.14, 0.38, 0.72, 0.9, 0.84, 0.56, 0.3, 0.18, 0.42, 0.76, 0.62, 0.36, 0.2, 0.1, 0.16, 0.08, 0.05],
   },
   ' at ',
@@ -21,13 +21,15 @@ const HEARD: HeardPart[] = [
     id: 'place',
     text: 'Lumin',
     other: 'Lumen',
-    length: '0:01',
+    ms: 1100,
     wave: [0.05, 0.1, 0.24, 0.5, 0.68, 0.58, 0.4, 0.46, 0.7, 0.88, 0.74, 0.5, 0.3, 0.22, 0.14, 0.08, 0.05, 0.04],
   },
   ' on Friday at 8',
 ];
 const SETTLED = { count: '15', place: 'Lumen' };
+const ASK = 'Before I book, check the words I wasn’t sure of.';
 const OUTCOME = 'Booked: a table for 15 at Lumen, Friday at 20:00.';
+const WORDS = { act: 'Book it' };
 
 /** When each word lands while it hears, in ms from the start: the gaps are where the person paused. */
 const LANDS = [500, 700, 860, 1080, 1420, 1760, 1940, 2380, 2560, 2980, 3160];
@@ -40,6 +42,63 @@ const READY = 1500;
 const BEAT = 1200;
 /** The first press, when the film starts with the line already out and the words waiting. */
 const CHECK_AT = 900;
+
+/** Typing speed of the agent's lines: characters per beat, and the beat in ms. */
+const TYPE_CHARS = 2;
+const TYPE_MS = 22;
+
+/** The voice so far, one level per bar: the wave drawn as it stands, for a still picture and for reduced motion. */
+const SO_FAR = [
+  0.1, 0.18, 0.42, 0.66, 0.5, 0.3, 0.12, 0.08, 0.36, 0.74, 0.92, 0.58, 0.34, 0.5, 0.82, 0.62, 0.28, 0.1, 0.06, 0.2,
+  0.48, 0.7, 0.44, 0.16,
+];
+
+/** A calm, made-up voice: syllables inside phrases, with short rests between them. */
+function madeUpVoice() {
+  const s = performance.now() / 1000;
+  const phrase = Math.max(0, Math.sin(s * 1.9 + 0.5));
+  const syllable = Math.abs(Math.sin(s * 10.7) * Math.sin(s * 3.3 + 0.6));
+  return Math.min(1, 0.05 + 0.9 * phrase * (0.3 + 0.7 * syllable) * (0.88 + 0.12 * Math.random()));
+}
+
+/** One of the agent's lines, typed out. The words still to come hold their room, so no line jumps as it fills. */
+function Typed({
+  text,
+  instant,
+  onDone,
+  className = '',
+}: {
+  text: string;
+  instant: boolean;
+  onDone?: () => void;
+  className?: string;
+}) {
+  const [shown, setShown] = useState(instant ? text.length : 0);
+  const done = shown >= text.length;
+
+  useEffect(() => {
+    if (done) onDone?.();
+  }, [done, onDone]);
+
+  useEffect(() => {
+    if (done) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setShown(text.length);
+      return;
+    }
+    const timer = window.setInterval(() => setShown((count) => Math.min(text.length, count + TYPE_CHARS)), TYPE_MS);
+    return () => window.clearInterval(timer);
+  }, [text, done]);
+
+  return (
+    <p className={`hrd-say ${className}`}>
+      {text.slice(0, shown)}
+      <span className="hrd-untyped" aria-hidden>
+        {text.slice(shown)}
+      </span>
+    </p>
+  );
+}
 
 interface Frame {
   state: HeardState;
@@ -106,9 +165,12 @@ export function HeardRightDemo({
   // A new view starts from its own first frame, not from wherever the last one stood.
   const shot = `${view}-${nonce}-${from ?? ''}`;
   const [drawn, setDrawn] = useState(shot);
+  // Whether the agent's line asking for the check is out: the key waits for it.
+  const [asked, setAsked] = useState(false);
   if (drawn !== shot) {
     setDrawn(shot);
     setFrame(first);
+    setAsked(false);
   }
   // The latest frame, for the timers: they read it here and write through put, never inside a state update.
   const now = useRef(frame);
@@ -136,6 +198,10 @@ export function HeardRightDemo({
     );
     found?.click();
   }, []);
+
+  /** The person's voice: talking until the last word is in, quiet after. */
+  const level = useCallback(() => (now.current.landed < WORD_COUNT ? madeUpVoice() : 0), []);
+  const onAsked = useCallback(() => setAsked(true), []);
 
   useEffect(() => {
     clear();
@@ -167,6 +233,9 @@ export function HeardRightDemo({
   }, [first, state, nonce, auto, clear, later, put, press]);
 
   const still = Boolean(state) && frozen;
+  // A picture, and a gallery card's film that picks up from one, have the agent's line already out.
+  const lineOut = still || (Boolean(from) && first.state !== 'hearing') || frame.state === 'done';
+  const done = frame.state === 'done';
 
   return (
     <div ref={stage} className="hrd">
@@ -175,14 +244,24 @@ export function HeardRightDemo({
         parts={heardSoFar(frame.landed)}
         state={frame.state}
         duration={clock(frame.seconds)}
+        level={level}
+        wave={SO_FAR}
         answers={frame.answers}
         onAnswer={(id, value) => put({ ...now.current, answers: { ...now.current.answers, [id]: value } })}
         onAct={() => put({ ...now.current, state: 'done' })}
-        outcome={OUTCOME}
+        onReplay={() => {}}
+        holdKeys={!lineOut && !asked}
         defaultOpen={frame.open}
         still={still}
-        instant={Boolean(from) && first.state !== 'hearing'}
-      />
+        words={WORDS}
+      >
+        {frame.state !== 'hearing' && <Typed text={ASK} instant={lineOut} onDone={onAsked} />}
+      </HeardRight>
+      {done && <Typed className="hrd-outcome" text={OUTCOME} instant={still} />}
+      {/* The app announces what it did: the part goes quiet once it acts. */}
+      <span className="hrd-sr" role="status">
+        {done ? OUTCOME : ''}
+      </span>
     </div>
   );
 }

@@ -25,6 +25,7 @@
 
 /* The box: lit a little from above, with a fine edge that brightens while the keyboard is in it. No glow. */
 .tt-box {
+  position: relative;
   padding: 14px 12px 10px;
   border-radius: 22px;
   background-color: #1c1c1c;
@@ -46,7 +47,7 @@
     0 1px 2px rgba(0, 0, 0, 0.3),
     0 14px 28px -18px rgba(0, 0, 0, 0.7);
 }
-.tt:not([data-listening='no']) .tt-box {
+.tt[data-drawing='true'] .tt-box {
   cursor: default;
 }
 
@@ -57,14 +58,16 @@
   margin: 0 4px;
   overflow-y: auto;
   scrollbar-width: none;
-  transition: padding-right 200ms var(--tt-out);
 }
 /* While held, the words make room for the lock mark over the mic (its far side is 66px in from the box's inner
-   edge, past Send), so they wrap before it, never under it. The room opens with the mark, on its curve and after
-   its wait, and is given back when the hold ends. */
+   edge, past Send), so they wrap before it, never under it. The room is taken in one step when the mark shows, after
+   its wait, and given back when the hold ends: the words wrap once, not on every frame. */
 .tt[data-listening='held'] .tt-field {
   padding-right: 70px;
-  transition: padding-right 320ms var(--tt-out) 280ms;
+  transition: padding-right 0s 280ms;
+}
+.tt[data-pulling='true'] .tt-field {
+  transition-delay: 0ms;
 }
 .tt-mirror,
 .tt-input {
@@ -77,12 +80,13 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-/* An unseen copy that gives the box its height. While it listens it is the one you see: its words land one by one. */
+/* An unseen copy that gives the box its height. While it listens, and until the last words settle, it is the one you
+   see: its words land one by one. */
 .tt-mirror {
   visibility: hidden;
   pointer-events: none;
 }
-.tt:not([data-listening='no']) .tt-mirror {
+.tt[data-drawing='true'] .tt-mirror {
   visibility: visible;
 }
 .tt-input {
@@ -95,7 +99,7 @@
   resize: none;
   overflow: hidden;
 }
-.tt:not([data-listening='no']) .tt-input {
+.tt[data-drawing='true'] .tt-input {
   opacity: 0;
 }
 .tt-input::placeholder {
@@ -130,15 +134,16 @@
   margin-top: 10px;
 }
 
-/* While it listens, the bar's free room is the voice: how long, the wave, and what letting go does.
-   It pours out from the mic to the left, and goes back into it when listening stops. */
+/* While it listens, the bar's free room says how long, and what letting go does.
+   It pours out from the mic to the left, and goes back into it when listening stops. Cut at its sides, so the hint
+   waiting past its end never widens the page; the room at its right holds Discard's focus ring. */
 .tt-listen {
   display: flex;
   flex: 1;
   align-items: center;
   min-width: 0;
-  margin-right: 4px;
-  padding-left: 4px;
+  padding: 0 4px;
+  overflow-x: clip;
   opacity: 0;
   clip-path: inset(-6px -6px -6px 100%);
   transition:
@@ -160,58 +165,10 @@
   line-height: 18px;
   font-variant-numeric: tabular-nums;
 }
-/* Inline, the wave fills the room between the clock and the hint. As the hint slides over it, the wave is cut back
-   at its right end, so the words never sit on bars. */
-.tt-inline {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  min-width: 0;
-}
 .tt-room {
   flex: 1;
 }
-/* Every bar is centred on the strip's middle line, as in the other voice parts: when nothing is heard it is a row
-   of dots there. Older bars fade out at the left. */
-.tt-wave {
-  position: relative;
-  flex: 1;
-  height: 18px;
-  overflow: hidden;
-  contain: strict;
-  mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 6px), transparent);
-  transition: opacity 200ms ease;
-}
-.tt-wave-row {
-  position: absolute;
-  inset: 0;
-  will-change: transform;
-}
-/* A bar is two round ends and the stretch between them, so it stays round at every height. The colour is solid,
-   so where they meet does not show. Before any script runs, each is a dot on the middle line. */
-.tt-wave-row i {
-  position: absolute;
-  top: 0;
-  width: 3px;
-  height: 18px;
-}
-.tt-wave-row b {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 3px;
-  height: 3px;
-  border-radius: 1.5px;
-  background: var(--tt-text);
-  transform: translateY(7.5px);
-}
-.tt-wave-row b:nth-child(2) {
-  height: 18px;
-  border-radius: 0;
-  transform-origin: top;
-  transform: translateY(9px) scaleY(0);
-}
-/* What letting go does, or the way to throw this take away: each makes its own room at the wave's end, sideways. */
+/* What letting go does, or the way to throw this take away: each makes its own room at the row's end, sideways. */
 .tt-end {
   display: grid;
   flex-shrink: 0;
@@ -325,14 +282,11 @@
 .tt[data-discarding='true'] .tt-word:not([data-old='true']) {
   color: var(--tt-faint);
 }
-.tt[data-discarding='true'] .tt-wave {
-  opacity: 0.35;
-}
 /* Throws away only this take. Quiet: a word, with a tint under the pointer. */
 .tt-discard {
   display: block;
   height: 26px;
-  margin: 2px 0 2px 10px;
+  margin: 6px 6px 6px 10px;
   padding: 0 8px;
   border: 0;
   border-radius: 8px;
@@ -597,12 +551,12 @@
   white-space: nowrap;
 }
 
-/* The edge wave ------------------------------------------------------------ */
+/* The voice ----------------------------------------------------------------- */
 
 /* The voice runs along the foot of the box, the full width of it, as if it were the box's bottom edge, clipped to its
-   round corners. The keys sit higher in every state, 10px clear of the tallest bar, so nothing moves. */
-.tt[data-wave='edge'] .tt-box {
-  position: relative;
+   round corners. The keys sit higher in every state, 10px clear of the tallest bar, so nothing moves. A box with no
+   mic keeps its usual foot. */
+.tt[data-voice='true'] .tt-box {
   padding-bottom: 22px;
 }
 .tt-edge {

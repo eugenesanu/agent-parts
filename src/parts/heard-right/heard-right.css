@@ -36,15 +36,14 @@
   border-radius: 18px 18px 6px 18px;
   background: rgba(255, 255, 255, 0.09);
   line-height: 22px;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
+  /* Focused only to take the keyboard when the key folds away: not a control, so no ring. */
+  outline: none;
 }
-/* Each word lands on its own as it is heard. */
+/* Each word lands on its own as it is heard. A box of its own, so it can rise. */
 .hr-w {
-  display: inline;
-  animation: hr-land 320ms var(--hr-out) backwards;
-}
-.hr-done-word {
   display: inline-block;
+  animation: hr-land 320ms var(--hr-out) backwards;
 }
 
 /* A word it is not sure of: plain white, with a dotted amber line under it. One press opens its card.
@@ -98,33 +97,47 @@
   outline-offset: 1px;
 }
 
-/* A word swapped for another: the old leaves upward, the new rises in, and its box eases to the new width. */
-.hr-swap {
+/* A word swapped for another, or a count that changes: the old leaves upward, the new rises in. A count rolls further,
+   and the way it counts. The box takes the new width at once. */
+.hr-turn {
+  --hr-rise: 5px;
   position: relative;
   display: inline-block;
   vertical-align: top;
   white-space: nowrap;
-  transition: width 340ms var(--hr-out);
 }
-.hr-swap-now {
+.hr-turn[data-roll='true'] {
+  --hr-rise: 60%;
+}
+.hr-turn-now {
   display: inline-block;
 }
-.hr-swap-now[data-fresh='true'] {
-  animation: hr-tick 340ms var(--hr-out) 60ms backwards;
+.hr-turn-now[data-fresh='true'] {
+  animation: hr-turn-in 340ms var(--hr-out) 60ms backwards;
 }
-.hr-swap-gone {
+.hr-turn[data-roll='true'] > .hr-turn-now[data-fresh='true'] {
+  animation-duration: 320ms;
+  animation-delay: 0ms;
+}
+.hr-turn-gone {
   position: absolute;
   top: 0;
   left: 0;
   pointer-events: none;
   user-select: none;
-  animation: hr-gone 170ms var(--hr-leave) forwards;
+  animation: hr-turn-out 170ms var(--hr-leave) forwards;
+}
+.hr-turn[data-roll='true'] > .hr-turn-gone {
+  animation-duration: 180ms;
 }
 
-/* Under the bubble: the wave while it hears, then how long it was. Both share one cell and cross-fade. */
+/* Under the bubble: the wave while it hears, then the word "Spoken" in its place. They share one cell and cross-fade;
+   the time spoken keeps its own place at the end. */
 .hr-meta {
-  display: grid;
-  justify-items: end;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
   margin-top: 6px;
   padding-right: 4px;
   color: var(--hr-faint);
@@ -132,11 +145,14 @@
   line-height: 18px;
   font-variant-numeric: tabular-nums;
 }
+.hr-meta-faces {
+  display: grid;
+  justify-items: end;
+}
 .hr-face {
   display: inline-flex;
   grid-area: 1 / 1;
   align-items: center;
-  gap: 8px;
   white-space: nowrap;
   opacity: 0;
   transition: opacity 170ms ease;
@@ -165,37 +181,10 @@
 
 /* The agent ---------------------------------------------------------------------------------------------- */
 
-.hr-agent {
-  margin-top: 22px;
-}
-.hr-say {
-  margin: 0;
-  color: var(--hr-text);
-  line-height: 24px;
-}
-.hr-untyped {
-  opacity: 0;
-}
-.hr-caret {
-  position: relative;
-  display: inline-block;
-  width: 0;
-  height: 1.1em;
-  vertical-align: -0.18em;
-}
-.hr-caret::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 1px;
-  width: 1.5px;
-  border-radius: 1px;
-  background: currentColor;
-}
-.hr-outcome {
-  margin-top: 14px;
-  outline: none;
+/* 22px under the bubble's line: the agent's own line, if the app hands one in, then the key 14px under it (22px under
+   the bubble's line without one). The spacing lives inside, so a closed row takes no room. */
+.hr-reply {
+  padding-top: 22px;
 }
 
 /* The key, and how many words still wait beside it. */
@@ -231,6 +220,9 @@
   display: flex;
   align-items: center;
   gap: 14px;
+  padding-top: 22px;
+}
+.hr-reply + .hr-fold .hr-row {
   padding-top: 14px;
 }
 .hr-left {
@@ -242,27 +234,7 @@
 }
 .hr-left-in {
   display: inline-block;
-  animation: hr-tick 320ms var(--hr-out) backwards;
-}
-.hr-roll {
-  position: relative;
-  display: inline-block;
-  vertical-align: top;
-  font-variant-numeric: tabular-nums;
-}
-.hr-roll-now {
-  display: inline-block;
-}
-.hr-roll-now[data-fresh='true'] {
-  animation: hr-roll-in 320ms var(--hr-out) backwards;
-}
-.hr-roll-gone {
-  position: absolute;
-  top: 0;
-  left: 0;
-  pointer-events: none;
-  user-select: none;
-  animation: hr-roll-out 180ms var(--hr-leave) forwards;
+  animation: hr-rise 320ms var(--hr-out) backwards;
 }
 
 /* A quiet raised key while words wait, the white key once nothing does. Never switched off. */
@@ -329,7 +301,8 @@
 }
 
 /* A word's card ------------------------------------------------------------------------------------------
-   It hangs under its word and grows from the corner nearest it, like the house menu: 150ms in and out. */
+   It hangs under its word and grows from the corner nearest it, like the house menu: 150ms in and out. Placed from
+   the code, which also writes the side it grows from. */
 
 .hr-card {
   position: absolute;
@@ -348,6 +321,10 @@
 }
 .hr-card[data-side='right'] {
   transform-origin: right top;
+}
+/* Until the code has put it under its word (a page drawn on the server, a word not yet in), it is not seen. */
+.hr-card:not([data-placed]) {
+  visibility: hidden;
 }
 .hr-card[data-open='false'] {
   pointer-events: none;
@@ -578,7 +555,7 @@
   outline-offset: 2px;
 }
 
-/* The word's bit of the recording: its bars, and a play key that lights them from left to right. */
+/* The word's bit of the recording: its bars, and a play key that lights them from left to right over the bit's length. */
 .hr-replay {
   display: flex;
   align-items: center;
@@ -615,7 +592,7 @@
   clip-path: inset(0 100% 0 0);
 }
 .hr-snip[data-playing='true'] .hr-snip-lit {
-  animation: hr-play var(--hr-replay, 1100ms) linear;
+  animation: hr-play var(--hr-replay) linear;
 }
 .hr-len {
   margin-left: auto;
@@ -653,16 +630,22 @@
     transform: translateY(4px);
   }
 }
-@keyframes hr-tick {
+@keyframes hr-rise {
   from {
     opacity: 0;
     transform: translateY(5px);
   }
 }
-@keyframes hr-gone {
+@keyframes hr-turn-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--hr-way, 1) * var(--hr-rise)));
+  }
+}
+@keyframes hr-turn-out {
   to {
     opacity: 0;
-    transform: translateY(-5px);
+    transform: translateY(calc(var(--hr-way, 1) * -1 * var(--hr-rise)));
   }
 }
 @keyframes hr-fade {
@@ -690,18 +673,6 @@
     clip-path: inset(0 0 0 0);
   }
 }
-@keyframes hr-roll-in {
-  from {
-    opacity: 0;
-    transform: translateY(calc(var(--hr-way, 1) * 60%));
-  }
-}
-@keyframes hr-roll-out {
-  to {
-    opacity: 0;
-    transform: translateY(calc(var(--hr-way, 1) * -60%));
-  }
-}
 
 /* A picture: no motion. */
 .hr[data-still='true'],
@@ -711,8 +682,7 @@
   animation: none !important;
   transition: none !important;
 }
-.hr[data-still='true'] .hr-swap-gone,
-.hr[data-still='true'] .hr-roll-gone {
+.hr[data-still='true'] .hr-turn-gone {
   display: none;
 }
 

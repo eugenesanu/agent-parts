@@ -173,6 +173,21 @@ body {
     transition: none;
   }
 }
+/* Over the drawn backdrops of the home page and About, and in the top bar above them, a dark key is solid, so the
+   ticks and dots stay under it. The colours are the see-through key's over the page. */
+.site-art .site-key:not([data-lit='true']),
+.site-bar .site-key:not([data-lit='true']) {
+  background-color: #252525;
+}
+.site-bar .site-key[aria-current='page'] {
+  background-color: #333333;
+}
+@media (hover: hover) {
+  .site-art .site-key:not([data-lit='true']):hover,
+  .site-bar .site-key:not([data-lit='true']):not([aria-current='page']):hover {
+    background-color: #313131;
+  }
+}
 
 .site-bar {
   transition:
@@ -242,6 +257,156 @@ body {
   .site-seg[data-ready='true'] .site-seg-pill,
   .site-seg-item {
     transition: none;
+  }
+}
+
+/* The search over the parts: sunk into the page like the tabs under it, its edge lighting while the caret is in it. */
+.site-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 44px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.18);
+  box-shadow:
+    inset 0 1px 1px rgba(0, 0, 0, 0.4),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 1px 0 rgba(255, 255, 255, 0.025);
+  transition:
+    box-shadow var(--kit-hover) ease,
+    background-color var(--kit-hover) ease;
+}
+@media (hover: hover) {
+  .site-search:hover {
+    box-shadow:
+      inset 0 1px 1px rgba(0, 0, 0, 0.4),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+      0 1px 0 rgba(255, 255, 255, 0.025);
+  }
+}
+.site-search:focus-within {
+  background: rgba(0, 0, 0, 0.24);
+  box-shadow:
+    inset 0 1px 1px rgba(0, 0, 0, 0.4),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.28),
+    0 1px 0 rgba(255, 255, 255, 0.025);
+}
+.site-search-icon {
+  position: absolute;
+  left: 14px;
+  width: 17px;
+  height: 17px;
+  color: rgba(202, 202, 202, 0.7);
+  pointer-events: none;
+}
+.site-search-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 44px 0 41px;
+  border: 0;
+  border-radius: inherit;
+  outline: none;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+}
+.site-search-input::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+}
+.site-search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+/* The key that reaches the search from anywhere, as a key cap. A touch screen has no keys. */
+.site-search-key {
+  position: absolute;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.78);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  pointer-events: none;
+}
+.site-search:focus-within .site-search-key {
+  opacity: 0;
+}
+@media (hover: none) {
+  .site-search-key {
+    display: none;
+  }
+}
+.site-search-clear {
+  position: absolute;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  color: rgba(202, 202, 202, 0.7);
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    transform 160ms var(--kit-quint);
+}
+.site-search-clear svg {
+  width: 16px;
+  height: 16px;
+}
+@media (hover: hover) {
+  .site-search-clear:hover {
+    background-color: rgba(255, 255, 255, 0.06);
+    color: #fff;
+  }
+}
+.site-search-clear:active {
+  transform: var(--kit-press-icon);
+}
+.site-search-clear:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+/* A search that found nothing: what happened, and where to go from here. */
+.site-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 72px 20px 48px;
+  text-align: center;
+  animation: site-empty-in 320ms var(--kit-quint);
+}
+.site-empty-mark {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background-color: rgba(255, 255, 255, 0.07);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.3);
+  color: rgba(202, 202, 202, 0.7);
+}
+.site-empty-mark svg {
+  width: 22px;
+  height: 22px;
+}
+@keyframes site-empty-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
   }
 }
 

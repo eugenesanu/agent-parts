@@ -3,6 +3,7 @@
 import {
   Fragment,
   memo,
+  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -17,57 +18,60 @@ import './talk-to-type.css';
 
 /** Hands-free after a tap: a press shorter than this, in ms, keeps the mic on instead of stopping it. */
 const TAP_MS = 250;
-/** How often a new bar joins the wave, in ms. */
-const SAMPLE_MS = 75;
-/** One bar and the gap after it, in px. */
+/** How often each bar of the voice picks a new grain, in ms. */
+const GRAIN_MS = 75;
+/** One bar of the voice and the gap after it, in px. */
 const STEP = 6;
-/** The strip's height, in px, and the height of a bar when nothing is heard: a small dot on the line. */
-const TALL = 18;
-const DOT = 3;
-/** The edge wave: its strip along the foot of the box, and its tallest bar, in px. */
-const EDGE_TALL = 14;
-const EDGE_MAX = 12;
+/** The voice's strip along the foot of the box, and its tallest bar, in px. */
+const TALL = 14;
+const MOST = 12;
+/** Where the swell starts, in seconds: a still picture shows this moment, and a live voice goes on from it. */
+const SWELL_AT = 3.2;
 /** While held: how far a finger moves before the drag picks a way, how far left discards, how far up locks, in px. */
 const AXIS_AT = 8;
 const DISCARD_AT = 72;
 const LOCK_AT = 52;
 
 export type Listening = 'held' | 'locked';
-/** Where the voice is drawn: a wave in the bar beside the keys, or along the foot of the box, as its bottom edge. */
-export type WaveStyle = 'inline' | 'edge';
-/** How far a held mic has been dragged from where it was pressed, in px: left and up are negative. */
-export interface Pull {
-  x: number;
-  y: number;
-}
 
 export interface TalkToTypeProps {
-  /** The words in the box: what was typed, and what speech has settled. Leave out to let the part keep it. */
+  /**
+   * The words in the box: what was typed, and what speech has settled. Speech writes here, so a box you talk into
+   * needs `value` and `onChange`. Leave both out for a box that is only typed into.
+   */
   value?: string;
   defaultValue?: string;
   onChange?: (value: string) => void;
-  /** The last few words speech is still unsure of. Drawn after the text in grey, until they settle into `value`. */
+  /**
+   * The last few words speech is still unsure of: drawn grey after the text until they settle into `value`. While it is
+   * set the box can't be typed into, so clear it when speech ends, even with no final result (an abort, a lost network).
+   */
   guess?: string;
   /** "held" while the mic is held down, "locked" after a quick tap left it on. Leave out when it does not listen. */
   listening?: Listening;
-  /** The mic was pressed: start listening, and set `listening` to "held". */
+  /**
+   * The mic was pressed: start listening, and set `listening` to "held". Leave it out where speech can't be used (no
+   * microphone, or leave refused): the box then has no mic, and the caret takes the keyboard if the mic had it.
+   */
   onListen?: () => void;
   /** A quick tap, a drag up, or the up arrow: keep listening, hands-free, and set `listening` to "locked". */
   onLock?: () => void;
-  /** Let go, tapped again, or Escape when hands-free: stop listening, settle `guess` into `value`, clear `listening`. */
+  /** Let go, tapped again, or Escape when hands-free: stop listening and clear `listening`, then settle `guess`. */
   onStop?: () => void;
-  /** A slide to the left, Escape while held, or Discard: throw away what was heard since the mic was pressed. */
+  /**
+   * A slide to the left, Escape while held, or Discard: throw away what was heard since the mic was pressed, and clear
+   * `listening` and `guess`. The part then puts the box's words from before the press back through `onChange`; for a
+   * take already under way when the part was first drawn, it can't know them, and that is left to the app.
+   */
   onDiscard?: () => void;
+  /** Pressed while it listens, it stops first and sends once the last words have settled into `value`. */
   onSend?: (text: string) => void;
-  /** How loud the mic is now, 0 to 1, read on every frame. Leave out and the wave follows a calm made-up voice. */
+  /** How loud the mic is now, 0 to 1: read each frame while it listens, once for a still. Leave out: it lies flat. */
   level?: () => number;
-  waveStyle?: WaveStyle;
-  /** Draws a held mic as dragged this far, for a film or a picture. Leave out and the person's own drag is drawn. */
-  pull?: Pull;
   placeholder?: string;
   /** Draws one moment with no motion and no clock, for a picture or a docs page. */
   still?: boolean;
-  /** How many seconds it has listened when it is drawn: a still picture shows that moment, a live box goes on from it. */
+  /** In a still picture, how many seconds it has listened. */
   stillAt?: number;
   words?: Partial<typeof WORDS>;
 }
@@ -85,6 +89,8 @@ const WORDS = {
   discardTake: 'Discard what was just heard',
   send: 'Send',
   stopAndSend: 'Stop and send',
+  /** Between the settled words and the ones still guessed: a space, or nothing in a language written without one. */
+  space: ' ',
   /** How long it has listened. */
   time: (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`,
   /** Read once by screen readers on each change. */
@@ -92,45 +98,20 @@ const WORDS = {
   listeningKey: 'Listening. Let go to stop. Escape discards, the up arrow keeps listening.',
   listeningLocked: 'Listening. Press the mic again to stop.',
   heard: 'Check the words, then send.',
+  stopped: 'Stopped listening.',
   discarded: 'Discarded what was just heard.',
 };
 
-/** Reduced motion: the wave keeps showing the voice, but stops sliding. */
+/** Reduced motion: the voice keeps rising and falling, but its swell and grain stop moving. */
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-/** A voice that is not there: syllables, a rise and fall over a phrase, and a breath now and then. */
-function madeUpVoice(seconds: number) {
-  const syllables = Math.abs(Math.sin(seconds * 9.3)) * 0.6 + Math.abs(Math.sin(seconds * 3.7 + 1.3)) * 0.4;
-  const phrase = 0.7 + 0.3 * Math.sin(seconds * 1.1 + 0.5);
-  const breath = seconds % 3.4 > 3 ? 0.06 : 1;
-  return Math.min(1, syllables * phrase * breath * (0.72 + Math.random() * 0.36));
-}
-
-/** The shape a still picture shows: a few words' worth of voice. */
-const STILL_SHAPE = [
-  0, 0, 0, 0.08, 0.2, 0.42, 0.3, 0.62, 0.5, 0.78, 0.4, 0.22, 0.05, 0, 0.14, 0.36, 0.7, 0.92, 0.66, 0.48, 0.74, 0.58,
-  0.3, 0.12, 0, 0, 0.1, 0.28, 0.5, 0.84, 0.62, 0.4, 0.66, 0.9, 0.7, 0.44, 0.24, 0.5, 0.36, 0.16, 0.06, 0, 0.18, 0.46,
-  0.72, 0.56, 0.8, 0.64, 0.38,
-];
 
 const clamp = (value: number, low: number, high: number) => Math.max(low, Math.min(high, value));
 
-/** Sets one bar to a level, centred on the middle line: its two round ends move apart and the stretch between grows. */
-function setBar(bar: Element, level: number) {
-  const tall = DOT + clamp(level, 0, 1) * (TALL - DOT);
-  const top = (TALL - tall) / 2;
-  const [head, body, foot] = bar.children as HTMLCollectionOf<HTMLElement>;
-  head.style.transform = `translateY(${top}px)`;
-  body.style.transform = `translateY(${top + DOT / 2}px) scaleY(${(tall - DOT) / TALL})`;
-  foot.style.transform = `translateY(${top + tall - DOT}px)`;
-}
-
-/** Sets one bar of the edge wave: it rises from the foot of the box, and a louder one is brighter. */
-function setEdgeBar(bar: HTMLElement, level: number) {
-  const loud = clamp(level, 0, 1);
-  bar.style.transform = `translateY(${(EDGE_TALL - loud * EDGE_MAX).toFixed(2)}px)`;
-  bar.style.opacity = (0.42 + loud * 0.58).toFixed(3);
-}
+/**
+ * How much of the strip a voice fills. A voice is mostly quiet in level terms: lifted, an ordinary word fills most of
+ * it. The hush of a room is cut, so a pause lays it flat.
+ */
+const lift = (loud: number) => Math.min(1, Math.sqrt(Math.max(0, loud - 0.03)) * 1.45);
 
 /**
  * Where along the edge the voice is loudest, at x (0 at the left, 1 at the right) and t seconds: two slow swells
@@ -142,39 +123,41 @@ function swell(x: number, t: number) {
   return clamp(0.5 + 0.3 * slow + 0.2 * slower, 0, 1);
 }
 
-/** A bar's own grain in a still picture, the same on every render. */
+/** A bar's grain before it starts to change: the same on every render, so a still picture never changes. */
 const grainAt = (index: number) => 0.7 + 0.3 * Math.abs((Math.sin(index * 12.9898) * 43758.5453) % 1);
 
+/** One frame of the voice. Each bar rises from the foot of the box, and a louder one is brighter. */
+function drawVoice(
+  bars: HTMLCollectionOf<HTMLElement>,
+  voice: number,
+  seconds: number,
+  grain: (index: number) => number,
+) {
+  for (let index = 0; index < bars.length; index++) {
+    const loud = clamp(
+      voice * (0.22 + 0.78 * swell(index / Math.max(1, bars.length - 1), seconds)) * grain(index),
+      0,
+      1,
+    );
+    bars[index].style.transform = `translateY(${(TALL - loud * MOST).toFixed(2)}px)`;
+    bars[index].style.opacity = (0.42 + loud * 0.58).toFixed(3);
+  }
+}
+
 /**
- * The edge wave: one ribbon of voice the full width of the box, every bar moving at once. A bar's height is how loud
- * the voice is now, times where the swell is, times a grain of its own that keeps changing. Silence lays the whole
- * ribbon down to the line. One animation frame loop writes each bar's transform: React draws nothing again.
+ * The voice: one ribbon the full width of the box, every bar moving at once. A bar's height is how loud the voice is
+ * now, times where the swell is, times a grain of its own that keeps changing. One animation frame loop writes each
+ * bar's transform: React draws nothing again while it listens.
  */
-/** How long a box drawn mid-take takes to ease from the still picture's ribbon into the live one. */
-const WARM_MS = 400;
-
-/** The edge bar a still picture shows. */
-const stillEdge = (index: number, count: number) => 0.8 * swell(index / (count - 1), 3.2) * grainAt(index);
-
-const Ribbon = memo(function Ribbon({
-  live,
-  still,
-  level,
-  at,
-}: {
-  live: boolean;
-  still: boolean;
-  level?: () => number;
-  /** Seconds it has already listened: past 0 it starts from the still picture's ribbon, not from silence. */
-  at: number;
-}) {
+const Ribbon = memo(function Ribbon({ live, still, level }: { live: boolean; still: boolean; level?: () => number }) {
   const strip = useRef<HTMLSpanElement>(null);
   const [count, setCount] = useState(76);
   const reading = useRef(level);
-  useEffect(() => {
+  useLayoutEffect(() => {
     reading.current = level;
   }, [level]);
 
+  // As many bars as the box is wide. The loop reads the bars afresh each frame, so a new width never starts it again.
   useLayoutEffect(() => {
     const node = strip.current;
     if (!node) return;
@@ -185,149 +168,50 @@ const Ribbon = memo(function Ribbon({
     return () => watch.disconnect();
   }, []);
 
+  // A still picture: the level read once, at the swell's first moment.
   useLayoutEffect(() => {
-    if (!still || !strip.current) return;
-    const bars = strip.current.children as HTMLCollectionOf<HTMLElement>;
-    for (let index = 0; index < bars.length; index++) setEdgeBar(bars[index], stillEdge(index, bars.length));
-  }, [still, count]);
+    if (!still || !live || !strip.current) return;
+    drawVoice(strip.current.children as HTMLCollectionOf<HTMLElement>, lift(level?.() ?? 0), SWELL_AT, grainAt);
+  }, [still, live, level, count]);
 
-  useEffect(() => {
+  // Its first frame is the still picture of the same moment, so a box drawn mid-take goes on without a jump.
+  useLayoutEffect(() => {
     if (!live || still || !strip.current) return;
     const bars = strip.current.children as HTMLCollectionOf<HTMLElement>;
-    const grain = Array.from({ length: bars.length }, (_, index) => grainAt(index));
-    const aim = grain.slice();
+    const grain: number[] = [];
+    const aim: number[] = [];
     const calm = reducedMotion();
     const started = performance.now();
-    const warm = at > 0;
     let rolled = started;
-    // Mid-take the voice is already up, as loud as the still picture draws it.
-    let loud = warm ? 0.33 : 0;
+    let loud = reading.current?.() ?? 0;
     let frame = 0;
-    for (let index = 0; index < bars.length; index++) setEdgeBar(bars[index], warm ? stillEdge(index, bars.length) : 0);
-    const tick = (now: number) => {
-      const heard = reading.current?.() ?? madeUpVoice(at + (now - started) / 1000);
+    const draw = (now: number) => {
+      const heard = reading.current?.() ?? 0;
       // Quick to rise with the voice, slower to settle, so a word swells and a pause lays it down.
       loud += (heard - loud) * (heard > loud ? 0.35 : 0.08);
-      // A voice is mostly quiet in level terms: lifted, an ordinary word fills most of the strip where the swell is. The
-      // hush of a room is cut, so a pause lays the ribbon flat.
-      const voice = Math.min(1, Math.sqrt(Math.max(0, loud - 0.03)) * 1.45);
-      if (!calm && now - rolled >= SAMPLE_MS) {
-        rolled = now;
-        for (let index = 0; index < aim.length; index++) aim[index] = 0.6 + Math.random() * 0.4;
-      }
-      const seconds = calm ? 3.2 : (warm ? 3.2 : 0) + (now - started) / 1000;
-      const blend = warm ? Math.min(1, (now - started) / WARM_MS) : 1;
+      const roll = !calm && now - rolled >= GRAIN_MS;
+      if (roll) rolled = now;
       for (let index = 0; index < bars.length; index++) {
-        grain[index] += (aim[index] - grain[index]) * 0.25;
-        const heardHere = voice * (0.22 + 0.78 * swell(index / (bars.length - 1), seconds)) * grain[index];
-        setEdgeBar(
-          bars[index],
-          blend < 1 ? stillEdge(index, bars.length) * (1 - blend) + heardHere * blend : heardHere,
-        );
+        grain[index] ??= grainAt(index);
+        if (roll) aim[index] = 0.6 + Math.random() * 0.4;
+        grain[index] += ((aim[index] ?? grain[index]) - grain[index]) * 0.25;
       }
+      drawVoice(bars, lift(loud), calm ? SWELL_AT : SWELL_AT + (now - started) / 1000, (index) => grain[index]);
+    };
+    const tick = (now: number) => {
+      draw(now);
       frame = requestAnimationFrame(tick);
     };
+    draw(started);
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [live, still, count, at]);
+  }, [live, still]);
 
   return (
     <span ref={strip} className="tt-ribbon" aria-hidden>
       {Array.from({ length: count }, (_, index) => (
         <i key={index} />
       ))}
-    </span>
-  );
-});
-
-/**
- * The voice as it is heard: the newest bar enters at the right while the rest slide left. Each bar is moved by a
- * transform from an animation frame, so React draws nothing again while it listens.
- */
-/** The bars a still picture shows, its newest at the right. */
-const stillShape = (count: number) => {
-  const offset = STILL_SHAPE.length * 4 - count;
-  return Array.from({ length: count }, (_, index) => STILL_SHAPE[(offset + index) % STILL_SHAPE.length]);
-};
-
-const Wave = memo(function Wave({
-  live,
-  still,
-  level,
-  at,
-}: {
-  live: boolean;
-  still: boolean;
-  level?: () => number;
-  /** Seconds it has already listened: past 0 it starts from the still picture's bars, not from silence. */
-  at: number;
-}) {
-  const strip = useRef<HTMLSpanElement>(null);
-  const row = useRef<HTMLSpanElement>(null);
-  const [count, setCount] = useState(48);
-  const reading = useRef(level);
-  useEffect(() => {
-    reading.current = level;
-  }, [level]);
-  useLayoutEffect(() => {
-    const node = strip.current;
-    if (!node) return;
-    const measure = () => setCount(Math.max(8, Math.ceil(node.clientWidth / STEP) + 1));
-    measure();
-    const watch = new ResizeObserver(measure);
-    watch.observe(node);
-    return () => watch.disconnect();
-  }, []);
-
-  // A still picture: one fixed shape, its newest bars at the right.
-  useLayoutEffect(() => {
-    if (!still || !row.current) return;
-    const bars = row.current.children;
-    const shape = stillShape(bars.length);
-    for (let index = 0; index < bars.length; index++) setBar(bars[index], shape[index]);
-    row.current.style.transform = '';
-  }, [still, count]);
-
-  useEffect(() => {
-    if (!live || still || !row.current) return;
-    const bars = row.current.children;
-    const history = at > 0 ? stillShape(bars.length) : new Array<number>(bars.length).fill(0);
-    const calm = reducedMotion();
-    const started = performance.now();
-    let pushed = started;
-    let frame = 0;
-    const draw = () => {
-      for (let index = 0; index < bars.length; index++) setBar(bars[index], history[index]);
-    };
-    draw();
-    const tick = (now: number) => {
-      if (now - pushed >= SAMPLE_MS) {
-        pushed = now;
-        history.shift();
-        const heard = reading.current?.();
-        history.push(heard === undefined ? madeUpVoice(at + (now - started) / 1000) : heard);
-        draw();
-      }
-      // Between two bars the whole row slides on, so the wave moves at an even speed instead of in steps.
-      const slide = calm ? 0 : ((now - pushed) / SAMPLE_MS) * STEP;
-      if (row.current) row.current.style.transform = `translateX(${-slide}px)`;
-      frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [live, still, count, at]);
-
-  return (
-    <span ref={strip} className="tt-wave" aria-hidden>
-      <span ref={row} className="tt-wave-row">
-        {Array.from({ length: count }, (_, index) => (
-          <i key={index} style={{ left: index * STEP }}>
-            <b />
-            <b />
-            <b />
-          </i>
-        ))}
-      </span>
     </span>
   );
 });
@@ -345,34 +229,70 @@ function Clock({
   format: (seconds: number) => string;
 }) {
   const node = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
+  // Words passed inline are a new function on every render: read through a ref, they never start the clock again.
+  const formatting = useRef(format);
+  useLayoutEffect(() => {
+    formatting.current = format;
+  }, [format]);
+  useLayoutEffect(() => {
     if (!live || still) return;
     const started = performance.now();
     let shown = -1;
     let frame = 0;
     const tick = (now: number) => {
-      const seconds = stillAt + Math.floor((now - started) / 1000);
+      const seconds = Math.floor((now - started) / 1000);
       if (seconds !== shown && node.current) {
         shown = seconds;
-        node.current.textContent = format(seconds);
+        node.current.textContent = formatting.current(seconds);
       }
       frame = requestAnimationFrame(tick);
     };
-    frame = requestAnimationFrame(tick);
+    tick(started);
     return () => cancelAnimationFrame(frame);
-  }, [live, still, stillAt, format]);
+  }, [live, still]);
   return (
     <span ref={node} className="tt-time" aria-hidden>
-      {format(stillAt)}
+      {format(still ? stillAt : 0)}
     </span>
   );
 }
 
 const countWords = (text: string) => text.split(/\s+/).filter(Boolean).length;
 
+/** What ended a take, for the line a screen reader hears. */
+type Ending = 'discard' | 'send' | null;
+
+interface Take {
+  listening?: Listening;
+  /** The box's words when the mic went down, or when the box was first drawn mid-take. */
+  base: string;
+  /** The box saw the mic go down, so `base` is what it held before this take. */
+  seen: boolean;
+  /** The status line. */
+  said: string;
+  ending: Ending;
+}
+
 /**
  * A prompt box you can talk into. Hold the mic and the words land in the box as they are said; slide left to throw
  * them away, slide up or tap to keep it listening hands-free. Nothing is sent until the person has read the words.
+ *
+ * The app owns the speech: it starts and stops it from the callbacks, sets `listening`, writes settled words into
+ * `value` and keeps the words still being guessed in `guess`. Words that settle after a stop stay grey until then, and
+ * the box stays read-only while `guess` is set: clear it when speech ends, even if no final result came.
+ *
+ *   <TalkToType
+ *     value={text}
+ *     onChange={setText}
+ *     guess={guess}
+ *     listening={listening}
+ *     onListen={() => { speech.start(); setListening('held'); }}
+ *     onLock={() => setListening('locked')}
+ *     onStop={() => { speech.stop(); setListening(undefined); }}
+ *     onDiscard={() => { speech.abort(); setGuess(''); setListening(undefined); }}
+ *     onSend={send}
+ *     level={() => meter.level}
+ *   />
  */
 export function TalkToType({
   value,
@@ -386,8 +306,6 @@ export function TalkToType({
   onDiscard,
   onSend,
   level,
-  waveStyle = 'inline',
-  pull: shownPull,
   placeholder,
   still = false,
   stillAt = 0,
@@ -398,17 +316,41 @@ export function TalkToType({
   const text = value ?? own;
   const live = Boolean(listening);
   const held = listening === 'held';
-  const shown = live && guess ? (text ? `${text} ${guess}` : guess) : text;
+  const voice = Boolean(onListen);
+  const shown = guess ? (text ? text + words.space + guess : guess) : text;
+  // While it listens, and until the last guessed words settle, the words are drawn, not typed into.
+  const drawing = live || Boolean(guess);
   const ready = shown.trim().length > 0;
-  const edge = waveStyle === 'edge';
+  /** Held by a key, which cannot slide: the hint names the key instead. */
+  const [byKey, setByKey] = useState(false);
 
-  // What the box held when the mic was pressed: Discard goes back to it, and its words do not land again.
-  const [take, setTake] = useState({ live, base: text });
-  if (take.live !== live) setTake({ live, base: text });
+  // Each change of `listening` is said once, whoever made it. The take also keeps what the box held when the mic went
+  // down: Discard goes back to it, and its words do not land again. A box first drawn mid-take never saw the mic go
+  // down: the words it was drawn with do not land again either, but Discard leaves them to the app.
+  const [take, setTake] = useState<Take>({ listening, base: text, seen: false, said: '', ending: null });
+  const announce = () => {
+    if (listening === 'held') return byKey ? words.listeningKey : words.listening;
+    if (listening === 'locked') return words.listeningLocked;
+    if (take.ending === 'discard') return words.discarded;
+    if (take.ending === 'send') return '';
+    const heardSome = Boolean(guess) || (take.seen ? text !== take.base : ready);
+    return heardSome ? words.heard : words.stopped;
+  };
+  if (take.listening !== listening) {
+    const begins = live && !take.listening;
+    setTake({
+      listening,
+      base: begins ? text : take.base,
+      seen: begins || take.seen,
+      ending: live ? null : take.ending,
+      said: announce(),
+    });
+  }
   const baseWords = countWords(take.base);
   const settledWords = countWords(text);
 
   const field = useRef<HTMLTextAreaElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
   const mic = useRef<HTMLButtonElement>(null);
   const row = useRef<HTMLDivElement>(null);
   const slider = useRef<HTMLSpanElement>(null);
@@ -416,22 +358,21 @@ export function TalkToType({
   const pressedAt = useRef<number | null>(null);
   /** The press that stopped a hands-free take: letting it go must start nothing. */
   const swallowUp = useRef(false);
-  /** Set when the person stops listening: once it has stopped, the caret goes to the end of the words. */
+  /** Set when the person stops listening: once the words have settled, the caret goes to their end. */
   const toText = useRef(false);
-  const [said, setSaid] = useState('');
-  /** Held by a key, which cannot slide: the hint names the key instead. */
-  const [byKey, setByKey] = useState(false);
+  /** Send was pressed while speech still had words to settle: it sends once they have. */
+  const sendOnSettle = useRef(false);
 
-  // The drag of a held mic: where it went down, which way it was first moved, and how far it is now.
+  // The drag of a held mic: where it went down, which way it was first moved, and what it does now.
   const origin = useRef<{ x: number; y: number } | null>(null);
   const axis = useRef<'x' | 'y' | null>(null);
-  const [drag, setDrag] = useState<Pull | null>(null);
   /** How far the hint can slide left before it meets the clock. Measured when a hold begins. */
   const room = useRef(DISCARD_AT * 2);
-  const pull = held ? (shownPull ?? drag) : null;
-  const travel = pull ? clamp(pull.x, -room.current, 0) : 0;
-  const discarding = Boolean(pull) && -travel >= Math.min(DISCARD_AT, room.current * 0.8);
-  const locking = pull ? clamp(-pull.y / LOCK_AT, 0, 1) : 0;
+  const [drag, setDrag] = useState<{ travel: number; locking: number; discarding: boolean } | null>(null);
+  const pull = held ? drag : null;
+  const travel = pull?.travel ?? 0;
+  const locking = pull?.locking ?? 0;
+  const discarding = pull?.discarding ?? false;
 
   const write = (next: string) => {
     if (value === undefined) setOwn(next);
@@ -445,44 +386,66 @@ export function TalkToType({
     setDrag(null);
   };
   const start = (key: boolean) => {
+    swallowUp.current = false;
+    sendOnSettle.current = false;
     setByKey(key);
-    setSaid(key ? words.listeningKey : words.listening);
     onListen?.();
   };
   const stop = () => {
     letGo();
     toText.current = true;
-    setSaid(words.heard);
     onStop?.();
   };
   const lock = () => {
     letGo();
-    setSaid(words.listeningLocked);
     onLock?.();
   };
   const discard = () => {
     letGo();
     toText.current = true;
-    setSaid(words.discarded);
+    setTake((now) => ({ ...now, ending: 'discard' }));
     onDiscard?.();
-    write(take.base);
+    if (take.seen) write(take.base);
   };
 
-  // Once it stops listening, the words are the person's to fix: the caret waits at their end.
+  // Once the words have settled, they are the person's to fix: the caret waits at their end, in view.
   useLayoutEffect(() => {
-    if (live || !toText.current) return;
+    if (drawing || !toText.current) return;
     toText.current = false;
     const node = field.current;
     if (!node) return;
     node.focus({ preventScroll: true });
     node.setSelectionRange(node.value.length, node.value.length);
-  }, [live]);
+    if (scroller.current) scroller.current.scrollTop = scroller.current.scrollHeight;
+  }, [drawing]);
+
+  // Past six lines the box scrolls: while it listens, the newest words stay in view.
+  useLayoutEffect(() => {
+    if (drawing && scroller.current) scroller.current.scrollTop = scroller.current.scrollHeight;
+  }, [drawing, shown]);
+
+  // The mic can go while it has the keyboard, when the app finds it can't listen: then the caret takes the keyboard.
+  // React lets go of a ref before it takes the node out of the page, so the focus is read there, while it still holds.
+  const micHadKeys = useRef(false);
+  const placeMic = useCallback((node: HTMLButtonElement | null) => {
+    mic.current = node;
+    if (!node) return;
+    return () => {
+      micHadKeys.current = node === document.activeElement;
+      mic.current = null;
+    };
+  }, []);
+  useLayoutEffect(() => {
+    if (voice || !micHadKeys.current) return;
+    micHadKeys.current = false;
+    field.current?.focus({ preventScroll: true });
+  }, [voice]);
 
   // The hint slides from its place to the row's start, and no further: the clock fades out of its way.
   useLayoutEffect(() => {
     if (!held || !row.current || !slider.current) return;
-    room.current = Math.max(24, row.current.clientWidth - slider.current.offsetWidth - 30);
-  }, [held, edge, byKey]);
+    room.current = Math.max(24, row.current.clientWidth - slider.current.offsetWidth - 34);
+  }, [held, byKey]);
 
   // Escape: while held it throws the take away, as a slide to the left would, since a held key cannot slide; once
   // hands-free it stops and keeps the words. The up arrow, while held, keeps it listening, as a slide up would.
@@ -535,7 +498,12 @@ export function TalkToType({
       lock();
       return;
     }
-    setDrag(axis.current === 'x' ? { x: Math.min(0, x), y: 0 } : { x: 0, y: Math.min(0, y) });
+    const slid = axis.current === 'x' ? clamp(x, -room.current, 0) : 0;
+    setDrag({
+      travel: slid,
+      locking: axis.current === 'y' ? clamp(-y / LOCK_AT, 0, 1) : 0,
+      discarding: -slid >= Math.min(DISCARD_AT, room.current * 0.8),
+    });
   };
   const onMicUp = () => {
     if (swallowUp.current) {
@@ -580,23 +548,41 @@ export function TalkToType({
     }
   };
 
+  const deliver = () => {
+    const out = text.trim();
+    if (!out) return;
+    onSend?.(out);
+    setTake((now) => ({ ...now, said: '' }));
+    if (value === undefined) setOwn('');
+    field.current?.focus();
+  };
   const send = () => {
     if (!ready) {
       field.current?.focus();
       return;
     }
+    if (!drawing) {
+      deliver();
+      return;
+    }
+    // Speech still has words it is unsure of: stop it, and send once they have settled, never the guess.
+    sendOnSettle.current = true;
     if (live) {
       letGo();
+      setTake((now) => ({ ...now, ending: 'send' }));
       onStop?.();
     }
-    onSend?.(shown.trim());
-    setSaid('');
-    if (value === undefined) setOwn('');
-    field.current?.focus();
   };
+  // Before the settled words are painted, so the box never shows them lit for a frame and then empty.
+  useLayoutEffect(() => {
+    if (!sendOnSettle.current || drawing) return;
+    sendOnSettle.current = false;
+    deliver();
+  });
 
   const onFieldKey = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return;
+    // Enter that picks a word from an input method (229 in Safari) is not a send.
+    if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing || event.keyCode === 229) return;
     event.preventDefault();
     send();
   };
@@ -606,19 +592,15 @@ export function TalkToType({
     if (!live && !(event.target as HTMLElement).closest('button, textarea')) field.current?.focus();
   };
 
-  // While it listens the words are drawn one by one, so each can land; the field under them holds their place.
+  // While the words are drawn they land one by one; the field under them holds their place. A word keeps its place
+  // in the line as its key, so a guess that changes ("Paul" to "call") changes in place.
   let word = -1;
-  const drawn = live
+  const drawn = drawing
     ? shown.split(/(\s+)/).map((piece, at) => {
         if (!piece || /^\s+$/.test(piece)) return <Fragment key={`s${at}`}>{piece}</Fragment>;
         word += 1;
         return (
-          <span
-            key={`${word}:${piece}`}
-            className="tt-word"
-            data-old={word < baseWords}
-            data-guess={word >= settledWords}
-          >
+          <span key={word} className="tt-word" data-old={word < baseWords} data-guess={word >= settledWords}>
             {piece}
           </span>
         );
@@ -629,23 +611,24 @@ export function TalkToType({
     <div
       className="tt"
       data-listening={listening ?? 'no'}
-      data-wave={waveStyle}
-      data-pulling={Boolean(pull) && (pull?.x !== 0 || pull?.y !== 0)}
+      data-drawing={drawing}
+      data-voice={voice}
+      data-pulling={travel < 0 || locking > 0}
       data-sliding={travel < 0}
       data-discarding={discarding}
       data-still={still}
     >
       <div className="tt-box" onClick={onBoxClick}>
-        {/* The edge wave: the foot of the box itself, clipped to its round corners, under everything else in it. */}
-        {edge && (
+        {/* The voice: the foot of the box itself, clipped to its round corners, under everything else in it. */}
+        {voice && (
           <div className="tt-edge" data-on={live} aria-hidden>
-            <Ribbon live={live} still={still} level={level} at={stillAt} />
+            <Ribbon live={live} still={still} level={level} />
             <span className="tt-edge-hue" />
           </div>
         )}
 
         {/* The box grows with the words. The drawn copy sits in the field's cell and gives the height. */}
-        <div className="tt-field">
+        <div ref={scroller} className="tt-field">
           <div className="tt-mirror" aria-hidden>
             {drawn}
             {'​'}
@@ -655,8 +638,8 @@ export function TalkToType({
             className="tt-input"
             rows={1}
             value={text}
-            readOnly={live}
-            placeholder={live ? '' : (placeholder ?? words.placeholder)}
+            readOnly={drawing}
+            placeholder={drawing ? '' : (placeholder ?? words.placeholder)}
             aria-label={words.message}
             onChange={(event) => write(event.target.value)}
             onKeyDown={onFieldKey}
@@ -666,14 +649,8 @@ export function TalkToType({
         <div className="tt-bar">
           <div ref={row} className="tt-listen" data-on={live} inert={!live}>
             <Clock live={live} still={still} stillAt={stillAt} format={words.time} />
-            {edge ? (
-              <span className="tt-room" />
-            ) : (
-              <span className="tt-inline" style={{ clipPath: travel ? `inset(0 ${-travel - 2}px 0 0)` : undefined }}>
-                <Wave live={live} still={still} level={level} at={stillAt} />
-              </span>
-            )}
-            {/* Each opens its own room beside the wave, so the wave always reaches the words after it. */}
+            <span className="tt-room" />
+            {/* Each opens its own room at the row's end, sideways. */}
             <span className="tt-end tt-end-hint" data-on={held} aria-hidden>
               <span className="tt-end-in">
                 <span
@@ -702,45 +679,46 @@ export function TalkToType({
             </span>
           </div>
 
-          <span className="tt-mic-at">
-            {/* Above a held mic: slide up to here to keep it listening. It rises and fills as the finger goes up. */}
-            <span
-              className="tt-lock"
-              data-on={held}
-              data-full={locking >= 1}
-              aria-hidden
-              style={{ transform: locking ? `translate(-50%, ${-locking * 16}px)` : undefined }}
-            >
-              <span className="tt-lock-fill" style={{ transform: `scaleY(${locking})` }} />
-              <ChevronUp />
-              <Lock />
+          {voice && (
+            <span className="tt-mic-at">
+              {/* Above a held mic: slide up to here to keep it listening. It rises and fills as the finger goes up. */}
+              <span
+                className="tt-lock"
+                data-on={held}
+                data-full={locking >= 1}
+                aria-hidden
+                style={{ transform: locking ? `translate(-50%, ${-locking * 16}px)` : undefined }}
+              >
+                <span className="tt-lock-fill" style={{ transform: `scaleY(${locking})` }} />
+                <ChevronUp />
+                <Lock />
+              </span>
+              <button
+                ref={placeMic}
+                type="button"
+                className="tt-round tt-mic"
+                aria-label={listening === 'locked' ? words.stopListening : held ? words.release : words.talk}
+                data-tip={listening === 'locked' ? words.stopListening : words.talk}
+                onPointerDown={onMicDown}
+                onPointerMove={onMicMove}
+                onPointerUp={onMicUp}
+                onPointerCancel={onMicLost}
+                onLostPointerCapture={onMicLost}
+                onKeyDown={onMicKeyDown}
+                onKeyUp={onMicKeyUp}
+                onBlur={onMicLost}
+                onClick={onMicClick}
+                onContextMenu={(event) => event.preventDefault()}
+              >
+                <Mic />
+                <i />
+              </button>
             </span>
-            <button
-              ref={mic}
-              type="button"
-              className="tt-round tt-mic"
-              aria-label={listening === 'locked' ? words.stopListening : listening ? words.release : words.talk}
-              aria-pressed={live}
-              data-tip={listening === 'locked' ? words.stopListening : words.talk}
-              onPointerDown={onMicDown}
-              onPointerMove={onMicMove}
-              onPointerUp={onMicUp}
-              onPointerCancel={onMicLost}
-              onLostPointerCapture={onMicLost}
-              onKeyDown={onMicKeyDown}
-              onKeyUp={onMicKeyUp}
-              onBlur={onMicLost}
-              onClick={onMicClick}
-              onContextMenu={(event) => event.preventDefault()}
-            >
-              <Mic />
-              <i />
-            </button>
-          </span>
+          )}
           <button
             type="button"
             className="tt-round tt-send"
-            data-ready={ready && !live}
+            data-ready={ready && !drawing}
             aria-label={live ? words.stopAndSend : words.send}
             data-tip={live ? words.stopAndSend : words.send}
             onClick={send}
@@ -751,7 +729,7 @@ export function TalkToType({
       </div>
 
       <span className="tt-sr" role="status">
-        {still ? '' : said}
+        {still ? '' : take.said}
       </span>
     </div>
   );

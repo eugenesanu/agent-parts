@@ -11,6 +11,7 @@ import {
   type ChangeEvent,
   type KeyboardEvent,
   type MouseEvent,
+  type PointerEvent,
   type ReactNode,
   type Ref,
 } from 'react';
@@ -152,6 +153,13 @@ interface Spot {
   top: number;
 }
 
+/** A command chip the pointer rests on: which one, and where its popover hangs in the box. */
+interface Peek {
+  id: string;
+  left: number;
+  bottom: number;
+}
+
 interface Drawn {
   query: Query;
   options: Option[];
@@ -283,6 +291,53 @@ function Lit({ name, hit, length }: { name: string; hit: number; length: number 
   );
 }
 
+/** What a command does, in a small popover over its chip. */
+function CommandCard({ command }: { command: MentionCommand }) {
+  return (
+    <>
+      <span className="mm-mark" data-kind="command">
+        {command.icon}
+      </span>
+      <span className="mm-peek-words">
+        <span className="mm-peek-name">{command.name}</span>
+        <span className="mm-peek-hint">{command.hint}</span>
+      </span>
+    </>
+  );
+}
+
+/**
+ * A sent message, its chips drawn as they were in the box. A command's chip takes the keyboard, and the pointer or
+ * the keyboard on it opens what the command does.
+ */
+export function MentionText({ value, commands = [] }: { value: MentionValue; commands?: MentionCommand[] }) {
+  const base = useId();
+  const out: ReactNode[] = [];
+  let from = 0;
+  value.tokens.forEach((token, index) => {
+    out.push(value.text.slice(from, token.start));
+    const label = value.text.slice(token.start, token.end);
+    const command = token.kind === 'command' ? commands.find((item) => item.id === token.id) : undefined;
+    out.push(
+      command ? (
+        <span key={index} className="mm-chip" data-kind="command" tabIndex={0} aria-describedby={`${base}${index}`}>
+          {label}
+          <span id={`${base}${index}`} className="mm-peek" role="tooltip">
+            <CommandCard command={command} />
+          </span>
+        </span>
+      ) : (
+        <span key={index} className="mm-chip" data-kind={token.kind}>
+          {label}
+        </span>
+      ),
+    );
+    from = token.end;
+  });
+  out.push(value.text.slice(from));
+  return <span className="mm-text">{out}</span>;
+}
+
 export function MentionMenu({
   value,
   onChange,
@@ -303,6 +358,8 @@ export function MentionMenu({
   const field = useRef<HTMLTextAreaElement>(null);
   const sign = useRef<HTMLSpanElement>(null);
   const list = useRef<HTMLDivElement>(null);
+  const mirrorBox = useRef<HTMLDivElement>(null);
+  const peekBox = useRef<HTMLDivElement>(null);
 
   const { text, tokens } = value;
   const [sel, setSel] = useState({ start: text.length, end: text.length });
@@ -340,6 +397,39 @@ export function MentionMenu({
     setLeaving(!shown && !still);
   }
   const drawn: Drawn | null = shown ? { query, options, index, keys } : leaving ? kept.current : null;
+
+  // The chips lie under the field, so the pointer is matched to them by where they are drawn.
+  const [peek, setPeek] = useState<Peek | null>(null);
+  const lastPeek = useRef<Peek | null>(null);
+  if (peek) lastPeek.current = peek;
+  const peekCommand = lastPeek.current && commands.find((item) => item.id === lastPeek.current?.id);
+  const findPeek = (event: PointerEvent<HTMLDivElement>) => {
+    const box = root.current;
+    const copy = mirrorBox.current;
+    if (still || !box || !copy || event.pointerType === 'touch') return;
+    const frame = box.getBoundingClientRect();
+    let next: Peek | null = null;
+    copy.querySelectorAll<HTMLElement>('.mm-chip[data-kind="command"]').forEach((chip) => {
+      for (const rect of chip.getClientRects()) {
+        const over =
+          event.clientX >= rect.left &&
+          event.clientX <= rect.right &&
+          event.clientY >= rect.top &&
+          event.clientY <= rect.bottom;
+        if (over)
+          next = { id: chip.dataset.id ?? '', left: rect.left - frame.left, bottom: frame.bottom - rect.top + 8 };
+      }
+    });
+    setPeek((now) => (now?.id === next?.id && now?.left === next?.left && now?.bottom === next?.bottom ? now : next));
+  };
+
+  // Kept inside the box at the right.
+  useLayoutEffect(() => {
+    const card = peekBox.current;
+    const box = root.current;
+    if (!card || !box || !peek) return;
+    card.style.left = `${Math.max(0, Math.min(peek.left - 4, box.offsetWidth - card.offsetWidth))}px`;
+  }, [peek]);
 
   const [more, setMore] = useState(false);
   const measure = () => {
@@ -429,6 +519,7 @@ export function MentionMenu({
   };
 
   const onInput = (event: ChangeEvent<HTMLTextAreaElement>) => {
+    setPeek(null);
     const el = event.currentTarget;
     const next = edited(value, el.value, el.selectionEnd);
     const found = findQuery(next.text, el.selectionEnd, next.tokens);
@@ -571,6 +662,8 @@ export function MentionMenu({
       <span
         key={`${name}:${count}`}
         className="mm-chip"
+        data-kind={token.kind}
+        data-id={token.id}
         data-lit={token === lit}
         data-after-chip={tokens.some((other) => other.end === token.start - 1)}
         data-before-chip={tokens.some((other) => other.start === token.end + 1)}
@@ -628,9 +721,9 @@ export function MentionMenu({
 
   return (
     <div ref={root} className="mm" data-still={still} data-lit={lit !== undefined}>
-      <div className="mm-box" onClick={onBoxClick}>
-        <div ref={area} className="mm-field">
-          <div className="mm-mirror" aria-hidden>
+      <div className="mm-box" onClick={onBoxClick} onPointerMove={findPeek} onPointerLeave={() => setPeek(null)}>
+        <div ref={area} className="mm-field" onScroll={() => setPeek(null)}>
+          <div ref={mirrorBox} className="mm-mirror" aria-hidden>
             {mirror}
             {'​'}
           </div>
@@ -745,6 +838,18 @@ export function MentionMenu({
               </button>
             </div>
           )}
+        </div>
+      )}
+
+      {peekCommand && lastPeek.current && (
+        <div
+          ref={peekBox}
+          className="mm-peek"
+          data-open={peek !== null && !shown}
+          aria-hidden
+          style={{ left: lastPeek.current.left, bottom: lastPeek.current.bottom }}
+        >
+          <CommandCard command={peekCommand} />
         </div>
       )}
 

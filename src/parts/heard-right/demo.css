@@ -1,7 +1,31 @@
 /* The chat column the exchange sits in. */
 .hrd {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
   width: 100%;
   max-width: 456px;
+}
+
+/* The agent's own lines, which the app draws: one between the bubble and the key, one under the key once it acted. */
+.hrd-say {
+  margin: 0;
+  color: #f2f2f2;
+  font-size: 15px;
+  line-height: 24px;
+  text-align: left;
+}
+.hrd-outcome {
+  margin-top: 14px;
+}
+/* The words still to come hold their room, so no line jumps as it fills. */
+.hrd-untyped {
+  opacity: 0;
+}
+.hrd-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

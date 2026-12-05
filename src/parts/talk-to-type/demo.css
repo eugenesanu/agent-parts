@@ -35,7 +35,7 @@
   animation: ttd-rise 420ms var(--kit-quint) backwards;
 }
 
-/* The agent's words are typed, with a caret. The words still to come are there unseen and hold their room. */
+/* The agent's words are typed, with no caret. The words still to come are there unseen and hold their room. */
 .ttd-say {
   flex-shrink: 0;
   margin: 0;
@@ -45,23 +45,6 @@
 }
 .ttd-untyped {
   opacity: 0;
-}
-.ttd-caret {
-  position: relative;
-  display: inline-block;
-  width: 0;
-  height: 1.1em;
-  vertical-align: -0.18em;
-}
-.ttd-caret::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 1px;
-  width: 1.5px;
-  border-radius: 1px;
-  background: currentColor;
 }
 
 @keyframes ttd-rise {

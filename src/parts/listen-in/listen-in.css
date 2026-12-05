@@ -5,8 +5,6 @@
   --li-faint: rgba(255, 255, 255, 0.5);
   --li-hair: rgba(255, 255, 255, 0.07);
   --li-amber: #f5b544;
-  /* The agent's voice: the soft grey made solid, so a bar's round ends and its middle do not show where they meet. */
-  --li-agent: #8f8f8f;
   /* What arrives or settles: fast off the mark, then a long soft landing. */
   --li-out: var(--kit-quint);
   /* Room that opens or closes. */
@@ -53,7 +51,10 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* What the call is about, then the time. A long topic is cut short; the time never is. */
 .li-detail {
+  display: flex;
+  min-width: 0;
   margin-top: 2px;
   color: var(--li-soft);
   font-size: 13px;
@@ -61,13 +62,44 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+.li-about {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.li-join {
+  flex-shrink: 0;
+  white-space: pre;
+}
 /* A digit rolls in from below the line and out above it, like a counter's wheel. */
 .li-time {
   display: inline-flex;
+  flex-shrink: 0;
   overflow: hidden;
-  vertical-align: top;
 }
+.li-digit {
+  position: relative;
+  display: inline-block;
+}
+.li-digit-now {
+  display: inline-block;
+}
+.li-digit-now[data-fresh='true'] {
+  animation: li-roll-in 320ms var(--li-out) backwards;
+}
+.li-digit-gone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  user-select: none;
+  animation: li-roll-out 180ms var(--li-leave) forwards;
+}
+
+/* The pill keeps the width of its longest words, so it never jumps as they swap. */
 .li-pill {
+  display: grid;
+  place-items: center;
   flex-shrink: 0;
   height: 24px;
   padding: 0 9px;
@@ -81,42 +113,61 @@
   line-height: 24px;
   white-space: nowrap;
 }
+.li-pill .li-turn {
+  gap: 6px;
+}
 
-/* Words that change in place: the old leave upward as the new rise in, and the room eases to the new width. */
-.li-swap {
-  position: relative;
-  display: inline-block;
-  vertical-align: top;
-  white-space: nowrap;
+/* Words that swap in place share one cell, in the pill and on the key: the old fade out where they stand, the new
+   rise 5px into it. */
+.li-turn {
+  display: inline-flex;
+  align-items: center;
+  grid-area: 1 / 1;
+  transition:
+    opacity 320ms var(--li-out) 40ms,
+    transform 320ms var(--li-out) 40ms;
 }
-.li-swap[data-fit='true'] {
-  transition: width 320ms var(--li-out);
+.li-turn[data-on='false'] {
+  opacity: 0;
+  transform: translateY(5px);
+  transition:
+    opacity 170ms var(--li-leave),
+    transform 0s 170ms;
 }
-.li-swap-now {
-  display: inline-block;
+
+/* The live meter: three short bars, up while anyone talks, easing down to rest while nobody does. */
+.li-live {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 10px;
 }
-.li-swap-now[data-fresh='true'] {
-  animation: li-rise 320ms var(--li-out) 40ms backwards;
+.li-live > i {
+  width: 2px;
+  height: 10px;
+  border-radius: 1px;
+  background: currentColor;
+  transform: scaleY(0.3);
+  transition: transform 240ms var(--li-out);
 }
-.li-swap-gone {
-  position: absolute;
-  top: 0;
-  left: 0;
-  pointer-events: none;
-  user-select: none;
-  animation: li-leave 170ms var(--li-leave) forwards;
+/* With a level from the app, a frame loop moves the bars from here; with none, they rise to stand here. */
+.li-live[data-live='true'][data-follow='true'] > i {
+  transition: none;
 }
-.li-swap[data-roll='true'] .li-swap-now[data-fresh='true'] {
-  animation: li-roll-in 320ms var(--li-out) backwards;
+.li-live[data-live='true'] > i:nth-child(1) {
+  transform: scaleY(0.67);
 }
-.li-swap[data-roll='true'] .li-swap-gone {
-  animation: li-roll-out 180ms var(--li-leave) forwards;
+.li-live[data-live='true'] > i:nth-child(2) {
+  transform: scaleY(0.79);
+}
+.li-live[data-live='true'] > i:nth-child(3) {
+  transform: scaleY(0.59);
 }
 
 /* The transcript -------------------------------------------------------------------------------------------- */
 
 /* A sunk pane of a fixed height, so the key under it never moves. The newest words sit at its foot and older ones
-   slide up out of view; a fade at the top shows only while there is more above. */
+   slide up; scroll up to read them again. An edge fades only while there is more past it. */
 .li-transcript {
   margin-top: 16px;
   padding: 12px 14px;
@@ -124,22 +175,58 @@
   background: rgba(255, 255, 255, 0.035);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03);
 }
+.li-transcript:has(.li-window:focus-visible) {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
 .li-window {
+  --li-fade-top: 0px;
+  --li-fade-end: 0px;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
   height: 150px;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overflow-anchor: none;
+  outline: none;
+  /* No bar: the faded edges say there is more, and the words keep the pane's full width. */
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    transparent,
+    #000 var(--li-fade-top),
+    #000 calc(100% - var(--li-fade-end)),
+    transparent
+  );
+  mask-image: linear-gradient(
+    180deg,
+    transparent,
+    #000 var(--li-fade-top),
+    #000 calc(100% - var(--li-fade-end)),
+    transparent
+  );
 }
-.li-window[data-more='true'] {
-  -webkit-mask-image: linear-gradient(180deg, transparent, #000 28px);
-  mask-image: linear-gradient(180deg, transparent, #000 28px);
+/* Safari before 18.2 knows only this. */
+.li-window::-webkit-scrollbar {
+  display: none;
 }
+.li-window[data-top='true'] {
+  --li-fade-top: 28px;
+}
+.li-window[data-end='true'] {
+  --li-fade-end: 28px;
+}
+/* Pushed to the foot while the lines are few. It clips the lines while they slide up, so the slide never adds room
+   to scroll into. */
 .li-log {
+  flex-shrink: 0;
+  margin-top: auto;
+  overflow: clip;
+}
+.li-lines {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  flex-shrink: 0;
 }
 
 /* One line: who says it, in a column of its own, then what they say. */
@@ -151,11 +238,13 @@
   animation: li-in 340ms var(--li-out) backwards;
 }
 .li-label {
+  overflow: hidden;
   color: var(--li-faint);
   font-size: 12.5px;
   font-weight: 500;
   /* The same line height as the words, so the name sits on the line of the first of them. */
   line-height: 20px;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 .li-text {
@@ -171,23 +260,6 @@
 }
 .li-untyped {
   opacity: 0;
-}
-.li-caret {
-  position: relative;
-  display: inline-block;
-  width: 0;
-  height: 1.1em;
-  vertical-align: -0.18em;
-}
-.li-caret::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 1px;
-  width: 1.5px;
-  border-radius: 1px;
-  background: currentColor;
 }
 
 /* The flag: an amber ring with a point in it, where the name would be. The only amber on the card. */
@@ -242,7 +314,7 @@
   transform-origin: left center;
 }
 
-/* The foot: the voice of whoever talks, and the one key ------------------------------------------------------- */
+/* The foot: the one key ------------------------------------------------------------------------------------- */
 
 .li-fold {
   display: grid;
@@ -252,7 +324,7 @@
 .li-fold[data-open='false'] {
   grid-template-rows: 0fr;
 }
-/* Leaving, the foot fades in 140ms while its room closes in 320ms, so it is gone before its room is.
+/* Leaving, the key fades in 140ms while its room closes in 320ms, so it is gone before its room is.
    The room at the sides and below keeps the key's shadow and focus ring inside the clip. */
 .li-fold-in {
   min-height: 0;
@@ -266,99 +338,14 @@
   transition: opacity 140ms ease;
 }
 .li-foot {
-  display: flex;
-  align-items: center;
-  gap: 12px;
   padding-top: 16px;
 }
-.li-now {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
 
-/* The voice: the agent grey, a person white, bar by bar. Bars leave softly at the left. */
-.li-voice {
-  position: relative;
-  flex-shrink: 1;
-  width: 96px;
-  min-width: 48px;
-  height: 20px;
-  overflow: hidden;
-  color: var(--li-text);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 34%, #000 calc(100% - 6px), transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 34%, #000 calc(100% - 6px), transparent);
-}
-/* One bar waits past each edge and slides in as the row moves. */
-.li-voice-row {
-  position: absolute;
-  top: 0;
-  left: -6px;
-  height: 100%;
-  will-change: transform;
-}
-.li-bar {
-  position: absolute;
-  top: 0;
-  width: 3px;
-  height: 100%;
-}
-.li-bar[data-agent='true'] {
-  color: var(--li-agent);
-}
-.li-end,
-.li-body {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 3px;
-  background: currentColor;
-}
-/* Before any script runs, every bar is a dot on the middle line. */
-.li-end {
-  height: 3px;
-  border-radius: 1.5px;
-  transform: translateY(8.5px);
-}
-.li-body {
-  height: 20px;
-  transform: translateY(10px) scaleY(0);
-  transform-origin: 0 0;
-}
-.li-speaker {
-  overflow: hidden;
-  color: var(--li-soft);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 18px;
-}
-
-/* The key's shortcut, printed beside it while it takes over. A reading, not a key: no fill, no edge. */
-.li-hint {
-  flex-shrink: 0;
-  color: var(--li-faint);
-  font-size: 12.5px;
-  font-weight: 500;
-  line-height: 18px;
-  transition: opacity 200ms ease;
-}
-.li-hint[data-shown='false'] {
-  opacity: 0;
-}
-/* A touch screen has no T to press. */
-@media (hover: none) {
-  .li-hint {
-    display: none;
-  }
-}
-
-/* One key in one place. Both of its words share one cell, so it keeps the width of the longer one. */
+/* One key in one place, as wide as the card. Both of its words share one cell. */
 .li-key {
-  display: inline-grid;
-  flex-shrink: 0;
+  display: grid;
   place-items: center;
+  width: 100%;
   height: 40px;
   margin: 0;
   padding: 0 16px;
@@ -416,18 +403,35 @@
   outline: 2px solid rgba(255, 255, 255, 0.5);
   outline-offset: 2px;
 }
-.li-key-word {
-  grid-area: 1 / 1;
+
+/* The key's shortcut, printed on it as a key cap. A touch screen has no T to press. */
+.li-kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  margin-left: 10px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--li-text);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 20px;
   transition:
-    opacity 320ms var(--li-out) 40ms,
-    transform 320ms var(--li-out) 40ms;
+    background-color 300ms ease,
+    color 300ms ease;
 }
-.li-key-word[data-on='false'] {
-  opacity: 0;
-  transform: translateY(-5px);
-  transition:
-    opacity 170ms var(--li-leave),
-    transform 170ms var(--li-leave);
+.li-key[data-main='true'] .li-kbd {
+  background: rgba(0, 0, 0, 0.09);
+  color: #2a2a2a;
+}
+@media (hover: none) {
+  .li-kbd {
+    display: none;
+  }
 }
 
 .li-sr {
@@ -439,7 +443,7 @@
   white-space: nowrap;
 }
 
-/* A narrow card: a narrower name column, and a shorter voice so the key keeps its room. */
+/* A narrow card: a narrower name column and less room round the transcript. */
 @container (max-width: 340px) {
   .li-item {
     grid-template-columns: 40px minmax(0, 1fr);
@@ -448,27 +452,12 @@
   .li-transcript {
     padding: 12px;
   }
-  .li-voice {
-    width: 66px;
-  }
 }
 
 @keyframes li-in {
   from {
     opacity: 0;
     transform: translateY(6px);
-  }
-}
-@keyframes li-rise {
-  from {
-    opacity: 0;
-    transform: translateY(5px);
-  }
-}
-@keyframes li-leave {
-  to {
-    opacity: 0;
-    transform: translateY(-5px);
   }
 }
 @keyframes li-roll-in {
@@ -516,7 +505,7 @@
   animation: none !important;
   transition: none !important;
 }
-.li[data-still='true'] .li-swap-gone {
+.li[data-still='true'] .li-digit-gone {
   display: none;
 }
 

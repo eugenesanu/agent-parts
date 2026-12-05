@@ -38,10 +38,34 @@ const TURNS: CallTurn[] = (
   ] as const
 ).map(([from, start, end]) => ({ from, start, end }));
 
+const hash = (n: number) => {
+  const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return x - Math.floor(x);
+};
+const noise = (t: number) => {
+  const whole = Math.floor(t);
+  const part = t - whole;
+  const ease = part * part * (3 - 2 * part);
+  return hash(whole) * (1 - ease) + hash(whole + 1) * ease;
+};
+
+/**
+ * A made-up recording's loudness, one sample a second: louder and softer words, and each turn eases in and out.
+ * Squared, because a bar shows the loudest second under it and quiet words should still look quiet.
+ */
+const LEVELS = Array.from({ length: DURATION }, (_, second) => {
+  const t = second + 0.5;
+  const turn = TURNS.find((each) => each.start <= t && t < each.end);
+  if (!turn) return 0;
+  const edge = Math.min(1, (t - turn.start) / 3, (turn.end - t) / 3);
+  return ((0.3 + 0.7 * noise(t * 0.55 + 4)) * (0.45 + 0.55 * edge)) ** 2;
+});
+
 const ASK: CallAsk = {
   what: 'Refund €340.00 to Maya',
   why: 'Over the agent’s €200.00 limit',
   at: 86,
+  until: 94,
   approve: 'Refund €340.00',
   decline: 'Decline',
   approved: 'Refunded €340.00 to Maya',
@@ -49,8 +73,15 @@ const ASK: CallAsk = {
 };
 
 const ACTIONS: CallAction[] = [
-  { id: 'address', what: 'Updated Maya’s billing address', detail: 'Was 14 Harbour Street', at: 210, undoable: true },
-  { id: 'receipt', what: 'Sent a receipt for invoice 1042', at: 322 },
+  {
+    id: 'address',
+    what: 'Updated Maya’s billing address',
+    detail: 'Was 14 Harbour Street',
+    at: 210,
+    until: 218,
+    undoable: true,
+  },
+  { id: 'receipt', what: 'Sent a receipt for invoice 1042', at: 322, until: 330 },
 ];
 
 const QUOTES: CallQuote[] = [
@@ -65,8 +96,6 @@ const QUOTES: CallQuote[] = [
   { id: 'receipt', from: 'caller', text: 'Can you send the receipt to my new address?', at: 303, until: 309 },
 ];
 
-/** A row's time plays this much of the call, in seconds, as the part does. */
-const BIT = 8;
 /** The recording moves on every tick, at the call's own pace. */
 const TICK = 250;
 /** Once a stretch has played, the playhead rests on its end for a moment before the call rests whole again. */
@@ -195,12 +224,12 @@ export function AfterCallDemo({
     put(state ?? READY);
     if (state || !auto) return clear;
     if (auto === 'decide') {
-      later(700, () => play(ASK.at, ASK.at + BIT));
+      later(700, () => play(ASK.at, ASK.until));
       later(3300, () => decide('approved'));
     } else if (auto === 'play') {
       later(700, () => play(QUOTES[1].at, QUOTES[1].until));
     } else if (auto === 'undo') {
-      later(700, () => play(ACTIONS[0].at, ACTIONS[0].at + BIT));
+      later(700, () => play(ACTIONS[0].at, ACTIONS[0].until));
       later(3000, () => undo('address'));
     }
     return clear;
@@ -214,6 +243,7 @@ export function AfterCallDemo({
       caller="Maya"
       duration={DURATION}
       turns={TURNS}
+      levels={LEVELS}
       ask={ASK}
       decision={frame.decision}
       decidedAt="14:20"

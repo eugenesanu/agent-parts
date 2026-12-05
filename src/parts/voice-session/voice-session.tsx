@@ -8,14 +8,21 @@ import './voice-session.css';
 export type VoicePhase = 'listening' | 'thinking' | 'speaking' | 'interrupted' | 'ended';
 
 export interface VoiceLine {
+  /** Stays the same while the line grows, and differs from every other line in the call. */
+  id: string;
   /** Who says it. */
   from: 'you' | 'agent';
   text: string;
   /**
-   * How many characters of it are said so far. Leave out once all of it is said.
-   * The person's words show whole, as they land. The agent's are typed in step with its voice.
+   * How many characters of it are out so far; leave it out to show all of it. The person's words show whole as they
+   * land. The agent's are typed in step with its voice.
    */
   said?: number;
+  /**
+   * `false` while its words may still change, as with live speech recognition. A screen reader reads each line once,
+   * as soon as it is final and all of it is out, or once it is cut.
+   */
+  final?: boolean;
   /** It stopped there because the person cut in. The rest of it is never shown. */
   cut?: boolean;
 }
@@ -23,7 +30,7 @@ export interface VoiceLine {
 export interface VoiceSessionProps {
   /** Who the person talks to: "Billing agent". */
   title: string;
-  /** Seconds since the call began. */
+  /** Seconds since the call began. A fraction is dropped. */
   seconds: number;
   phase: VoicePhase;
   /** The person's microphone is off. The agent can still speak. */
@@ -32,14 +39,18 @@ export interface VoiceSessionProps {
   line?: VoiceLine;
   /** The line before it, drawn faded. */
   previous?: VoiceLine;
-  /** How loud whoever speaks is right now, from 0 to 1, read once a frame. Leave out for a calm made-up voice. */
+  /** How loud the person's microphone is right now, from 0 to 1, read once a frame. Without it their voice is flat bars. */
   level?: () => number;
+  /** How loud the agent's voice is right now, from 0 to 1, read once a frame. Without it its voice is flat bars. */
+  agentLevel?: () => number;
   onMute?: (muted: boolean) => void;
   onEnd?: () => void;
-  /** Give it to offer a new call once this one has ended. Without it the keys fold away. */
+  /** Give it to offer a new call once this one has ended. Without it the keys fade and their row folds away. */
   onRestart?: () => void;
   /** Draws one moment with no motion, for a picture or a docs page. */
   still?: boolean;
+  /** The bars a still picture draws, oldest first, each from 0 to 1. Without them its voice is flat bars. */
+  stillLevels?: number[];
   words?: Partial<typeof WORDS>;
 }
 
@@ -55,8 +66,11 @@ const WORDS = {
   end: 'End',
   restart: 'Call again',
   you: 'You',
+  /** Where a line stops because the person cut in. */
+  cut: ' —',
+  /** The call time, from whole seconds. */
   clock: (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`,
-  /** Read once by screen readers when a line has been said in full. */
+  /** Read once by screen readers when a line is whole. */
   said: (who: string, text: string) => `${who}: ${text}`,
 };
 
@@ -73,30 +87,26 @@ const STEP = 8;
 const BARS = 32;
 /** A new bar comes in at the right every 70ms. */
 const PERIOD = 70;
+/** A voice the app gives no loudness for: bars at one steady height, never a made-up wave. */
+const FLAT = 0.18;
 
-const hash = (n: number) => {
-  const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
-  return x - Math.floor(x);
-};
-const noise = (t: number) => {
-  const whole = Math.floor(t);
-  const part = t - whole;
-  const ease = part * part * (3 - 2 * part);
-  return hash(whole) * (1 - ease) + hash(whole + 1) * ease;
-};
+const clamp = (value: number) => Math.max(0, Math.min(1, value));
 
-/** A made-up voice, from 0 to 1: syllables, louder and softer words, and short pauses. For demos and tests. */
-export function speechLevel(seconds: number) {
-  const syllable = Math.abs(Math.sin(seconds * 8.6 + noise(seconds * 2) * 3)) ** 0.6;
-  const phrase = 0.35 + 0.65 * noise(seconds * 1.6 + 7);
-  const pause = noise(seconds * 0.9 + 3) < 0.22 ? 0.12 : 1;
-  return Math.min(1, 0.06 + 0.9 * syllable * phrase * pause);
-}
-
-/** Someone who is quiet: the dots breathe a little, so a live microphone never looks dead. */
-const quiet = (seconds: number) => 0.02 + 0.03 * noise(seconds * 3) * (0.5 + 0.5 * Math.sin(seconds * 2.3));
-
-function Wave({ mode, level, still, cutIn }: { mode: Mode; level?: () => number; still: boolean; cutIn: boolean }) {
+function Wave({
+  mode,
+  level,
+  agentLevel,
+  still,
+  stillLevels,
+  cutIn,
+}: {
+  mode: Mode;
+  level?: () => number;
+  agentLevel?: () => number;
+  still: boolean;
+  stillLevels?: number[];
+  cutIn: boolean;
+}) {
   const row = useRef<HTMLDivElement>(null);
   // Kept across modes, so a change of speaker carries on from the bars already drawn. Each bar keeps the colour of
   // whoever made it: when the person cuts in, their white bars come in while the agent's grey ones scroll away.
@@ -108,11 +118,9 @@ function Wave({ mode, level, still, cutIn }: { mode: Mode; level?: () => number;
     frac: 0,
     peak: 0,
   });
-  const modeNow = useRef(mode);
-  const levelNow = useRef(level);
+  const read = useRef({ level, agentLevel });
   useLayoutEffect(() => {
-    modeNow.current = mode;
-    levelNow.current = level;
+    read.current = { level, agentLevel };
   });
 
   useEffect(() => {
@@ -120,12 +128,13 @@ function Wave({ mode, level, still, cutIn }: { mode: Mode; level?: () => number;
     if (!node) return;
     const bars = [...node.children] as HTMLElement[];
     const s = live.current;
+    const sounding = mode === 'you' || mode === 'agent';
 
     // Each bar is two round ends and the stretch between them, so it stays round at every height: a dot when quiet.
     const draw = (shift: number, light: number, dim: number) => {
       node.style.transform = `translateX(${-shift * STEP}px)`;
       bars.forEach((bar, index) => {
-        const tall = DOT + (TALL - DOT) * Math.min(1, s.history[index]) * s.amp;
+        const tall = DOT + (TALL - DOT) * s.history[index] * s.amp;
         const top = (TALL - tall) / 2;
         const [head, body, foot] = Array.from(bar.children) as HTMLElement[];
         head.style.transform = `translateY(${top}px)`;
@@ -139,13 +148,13 @@ function Wave({ mode, level, still, cutIn }: { mode: Mode; level?: () => number;
     };
 
     if (still) {
-      const sounding = mode === 'you' || mode === 'agent';
       // A picture of a cut-in shows the moment itself: the agent's grey bars, then the person's white ones.
       const cutAt = cutIn ? Math.round(BARS * 0.55) : 0;
+      const given = stillLevels?.slice(-BARS);
       for (let index = 0; index < BARS; index++) {
-        const agent = mode === 'agent' || index < cutAt;
-        s.history[index] = sounding ? speechLevel(index * 0.075 + (agent ? 3.1 : 8.4)) : 0;
-        s.agent[index] = agent ? 1 : 0;
+        const value = given ? (given[index - (BARS - given.length)] ?? 0) : FLAT;
+        s.history[index] = sounding ? clamp(value) : 0;
+        s.agent[index] = mode === 'agent' || index < cutAt ? 1 : 0;
       }
       s.amp = sounding ? 1 : 0;
       s.band = mode === 'think' ? 1 : 0;
@@ -160,10 +169,8 @@ function Wave({ mode, level, still, cutIn }: { mode: Mode; level?: () => number;
     const tick = (now: number) => {
       const dt = Math.min(64, now - last);
       last = now;
-      const at = modeNow.current;
-      const seconds = now / 1000;
-      const sounding = at === 'you' || at === 'agent';
-      const value = sounding ? (levelNow.current?.() ?? (at === 'agent' ? speechLevel(seconds) : quiet(seconds))) : 0;
+      const voice = mode === 'agent' ? read.current.agentLevel : read.current.level;
+      const value = sounding ? clamp(voice ? voice() : FLAT) : 0;
       // The loudest moment of each 70ms is what its bar shows, so a short peak from a real microphone is not lost.
       s.peak = Math.max(s.peak, value);
       s.frac += dt / PERIOD;
@@ -171,24 +178,29 @@ function Wave({ mode, level, still, cutIn }: { mode: Mode; level?: () => number;
         s.history.copyWithin(0, 1);
         s.history[BARS - 1] = s.peak;
         s.agent.copyWithin(0, 1);
-        s.agent[BARS - 1] = at === 'agent' ? 1 : 0;
+        s.agent[BARS - 1] = mode === 'agent' ? 1 : 0;
         s.peak = 0;
         s.frac -= 1;
       }
       // Bars glide to a new speaker's heights in about a third of a second, never jump.
       const ease = reduce ? 1 : 1 - Math.exp(-dt / 110);
       s.amp += ((sounding ? 1 : 0) - s.amp) * ease;
-      s.band += ((at === 'think' ? 1 : 0) - s.band) * ease;
+      s.band += ((mode === 'think' ? 1 : 0) - s.band) * ease;
       // With reduced motion the bars step instead of sliding, and the light stands still.
+      const seconds = now / 1000;
       const light = reduce ? -100 : ((seconds % 1.9) / 1.9) * (BARS + 10) - 5;
       draw(reduce ? 0 : s.frac, light, reduce ? 0.5 : 0.72);
-      // At rest nothing moves, so the loop stops until the mode changes.
-      if (at === 'off' && s.amp < 0.002 && s.band < 0.002) return;
+      // At rest nothing moves, so the loop stops until the mode changes. The bars it drew belong to the voice that
+      // stopped: an unmute or a new call starts from dots, never from the last call's voice.
+      if (mode === 'off' && s.amp < 0.002 && s.band < 0.002) {
+        s.history.fill(0);
+        return;
+      }
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [still, mode, cutIn]);
+  }, [still, stillLevels, mode, cutIn]);
 
   return (
     <div className="vs-figure" data-mode={mode} aria-hidden>
@@ -207,25 +219,10 @@ function Wave({ mode, level, still, cutIn }: { mode: Mode; level?: () => number;
 
 /* Words ---------------------------------------------------------------------------------------------------- */
 
-/**
- * Swaps one piece of text for the next in the same place: the old one leaves upward as the new one rises in.
- * With fit, the room it takes eases to the new width, so what sits beside it glides instead of jumping.
- */
-function Swap({
-  value,
-  shine = false,
-  roll = false,
-  fit = false,
-}: {
-  value: string;
-  shine?: boolean;
-  roll?: boolean;
-  fit?: boolean;
-}) {
+/** Swaps one piece of text for the next in the same place: the old one leaves upward as the new one rises in. */
+function Swap({ value, shine = false, roll = false }: { value: string; shine?: boolean; roll?: boolean }) {
   const [now, setNow] = useState({ value, shine, turn: 0 });
   const [gone, setGone] = useState<{ value: string; shine: boolean } | null>(null);
-  const [wide, setWide] = useState<number>();
-  const node = useRef<HTMLSpanElement>(null);
   if (value !== now.value) {
     setGone({ value: now.value, shine: now.shine });
     setNow({ value, shine, turn: now.turn + 1 });
@@ -233,29 +230,21 @@ function Swap({
     setNow({ ...now, shine });
   }
 
-  useLayoutEffect(() => {
-    const element = node.current;
-    if (!fit || !element) return;
-    const measure = () => setWide(element.offsetWidth);
-    measure();
-    const watch = new ResizeObserver(measure);
-    watch.observe(element);
-    return () => watch.disconnect();
-  }, [fit, now.turn]);
-
   return (
-    <span
-      className="vs-swap"
-      data-roll={roll}
-      data-fit={fit}
-      style={fit && wide !== undefined ? { width: wide } : undefined}
-    >
+    <span className="vs-swap" data-roll={roll}>
       {gone && (
-        <span key={`gone-${now.turn}`} className="vs-swap-gone" data-shine={gone.shine} aria-hidden>
+        // Once it has left it goes from the page, so a shimmer it carried does not run on unseen.
+        <span
+          key={`gone-${now.turn}`}
+          className="vs-swap-gone"
+          data-shine={gone.shine}
+          aria-hidden
+          onAnimationEnd={() => setGone(null)}
+        >
           {gone.value}
         </span>
       )}
-      <span key={now.turn} ref={node} className="vs-swap-now" data-shine={now.shine} data-fresh={now.turn > 0}>
+      <span key={now.turn} className="vs-swap-now" data-shine={now.shine} data-fresh={now.turn > 0}>
         {now.value}
       </span>
     </span>
@@ -277,16 +266,19 @@ function Clock({ text }: { text: string }) {
 }
 
 /** What of a line has been said. The person's words land whole; the agent's letters are typed. */
-function Said({ line }: { line: VoiceLine }) {
+function Said({ line, cut }: { line: VoiceLine; cut: string }) {
   const upTo = Math.min(line.said ?? line.text.length, line.text.length);
+  const end = line.cut && <span className="vs-cut">{cut}</span>;
   if (line.from === 'agent') {
+    const shown = line.text.slice(0, upTo);
     return (
       <>
-        {line.cut ? line.text.slice(0, upTo).trimEnd() : line.text.slice(0, upTo)}
-        {line.cut && <span className="vs-cut"> —</span>}
+        {line.cut ? shown.trimEnd() : shown}
+        {end}
       </>
     );
   }
+  // A word keeps its place as more of the line lands, so only the new ones rise in.
   const landed = [...line.text.matchAll(/\S+/g)].filter((word) => (word.index ?? 0) + word[0].length <= upTo);
   return (
     <>
@@ -296,18 +288,19 @@ function Said({ line }: { line: VoiceLine }) {
           <span className="vs-word">{word[0]}</span>
         </span>
       ))}
-      {line.cut && <span className="vs-cut"> —</span>}
+      {end}
     </>
   );
 }
 
-const keyOf = (line?: VoiceLine) => (line ? `${line.from}:${line.text}` : 'none');
 const textOf = (line: VoiceLine) => line.text.slice(0, line.said ?? line.text.length).trim();
+const isWhole = (line: VoiceLine) =>
+  Boolean(line.cut) || (line.final !== false && (line.said ?? line.text.length) >= line.text.length);
 
 /**
  * A live voice call with an agent. One figure says who is talking (the person in white, the agent in grey, a row of
  * dots while it thinks), one word says it, and a caption shows the line in progress. Mute and End stay in place for
- * the whole call.
+ * the whole call. The loudness of each voice comes from the app; without it that voice is drawn as flat bars.
  */
 export function VoiceSession({
   title,
@@ -317,14 +310,17 @@ export function VoiceSession({
   line,
   previous,
   level,
+  agentLevel,
   onMute,
   onEnd,
   onRestart,
   still = false,
+  stillLevels,
   words: ownWords,
 }: VoiceSessionProps) {
   const words = { ...WORDS, ...ownWords };
   const ended = phase === 'ended';
+  const again = Boolean(onRestart);
   const status: Status = ended ? 'ended' : muted && phase === 'listening' ? 'muted' : phase;
   // A muted microphone draws nothing of the person. The agent can still think and speak.
   const mode: Mode =
@@ -335,16 +331,20 @@ export function VoiceSession({
         : phase === 'thinking'
           ? 'think'
           : 'you';
+  // Said aloud only what the call does not already make heard: the agent's own voice tells that it speaks.
+  const aloud = ended ? words.ended : muted ? words.muted : phase === 'interrupted' ? words.interrupted : '';
 
-  const muteKey = useRef<HTMLButtonElement>(null);
+  const keys = useRef<HTMLDivElement>(null);
   const endKey = useRef<HTMLButtonElement>(null);
-  const said = useRef<HTMLSpanElement>(null);
+  const word = useRef<HTMLSpanElement>(null);
 
-  // Once the call ends Mute folds away. A keyboard on it goes to the key left in its row, or to the words.
+  // Once the call ends Mute folds away, and with no way to call again so does End. A keyboard on a key that goes
+  // moves to the key left in the row, or to the word that says the call has ended.
   useLayoutEffect(() => {
-    if (!ended || document.activeElement !== muteKey.current) return;
-    (onRestart ? endKey.current : said.current)?.focus({ preventScroll: true });
-  }, [ended, onRestart]);
+    if (!ended || !keys.current?.contains(document.activeElement)) return;
+    const to = again ? endKey.current : word.current;
+    if (to !== document.activeElement) to?.focus({ preventScroll: true });
+  }, [ended, again]);
 
   // The caption hangs under the word. Once it outgrows its room, its newest words stay in view at the foot and the
   // lines above slide up into place instead of jumping.
@@ -369,21 +369,30 @@ export function VoiceSession({
   });
 
   const who = (from: VoiceLine['from']) => (from === 'you' ? words.you : title);
-  const finished = previous ? words.said(who(previous.from), textOf(previous)) : '';
+  // A line is read out once it is whole, or once it is the line before. Moving a line that was read into `previous`
+  // keeps its id, so it is not read twice.
+  const heard = line && isWhole(line) ? line : previous;
 
   return (
     <div className="vs" data-status={status} data-still={still}>
       <div className="vs-head">
         <div className="vs-title">{title}</div>
         <span className="vs-time" aria-hidden>
-          <Clock text={words.clock(seconds)} />
+          <Clock text={words.clock(Math.max(0, Math.floor(seconds)))} />
         </span>
       </div>
 
-      <Wave mode={mode} level={level} still={still} cutIn={phase === 'interrupted'} />
+      <Wave
+        mode={mode}
+        level={level}
+        agentLevel={agentLevel}
+        still={still}
+        stillLevels={still ? stillLevels : undefined}
+        cutIn={phase === 'interrupted'}
+      />
 
       <div className="vs-status">
-        <span ref={said} tabIndex={-1} className="vs-status-in">
+        <span ref={word} tabIndex={-1} className="vs-status-in">
           <Swap value={words[status]} shine={status === 'thinking'} />
         </span>
       </div>
@@ -392,41 +401,43 @@ export function VoiceSession({
       <div ref={room} className="vs-caption" aria-hidden>
         <div ref={caption} className="vs-caption-in">
           {previous && (
-            <p key={keyOf(previous)} className="vs-prev">
-              <Said line={previous} />
+            <p key={`previous-${previous.id}`} className="vs-prev">
+              <Said line={previous} cut={words.cut} />
             </p>
           )}
-          <p key={keyOf(line)} className="vs-now" data-from={line?.from}>
-            {line && <Said line={line} />}
+          <p key={`now-${line?.id ?? ''}`} className="vs-now" data-from={line?.from}>
+            {line && <Said line={line} cut={words.cut} />}
           </p>
         </div>
       </div>
 
       {/* Both keys stay where they are for the whole call. Once it ends, End takes the row as the way to call again. */}
-      <div className="vs-keys" data-ended={ended} data-again={Boolean(onRestart)} inert={ended && !onRestart}>
-        <div className="vs-slot" inert={ended}>
-          <button ref={muteKey} type="button" className="vs-key" aria-pressed={muted} onClick={() => onMute?.(!muted)}>
-            <span key={String(muted)} className="vs-icon">
-              {muted ? <MicOff /> : <Mic />}
-            </span>
-            <Swap value={muted ? words.unmute : words.mute} fit />
-          </button>
-        </div>
-        <div className="vs-slot">
-          <button ref={endKey} type="button" className="vs-key" onClick={ended ? onRestart : onEnd}>
-            <span key={String(ended)} className="vs-icon">
-              {ended ? <Phone /> : <i className="vs-square" />}
-            </span>
-            <Swap value={ended ? words.restart : words.end} fit />
-          </button>
+      <div className="vs-foot" data-gone={ended && !again} inert={ended && !again}>
+        <div ref={keys} className="vs-keys" data-ended={ended} data-again={again}>
+          <div className="vs-slot" inert={ended}>
+            <button type="button" className="vs-key" data-muted={muted} onClick={() => onMute?.(!muted)}>
+              <span key={String(muted)} className="vs-icon">
+                {muted ? <MicOff /> : <Mic />}
+              </span>
+              <Swap value={muted ? words.unmute : words.mute} />
+            </button>
+          </div>
+          <div className="vs-slot">
+            <button ref={endKey} type="button" className="vs-key" onClick={ended ? onRestart : onEnd}>
+              <span key={String(ended)} className="vs-icon">
+                {ended ? <Phone /> : <i className="vs-square" />}
+              </span>
+              <Swap value={ended ? words.restart : words.end} />
+            </button>
+          </div>
         </div>
       </div>
 
       <span className="vs-sr" role="status">
-        {words[status]}
+        {aloud}
       </span>
       <span className="vs-sr" aria-live="polite">
-        {finished}
+        {heard && <span key={heard.id}>{words.said(who(heard.from), textOf(heard))}</span>}
       </span>
     </div>
   );

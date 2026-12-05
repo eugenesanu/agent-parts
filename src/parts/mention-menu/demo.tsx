@@ -7,6 +7,7 @@ import { CalendarIcon, ClipboardCheckIcon, DocIcon, GlobeIcon, PencilIcon, Sheet
 import {
   chipText,
   MentionMenu,
+  MentionText,
   type MentionCommand,
   type MentionFile,
   type MentionKind,
@@ -97,30 +98,6 @@ interface Frame {
   sent: MentionValue[];
 }
 
-/** A sent message, its chips drawn as they were in the box. */
-function Said({ value }: { value: MentionValue }) {
-  const out: (string | MentionValue['tokens'][number])[] = [];
-  let from = 0;
-  value.tokens.forEach((token) => {
-    out.push(value.text.slice(from, token.start), token);
-    from = token.end;
-  });
-  out.push(value.text.slice(from));
-  return (
-    <>
-      {out.map((piece, index) =>
-        typeof piece === 'string' ? (
-          piece
-        ) : (
-          <span key={index} className="mmd-chip">
-            {value.text.slice(piece.start, piece.end)}
-          </span>
-        ),
-      )}
-    </>
-  );
-}
-
 export function MentionMenuDemo({
   view,
   nonce,
@@ -189,7 +166,7 @@ export function MentionMenuDemo({
       <div className="mmd-thread">
         {frame.sent.map((message, index) => (
           <div key={index} className="mmd-user">
-            <Said value={message} />
+            <MentionText value={message} commands={COMMANDS} />
           </div>
         ))}
       </div>

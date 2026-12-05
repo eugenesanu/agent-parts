@@ -5,22 +5,26 @@ import { Volume2 } from 'lucide-react';
 
 import './read-back.css';
 
-/** Reduced motion: whatever this part moves from code jumps to its end, as in a still picture. */
+/** Reduced motion: the wave draws once and stands still, as in a still picture. */
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
  * reading: the agent says the action aloud. listening: it has said it in full and waits.
- * heard-yes: the person said yes aloud, and the send still waits for a tap. heard-no: they said no, or wait.
- * sent, cancelled: a tap settled it.
+ * heard-yes: the person said yes aloud, and it still waits for a tap. heard-no: they said no, or wait.
+ * sending: a tap said yes and the app is doing it. sent: done. failed: it did not go through, and the keys are back.
+ * cancelled: a tap said no.
  */
-export type ReadBackState = 'reading' | 'listening' | 'heard-yes' | 'heard-no' | 'sent' | 'cancelled';
+export type ReadBackState =
+  'reading' | 'listening' | 'heard-yes' | 'heard-no' | 'sending' | 'sent' | 'failed' | 'cancelled';
 
 export interface ReadBackFact {
+  /** Keeps the row when the facts change. Without it, the row's place in the list. */
+  id?: string;
   label: string;
   /** Shown as given: the app formats money, so the part never guesses a locale. */
   value: string;
   /** The words in `line` that name this fact, when they differ from the value. The value lands as they are said. */
-  said?: string;
+  named?: string;
 }
 
 export interface ReadBackProps {
@@ -31,24 +35,27 @@ export interface ReadBackProps {
   /** The key that does it, naming what it does: "Send €2,400.00". */
   act: string;
   state: ReadBackState;
+  /**
+   * How many characters of `line` the agent's voice has said, from your speech engine's word or character timings.
+   * Set it to 0 in the same update that hands in a new line or sets `reading`, and leave it out once all of it is said.
+   * Take it back to 0 to say it again: the facts keep their values.
+   */
+  said?: number;
   /** What the person said aloud in answer. Hand in more as the words come: each new word lands on its own. */
   heard?: string;
   /** True while the person is speaking. */
   talking?: boolean;
-  /** The person's voice now, 0 to 1, read on every frame while they talk. Without it the wave runs a made-up curve. */
+  /** The person's voice now, 0 to 1, read on every frame while they talk. Without it, a steady row of bars. */
   level?: () => number;
-  /** The agent's voice now, 0 to 1, read on every frame while it speaks. */
+  /** The agent's voice now, 0 to 1, read on every frame while it speaks. Without it, a steady row of bars. */
   agentLevel?: () => number;
   /** When it was done, as the app writes it: "14:32". */
   when?: string;
-  /** Called once the agent has said the line in full the first time. */
-  onRead?: () => void;
-  /** Called by "Say it again": play the line again. The part types it again in step. */
+  /** Called by "Say it again": play the line again and take `said` back to 0. Without it, there is no such key. */
   onReplay?: () => void;
+  /** Set `sending` at once: the keys give way, so a second tap cannot do it twice. */
   onConfirm?: () => void;
   onCancel?: () => void;
-  /** For a still picture of `reading`: how many characters of the line have been said. */
-  stillAt?: number;
   /** Draws one moment with no motion, for a picture or a docs page. */
   still?: boolean;
   words?: Partial<typeof WORDS>;
@@ -61,18 +68,27 @@ const WORDS = {
   open: '“',
   close: '”',
   again: 'Say it again',
-  cancel: 'Don’t send',
+  cancel: 'Don’t do it',
   facts: 'What it will do',
   /** Under the keys once a voice yes is heard: why nothing happened yet. */
-  yes: 'Voice never sends money on its own. Tap to send.',
+  yes: 'A spoken yes never acts on its own. Tap to go ahead.',
   /** Under the keys once a voice no is heard. */
-  no: 'Holding it. Nothing goes until you tap Send.',
-  sent: (when?: string) => (when ? `Sent at ${when}` : 'Sent'),
-  cancelled: 'Nothing was sent.',
+  no: 'Holding it. Nothing happens until you tap.',
+  /** In the keys' place while the app does it. */
+  sending: 'Working on it',
+  sent: (when?: string) => (when ? `Done at ${when}` : 'Done'),
+  cancelled: 'Nothing was done.',
+  /** Under the keys when it did not go through. They stay, so a tap tries again. */
+  failed: 'It didn’t go through. Nothing was done.',
   /** Read once by screen readers on each change. */
-  saidYes: 'Heard yes. Tap Send to confirm.',
-  saidNo: 'Heard no. Nothing was sent.',
+  saidYes: (act: string) => `Heard yes. Press ${act} to go ahead.`,
+  saidNo: 'Heard no. Nothing was done.',
 };
+
+/** "Sending" shows only once the app has worked this long, as the CSS holds it back, so a quick answer never flashes it. */
+const HOLD_BACK = 400;
+/** Once shown it stays at least this long before what came of it takes its place, so it never flickers past. */
+const SHOW_FOR = 1000;
 
 /** The wave in the live row: bars 3px wide, 3px apart, from a 3px dot to the strip's height. */
 const BARS = 14;
@@ -80,73 +96,68 @@ const STRIP = 16;
 const DOT = 3;
 /** How often a new bar comes in at the right, in ms. */
 const STEP = 70;
-/** The wave drawn once, for a still picture and for reduced motion. */
-const SHAPE = [0.12, 0.3, 0.62, 0.84, 0.56, 0.28, 0.14, 0.4, 0.76, 0.94, 0.6, 0.34, 0.18, 0.08];
-/** The agent's pace: one character a beat, and a rest after a comma or the end of a sentence, in ms. */
-const CHAR_MS = 32;
-const COMMA_MS = 170;
-const STOP_MS = 300;
+/** Whoever has the floor, with no voice to follow: a steady row, never a made-up wave. */
+const STEADY = 0.45;
 
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
 const scaleOf = (level: number) => (DOT + (STRIP - DOT) * clamp(level)) / STRIP;
-
-/** A calm, made-up voice: syllables inside phrases, with short rests between them. */
-const madeUp = (ms: number) => {
-  const s = ms / 1000;
-  const phrase = Math.max(0, Math.sin(s * 1.9 + 0.5));
-  const syllable = Math.abs(Math.sin(s * 10.7) * Math.sin(s * 3.3 + 0.6));
-  return clamp(0.05 + 0.9 * phrase * (0.3 + 0.7 * syllable) * (0.88 + 0.12 * Math.random()));
-};
-
-type Voice = 'agent' | 'you';
 
 /**
  * Who has the floor, as a wave scrolling from right to left: the agent's in grey, the person's in white. Silence is a
  * row of dots. Moved by transform, never by a render.
  */
-function Wave({ voice, live, read, still }: { voice: Voice; live: boolean; read: () => number; still: boolean }) {
+function Wave({
+  voice,
+  live,
+  level,
+  still,
+}: {
+  voice: 'agent' | 'you';
+  live: boolean;
+  level?: () => number;
+  still: boolean;
+}) {
   const box = useRef<HTMLSpanElement>(null);
-  const reader = useRef(read);
+  // The levels outlive a change of voice, so the wave carries on from where it stands.
+  const levels = useRef<number[]>(Array(BARS).fill(0));
+  const reader = useRef(level);
   useEffect(() => {
-    reader.current = read;
+    reader.current = level;
   });
+  const follows = Boolean(level);
 
   useEffect(() => {
     const bars = box.current ? (Array.from(box.current.children) as HTMLElement[]) : [];
-    const draw = (levels: number[]) =>
-      levels.forEach((value, index) => {
+    const draw = () =>
+      levels.current.forEach((value, index) => {
         if (bars[index]) bars[index].style.transform = `scaleY(${scaleOf(value)})`;
       });
+    const rest = live ? STEADY : 0;
     if (still || reducedMotion()) {
-      draw(live ? SHAPE : Array(BARS).fill(0));
+      levels.current.fill(rest);
+      draw();
       return;
     }
-    // Carry on from where the bars stand, so a change of voice never wipes the wave.
-    const levels = bars.map((bar) => {
-      const scale = Number(bar.style.transform.match(/scaleY\(([\d.]+)\)/)?.[1] ?? DOT / STRIP);
-      return clamp((scale * STRIP - DOT) / (STRIP - DOT));
-    });
     let last = 0;
     let peak = 0;
-    let quiet = 0;
     let frame = 0;
     const tick = (time: number) => {
-      peak = Math.max(peak, live ? reader.current() : 0);
+      const read = live ? reader.current : undefined;
+      peak = Math.max(peak, read ? read() : rest);
       if (time - last >= STEP) {
-        levels.shift();
-        levels.push(peak);
-        draw(levels);
-        quiet = peak < 0.01 ? quiet + 1 : 0;
+        levels.current.shift();
+        levels.current.push(peak);
+        draw();
         peak = 0;
         last = time;
       }
-      // Once silence has scrolled all the way across, the dots stand still and the loop rests.
-      if (!live && quiet > BARS) return;
+      // With no voice to follow, the loop rests once the row has settled.
+      if (!read && levels.current.every((value) => value === rest)) return;
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [live, still]);
+  }, [live, still, follows]);
 
   return (
     <span ref={box} className="rb-wave" data-voice={voice} aria-hidden>
@@ -157,156 +168,162 @@ function Wave({ voice, live, read, still }: { voice: Voice; live: boolean; read:
   );
 }
 
-/** How long the agent rests after a character before the next, so the typing keeps the pace of speech. */
-/** Punctuation inside a figure ("€2,400.00") is not a pause: only one before a space or the end is. */
-const restAfter = (char: string, next = ' ') =>
-  next.trim() ? CHAR_MS : char === ',' ? COMMA_MS : char === '.' || char === '?' ? STOP_MS : CHAR_MS;
-
 /** The words a string holds, each with the room after it, so a word can land on its own. */
 const tokens = (text: string) => text.match(/\s*\S+\s*/g) ?? [];
 
+/** The last value seen while `on`: what fades or folds away keeps its words on the way out. */
+function useLast<T>(value: T, on: boolean) {
+  const [last, setLast] = useState(value);
+  if (on && last !== value) setLast(value);
+  return on ? value : last;
+}
+
+/**
+ * The state the card draws. It follows `state`, except that "Sending", once in view, stays its full time before what
+ * came of it takes its place.
+ */
+function useShown(state: ReadBackState, still: boolean): ReadBackState {
+  const [work, setWork] = useState<{ from: number; until: number } | null>(null);
+  const working = state === 'sending' && !still;
+  if (working && (!work || work.until)) setWork({ from: work?.from ?? performance.now(), until: 0 });
+  if (!working && work && !work.until) {
+    const inView = performance.now() - work.from - HOLD_BACK;
+    setWork(inView > 0 && inView < SHOW_FOR ? { from: work.from, until: work.from + HOLD_BACK + SHOW_FOR } : null);
+  }
+  const holding = !working && Boolean(work?.until);
+  useEffect(() => {
+    if (!holding || !work) return;
+    const timer = window.setTimeout(() => setWork(null), work.until - performance.now());
+    return () => window.clearTimeout(timer);
+  }, [holding, work]);
+  return holding ? 'sending' : state;
+}
+
 /**
  * Before an agent does something that cannot be taken back, it says the action aloud in full, and the facts fill in
- * as it names them. The person may answer by voice, but a voice yes never acts alone: the send waits for a tap.
+ * as it names them. The person may answer by voice, but a voice yes never acts alone: it waits for a tap.
  */
 export function ReadBack({
   line,
   facts,
   act,
   state,
+  said,
   heard = '',
   talking = false,
   level,
   agentLevel,
   when,
-  onRead,
   onReplay,
   onConfirm,
   onCancel,
-  stillAt,
   still = false,
   words: ownWords,
 }: ReadBackProps) {
   const words = { ...WORDS, ...ownWords };
-  const reading = state === 'reading';
-  const decided = state === 'sent' || state === 'cancelled';
-  const answered = state === 'heard-yes' || state === 'heard-no';
+  const shown = useShown(state, still);
+  const reading = shown === 'reading';
+  const ended = shown === 'sent' || shown === 'cancelled';
+  // The keys have given way: it is being done, or it is settled.
+  const gone = shown === 'sending' || ended;
 
-  // How much of the line has been said in this telling, and the most ever said: a fact once named keeps its value.
-  const start = reading ? (still ? Math.min(stillAt ?? line.length, line.length) : 0) : line.length;
-  const [said, setSaid] = useState(start);
-  const [reached, setReached] = useState(start);
+  const upTo = Math.max(0, Math.min(said ?? line.length, line.length));
+  const speaking = upTo < line.length;
+  const agentTurn = reading || speaking;
+
+  // The most of this telling said so far: a fact once named keeps its value while the line is said again. A new line,
+  // or a return to reading, starts a new telling; while reading, a first count that comes a render late restarts it.
+  const [told, setTold] = useState({ line, reading, waiting: reading && said === undefined, reached: upTo });
+  const anew = told.line !== line || (reading && !told.reading);
+  const late = reading && told.waiting && said !== undefined;
+  const reached = anew || late ? upTo : Math.max(told.reached, upTo);
+  const waiting = reading && said === undefined && (anew || told.waiting);
+  if (told.line !== line || told.reading !== reading || told.waiting !== waiting || told.reached !== reached) {
+    setTold({ line, reading, waiting, reached });
+  }
+
+  // Each "Say it again" is read out again, even when its words are the same.
   const [turn, setTurn] = useState(0);
-  const speaking = said < line.length;
-  if (said > reached) setReached(said);
-
-  const read = useRef(onRead);
-  useEffect(() => {
-    read.current = onRead;
-  });
-  // The agent's voice drops between phrases, so the wave rests where the words do.
-  const resting = useRef(false);
-  const told = useRef(!reading || still);
-
-  useEffect(() => {
-    if (still) return;
-    if (said >= line.length) {
-      resting.current = false;
-      if (!told.current) {
-        told.current = true;
-        read.current?.();
-      }
-      return;
-    }
-    if (reducedMotion()) {
-      setSaid(line.length);
-      return;
-    }
-    const rest = said > 0 ? restAfter(line[said - 1], line[said]) : 180;
-    resting.current = rest > CHAR_MS;
-    const timer = window.setTimeout(() => setSaid((count) => Math.min(line.length, count + 1)), rest);
-    return () => window.clearTimeout(timer);
-  }, [said, line, still, turn]);
-
   const again = () => {
     setTurn((count) => count + 1);
-    setSaid(0);
     onReplay?.();
   };
 
-  const voice: Voice = speaking ? 'agent' : 'you';
-  const live = speaking || (talking && !decided);
-  const started = useRef(0);
-  useEffect(() => {
-    started.current = performance.now();
-  }, []);
-  const readLevel = () => {
-    const made = () => madeUp(performance.now() - started.current);
-    if (voice === 'agent') return resting.current ? 0.02 : agentLevel ? agentLevel() : made();
-    return level ? level() : made();
-  };
+  const hinted = shown === 'heard-yes' || shown === 'heard-no' || shown === 'failed';
+  const hint = useLast(shown, hinted);
+  const end = useLast(shown, ended);
+
+  const keys = useRef<HTMLDivElement>(null);
+  const confirm = useRef<HTMLButtonElement>(null);
+  const replay = useRef<HTMLButtonElement>(null);
+  const status = useRef<HTMLSpanElement>(null);
+  const shut = reading || gone;
+  // Keys that give way take the keyboard to the status line, which says what happened, never to the page. When a send
+  // fails and the keys come back, it returns to the key that tries again.
+  useLayoutEffect(() => {
+    const active = document.activeElement;
+    if ((shut && keys.current?.contains(active)) || (gone && replay.current === active)) {
+      status.current?.focus({ preventScroll: true });
+    } else if (shown === 'failed' && active === status.current) {
+      confirm.current?.focus({ preventScroll: true });
+    }
+  }, [shut, gone, shown]);
 
   // Where each fact is named in the line: its value lands once the agent has said that far.
   const lower = line.toLowerCase();
-  const landsAt = facts.map(({ value, said: named }) => {
+  const landsAt = facts.map(({ value, named }) => {
     const phrase = (named ?? value).toLowerCase();
     const at = lower.indexOf(phrase);
     return at < 0 ? line.length : at + phrase.length;
   });
 
-  const keys = useRef<HTMLDivElement>(null);
-  const outcome = useRef<HTMLDivElement>(null);
-  // The keys give way once it is settled. A keyboard user who pressed one lands on the line that says what was done.
-  useLayoutEffect(() => {
-    if (decided && keys.current?.contains(document.activeElement)) outcome.current?.focus({ preventScroll: true });
-  }, [decided]);
-
-  const caption = speaking ? (
+  const caption = agentTurn ? (
     <span key={`speak-${turn}`} className="rb-caption-in">
       {words.reading}
     </span>
   ) : heard ? (
     <span key="heard" className="rb-caption-in rb-heard">
-      {words.open}
-      {tokens(heard).map((token, index) => (
-        <span key={index} className="rb-w">
-          {token}
-        </span>
-      ))}
-      {words.close}
+      <span className="rb-heard-in">
+        {words.open}
+        {tokens(heard).map((token, index) => (
+          <span key={index} className="rb-w">
+            {token}
+          </span>
+        ))}
+        {words.close}
+      </span>
     </span>
-  ) : (
+  ) : gone ? null : (
     <span key="listen" className="rb-caption-in">
       {words.listening}
     </span>
   );
 
-  const status = decided
-    ? state === 'sent'
-      ? words.sent(when)
-      : words.cancelled
-    : state === 'heard-yes'
-      ? words.saidYes
-      : state === 'heard-no'
-        ? words.saidNo
-        : reading || turn > 0
+  const ending = end === 'sent' ? words.sent(when) : words.cancelled;
+  const announce =
+    shown === 'sending'
+      ? words.sending
+      : ended
+        ? ending
+        : agentTurn || shown === 'listening'
           ? line
-          : '';
-
-  const picked = state === 'sent' ? 'send' : state === 'cancelled' ? 'cancel' : undefined;
+          : shown === 'heard-yes'
+            ? words.saidYes(act)
+            : shown === 'heard-no'
+              ? words.saidNo
+              : words.failed;
 
   return (
-    <div className="rb" data-state={state} data-still={still}>
+    <div className="rb" data-state={shown} data-still={still}>
       {/* The agent's words, typed in step with its voice. The words still to come hold their room, so nothing jumps. */}
       <p className="rb-line" aria-hidden={speaking}>
-        {line.slice(0, said)}
-        {speaking && said > 0 && <span className="rb-caret" />}
-        <span className="rb-unsaid">{line.slice(said)}</span>
+        {line.slice(0, upTo)}
+        <span className="rb-unsaid">{line.slice(upTo)}</span>
       </p>
 
       <dl className="rb-facts" aria-label={words.facts}>
         {facts.map((fact, index) => (
-          <div key={fact.label} className="rb-fact">
+          <div key={fact.id ?? index} className="rb-fact">
             <dt>{fact.label}</dt>
             <dd data-said={reached >= landsAt[index]}>{fact.value}</dd>
           </div>
@@ -315,61 +332,90 @@ export function ReadBack({
 
       {/* Who has the floor: the agent reading it back, or the person, and what they said. */}
       <div className="rb-live">
-        <Wave voice={voice} live={live} read={readLevel} still={still} />
+        <Wave
+          voice={agentTurn ? 'agent' : 'you'}
+          live={agentTurn || (talking && !gone)}
+          level={agentTurn ? agentLevel : level}
+          still={still}
+        />
         <span className="rb-caption">{caption}</span>
-        <button
-          type="button"
-          className="rb-icon"
-          aria-label={words.again}
-          data-tip={words.again}
-          data-gone={decided}
-          inert={decided}
-          onClick={again}
-        >
-          <Volume2 />
-        </button>
+        {onReplay && (
+          <button
+            ref={replay}
+            type="button"
+            className="rb-icon"
+            aria-label={words.again}
+            data-tip={words.again}
+            data-gone={gone}
+            inert={gone}
+            onClick={again}
+          >
+            <Volume2 />
+          </button>
+        )}
       </div>
 
       {/* Nothing to press until the action has been said in full. */}
       <div className="rb-fold" data-open={!reading} inert={reading}>
         <div className="rb-fold-in">
           <div className="rb-act">
-            {/* Two answers at the same weight. A voice yes lights Send, and still only a tap sends. */}
-            <div ref={keys} className="rb-keys" data-picked={picked} inert={decided}>
-              <button type="button" className="rb-key" data-lost={picked === 'send'} onClick={onCancel}>
-                {words.cancel}
-              </button>
-              <button
-                type="button"
-                className="rb-key"
-                data-main={state === 'heard-yes' || picked === 'send'}
-                data-lost={picked === 'cancel'}
-                onClick={onConfirm}
-              >
-                {act}
-              </button>
+            {/* Two answers at the same weight. A voice yes lights the act key, and still only a tap does it. */}
+            <div className="rb-keys-fold" data-open={!gone}>
+              <div ref={keys} className="rb-keys" inert={gone}>
+                <button type="button" className="rb-key" onClick={onCancel}>
+                  {words.cancel}
+                </button>
+                <button
+                  ref={confirm}
+                  type="button"
+                  className="rb-key"
+                  data-main={shown === 'heard-yes'}
+                  onClick={onConfirm}
+                >
+                  {act}
+                </button>
+              </div>
             </div>
-            <div ref={outcome} className="rb-outcome" data-shown={decided} data-tone={picked} tabIndex={-1}>
-              {state === 'sent' && (
-                <svg viewBox="0 0 18 18" aria-hidden>
-                  <path className="rb-check" d="M4.6 9.4l2.9 2.9 5.9-6.3" />
-                </svg>
-              )}
-              {decided && <span>{state === 'sent' ? words.sent(when) : words.cancelled}</span>}
+            {/* What is being done, then what came of it, in the keys' place. The status line says it. */}
+            <div className="rb-outcome" aria-hidden>
+              <span className="rb-swap" data-tone="sending" data-on={shown === 'sending'}>
+                <span className="rb-working">{words.sending}</span>
+              </span>
+              <span className="rb-swap" data-tone={end} data-on={ended}>
+                {end === 'sent' && (
+                  <svg viewBox="0 0 18 18">
+                    <path className="rb-check" d="M4.6 9.4l2.9 2.9 5.9-6.3" />
+                  </svg>
+                )}
+                {ending}
+              </span>
             </div>
           </div>
-          <div className="rb-fold rb-hint-fold" data-open={answered}>
+          <div className="rb-fold rb-hint-fold" data-open={hinted}>
             <div className="rb-fold-in">
-              <p key={state} className="rb-hint">
-                {state === 'heard-no' ? words.no : words.yes}
+              {/* A fail is said by the status line, so here it is only drawn. */}
+              <p
+                key={hint}
+                className="rb-hint"
+                data-tone={hint === 'failed' ? 'failed' : undefined}
+                aria-hidden={hint === 'failed'}
+              >
+                {hint === 'failed' && (
+                  <svg className="rb-fail" viewBox="0 0 18 18">
+                    <circle className="rb-fail-disc" cx="9" cy="9" r="8" />
+                    <path className="rb-fail-ink" d="M9 4.9v4.7" />
+                    <path className="rb-fail-ink" d="M8.7 12.4a.3.3 0 1 0 .6 0a.3.3 0 1 0 -.6 0" />
+                  </svg>
+                )}
+                {hint === 'heard-no' ? words.no : hint === 'failed' ? words.failed : words.yes}
               </p>
             </div>
           </div>
         </div>
       </div>
 
-      <span className="rb-sr" role="status">
-        {status}
+      <span ref={status} className="rb-sr" role="status" tabIndex={-1}>
+        <span key={turn}>{announce}</span>
       </span>
     </div>
   );

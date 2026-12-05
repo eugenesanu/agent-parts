@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { TalkToType, type Listening, type Pull, type WaveStyle } from './talk-to-type';
+import { TalkToType, type Listening } from './talk-to-type';
 
 import './demo.css';
 
@@ -25,6 +25,20 @@ const SETTLE_MS = 450;
 /** Typing speed of the agent's lines: characters per beat, and the beat in ms. */
 const TYPE_CHARS = 2;
 const TYPE_MS = 22;
+/** How loud the made-up voice is in a still picture, and how long a film going on from one takes to leave it, in s. */
+const STILL_LEVEL = 0.33;
+const WARM_S = 0.4;
+
+/** A voice that is not there: syllables, a rise and fall over a phrase, and a breath now and then. */
+function madeUpVoice(seconds: number) {
+  const syllables = Math.abs(Math.sin(seconds * 9.3)) * 0.6 + Math.abs(Math.sin(seconds * 3.7 + 1.3)) * 0.4;
+  const phrase = 0.7 + 0.3 * Math.sin(seconds * 1.1 + 0.5);
+  const breath = seconds % 3.4 > 3 ? 0.06 : 1;
+  return Math.min(1, syllables * phrase * breath * (0.72 + Math.random() * 0.36));
+}
+const stillLevel = () => STILL_LEVEL;
+/** The time on the box's clock, as the part draws it, for a film that goes on from a still. */
+const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
 interface Message {
   id: number;
@@ -44,10 +58,14 @@ interface Frame {
   /** The words in the box while it does not listen. */
   text: string;
   thread: Message[];
-  /** For a still picture: how long it has listened. */
+  /** How long it had listened when this take was drawn: a still picture shows it, a film goes on from it. */
   seconds?: number;
-  /** In a film: how far the held mic is dragged. */
-  pull?: Pull;
+}
+
+/** How far a finger is from where it pressed the mic, in px: left and up are negative. */
+interface Pull {
+  x: number;
+  y: number;
 }
 
 const OPENED: Message = { id: 1, from: 'agent', text: OPENING };
@@ -90,7 +108,7 @@ function spoken(frame: Frame) {
 /** Everything heard so far, settled: what stays in the box when listening stops. */
 const settled = (frame: Frame) => join(frame.base, TAKES[frame.take % TAKES.length].slice(0, frame.heard).join(' '));
 
-/** What the agent says, typed out. The words still to come hold their room, so no line jumps as it fills. */
+/** What the agent says, typed out, no caret. The words still to come hold their room, so no line jumps as it fills. */
 function Typed({ text, instant, wait = 0 }: { text: string; instant: boolean; wait?: number }) {
   const [shown, setShown] = useState(instant ? text.length : 0);
   const done = shown >= text.length;
@@ -110,7 +128,6 @@ function Typed({ text, instant, wait = 0 }: { text: string; instant: boolean; wa
   return (
     <p className="ttd-say">
       {text.slice(0, shown)}
-      {shown > 0 && shown < text.length && <span className="ttd-caret" />}
       <span className="ttd-untyped" aria-hidden>
         {text.slice(shown)}
       </span>
@@ -118,7 +135,7 @@ function Typed({ text, instant, wait = 0 }: { text: string; instant: boolean; wa
   );
 }
 
-/** The mic, for real, only while a person holds it in the live demo. Its loudness drives the wave; the words stay made up. */
+/** The mic, for real, only while a person holds it in the live demo. Its loudness drives the voice; the words stay made up. */
 function useMic() {
   const loud = useRef(0);
   const [on, setOn] = useState(false);
@@ -170,7 +187,7 @@ function useMic() {
         };
         setOn(true);
       })
-      // No mic, or no leave to use it: the wave follows a made-up voice instead.
+      // No mic, or no leave to use it: the voice is made up instead.
       .catch(() => {});
   }, [stop]);
 
@@ -184,7 +201,6 @@ export function TalkToTypeDemo({
   view,
   nonce,
   auto,
-  variant,
   frozen = false,
   from,
 }: {
@@ -194,11 +210,10 @@ export function TalkToTypeDemo({
   nonce: number;
   /**
    * For a recording. "talk" holds the mic, lets go, fixes the misheard word and sends; "lock" taps the mic on and off;
-   * "edge" holds and lets go with the edge wave; "slide" slides one take away, then slides up to keep the next on.
+   * "edge" holds long and lets go, so the voice wanders and settles in a pause; "slide" slides one take away, then
+   * slides up to keep the next on.
    */
   auto?: string;
-  /** "edge" draws the voice along the foot of the box, "inline" in the bar. */
-  variant?: string;
   /** True when the state came from ?state=: draw it with no motion, for a picture. A state picked on the stage stays alive. */
   frozen?: boolean;
   /** The state a gallery card showed still: the film picks up from it. */
@@ -210,9 +225,12 @@ export function TalkToTypeDemo({
   // A new view starts from its own first frame, not from wherever the last one stood.
   const shot = `${view}-${nonce}-${from ?? ''}`;
   const [drawn, setDrawn] = useState(shot);
+  /** When the made-up voice began, and whether it eases out of a still's level, for a take that goes on from one. */
+  const madeUpFrom = useRef<{ at: number | null; warm: boolean }>({ at: null, warm: Boolean(first.listening) });
   if (drawn !== shot) {
     setDrawn(shot);
     setFrame(first);
+    madeUpFrom.current = { at: null, warm: Boolean(first.listening) };
   }
   // The latest frame, for the timers: they read it here and write through put, never inside a state update.
   const now = useRef(frame);
@@ -222,6 +240,15 @@ export function TalkToTypeDemo({
   const scene = useRef<HTMLDivElement>(null);
   const { start: micStart, stop: micStop, level: micLevel } = useMic();
   const still = Boolean(state) && frozen;
+
+  const madeUp = useCallback(() => {
+    const at = performance.now();
+    const from = madeUpFrom.current;
+    from.at ??= at;
+    const seconds = (at - from.at) / 1000;
+    const voice = madeUpVoice(seconds);
+    return from.warm && seconds < WARM_S ? STILL_LEVEL + (voice - STILL_LEVEL) * (seconds / WARM_S) : voice;
+  }, []);
 
   const put = useCallback((next: Frame) => {
     now.current = next;
@@ -247,7 +274,8 @@ export function TalkToTypeDemo({
   const listen = useCallback(
     (at: Frame, going = false) => {
       quiet();
-      const next: Frame = going ? at : { ...at, listening: 'held', base: at.text, heard: 0 };
+      const next: Frame = going ? at : { ...at, listening: 'held', base: at.text, heard: 0, seconds: 0 };
+      if (!going) madeUpFrom.current = { at: null, warm: false };
       put(next);
       const count = TAKES[next.take % TAKES.length].length;
       for (let step = next.heard + 1; step <= count + 1; step++) {
@@ -265,7 +293,7 @@ export function TalkToTypeDemo({
   );
 
   const lock = useCallback(() => {
-    if (now.current.listening) put({ ...now.current, listening: 'locked', pull: undefined });
+    if (now.current.listening) put({ ...now.current, listening: 'locked' });
   }, [put]);
 
   const stop = useCallback(() => {
@@ -279,7 +307,6 @@ export function TalkToTypeDemo({
       text: settled(at),
       take: at.heard > 0 ? at.take + 1 : at.take,
       heard: 0,
-      pull: undefined,
     });
   }, [put, quiet, micStop]);
 
@@ -287,23 +314,40 @@ export function TalkToTypeDemo({
     quiet();
     micStop();
     const at = now.current;
-    put({ ...at, listening: null, text: at.base, heard: 0, pull: undefined });
+    put({ ...at, listening: null, text: at.base, heard: 0 });
   }, [put, quiet, micStop]);
 
-  /** A finger on the held mic, moving from where it went down to `to`, in `ms`: quick off the mark, then slower. */
+  /** A finger on the mic, for a film: it presses, moves this far from where it pressed, or lifts, as a mouse would. */
+  const finger = useCallback((type: 'pointerdown' | 'pointermove' | 'pointerup', to: Pull = { x: 0, y: 0 }) => {
+    const key = scene.current?.querySelector<HTMLButtonElement>('.tt-mic');
+    if (!key) return;
+    const box = key.getBoundingClientRect();
+    const pressed = type !== 'pointerup';
+    key.dispatchEvent(
+      new PointerEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        pointerId: 1,
+        pointerType: 'mouse',
+        isPrimary: true,
+        button: type === 'pointermove' ? -1 : 0,
+        buttons: pressed ? 1 : 0,
+        clientX: box.left + box.width / 2 + to.x,
+        clientY: box.top + box.height / 2 + to.y,
+      }),
+    );
+  }, []);
+
+  /** The finger on the held mic, moving from where it went down to `to`, in `ms`: quick off the mark, then slower. */
   const drag = useCallback(
     (from: number, to: Pull, ms: number) => {
       const steps = Math.round(ms / 16);
       for (let step = 1; step <= steps; step++) {
-        later(from + (step * ms) / steps, () => {
-          const at = now.current;
-          if (at.listening !== 'held') return;
-          const eased = 1 - (1 - step / steps) ** 2;
-          put({ ...at, pull: { x: to.x * eased, y: to.y * eased } });
-        });
+        const eased = 1 - (1 - step / steps) ** 2;
+        later(from + (step * ms) / steps, () => finger('pointermove', { x: to.x * eased, y: to.y * eased }));
       }
     },
-    [later, put],
+    [later, finger],
   );
 
   const send = useCallback(
@@ -336,21 +380,24 @@ export function TalkToTypeDemo({
       later(press + 140, lock);
       later(press + allWords + 900, stop);
     } else if (auto === 'edge') {
-      // Pressed early and held long, so the ribbon has time to wander and settle in a pause.
+      // Pressed early and held long, so the voice has time to wander and settle in a pause.
       later(600, () => listen(now.current));
       later(600 + allWords + 3400, stop);
     } else if (auto === 'slide') {
       // Held, then slid left past the line and let go: the take is gone, the box is as it was.
       const firstAt = 1200;
-      later(firstAt, () => listen(now.current));
+      later(firstAt, () => finger('pointerdown'));
       drag(firstAt + 1800, { x: -130, y: 0 }, 650);
-      later(firstAt + 3050, discard);
+      later(firstAt + 3050, () => finger('pointerup', { x: -130, y: 0 }));
       // Held again, then slid up to the lock: it keeps listening with no hand on it, until a tap stops it.
       const second = firstAt + 3950;
-      later(second, () => listen(now.current));
+      later(second, () => finger('pointerdown'));
       drag(second + 900, { x: 0, y: -60 }, 420);
-      later(second + 1400, lock);
-      later(second + allWords + 700, stop);
+      later(second + 1400, () => finger('pointerup', { x: 0, y: -60 }));
+      later(second + allWords + 700, () => {
+        finger('pointerdown');
+        finger('pointerup');
+      });
     } else {
       // From a card's still the mic is already down: the take goes on from the words it has heard.
       const going = Boolean(first.listening);
@@ -372,12 +419,12 @@ export function TalkToTypeDemo({
       later(letGo + 2600, () => send(now.current.text));
     }
     return stopAll;
-  }, [first, state, nonce, auto, clear, quiet, later, put, listen, lock, stop, discard, drag, send]);
+  }, [first, state, nonce, auto, clear, quiet, later, put, listen, lock, stop, drag, finger, send]);
 
   const live = !auto && !frozen;
-  // The edge film shows the edge wave whatever is picked on the stage.
-  const waveStyle: WaveStyle = auto === 'edge' || variant !== 'inline' ? 'edge' : 'inline';
   const box = frame.listening ? spoken(frame) : { value: frame.text, guess: '' };
+  // A take that goes on from a still picture: its clock goes on from the still's time, until the next take starts at 0.
+  const lead = still ? 0 : (frame.seconds ?? 0);
 
   return (
     <div key={shot} ref={scene} className="ttd" data-still={still}>
@@ -411,11 +458,10 @@ export function TalkToTypeDemo({
         onStop={stop}
         onDiscard={discard}
         onSend={send}
-        level={micLevel}
-        waveStyle={waveStyle}
-        pull={frame.pull}
+        level={still ? stillLevel : (micLevel ?? madeUp)}
         still={still}
-        stillAt={still || from ? frame.seconds : undefined}
+        stillAt={still ? frame.seconds : undefined}
+        words={lead ? { time: (seconds) => clock(seconds + lead) } : undefined}
       />
     </div>
   );

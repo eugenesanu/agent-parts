@@ -8,7 +8,7 @@ const TEXT_LINK =
 export function AboutPage() {
   return (
     // Pulled out to the page’s edges and up under the top bar, like the home page, so the faders run off three sides.
-    <div className="relative isolate -mx-5 -mt-16 overflow-hidden px-5 pt-16 sm:-mx-7 sm:px-7">
+    <div className="site-art relative isolate -mx-5 -mt-16 overflow-hidden px-5 pt-16 sm:-mx-7 sm:px-7">
       <AboutBackdrop />
       <section className="mx-auto max-w-[640px] pb-20 pt-10 sm:pb-28 sm:pt-16">
         <h1 className="text-[34px] font-medium leading-[1.1] tracking-[-0.03em] sm:text-[40px]">{AUTHOR.name}</h1>

@@ -8,7 +8,7 @@
   --ac-hair: rgba(255, 255, 255, 0.07);
   --ac-green: #6ee7a0;
   --ac-amber: #f5b544;
-  /* The agent's voice: the same grey the live call draws it in. */
+  /* The agent's voice: grey, a step behind the caller's white. 5.3 to 1 on the card. */
   --ac-agent: #8f8f8f;
   --ac-out: var(--kit-quint);
   --ac-drawer: var(--kit-drawer);
@@ -76,13 +76,10 @@
   place-items: center;
   width: 16px;
   height: 16px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
   color: var(--ac-agent);
   cursor: pointer;
   transform: translateX(-50%);
+  -webkit-tap-highlight-color: transparent;
 }
 .ac-pin > i {
   width: 6px;
@@ -121,10 +118,17 @@
   background: var(--ac-text);
   color: #141414;
   cursor: pointer;
-  transition: transform 160ms var(--ac-out);
+  transition:
+    background-color var(--kit-hover) ease,
+    transform 160ms var(--ac-out);
+}
+@media (hover: hover) {
+  .ac-play:hover {
+    background-color: #d2d2d2;
+  }
 }
 .ac-play:active {
-  transform: scale(0.94);
+  transform: var(--kit-press-icon);
 }
 .ac-play:focus-visible {
   outline: 2px solid rgba(255, 255, 255, 0.5);
@@ -171,9 +175,22 @@
 .ac-bar[data-who='none'] {
   background: rgba(255, 255, 255, 0.22);
 }
-/* While a stretch plays, the rest of the call steps back and what has been heard of it lights. */
+/* The stretches a line on the card points at stand out; the rest of the voices step back, each only as far as it
+   still reads 3 to 1 on the card. The agent's grey can go to 66% (3.05). The caller's white goes to 45% (4.1): about
+   #7c, halfway between the faded grey (#67) and the agent's grey at full (#8f), so every bar that matters is brighter
+   than every faded one and the caller still reads lighter than the agent. Silences stay the dots they are. */
+.ac-bar[data-key='false'][data-who='caller'] {
+  opacity: 0.45;
+}
+.ac-bar[data-key='false'][data-who='agent'] {
+  opacity: 0.66;
+}
+/* While a stretch plays, the rest steps further back and what has been heard of it lights. */
 .ac-strip[data-listening='true'] .ac-bar {
-  opacity: 0.32;
+  opacity: 0.18;
+}
+.ac-strip[data-listening='true'] .ac-bar[data-key='true'] {
+  opacity: 0.4;
 }
 .ac-strip[data-listening='true'] .ac-bar[data-lit='true'] {
   opacity: 1;
@@ -237,17 +254,43 @@
   align-items: center;
   column-gap: 12px;
   min-height: 44px;
-  padding: 10px 0;
+  /* A press anywhere on a row plays its moment, so the row reaches 10px past the words for its tint. */
+  margin: 0 -10px;
+  padding: 10px;
   box-sizing: border-box;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color var(--kit-hover) ease;
 }
 .ac-row + .ac-row::before {
   content: '';
   position: absolute;
   top: 0;
-  right: 0;
-  left: 32px;
+  right: 10px;
+  left: 42px;
   height: 1px;
   background: var(--ac-hair);
+  transition: opacity var(--kit-hover) ease;
+}
+/* A lit row hides the hairlines on either side of it. */
+.ac-row[data-lit='true'] {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+.ac-row[data-lit='true']::before,
+.ac-row[data-lit='true'] + .ac-row::before {
+  opacity: 0;
+}
+@media (hover: hover) {
+  .ac-row:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+  }
+  .ac-row:hover::before,
+  .ac-row:hover + .ac-row::before {
+    opacity: 0;
+  }
+  .ac-row:hover .ac-time {
+    color: var(--ac-text);
+  }
 }
 
 .ac-mark {
@@ -355,6 +398,9 @@
 }
 .ac-time[data-lit='true'] {
   color: var(--ac-text);
+}
+.ac-time .ac-end-time {
+  color: inherit;
 }
 .ac-time:focus-visible {
   outline: 2px solid rgba(255, 255, 255, 0.5);
@@ -577,8 +623,8 @@
   transition: opacity var(--kit-hover) ease;
 }
 /* A lit line hides the hairlines on either side of it. */
-.ac-quote[data-mine='true']::before,
-.ac-quote[data-mine='true'] + .ac-quote::before {
+.ac-quote[data-lit='true']::before,
+.ac-quote[data-lit='true'] + .ac-quote::before {
   opacity: 0;
 }
 @media (hover: hover) {
@@ -593,7 +639,7 @@
     color: var(--ac-text);
   }
 }
-.ac-quote[data-mine='true'] {
+.ac-quote[data-lit='true'] {
   background-color: rgba(255, 255, 255, 0.05);
 }
 .ac-quote:focus-visible {

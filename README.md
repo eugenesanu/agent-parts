@@ -2,9 +2,9 @@
 
 Free parts for AI agent products. Small, finished pieces for the moments an agent asks, acts, fails and answers. Each one comes with its states, its code and a prompt.
 
-**[ai-agents-ui-iota.vercel.app](https://ai-agents-ui-iota.vercel.app)**
+**[agentsparts.com](https://agentsparts.com)**
 
-<a href="https://ai-agents-ui-iota.vercel.app">
+<a href="https://agentsparts.com">
   <img src=".github/readme/board-home.webp" width="100%" alt="Agent Parts: an autonomy dial, tool permissions and a knob under the headline Interface body parts for AI agents">
 </a>
 
@@ -21,7 +21,7 @@ Free parts for AI agent products. Small, finished pieces for the moments an agen
 
 Every part shows each of its states on its page. All of them work with a keyboard and a screen reader, and stand still when the visitor asks for reduced motion.
 
-<a href="https://ai-agents-ui-iota.vercel.app/parts/">
+<a href="https://agentsparts.com/parts/">
   <img src=".github/readme/board-parts.webp" width="100%" alt="Nine parts on one board: a chart answer, a run timeline, a contract checklist, a handoff to a person and a list of tools to connect">
 </a>
 
@@ -32,7 +32,7 @@ Open a part on the site and try it. Then take it one of three ways:
 1. **One line**: copy the line on the part's Install tab and run it in your project's folder. This one adds the undo window:
 
    ```bash
-   npx shadcn@latest add https://ai-agents-ui-iota.vercel.app/r/undo-window.json
+   npx shadcn@latest add https://agentsparts.com/r/undo-window.json
    ```
 
    It copies the part's React file and CSS file into `components/agent-parts` (inside `src` if your project has one), with two shared files, `kit.css` and `icons.tsx`. The line uses the shadcn CLI only to copy files: your project does not need shadcn or Tailwind.
@@ -52,7 +52,7 @@ The path starts with `@/`, which a Next.js project sets up. In a project without
 
 A part needs React 19 and `lucide-react`, and nothing else. It does not use Tailwind: its styles are plain CSS in its own file, every class carries the part's prefix, and its accent colours are variables at the top of that file. It does expect the usual CSS reset (border-box sizing, no default margins, buttons that take the page's font), which Tailwind's preflight or any modern reset gives. The text of a part is a `words` prop, so you can translate it or change one label.
 
-A coding agent can also install parts by name, through shadcn's MCP server. The [Installation page](https://ai-agents-ui-iota.vercel.app/installation/) has the two lines that set it up.
+A coding agent can also install parts by name, through shadcn's MCP server. The [Installation page](https://agentsparts.com/installation/) has the two lines that set it up.
 
 ## The shelves in pictures
 

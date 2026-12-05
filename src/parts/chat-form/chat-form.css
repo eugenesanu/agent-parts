@@ -2,37 +2,9 @@
    where it came from until the person changes it. */
 
 .fc {
-  --fc-surface: #1b1b1b;
-  --fc-text: #f2f2f2;
-  --fc-soft: rgba(214, 214, 214, 0.62);
-  --fc-faint: rgba(255, 255, 255, 0.5);
-  --fc-hair: rgba(255, 255, 255, 0.07);
-  --fc-green: #6ee7a0;
-  --fc-amber: #f5b544;
-  /* What arrives or settles: fast off the mark, then a long soft landing. */
-  --fc-out: var(--kit-quint);
-  /* Room that opens or closes. */
-  --fc-drawer: var(--kit-drawer);
-  /* What leaves is short and starts at once. */
-  --fc-leave: var(--kit-exit);
-
-  width: 100%;
   max-width: 440px;
-  padding: 20px;
-  box-sizing: border-box;
-  border-radius: 20px;
-  background: var(--fc-surface);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 24px 48px -28px rgba(0, 0, 0, 0.7);
-  color: var(--fc-text);
-  font-size: 14px;
   line-height: 20px;
-  text-align: left;
-  /* The layout answers the card's own width, not the window's. */
-  container-type: inline-size;
-  animation: fc-in 460ms var(--fc-out) backwards;
+  animation: fc-in 460ms var(--kit-quint) backwards;
 }
 
 /* Head ------------------------------------------------------------------------- */
@@ -63,7 +35,7 @@
   align-items: flex-start;
   gap: 6px;
   margin-top: 2px;
-  color: var(--fc-soft);
+  color: var(--kit-soft);
   font-size: 13px;
   line-height: 18px;
 }
@@ -72,12 +44,12 @@
   width: 14px;
   height: 14px;
   margin-top: 2px;
-  stroke: var(--fc-green);
+  stroke: var(--kit-green);
   stroke-dasharray: 14;
-  animation: fc-draw 380ms var(--fc-out) 160ms backwards;
+  animation: fc-draw 380ms var(--kit-quint) 160ms backwards;
 }
 .fc-swap {
-  animation: fc-tick 320ms var(--fc-out) both;
+  animation: fc-tick 320ms var(--kit-quint) both;
 }
 
 .fc-reopen {
@@ -92,8 +64,8 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity 320ms var(--fc-out) 220ms,
-    transform 440ms var(--fc-out) 220ms,
+    opacity 320ms var(--kit-quint) 220ms,
+    transform 440ms var(--kit-quint) 220ms,
     background-color var(--kit-hover) ease;
 }
 
@@ -112,97 +84,14 @@
 .fc-field,
 .fc-actions {
   min-width: 0;
-  animation: fc-in 380ms var(--fc-out) calc(140ms + min(var(--fc-i, 0), 10) * 60ms) backwards;
+  animation: fc-in 380ms var(--kit-quint) calc(140ms + min(var(--fc-i, 0), 10) * 60ms) backwards;
 }
 .fc-field[data-wide='true'] {
   grid-column: 1 / -1;
 }
 
-.fc-label-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 6px;
-}
-.fc-label {
-  overflow: hidden;
-  color: var(--fc-soft);
-  font-size: 12.5px;
-  font-weight: 500;
-  line-height: 18px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.fc-optional {
-  flex-shrink: 0;
-  color: var(--fc-faint);
-  font-size: 12px;
-  line-height: 18px;
-}
-
-/* A field: sunk, with a fine edge that brightens under the pointer and while typing. */
-.fc-box {
-  position: relative;
-  display: flex;
-  align-items: center;
-  height: 36px;
-  border-radius: 10px;
-  background: rgba(0, 0, 0, 0.24);
-}
-.fc-box::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: inherit;
-  pointer-events: none;
-  transition: border-color 200ms ease;
-}
-@media (hover: hover) {
-  .fc-box:hover::before {
-    border-color: rgba(255, 255, 255, 0.16);
-  }
-}
-.fc-box:focus-within::before {
-  border-color: rgba(255, 255, 255, 0.62);
-}
-/* Send was pressed without it: an amber edge, which goes full amber while the person is in it. */
-.fc-field[data-missing='true'] .fc-box::before {
-  border-color: color-mix(in srgb, var(--fc-amber) 55%, transparent);
-}
-.fc-field[data-missing='true'] .fc-box:focus-within::before {
-  border-color: var(--fc-amber);
-}
-
-.fc-prefix {
-  flex-shrink: 0;
-  padding-left: 11px;
-  color: var(--fc-soft);
-  font-size: 13.5px;
-}
 .fc-input {
-  display: block;
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  padding: 0 11px;
-  border: 0;
-  border-radius: inherit;
-  outline: none;
-  background: transparent;
-  color: var(--fc-text);
-  font: inherit;
-  font-size: 13.5px;
-  line-height: 34px;
   font-variant-numeric: tabular-nums;
-  text-overflow: ellipsis;
-}
-.fc-prefix + .fc-input {
-  padding-left: 4px;
-}
-.fc-input::placeholder {
-  color: var(--fc-faint);
 }
 
 /* A count: the number at the left, two quiet keys at the right. */
@@ -222,52 +111,23 @@
   cursor: default;
 }
 .fc-unit {
-  color: var(--fc-soft);
+  color: var(--kit-soft);
 }
 .fc-steps {
-  display: flex;
   flex-shrink: 0;
-  gap: 2px;
   padding-right: 4px;
-}
-.fc-step {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--fc-soft);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color var(--kit-hover) ease,
-    color var(--kit-hover) ease,
-    transform 160ms var(--fc-out);
 }
 .fc-step svg {
   width: 15px;
   height: 15px;
 }
-.fc-step:active {
-  transform: var(--kit-press-icon);
-}
+
 /* At the end of the range: dimmed on purpose, and its name says why. */
 .fc-step[aria-disabled='true'] {
+  background-color: transparent;
   color: rgba(255, 255, 255, 0.26);
   cursor: default;
-}
-.fc-step[aria-disabled='true']:active {
   transform: none;
-}
-@media (hover: hover) and (pointer: fine) {
-  .fc-step[aria-disabled='false']:hover {
-    background-color: rgba(255, 255, 255, 0.07);
-    color: var(--fc-text);
-  }
 }
 
 /* A digit that changes rolls; the others stay. Set --fc-way to 1 going up, -1 going down. */
@@ -281,7 +141,7 @@
 }
 .fc-roll-now {
   display: inline-block;
-  animation: fc-roll-in 320ms var(--fc-out) backwards;
+  animation: fc-roll-in 320ms var(--kit-quint) backwards;
 }
 .fc-roll-gone {
   position: absolute;
@@ -289,115 +149,14 @@
   left: 0;
   pointer-events: none;
   user-select: none;
-  animation: fc-roll-out 180ms var(--fc-leave) forwards;
+  animation: fc-roll-out 180ms var(--kit-exit) forwards;
 }
 
-/* Options to pick any of: quiet until picked. */
+/* Options to pick any of. */
 .fc-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-}
-.fc-chip {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 30px;
-  padding: 0 11px 0 8px;
-  border: 0;
-  border-radius: 9px;
-  background: transparent;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
-  color: var(--fc-soft);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 18px;
-  white-space: nowrap;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color 200ms ease-out,
-    box-shadow 200ms ease-out,
-    color 200ms ease-out,
-    transform 200ms ease-out;
-}
-/* Picked: pressed into the card, a sunk fill with no light on top, and a check where the plus was. */
-.fc-chip[aria-pressed='true'] {
-  background-color: rgba(0, 0, 0, 0.3);
-  box-shadow:
-    inset 0 1px 2px rgba(0, 0, 0, 0.45),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.1);
-  color: var(--fc-text);
-}
-@media (hover: hover) {
-  .fc-chip[aria-pressed='false']:hover {
-    background-color: rgba(255, 255, 255, 0.05);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
-    color: var(--fc-text);
-  }
-  .fc-chip[aria-pressed='true']:hover {
-    box-shadow:
-      inset 0 1px 2px rgba(0, 0, 0, 0.45),
-      inset 0 0 0 1px rgba(255, 255, 255, 0.16);
-  }
-}
-.fc-chip:active {
-  transform: var(--kit-press-chip);
-  transition-duration: 75ms;
-}
-/* The plus and the check share one spot. Picked, the plus goes and the check draws itself there; unpicked, the check
-   fades and the plus comes back. */
-.fc-chip-mark {
-  display: grid;
-  place-items: center;
-  width: 14px;
-  height: 14px;
-}
-.fc-chip-mark svg {
-  grid-area: 1 / 1;
-  width: 14px;
-  height: 14px;
-}
-.fc-chip-plus {
-  color: var(--fc-faint);
-  transition: opacity 160ms ease-out 80ms;
-}
-/* The gap is a little longer than the path, so no round cap shows before the stroke starts. */
-.fc-chip-check {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 1 1.1;
-  stroke-dashoffset: 1;
-  opacity: 0;
-  transition:
-    opacity 120ms ease-out,
-    stroke-dashoffset 0s 120ms;
-}
-.fc-chip[aria-pressed='true'] .fc-chip-plus {
-  opacity: 0;
-  transition: opacity 80ms ease-out;
-}
-.fc-chip[aria-pressed='true'] .fc-chip-check {
-  opacity: 1;
-  stroke-dashoffset: 0;
-  transition: stroke-dashoffset 280ms cubic-bezier(0.32, 0.72, 0, 1);
-}
-
-/* The note under a field: where the agent got its guess, or what is missing. */
-.fc-note {
-  margin: 0;
-  padding-top: 6px;
-  color: var(--fc-soft);
-  font-size: 12.5px;
-  line-height: 18px;
-}
-.fc-needed {
-  color: var(--fc-amber);
 }
 
 /* The one main action, the width of the card. */
@@ -406,122 +165,6 @@
   /* Room for the key's shadow inside the fold. */
   padding: 20px 0 6px;
   margin-bottom: -6px;
-}
-
-/* Keys ------------------------------------------------------------------------- */
-
-.fc-key {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 40px;
-  margin: 0;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 12px;
-  background-color: rgba(255, 255, 255, 0.08);
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
-  color: var(--fc-text);
-  font: inherit;
-  font-weight: 500;
-  white-space: nowrap;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color var(--kit-hover) ease,
-    box-shadow var(--kit-hover) ease,
-    transform 160ms var(--fc-out);
-}
-.fc-key[data-size='small'] {
-  height: 28px;
-  padding: 0 11px;
-  border-radius: 9px;
-  font-size: 13px;
-  line-height: 18px;
-}
-.fc-key[data-main='true'] {
-  background-color: #ececec;
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 4px 10px -6px rgba(0, 0, 0, 0.5);
-  color: #121212;
-}
-@media (hover: hover) {
-  .fc-key:hover {
-    background-color: rgba(255, 255, 255, 0.13);
-  }
-  .fc-key[data-main='true']:hover {
-    background-color: #d2d2d2;
-  }
-}
-/* A press is answered at once: the key sinks a little and its shadow closes up. */
-.fc-key:active {
-  transform: var(--kit-press-key);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 1px rgba(0, 0, 0, 0.25),
-    0 1px 2px -1px rgba(0, 0, 0, 0.3);
-}
-.fc-key:focus-visible,
-.fc-chip:focus-visible,
-.fc-count-value:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
-  outline-offset: 2px;
-}
-/* The count's own box edge already lights up while it has the keyboard. */
-.fc-count-value:focus-visible {
-  outline: 0;
-}
-
-/* The name of a control: after a 400ms rest under a mouse, at once from the keyboard, never under a finger. */
-.fc-tip[data-tip]::after {
-  content: attr(data-tip);
-  position: absolute;
-  bottom: calc(100% + 6px);
-  left: 50%;
-  z-index: 5;
-  padding: 4px 9px;
-  border-radius: 8px;
-  background: #0c0c0c;
-  box-shadow:
-    0 0 0 1px #3a3a3a,
-    0 10px 22px -8px rgba(0, 0, 0, 0.9);
-  color: var(--fc-text);
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 18px;
-  white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-  transform: translate(-50%, 3px);
-  transition:
-    opacity 120ms ease,
-    transform 120ms ease;
-}
-@media (hover: hover) and (pointer: fine) {
-  .fc-tip[data-tip]:hover::after {
-    opacity: 1;
-    transform: translate(-50%, 0);
-    transition:
-      opacity 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
-      transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms);
-  }
-}
-.fc-tip[data-tip]:focus-visible::after {
-  opacity: 1;
-  transform: translate(-50%, 0);
 }
 
 /* The answers, once sent ------------------------------------------------------- */
@@ -547,14 +190,14 @@
   right: 0;
   left: 0;
   height: 1px;
-  background: var(--fc-hair);
+  background: var(--kit-hair);
 }
 /* A fixed label column, the answers lined up after it. Longer labels set --fc-label-wide. */
 .fc-answer dt {
   flex-shrink: 0;
   align-self: flex-start;
   width: var(--fc-label-wide, 64px);
-  color: var(--fc-soft);
+  color: var(--kit-soft);
 }
 .fc-answer dd {
   min-width: 0;
@@ -568,7 +211,7 @@
 .fc-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--fc-drawer);
+  transition: grid-template-rows 320ms var(--kit-drawer);
 }
 .fc-fold[data-open='true'] {
   grid-template-rows: 1fr;
@@ -588,14 +231,14 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity 320ms var(--fc-out) 70ms,
-    transform 440ms var(--fc-out) 70ms;
+    opacity 320ms var(--kit-quint) 70ms,
+    transform 440ms var(--kit-quint) 70ms;
 }
 /* The form and the answers trade places at one pace, so the card's height only ever moves one way. The keys' and
    fields' shadows and focus rings get room inside the clip. */
 .fc-swapper,
 .fc-swapper[data-open='true'] {
-  transition: grid-template-rows 440ms var(--fc-drawer);
+  transition: grid-template-rows 440ms var(--kit-drawer);
 }
 .fc-swapper > .fc-fold-in {
   margin: 0 -4px;
@@ -603,8 +246,8 @@
 }
 .fc-swapper[data-open='true'] > .fc-fold-in {
   transition:
-    opacity 320ms var(--fc-out) 160ms,
-    transform 440ms var(--fc-out) 160ms;
+    opacity 320ms var(--kit-quint) 160ms,
+    transform 440ms var(--kit-quint) 160ms;
 }
 
 .fc-sr {
@@ -689,7 +332,7 @@
 }
 /* Reduced motion takes the movement away, not the waits that mean something: a name still waits for a resting pointer. */
 @media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) {
-  .fc-tip[data-tip]:hover::after {
+  .fc .kit-tip:hover::after {
     transition-delay: var(--kit-tip-wait, 400ms) !important;
   }
 }

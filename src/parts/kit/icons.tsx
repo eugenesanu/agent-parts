@@ -8,26 +8,27 @@ type IconProps = SVGProps<SVGSVGElement>;
 
 /**
  * `children` are the solid shapes. `cuts` are carved out of them: lines are 1.5 wide with round ends, and a shape with
- * a fill of black is cut out whole. `over` is drawn on top, uncut.
+ * a fill of black is cut out whole. `over` is drawn on top, uncut. Everything is painted once through a mask, so where
+ * shapes overlap a see-through colour does not get brighter.
  */
 function Filled({ children, cuts, over, ...props }: IconProps & { cuts?: ReactNode; over?: ReactNode }) {
   const id = `cut${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden {...props}>
-      {cuts ? (
-        <>
-          <mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
-            <rect width="24" height="24" fill="#fff" />
-            <g fill="none" stroke="#000" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-              {cuts}
-            </g>
-          </mask>
-          <g mask={`url(#${id})`}>{children}</g>
-        </>
-      ) : (
-        children
-      )}
-      {over}
+    <svg viewBox="0 0 24 24" aria-hidden {...props}>
+      <mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+        <g fill="#fff" color="#fff">
+          {children}
+        </g>
+        {cuts ? (
+          <g fill="none" stroke="#000" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            {cuts}
+          </g>
+        ) : null}
+        <g fill="#fff" color="#fff">
+          {over}
+        </g>
+      </mask>
+      <rect width="24" height="24" fill="currentColor" mask={`url(#${id})`} />
     </svg>
   );
 }
@@ -553,6 +554,48 @@ export function CardsIcon(props: IconProps) {
     <Filled {...props} cuts={<path d="M7.5 13.5H16.5M7.5 17H12.5" />}>
       <rect x="6" y="3" width="12" height="2.5" rx="1.25" />
       <rect x="3" y="7" width="18" height="14" rx="3" />
+    </Filled>
+  );
+}
+
+export function ShareIcon(props: IconProps) {
+  return (
+    <Filled {...props}>
+      <path d="M6.5 12L17.5 5.5M6.5 12L17.5 18.5" fill="none" stroke="currentColor" strokeWidth="2.2" />
+      <circle cx="17.5" cy="5.5" r="3.25" />
+      <circle cx="6.5" cy="12" r="3.25" />
+      <circle cx="17.5" cy="18.5" r="3.25" />
+    </Filled>
+  );
+}
+
+export function ArchiveIcon(props: IconProps) {
+  return (
+    <Filled {...props} cuts={<path d="M10 13.75H14" />}>
+      <rect x="2.5" y="3.5" width="19" height="5" rx="1.5" />
+      <path d="M4 10H20V18A2.5 2.5 0 0 1 17.5 20.5H6.5A2.5 2.5 0 0 1 4 18Z" />
+    </Filled>
+  );
+}
+
+export function CopyIcon(props: IconProps) {
+  return (
+    <Filled {...props}>
+      <path d="M5 2.5H13A2.5 2.5 0 0 1 15.5 5V7H11A4 4 0 0 0 7 11V15.5H5A2.5 2.5 0 0 1 2.5 13V5A2.5 2.5 0 0 1 5 2.5Z" />
+      <rect x="8.5" y="8.5" width="13" height="13" rx="2.5" />
+    </Filled>
+  );
+}
+
+export function RetryIcon(props: IconProps) {
+  return (
+    <Filled
+      {...props}
+      over={
+        <path d="M12 5.5A7 7 0 1 1 5 12.5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+      }
+    >
+      <path d="M6.95 4.9L11.45 1.95A.8.8 0 0 1 12.7 2.6V8.4A.8.8 0 0 1 11.45 9.05L6.95 6.1A.7.7 0 0 1 6.95 4.9Z" />
     </Filled>
   );
 }

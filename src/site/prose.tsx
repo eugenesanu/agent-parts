@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
 
 /** A link inside running text. */
-export const TEXT_LINK =
-  'text-ink underline decoration-white/25 decoration-1 underline-offset-[3px] transition-colors hover:decoration-white';
+export const TEXT_LINK = 'kit-link';
 
 /** A file, a folder or a word of code named inside running text. */
 export function Mono({ children }: { children: ReactNode }) {

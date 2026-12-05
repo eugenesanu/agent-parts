@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 import { PlayIcon } from '@/parts/kit/icons';
+import { buttonLook, type ButtonLook } from '@/parts/kit/ui';
 import { FLOWS, flowHref } from './flows';
 import { preloadPart } from './preload';
 import { SHELVES, type Shelf } from './shelves';
@@ -16,6 +17,24 @@ let fromLink = false;
 const PART_SLUGS = new Set(SHELVES.flatMap((shelf) => shelf.items.map((item) => item.slug)));
 
 /** A link to another page of the site. That page is fetched when the pointer or the keyboard reaches the link, not before. */
+/** A link drawn as a kit key, for pages rendered on the server, which cannot call buttonLook themselves. */
+export function KeyLink({
+  look,
+  className,
+  ...props
+}: Omit<ComponentProps<typeof Link>, 'prefetch'> & { look?: ButtonLook }) {
+  const key = buttonLook(look, className);
+  if (typeof props.href === 'string' && /^https?:/.test(props.href)) {
+    const { href, children } = props;
+    return (
+      <a href={href} target="_blank" rel="noreferrer" {...key}>
+        {children}
+      </a>
+    );
+  }
+  return <SiteLink {...props} {...key} />;
+}
+
 export function SiteLink(props: Omit<ComponentProps<typeof Link>, 'prefetch'>) {
   const [near, setNear] = useState(false);
   // A link to a part also starts loading the part's own code, so its page draws at once, on pages that already hold the list of parts.
@@ -150,6 +169,9 @@ function Sidebar({ path }: { path: string }) {
       <GuideLink href="/installation/" path={path}>
         Installation
       </GuideLink>
+      <GuideLink href="/design-system/" path={path}>
+        Design system
+      </GuideLink>
 
       <div aria-hidden className="h-6" />
       {/* Whole stories built from the parts. */}
@@ -180,9 +202,10 @@ function SkipLink() {
   return (
     <a
       href="#main"
-      className="site-key sr-only focus:fixed focus:left-4 focus:top-[14px] focus:z-50 focus:m-0 focus:w-auto focus:overflow-visible focus:[clip:auto]"
-      data-size="small"
-      data-lit="true"
+      {...buttonLook(
+        { variant: 'primary' },
+        'sr-only focus:fixed focus:left-4 focus:top-[12px] focus:z-50 focus:m-0 focus:w-auto focus:overflow-visible focus:[clip:auto]',
+      )}
     >
       Skip to content
     </a>
@@ -191,7 +214,7 @@ function SkipLink() {
 
 function NavKey({ href, on, children }: { href: string; on: boolean; children: ReactNode }) {
   return (
-    <SiteLink href={href} aria-current={on ? 'page' : undefined} className="site-key" data-size="small">
+    <SiteLink href={href} aria-current={on ? 'page' : undefined} {...buttonLook()}>
       {children}
     </SiteLink>
   );
@@ -240,7 +263,11 @@ export function Shell({ children }: { children: ReactNode }) {
   const flow = FLOWS.some((item) => bare(flowHref(item.slug)) === path);
   const library = path !== '/' && !about;
   const shelf =
-    path === '/parts' || path === '/introduction' || path === '/installation' || PART_SLUGS.has(path.slice(1));
+    path === '/parts' ||
+    path === '/introduction' ||
+    path === '/installation' ||
+    path === '/design-system' ||
+    PART_SLUGS.has(path.slice(1));
   const scrolled = useScrolled();
 
   useEffect(() => {

@@ -6,7 +6,7 @@ import parts from './boards/agent-parts-parts.webp';
 import partsSmall from './boards/agent-parts-parts-1920.webp';
 import { FLOWS, flowHref } from './flows';
 import { TEXT_LINK } from './prose';
-import { SiteLink } from './shell';
+import { KeyLink, SiteLink } from './shell';
 import { SHELVES } from './shelves';
 import { AUTHOR } from './site';
 
@@ -210,18 +210,13 @@ export function IntroPage() {
         </ul>
 
         <div className="mt-10 flex flex-wrap items-center gap-3">
-          <SiteLink href="/parts/" className="site-key" data-lit="true">
+          <KeyLink href="/parts/" look={{ variant: 'primary', size: 'large' }}>
             See all {count} parts
-          </SiteLink>
-          <a
-            href={`${AUTHOR.url}/writing/human-in-the-loop-patterns/`}
-            target="_blank"
-            rel="noreferrer"
-            className="site-key"
-          >
+          </KeyLink>
+          <KeyLink href={`${AUTHOR.url}/writing/human-in-the-loop-patterns/`} look={{ size: 'large' }}>
             Read the article
             <span className="sr-only"> (opens in a new tab)</span>
-          </a>
+          </KeyLink>
         </div>
       </div>
     </div>

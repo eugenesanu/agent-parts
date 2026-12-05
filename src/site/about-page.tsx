@@ -1,9 +1,7 @@
 import { AboutBackdrop } from './about-backdrop';
-import { GitHubMark } from './shell';
+import { TEXT_LINK } from './prose';
+import { GitHubMark, KeyLink } from './shell';
 import { AUTHOR } from './site';
-
-const TEXT_LINK =
-  'text-ink underline decoration-white/25 decoration-1 underline-offset-[3px] transition-colors hover:decoration-white';
 
 export function AboutPage() {
   return (
@@ -48,19 +46,19 @@ export function AboutPage() {
         </div>
 
         <div className="mt-9 flex flex-wrap items-center gap-3">
-          <a href={AUTHOR.url} target="_blank" rel="noreferrer" className="site-key" data-lit="true">
+          <KeyLink href={AUTHOR.url} look={{ variant: 'primary', size: 'large' }}>
             Visit eugenesanu.com
             <span className="sr-only"> (opens in a new tab)</span>
-          </a>
-          <a href={`${AUTHOR.url}/contact/`} target="_blank" rel="noreferrer" className="site-key">
+          </KeyLink>
+          <KeyLink href={`${AUTHOR.url}/contact/`} look={{ size: 'large' }}>
             Get in touch
             <span className="sr-only"> (opens in a new tab)</span>
-          </a>
-          <a href={AUTHOR.github} target="_blank" rel="noreferrer" className="site-key">
+          </KeyLink>
+          <KeyLink href={AUTHOR.github} look={{ size: 'large' }}>
             <GitHubMark />
             GitHub
             <span className="sr-only"> (opens in a new tab)</span>
-          </a>
+          </KeyLink>
         </div>
       </section>
     </div>

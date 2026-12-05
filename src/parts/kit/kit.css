@@ -1,5 +1,74 @@
-/* The motion every part shares. Each part's CSS reads these; the site's code tab copies the ones a part uses into its CSS. */
+/*
+  The Agent Parts kit: the values every part shares, then the pieces every part is built from (keys, links, chips,
+  options, pills, segmented pickers, tabs, fields, tick boxes, radios, switches, menus, popovers, disclosures, copy
+  keys, meters, cards). A part reads these instead of keeping its own copy, so one change here changes every part. The
+  site's code tab copies the values and pieces a part uses into its CSS.
+
+  Focus: every piece a person can press shows a 2px ring at half white (5.2 to 1 on the card) when the keyboard
+  reaches it, never on a click. Rows inside a list or a scrolling track draw it inside their edge; a field brightens
+  its own edge instead; a tick box, radio or switch draws it round the control, not its words.
+
+  Screen readers: every piece is a native element or carries its role, its name and its state (pressed, picked, on,
+  open, invalid), and the words under a control are read as its description.
+
+  Each piece's rules weigh one class, so a part's own class can place or size a piece without !important.
+*/
 :root {
+  /* Colour. Text values are measured on the card: text 15.4 to 1, soft 5.3 to 1, faint 5.2 to 1 (the floor). */
+  --kit-page: #121212;
+  --kit-surface: #1b1b1b;
+  --kit-float: #0c0c0c;
+  --kit-text: #f2f2f2;
+  --kit-soft: rgba(214, 214, 214, 0.62);
+  --kit-faint: rgba(255, 255, 255, 0.5);
+  --kit-hair: rgba(255, 255, 255, 0.07);
+  --kit-green: #6ee7a0;
+  --kit-amber: #f5b544;
+  --kit-red: #ff8a7e;
+  /* Plain red on its own tint is only 6 to 1: words on a red tint are red mixed with white. */
+  --kit-red-words: color-mix(in srgb, var(--kit-red) 60%, #fff);
+  --kit-focus: rgba(255, 255, 255, 0.5);
+  --kit-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Fills: white at low strength paints everything else. */
+  --kit-key: rgba(255, 255, 255, 0.08);
+  --kit-key-hover: rgba(255, 255, 255, 0.13);
+  --kit-chip: rgba(255, 255, 255, 0.07);
+  --kit-tint: rgba(255, 255, 255, 0.06);
+  --kit-sunk: rgba(0, 0, 0, 0.3);
+  /* The one main action: a white key with dark words (15.9 to 1). */
+  --kit-main: #ececec;
+  --kit-main-hover: #d2d2d2;
+  --kit-on-main: #121212;
+
+  /* Depth: a hint of a raised key, never a heavy shadow, never a glow. */
+  --kit-shadow-card:
+    0 0 0 1px rgba(255, 255, 255, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  --kit-shadow-key:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.28),
+    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  --kit-shadow-key-down:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04), inset 0 0 0 1px rgba(255, 255, 255, 0.04), 0 1px 1px rgba(0, 0, 0, 0.25),
+    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+  --kit-shadow-main:
+    inset 0 1px 0 #ffffff, inset 0 -1px 0 rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.3),
+    0 4px 10px -6px rgba(0, 0, 0, 0.5);
+  --kit-shadow-main-down: inset 0 1px 0 #ffffff, inset 0 -1px 0 rgba(0, 0, 0, 0.05), 0 1px 1px rgba(0, 0, 0, 0.3);
+  --kit-shadow-chip:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 0 0 1px rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.25);
+  /* Picked: pressed into the card, the light on top gone. */
+  --kit-shadow-sunk: inset 0 1px 2px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --kit-shadow-track:
+    inset 0 1px 1px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.04), 0 1px 0 rgba(255, 255, 255, 0.025);
+  --kit-shadow-thumb:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09), inset 0 0 0 1px rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.35),
+    0 2px 6px -3px rgba(0, 0, 0, 0.45);
+  --kit-shadow-float: 0 0 0 1px #3a3a3a, 0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  /* A panel that opens over the card: a menu, a popover. */
+  --kit-raised: #212121;
+  --kit-shadow-raised:
+    0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 28px 56px -20px rgba(0, 0, 0, 0.85);
+
   /* What arrives: fast off the mark, a long soft landing. */
   --kit-quint: cubic-bezier(0.23, 1, 0.32, 1);
   /* Room that opens or closes: folds, panels, rows. */
@@ -8,15 +77,21 @@
   --kit-select: cubic-bezier(0.16, 1, 0.3, 1);
   /* What leaves: slow start, gone at full speed. */
   --kit-exit: cubic-bezier(0.4, 0, 1, 1);
+  /* What settles with a small overshoot: a radio's dot, a switch's knob. */
+  --kit-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
 
   --kit-hover: 150ms;
   --kit-stagger: 36ms;
 
-  /* Press: a raised key dips 1px; a chip or text button gives 3%; an icon or round button 6%; a whole row 1%. */
-  --kit-press-key: translateY(1px) scale(0.985);
+  /*
+    Press: a key, a chip or a text button gives 3%, an icon button 5%, a whole row 1%. It goes in at once (75ms) and
+    comes back softly (200ms). A key whose menu or panel is open stays still, and so does a key that is turned off.
+  */
+  --kit-press-key: scale(0.97);
   --kit-press-chip: scale(0.97);
-  --kit-press-icon: scale(0.94);
+  --kit-press-icon: scale(0.95);
   --kit-press-row: scale(0.99);
+  --kit-press-time: 200ms;
 }
 
 /* How long an icon button waits before its name shows. A row that has just shown one sets it to 0 for a moment. */
@@ -24,4 +99,1691 @@
   syntax: '<time>';
   inherits: true;
   initial-value: 400ms;
+}
+
+/* @kit button */
+/*
+  A key. secondary, the default: a raised dark key. primary: the white key, the one main action on a card.
+  tertiary: words only, for the way out (Not now, Skip, Show all). danger: a red key, only to confirm what cannot be
+  taken back. Sizes: small 28px for an action inside a line, medium 40px, large 44px for a page's own buttons.
+*/
+.kit-button {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  height: 40px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background-color: var(--kit-key);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  box-shadow: var(--kit-shadow-key);
+  color: var(--kit-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease,
+    transform var(--kit-press-time) ease-out;
+}
+.kit-button svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+.kit-button:where([data-wide='true']) {
+  width: 100%;
+}
+.kit-button:where([data-size='small']) {
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 18px;
+}
+.kit-button:where([data-size='small']) svg {
+  width: 14px;
+  height: 14px;
+}
+.kit-button:where([data-size='large']) {
+  gap: 9px;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 13px;
+  font-size: 15px;
+}
+.kit-button:where([data-variant='primary']) {
+  background-color: var(--kit-main);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  box-shadow: var(--kit-shadow-main);
+  color: var(--kit-on-main);
+}
+.kit-button:where([data-variant='tertiary']) {
+  padding: 0 10px;
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+  color: var(--kit-soft);
+}
+.kit-button:where([data-variant='tertiary'][data-size='small']) {
+  padding: 0 8px;
+}
+/* A key that stands for the page or view you are on. */
+.kit-button:where([aria-current='page']) {
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+.kit-button:where([data-variant='danger']) {
+  background-color: var(--kit-red);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.06),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 4px 10px -6px rgba(0, 0, 0, 0.5);
+  color: #2a0b07;
+}
+@media (hover: hover) {
+  .kit-button:where(:hover:not(:disabled, [aria-disabled='true'])) {
+    background-color: var(--kit-key-hover);
+  }
+  .kit-button:where([data-variant='primary']:hover:not(:disabled, [aria-disabled='true'])) {
+    background-color: var(--kit-main-hover);
+  }
+  .kit-button:where([data-variant='tertiary']:hover:not(:disabled, [aria-disabled='true'])) {
+    background-color: var(--kit-tint);
+    color: var(--kit-text);
+  }
+  .kit-button:where([data-variant='danger']:hover:not(:disabled, [aria-disabled='true'])) {
+    background-color: color-mix(in srgb, var(--kit-red) 74%, #fff);
+  }
+}
+/* A press is answered at once: the key gives a little and its shadow closes up. */
+.kit-button:where(:active) {
+  --kit-press-time: 75ms;
+  transform: var(--kit-press-key);
+  box-shadow: var(--kit-shadow-key-down);
+}
+.kit-button:where([data-variant='primary']:active) {
+  box-shadow: var(--kit-shadow-main-down);
+}
+.kit-button:where([data-variant='tertiary']:active) {
+  transform: var(--kit-press-chip);
+  box-shadow: none;
+}
+.kit-button:where([aria-expanded='true'], :disabled, [aria-disabled='true']):where(:active) {
+  transform: none;
+}
+.kit-button:where(:disabled, [aria-disabled='true']) {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.kit-button:where(:focus-visible) {
+  outline: 2px solid var(--kit-focus);
+  outline-offset: 2px;
+}
+@media (pointer: coarse) {
+  .kit-button:where([data-size='large']) {
+    height: 48px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-button {
+    transition-duration: 1ms;
+  }
+}
+
+/* @kit icon-button */
+/* An icon with no words: quiet until the pointer is on it. Its name shows as a tip (the tip piece). */
+.kit-icon-button {
+  position: relative;
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--kit-soft);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    transform var(--kit-press-time) ease-out;
+}
+.kit-icon-button svg {
+  width: 16px;
+  height: 16px;
+}
+.kit-icon-button:where([data-size='small']) {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+}
+.kit-icon-button:where([data-size='small']) svg {
+  width: 14px;
+  height: 14px;
+}
+@media (hover: hover) {
+  .kit-icon-button:where(:hover:not(:disabled, [aria-disabled='true'])) {
+    background-color: var(--kit-chip);
+    color: var(--kit-text);
+  }
+}
+.kit-icon-button:where(:active) {
+  --kit-press-time: 75ms;
+  transform: var(--kit-press-icon);
+}
+.kit-icon-button:where([aria-expanded='true'], :disabled, [aria-disabled='true']):where(:active) {
+  transform: none;
+}
+/* Turned off, the icon dims but its name still shows, so it never just does nothing. */
+.kit-icon-button:where(:disabled, [aria-disabled='true']) {
+  background-color: transparent;
+  color: rgba(255, 255, 255, 0.24);
+  cursor: not-allowed;
+}
+.kit-icon-button:where(:focus-visible) {
+  outline: 2px solid var(--kit-focus);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-icon-button {
+    transition-duration: 1ms;
+  }
+}
+
+/* @kit tip */
+/*
+  A name over a control: after a 400ms rest under a mouse, at once from the keyboard, never under a finger.
+  data-tip holds the words; data-tip-side moves it below, left or right. Inside a .kit-tools row, once one name has
+  shown the next shows at once, until the pointer has been away for 300ms.
+*/
+/* Only with words to show: a control that has no name yet draws nothing. */
+.kit-tip:where([data-tip])::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  z-index: 5;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: var(--kit-float);
+  box-shadow: var(--kit-shadow-float);
+  color: var(--kit-text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 3px);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+.kit-tip:where([data-tip-side='bottom'])::after {
+  top: calc(100% + 6px);
+  bottom: auto;
+  transform: translate(-50%, -3px);
+}
+.kit-tip:where([data-tip-side='left'])::after {
+  top: 50%;
+  right: calc(100% + 6px);
+  bottom: auto;
+  left: auto;
+  transform: translate(3px, -50%);
+}
+.kit-tip:where([data-tip-side='right'])::after {
+  top: 50%;
+  bottom: auto;
+  left: calc(100% + 6px);
+  transform: translate(-3px, -50%);
+}
+@media (hover: hover) and (pointer: fine) {
+  .kit-tip:where(:hover)::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    transition:
+      opacity 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
+      transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms);
+  }
+  .kit-tip:where([data-tip-side='left'], [data-tip-side='right']):where(:hover)::after {
+    transform: translate(0, -50%);
+  }
+  .kit-tools:where(:hover) {
+    --kit-tip-wait: 0ms;
+    transition-delay: 400ms;
+  }
+}
+.kit-tip:where(:focus-visible)::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.kit-tip:where([data-tip-side='left'], [data-tip-side='right']):where(:focus-visible)::after {
+  transform: translate(0, -50%);
+}
+.kit-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  transition: --kit-tip-wait 0s 300ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-tip::after {
+    transition-duration: 1ms;
+  }
+}
+/* Reduced motion takes the movement away, not the waits that mean something: a name still waits for a resting pointer. */
+@media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) {
+  .kit-tip:where(:hover)::after {
+    transition-delay: var(--kit-tip-wait, 400ms);
+  }
+}
+
+/* @kit link */
+/*
+  Words that go somewhere: underlined at a quarter white, and the line goes full white under the pointer. soft: in grey
+  running text, where the words light up too. Works on a link and on a button.
+*/
+.kit-link {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--kit-text);
+  font: inherit;
+  text-align: inherit;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.25);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color var(--kit-hover) ease,
+    text-decoration-color var(--kit-hover) ease;
+}
+.kit-link svg {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  margin-left: 3px;
+  vertical-align: -2px;
+}
+.kit-link:where([data-tone='soft']) {
+  color: var(--kit-soft);
+}
+@media (hover: hover) {
+  .kit-link:where(:hover) {
+    color: var(--kit-text);
+    text-decoration-color: currentColor;
+  }
+}
+.kit-link:where(:focus-visible) {
+  outline: 2px solid var(--kit-focus);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-link {
+    transition-duration: 1ms;
+  }
+}
+
+/* @kit chip */
+/*
+  A small raised key with a few words: a suggestion, a filter, an answer to pick. A chip that can be picked shows a
+  plus; picked, it is pressed into the card and a check draws itself where the plus was.
+*/
+.kit-chip {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  box-sizing: border-box;
+  height: 32px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background-color: var(--kit-chip);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0));
+  box-shadow: var(--kit-shadow-chip);
+  color: var(--kit-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 200ms ease-out,
+    box-shadow 200ms ease-out,
+    color 200ms ease-out,
+    transform var(--kit-press-time) ease-out;
+}
+.kit-chip svg {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+}
+.kit-chip > svg {
+  color: var(--kit-soft);
+}
+.kit-chip-icon {
+  display: grid;
+  margin-left: -2px;
+  color: var(--kit-soft);
+}
+.kit-chip:where([aria-pressed]) {
+  padding-left: 9px;
+}
+.kit-chip:where([aria-pressed='true']) {
+  background-color: var(--kit-sunk);
+  background-image: none;
+  box-shadow: var(--kit-shadow-sunk);
+}
+@media (hover: hover) {
+  .kit-chip:where(:not([aria-pressed='true']):hover) {
+    background-color: rgba(255, 255, 255, 0.12);
+  }
+  .kit-chip:where([aria-pressed='true']:hover) {
+    box-shadow:
+      inset 0 1px 2px rgba(0, 0, 0, 0.55),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  }
+}
+.kit-chip:where(:active) {
+  --kit-press-time: 75ms;
+  transform: var(--kit-press-chip);
+  transition-duration: 75ms;
+}
+.kit-chip:where(:focus-visible) {
+  outline: 2px solid var(--kit-focus);
+  outline-offset: 2px;
+}
+/* The plus and the check share one spot. */
+.kit-chip-mark {
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+}
+.kit-chip-mark svg {
+  grid-area: 1 / 1;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.kit-chip-plus {
+  color: var(--kit-faint);
+  stroke-width: 2;
+  transition: opacity 160ms ease-out 80ms;
+}
+/* The gap is a little longer than the path, so no round cap shows before the stroke starts. */
+.kit-chip-check {
+  stroke-width: 2.5;
+  stroke-dasharray: 1 1.1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition:
+    opacity 120ms ease-out,
+    stroke-dashoffset 0s 120ms;
+}
+.kit-chip:where([aria-pressed='true']) .kit-chip-plus {
+  opacity: 0;
+  transition: opacity 80ms ease-out;
+}
+.kit-chip:where([aria-pressed='true']) .kit-chip-check {
+  opacity: 1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 280ms var(--kit-drawer);
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-chip,
+  .kit-chip-mark svg {
+    transition-duration: 1ms;
+    transition-delay: 0ms;
+  }
+}
+
+/* @kit option */
+/*
+  One of a few tiles to pick from: a time, a plan, a picture. Raised at rest; picked, it is pressed into the card and a
+  check draws itself in its top-right corner. Never a white fill: white stays the main key's.
+*/
+.kit-option {
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-height: 56px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background-color: var(--kit-key);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  box-shadow: var(--kit-shadow-key);
+  color: var(--kit-text);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 200ms ease-out,
+    color 200ms ease-out,
+    box-shadow 200ms ease-out,
+    transform var(--kit-press-time) ease-out;
+}
+.kit-option:where([aria-pressed='true']) {
+  background-color: var(--kit-sunk);
+  background-image: none;
+  box-shadow: var(--kit-shadow-sunk);
+}
+@media (hover: hover) {
+  .kit-option:where(:not([aria-pressed='true']):hover) {
+    background-color: var(--kit-key-hover);
+  }
+}
+.kit-option:where(:active) {
+  --kit-press-time: 75ms;
+  transform: var(--kit-press-chip);
+  transition-duration: 75ms;
+}
+.kit-option:where(:focus-visible) {
+  outline: 2px solid var(--kit-focus);
+  outline-offset: 2px;
+}
+.kit-option-check {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: var(--kit-text);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.kit-option:where([aria-pressed='true']) .kit-option-check {
+  opacity: 1;
+}
+.kit-option:where([aria-pressed='true']) .kit-option-check path {
+  animation: kit-check-draw 280ms var(--kit-drawer) both;
+}
+@keyframes kit-check-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-option,
+  .kit-option-check {
+    transition-duration: 1ms;
+  }
+  .kit-option-check path {
+    animation-duration: 1ms;
+  }
+}
+
+/* @kit pill */
+/* A short status in a corner: grey with white words, or tinted once it means something. Words on a pill are 7 to 1. */
+.kit-pill {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 5px;
+  box-sizing: border-box;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 8px;
+  background: var(--kit-chip);
+  color: var(--kit-text);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition:
+    background-color 300ms ease,
+    color 300ms ease;
+}
+.kit-pill svg {
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+}
+.kit-pill:where([data-tone='done']) {
+  background: color-mix(in srgb, var(--kit-green) 13%, transparent);
+  color: var(--kit-green);
+}
+.kit-pill:where([data-tone='waiting']) {
+  background: color-mix(in srgb, var(--kit-amber) 13%, transparent);
+  color: var(--kit-amber);
+}
+.kit-pill:where([data-tone='failed']) {
+  background: color-mix(in srgb, var(--kit-red) 14%, transparent);
+  color: var(--kit-red-words);
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-pill {
+    transition-duration: 1ms;
+  }
+}
+
+/* @kit segmented */
+/*
+  Pick one of two to four: a sunk track, and a raised thumb that slides under the picked option. The track carries
+  --kit-count (how many) and --kit-at (the picked one, from 0).
+*/
+.kit-segmented {
+  position: relative;
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  box-sizing: border-box;
+  padding: 4px;
+  gap: 4px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.18);
+  box-shadow: var(--kit-shadow-track);
+}
+.kit-segmented::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px - (var(--kit-count, 2) - 1) * 4px) / var(--kit-count, 2));
+  border-radius: 8px;
+  background: linear-gradient(180deg, #343434, #2d2d2d);
+  box-shadow: var(--kit-shadow-thumb);
+  transform: translateX(calc(var(--kit-at, 0) * (100% + 4px)));
+  transition: transform 340ms var(--kit-quint);
+}
+.kit-segmented > button {
+  position: relative;
+  min-width: 0;
+  height: 28px;
+  margin: 0;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--kit-soft);
+  font: inherit;
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color var(--kit-hover) ease,
+    background-color var(--kit-hover) ease,
+    transform var(--kit-press-time) ease-out;
+}
+.kit-segmented > button:where([aria-pressed='true']) {
+  color: var(--kit-text);
+}
+@media (hover: hover) {
+  .kit-segmented > button:where([aria-pressed='false']:hover) {
+    background-color: var(--kit-tint);
+    color: var(--kit-text);
+  }
+}
+.kit-segmented > button:where(:active) {
+  --kit-press-time: 75ms;
+  transform: var(--kit-press-chip);
+}
+.kit-segmented > button:where(:focus-visible) {
+  outline: 2px solid var(--kit-focus);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-segmented::before,
+  .kit-segmented > button {
+    transition-duration: 1ms;
+  }
+}
+
+/* @kit tabs */
+/*
+  Tabs switch the view under them: a sunk track, and a raised thumb that slides to the tab that is on, as wide as its
+  words. The arrow keys move between tabs, Home and End go to the ends, and only the tab that is on takes a Tab stop.
+  Until the thumb is measured, the tab that is on draws its own.
+*/
+.kit-tabs {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 4px;
+  gap: 4px;
+  overflow-x: auto;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.18);
+  box-shadow: var(--kit-shadow-track);
+  scrollbar-width: none;
+}
+.kit-tabs::-webkit-scrollbar {
+  display: none;
+}
+.kit-tabs-thumb,
+.kit-tabs:where(:not([data-ready='true'])) > :where([aria-selected='true']) {
+  border-radius: 8px;
+  background: linear-gradient(180deg, #343434, #2d2d2d);
+  box-shadow: var(--kit-shadow-thumb);
+}
+.kit-tabs-thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  width: var(--kit-tab-width, 0);
+  transform: translateX(var(--kit-tab-left, 0));
+}
+.kit-tabs:where([data-ready='true']) > .kit-tabs-thumb {
+  transition:
+    transform 340ms var(--kit-quint),
+    width 340ms var(--kit-quint);
+}
+.kit-tabs > :where([role='tab']) {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--kit-soft);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color var(--kit-hover) ease,
+    background-color var(--kit-hover) ease,
+    transform var(--kit-press-time) ease-out;
+}
+.kit-tabs > :where([role='tab']) svg {
+  width: 14px;
+  height: 14px;
+}
+.kit-tabs > :where([role='tab']):where([aria-selected='true']) {
+  color: var(--kit-text);
+}
+@media (hover: hover) {
+  .kit-tabs > :where([role='tab']):where([aria-selected='false']:hover) {
+    background-color: var(--kit-tint);
+    color: var(--kit-text);
+  }
+}
+.kit-tabs > :where([role='tab']):where(:active) {
+  --kit-press-time: 75ms;
+  transform: var(--kit-press-chip);
+}
+/* The track scrolls on a narrow screen, so the ring sits inside the tab rather than outside it. */
+.kit-tabs > :where([role='tab']):where(:focus-visible) {
+  outline: 2px solid var(--kit-focus);
+  outline-offset: -2px;
+}
+.kit-tab-panel:where(:focus-visible) {
+  border-radius: 12px;
+  outline: 2px solid var(--kit-focus);
+  outline-offset: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-tabs > .kit-tabs-thumb,
+  .kit-tabs > :where([role='tab']) {
+    transition-duration: 1ms;
+  }
+}
+
+/* @kit field */
+/*
+  A text field and the words round it. The label sits over the field, with Optional at its right when the field may be
+  left empty. A hint sits under the label (above) or under the field (below); an error takes the place of a hint below
+  and turns the edge amber, full amber while the person is in it. The box is sunk, with a fine edge that brightens under
+  the pointer and while typing: that bright edge is its focus state.
+*/
+.kit-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.kit-label {
+  overflow: hidden;
+  color: var(--kit-soft);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kit-optional {
+  flex-shrink: 0;
+  color: var(--kit-faint);
+  font-size: 12px;
+  line-height: 18px;
+}
+.kit-hint {
+  margin: 0;
+  color: var(--kit-soft);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+.kit-hint:where([data-position='above']) {
+  margin-top: -2px;
+  padding-bottom: 8px;
+}
+.kit-hint:where([data-position='below']) {
+  padding-top: 6px;
+}
+.kit-hint:where([data-tone='error']) {
+  color: var(--kit-amber);
+}
+.kit-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.24);
+}
+.kit-field::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: inherit;
+  pointer-events: none;
+  transition: border-color 200ms ease;
+}
+@media (hover: hover) {
+  .kit-field:where(:hover)::before {
+    border-color: rgba(255, 255, 255, 0.16);
+  }
+}
+.kit-field:where(:focus-within)::before {
+  border-color: rgba(255, 255, 255, 0.62);
+}
+.kit-field:where([data-error='true'])::before {
+  border-color: color-mix(in srgb, var(--kit-amber) 55%, transparent);
+}
+.kit-field:where([data-error='true']:focus-within)::before {
+  border-color: var(--kit-amber);
+}
+.kit-field > input {
+  display: block;
+  flex: 1;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0 11px;
+  border: 0;
+  border-radius: inherit;
+  outline: none;
+  background: transparent;
+  color: var(--kit-text);
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 34px;
+  text-overflow: ellipsis;
+}
+.kit-field > input::placeholder {
+  color: var(--kit-faint);
+}
+/* A unit or sign before the value: €, @, https://. */
+.kit-field-prefix {
+  flex-shrink: 0;
+  padding-left: 11px;
+  color: var(--kit-soft);
+  font-size: 13.5px;
+}
+.kit-field-prefix + input {
+  padding-left: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-field::before {
+    transition-duration: 1ms;
+  }
+}
+
+/* @kit shake */
+/* A control that is still wrong when the person tries to go on gives a small shake, once per try. */
+@keyframes kit-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-3px);
+  }
+  40% {
+    transform: translateX(3px);
+  }
+  60% {
+    transform: translateX(-2px);
+  }
+  80% {
+    transform: translateX(1px);
+  }
+}
+.kit-shake:where([data-shake='true']) {
+  animation: kit-shake 400ms ease-in-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-shake:where([data-shake='true']) {
+    animation: none;
+  }
+}
+
+/* @kit control */
+/*
+  The row a tick box, a round pick or a switch sits in: the control, then its words, the whole row one press target.
+  The real input lies over the drawn control, unseen, so the keyboard, a screen reader and a form all get a plain
+  checkbox or radio. Its focus ring is drawn round the control. A switch can sit at the row's right end instead.
+*/
+.kit-control-row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: fit-content;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.kit-control-row:where([data-placement='end']) {
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  width: 100%;
+}
+.kit-control-row:where([data-disabled='true']) {
+  cursor: not-allowed;
+}
+/* The drawn control is as tall as the first line of words, so a label that wraps keeps it on its first line. */
+.kit-control-spot {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  min-height: 20px;
+}
+.kit-control-input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.kit-control-words {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.kit-control-label {
+  color: var(--kit-text);
+  font-size: 13.5px;
+  line-height: 20px;
+}
+.kit-control-sub {
+  color: var(--kit-soft);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+.kit-control-row:where([data-disabled='true']) .kit-control-words {
+  opacity: 0.45;
+}
+.kit-control-error {
+  margin: 6px 0 0;
+  color: var(--kit-amber);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+/* Under a row with the control at its start, the error lines up with the words. */
+.kit-control-error:where([data-indent='true']) {
+  padding-left: 28px;
+}
+.kit-control-group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.kit-control-legend {
+  margin-bottom: 10px;
+  padding: 0;
+  color: var(--kit-soft);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 18px;
+}
+.kit-control-list {
+  display: grid;
+  gap: 12px;
+}
+
+/* @kit checkbox */
+/*
+  A tick box. Empty, it is sunk with an edge bright enough to find (3.3 to 1 on the card); under the pointer a faint
+  tick shows what a press will do. Ticked, the box fills white first and the tick then draws itself on (350ms);
+  unticked, the tick pulls back the way it came (150ms) as the fill goes. Part-ticked shows a dash. Missing, the
+  edge is amber.
+*/
+.kit-check {
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  background: var(--kit-sunk);
+  box-shadow:
+    inset 0 1px 1px rgba(0, 0, 0, 0.35),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.36);
+  color: var(--kit-on-main);
+  transition:
+    background-color 150ms var(--kit-quint),
+    box-shadow 150ms var(--kit-quint);
+}
+.kit-check svg {
+  grid-area: 1 / 1;
+  width: 12px;
+  height: 12px;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.kit-check-preview {
+  color: rgba(255, 255, 255, 0.36);
+  opacity: 0;
+  transition: opacity 250ms var(--kit-quint);
+}
+/* Each dash is longer than its own line, so a box left empty keeps no stray dot of its round end. */
+.kit-check-tick,
+.kit-check-dash {
+  stroke-dasharray: var(--kit-check-len);
+  stroke-dashoffset: var(--kit-check-len);
+  transition: stroke-dashoffset 150ms var(--kit-quint);
+}
+.kit-check-tick {
+  --kit-check-len: 24;
+}
+.kit-check-dash {
+  --kit-check-len: 15;
+}
+.kit-control-input:checked + .kit-check,
+.kit-control-input:indeterminate + .kit-check {
+  background: var(--kit-main);
+  box-shadow: inset 0 1px 0 #ffffff;
+}
+.kit-control-input:checked:not(:indeterminate) + .kit-check .kit-check-tick,
+.kit-control-input:indeterminate + .kit-check .kit-check-dash {
+  stroke-dashoffset: 0;
+  transition-duration: 350ms;
+}
+.kit-control-input:where([aria-invalid='true']):not(:checked, :indeterminate) + .kit-check {
+  box-shadow:
+    inset 0 1px 1px rgba(0, 0, 0, 0.35),
+    inset 0 0 0 1px var(--kit-amber);
+}
+.kit-control-input:disabled + .kit-check {
+  opacity: 0.45;
+}
+@media (hover: hover) and (pointer: fine) {
+  .kit-control-row:hover
+    .kit-control-input:not(:checked, :indeterminate, :disabled, [aria-invalid='true'])
+    + .kit-check {
+    box-shadow:
+      inset 0 1px 1px rgba(0, 0, 0, 0.35),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+  }
+  .kit-control-row:hover .kit-control-input:not(:checked, :indeterminate, :disabled) + .kit-check .kit-check-preview {
+    opacity: 1;
+  }
+  .kit-control-row:hover .kit-control-input:is(:checked, :indeterminate):not(:disabled) + .kit-check {
+    background: var(--kit-main-hover);
+  }
+}
+.kit-control-input:focus-visible + .kit-check {
+  outline: 2px solid var(--kit-focus);
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  .kit-check {
+    border: 1px solid CanvasText;
+  }
+  .kit-control-input:is(:checked, :indeterminate) + .kit-check {
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-check,
+  .kit-check-preview,
+  .kit-check-tick,
+  .kit-check-dash {
+    transition-duration: 1ms !important;
+  }
+}
+
+/* @kit radio */
+/*
+  One of a few, as a round pick. Empty, it has the tick box's sunk look and edge; under the pointer a faint dot shows.
+  Picked, it fills white and its dark dot springs in from nothing with a small overshoot (350ms). The arrow keys
+  move between the picks of one group, as in any form.
+*/
+.kit-radio {
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--kit-sunk);
+  box-shadow:
+    inset 0 1px 1px rgba(0, 0, 0, 0.35),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.36);
+  transition:
+    background-color 150ms var(--kit-quint),
+    box-shadow 150ms var(--kit-quint);
+}
+.kit-radio-dot,
+.kit-radio-preview {
+  grid-area: 1 / 1;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.kit-radio-dot {
+  background: var(--kit-on-main);
+  opacity: 0;
+  transform: scale(0);
+  transition:
+    opacity 150ms var(--kit-quint),
+    transform 350ms var(--kit-spring);
+}
+.kit-radio-preview {
+  background: rgba(255, 255, 255, 0.36);
+  opacity: 0;
+  transition: opacity 250ms var(--kit-quint);
+}
+.kit-control-input:checked + .kit-radio {
+  background: var(--kit-main);
+  box-shadow: inset 0 1px 0 #ffffff;
+}
+.kit-control-input:checked + .kit-radio .kit-radio-dot {
+  opacity: 1;
+  transform: scale(1);
+}
+.kit-control-input:where([data-invalid='true']):not(:checked) + .kit-radio {
+  box-shadow:
+    inset 0 1px 1px rgba(0, 0, 0, 0.35),
+    inset 0 0 0 1px var(--kit-amber);
+}
+.kit-control-input:disabled + .kit-radio {
+  opacity: 0.45;
+}
+@media (hover: hover) and (pointer: fine) {
+  .kit-control-row:hover .kit-control-input:not(:checked, :disabled, [data-invalid='true']) + .kit-radio {
+    box-shadow:
+      inset 0 1px 1px rgba(0, 0, 0, 0.35),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+  }
+  .kit-control-row:hover .kit-control-input:not(:checked, :disabled) + .kit-radio .kit-radio-preview {
+    opacity: 1;
+  }
+  .kit-control-row:hover .kit-control-input:checked:not(:disabled) + .kit-radio {
+    background: var(--kit-main-hover);
+  }
+}
+.kit-control-input:focus-visible + .kit-radio {
+  outline: 2px solid var(--kit-focus);
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  .kit-radio {
+    border: 1px solid CanvasText;
+  }
+  .kit-control-input:checked + .kit-radio .kit-radio-dot {
+    background: Highlight;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-radio,
+  .kit-radio-dot,
+  .kit-radio-preview {
+    transition-duration: 1ms !important;
+  }
+}
+
+/* @kit switch */
+/*
+  On or off, for a setting that takes effect at once. Off, a sunk track with a grey knob; on, the track turns a green
+  tint and the knob green and slides across with a small overshoot (350ms). A screen reader hears a switch, on or off.
+*/
+.kit-switch {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: 34px;
+  height: 20px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.24);
+  box-shadow:
+    inset 0 1px 1px rgba(0, 0, 0, 0.4),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  transition:
+    background-color 150ms var(--kit-quint),
+    box-shadow 150ms var(--kit-quint);
+}
+.kit-switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #8c8c8c;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  transition:
+    transform 350ms var(--kit-spring),
+    background-color 150ms var(--kit-quint);
+}
+.kit-control-input:checked + .kit-switch {
+  background: color-mix(in srgb, var(--kit-green) 28%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kit-green) 30%, transparent);
+}
+.kit-control-input:checked + .kit-switch .kit-switch-knob {
+  background: var(--kit-green);
+  transform: translateX(14px);
+}
+.kit-control-input:disabled + .kit-switch {
+  opacity: 0.45;
+}
+@media (hover: hover) and (pointer: fine) {
+  .kit-control-row:hover .kit-control-input:not(:checked, :disabled) + .kit-switch .kit-switch-knob {
+    background: #a6a6a6;
+  }
+  .kit-control-row:hover .kit-control-input:checked:not(:disabled) + .kit-switch .kit-switch-knob {
+    background: color-mix(in srgb, var(--kit-green) 82%, #fff);
+  }
+}
+.kit-control-input:focus-visible + .kit-switch {
+  outline: 2px solid var(--kit-focus);
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  .kit-switch {
+    border: 1px solid CanvasText;
+  }
+  .kit-switch-knob {
+    background: CanvasText;
+  }
+  .kit-control-input:checked + .kit-switch .kit-switch-knob {
+    background: Highlight;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-switch,
+  .kit-switch-knob {
+    transition-duration: 1ms !important;
+  }
+}
+
+/* @kit menu */
+/*
+  A key that opens a short list of actions, grown from its key's corner in 150ms. Opened from the keyboard, the first
+  action has the focus; the arrow keys, Home, End and a first letter move it; Escape closes the
+  list and gives the focus back to the key; Tab closes it and moves on. Actions take the filled marks from icons.tsx,
+  16px, soft; the key that opens the list keeps its plain line.
+*/
+.kit-menu {
+  position: relative;
+  display: inline-flex;
+}
+.kit-menu-chevron {
+  transition: transform 240ms var(--kit-quint);
+}
+.kit-menu > :where([aria-expanded='true']) .kit-menu-chevron {
+  transform: rotate(180deg);
+}
+.kit-menu-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 20;
+  display: grid;
+  box-sizing: border-box;
+  min-width: 200px;
+  max-width: min(320px, calc(100vw - 32px));
+  margin: 0;
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--kit-raised);
+  box-shadow: var(--kit-shadow-raised);
+  transform-origin: left top;
+  animation: kit-float-in 150ms var(--kit-select) both;
+}
+.kit-menu-list:where([data-align='end']) {
+  right: 0;
+  left: auto;
+  transform-origin: right top;
+}
+.kit-menu-list:where([data-side='top']) {
+  top: auto;
+  bottom: calc(100% + 6px);
+  transform-origin: left bottom;
+}
+.kit-menu-list:where([data-side='top'][data-align='end']) {
+  transform-origin: right bottom;
+}
+/* Opened with a pointer, the list itself holds the focus, so no action looks picked. */
+.kit-menu-list:focus {
+  outline: none;
+}
+.kit-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 36px;
+  margin: 0;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--kit-text);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 20px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--kit-hover) ease;
+}
+.kit-menu-item svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--kit-soft);
+}
+.kit-menu-hint {
+  margin-left: auto;
+  padding-left: 16px;
+  color: var(--kit-faint);
+  font-size: 12.5px;
+  font-weight: 400;
+}
+.kit-menu-item:where([data-tone='danger']),
+.kit-menu-item:where([data-tone='danger']) svg {
+  color: var(--kit-red-words);
+}
+.kit-menu-item:where([aria-disabled='true']) {
+  color: var(--kit-faint);
+  cursor: default;
+}
+@media (hover: hover) {
+  .kit-menu-item:where(:not([aria-disabled='true']):hover) {
+    background-color: rgba(255, 255, 255, 0.07);
+  }
+}
+.kit-menu-item:where(:focus) {
+  outline: none;
+}
+.kit-menu-item:where(:focus-visible) {
+  background-color: rgba(255, 255, 255, 0.07);
+  outline: 2px solid var(--kit-focus);
+  outline-offset: -2px;
+}
+.kit-menu-line {
+  height: 1px;
+  margin: 6px 4px;
+  background: var(--kit-hair);
+}
+@keyframes kit-float-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-menu-chevron,
+  .kit-menu-item {
+    transition-duration: 1ms;
+  }
+  .kit-menu-list {
+    animation-duration: 1ms;
+  }
+}
+
+/* @kit popover */
+/*
+  A small panel a key opens: a few lines, a setting or two. It holds the focus while open; Escape, a press outside it
+  or Tab past its end close it, and Escape gives the focus back to its key.
+*/
+.kit-popover {
+  position: relative;
+  display: inline-flex;
+}
+.kit-popover-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 20;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(300px, calc(100vw - 32px));
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--kit-raised);
+  box-shadow: var(--kit-shadow-raised);
+  color: var(--kit-soft);
+  font-size: 13px;
+  line-height: 19px;
+  text-align: left;
+  transform-origin: left top;
+  animation: kit-pop-in 150ms var(--kit-select) both;
+}
+.kit-popover-panel:where([data-align='end']) {
+  right: 0;
+  left: auto;
+  transform-origin: right top;
+}
+.kit-popover-panel:where([data-side='top']) {
+  top: auto;
+  bottom: calc(100% + 8px);
+  transform-origin: left bottom;
+}
+.kit-popover-panel:where([data-side='top'][data-align='end']) {
+  transform-origin: right bottom;
+}
+.kit-popover-panel:focus {
+  outline: none;
+}
+.kit-popover-title {
+  margin: 0 0 4px;
+  color: var(--kit-text);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 20px;
+}
+@keyframes kit-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-popover-panel {
+    animation-duration: 1ms;
+  }
+}
+
+/* @kit disclosure */
+/*
+  A row that opens to show more under it. The chevron turns, the room opens in 440ms and closes in 320ms, and what is
+  inside fades so it is gone before its room is. Stacked, the rows share a hairline.
+*/
+.kit-disclosure + .kit-disclosure {
+  border-top: 1px solid var(--kit-hair);
+}
+.kit-disclosure-heading {
+  margin: 0;
+  font: inherit;
+}
+.kit-disclosure-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  width: calc(100% + 16px);
+  min-height: 44px;
+  margin: 0 -8px;
+  padding: 10px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--kit-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    transform var(--kit-press-time) ease-out;
+}
+.kit-disclosure-summary {
+  flex: 1;
+  min-width: 0;
+}
+.kit-disclosure-hint {
+  flex-shrink: 0;
+  color: var(--kit-faint);
+  font-size: 12.5px;
+  font-weight: 400;
+}
+.kit-disclosure-chevron {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--kit-soft);
+  transition: transform 320ms var(--kit-quint);
+}
+.kit-disclosure-button:where([aria-expanded='true']) .kit-disclosure-chevron {
+  transform: rotate(180deg);
+}
+@media (hover: hover) {
+  .kit-disclosure-button:where(:hover) {
+    background-color: var(--kit-tint);
+  }
+}
+.kit-disclosure-button:where(:active) {
+  --kit-press-time: 75ms;
+  transform: var(--kit-press-row);
+}
+.kit-disclosure-button:where(:focus-visible) {
+  outline: 2px solid var(--kit-focus);
+  outline-offset: 2px;
+}
+.kit-disclosure-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--kit-drawer);
+}
+.kit-disclosure:where([data-open='true']) > .kit-disclosure-panel {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+.kit-disclosure-in {
+  min-height: 0;
+  overflow: hidden;
+  color: var(--kit-soft);
+  font-size: 13.5px;
+  line-height: 20px;
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+.kit-disclosure:where([data-open='true']) .kit-disclosure-in {
+  opacity: 1;
+  transition: opacity 320ms var(--kit-quint) 80ms;
+}
+.kit-disclosure-body {
+  padding: 0 0 14px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-disclosure-button,
+  .kit-disclosure-chevron,
+  .kit-disclosure-panel,
+  .kit-disclosure-in {
+    transition-duration: 1ms;
+    transition-delay: 0ms;
+  }
+}
+
+/* @kit copy */
+/*
+  A key that copies: its icon turns into a green check, scaling and blurring across, and the words change with it for
+  1.5s. Both words share one spot, so the key keeps the width of the longer. A screen reader hears "Copied".
+*/
+.kit-copy-faces,
+.kit-copy-icon {
+  display: inline-grid;
+  place-items: center;
+}
+.kit-copy-faces > *,
+.kit-copy-icon > * {
+  grid-area: 1 / 1;
+}
+.kit-copy-face {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition:
+    opacity 200ms var(--kit-drawer),
+    filter 200ms var(--kit-drawer);
+}
+.kit-copy-face svg,
+.kit-copy-icon > svg {
+  transition:
+    opacity 250ms var(--kit-drawer),
+    transform 250ms var(--kit-drawer),
+    filter 250ms var(--kit-drawer);
+}
+.kit-copy-face:where([data-shown='false']) {
+  opacity: 0;
+  filter: blur(2px);
+}
+.kit-copy-face:where([data-shown='false']) svg,
+.kit-copy-icon > svg:where([data-shown='false']) {
+  opacity: 0;
+  transform: scale(0.5);
+  filter: blur(4px);
+}
+.kit-copy-done {
+  color: var(--kit-green);
+}
+/* On the white key the green would not read: the check keeps the key's own dark words. */
+.kit-button:where([data-variant='primary']) .kit-copy-done {
+  color: inherit;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-copy-face,
+  .kit-copy-face svg,
+  .kit-copy-icon > svg {
+    transition-duration: 1ms;
+  }
+}
+
+/* @kit sr */
+/* Words for a screen reader only: a status that says Copied, a heading the eye does not need. */
+.kit-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* @kit meter */
+/*
+  A meter or progress bar: a reading, never the look of a key. --kit-share (0 to 1) on the fill; it glides at an even
+  speed between two reports.
+*/
+.kit-meter {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--kit-key);
+}
+.kit-meter > span {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--kit-text);
+  transform: scaleX(var(--kit-share, 0));
+  transform-origin: left center;
+  transition: transform 240ms linear;
+}
+
+/* @kit card */
+/* The card a part sits in. Its layout answers its own width, not the window's. */
+.kit-card {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 420px;
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--kit-surface);
+  box-shadow: var(--kit-shadow-card);
+  color: var(--kit-text);
+  font-size: 14px;
+  text-align: left;
+  container-type: inline-size;
 }

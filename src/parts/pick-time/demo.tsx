@@ -153,7 +153,7 @@ export function PickTimeDemo({
         later(ready + OPEN_DAY_AT, () => press('.pt-day:nth-child(2)'));
         later(ready + PICK_AT, () => press('.pt-slot:nth-child(2)'));
       }
-      later(ready + (picked ? BOOK_PICKED_AT : BOOK_AT), () => press('.pt-key[data-main="true"]'));
+      later(ready + (picked ? BOOK_PICKED_AT : BOOK_AT), () => press('.pt-book'));
     }
     return clear;
 

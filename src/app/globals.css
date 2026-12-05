@@ -50,141 +50,18 @@ body {
   transform: scale(tan(atan2(round(100cqw, 1px), var(--canvas))));
 }
 
-/* Replay and Copy: the parts' raised chip, so they sit level with the tabs beside them. */
-.site-chip {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  height: 32px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 10px;
-  background-color: rgba(255, 255, 255, 0.07);
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.07),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.25);
-  color: #e3e3e3;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 18px;
-  white-space: nowrap;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color var(--kit-hover) ease,
-    color var(--kit-hover) ease,
-    transform 160ms var(--kit-quint);
-}
-.site-chip svg {
-  flex-shrink: 0;
-  width: 14px;
-  height: 14px;
-}
-@media (hover: hover) {
-  .site-chip:hover {
-    background-color: rgba(255, 255, 255, 0.12);
-  }
-}
-.site-chip:active {
-  transform: var(--kit-press-chip);
-}
-.site-chip:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
-  outline-offset: 2px;
-}
-.site-chip svg {
-  color: rgba(237, 237, 237, 0.7);
-}
-
-/* The buttons of the home page and About: the parts' raised key, and a lit white one for the main way on. */
-.site-key {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  height: 44px;
-  padding: 0 18px;
-  border-radius: 13px;
-  background-color: rgba(255, 255, 255, 0.08);
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
-  color: #ededed;
-  font-size: 15px;
-  font-weight: 500;
-  line-height: 20px;
-  white-space: nowrap;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color var(--kit-hover) ease,
-    transform 160ms var(--kit-quint);
-}
-.site-key[data-lit='true'] {
-  background-color: #ececec;
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 4px 10px -6px rgba(0, 0, 0, 0.5);
-  color: #121212;
-}
-@media (hover: hover) {
-  .site-key:hover {
-    background-color: rgba(255, 255, 255, 0.13);
-  }
-  .site-key[data-lit='true']:hover {
-    background-color: #d2d2d2;
-  }
-}
-.site-key:active {
-  transform: var(--kit-press-key);
-}
-.site-key[data-size='small'] {
-  height: 36px;
-  padding: 0 14px;
-  border-radius: 11px;
-  font-size: 13px;
-}
-.site-key[aria-current='page'] {
-  background-color: rgba(255, 255, 255, 0.14);
-  color: #fff;
-}
-.site-key:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
-  outline-offset: 2px;
-}
-@media (pointer: coarse) {
-  .site-key[data-size='small'] {
-    height: 40px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .site-key {
-    transition: none;
-  }
-}
 /* Over the drawn backdrops of the home page and About, and in the top bar above them, a dark key is solid, so the
    ticks and dots stay under it. The colours are the see-through key's over the page. */
-.site-art .site-key:not([data-lit='true']),
-.site-bar .site-key:not([data-lit='true']) {
+.site-art .kit-button:not([data-variant='primary']),
+.site-bar .kit-button:not([data-variant='primary']) {
   background-color: #252525;
 }
-.site-bar .site-key[aria-current='page'] {
+.site-bar .kit-button[aria-current='page'] {
   background-color: #333333;
 }
 @media (hover: hover) {
-  .site-art .site-key:not([data-lit='true']):hover,
-  .site-bar .site-key:not([data-lit='true']):not([aria-current='page']):hover {
+  .site-art .kit-button:not([data-variant='primary']):hover,
+  .site-bar .kit-button:not([data-variant='primary']):not([aria-current='page']):hover {
     background-color: #313131;
   }
 }
@@ -606,21 +483,16 @@ html:has(.site-film[open]) {
   outline-offset: 2px;
 }
 /* The cross stands outside the picture, over its right corner, so it never covers the film. */
-.site-key.site-film-close {
+.kit-button.site-film-close {
   position: absolute;
   right: 0;
   bottom: calc(100% + 12px);
-  width: 36px;
+  width: 40px;
   padding: 0;
 }
 .site-film-close svg {
   width: 18px;
   height: 18px;
-}
-@media (pointer: coarse) {
-  .site-key.site-film-close {
-    width: 40px;
-  }
 }
 @media (max-width: 639px) {
   .site-film-video {

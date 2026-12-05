@@ -3,6 +3,8 @@
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { Minus, Plus } from 'lucide-react';
 
+import { Button, Chip, IconButton, ToolRow } from '@/parts/kit/ui';
+
 import './chat-form.css';
 
 interface FieldBase {
@@ -177,23 +179,23 @@ function Field({ field, index, flagged, words, change, target }: FieldProps) {
       data-missing={flagged}
       style={{ '--fc-i': index } as CSSProperties}
     >
-      <div className="fc-label-row">
+      <div className="kit-label-row">
         {field.kind === 'text' ? (
-          <label id={labelId} className="fc-label" htmlFor={`${id}-input`}>
+          <label id={labelId} className="kit-label" htmlFor={`${id}-input`}>
             {field.label}
           </label>
         ) : (
-          <span id={labelId} className="fc-label">
+          <span id={labelId} className="kit-label">
             {field.label}
           </span>
         )}
-        {!field.required && <span className="fc-optional">{words.optional}</span>}
+        {!field.required && <span className="kit-optional">{words.optional}</span>}
       </div>
 
       {field.kind === 'text' && (
-        <div className="fc-box">
+        <div className="kit-field" data-error={flagged}>
           {field.prefix && (
-            <span id={prefixId} className="fc-prefix">
+            <span id={prefixId} className="kit-field-prefix">
               {field.prefix}
             </span>
           )}
@@ -216,7 +218,15 @@ function Field({ field, index, flagged, words, change, target }: FieldProps) {
       )}
 
       {field.kind === 'count' && (
-        <Count field={field} labelId={labelId} described={described} words={words} change={change} target={target} />
+        <Count
+          field={field}
+          labelId={labelId}
+          described={described}
+          flagged={flagged}
+          words={words}
+          change={change}
+          target={target}
+        />
       )}
 
       {field.kind === 'chips' && (
@@ -227,25 +237,17 @@ function Field({ field, index, flagged, words, change, target }: FieldProps) {
               ? field.value.filter((picked) => picked !== option.id)
               : field.options.map((item) => item.id).filter((item) => item === option.id || field.value.includes(item));
             return (
-              <button
+              <Chip
                 key={option.id}
                 ref={at === 0 ? target : undefined}
-                type="button"
-                className="fc-chip fc-tip"
+                picked={on}
+                className="kit-tip"
                 data-id={option.id}
-                aria-pressed={on}
                 data-tip={on ? words.unpick : undefined}
                 onClick={() => change(field, next)}
               >
-                {/* One room for the mark in both states, so the chip never changes width. */}
-                <span className="fc-chip-mark" aria-hidden>
-                  <Plus className="fc-chip-plus" />
-                  <svg className="fc-chip-check" viewBox="0 0 24 24">
-                    <path d="M4 12l5 5L20 6" pathLength={1} />
-                  </svg>
-                </span>
                 {option.label}
-              </button>
+              </Chip>
             );
           })}
         </div>
@@ -254,7 +256,7 @@ function Field({ field, index, flagged, words, change, target }: FieldProps) {
       {/* Where the agent got its guess, until the person changes it. */}
       <div className="fc-fold" data-open={guess}>
         <div className="fc-fold-in">
-          <p id={fromId} className="fc-note">
+          <p id={fromId} className="kit-hint" data-position="below">
             {from}
           </p>
         </div>
@@ -262,7 +264,7 @@ function Field({ field, index, flagged, words, change, target }: FieldProps) {
       {/* What is missing, once Send was pressed without it. */}
       <div className="fc-fold" data-open={flagged}>
         <div className="fc-fold-in">
-          <p id={neededId} className="fc-note fc-needed">
+          <p id={neededId} className="kit-hint" data-position="below" data-tone="error">
             {field.needed ?? words.needed(field.label)}
           </p>
         </div>
@@ -284,6 +286,7 @@ function Count({
   field,
   labelId,
   described,
+  flagged,
   words,
   change,
   target,
@@ -291,6 +294,7 @@ function Count({
   field: ChatCountField;
   labelId: string;
   described?: string;
+  flagged: boolean;
   words: Words;
   change: Change;
   target: (node: HTMLElement | null) => void;
@@ -313,7 +317,7 @@ function Count({
   const unit = field.unit?.(value);
 
   return (
-    <div className="fc-box fc-count">
+    <div className="kit-field fc-count" data-error={flagged}>
       <span
         ref={target}
         role="spinbutton"
@@ -332,32 +336,30 @@ function Count({
       </span>
       {/* The arrow keys move the number from the keyboard; these two are for a pointer or a finger. At the end of the
           range a key is dimmed on purpose, and its name says why. */}
-      <span className="fc-steps">
-        <button
-          type="button"
+      <ToolRow className="fc-steps">
+        <IconButton
+          label={words.fewer}
           tabIndex={-1}
-          className="fc-step fc-tip"
+          className="fc-step"
           data-step="fewer"
-          aria-label={words.fewer}
           aria-disabled={value <= min}
           data-tip={value <= min ? words.least(min) : words.fewer}
           onClick={() => set(value - 1)}
         >
           <Minus />
-        </button>
-        <button
-          type="button"
+        </IconButton>
+        <IconButton
+          label={words.more}
           tabIndex={-1}
-          className="fc-step fc-tip"
+          className="fc-step"
           data-step="more"
-          aria-label={words.more}
           aria-disabled={value >= max}
           data-tip={value >= max ? words.most(max) : words.more}
           onClick={() => set(value + 1)}
         >
           <Plus />
-        </button>
-      </span>
+        </IconButton>
+      </ToolRow>
     </div>
   );
 }
@@ -433,7 +435,7 @@ export function ChatForm({
   }, [state, first]);
 
   return (
-    <div ref={root} className="fc" data-state={state} data-still={still}>
+    <div ref={root} className="kit-card fc" data-state={state} data-still={still}>
       <div className="fc-head">
         <div className="fc-title">{title}</div>
         {sent ? (
@@ -449,17 +451,9 @@ export function ChatForm({
           )
         )}
         {/* Its room is kept while the form is open, so the title never moves when it comes. */}
-        <button
-          ref={reopen}
-          type="button"
-          className="fc-key fc-reopen"
-          data-size="small"
-          data-shown={sent}
-          inert={!sent}
-          onClick={onReopen}
-        >
+        <Button ref={reopen} size="small" className="fc-reopen" data-shown={sent} inert={!sent} onClick={onReopen}>
           {words.change}
-        </button>
+        </Button>
       </div>
 
       {/* The form, and the answers once sent: one folds away as the other opens, at the same pace, so the card's height
@@ -490,9 +484,9 @@ export function ChatForm({
               ))}
             </div>
             <div className="fc-actions" style={{ '--fc-i': fields.length } as CSSProperties}>
-              <button type="submit" className="fc-key fc-send" data-main="true">
+              <Button type="submit" variant="primary" className="fc-send">
                 {words.send}
-              </button>
+              </Button>
             </div>
           </form>
         </div>

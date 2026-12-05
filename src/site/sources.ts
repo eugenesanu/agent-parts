@@ -2274,25 +2274,82 @@ The rule never broken: the person always sees when it runs next and what it can 
 export const SLUGS = Object.keys(SOURCES);
 
 const KIT_CSS = readFileSync(path.join(process.cwd(), 'src/parts/kit/kit.css'), 'utf8');
+const KIT_UI = readFileSync(path.join(process.cwd(), 'src/parts/kit/ui.tsx'), 'utf8');
+/** The kit's pieces, each under its `/* @kit <name> *\/` line. What stands before the first one is the values. */
+const PIECE_LINE = /^\/\* @kit ([a-z-]+) \*\/\n/gm;
+const KIT_VALUES = KIT_CSS.slice(0, KIT_CSS.search(PIECE_LINE));
 const KIT = Object.fromEntries(
-  [...KIT_CSS.matchAll(/^\s*(--kit-[a-z0-9-]+):\s*([^;]+);/gm)].map(([, name, value]) => [name, value]),
+  [...(KIT_VALUES.match(/:root \{[\s\S]*?\n\}/)?.[0] ?? '').matchAll(/^\s*(--kit-[a-z0-9-]+):\s*([^;]+);/gm)].map(
+    ([, name, value]) => [name, value.replace(/\s+/g, ' ').trim()],
+  ),
 );
 // A kit value that has to move, like the tooltip's wait, is registered so a transition can carry it.
 const KIT_REGISTERED = Object.fromEntries(
-  [...KIT_CSS.matchAll(/^@property (--kit-[a-z0-9-]+) \{[^}]*\}/gm)].map(([block, name]) => [name, block]),
+  [...KIT_VALUES.matchAll(/^@property (--kit-[a-z0-9-]+) \{[^}]*\}/gm)].map(([block, name]) => [name, block]),
 );
+const PIECES = new Map(
+  [...KIT_CSS.matchAll(PIECE_LINE)].map((found, at, all) => [
+    found[1],
+    KIT_CSS.slice(found.index + found[0].length, all[at + 1]?.index ?? KIT_CSS.length).trim(),
+  ]),
+);
+/** What each React piece draws with, beyond its own name. */
+const PIECES_OF: Record<string, string[]> = {
+  Button: ['button'],
+  buttonLook: ['button'],
+  IconButton: ['icon-button', 'tip'],
+  ToolRow: ['tip'],
+  TextLink: ['link'],
+  LinkButton: ['link'],
+  Chip: ['chip'],
+  Option: ['option'],
+  Pill: ['pill'],
+  Segmented: ['segmented'],
+  Tabs: ['tabs'],
+  TabPanel: ['tabs'],
+  Field: ['field', 'shake'],
+  Checkbox: ['control', 'checkbox', 'shake'],
+  Switch: ['control', 'switch', 'shake'],
+  RadioGroup: ['control', 'radio', 'shake', 'sr'],
+  Radio: ['control', 'radio'],
+  useShake: ['shake'],
+  Menu: ['menu', 'button', 'icon-button', 'tip'],
+  Popover: ['popover', 'button', 'icon-button', 'tip', 'sr'],
+  Disclosure: ['disclosure'],
+  CopyButton: ['copy', 'button', 'icon-button', 'tip', 'sr'],
+  Meter: ['meter'],
+  Card: ['card'],
+};
+const UI_IMPORT = /import \{([^}]+)\} from '@\/parts\/kit\/ui';/;
 
-/** A copied part must work on its own, so its CSS tab opens with the shared kit values it reads. */
-function withKit(css: string) {
-  const names = [...new Set(css.match(/--kit-[a-z0-9-]+/g) ?? [])];
+/** The kit pieces a part is drawn with: the React pieces it imports, and kit classes it names itself. */
+function piecesFor(codes: string[]) {
+  const used = new Set<string>();
+  for (const code of codes) {
+    for (const name of code.match(UI_IMPORT)?.[1].split(',') ?? []) {
+      for (const piece of PIECES_OF[name.replace(/^\s*type\s+/, '').trim()] ?? []) used.add(piece);
+    }
+    for (const [, name] of code.matchAll(/\bkit-([a-z-]+)/g)) {
+      const piece = name === 'tools' ? 'tip' : name;
+      if (PIECES.has(piece)) used.add(piece);
+    }
+  }
+  return [...PIECES.keys()].filter((piece) => used.has(piece));
+}
+
+/** A copied part must work on its own, so its CSS tab opens with the shared kit values and pieces it reads. */
+function withKit(css: string, pieces: string[]) {
+  const shared = pieces.map((piece) => PIECES.get(piece) ?? '');
+  const names = [...new Set([...shared, css].join('\n').match(/--kit-[a-z0-9-]+/g) ?? [])];
   const values = names.filter((name) => name in KIT);
   const registered = names.filter((name) => name in KIT_REGISTERED);
-  if (!values.length && !registered.length) return css;
+  if (!values.length && !registered.length && !shared.length) return css;
   const blocks = [
     ...(values.length ? [`:root {\n${values.map((name) => `  ${name}: ${KIT[name]};`).join('\n')}\n}`] : []),
     ...registered.map((name) => KIT_REGISTERED[name]),
+    ...shared,
   ];
-  return `/* Shared by every part: keep one copy in your app. */\n${blocks.join('\n')}\n\n${css}`;
+  return `/* Shared by every part: keep one copy in your app. */\n${blocks.join('\n\n')}\n\n/* The part. */\n${css}`;
 }
 
 const KIT_ICONS = /import \{([^}]+)\} from '@\/parts\/kit\/icons';/;
@@ -2323,14 +2380,27 @@ export async function readPart(slug: string) {
   const source = SOURCES[slug];
   if (!source) return null;
   const folder = path.join(process.cwd(), 'src/parts', source.folder);
-  const files = source.files.map(({ label, file }) => {
-    const code = readFileSync(path.join(folder, file), 'utf8');
-    return file.endsWith('.css')
-      ? { label, lang: 'css' as const, code: withKit(code) }
-      : { label, lang: 'tsx' as const, code: code.replace("from '@/parts/kit/icons'", "from './icons'") };
-  });
-  const icons = iconsFor(source.files.map(({ file }) => readFileSync(path.join(folder, file), 'utf8')));
-  const tabs = icons ? [...files, { label: 'Icons', lang: 'tsx' as const, code: icons }] : files;
+  const codes = source.files.map(({ file }) => readFileSync(path.join(folder, file), 'utf8'));
+  const pieces = piecesFor(codes);
+  const files = source.files.map(({ label, file }, at) =>
+    file.endsWith('.css')
+      ? { label, lang: 'css' as const, code: withKit(codes[at], pieces) }
+      : {
+          label,
+          lang: 'tsx' as const,
+          code: codes[at]
+            .replace("from '@/parts/kit/icons'", "from './icons'")
+            .replace("from '@/parts/kit/ui'", "from './ui'"),
+        },
+  );
+  const icons = iconsFor(codes);
+  // The React pieces are one small file, shared by every part that uses them: it comes whole.
+  const kit = codes.some((code) => UI_IMPORT.test(code)) ? { label: 'Kit', lang: 'tsx' as const, code: KIT_UI } : null;
+  const tabs = [
+    ...files,
+    ...(kit ? [kit] : []),
+    ...(icons ? [{ label: 'Icons', lang: 'tsx' as const, code: icons }] : []),
+  ];
   return {
     files: await Promise.all(tabs.map(async ({ label, lang, code }) => ({ label, runs: await colour(code, lang) }))),
     prompt: source.prompt,

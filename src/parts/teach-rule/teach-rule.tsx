@@ -1,9 +1,10 @@
 'use client';
 
-import { useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowRight, Undo2 } from 'lucide-react';
 
 import { PencilIcon } from '@/parts/kit/icons';
+import { Button, Segmented } from '@/parts/kit/ui';
 
 import './teach-rule.css';
 
@@ -112,7 +113,7 @@ export function TeachRule({
   const back = state === 'saved' ? onUndo : onReopen;
 
   return (
-    <div className="ru" data-state={state} data-still={still}>
+    <div className="kit-card ru" data-state={state} data-still={still}>
       <div className="ru-head">
         <span className="ru-disc" data-tone={state === 'saved' ? 'done' : undefined} aria-hidden>
           {state === 'saved' ? (
@@ -138,10 +139,10 @@ export function TeachRule({
           {reach && <div className="ru-detail ru-for ru-swap">{reach}</div>}
         </div>
         {!asking && back && (
-          <button type="button" className="ru-key ru-back" data-size="small" onClick={back}>
+          <Button size="small" className="ru-back" onClick={back}>
             {state === 'saved' && <Undo2 aria-hidden />}
             {state === 'saved' ? words.undo : words.reopen}
-          </button>
+          </Button>
         )}
       </div>
 
@@ -164,7 +165,7 @@ export function TeachRule({
               </span>
             )}
           </label>
-          <div className="ru-field" data-missing={missing}>
+          <div className="kit-field" data-error={missing}>
             <input
               ref={field}
               id={fieldId}
@@ -189,32 +190,26 @@ export function TeachRule({
               </span>
             )}
           </div>
-          <div
-            className="ru-switch"
-            role="group"
-            aria-label={words.scope}
-            style={{ '--ru-count': scopes.length, '--ru-at': picked } as CSSProperties}
-          >
-            {scopes.map((option) => (
-              <button
-                key={option.id}
-                type="button"
-                aria-pressed={option.id === scope}
-                onClick={() => onScopeChange(option.id)}
-              >
-                {option.label}
-                {option.reach && <span className="ru-sr">. {option.reach}</span>}
-              </button>
-            ))}
-          </div>
+          <Segmented
+            label={words.scope}
+            options={scopes.map((option) => ({
+              value: option.id,
+              label: (
+                <>
+                  {option.label}
+                  {option.reach && <span className="ru-sr">. {option.reach}</span>}
+                </>
+              ),
+            }))}
+            value={scope}
+            onChange={onScopeChange}
+          />
 
           <div className="ru-actions">
-            <button type="button" className="ru-key" onClick={onDismiss}>
-              {words.skip}
-            </button>
-            <button type="button" className="ru-key" data-main="true" onClick={save}>
+            <Button onClick={onDismiss}>{words.skip}</Button>
+            <Button variant="primary" onClick={save}>
               {words.save}
-            </button>
+            </Button>
           </div>
         </div>
       </div>

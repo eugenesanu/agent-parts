@@ -1,10 +1,4 @@
 .uw {
-  --uw-surface: #1b1b1b;
-  --uw-text: #f2f2f2;
-  --uw-soft: rgba(214, 214, 214, 0.62);
-  --uw-green: #6ee7a0;
-  --uw-ease: var(--kit-quint);
-
   display: flex;
   align-items: center;
   gap: 12px;
@@ -12,15 +6,12 @@
   max-width: 440px;
   padding: 12px 12px 12px 14px;
   border-radius: 18px;
-  background: var(--uw-surface);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 24px 48px -28px rgba(0, 0, 0, 0.7);
-  color: var(--uw-text);
+  background: var(--kit-surface);
+  box-shadow: var(--kit-shadow-card);
+  color: var(--kit-text);
   font-size: 14px;
   text-align: left;
-  animation: uw-rise 460ms var(--uw-ease) both;
+  animation: uw-rise 460ms var(--kit-quint) both;
 }
 
 .uw-dial {
@@ -68,7 +59,7 @@
   font-weight: 600;
   line-height: 1;
   font-variant-numeric: tabular-nums;
-  animation: uw-tick 260ms var(--uw-ease) both;
+  animation: uw-tick 260ms var(--kit-quint) both;
 }
 .uw-disc {
   display: grid;
@@ -77,7 +68,7 @@
   height: 40px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.08);
-  color: var(--uw-soft);
+  color: var(--kit-soft);
   animation: uw-fade 300ms ease both;
 }
 .uw-disc svg {
@@ -86,16 +77,16 @@
   height: 18px;
 }
 .uw-disc-kept {
-  background: color-mix(in srgb, var(--uw-green) 13%, transparent);
+  background: color-mix(in srgb, var(--kit-green) 13%, transparent);
 }
 .uw-check {
   fill: none;
-  stroke: var(--uw-green);
+  stroke: var(--kit-green);
   stroke-width: 1.9;
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-dasharray: 14;
-  animation: uw-draw 360ms var(--uw-ease) 120ms both;
+  animation: uw-draw 360ms var(--kit-quint) 120ms both;
 }
 
 .uw-words {
@@ -111,7 +102,7 @@
 }
 .uw-detail {
   overflow: hidden;
-  color: var(--uw-soft);
+  color: var(--kit-soft);
   font-size: 13px;
   line-height: 18px;
   text-overflow: ellipsis;
@@ -121,7 +112,7 @@
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
-  animation: uw-tick 320ms var(--uw-ease) both;
+  animation: uw-tick 320ms var(--kit-quint) both;
 }
 
 /* The button's column closes when the window runs out, so the words take the room. */
@@ -130,9 +121,9 @@
   flex-shrink: 0;
   grid-template-columns: 1fr;
   transition:
-    grid-template-columns 440ms var(--uw-ease),
+    grid-template-columns 440ms var(--kit-quint),
     opacity 220ms ease,
-    margin 440ms var(--uw-ease);
+    margin 440ms var(--kit-quint);
 }
 .uw-act[data-gone='true'] {
   grid-template-columns: 0fr;
@@ -178,55 +169,6 @@
 }
 .uw[data-quiet='true'] .uw-check {
   stroke: rgba(255, 255, 255, 0.5);
-}
-
-/* Undo and Redo are the small key, with their icon: undo sits in the bar's line, so it is not the card's big key. */
-.uw-key {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 28px;
-  padding: 0 11px;
-  border: 0;
-  border-radius: 9px;
-  background-color: rgba(255, 255, 255, 0.08);
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
-  color: var(--uw-text);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 18px;
-  white-space: nowrap;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color var(--kit-hover) ease,
-    box-shadow var(--kit-hover) ease,
-    transform 160ms var(--kit-quint);
-}
-.uw-key svg {
-  flex-shrink: 0;
-  width: 14px;
-  height: 14px;
-}
-@media (hover: hover) {
-  .uw-key:hover {
-    background-color: rgba(255, 255, 255, 0.13);
-  }
-}
-.uw-key:active {
-  transform: var(--kit-press-key);
-}
-.uw-key:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
-  outline-offset: 2px;
 }
 
 @keyframes uw-rise {

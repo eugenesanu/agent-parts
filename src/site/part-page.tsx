@@ -102,7 +102,7 @@ export function PartPage({
           <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
             <button
               type="button"
-              className="site-chip"
+              className="kit-chip"
               onClick={() => {
                 setView('play');
                 setFrozen(false);

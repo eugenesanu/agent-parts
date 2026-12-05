@@ -240,8 +240,8 @@ export function ChatFormDemo({
       press(ready + 1500, guests);
       press(ready + 1850, guests);
       const typed = typeBudget(ready + 2500, '400');
-      press(typed + 650, '.fc-chip[data-id="projector"]');
-      press(typed + 1100, '.fc-chip[data-id="whiteboard"]');
+      press(typed + 650, '.fc-chips [data-id="projector"]');
+      press(typed + 1100, '.fc-chips [data-id="whiteboard"]');
       press(typed + 2000, '.fc-send');
     }
     if (auto === 'missing') {

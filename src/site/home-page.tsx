@@ -1,5 +1,7 @@
 'use client';
 
+import { buttonLook } from '@/parts/kit/ui';
+
 import { FilmKey } from './film';
 import { FlowCard } from './flow-card';
 import { FLOWS } from './flows';
@@ -29,12 +31,12 @@ export function HomePage() {
             states, its code and a prompt.
           </p>
           <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:justify-center">
-            <SiteLink href="/parts/" className="site-key" data-lit="true">
+            <SiteLink href="/parts/" {...buttonLook({ variant: 'primary', size: 'large' })}>
               Explore all parts
             </SiteLink>
             <FilmKey />
             {REPO_URL && (
-              <a href={REPO_URL} target="_blank" rel="noreferrer" className="site-key">
+              <a href={REPO_URL} target="_blank" rel="noreferrer" {...buttonLook({ size: 'large' })}>
                 <GitHubMark />
                 GitHub
                 <span className="sr-only"> (opens in a new tab)</span>
@@ -53,7 +55,7 @@ export function HomePage() {
         ))}
       </div>
       <div className="mt-12 flex justify-center">
-        <SiteLink href="/parts/" className="site-key">
+        <SiteLink href="/parts/" {...buttonLook({ size: 'large' })}>
           Explore more
         </SiteLink>
       </div>

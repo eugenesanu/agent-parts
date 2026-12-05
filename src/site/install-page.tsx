@@ -1,7 +1,7 @@
 import { CodeBox, CodeLine } from './code-box';
 import { colour } from './highlight';
 import { Mono, TEXT_LINK } from './prose';
-import { SiteLink } from './shell';
+import { KeyLink, SiteLink } from './shell';
 import { SHELVES } from './shelves';
 import { INSTALL_FOLDER, installLine, registryUrl } from './site';
 
@@ -66,8 +66,8 @@ export async function InstallPage() {
         <Mono>src</Mono> folder, they go inside it.
       </p>
       <p className={`mt-4 ${TEXT}`}>
-        The first part also brings two shared files, <Mono>kit.css</Mono> and <Mono>icons.tsx</Mono>. A part that draws
-        line icons installs <Mono>lucide-react</Mono> too.
+        The first part also brings three shared files: <Mono>kit.css</Mono>, <Mono>ui.tsx</Mono> and{' '}
+        <Mono>icons.tsx</Mono>. A part that draws line icons installs <Mono>lucide-react</Mono> too.
       </p>
       <p className={`mt-4 ${TEXT}`}>
         The line uses the shadcn CLI only to copy the files. Your project does not need shadcn or Tailwind. It was
@@ -86,8 +86,9 @@ export async function InstallPage() {
 
       <h2 className={HEADING}>By hand</h2>
       <p className={`mt-3 ${TEXT}`}>
-        Open the React tab and the CSS tab, and copy each file into one folder of your project. Some parts have an Icons
-        tab too. If the React file imports <Mono>lucide-react</Mono>, install it:
+        Open the React tab and the CSS tab, and copy each file into one folder of your project. Some parts have a Kit
+        tab (save it once as <Mono>ui.tsx</Mono>, for all parts) or an Icons tab too. If the React file imports{' '}
+        <Mono>lucide-react</Mono>, install it:
       </p>
       <CodeLine line="npm install lucide-react" label="Command to install lucide-react" className="mt-4" />
 
@@ -149,12 +150,12 @@ export async function InstallPage() {
       />
 
       <div className="mt-10 flex flex-wrap items-center gap-3">
-        <SiteLink href="/parts/" className="site-key" data-lit="true">
+        <KeyLink href="/parts/" look={{ variant: 'primary', size: 'large' }}>
           See all {count} parts
-        </SiteLink>
-        <SiteLink href="/introduction/" className="site-key">
+        </KeyLink>
+        <KeyLink href="/introduction/" look={{ size: 'large' }}>
           Read the introduction
-        </SiteLink>
+        </KeyLink>
       </div>
     </div>
   );

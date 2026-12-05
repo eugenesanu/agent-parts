@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Writes the files behind the one-line install: public/r/<slug>.json for every part, public/r/kit.json for the two
+// Writes the files behind the one-line install: public/r/<slug>.json for every part, public/r/kit.json for the three
 // files the parts share, and public/r/registry.json, the list of them all, in the shadcn registry format.
 //
 //   npx shadcn@latest add https://…/r/undo-window.json
@@ -66,6 +66,7 @@ if (!parts.length) fail('no parts found in src/site/parts.tsx');
 // --- One part: its React file and its CSS file, changed only where they name the kit.
 
 const KIT_ICONS = "from '@/parts/kit/icons'";
+const KIT_UI = "from '@/parts/kit/ui'";
 
 /** The packages a file asks for, besides React. */
 const packagesOf = (code) =>
@@ -101,10 +102,12 @@ function partItem({ slug, name, blurb }) {
   const ownStyles = `import './${styles}';`;
   if (!code.includes(ownStyles)) return fail(`${slug}: ${react} does not import ./${styles}`);
 
-  // In a project the kit's two files stand beside the part: its icons, and the motion values every part's CSS reads.
-  const usesKit = code.includes(KIT_ICONS) || css.includes('--kit-');
-  code = code.replace(KIT_ICONS, "from './icons'");
-  if (css.includes('--kit-')) code = code.replace(ownStyles, `import './kit.css';\n${ownStyles}`);
+  // In a project the kit's three files stand beside the part: the values and pieces every part's CSS reads, the React
+  // pieces, and the icons.
+  const drawsWithKit = css.includes('--kit-') || code.includes(KIT_UI) || /\bkit-[a-z]/.test(code);
+  const usesKit = code.includes(KIT_ICONS) || drawsWithKit;
+  code = code.replace(KIT_ICONS, "from './icons'").replace(KIT_UI, "from './ui'");
+  if (drawsWithKit) code = code.replace(ownStyles, `import './kit.css';\n${ownStyles}`);
   // Anything else from this site would not exist in the project the part lands in.
   const stray = code.match(/from '(@\/[^']+)'/)?.[1] ?? code.match(/from '(\.\.\/[^']+)'/)?.[1];
   if (stray) return fail(`${slug}: ${react} imports ${stray}, which a project would not have`);
@@ -124,15 +127,21 @@ function partItem({ slug, name, blurb }) {
 }
 
 const kitIcons = read('src/parts/kit/icons.tsx');
+const kitUi = read('src/parts/kit/ui.tsx');
 const kit = {
   $schema: ITEM_SCHEMA,
   name: KIT,
   type: 'registry:item',
   title: 'Kit',
-  description: 'The two files the parts share: the motion values and the filled icons. It comes with every part.',
+  description:
+    'The three files the parts share: the colours, keys, chips and other pieces, the same pieces for React, and the filled icons. It comes with every part.',
   author: `${author[1]} <${author[2]}>`,
-  ...(packagesOf(kitIcons).length ? { dependencies: [...new Set(packagesOf(kitIcons))] } : {}),
-  files: [file(KIT, 'kit.css', read('src/parts/kit/kit.css')), file(KIT, 'icons.tsx', kitIcons)],
+  ...(packagesOf(kitIcons + kitUi).length ? { dependencies: [...new Set(packagesOf(kitIcons + kitUi))] } : {}),
+  files: [
+    file(KIT, 'kit.css', read('src/parts/kit/kit.css')),
+    file(KIT, 'ui.tsx', kitUi),
+    file(KIT, 'icons.tsx', kitIcons),
+  ],
 };
 
 const items = [...parts.map(partItem).filter(Boolean), kit];

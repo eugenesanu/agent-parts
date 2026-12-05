@@ -17,7 +17,7 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
     <>
       <button
         type="button"
-        className="site-chip"
+        className="kit-chip"
         onClick={() => {
           void navigator.clipboard.writeText(text).then(() => setCopied(true));
         }}

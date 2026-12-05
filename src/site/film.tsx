@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { X } from 'lucide-react';
 
 import { PlayIcon } from '@/parts/kit/icons';
+import { buttonLook } from '@/parts/kit/ui';
 
 /** The film as the site serves it. A new cut replaces the file under the same name. */
 const FILM = '/film/agent-parts.mp4';
@@ -52,7 +53,7 @@ export function FilmKey() {
 
   return (
     <>
-      <button type="button" className="site-key" aria-haspopup="dialog" onClick={play}>
+      <button type="button" {...buttonLook({ size: 'large' })} aria-haspopup="dialog" onClick={play}>
         <PlayIcon width={18} height={18} />
         Watch video
       </button>
@@ -77,13 +78,7 @@ export function FilmKey() {
         }}
       >
         <div className="site-film-box">
-          <button
-            type="button"
-            className="site-key site-film-close"
-            data-size="small"
-            aria-label="Close"
-            onClick={leave}
-          >
+          <button type="button" {...buttonLook({}, 'site-film-close')} aria-label="Close" onClick={leave}>
             <X aria-hidden />
           </button>
           <video

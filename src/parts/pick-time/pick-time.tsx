@@ -3,6 +3,8 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 
+import { Button, IconButton, Option, Pill, ToolRow } from '@/parts/kit/ui';
+
 import './pick-time.css';
 
 export interface PickDay {
@@ -127,19 +129,12 @@ function reducedMotion() {
 /** A time someone else just took, fading where it stood. Not a key: nothing can press it. */
 function Ghost({ time }: { time: string | null }) {
   return (
-    <span className="pt-slot" data-leaving="true" aria-hidden>
+    <span className="kit-option pt-slot" data-leaving="true" aria-hidden>
       {time}
-      <SlotCheck />
+      <svg className="kit-option-check" viewBox="0 0 24 24">
+        <path d="M4 12l5 5L20 6" pathLength={1} />
+      </svg>
     </span>
-  );
-}
-
-/** The picked time's check. Drawn from the short arm's start through the long arm, so it checks itself. */
-function SlotCheck() {
-  return (
-    <svg className="pt-slot-check" viewBox="0 0 24 24" aria-hidden>
-      <path d="M4 12l5 5L20 6" pathLength={1} />
-    </svg>
   );
 }
 
@@ -270,7 +265,7 @@ export function PickTime({
   const line = taken ? 'taken' : missing && !slot ? 'missing' : null;
 
   return (
-    <div ref={root} className="pt" data-state={state} data-still={still} style={room}>
+    <div ref={root} className="kit-card pt" data-state={state} data-still={still} style={room}>
       <div className="pt-head">
         <div ref={head} className="pt-heading" tabIndex={-1}>
           <div className="pt-title">{title}</div>
@@ -287,7 +282,7 @@ export function PickTime({
 
         {/* The week arrows and the Booked pill share a corner: they are never there together. */}
         <div className="pt-corner">
-          <div className="pt-weeks" data-on={!booked} inert={booked}>
+          <ToolRow className="pt-weeks" data-on={!booked} inert={booked}>
             <WeekArrow
               way="back"
               off={week <= 0}
@@ -300,14 +295,14 @@ export function PickTime({
               tip={week >= weeks.length - 1 ? words.noLater : words.later}
               onPress={() => !busy && onWeek?.(week + 1)}
             />
-          </div>
+          </ToolRow>
           {booked && (
-            <span className="pt-pill">
+            <Pill tone="done" className="pt-pill">
               <svg className="pt-check" viewBox="0 0 16 16" aria-hidden>
                 <path d="M3.5 8.5l3 3 6-7" />
               </svg>
               {words.booked}
-            </span>
+            </Pill>
           )}
         </div>
       </div>
@@ -353,10 +348,9 @@ export function PickTime({
               return (
                 <Fragment key={time}>
                   {index === ghostAt && <Ghost time={ghost} />}
-                  <button
-                    type="button"
-                    className="pt-slot"
-                    aria-pressed={mine}
+                  <Option
+                    picked={mine}
+                    className="pt-slot kit-tip"
                     data-time={time}
                     data-tip={mine ? words.unpick : undefined}
                     style={{ '--pt-i': index } as CSSProperties}
@@ -367,8 +361,7 @@ export function PickTime({
                     }}
                   >
                     {time}
-                    <SlotCheck />
-                  </button>
+                  </Option>
                 </Fragment>
               );
             })}
@@ -396,11 +389,11 @@ export function PickTime({
           </div>
 
           <div className="pt-actions">
-            <button type="button" className="pt-key" data-main="true" aria-busy={busy} onClick={book}>
+            <Button variant="primary" className="pt-book" aria-busy={busy} onClick={book}>
               <span key={busy ? 'busy' : (slot ?? 'none')} className="pt-swap">
                 {busy ? words.booking : slot ? words.bookAt(slot) : words.book}
               </span>
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -425,12 +418,8 @@ export function PickTime({
                 </div>
               </div>
               <div className="pt-actions pt-pair">
-                <button type="button" className="pt-key" onClick={onChange}>
-                  {words.change}
-                </button>
-                <button type="button" className="pt-key" onClick={onAddToCalendar}>
-                  {words.addToCalendar}
-                </button>
+                <Button onClick={onChange}>{words.change}</Button>
+                <Button onClick={onAddToCalendar}>{words.addToCalendar}</Button>
               </div>
             </>
           )}
@@ -465,18 +454,16 @@ function arrows(event: KeyboardEvent<HTMLDivElement>) {
 function WeekArrow({ way, off, tip, onPress }: { way: 'back' | 'on'; off: boolean; tip: string; onPress: () => void }) {
   const Icon = way === 'back' ? ChevronLeft : ChevronRight;
   return (
-    <button
-      type="button"
-      className="pt-icon"
-      data-tip={tip}
+    <IconButton
+      label={tip}
+      className="pt-arrow"
       data-way={way}
-      aria-label={tip}
       aria-disabled={off || undefined}
       onClick={() => {
         if (!off) onPress();
       }}
     >
       <Icon aria-hidden />
-    </button>
+    </IconButton>
   );
 }

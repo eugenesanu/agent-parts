@@ -3,6 +3,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Redo2, Undo2 } from 'lucide-react';
 
+import { Button } from '@/parts/kit/ui';
+
 import './undo-window.css';
 
 export type UndoState = 'counting' | 'undone' | 'kept';
@@ -185,10 +187,9 @@ export function UndoWindow({
       {!quiet && (
         <div className="uw-act" data-gone={gone} inert={gone}>
           <div className="uw-act-in">
-            <button
+            <Button
               ref={key}
-              type="button"
-              className="uw-key"
+              size="small"
               data-redo={redo}
               tabIndex={counting || redo ? 0 : -1}
               onClick={gone ? undefined : redo ? onRedo : onUndo}
@@ -196,7 +197,7 @@ export function UndoWindow({
             >
               {redo ? <Redo2 aria-hidden /> : <Undo2 aria-hidden />}
               {redo ? words.redo : words.undo}
-            </button>
+            </Button>
           </div>
         </div>
       )}

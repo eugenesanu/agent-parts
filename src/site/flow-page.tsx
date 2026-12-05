@@ -229,7 +229,7 @@ export function FlowPage({ slug }: { slug: string }) {
         {STAGES[slug]?.({
           lead: (
             <>
-              <SiteLink href="/parts/" className="site-chip" aria-label="Back to all parts">
+              <SiteLink href="/parts/" className="kit-chip" aria-label="Back to all parts">
                 <ChevronLeft aria-hidden />
                 <span className="hidden sm:inline">All parts</span>
               </SiteLink>
@@ -237,7 +237,7 @@ export function FlowPage({ slug }: { slug: string }) {
             </>
           ),
           aside: (
-            <button type="button" className="site-chip" aria-label="About this flow" onClick={() => setAbout(true)}>
+            <button type="button" className="kit-chip" aria-label="About this flow" onClick={() => setAbout(true)}>
               <Info aria-hidden />
               <span className="hidden sm:inline">About this flow</span>
             </button>

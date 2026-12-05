@@ -2,6 +2,8 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type SVGProps } from 'react';
 
+import { buttonLook } from '@/parts/kit/ui';
+
 import { FlowCard } from './flow-card';
 import { FLOWS } from './flows';
 import { PART_ORDER, PartCard, SHELF_OF } from './part-card';
@@ -13,7 +15,7 @@ import { SHELVES } from './shelves';
 const ALL = 'All';
 
 /** What the empty search offers instead: words that each find a good handful. */
-const TRY = ['Voice', 'Approval', 'Streaming', 'Undo', 'Forms', 'Errors', 'Money'];
+const TRY = ['Approval', 'Streaming', 'Voice'];
 
 const INDEX = buildIndex([
   ...FLOWS.map((flow) => ({ slug: flow.slug, name: flow.name, shelf: 'Flow', blurb: flow.blurb, detail: flow.nav })),
@@ -228,18 +230,12 @@ export function LibraryPage() {
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-2">
             {elsewhere > 0 ? (
-              <button
-                type="button"
-                className="site-key"
-                data-size="small"
-                data-lit="true"
-                onClick={() => setShelf(ALL)}
-              >
+              <button type="button" {...buttonLook({ variant: 'primary' })} onClick={() => setShelf(ALL)}>
                 Show all {elsewhere}
               </button>
             ) : (
               TRY.map((word) => (
-                <button key={word} type="button" className="site-chip" onClick={() => tryWord(word)}>
+                <button key={word} type="button" className="kit-chip" onClick={() => tryWord(word)}>
                   {word}
                 </button>
               ))

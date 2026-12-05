@@ -2,6 +2,8 @@
 
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 
+import { buttonLook } from '@/parts/kit/ui';
+
 import { SiteLink } from './shell';
 import { SHELVES } from './shelves';
 
@@ -400,7 +402,7 @@ export function HomeBento() {
         <span className="text-ink">Agent Parts</span>{' '}
         <span className="text-soft">is the screen around an agent, in parts you drop into your own product.</span>
       </h2>
-      <SiteLink href="/introduction/" className="site-key mt-7">
+      <SiteLink href="/introduction/" {...buttonLook({ size: 'large' }, 'mt-7')}>
         Read the introduction
       </SiteLink>
 

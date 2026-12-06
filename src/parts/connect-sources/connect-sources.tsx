@@ -66,7 +66,10 @@ export interface ConnectSourcesProps {
 }
 
 const WORDS = {
-  connected: (count: number, total: number) => `${count} of ${total} connected`,
+  /** The pill shows the count alone: the title already says what is counted. */
+  connected: (count: number, total: number) => `${count} of ${total}`,
+  /** Read after the count by a screen reader. */
+  connectedWord: 'connected',
   connect: 'Connect',
   cancel: 'Cancel',
   ask: 'Ask an admin',
@@ -484,6 +487,7 @@ export function ConnectSources(props: ConnectSourcesProps) {
         <div className="cs-title">{title}</div>
         <span className="cs-pill" role="status">
           <Digits text={pill} />
+          <span className="cs-sr"> {words.connectedWord}</span>
         </span>
       </div>
 

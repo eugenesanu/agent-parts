@@ -88,6 +88,14 @@ const CHANGES: (Change & { detail: string })[] = [
   },
 ];
 const IDS = CHANGES.map((change) => change.id);
+/** How bad each finding is, for the list in the chat. */
+const SEVERITY: Record<string, string> = {
+  refund: 'critical',
+  range: 'bug',
+  retry: 'bug',
+  rounding: 'bug',
+  loading: 'nit',
+};
 
 /** How long one fix takes, in ms, and the beat between the press and the first fix. */
 const FIX_MS = 1100;
@@ -258,6 +266,7 @@ export function WhatChangedDemo({
     title,
     file,
     detail,
+    severity: SEVERITY[id],
     state: frame.states[id],
     result: `+${added} −${removed}`,
   }));
@@ -268,9 +277,7 @@ export function WhatChangedDemo({
     <div ref={stage} className="wcd" data-still={still}>
       <div className="wcd-chat">
         <div className="wcd-user">Review my branch before I merge</div>
-        <p className="wcd-say">
-          I read the 14 files you changed. Nothing blocks the merge, but these are worth fixing first.
-        </p>
+        <p className="wcd-say">I read the 14 files you changed. One finding is critical. Fix it before you merge.</p>
         <ReviewFindings
           key={shot}
           findings={findings}

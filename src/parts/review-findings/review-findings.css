@@ -4,6 +4,8 @@
   --rf-soft: rgba(214, 214, 214, 0.62);
   --rf-faint: rgba(255, 255, 255, 0.5);
   --rf-green: #6ee7a0;
+  --rf-amber: #f5b544;
+  --rf-red: #ff8a7e;
   /* What arrives or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
   --rf-out: var(--kit-quint);
   /* Height: the curve of a drawer. */
@@ -35,12 +37,40 @@
   gap: 12px;
 }
 .rf-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
   font-size: 15px;
   font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 24px;
 }
-/* The corner counts: what was found, then how far the fixes are, then how many are done. */
+/* The number beside the title: the findings still open. It rolls down as the fixes land and leaves at none. */
+.rf-count {
+  flex-shrink: 0;
+  box-sizing: border-box;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--rf-text);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  line-height: 22px;
+  text-align: center;
+  transition:
+    opacity 200ms ease,
+    transform 340ms var(--rf-out);
+}
+.rf-count[data-on='false'] {
+  opacity: 0;
+  transform: scale(0.8);
+}
+/* The corner says how far the fixes are, then how many are done. Before they start it has nothing to say and stays away. */
 .rf-pill {
   flex-shrink: 0;
   height: 24px;
@@ -55,7 +85,15 @@
   white-space: nowrap;
   transition:
     background-color 300ms ease,
-    color 300ms ease;
+    color 300ms ease,
+    opacity 320ms var(--rf-out),
+    transform 340ms var(--rf-out);
+}
+.rf-pill[data-on='false'] {
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
+  transition-duration: 140ms;
 }
 /* No ring: it is not a control. Focus reaches it from code, when the main key leaves and there is no review key, or from a click. */
 .rf-pill:focus {
@@ -332,6 +370,7 @@
 
 .rf-text {
   display: flex;
+  flex: 1;
   flex-direction: column;
   min-width: 0;
 }
@@ -377,10 +416,42 @@
   animation: rf-shimmer 2200ms linear infinite;
 }
 
+/* The end of the row, level with the finding: how bad it is, then what its fix changed. Both stand in one place,
+   so nothing beside them moves when one gives way to the other. */
+.rf-end {
+  display: grid;
+  flex-shrink: 0;
+  justify-items: end;
+  margin: 1px 0 0 6px;
+}
+.rf-end > * {
+  grid-area: 1 / 1;
+}
+/* How bad: one word, colour coded. Red and amber are 7.5 and 9.5 to 1 on the card; the mildest level has no colour. */
+.rf-level {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+  transition:
+    opacity 320ms var(--rf-out),
+    transform 340ms var(--rf-out);
+}
+.rf-level[data-tone='red'] {
+  color: var(--rf-red);
+}
+.rf-level[data-tone='amber'] {
+  color: var(--rf-amber);
+}
+.rf-level[data-on='false'] {
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease;
+}
 /* What the fix changed, once it is in. */
 .rf-result {
-  flex-shrink: 0;
-  margin-top: 9px;
   color: var(--rf-faint);
   font-family: var(--rf-mono);
   font-size: 12px;

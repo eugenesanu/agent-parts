@@ -7,6 +7,17 @@ import './review-findings.css';
 
 export type Phase = 'choosing' | 'fixing' | 'stopping' | 'stopped' | 'done';
 export type FindingState = 'waiting' | 'fixing' | 'fixed' | 'skipped';
+export type LevelTone = 'red' | 'amber' | 'plain';
+
+/** One step on the scale of how bad a finding is. */
+export interface SeverityLevel {
+  /** What a finding names in `severity`: "critical". */
+  id: string;
+  /** Said at the end of its findings' rows: "Critical". */
+  name: string;
+  /** The colour of that word. Left out: the worst level is red, the mildest plain, the ones between amber. */
+  tone?: LevelTone;
+}
 
 export interface Finding {
   id: string;
@@ -14,6 +25,8 @@ export interface Finding {
   title: string;
   /** Where it is: "refunds/summary.ts". */
   file: string;
+  /** How bad it is: the id of a level, "critical", "bug" or "nit" unless you give your own levels. */
+  severity?: string;
   /** What is wrong and what the fix does, in a sentence or two. Shown when the row is opened. */
   detail?: string;
   /** Where its fix stands, once fixing has begun. A finding that was not picked is "skipped". */
@@ -25,6 +38,8 @@ export interface Finding {
 export interface ReviewFindingsProps {
   title?: string;
   findings: Finding[];
+  /** The scale, worst first. Findings are listed in this order, each with its level's name in its colour. */
+  levels?: SeverityLevel[];
   phase: Phase;
   /** The ids picked to be fixed. Leave out to let the part keep them. It starts with all of them picked. */
   selected?: string[];
@@ -41,6 +56,12 @@ export interface ReviewFindingsProps {
   /** Draws the current state with no motion, for a picture or a docs page. */
   still?: boolean;
 }
+
+const LEVELS: SeverityLevel[] = [
+  { id: 'critical', name: 'Critical' },
+  { id: 'bug', name: 'Bug' },
+  { id: 'nit', name: 'Nit' },
+];
 
 const WORDS = {
   findings: (count: number) => `${count} ${count === 1 ? 'finding' : 'findings'}`,
@@ -166,6 +187,7 @@ function Fold({ open, wide = false, children }: { open: boolean; wide?: boolean;
 export function ReviewFindings({
   title = 'Code review',
   findings,
+  levels = LEVELS,
   phase,
   selected,
   defaultSelected,
@@ -190,14 +212,28 @@ export function ReviewFindings({
   const picked = selected ?? own;
   const working = phase === 'fixing' || phase === 'stopping';
 
-  const inRun = findings.filter((finding) => finding.state && finding.state !== 'skipped');
+  // Worst first. A finding that names no level, or one that is not on the scale, comes last and carries no word.
+  const rank = (finding: Finding) => {
+    const at = levels.findIndex((level) => level.id === finding.severity);
+    return at < 0 ? levels.length : at;
+  };
+  const listed = findings
+    .map((finding, index) => ({ finding, index }))
+    .sort((a, b) => rank(a.finding) - rank(b.finding) || a.index - b.index)
+    .map(({ finding }) => finding);
+
+  const inRun = listed.filter((finding) => finding.state && finding.state !== 'skipped');
   const fixed = inRun.filter((finding) => finding.state === 'fixed').length;
-  const waiting = findings.filter((finding) => finding.state === 'waiting' || finding.state === 'fixing');
-  const skipped = choosing ? 0 : findings.length - inRun.length;
+  const waiting = listed.filter((finding) => finding.state === 'waiting' || finding.state === 'fixing');
+  const skipped = choosing ? 0 : listed.length - inRun.length;
   // What was left out stays drawn while its line folds away.
-  const left = choosing ? [] : findings.filter((finding) => !finding.state || finding.state === 'skipped');
+  const left = choosing ? [] : listed.filter((finding) => !finding.state || finding.state === 'skipped');
   const leftShown = useRef(left);
   if (left.length > 0) leftShown.current = left;
+  // The number beside the title: the findings still open. It falls as the fixes land and leaves at none.
+  const unfixed = listed.length - fixed;
+  const unfixedShown = useRef(unfixed);
+  if (unfixed > 0) unfixedShown.current = unfixed;
 
   const flip = (ids: string[], id: string) => (ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id]);
   const toggle = (id: string) => {
@@ -206,8 +242,9 @@ export function ReviewFindings({
     onSelectedChange?.(flip(picked, id));
   };
 
+  // The corner has nothing to say until the fixes start: the count is beside the title.
   const status = choosing
-    ? words.findings(findings.length)
+    ? ''
     : phase === 'fixing'
       ? words.fixing(Math.min(fixed + 1, inRun.length), inRun.length)
       : phase === 'stopping'
@@ -247,7 +284,7 @@ export function ReviewFindings({
   const press = () => {
     if (choosing) {
       if (picked.length > 0)
-        onApply?.(findings.filter((finding) => picked.includes(finding.id)).map((finding) => finding.id));
+        onApply?.(listed.filter((finding) => picked.includes(finding.id)).map((finding) => finding.id));
       else setNudge((count) => count + 1);
     } else if (phase === 'fixing') {
       onStop?.();
@@ -262,19 +299,31 @@ export function ReviewFindings({
       className="rf"
       data-phase={phase}
       data-still={still}
-      style={{ '--rf-n': findings.length } as CSSProperties}
+      style={{ '--rf-n': listed.length } as CSSProperties}
     >
       <div className="rf-head">
-        <div className="rf-title">{title}</div>
-        <span className="rf-pill" role="status" tabIndex={-1}>
-          <Swap value={phase} text={status}>
+        <div className="rf-title">
+          {title}
+          <span
+            className="rf-count"
+            role="img"
+            aria-label={words.findings(unfixedShown.current)}
+            aria-hidden={unfixed === 0}
+            data-on={unfixed > 0}
+          >
+            <Digits text={String(unfixedShown.current)} />
+          </span>
+        </div>
+        <span className="rf-pill" role="status" tabIndex={-1} data-on={!choosing}>
+          {/* A new one once the fixes start, so the pill arrives whole and no empty text is seen leaving. */}
+          <Swap key={choosing ? 'idle' : 'run'} value={phase} text={status}>
             <Digits text={status} />
           </Swap>
         </span>
       </div>
 
       <ul className="rf-list" data-nudge={nudge === 0 ? 'none' : nudge % 2 ? 'a' : 'b'}>
-        {findings.map((finding, index) => {
+        {listed.map((finding, index) => {
           const isPicked = picked.includes(finding.id);
           // Before the fixes start, the mark is a box to tick. After, it is the state of the fix.
           const mark = choosing ? (isPicked ? 'on' : 'off') : (finding.state ?? 'skipped');
@@ -282,6 +331,10 @@ export function ReviewFindings({
           const isOpen = open === finding.id && !gone;
           const detailId = `${base}-${finding.id}`;
           const showDetail = () => setOpen(isOpen ? undefined : finding.id);
+          const at = rank(finding);
+          const level = levels[at];
+          const tone = level?.tone ?? (at === 0 ? 'red' : at === levels.length - 1 ? 'plain' : 'amber');
+          const isFixed = mark === 'fixed';
           return (
             <li
               key={finding.id}
@@ -316,10 +369,18 @@ export function ReviewFindings({
                       </span>
                       <span className="rf-file">{finding.file}</span>
                     </span>
+                    {/* How bad it is, in its colour, until it is fixed. Then what the fix changed takes its place. */}
+                    <span className="rf-end">
+                      {level && (
+                        <span className="rf-level" data-tone={tone} data-on={!isFixed} aria-hidden={isFixed}>
+                          {level.name}
+                        </span>
+                      )}
+                      <span className="rf-result" data-on={isFixed && Boolean(finding.result)} aria-hidden={!isFixed}>
+                        {finding.result}
+                      </span>
+                    </span>
                   </button>
-                  <span className="rf-result" data-on={mark === 'fixed' && Boolean(finding.result)}>
-                    {finding.result}
-                  </span>
                   {finding.detail && (
                     <button
                       type="button"

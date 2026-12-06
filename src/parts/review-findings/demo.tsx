@@ -11,6 +11,7 @@ const FINDINGS: Finding[] = [
     id: 'refund',
     title: 'Refund total counts partial refunds in full',
     file: 'refunds/summary.ts',
+    severity: 'critical',
     detail: 'Every refund row adds the whole order amount. The fix adds only what was given back.',
     result: '+6 −2',
   },
@@ -18,6 +19,7 @@ const FINDINGS: Finding[] = [
     id: 'range',
     title: 'Date filter drops the last day of the range',
     file: 'reports/filters.ts',
+    severity: 'bug',
     detail: 'The end date is compared at midnight, so that day is left out. The fix compares to the end of the day.',
     result: '+1 −1',
   },
@@ -25,6 +27,7 @@ const FINDINGS: Finding[] = [
     id: 'retry',
     title: 'Retry loop never gives up',
     file: 'jobs/send-email.ts',
+    severity: 'bug',
     detail: 'A message that keeps failing is tried forever. The fix stops after five tries and reports it.',
     result: '+5 −1',
   },
@@ -32,6 +35,7 @@ const FINDINGS: Finding[] = [
     id: 'rounding',
     title: 'Price is rounded twice',
     file: 'cart/total.ts',
+    severity: 'bug',
     detail:
       'The line total is rounded, then the sum is rounded again, which can be a cent off. The fix rounds once, at the end.',
     result: '+2 −4',
@@ -40,13 +44,14 @@ const FINDINGS: Finding[] = [
     id: 'loading',
     title: 'Empty state flashes while orders load',
     file: 'orders/page.tsx',
+    severity: 'nit',
     detail: '“No orders yet” shows for a moment before the list arrives. The fix waits for the first answer.',
     result: '+3 −1',
   },
 ];
 const IDS = FINDINGS.map((finding) => finding.id);
 
-const OPENING = 'I read the 14 files you changed. Nothing blocks the merge, but these are worth fixing first.';
+const OPENING = 'I read the 14 files you changed. One finding is critical. Fix it before you merge.';
 const CLOSING = 'All in. The tests still pass.';
 /** Typing speed: characters per beat, and the beat in ms. */
 const TYPE_CHARS = 2;

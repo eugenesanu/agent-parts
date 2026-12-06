@@ -253,7 +253,9 @@ export const PART_COPY: Record<string, PartCopy> = {
     note: 'You may have seen an older form of this in Claude Code. I reworked it to be easier to use: each finding opens for more detail, you untick what to leave alone, and you watch the fixes go in one by one.',
     useWhen: 'An agent reviews work and comes back with several things it can fix itself.',
     does: [
-      'Lists each finding in one line, with its file under it and the reasoning one click away.',
+      'Lists each finding in one line, worst first, with its file under it and the reasoning one click away.',
+      'Says how bad each one is in one colour-coded word at the end of its row: Critical in red, Bug in amber, Nit plain.',
+      'Counts the findings still open in a small number beside the title. It rolls down as the fixes land.',
       'Starts with every finding ticked. Untick what the agent should leave alone, and the button counts along.',
       'Never greys the button out. Fix turns into Stop while the fixes run, then into “Fix the other 2”.',
       'Fixes one at a time: the row in hand is lit, its box turns into a spinner, then a drawn check and what changed.',

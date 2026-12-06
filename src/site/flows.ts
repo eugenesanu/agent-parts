@@ -21,6 +21,12 @@ export const FLOWS: Flow[] = [
     blurb:
       'A permit review where every rule the agent checked points to its place on the sheet, and one press sends the notes.',
   },
+  {
+    slug: 'hire-an-agent',
+    name: 'Hire an agent',
+    nav: 'Hire an agent',
+    blurb: 'A new agent is briefed by voice, given its limits and tried on five real requests before it starts.',
+  },
 ];
 
 export const flowHref = (slug: string) => `/flows/${slug}/`;

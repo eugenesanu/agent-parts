@@ -123,6 +123,9 @@
     "name": "Heard it right?",
     "blurb": "What it heard you say, with only the words it is not sure of marked. One press on a word shows both ways it could have heard it, and nothing is done until every marked word is settled."
   },
+  "hire-an-agent": {
+    "name": "Hire an agent"
+  },
   "listen-in-and-take-over": {
     "name": "Listen in and take over",
     "blurb": "A person listens to an agent’s live call as it is said. When the call goes past what the agent may do, one line says so, and one press takes over without the caller hearing silence."

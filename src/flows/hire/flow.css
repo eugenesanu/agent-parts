@@ -1,0 +1,564 @@
+/* The flow takes the whole page: a small app of its own between two strips of the site. The strip under it runs the
+   film. Everything inside the app is a part of the library, drawn through its props, except the job card, which is
+   built from the kit's pieces. */
+.hi-page {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 560px;
+  background: #0c0c0c;
+}
+
+.hi-strip {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 56px;
+  padding: 0 12px;
+}
+.hi-strip-lead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.hi-strip-aside {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: flex-end;
+}
+
+/* The film's own keys, in the middle under the app. */
+.hi-film {
+  justify-content: center;
+  gap: 8px;
+}
+.hi-film-rule {
+  flex-shrink: 0;
+  width: 1px;
+  height: 16px;
+  margin: 0 4px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.hi-film-steps {
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.hi-film-steps::-webkit-scrollbar {
+  display: none;
+}
+.hi-film-steps > * {
+  width: max-content;
+}
+
+/* The app: one screen with round corners and a fine edge. No shadow under it, it does not float. */
+.hi-window {
+  --hi-text: #f2f2f2;
+  --hi-soft: rgba(214, 214, 214, 0.62);
+  --hi-faint: rgba(255, 255, 255, 0.5);
+  --hi-hair: rgba(255, 255, 255, 0.06);
+  --hi-ground: #151515;
+  --hi-side: #111111;
+
+  container-type: inline-size;
+  flex: 1;
+  min-height: 0;
+  margin: 0 12px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--hi-ground);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07);
+  color: var(--hi-text);
+  text-align: left;
+}
+
+/* As a picture on a card it fills the card's canvas, with no frame of its own. */
+.hi-window[data-tile] {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.hi-window[data-tile] .hi-hand {
+  padding-top: 40px;
+}
+
+.hi-body {
+  display: grid;
+  grid-template-columns: 288px minmax(0, 1fr);
+  height: 100%;
+}
+
+/* The sidebar: the product's name, and the hiring as a plain list. */
+.hi-side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--hi-hair);
+  background: var(--hi-side);
+}
+
+.hi-head {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  height: 60px;
+  padding: 0 20px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.hi-head-sub {
+  overflow: hidden;
+  color: var(--hi-faint);
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+
+.hi-mark {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background-color: rgba(255, 255, 255, 0.09);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 1px 2px rgba(0, 0, 0, 0.3);
+  color: #fff;
+}
+.hi-mark svg {
+  width: 14px;
+  height: 14px;
+}
+
+.hi-plan {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 12px 16px;
+  scrollbar-width: none;
+}
+
+/* The Plan part, laid flat: in a sidebar it is a list, not a card on top of one. */
+.hi-plan .pl {
+  max-width: none;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  animation: none;
+}
+.hi-plan .pl-head {
+  margin: 0 0 6px;
+  padding: 0 8px;
+}
+.hi-plan .pl-title {
+  font-size: 13px;
+}
+/* A step and the line it leaves under itself are one group: the line sits right under its step, and the next step
+   keeps its distance. */
+.hi-plan .pl-step + .pl-step {
+  margin-top: 8px;
+}
+.hi-plan .pl-step-row {
+  padding: 6px 8px;
+  border-radius: 10px;
+  transition: background-color 300ms ease;
+}
+.hi-plan .pl-step > .pl-fold {
+  margin-top: -6px;
+}
+/* The step in hand is lit like the open page of any sidebar. */
+.hi-plan .pl-step[data-state='waiting'] > .pl-step-row,
+.hi-plan .pl-step[data-state='running'] > .pl-step-row {
+  background-color: rgba(255, 255, 255, 0.06);
+}
+.hi-plan .pl-note {
+  padding: 0 8px 4px 34px;
+}
+/* A paused agent is not a finished one: its pill goes quiet. */
+.hi-window[data-live='paused'] .hi-plan .pl-pill {
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--pl-text);
+}
+
+.hi-hand {
+  display: flex;
+  justify-content: center;
+  min-height: 0;
+  overflow-y: auto;
+  padding: clamp(32px, 9vh, 88px) 32px 56px;
+  scrollbar-width: none;
+}
+.hi-plan::-webkit-scrollbar,
+.hi-hand::-webkit-scrollbar,
+.hi-body::-webkit-scrollbar {
+  display: none;
+}
+
+/* The step in hand. The old one leaves quickly; the new one arrives with its parts' own motion. */
+.hi-scene {
+  width: 100%;
+  max-width: 420px;
+  transition:
+    opacity 180ms var(--kit-exit),
+    transform 180ms var(--kit-exit);
+}
+.hi-scene[data-leaving='true'] {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+.hi-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+}
+.hi-col > * {
+  width: 100%;
+}
+
+/* What a typed sentence leads to. It keeps its room while the sentence is typed, and arrives once it is said. */
+.hi-next {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+}
+.hi-next > * {
+  width: 100%;
+}
+.hi-next[data-held] {
+  visibility: hidden;
+}
+.hi-next[data-held] *,
+.hi-next[data-held] *::before,
+.hi-next[data-held] *::after {
+  animation-play-state: paused !important;
+}
+
+/* The brief once it is sent, as the person said it, and what the agent makes of it under it. */
+.hi-read {
+  gap: 18px;
+}
+.hi-col > .hi-ask {
+  align-self: flex-end;
+  width: auto;
+  max-width: 86%;
+  padding: 9px 14px;
+  border-radius: 18px 18px 6px 18px;
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--hi-text);
+  font-size: 15px;
+  line-height: 22px;
+  overflow-wrap: anywhere;
+}
+
+/* The agent's one line after an answer. */
+.hi-said {
+  margin: 0;
+  color: var(--hi-soft);
+  font-size: 15px;
+  line-height: 22px;
+}
+
+/* The step's own key, where its part has none: the same light key Connect a source ends with. */
+.hi-key {
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  background-color: var(--kit-main);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  box-shadow: var(--kit-shadow-main);
+  color: var(--kit-on-main);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  animation: hi-rise 420ms var(--kit-quint) 200ms backwards;
+  transition:
+    background-color var(--kit-hover) ease,
+    opacity 200ms ease,
+    transform 160ms var(--kit-quint);
+}
+@media (hover: hover) {
+  .hi-key:hover {
+    background-color: var(--kit-main-hover);
+  }
+}
+.hi-key:active {
+  transform: var(--kit-press-key);
+}
+.hi-key:focus-visible {
+  outline: 2px solid var(--kit-focus);
+  outline-offset: 2px;
+}
+.hi-key[data-done='true'] {
+  opacity: 0;
+  transform: translateY(1px) scale(0.985);
+  pointer-events: none;
+}
+/* A way back, not the way on: a grey key. */
+.hi-key[data-quiet='true'] {
+  background-color: var(--kit-key);
+  background-image: none;
+  box-shadow: var(--kit-shadow-key);
+  color: var(--kit-text);
+}
+@media (hover: hover) {
+  .hi-key[data-quiet='true']:hover {
+    background-color: var(--kit-key-hover);
+  }
+}
+@keyframes hi-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* The job card: who is being hired, what was understood, and the keys last. It fills from the top down. */
+.hi-job {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  animation: hi-rise 420ms var(--kit-quint) backwards;
+}
+.hi-job-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.hi-job-disc {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background-color: var(--kit-key);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0));
+  box-shadow: var(--kit-shadow-chip);
+  color: var(--kit-text);
+}
+.hi-job-disc svg {
+  width: 18px;
+  height: 18px;
+}
+.hi-job-words {
+  flex: 1;
+  min-width: 0;
+}
+.hi-job-title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.005em;
+}
+.hi-job-detail {
+  color: var(--kit-soft);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/* Its facts: one box, labels in one column, values in the next. */
+.hi-job-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 10px 20px;
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+}
+.hi-job-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: start;
+  animation: hi-rise 380ms var(--kit-quint) calc(140ms + var(--hi-i) * 60ms) backwards;
+}
+.hi-job-row dt {
+  color: var(--kit-soft);
+  font-size: 13px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.hi-job-row dd {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  text-wrap: pretty;
+}
+.hi-job-keys {
+  animation: hi-rise 380ms var(--kit-quint) calc(180ms + var(--hi-i) * 60ms) backwards;
+}
+
+/* Two keys of the same width. Once the job is confirmed they have nothing left to do and fade away. */
+.hi-job-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  transition: opacity 200ms ease;
+}
+.hi-job-pair[data-done='true'] {
+  opacity: 0;
+}
+
+/* Words that take the place of other words: the pill, a value, the key's own. */
+.hi-swap {
+  display: inline-block;
+  animation: hi-swap 260ms var(--kit-quint) backwards;
+}
+@keyframes hi-swap {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+
+.hi-lead {
+  max-width: 420px;
+  margin: 0;
+  color: var(--hi-text);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 28px;
+  letter-spacing: -0.012em;
+  text-wrap: pretty;
+}
+.hi-untyped {
+  opacity: 0;
+}
+.hi-caret {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 1.1em;
+  vertical-align: -0.18em;
+}
+.hi-caret::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 1px;
+  width: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.hi-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* A narrow screen: the sidebar comes apart. The name makes a bar that stays on top, the step in hand follows, the
+   hiring list closes the page. */
+@container (max-width: 760px) {
+  .hi-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    align-content: start;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .hi-side {
+    display: contents;
+  }
+  .hi-head {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    grid-area: 1 / 1;
+    height: 52px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--hi-hair);
+    background: var(--hi-side);
+  }
+  .hi-hand,
+  .hi-window[data-tile] .hi-hand {
+    grid-area: 2 / 1;
+    min-height: auto;
+    overflow: visible;
+    padding: 24px 16px 28px;
+  }
+  .hi-plan {
+    grid-area: 3 / 1;
+    min-height: auto;
+    overflow: visible;
+    padding: 16px 12px 20px;
+    border-top: 1px solid var(--hi-hair);
+    background: var(--hi-side);
+  }
+  .hi-lead {
+    font-size: 18px;
+    line-height: 26px;
+  }
+}
+
+/* A phone: the app runs edge to edge, the strips keep only their keys. */
+@media (max-width: 639px) {
+  .hi-window {
+    margin: 0;
+    border-radius: 0;
+  }
+  .hi-strip {
+    height: 52px;
+  }
+  .hi-film {
+    justify-content: flex-start;
+  }
+  .hi-film-word {
+    display: none;
+  }
+}
+
+.hi-window[data-still='true'] .hi-scene {
+  transition: none;
+}
+.hi-window[data-still='true'] .hi-key,
+.hi-window[data-still='true'] .hi-job,
+.hi-window[data-still='true'] .hi-job-row,
+.hi-window[data-still='true'] .hi-job-keys,
+.hi-window[data-still='true'] .hi-swap {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hi-scene,
+  .hi-job-pair {
+    transition-duration: 1ms;
+  }
+  .hi-key,
+  .hi-job,
+  .hi-job-row,
+  .hi-job-keys,
+  .hi-swap {
+    animation: none;
+  }
+}
+
+/* The two answers here are not people, so their rows carry no round mark with initials. */
+.hi-read .cq-mark {
+  display: none;
+}

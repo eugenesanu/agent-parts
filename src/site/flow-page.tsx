@@ -10,7 +10,9 @@ import {
   CheckCheck,
   ChevronLeft,
   Crosshair,
+  FlaskConical,
   Gauge,
+  GraduationCap,
   Inbox,
   Info,
   Layers,
@@ -18,11 +20,15 @@ import {
   ListChecks,
   MapPin,
   MessageSquareText,
+  Mic,
   MousePointer2,
   Move,
   Pencil,
   Plug,
+  Rocket,
   Ruler,
+  ShieldCheck,
+  SlidersHorizontal,
   Timer,
   Undo2,
   Users,
@@ -37,11 +43,13 @@ import { SidePanel } from './side-panel';
 // Loaded apart, so a flow's page fetches only its own app.
 const OnboardingFlow = dynamic(() => import('@/flows/onboarding/flow').then((mod) => mod.OnboardingFlow));
 const PlanCheckFlow = dynamic(() => import('@/flows/plan-check/flow').then((mod) => mod.PlanCheckFlow));
+const HireFlow = dynamic(() => import('@/flows/hire/flow').then((mod) => mod.HireFlow));
 
 /** Each flow draws its own page. It gets the two ends of the strip over it: the way back, and what opens the notes. */
 const STAGES: Record<string, (ends: { lead: ReactNode; aside: ReactNode }) => ReactNode> = {
   'onboarding-that-fills-itself': (ends) => <OnboardingFlow {...ends} />,
   'plan-check-beside-the-drawing': (ends) => <PlanCheckFlow {...ends} />,
+  'hire-an-agent': (ends) => <HireFlow {...ends} />,
 };
 
 /** Why each flow is built the way it is: the notes its "About this flow" panel opens on. */
@@ -113,6 +121,53 @@ const NOTES: Record<string, ReactNode> = {
       </Block>
       <Block title="Built from">
         <PartLinks items={[{ icon: ListChecks, slug: 'checklist-review' }]} />
+      </Block>
+    </>
+  ),
+  'hire-an-agent': (
+    <>
+      <Block title="The number it is built to move">
+        <Goal from="Brief sent" to="Agent live" />
+        <Watch
+          items={[
+            { icon: GraduationCap, text: 'Rules saved during the trial' },
+            { icon: Undo2, text: 'Agents paused in their first week' },
+          ]}
+        />
+      </Block>
+      <Block title="Three experiments">
+        <Tests
+          items={[
+            { icon: Mic, name: 'Brief', a: 'Spoken', b: 'typed' },
+            { icon: FlaskConical, name: 'Trial', a: 'Real requests', b: 'made-up ones' },
+            { icon: Gauge, name: 'Limits', a: 'Dial and fader', b: 'one preset' },
+          ]}
+        />
+      </Block>
+      <Block title="Why the trial comes before the start">
+        <Points
+          lead="Nobody reads a settings page. They read five real answers."
+          items={[
+            { icon: MessageSquareText, text: 'The agent reads the job back before anything else.' },
+            { icon: ShieldCheck, text: 'Limits are set before it touches a request.' },
+            { icon: Pencil, text: 'One wrong answer becomes a rule, not a setting.' },
+            { icon: Rocket, text: 'Starting it is one press. So is pausing it.' },
+          ]}
+        />
+      </Block>
+      <Block title="Built from">
+        <PartLinks
+          items={[
+            { icon: Mic, slug: 'talk-to-type' },
+            { icon: MessageSquareText, slug: 'clarifying-question' },
+            { icon: Plug, slug: 'connect-a-source' },
+            { icon: Gauge, slug: 'autonomy-dial' },
+            { icon: SlidersHorizontal, slug: 'confidence-threshold' },
+            { icon: FlaskConical, slug: 'sample-before-scale' },
+            { icon: GraduationCap, slug: 'teach-a-rule' },
+            { icon: ListChecks, slug: 'plan-that-ticks-off' },
+          ]}
+        />
       </Block>
     </>
   ),

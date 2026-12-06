@@ -73,6 +73,7 @@ const SHEET = `<!doctype html><html><head><meta charset="utf-8">
 const FLOW_SHOTS = {
   'onboarding-that-fills-itself': { step: 'answer', window: '.of-window' },
   'plan-check-beside-the-drawing': { step: 'review', window: '.pc-window' },
+  'hire-an-agent': { step: 'limits', window: '.hi-window' },
 };
 const FLOW_VIEW = { width: 1280, height: 800 };
 

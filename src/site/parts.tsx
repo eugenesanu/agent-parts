@@ -842,6 +842,8 @@ export const PARTS: Record<string, Part> = {
       { id: 'held', label: 'The rest are back' },
       { id: 'merging', label: 'Merging' },
       { id: 'done', label: 'Done' },
+      { id: 'summary', label: 'Summary open' },
+      { id: 'leftout', label: 'One left out' },
     ],
     autos: ['answer'],
     tile: { view: 'stuck', auto: 'answer', top: true },

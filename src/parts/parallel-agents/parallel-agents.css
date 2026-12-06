@@ -13,21 +13,42 @@
   /* Room that opens or closes. */
   --pa-drawer: var(--kit-drawer);
 
+  /* The shell: the card, and under it, once something was left out, a strip of the same shape that hangs from it. */
   width: 100%;
   max-width: 420px;
-  padding: 20px 20px 14px;
-  box-sizing: border-box;
   border-radius: 20px;
-  background: var(--pa-surface);
+  background: #161616;
   box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 0 0 1px rgba(255, 255, 255, 0),
     0 24px 48px -28px rgba(0, 0, 0, 0.7);
   color: var(--pa-text);
   font-size: 14px;
   text-align: left;
   container-type: inline-size;
   animation: pa-in 460ms var(--pa-out) backwards;
+  transition: box-shadow 300ms ease;
+}
+.pa[data-under='true'] {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.05),
+    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+}
+/* The card itself sits on the shell, a shade lighter, with its own fine edge. */
+.pa-card {
+  padding: 20px 20px 14px;
+  border-radius: 20px;
+  background: var(--pa-surface);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 10px 20px -16px rgba(0, 0, 0, 0);
+  transition: box-shadow 300ms ease;
+}
+.pa[data-under='true'] > .pa-card {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 10px 20px -16px rgba(0, 0, 0, 0.8);
 }
 
 .pa-head {
@@ -35,6 +56,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  margin-bottom: 10px;
 }
 .pa-title {
   font-size: 15px;
@@ -70,18 +92,94 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  /* 34px for one line, and the same air over and under words that wrap. */
   min-height: 34px;
-  margin-top: 10px;
+  padding: 8px 0;
+  box-sizing: border-box;
   color: var(--pa-soft);
   font-size: 13px;
   line-height: 18px;
   font-variant-numeric: tabular-nums;
 }
 .pa-join {
-  margin-top: 0;
+  position: relative;
+}
+/* The last step of the trunk, down into the join. */
+.pa-join::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 8.25px;
+  width: 1.5px;
+  height: 5px;
+  border-radius: 0 0 1px 1px;
+  background: var(--pa-rail);
+  transition: opacity 200ms ease;
+}
+.pa-tree[data-open='false'] + .pa-join::before {
+  opacity: 0;
+  transition-duration: 100ms;
 }
 .pa-join[data-tone='done'] {
   color: var(--pa-text);
+}
+/* All back, the join is a key: it opens what each agent brought, and folds it away again. */
+button.pa-join {
+  width: 100%;
+  margin: 0;
+  padding: 8px 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+button.pa-join:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+.pa-more {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding-left: 8px;
+  color: var(--pa-faint);
+  font-size: 12.5px;
+  font-weight: 400;
+  animation: pa-tick 320ms var(--pa-out) both;
+  transition: color var(--kit-hover) ease;
+}
+.pa-chevron {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 240ms var(--pa-out);
+}
+[aria-expanded='true'] > .pa-chevron,
+[aria-expanded='true'] > .pa-more > .pa-chevron {
+  transform: rotate(180deg);
+}
+/* Under the pointer the words light up and the chevron goes a little the way it points. */
+@media (hover: hover) {
+  button.pa-join:hover .pa-more,
+  .pa-under-head:hover {
+    color: var(--pa-text);
+  }
+  :is(button.pa-join, .pa-under-head):hover .pa-chevron {
+    transform: translateY(1.5px);
+  }
+  :is(button.pa-join, .pa-under-head)[aria-expanded='true']:hover .pa-chevron {
+    transform: rotate(180deg) translateY(1.5px);
+  }
 }
 .pa-dot {
   display: grid;
@@ -103,6 +201,37 @@
   background: none;
 }
 
+/*
+  The fork and its branches fold away once every agent is back: the result is what is left, and it opens them again.
+  The fold that follows the last agent waits half a second, so its check is seen first.
+*/
+.pa-tree {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 440ms var(--pa-drawer);
+}
+.pa-tree[data-open='false'] {
+  grid-template-rows: 0fr;
+  transition-duration: 320ms;
+}
+/* Room at the sides for the shadow of the keys in a question. */
+.pa-tree-in {
+  min-height: 0;
+  margin: 0 -6px;
+  padding: 0 6px;
+  overflow: hidden;
+  transition: opacity 320ms var(--pa-out) 70ms;
+}
+.pa-tree[data-open='false'] > .pa-tree-in {
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+.pa-tree[data-open='false'][data-auto='true'],
+.pa-tree[data-open='false'][data-auto='true'] > .pa-tree-in,
+.pa-tree[data-open='false'][data-auto='true'] + .pa-join::before {
+  transition-delay: 500ms;
+}
+
 /* One branch per agent, off one trunk that runs from the fork to the join. */
 .pa-branches {
   position: relative;
@@ -114,10 +243,10 @@
   content: '';
   position: absolute;
   top: -5px;
-  bottom: -5px;
+  bottom: 0;
   left: 8.25px;
   width: 1.5px;
-  border-radius: 1px;
+  border-radius: 1px 1px 0 0;
   background: var(--pa-rail);
 }
 .pa-worker {
@@ -332,6 +461,110 @@
   outline: 2px solid rgba(255, 255, 255, 0.5);
   outline-offset: 2px;
 }
+.pa-key[data-size='small'] {
+  flex-shrink: 0;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+
+/* What an answer left out, under the card ---------------------------------------------------------------------- */
+
+/* A strip on the shell, a shade darker than the card: one quiet line that opens to who is out and why. */
+.pa-under {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--pa-drawer);
+}
+.pa-under[data-open='true'] {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+.pa-under-in {
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+.pa-under[data-open='true'] > .pa-under-in {
+  opacity: 1;
+  transition: opacity 320ms var(--pa-out) 120ms;
+}
+.pa-under-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 42px;
+  margin: 0;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 0 0 20px 20px;
+  background: none;
+  color: var(--pa-soft);
+  font: inherit;
+  font-size: 13px;
+  line-height: 18px;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--kit-hover) ease;
+}
+.pa-under-head:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: -4px;
+  border-radius: 12px;
+}
+.pa-left-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--pa-drawer);
+}
+.pa-left-fold[data-open='true'] {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+.pa-left {
+  display: grid;
+  gap: 12px;
+  min-height: 0;
+  margin: 0;
+  padding: 0 20px;
+  overflow: hidden;
+  list-style: none;
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+.pa-left-fold[data-open='true'] > .pa-left {
+  opacity: 1;
+  transition: opacity 320ms var(--pa-out) 70ms;
+}
+.pa-left-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+/* Room under the last one, inside the fold, so it closes to nothing. */
+.pa-left-row:last-child {
+  padding-bottom: 16px;
+}
+.pa-left-words {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.pa-left-name {
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 20px;
+}
+.pa-left-reason {
+  color: var(--pa-soft);
+  font-size: 13px;
+  line-height: 18px;
+}
 
 .pa-sr {
   position: absolute;
@@ -361,6 +594,15 @@
   }
   .pa-actions {
     grid-template-columns: 1fr;
+  }
+  /* The chevron alone says it opens: the word is kept for a screen reader only. */
+  .pa-more-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 

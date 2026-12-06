@@ -560,6 +560,8 @@ export const PART_COPY: Record<string, PartCopy> = {
       'Counts in the corner what needs you first, then what still runs.',
       'Merges nothing until every agent is back, and says how many it still waits for.',
       'Ends on one line with a green check: what came of it all.',
+      'Folds the branches away once every agent is back, behind that one line. Summary opens them again.',
+      'Keeps what an answer left out in a darker strip under the card, where it can be brought back.',
     ],
   },
   'named-reviewer': {

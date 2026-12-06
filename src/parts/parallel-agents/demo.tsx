@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { ParallelAgents, type ParallelState, type Worker } from './parallel-agents';
+import { ParallelAgents, type LeftOut, type ParallelState, type Worker } from './parallel-agents';
 
 const QUESTION = 'Halden Freight’s safety certificate ran out in March. Count them anyway?';
 const CHOICES = [
@@ -29,6 +29,8 @@ const BACK: Record<string, string> = {
   reviews: '4.3 of 5 on average',
 };
 const PAPERS_BACK = { count: '3 checked, 1 out of date', leave: '2 of 2 in order' };
+/** Who "Leave them out" leaves out. It waits under the card, where it can be brought back. */
+const HALDEN: LeftOut = { id: 'halden', name: 'Halden Freight', reason: 'Safety certificate ran out in March' };
 
 /** When each thing happens, from the start. One agent asks early; the others never wait for it. */
 const ASK_AT = 1500;
@@ -48,11 +50,16 @@ interface Frame {
   workers: Worker[];
   /** Which way the question was answered: it decides how many suppliers are left. */
   answer: 'count' | 'leave';
+  /** What the answer left out of the job. */
+  left: LeftOut[];
+  /** A still with what each agent brought open, or with the strip under the card open. */
+  summaryOpen?: boolean;
+  leftOpen?: boolean;
 }
 
 const done = (worker: Worker, line: string): Worker => ({ ...worker, state: 'done', line });
 
-const START: Frame = { state: 'running', workers: [PRICES, DELIVERY, PAPERS, REVIEWS], answer: 'count' };
+const START: Frame = { state: 'running', workers: [PRICES, DELIVERY, PAPERS, REVIEWS], answer: 'count', left: [] };
 const ASKING: Worker = { ...PAPERS, state: 'asking' };
 const ALL_BACK = [
   done(PRICES, BACK.prices),
@@ -70,6 +77,14 @@ const STATES: Record<string, Frame> = {
   },
   merging: { ...START, state: 'merging', workers: ALL_BACK },
   done: { ...START, state: 'done', workers: ALL_BACK },
+  summary: { ...START, state: 'done', workers: ALL_BACK, summaryOpen: true },
+  leftout: {
+    state: 'done',
+    workers: ALL_BACK.map((worker) => (worker.id === 'papers' ? done(PAPERS, PAPERS_BACK.leave) : worker)),
+    answer: 'leave',
+    left: [HALDEN],
+    leftOpen: true,
+  },
 };
 
 export function ParallelAgentsDemo({
@@ -79,7 +94,7 @@ export function ParallelAgentsDemo({
   frozen = false,
   from,
 }: {
-  /** "play", or one state: "running", "stuck", "held", "merging", "done". */
+  /** "play", or one state: "running", "stuck", "held", "merging", "done", "summary", "leftout". */
   view: string;
   /** Change it to play again from the start. */
   nonce: number;
@@ -119,17 +134,27 @@ export function ParallelAgentsDemo({
     timers.current.push(window.setTimeout(run, ms));
   }, []);
 
+  /** The merge ends, unless something was brought back meanwhile and an agent is out again. */
+  const merged = useCallback(() => {
+    if (now.current.state === 'merging') put({ ...now.current, state: 'done' });
+  }, [put]);
+
   /** Changes one agent, and once the last one is back, merges. */
   const change = useCallback(
-    (id: string, patch: Partial<Worker>, answer?: Frame['answer']) => {
+    (id: string, patch: Partial<Worker>, answer?: Frame['answer'], left?: LeftOut[]) => {
       const frame = now.current;
       if (frame.state !== 'running') return;
       const workers = frame.workers.map((worker) => (worker.id === id ? { ...worker, ...patch } : worker));
       const allBack = workers.every((worker) => worker.state === 'done');
-      put({ state: allBack ? 'merging' : 'running', workers, answer: answer ?? frame.answer });
-      if (allBack) later(MERGE, () => put({ ...now.current, state: 'done' }));
+      put({
+        state: allBack ? 'merging' : 'running',
+        workers,
+        answer: answer ?? frame.answer,
+        left: left ?? frame.left,
+      });
+      if (allBack) later(MERGE, merged);
     },
-    [later, put],
+    [later, put, merged],
   );
 
   const answer = useCallback(
@@ -137,11 +162,28 @@ export function ParallelAgentsDemo({
       const worker = now.current.workers.find((other) => other.id === workerId);
       if (worker?.state !== 'asking') return;
       const way = choiceId === 'leave' ? 'leave' : 'count';
-      change(workerId, { state: 'running', line: way === 'leave' ? 'Checking the other 2' : 'Checking all 3' }, way);
-      later(AFTER_ANSWER, () => change(workerId, { state: 'done', line: PAPERS_BACK[way] }));
+      change(
+        workerId,
+        { state: 'running', line: way === 'leave' ? 'Checking the other 2' : 'Checking all 3' },
+        way,
+        way === 'leave' ? [HALDEN] : [],
+      );
+      // Reads the answer when it lands: it may have been taken back meanwhile.
+      later(AFTER_ANSWER, () => change(workerId, { state: 'done', line: PAPERS_BACK[now.current.answer] }));
     },
     [change, later],
   );
+
+  /** Brought back: the job is open again, and the agent that asked checks the one it had left out. */
+  const bringBack = useCallback(() => {
+    const frame = now.current;
+    if (frame.left.length === 0) return;
+    const workers = frame.workers.map((worker) =>
+      worker.id === 'papers' ? { ...worker, state: 'running' as const, line: 'Checking all 3' } : worker,
+    );
+    put({ state: 'running', workers, answer: 'count', left: [] });
+    later(AFTER_ANSWER, () => change('papers', { state: 'done', line: PAPERS_BACK.count }));
+  }, [change, later, put]);
 
   useEffect(() => {
     clear();
@@ -156,7 +198,7 @@ export function ParallelAgentsDemo({
             change(worker.id, worker.id === 'papers' ? { state: 'asking' } : { state: 'done', line: BACK[worker.id] }),
           ),
         );
-      if (state.state === 'merging') later(MERGE, () => put({ ...now.current, state: 'done' }));
+      if (state.state === 'merging') later(MERGE, merged);
       return clear;
     }
     // A film that starts stuck is already past the question and the reviews; it answers a little sooner.
@@ -169,7 +211,7 @@ export function ParallelAgentsDemo({
     later(DELIVERY_AT - skipped, () => change('delivery', { state: 'done', line: BACK.delivery }));
     if (auto === 'answer') later(stuck ? ANSWER_STUCK_AT : ANSWER_AT, () => answer('papers', 'count'));
     return clear;
-  }, [first, state, stuck, nonce, auto, frozen, clear, later, put, change, answer]);
+  }, [first, state, stuck, nonce, auto, frozen, clear, later, put, change, answer, merged]);
 
   const kept = frame.answer === 'leave' ? 2 : 3;
 
@@ -183,6 +225,10 @@ export function ParallelAgentsDemo({
       merging="Merging 4 results"
       outcome={`Shortlist of ${kept} suppliers ready`}
       onAnswer={answer}
+      leftOut={frame.left}
+      onBringBack={bringBack}
+      defaultSummaryOpen={state?.summaryOpen}
+      defaultLeftOutOpen={state?.leftOpen}
       still={Boolean(state) && frozen}
     />
   );

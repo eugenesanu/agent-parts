@@ -930,7 +930,7 @@ export function PlanCheckFlow({
       <div className="pc-strip pc-film">
         <button
           type="button"
-          className="site-chip"
+          className="kit-chip"
           onClick={() => {
             const on = !film || still;
             if (still) jump(STEPS.find((step) => step.id === world.step)?.id ?? 'check');
@@ -942,7 +942,7 @@ export function PlanCheckFlow({
         </button>
         <button
           type="button"
-          className="site-chip"
+          className="kit-chip"
           aria-label="Replay"
           onClick={() => {
             setFilm(true);

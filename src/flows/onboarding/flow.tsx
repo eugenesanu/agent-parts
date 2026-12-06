@@ -1448,7 +1448,7 @@ export function OnboardingFlow({
       <div className="of-strip of-film">
         <button
           type="button"
-          className="site-chip"
+          className="kit-chip"
           onClick={() => {
             const on = !film || still;
             if (still) jump(shownStep);
@@ -1464,7 +1464,7 @@ export function OnboardingFlow({
         </button>
         <button
           type="button"
-          className="site-chip"
+          className="kit-chip"
           aria-label="Replay"
           onClick={() => {
             setFilm(true);

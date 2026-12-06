@@ -135,7 +135,7 @@ export function PartPage({
           value={tab}
           onChange={pick}
         />
-        <CopyButton text={prompt} label="Copy prompt" />
+        <CopyButton text={prompt} label="Copy prompt" size="medium" />
       </div>
 
       {tab === PREVIEW ? (

@@ -244,6 +244,54 @@
   }
 }
 /*
+  The icon in a key answers the pointer, softly: it goes a little the way it points and comes back the same way, in
+  250ms. An arrow moves along itself, an undo turns back round, any other icon grows a touch. An icon says its way
+  with data-go (out, right, left, down, up, back, forward); the usual line arrows are known by their names. Only
+  under a mouse, and never on a key that is turned off.
+*/
+.kit-button > :where(svg),
+.kit-button-face > :where(svg) {
+  --kit-icon-go: scale(1.12);
+  transition: transform 250ms var(--kit-drawer);
+}
+.kit-button :where(svg[data-go='out'], svg.lucide-arrow-up-right, svg.lucide-external-link) {
+  --kit-icon-go: translate(1.5px, -1.5px);
+}
+/* The out arrow is drawn small in its box: pulled in, so it stands as near its words as any other icon. */
+.kit-button > :where(svg.lucide-arrow-up-right) {
+  margin-inline: -3px;
+}
+.kit-button :where(svg[data-go='right'], svg.lucide-arrow-right, svg.lucide-chevron-right) {
+  --kit-icon-go: translateX(2px);
+}
+.kit-button :where(svg[data-go='left'], svg.lucide-arrow-left, svg.lucide-chevron-left) {
+  --kit-icon-go: translateX(-2px);
+}
+.kit-button :where(svg[data-go='down'], svg.lucide-arrow-down, svg.lucide-chevron-down, svg.lucide-download) {
+  --kit-icon-go: translateY(1.5px);
+}
+.kit-button :where(svg[data-go='up'], svg.lucide-arrow-up, svg.lucide-chevron-up, svg.lucide-upload) {
+  --kit-icon-go: translateY(-1.5px);
+}
+.kit-button :where(svg[data-go='back'], svg.lucide-undo-2, svg.lucide-undo, svg.lucide-rotate-ccw) {
+  --kit-icon-go: rotate(-24deg);
+}
+.kit-button :where(svg[data-go='forward'], svg.lucide-redo-2, svg.lucide-redo, svg.lucide-rotate-cw) {
+  --kit-icon-go: rotate(24deg);
+}
+@media (hover: hover) and (pointer: fine) {
+  .kit-button:where(:hover:not(:disabled, [aria-disabled='true'])) > :where(svg),
+  .kit-button:where(:hover:not(:disabled, [aria-disabled='true'])) > .kit-button-face > :where(svg) {
+    transform: var(--kit-icon-go);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-button > :where(svg),
+  .kit-button-face > :where(svg) {
+    transition-duration: 1ms;
+  }
+}
+/*
   Busy, while what it started runs: the words drop away and a spinner comes down into their place, so the key keeps
   its size. It keeps its colour, its hover and the focus it has, but a press does nothing, so nothing is sent twice.
   When the work ends the spinner goes back up and the words return.
@@ -697,13 +745,13 @@
 }
 .kit-option-check {
   position: absolute;
-  top: 7px;
-  right: 7px;
-  width: 12px;
-  height: 12px;
+  top: 9px;
+  right: 10px;
+  width: 14px;
+  height: 14px;
   fill: none;
   stroke: var(--kit-text);
-  stroke-width: 3;
+  stroke-width: 2.75;
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-dasharray: 1;
@@ -1473,7 +1521,8 @@
 /*
   On or off, for a setting that takes effect at once. Off, a sunk track with the tick box's edge and a grey knob; on,
   the track turns a green tint and the knob green and slides across with a small overshoot (350ms). A screen reader
-  hears a switch, on or off.
+  hears a switch, on or off. One that can be pressed answers the pointer anywhere on its row: the track's edge lights
+  up, and the knob brightens and grows a little. One that is turned off stays as it is.
 */
 .kit-switch {
   position: relative;
@@ -1515,11 +1564,23 @@
   opacity: 0.45;
 }
 @media (hover: hover) and (pointer: fine) {
+  .kit-control-row:hover .kit-control-input:not(:checked, :disabled) + .kit-switch {
+    background: rgba(255, 255, 255, 0.05);
+    box-shadow:
+      inset 0 1px 1px rgba(0, 0, 0, 0.4),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+  }
   .kit-control-row:hover .kit-control-input:not(:checked, :disabled) + .kit-switch .kit-switch-knob {
-    background: #a6a6a6;
+    background: #c4c4c4;
+    transform: scale(1.1);
+  }
+  .kit-control-row:hover .kit-control-input:checked:not(:disabled) + .kit-switch {
+    background: color-mix(in srgb, var(--kit-green) 38%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kit-green) 62%, transparent);
   }
   .kit-control-row:hover .kit-control-input:checked:not(:disabled) + .kit-switch .kit-switch-knob {
-    background: color-mix(in srgb, var(--kit-green) 82%, #fff);
+    background: color-mix(in srgb, var(--kit-green) 78%, #fff);
+    transform: translateX(14px) scale(1.1);
   }
 }
 .kit-control-input:focus-visible + .kit-switch {
@@ -1557,6 +1618,7 @@
   display: inline-flex;
 }
 .kit-menu-chevron {
+  --kit-icon-go: translateY(1.5px);
   transition: transform 240ms var(--kit-quint);
 }
 .kit-menu > :where([aria-expanded='true']) .kit-menu-chevron {
@@ -1843,12 +1905,15 @@
 /* @kit copy */
 /*
   A key that copies: its icon turns into a green check, scaling and blurring across, and the words change with it for
-  1.5s. Both words share one spot, so the key keeps the width of the longer. A screen reader hears "Copied".
+  1.5s. Both words share one spot, so the key keeps the width of the longer. A screen reader hears "Copied". It is the
+  same key as any other: the gap between icon and words is the key's own, and under the pointer its icon moves too,
+  the two sheets sliding a little apart.
 */
 .kit-copy-faces,
 .kit-copy-icon {
   display: inline-grid;
   place-items: center;
+  gap: inherit;
 }
 .kit-copy-faces > *,
 .kit-copy-icon > * {
@@ -1857,7 +1922,7 @@
 .kit-copy-face {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: inherit;
   transition:
     opacity 200ms var(--kit-drawer),
     filter 200ms var(--kit-drawer);
@@ -1879,6 +1944,17 @@
   transform: scale(0.5);
   filter: blur(4px);
 }
+.kit-copy-glyph :where(rect, path) {
+  transition: transform 250ms var(--kit-drawer);
+}
+@media (hover: hover) and (pointer: fine) {
+  .kit-copy:where(:hover:not(:disabled, [aria-disabled='true'], [data-copied='true'])) .kit-copy-glyph rect {
+    transform: translate(1.25px, 1.25px);
+  }
+  .kit-copy:where(:hover:not(:disabled, [aria-disabled='true'], [data-copied='true'])) .kit-copy-glyph path {
+    transform: translate(-1.25px, -1.25px);
+  }
+}
 .kit-copy-done {
   color: var(--kit-green);
 }
@@ -1889,7 +1965,8 @@
 @media (prefers-reduced-motion: reduce) {
   .kit-copy-face,
   .kit-copy-face svg,
-  .kit-copy-icon > svg {
+  .kit-copy-icon > svg,
+  .kit-copy-glyph :where(rect, path) {
     transition-duration: 1ms;
   }
 }

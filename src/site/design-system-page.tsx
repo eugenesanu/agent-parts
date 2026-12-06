@@ -222,7 +222,7 @@ export function DesignSystemPage() {
 
       <Piece
         title="Buttons"
-        use="Secondary is the usual key. Primary, the white one, is the main action: one per card at most. Tertiary is words only, for the way out. Danger confirms what can’t be taken back."
+        use="Secondary is the usual key. Primary, the white one, is the main action: one per card at most. Tertiary is words only, for the way out. Danger confirms what can’t be taken back. An icon in a key moves a little under the pointer, the way it points: an arrow along itself, an undo back round."
         name="<Button variant size>"
       >
         <Stage>
@@ -278,7 +278,7 @@ export function DesignSystemPage() {
 
       <Piece
         title="Copy"
-        use="A key that copies. Its icon turns into a green check and the words change with it for a moment; the key keeps its width. A screen reader hears Copied. If the copy fails, nothing changes."
+        use="A key that copies: the same key as any other, with the same gap between icon and words. Under the pointer its two sheets slide a little apart. Pressed, the icon turns into a green check and the words change with it for a moment; the key keeps its width. A screen reader hears Copied. If the copy fails, nothing changes."
         name="<CopyButton text label>"
       >
         <Stage>
@@ -396,7 +396,7 @@ export function DesignSystemPage() {
 
       <Piece
         title="Tick boxes, radios and switches"
-        use="The whole row is the press target, and a screen reader hears a plain checkbox, radio or switch with its words. A tick draws itself on, a radio’s dot springs in, a switch’s knob slides over. Something still missing turns amber, shakes once and takes the focus each time the person tries to go on, so a screen reader reads what is wrong."
+        use="The whole row is the press target, and a screen reader hears a plain checkbox, radio or switch with its words. A tick draws itself on, a radio’s dot springs in, a switch’s knob slides over. Each one that can be pressed answers the pointer: a switch’s edge lights up and its knob grows a little. Something still missing turns amber, shakes once and takes the focus each time the person tries to go on, so a screen reader reads what is wrong."
         name="<Checkbox> <RadioGroup> <Radio> <Switch>"
       >
         <Stage className="!grid !items-start gap-8 sm:grid-cols-3">

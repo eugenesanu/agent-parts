@@ -1494,9 +1494,11 @@ function CopyGlyph(props: SVGProps<SVGSVGElement>) {
       strokeLinejoin="round"
       aria-hidden
       {...props}
+      className={cx('kit-copy-glyph', props.className)}
     >
-      <rect x="8" y="8" width="14" height="14" rx="2" />
-      <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+      {/* Drawn a step inside its box, like the icons beside it, so the words sit as far from it as from any other. */}
+      <rect x="9" y="9" width="12" height="12" rx="2" />
+      <path d="M5 15c-1.1 0-2-.9-2-2V5c0-1.1.9-2 2-2h8c1.1 0 2 .9 2 2" />
     </svg>
   );
 }

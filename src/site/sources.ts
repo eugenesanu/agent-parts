@@ -1914,7 +1914,7 @@ The card:
 - 16px down, the day strip: a sunk track (radius 12, 4px inside, black 18% with an inner shadow) holding five equal days, 48px tall. Each day is a weekday in faint 12/16 over its date in 15/20 medium; today reads "Today" in place of its weekday. A raised thumb (radius 8, #343434 to #2d2d2d, lit from above) sits under the day picked and slides to a new one in 340ms.
 - 12px under it, the day's free times, four to a row, 8px apart: raised keys 56px tall, radius 12, the time centred, 8% white lit a little from above, 13.5px medium, tabular figures. The room is as tall as the day's own times: changing day opens or closes it on the grid rows (440ms open, 320ms closed). A day with nothing free stays pressable and says so in one row, in soft 13px: "Nothing suits you both on Wednesday".
 - A press answers at once: the key shrinks to 0.97 in 75ms and eases back in 200ms.
-- Picked: the key is pressed in. Its top light and shadow go and it sinks into the card (black 30% with an inner shadow), the time stays #f2f2f2, and a small 12px check (stroke 3) tucked in its top-right corner, 7px from the top and right, draws itself from the short arm through the long one, 280ms on cubic-bezier(0.32, 0.72, 0, 1), as if ticked. Picking another time fades the old check in 120ms. Not a white fill: white is Book's alone. Pressing it again unpicks it, and its name says so: "Press again to unpick".
+- Picked: the key is pressed in. Its top light and shadow go and it sinks into the card (black 30% with an inner shadow), the time stays #f2f2f2, and a small 14px check (stroke 2.75) in its top-right corner, 9px from the top and 10px from the right, draws itself from the short arm through the long one, 280ms on cubic-bezier(0.32, 0.72, 0, 1), as if ticked. Picking another time fades the old check in 120ms. Not a white fill: white is Book's alone. Pressing it again unpicks it, and its name says so: "Press again to unpick".
 - 16px down, one white key the width of the card, 40px, radius 12 (#ececec, words #121212, hover #d2d2d2): "Book", and "Book 11:00" once a time is picked. Its width never changes.
 - The part takes formatted strings: days, times, the zone and the meeting's when come as the app writes them.
 
@@ -2249,7 +2249,7 @@ The card:
 
 Schedule:
 - Pressed, it reads "Scheduling…" until the app answers (never greyed; a second press does nothing). Then a line folds open under the facts (440ms, drawer curve) after a hairline, 40px, 13px: a green check (#6ee7a0) in an 18px mark that draws itself, and "Scheduled" in green.
-- The switch comes into the corner (scale 0.95 to 1 and a fade, 340ms, 180ms late): a 34 × 20 track on a 40 × 28 key, on with a green knob on green at 28%. Its name is "Runs on schedule"; under a resting mouse it says what a press does, "Pause" or "Resume".
+- The switch comes into the corner (scale 0.95 to 1 and a fade, 340ms, 180ms late): a 34 × 20 track on a 40 × 28 key, on with a green knob on green at 28%. Under the pointer its edge lights up and the knob brightens and grows a tenth. Its name is "Runs on schedule"; under a resting mouse it says what a press does, "Pause" or "Resume".
 - The keys become "Run now" and "Edit", in the same places. The first key is always the next thing to do with the task: "Run now"; "Running…" while it runs; a white "Run again" after a failed run; a white "Resume" while paused.
 
 Live:

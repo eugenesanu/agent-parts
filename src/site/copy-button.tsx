@@ -1,33 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { Check, Copy } from 'lucide-react';
+import { CopyButton as KitCopyButton, type CopyButtonProps } from '@/parts/kit/ui';
 
-export function CopyButton({ text, label }: { text: string; label: string }) {
-  const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    if (!copied) return;
-    const timer = window.setTimeout(() => setCopied(false), 1600);
-    return () => window.clearTimeout(timer);
-  }, [copied]);
-
-  // Like the parts' own copy buttons: the words stay, the icon turns into a tick, and a screen reader hears "Copied".
-  return (
-    <>
-      <button
-        type="button"
-        className="kit-chip"
-        onClick={() => {
-          void navigator.clipboard.writeText(text).then(() => setCopied(true));
-        }}
-      >
-        {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
-        {label}
-      </button>
-      <span className="sr-only" role="status">
-        {copied ? 'Copied' : ''}
-      </span>
-    </>
-  );
+/** The site's copy keys are the kit's own: the same key, the same gap, the same turn into a check. */
+export function CopyButton({
+  text,
+  label,
+  size = 'small',
+}: Pick<CopyButtonProps, 'text' | 'size'> & { label: string }) {
+  return <KitCopyButton text={text} label={label} size={size} />;
 }

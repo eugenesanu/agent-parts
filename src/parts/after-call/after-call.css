@@ -81,7 +81,21 @@
   transform: translateX(-50%);
   -webkit-tap-highlight-color: transparent;
 }
+/* A soft disc of the mark's own colour opens behind it when it is the one in question. A flat fill, not a glow. */
+.ac-pin::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity 180ms ease,
+    transform 220ms ease;
+}
 .ac-pin > i {
+  position: relative;
   width: 6px;
   height: 6px;
   border-radius: 50%;
@@ -90,18 +104,35 @@
     background-color 200ms ease,
     transform 300ms var(--ac-out);
 }
-.ac-pin[data-near='true'] {
-  color: var(--ac-text);
-}
-.ac-pin[data-near='true'] > i {
-  transform: scale(1.34);
+.ac-pin .ac-flag {
+  position: relative;
+  width: 11px;
+  height: 11px;
+  transition: transform 300ms var(--ac-out);
 }
 .ac-pin[data-waits='true'] {
   color: var(--ac-amber);
 }
-.ac-pin .ac-flag {
-  width: 11px;
-  height: 11px;
+/* Its row is under the pointer, it is under the pointer itself, or its moment plays: the mark grows by half and
+   the disc opens, so it is found at a glance among the others. */
+.ac-pin[data-near='true'] {
+  color: var(--ac-text);
+}
+.ac-pin[data-near='true'][data-waits='true'] {
+  color: var(--ac-amber);
+}
+.ac-pin[data-near='true']::before {
+  opacity: 0.22;
+  transform: none;
+  transition:
+    opacity 260ms var(--ac-out),
+    transform 340ms var(--ac-out);
+}
+.ac-pin[data-near='true'] > i {
+  transform: scale(1.5);
+}
+.ac-pin[data-near='true'] .ac-flag {
+  transform: scale(1.28);
 }
 
 .ac-play {
@@ -175,15 +206,44 @@
 .ac-bar[data-who='none'] {
   background: rgba(255, 255, 255, 0.22);
 }
-/* The stretches a line on the card points at stand out; the rest of the voices step back, each only as far as it
-   still reads 3 to 1 on the card. The agent's grey can go to 66% (3.05). The caller's white goes to 45% (4.1): about
-   #7c, halfway between the faded grey (#67) and the agent's grey at full (#8f), so every bar that matters is brighter
-   than every faded one and the caller still reads lighter than the agent. Silences stay the dots they are. */
+/* The stretches a line on the card points at stand out, and the rest of the call steps well back, so the eye goes
+   to the moments that matter. The faded voices are scenery, not marks to read: the caller's white goes to 26% (about
+   #53) and the agent's grey to 34% (about #43), so the caller still reads the lighter of the two. Silences stay the
+   dots they are. */
 .ac-bar[data-key='false'][data-who='caller'] {
-  opacity: 0.45;
+  opacity: 0.26;
 }
 .ac-bar[data-key='false'][data-who='agent'] {
-  opacity: 0.66;
+  opacity: 0.34;
+}
+/* A row or a mark under the pointer: its stretch of the call lights on a band, and everything else steps back. */
+.ac-band {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  left: calc(var(--ac-a) * 100% - 4px);
+  width: calc((var(--ac-b) - var(--ac-a)) * 100% + 8px);
+  min-width: 14px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.12);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+.ac-band[data-waits='true'] {
+  background: color-mix(in srgb, var(--ac-amber) 22%, transparent);
+}
+.ac-strip[data-near='true'] .ac-band {
+  opacity: 1;
+  transition: opacity 260ms var(--ac-out);
+}
+.ac-strip[data-near='true'] .ac-bar[data-who='caller'],
+.ac-strip[data-near='true'] .ac-bar[data-who='agent'] {
+  opacity: 0.22;
+}
+.ac-strip[data-near='true'] .ac-bar[data-near='true'] {
+  background: var(--ac-text);
+  opacity: 1;
 }
 /* While a stretch plays, the rest steps further back and what has been heard of it lights. */
 .ac-strip[data-listening='true'] .ac-bar {
@@ -245,6 +305,89 @@
   font-size: 13px;
   font-weight: 600;
   line-height: 18px;
+  transition: color 320ms ease;
+}
+/* Only what waits for a person is said in white. What is done, and what was said, step back to grey. */
+.ac-label[data-quiet='true'] {
+  color: var(--ac-soft);
+}
+/* The heading that opens what was said: the words, then a chevron that points down and turns up once open. */
+.ac-more {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: -3px -8px -1px;
+  padding: 3px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease;
+}
+.ac-more svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 260ms var(--ac-out);
+}
+.ac-more svg[data-open='true'] {
+  transform: rotate(180deg);
+}
+@media (hover: hover) {
+  .ac-more:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+    color: var(--ac-text);
+  }
+}
+.ac-more:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 0;
+}
+/* As wide as the rows' own tint, so no hover is cut off by the fold. */
+.ac-open {
+  display: grid;
+  grid-template-rows: 0fr;
+  margin: 0 -10px;
+  transition: grid-template-rows 320ms var(--ac-drawer);
+}
+.ac-open[data-open='true'] {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+.ac-open-in {
+  min-height: 0;
+  padding: 0 10px;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+.ac-open[data-open='true'] > .ac-open-in {
+  opacity: 1;
+  transition: opacity 320ms var(--ac-out) 70ms;
+}
+
+/* What waits stands in the card's one box: the question and its two answers together. Answered, the box lets go and
+   the row is a record like the others. */
+.ac-ask {
+  margin: 6px -10px 0;
+  border-radius: 14px;
+  background-color: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  transition:
+    margin 320ms var(--ac-drawer) 380ms,
+    background-color 320ms ease 380ms,
+    box-shadow 320ms ease 380ms;
+}
+.ac-ask[data-open='false'] {
+  margin-top: 0;
+  background-color: rgba(255, 255, 255, 0);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0);
+  transition-delay: 0ms;
+}
+.ac-ask > .ac-row {
+  margin: 0;
+  border-radius: 14px;
 }
 
 .ac-row {
@@ -262,34 +405,30 @@
   cursor: pointer;
   transition: background-color var(--kit-hover) ease;
 }
-.ac-row + .ac-row::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 10px;
-  left: 42px;
-  height: 1px;
-  background: var(--ac-hair);
-  transition: opacity var(--kit-hover) ease;
-}
-/* A lit row hides the hairlines on either side of it. */
-.ac-row[data-lit='true'] {
+/* A row whose moment plays, or whose mark on the strip is under the pointer, is lit like one under the pointer. */
+.ac-row[data-lit='true'],
+.ac-row[data-near='true'] {
   background-color: rgba(255, 255, 255, 0.05);
-}
-.ac-row[data-lit='true']::before,
-.ac-row[data-lit='true'] + .ac-row::before {
-  opacity: 0;
 }
 @media (hover: hover) {
   .ac-row:hover {
     background-color: rgba(255, 255, 255, 0.05);
   }
-  .ac-row:hover::before,
-  .ac-row:hover + .ac-row::before {
-    opacity: 0;
-  }
   .ac-row:hover .ac-time {
     color: var(--ac-text);
+  }
+}
+/* Inside the box the whole box answers instead, so the row never draws a second slab in it. */
+.ac-ask[data-open='true'] > .ac-row {
+  background-color: rgba(255, 255, 255, 0);
+}
+.ac-ask[data-open='true']:has(> .ac-row[data-lit='true']),
+.ac-ask[data-open='true']:has(> .ac-row[data-near='true']) {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+@media (hover: hover) {
+  .ac-ask[data-open='true']:has(> .ac-row:hover) {
+    background-color: rgba(255, 255, 255, 0.08);
   }
 }
 
@@ -352,7 +491,29 @@
   line-height: 20px;
   outline: none;
 }
-.ac-row[data-undone='true'] .ac-what {
+/* What the agent did is a record, not a question: grey and plain, white again while it is the row in question. */
+.ac-row[data-quiet='true'] .ac-what {
+  color: var(--ac-soft);
+  font-weight: 400;
+  transition: color var(--kit-hover) ease;
+}
+.ac-row[data-quiet='true'] .ac-detail {
+  color: var(--ac-faint);
+}
+.ac-row[data-quiet='true'] .ac-mark {
+  color: var(--ac-faint);
+}
+.ac-row[data-quiet='true'][data-lit='true'] .ac-what,
+.ac-row[data-quiet='true'][data-near='true'] .ac-what {
+  color: var(--ac-text);
+}
+@media (hover: hover) {
+  .ac-row[data-quiet='true']:hover .ac-what {
+    color: var(--ac-text);
+  }
+}
+.ac-row[data-undone='true'] .ac-what,
+.ac-row[data-undone='true'][data-quiet='true'] .ac-what {
   color: var(--ac-soft);
   text-decoration: line-through;
   text-decoration-color: rgba(255, 255, 255, 0.3);
@@ -477,8 +638,7 @@
 }
 .ac-fold-in {
   min-height: 0;
-  margin: 0 -8px;
-  padding: 0 8px;
+  padding: 0 10px;
   overflow: hidden;
   opacity: 0;
   transition: opacity 140ms ease 380ms;
@@ -491,7 +651,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   column-gap: 8px;
-  padding: 4px 0 8px 32px;
+  padding: 2px 0 10px;
   transition:
     grid-template-columns 420ms var(--ac-out),
     column-gap 420ms var(--ac-out);
@@ -550,9 +710,20 @@
   border-radius: 9px;
   font-size: 13px;
 }
+/* A key beside a record: words only, so the two answers above stay the only raised keys on the card. */
+.ac-key[data-quiet='true'] {
+  background-color: rgba(255, 255, 255, 0);
+  background-image: none;
+  box-shadow: none;
+  color: var(--ac-soft);
+}
 @media (hover: hover) {
   .ac-key:hover {
     background-color: rgba(255, 255, 255, 0.13);
+  }
+  .ac-key[data-quiet='true']:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: var(--ac-text);
   }
 }
 .ac-key:active {
@@ -823,7 +994,6 @@
   .ac-keys {
     grid-template-columns: 1fr;
     row-gap: 8px;
-    padding-left: 0;
   }
   .ac-keys[data-pick='approved'],
   .ac-keys[data-pick='declined'] {

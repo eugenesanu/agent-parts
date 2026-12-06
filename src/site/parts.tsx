@@ -1001,7 +1001,7 @@ export const PARTS: Record<string, Part> = {
   'after-the-call': {
     name: 'After the call',
     Demo: AfterCallDemo,
-    stage: 820,
+    stage: 760,
     states: [
       { id: 'ready', label: 'Ready' },
       { id: 'playing', label: 'Playing' },

@@ -2,6 +2,7 @@
 
 import {
   useEffect,
+  useId,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -10,7 +11,7 @@ import {
   type KeyboardEvent,
   type MouseEvent,
 } from 'react';
-import { Check, Pause, Play, Undo2 } from 'lucide-react';
+import { Check, ChevronDown, Pause, Play, Undo2 } from 'lucide-react';
 
 import './after-call.css';
 
@@ -98,6 +99,8 @@ export interface AfterCallProps {
   /** May return a promise: until it settles, another press of the same Undo is ignored. Rejecting works as onDecide. */
   onUndo?: (id: string) => void | Promise<unknown>;
   quotes?: CallQuote[];
+  /** The lines said start folded away under their heading. Give true to start with them open. */
+  quotesOpen?: boolean;
   /**
    * Where the playhead stands, in seconds. Null when nothing is being heard: the call rests whole. A number the player
    * does not know yet (NaN while the recording loads) stands at the start.
@@ -302,6 +305,8 @@ function pressRow(event: MouseEvent<HTMLDivElement>, run: () => void) {
 interface ActionRowProps {
   action: CallAction;
   lit: boolean;
+  /** Its mark on the strip is under the pointer. */
+  near: boolean;
   playing: boolean;
   words: Words;
   onUndo: () => void;
@@ -309,7 +314,7 @@ interface ActionRowProps {
   onNear: (near: boolean) => void;
 }
 
-function ActionRow({ action, lit, playing, words, onUndo, onPress, onNear }: ActionRowProps) {
+function ActionRow({ action, lit, near, playing, words, onUndo, onPress, onNear }: ActionRowProps) {
   const { undone = false } = action;
   const slot = useRef<HTMLDivElement>(null);
   const title = useRef<HTMLSpanElement>(null);
@@ -324,8 +329,10 @@ function ActionRow({ action, lit, playing, words, onUndo, onPress, onNear }: Act
   return (
     <div
       className="ac-row"
+      data-quiet
       data-undone={undone}
       data-lit={lit}
+      data-near={near}
       onClick={(event) => pressRow(event, onPress)}
       onPointerEnter={() => onNear(true)}
       onPointerLeave={() => onNear(false)}
@@ -352,6 +359,7 @@ function ActionRow({ action, lit, playing, words, onUndo, onPress, onNear }: Act
               type="button"
               className="ac-key"
               data-size="small"
+              data-quiet
               aria-label={words.undoWhat(action.what)}
               onClick={onUndo}
             >
@@ -393,6 +401,7 @@ export function AfterCall({
   actions = [],
   onUndo,
   quotes = [],
+  quotesOpen = false,
   position = null,
   from = 0,
   playing = false,
@@ -490,9 +499,23 @@ export function AfterCall({
     setNews({ record, undone: undoneIds, said, turn: said === news.said ? news.turn : news.turn + 1 });
   }
 
-  // A row under the pointer or the keyboard lights its mark on the strip.
+  // A row under the pointer or the keyboard lights its mark on the strip and its stretch of the voices. A mark under
+  // the pointer does the same, and lights its row.
   const [near, setNear] = useState<string | null>(null);
   const nearOf = (key: string) => (on: boolean) => setNear(on ? key : null);
+  const nearLine = lines.find((line) => line.key === near);
+  // The band keeps its place while it fades, so it never slides home on the way out.
+  const band = useRef(nearLine);
+  if (nearLine) band.current = nearLine;
+
+  // What was said is folded away until asked for. A line that starts to play opens it.
+  const base = useId();
+  const [saidOpen, setSaidOpen] = useState(quotesOpen || Boolean(lit?.startsWith('said:')));
+  const [litSeen, setLitSeen] = useState(lit);
+  if (lit !== litSeen) {
+    setLitSeen(lit);
+    if (lit?.startsWith('said:')) setSaidOpen(true);
+  }
 
   const shareOf = (seconds: number) => (length ? Math.min(1, Math.max(0, seconds / length)) : 0);
   const playLine = (line: Line) => {
@@ -555,8 +578,11 @@ export function AfterCall({
               data-waits={waits}
               data-near={near === line.key || lit === line.key}
               data-tip={words.mark(label, words.clock(line.at))}
-              style={{ '--ac-at': shareOf(line.at) } as CSSProperties}
+              // Over the middle of its stretch, so the mark stands centred on the band its row lights.
+              style={{ '--ac-at': shareOf((line.at + line.until) / 2) } as CSSProperties}
               onClick={() => playLine(line)}
+              onPointerEnter={() => setNear(line.key)}
+              onPointerLeave={() => setNear(null)}
             >
               {waits ? <Flag /> : <i />}
             </span>
@@ -586,9 +612,23 @@ export function AfterCall({
           aria-valuenow={Math.round(sliderAt)}
           aria-valuetext={words.of(words.clock(sliderAt), words.clock(length))}
           data-listening={listening}
+          data-near={Boolean(nearLine) && !listening}
           onClick={onStripClick}
           onKeyDown={onStripKey}
         >
+          {/* The stretch of the call a line points at, behind its bars. */}
+          {band.current && (
+            <span
+              className="ac-band"
+              data-waits={band.current.key === 'ask' && !settled}
+              style={
+                {
+                  '--ac-a': shareOf(band.current.at),
+                  '--ac-b': shareOf(band.current.until),
+                } as CSSProperties
+              }
+            />
+          )}
           {bars.map((bar, index) => {
             const start = (index / count) * length;
             const end = ((index + 1) / count) * length;
@@ -599,6 +639,7 @@ export function AfterCall({
                 data-who={bar.who ?? 'none'}
                 data-key={lines.some((line) => end > line.at && start < line.until)}
                 data-lit={listening && end > from && start < at}
+                data-near={Boolean(nearLine) && end > nearLine!.at && start < nearLine!.until}
                 style={{
                   // Rounded, so the server's HTML and the browser write the same numbers.
                   left: `calc(${(((index + 0.5) * 100) / count).toFixed(3)}% - ${DOT / 2}px)`,
@@ -619,51 +660,55 @@ export function AfterCall({
 
       {ask && askLine && (
         <div className="ac-section">
-          <div className="ac-label">
+          <div className="ac-label" data-quiet={Boolean(settled)}>
             <Swap value={settled ? words.decided : words.waits} />
           </div>
-          <div
-            className="ac-row"
-            data-lit={lit === askLine.key}
-            onClick={(event) => pressRow(event, () => pressLine(askLine))}
-            onPointerEnter={() => setNear(askLine.key)}
-            onPointerLeave={() => setNear(null)}
-          >
-            <span className="ac-mark" data-tone={settled ?? 'waits'}>
-              <span key={settled ?? 'waits'} className="ac-mark-in">
-                {settled === 'approved' ? <DrawnCheck /> : settled ? <Check aria-hidden /> : <Flag />}
+          {/* The one thing on the card that waits stands in a box of its own, until it is answered. */}
+          <div className="ac-ask" data-open={!settled}>
+            <div
+              className="ac-row"
+              data-lit={lit === askLine.key}
+              data-near={near === askLine.key}
+              onClick={(event) => pressRow(event, () => pressLine(askLine))}
+              onPointerEnter={() => setNear(askLine.key)}
+              onPointerLeave={() => setNear(null)}
+            >
+              <span className="ac-mark" data-tone={settled ?? 'waits'}>
+                <span key={settled ?? 'waits'} className="ac-mark-in">
+                  {settled === 'approved' ? <DrawnCheck /> : settled ? <Check aria-hidden /> : <Flag />}
+                </span>
               </span>
-            </span>
-            <div className="ac-words">
-              <span ref={askTitle} tabIndex={-1} className="ac-what">
-                <Swap value={record || ask.what} />
-              </span>
-              <span className="ac-detail">
-                <Swap value={settled ? words.by(decidedAt) : ask.why} />
-              </span>
+              <div className="ac-words">
+                <span ref={askTitle} tabIndex={-1} className="ac-what">
+                  <Swap value={record || ask.what} />
+                </span>
+                <span className="ac-detail">
+                  <Swap value={settled ? words.by(decidedAt) : ask.why} />
+                </span>
+              </div>
+              <TimeKey
+                at={ask.at}
+                lit={lit === askLine.key}
+                playing={playing}
+                words={words}
+                onPress={() => pressLine(askLine)}
+                onNear={nearOf(askLine.key)}
+              />
             </div>
-            <TimeKey
-              at={ask.at}
-              lit={lit === askLine.key}
-              playing={playing}
-              words={words}
-              onPress={() => pressLine(askLine)}
-              onNear={nearOf(askLine.key)}
-            />
-          </div>
-          {/* Two answers of the same weight. The pressed one takes the row, holds it for a beat, then both fold. */}
-          <div className="ac-fold" data-open={!decision} inert={Boolean(decision)}>
-            <div className="ac-fold-in">
-              <div ref={keys} className="ac-keys" data-pick={decision ?? 'none'}>
-                <div className="ac-slot">
-                  <button type="button" className="ac-key" onClick={() => decide('declined')}>
-                    {ask.decline}
-                  </button>
-                </div>
-                <div className="ac-slot">
-                  <button type="button" className="ac-key" onClick={() => decide('approved')}>
-                    {ask.approve}
-                  </button>
+            {/* Two answers of the same weight. The pressed one takes the row, holds it for a beat, then both fold. */}
+            <div className="ac-fold" data-open={!decision} inert={Boolean(decision)}>
+              <div className="ac-fold-in">
+                <div ref={keys} className="ac-keys" data-pick={decision ?? 'none'}>
+                  <div className="ac-slot">
+                    <button type="button" className="ac-key" onClick={() => decide('declined')}>
+                      {ask.decline}
+                    </button>
+                  </div>
+                  <div className="ac-slot">
+                    <button type="button" className="ac-key" onClick={() => decide('approved')}>
+                      {ask.approve}
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -673,7 +718,9 @@ export function AfterCall({
 
       {actions.length > 0 && (
         <div className="ac-section">
-          <div className="ac-label">{words.did}</div>
+          <div className="ac-label" data-quiet>
+            {words.did}
+          </div>
           {actions.map((action, index) => {
             const line = didLines[index]!;
             return (
@@ -681,6 +728,7 @@ export function AfterCall({
                 key={line.key}
                 action={action}
                 lit={lit === line.key}
+                near={near === line.key}
                 playing={playing}
                 words={words}
                 onUndo={() => once(`undo:${action.id}`, () => onUndo?.(action.id))}
@@ -694,43 +742,57 @@ export function AfterCall({
 
       {quotes.length > 0 && (
         <div className="ac-section">
-          <div className="ac-label">{words.said}</div>
-          {quotes.map((quote, index) => {
-            const line = saidLines[index]!;
-            // The line being heard lights word by word as the call plays through it.
-            const mine = lit === line.key;
-            const span = Math.max(quote.until - quote.at, 0.001);
-            const through = mine ? Math.min(1, Math.max(0, (at - quote.at) / span)) : 0;
-            const parts = quote.text.split(' ');
-            const heardWords = Math.ceil(through * parts.length);
-            const name = quote.from === 'caller' ? (caller ?? words.caller) : words.agent;
-            return (
-              <button
-                key={line.key}
-                type="button"
-                className="ac-quote"
-                data-lit={mine}
-                aria-pressed={mine && playing}
-                onClick={() => pressLine(line)}
-              >
-                <span className="ac-name">{name}</span>
-                <span className="ac-said">
-                  {parts.map((word, place) => (
-                    <span key={place} data-heard={place < heardWords}>
-                      {place > 0 && ' '}
-                      {word}
+          <button
+            type="button"
+            className="ac-label ac-more"
+            data-quiet
+            aria-expanded={saidOpen}
+            aria-controls={`${base}-said`}
+            onClick={() => setSaidOpen(!saidOpen)}
+          >
+            {words.said}
+            <ChevronDown data-open={saidOpen} aria-hidden />
+          </button>
+          <div className="ac-open" data-open={saidOpen}>
+            <div id={`${base}-said`} className="ac-open-in" inert={!saidOpen}>
+              {quotes.map((quote, index) => {
+                const line = saidLines[index]!;
+                // The line being heard lights word by word as the call plays through it.
+                const mine = lit === line.key;
+                const span = Math.max(quote.until - quote.at, 0.001);
+                const through = mine ? Math.min(1, Math.max(0, (at - quote.at) / span)) : 0;
+                const parts = quote.text.split(' ');
+                const heardWords = Math.ceil(through * parts.length);
+                const name = quote.from === 'caller' ? (caller ?? words.caller) : words.agent;
+                return (
+                  <button
+                    key={line.key}
+                    type="button"
+                    className="ac-quote"
+                    data-lit={mine}
+                    aria-pressed={mine && playing}
+                    onClick={() => pressLine(line)}
+                  >
+                    <span className="ac-name">{name}</span>
+                    <span className="ac-said">
+                      {parts.map((word, place) => (
+                        <span key={place} data-heard={place < heardWords}>
+                          {place > 0 && ' '}
+                          {word}
+                        </span>
+                      ))}
                     </span>
-                  ))}
-                </span>
-                <span className="ac-end">
-                  <span className="ac-end-time" data-shown={!mine}>
-                    {words.clock(quote.at)}
-                  </span>
-                  <Eq shown={mine} moving={mine && playing} />
-                </span>
-              </button>
-            );
-          })}
+                    <span className="ac-end">
+                      <span className="ac-end-time" data-shown={!mine}>
+                        {words.clock(quote.at)}
+                      </span>
+                      <Eq shown={mine} moving={mine && playing} />
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
       )}
 

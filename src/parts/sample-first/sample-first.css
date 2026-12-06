@@ -137,7 +137,7 @@
 
 .sb-list {
   margin-top: 14px;
-  padding: 2px 0;
+  padding: 2px;
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.05);
 }
@@ -149,7 +149,7 @@
   width: 100%;
   min-height: 38px;
   margin: 0;
-  padding: 4px 10px 4px 12px;
+  padding: 4px 8px 4px 10px;
   border: 0;
   border-radius: 10px;
   background: none;
@@ -172,8 +172,8 @@
   content: '';
   position: absolute;
   top: 0;
-  right: 12px;
-  left: 12px;
+  right: 10px;
+  left: 10px;
   height: 1px;
   background: var(--sb-hair);
 }
@@ -254,7 +254,7 @@
 .sb-row::after {
   content: attr(data-tip);
   position: absolute;
-  right: 4px;
+  right: 2px;
   bottom: calc(100% - 4px);
   z-index: 5;
   padding: 4px 9px;
@@ -367,6 +367,11 @@
   transition:
     opacity 320ms var(--sb-out) 70ms,
     transform 440ms var(--sb-out) 70ms;
+}
+/* The tip of the first row stands over the list, so the list's fold keeps that much room clear above it. */
+.sb-fold-rows {
+  margin-top: -10px;
+  padding-top: 10px;
 }
 
 .sb-actions {

@@ -148,7 +148,7 @@ export function SampleFirst({
       </div>
 
       <div className="sb-fold" data-open={listed} inert={!listed}>
-        <div ref={list} className="sb-fold-in">
+        <div ref={list} className="sb-fold-in sb-fold-rows">
           <div className="sb-list">
             {items.map((item, index) => {
               const isWrong = wrong.includes(item.id);

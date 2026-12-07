@@ -201,10 +201,11 @@ try {
     if (fault) problems.push(`${where}${label}: ${fault}`);
   };
 
-  // The film on the home page: its key opens the player, the file it plays is there, and the cross closes it.
+  // The film on the home page: its key in the page (the top bar's search key opens a window too) opens the player, the
+  // file it plays is there, and the cross closes it.
   const FILM = `document.querySelector('dialog:has(video)')`;
   const checkFilm = async () => {
-    await run(`document.querySelector('button[aria-haspopup="dialog"]')?.click()`);
+    await run(`document.querySelector('main button[aria-haspopup="dialog"]')?.click()`);
     if (!(await run(`Boolean(${FILM}?.open)`))) {
       problems.push(`${where}: the film did not open`);
       return;

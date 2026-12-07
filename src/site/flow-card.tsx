@@ -18,6 +18,23 @@ const TILES: Record<string, (playing: boolean) => ReactNode> = {
   'hire-an-agent': (playing) => <HireFlow tile playing={playing} />,
 };
 
+/** A flow's app in its narrow layout, still or playing, for a box the size of a part's card. */
+export function FlowStage({ slug, playing }: { slug: string; playing: boolean }) {
+  return (
+    <>
+      <div
+        aria-hidden
+        inert
+        className="site-fit pointer-events-none absolute left-0 top-0 h-[366px] w-[488px] [--canvas:488px]"
+        style={{ transformOrigin: '0 0', containerType: 'inline-size' }}
+      >
+        {TILES[slug]?.(playing)}
+      </div>
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#151515] to-transparent" />
+    </>
+  );
+}
+
 /** A card for a flow: the app itself as a picture, still on one step, playing while the pointer is on it. */
 export function FlowCard({ slug }: { slug: string }) {
   const flow = FLOWS.find((item) => item.slug === slug);

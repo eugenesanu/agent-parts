@@ -1,18 +1,36 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ComponentType,
+  type ReactNode,
+} from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 import { PlayIcon } from '@/parts/kit/icons';
 import { buttonLook, type ButtonLook } from '@/parts/kit/ui';
 import { FLOWS, flowHref } from './flows';
+import { SearchIcon } from './glyphs';
 import { preloadPart } from './preload';
 import { SHELVES, type Shelf } from './shelves';
 import { AUTHOR } from './site';
 
 // True after a press on a link inside the site, so the next page starts at its top. Back and forward keep their place.
 let fromLink = false;
+
+// The search holds every part's words, so it loads only once someone reaches for it: the key under the pointer or the
+// keyboard, or ⌘ or Ctrl going down.
+// Loaded by hand, not through next/dynamic: React holds a lazy component's first reveal back by about 300 ms.
+type FindView = ComponentType<{ open: boolean; onOpenChange: (open: boolean) => void }>;
+const loadFind = () => import('./find').then((mod): FindView => mod.Find);
+const warmFind = () => {
+  loadFind().catch(() => {});
+};
 
 const PART_SLUGS = new Set(SHELVES.flatMap((shelf) => shelf.items.map((item) => item.slug)));
 
@@ -84,7 +102,7 @@ function Wordmark() {
         />
       </svg>
       {/* One pixel up: Funnel Display sits low in its line, so the letters centre on the mark. */}
-      <span className="relative -top-px font-[family-name:var(--font-brand)] text-[16px] font-semibold leading-none">
+      <span className="site-bar-word relative -top-px whitespace-nowrap font-[family-name:var(--font-brand)] text-[16px] font-semibold leading-none">
         Agent Parts
       </span>
     </SiteLink>
@@ -215,6 +233,36 @@ function NavKey({ href, current, children }: { href: string; current?: 'page' | 
   );
 }
 
+/** The key in the top bar that opens the search. Its key cap says the shortcut of the machine it is on. */
+function FindKey({ onOpen }: { onOpen: () => void }) {
+  const [mac, setMac] = useState<boolean | null>(null);
+  useEffect(() => setMac(onMac()), []);
+  return (
+    <button
+      type="button"
+      {...buttonLook({}, 'site-find-key')}
+      aria-label="Search"
+      aria-haspopup="dialog"
+      aria-keyshortcuts={mac === null ? undefined : mac ? 'Meta+K' : 'Control+K'}
+      onClick={onOpen}
+      onPointerEnter={warmFind}
+      onFocus={warmFind}
+    >
+      <SearchIcon />
+      <span className="site-find-key-word">Search</span>
+      <kbd className="site-find-key-cap" data-keys={mac === null ? undefined : ''} aria-hidden>
+        {mac === false ? 'Ctrl K' : '⌘K'}
+      </kbd>
+    </button>
+  );
+}
+
+/** An Apple keyboard, where the search key is ⌘K; elsewhere it is Ctrl K. */
+function onMac() {
+  const nav = navigator as Navigator & { userAgentData?: { platform?: string } };
+  return /mac|iphone|ipad|ipod/i.test(nav.userAgentData?.platform || nav.platform || nav.userAgent);
+}
+
 /** True once the page has scrolled away from its top. */
 function useScrolled() {
   const [scrolled, setScrolled] = useState(false);
@@ -264,6 +312,67 @@ export function Shell({ children }: { children: ReactNode }) {
     path === '/design-system' ||
     PART_SLUGS.has(path.slice(1));
   const scrolled = useScrolled();
+  // Off until first asked for, then kept, so a second open is instant.
+  const [find, setFind] = useState<'off' | 'open' | 'shut'>('off');
+  const [Find, setFindView] = useState<FindView | null>(null);
+  const ready = useRef(false);
+  const openFind = () => setFind('open');
+
+  // Asked for before its code is here: it opens as soon as the code lands. A failed load leaves it off, to try again.
+  useEffect(() => {
+    if (find === 'off' || Find) return;
+    let live = true;
+    loadFind()
+      .then((view) => {
+        if (!live) return;
+        ready.current = true;
+        setFindView(() => view);
+      })
+      .catch(() => live && setFind('off'));
+    return () => {
+      live = false;
+    };
+  }, [find, Find]);
+
+  // ⌘K or Ctrl K opens the search from anywhere, and closes it again. "/" opens it too, away from a field, on a page
+  // without a search of its own.
+  useEffect(() => {
+    const mac = onMac();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Meta' || event.key === 'Control') {
+        warmFind();
+        return;
+      }
+      // Escape before the window's code has come in: it does not pop up after all.
+      if (event.key === 'Escape' && !ready.current) {
+        setFind((now) => (now === 'open' ? 'off' : now));
+        return;
+      }
+      if (event.defaultPrevented || event.altKey) return;
+      // The key's place as well as its letter, so the shortcut works on a keyboard that does not type Latin letters.
+      const k =
+        (mac ? event.metaKey : event.ctrlKey) &&
+        !event.shiftKey &&
+        (event.key.toLowerCase() === 'k' || event.code === 'KeyK');
+      const target = event.target instanceof Element ? event.target : null;
+      const typing = target?.closest('input, textarea, select, [contenteditable="true"]');
+      const slash =
+        event.key === '/' &&
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !typing &&
+        !document.querySelector('[data-page-search]');
+      if (!k && !slash) return;
+      event.preventDefault();
+      setFind((now) => (k && now === 'open' ? 'shut' : 'open'));
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  const finder = find !== 'off' && Find && (
+    <Find open={find === 'open'} onOpenChange={(next) => setFind(next ? 'open' : 'shut')} />
+  );
 
   useEffect(() => {
     const back = () => {
@@ -284,6 +393,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <>
         <SkipLink />
         {children}
+        {finder}
       </>
     );
   }
@@ -296,6 +406,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <div className="mx-auto flex h-16 max-w-[1296px] items-center justify-between px-5 sm:px-7">
           <Wordmark />
           <nav aria-label="Site" className="flex items-center gap-2">
+            <FindKey onOpen={openFind} />
             <NavKey href="/parts/" current={path === '/parts' ? 'page' : shelf ? 'true' : undefined}>
               See parts
             </NavKey>
@@ -321,6 +432,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <Footer />
         </>
       )}
+      {finder}
     </div>
   );
 }

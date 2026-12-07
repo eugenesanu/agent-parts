@@ -7,8 +7,8 @@ import { SHELVES } from './shelves';
 import { SiteLink } from './shell';
 
 // Every card draws its part on the same canvas, then the canvas shrinks or grows to the card's width.
-const CANVAS_WIDE = 488;
-const CANVAS_TALL = 366;
+export const CANVAS_WIDE = 488;
+export const CANVAS_TALL = 366;
 const PART_WIDE = 440;
 /** Every part draws a little larger than its own scale, but always keeps this much room at each side. */
 const GROW = 1.08;
@@ -40,12 +40,23 @@ const FIRST = [
 
 export const PART_ORDER = [...FIRST, ...Object.keys(PARTS).filter((slug) => !FIRST.includes(slug))];
 
-/** `view` stands a card still in another state than the part's own pick. Under the pointer it plays the same. */
-export function PartCard({ slug, view }: { slug: string; view?: string }) {
+/**
+ * A part drawn as a picture on the card's canvas, scaled to the box that holds it: still in `view`, or playing its film.
+ * The box needs position, overflow hidden, the canvas's aspect ratio and an inline-size container.
+ */
+export function PartCanvas({
+  slug,
+  view,
+  playing,
+  nonce,
+}: {
+  slug: string;
+  view?: string;
+  playing: boolean;
+  nonce: number;
+}) {
   const part: Part = PARTS[slug];
   const { Demo, tile } = part;
-  const [playing, setPlaying] = useState(false);
-  const [nonce, setNonce] = useState(0);
   const column = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLDivElement>(null);
   // How wide the part itself draws inside its column, which is often less than the column.
@@ -87,6 +98,59 @@ export function PartCard({ slug, view }: { slug: string; view?: string }) {
     }
   }, [playing, nonce]);
 
+  return (
+    <>
+      {/* The part is a picture here: the card is the link, so nothing inside takes the pointer or the keyboard. */}
+      <div
+        ref={canvas}
+        aria-hidden
+        inert
+        className="site-fit pointer-events-none absolute left-0 top-0 flex justify-center"
+        style={
+          {
+            width: CANVAS_WIDE,
+            height: CANVAS_TALL,
+            alignItems: tile.top ? 'flex-start' : 'center',
+            paddingTop: tile.top ? side : 0,
+            // site-fit scales by the card's width over the canvas's, worked out by the browser, so the part is the right size
+            // from the server's HTML on. The canvas is a container too, so a part's own container queries never see the card.
+            '--canvas': `${CANVAS_WIDE}px`,
+            transformOrigin: '0 0',
+            containerType: 'inline-size',
+          } as CSSProperties
+        }
+      >
+        <div
+          ref={column}
+          className="flex flex-shrink-0 flex-col items-center"
+          style={{
+            width: PART_WIDE,
+            transform: `scale(${size})`,
+            transformOrigin: tile.top ? 'center top' : 'center',
+          }}
+        >
+          <Demo
+            view={playing ? 'play' : (view ?? tile.view)}
+            nonce={nonce}
+            auto={playing ? tile.auto : undefined}
+            from={playing ? (view ?? tile.view) : undefined}
+            variant={tile.variant}
+            frozen={!playing}
+          />
+        </div>
+      </div>
+      {tile.top && !tile.whole && (
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-stage to-transparent" />
+      )}
+    </>
+  );
+}
+
+/** `view` stands a card still in another state than the part's own pick. Under the pointer it plays the same. */
+export function PartCard({ slug, view }: { slug: string; view?: string }) {
+  const [playing, setPlaying] = useState(false);
+  const [nonce, setNonce] = useState(0);
+
   const play = () => {
     setPlaying(true);
     setNonce((value) => value + 1);
@@ -98,48 +162,7 @@ export function PartCard({ slug, view }: { slug: string; view?: string }) {
         className="relative overflow-hidden rounded-[20px] bg-stage shadow-[inset_0_0_0_1px_rgba(255,255,255,0.03)] transition-shadow duration-200 group-hover:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)]"
         style={{ aspectRatio: `${CANVAS_WIDE} / ${CANVAS_TALL}`, containerType: 'inline-size' }}
       >
-        {/* The part is a picture here: the card is the link, so nothing inside takes the pointer or the keyboard. */}
-        <div
-          ref={canvas}
-          aria-hidden
-          inert
-          className="site-fit pointer-events-none absolute left-0 top-0 flex justify-center"
-          style={
-            {
-              width: CANVAS_WIDE,
-              height: CANVAS_TALL,
-              alignItems: tile.top ? 'flex-start' : 'center',
-              paddingTop: tile.top ? side : 0,
-              // site-fit scales by the card's width over the canvas's, worked out by the browser, so the part is the right size
-              // from the server's HTML on. The canvas is a container too, so a part's own container queries never see the card.
-              '--canvas': `${CANVAS_WIDE}px`,
-              transformOrigin: '0 0',
-              containerType: 'inline-size',
-            } as CSSProperties
-          }
-        >
-          <div
-            ref={column}
-            className="flex flex-shrink-0 flex-col items-center"
-            style={{
-              width: PART_WIDE,
-              transform: `scale(${size})`,
-              transformOrigin: tile.top ? 'center top' : 'center',
-            }}
-          >
-            <Demo
-              view={playing ? 'play' : (view ?? tile.view)}
-              nonce={nonce}
-              auto={playing ? tile.auto : undefined}
-              from={playing ? (view ?? tile.view) : undefined}
-              variant={tile.variant}
-              frozen={!playing}
-            />
-          </div>
-        </div>
-        {tile.top && !tile.whole && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-stage to-transparent" />
-        )}
+        <PartCanvas slug={slug} view={view} playing={playing} nonce={nonce} />
       </div>
 
       <div className="mt-3.5 flex items-baseline justify-between gap-3 px-1">
@@ -148,7 +171,7 @@ export function PartCard({ slug, view }: { slug: string; view?: string }) {
             href={`/${slug}/`}
             className="outline-none after:absolute after:inset-0 after:rounded-[20px] focus-visible:after:shadow-[0_0_0_2px_rgba(255,255,255,0.5)]"
           >
-            {part.name}
+            {PARTS[slug].name}
           </SiteLink>
         </h2>
         <span className="flex-shrink-0 text-xs text-faint">{SHELF_OF[slug]}</span>

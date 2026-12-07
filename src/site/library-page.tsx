@@ -1,22 +1,20 @@
 'use client';
 
-import { useEffect, useId, useMemo, useRef, useState, type SVGProps } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 
 import { buttonLook, ClearMirror, useClearMirror } from '@/parts/kit/ui';
 
 import { FlowCard } from './flow-card';
+import { CloseIcon, SearchIcon } from './glyphs';
 import { FLOWS } from './flows';
 import { PART_ORDER, PartCard, SHELF_OF } from './part-card';
 import { PART_COPY } from './part-copy';
 import { PARTS } from './parts';
-import { buildIndex, search, termsOf } from './search';
+import { buildIndex, search, termsOf, TRY } from './search';
 import { Segmented, tabId } from './segmented';
 import { SHELVES } from './shelves';
 
 const ALL = 'All';
-
-/** What the empty search offers instead: words that each find a good handful. */
-const TRY = ['Approval', 'Streaming', 'Voice'];
 
 const INDEX = buildIndex([
   ...FLOWS.map((flow) => ({ slug: flow.slug, name: flow.name, shelf: 'Flow', blurb: flow.blurb, detail: flow.nav })),
@@ -31,34 +29,6 @@ const INDEX = buildIndex([
     };
   }),
 ]);
-
-function SearchIcon(props: SVGProps<SVGSVGElement>) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden {...props}>
-      <path
-        fillRule="evenodd"
-        d="M10.5 3.25A7.25 7.25 0 1 1 10.5 17.75A7.25 7.25 0 1 1 10.5 3.25ZM10.5 6.5A4 4 0 1 0 10.5 14.5A4 4 0 1 0 10.5 6.5Z"
-      />
-      <path d="M16.1 16.1L20.5 20.5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function CloseIcon(props: SVGProps<SVGSVGElement>) {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      aria-hidden
-      {...props}
-    >
-      <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" />
-    </svg>
-  );
-}
 
 export function LibraryPage() {
   const [shelf, setShelf] = useState(ALL);
@@ -99,13 +69,11 @@ export function LibraryPage() {
     if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url);
   }, [typed]);
 
-  // "/" or ⌘K from anywhere on the page goes to the search.
+  // "/" from anywhere on the page goes to this search. ⌘K opens the site's own, as on every page.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if ((event.target as HTMLElement).closest('input, textarea, select, [contenteditable="true"]')) return;
-      const slash = event.key === '/' && !event.metaKey && !event.ctrlKey && !event.altKey;
-      const k = event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey);
-      if (!slash && !k) return;
+      if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return;
       event.preventDefault();
       field.current?.focus();
       field.current?.select();
@@ -148,6 +116,7 @@ export function LibraryPage() {
           }}
           placeholder="Search parts: voice, approval, undo…"
           aria-label="Search parts"
+          data-page-search
           autoComplete="off"
           spellCheck={false}
           className="site-search-input"

@@ -1,4 +1,4 @@
-/** The search on the Parts page: plain words in, parts and flows out, best first. Runs in the browser on every key. */
+/** The site's search, on the Parts page and over every page: plain words in, parts, flows and pages out, best first. Runs in the browser on every key. */
 
 export interface SearchDoc {
   slug: string;
@@ -15,6 +15,9 @@ export interface SearchHit {
   matched: number;
   score: number;
 }
+
+/** What an empty search offers instead: words that each find a good handful. */
+export const TRY = ['Approval', 'Streaming', 'Voice'];
 
 /** Words that mean the same thing here. A typed word that starts any of them also finds the others. */
 const GROUPS = [

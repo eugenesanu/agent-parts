@@ -39,6 +39,8 @@ export interface PromptBoxProps {
   attachments?: Attachment[];
   /** Called by the plus button. Open your file picker here. Leave out and the button is not drawn. */
   onAttach?: () => void;
+  /** Your own controls in the bar, after the plus: an agent picker, a mode switch. */
+  tools?: ReactNode;
   onRemove?: (id: string) => void;
   /** Called with the text. While `running` is true, put it in `queued` instead of sending it. */
   onSend?: (text: string) => void;
@@ -79,6 +81,7 @@ export function PromptBox({
   stopStyle = 'beside',
   attachments = [],
   onAttach,
+  tools,
   onRemove,
   onSend,
   onStop,
@@ -179,7 +182,7 @@ export function PromptBox({
 
   // A click on the box's own surface, not on a button in it, goes to the text.
   const onBoxClick = (event: MouseEvent<HTMLDivElement>) => {
-    if (!(event.target as HTMLElement).closest('button, textarea')) field.current?.focus();
+    if (!(event.target as HTMLElement).closest('button, textarea, .pb-tools')) field.current?.focus();
   };
 
   return (
@@ -271,6 +274,7 @@ export function PromptBox({
               <Plus />
             </button>
           )}
+          {tools && <span className="pb-tools">{tools}</span>}
           <span className="pb-space" />
           {/* The shortcut, once there is something to send. The button's own label already says it to a screen reader. */}
           <span className="pb-hint" data-on={ready} data-free={beside && !running} aria-hidden>

@@ -99,6 +99,12 @@
 .pb-space {
   flex: 1;
 }
+.pb-tools {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  cursor: default;
+}
 
 /* The shortcut. Once there is something to send it comes out from behind the button, small at first,
    and settles close beside it. With nothing to send it goes back in. It is a reading, not a key: no fill, no edge. */

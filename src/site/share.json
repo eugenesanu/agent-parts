@@ -99,6 +99,10 @@
     "name": "File made",
     "blurb": "The agent made a file and hands it over. The card says what the file is and what is in it before anyone opens it: its sheets by name and their first rows, with a preview that opens in place."
   },
+  "files-edited": {
+    "name": "Files edited",
+    "blurb": "What the agent just wrote, file by file: how many lines each one gained and lost, its lines one press away, and a way to put back one file or all of them."
+  },
   "fill-from-a-file": {
     "name": "Fill from a file",
     "blurb": "Drop a file on a form and the agent fills it in. Every value points at the words it came from, and what it could not find or is unsure of waits for you."

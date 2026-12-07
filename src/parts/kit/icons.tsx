@@ -50,6 +50,24 @@ export function DocIcon(props: IconProps) {
   );
 }
 
+/** A page of code: the page, with a pair of angle brackets cut out of it. */
+export function CodeFileIcon(props: IconProps) {
+  return (
+    <Filled
+      {...props}
+      cuts={
+        <>
+          <path d="M10.5 12.25L8.5 14.75L10.5 17.25" />
+          <path d="M14 12.25L16 14.75L14 17.25" />
+        </>
+      }
+    >
+      <path d="M7.5 2H12.5V6.5A2.5 2.5 0 0 0 15 9H19.5V19.5A2.5 2.5 0 0 1 17 22H7.5A2.5 2.5 0 0 1 5 19.5V4.5A2.5 2.5 0 0 1 7.5 2Z" />
+      <path d="M14 2.6L18.9 7.5H15A1 1 0 0 1 14 6.5Z" />
+    </Filled>
+  );
+}
+
 export function FolderIcon(props: IconProps) {
   return (
     <Filled {...props}>

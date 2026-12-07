@@ -88,6 +88,7 @@ export const SHELVES: Shelf[] = [
       { name: 'Generated images', slug: 'generated-images' },
       { name: 'File made', slug: 'file-made' },
       { name: 'Code change', slug: 'code-change' },
+      { name: 'Files edited', slug: 'files-edited' },
       { name: 'Map and places', slug: 'map-and-places' },
       { name: 'Scheduled task', slug: 'scheduled-task' },
     ],

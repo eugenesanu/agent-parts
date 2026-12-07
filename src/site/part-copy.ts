@@ -977,13 +977,30 @@ export const PART_COPY: Record<string, PartCopy> = {
     does: [
       'Names the change and where it would be written: “Round VAT on each line”, “billing-api · main”.',
       'Shows each file it touches as a tab with how many lines it gains and loses, “invoice.ts +6 −2”; a raised thumb slides to the file shown, and the box eases to that file’s height.',
-      'Draws the diff in grey, never red and green, which mean failed and done in this kit: lines taken out are soft with a “−”, lines added are white with a “+” on a faint wash, and the lines kept sit between the two.',
+      'Draws the diff in green and red: lines added are white with a green “+” on a faint green wash, lines taken out are struck through with a red “−” on a faint red one, and the lines kept sit soft between the two.',
       'Folds the lines the change leaves alone into one row, “12 unchanged lines”, that opens them in place; its chevron points down and flips.',
       'Long lines wrap under themselves instead of running off the edge, so every character of the change stays in view on a phone.',
       'The white key says how many files it writes, “Apply 2 files”, says “Applying…” while it writes them, and never greys.',
       'Applied, the keys give way to a green check, “Applied”, the files by name, and Undo.',
       'If a file changed since the diff was written, nothing is written: a red “!” says which file, with one white key, “Show the new file”.',
       'A screen reader hears “Added:” or “Removed:” before each changed line, and each change of the card once.',
+    ],
+  },
+  'files-edited': {
+    blurb:
+      'What the agent just wrote, file by file: how many lines each one gained and lost, its lines one press away, and a way to put back one file or all of them.',
+    note: 'You may have seen an older form of this in Claude Code. I reworked it to be easier to use: a file opens to its lines in place, one file can be put back without the rest, and a file the agent made says so.',
+    useWhen:
+      'An agent writes to files on its own (code, config, notes) and the person should see what landed, read any of it in place, and take back what they do not want.',
+    does: [
+      'Counts the files while the agent writes them, “Editing 3 files”: the file in hand turns and its counts tick up. Done, the title says “Edited 4 files”.',
+      'Gives each file one row: a mark for code or text, its name, its folder in faint, and what it gained and lost in two columns that line up down the list, “+6 −1”.',
+      'Says “New” for a file the agent made, where the lines taken out would be.',
+      'Opens a file’s lines under its row, one file at a time: lines added on a green wash, lines taken out struck through on a red one, and the lines left alone folded behind “Show 2 unchanged lines”.',
+      'Under the lines, “Undo this file” puts back that file alone: its mark turns while it goes back, then its row folds away, the title counts one less, and one line under the list says what is back, with Redo.',
+      '“Undo all” stays pinned to the end of the head. With every file back the card says so, and the same key turns into Redo.',
+      'Undo and Redo take a moment, and the card shows the work file by file: the file in work turns, the marks of the files waiting their turn stand back, the title shimmers and counts what is left, “Undoing 3 files”, and the head key holds a spinner until the last one is done.',
+      'A screen reader hears each file as it is written, and each undo and redo once as it starts and once as it ends, by name.',
     ],
   },
   'map-and-places': {

@@ -1,0 +1,82 @@
+/* The chat round the part: a question, the agent's line typed under it, then the files. */
+.fed {
+  /* The thread's rhythm: one gap between turns, a tight one inside a turn (the agent's line and its card). */
+  --fed-turn: 32px;
+  --fed-tight: 10px;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--fed-turn);
+  width: 100%;
+  max-width: 440px;
+  text-align: left;
+}
+/* Alone on a tile, the card draws at its own full width. */
+.fed[data-alone='true'] {
+  width: 440px;
+  max-width: none;
+}
+
+.fed-turn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fed-tight);
+}
+
+.fed-user {
+  align-self: flex-end;
+  max-width: 82%;
+  padding: 9px 14px;
+  border-radius: 18px 18px 6px 18px;
+  background: rgba(255, 255, 255, 0.09);
+  color: #f2f2f2;
+  font-size: 15px;
+  line-height: 22px;
+  overflow-wrap: break-word;
+  animation: fed-rise 420ms var(--kit-quint) backwards;
+}
+
+/* The agent's words are typed, with a caret. The words still to come are there unseen and hold their room. */
+.fed-say {
+  margin: 0;
+  color: #f2f2f2;
+  font-size: 15px;
+  line-height: 24px;
+}
+.fed-untyped {
+  opacity: 0;
+}
+.fed-caret {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 1.1em;
+  vertical-align: -0.18em;
+}
+.fed-caret::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 1px;
+  width: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+@keyframes fed-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.fed[data-still='true'] * {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fed * {
+    animation-duration: 1ms !important;
+  }
+}

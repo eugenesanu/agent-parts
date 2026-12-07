@@ -220,6 +220,9 @@ const FileMadeDemo = dynamic(
 const CodeChangeDemo = dynamic(
   loader('code-change', () => import('@/parts/code-change/demo').then((mod) => mod.CodeChangeDemo)),
 );
+const FilesEditedDemo = dynamic(
+  loader('files-edited', () => import('@/parts/files-edited/demo').then((mod) => mod.FilesEditedDemo)),
+);
 const MapPlacesDemo = dynamic(
   loader('map-and-places', () => import('@/parts/map-places/demo').then((mod) => mod.MapPlacesDemo)),
 );
@@ -1220,6 +1223,22 @@ export const PARTS: Record<string, Part> = {
     autos: ['apply', 'review'],
     stage: 720,
     tile: { view: 'proposed', auto: 'review', variant: 'card', top: true, scale: 0.84, wide: 440 },
+  },
+  'files-edited': {
+    name: 'Files edited',
+    Demo: FilesEditedDemo,
+    states: [
+      { id: 'writing', label: 'Writing' },
+      { id: 'done', label: 'Edited' },
+      { id: 'open', label: 'One open' },
+      { id: 'one-back', label: 'One undone' },
+      { id: 'undoing', label: 'Undoing' },
+      { id: 'undone', label: 'All undone' },
+      { id: 'redoing', label: 'Redoing' },
+    ],
+    autos: ['write', 'open', 'undo'],
+    stage: 720,
+    tile: { view: 'done', auto: 'undo', variant: 'card', top: true, scale: 0.84, wide: 440 },
   },
   'map-and-places': {
     name: 'Map and places',

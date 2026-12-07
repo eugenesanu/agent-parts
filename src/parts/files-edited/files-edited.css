@@ -1,0 +1,657 @@
+/* What an agent just wrote: its files, each with what it gained and lost, the lines one press away, and a way back. */
+
+.fe {
+  --fe-surface: #1b1b1b;
+  --fe-text: #f2f2f2;
+  --fe-soft: rgba(214, 214, 214, 0.62);
+  --fe-faint: rgba(255, 255, 255, 0.5);
+  --fe-green: #6ee7a0;
+  --fe-red: #ff8a7e;
+  /* The diff's ground. Solid, so a line's wash reads the same on every row. */
+  --fe-code: #161616;
+  /* A line the change left alone: between what went (faint) and what came (the text colour). */
+  --fe-kept: rgba(242, 242, 242, 0.66);
+  --fe-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  --fe-lineh: 20px;
+  /* What arrives or settles: fast off the mark, then a long soft landing. */
+  --fe-out: var(--kit-quint);
+  /* Room that opens or closes. */
+  --fe-drawer: var(--kit-drawer);
+
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  padding: 20px;
+  box-sizing: border-box;
+  border-radius: 20px;
+  background: var(--fe-surface);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  color: var(--fe-text);
+  font-size: 14px;
+  line-height: 20px;
+  text-align: left;
+  /* The layout answers the card's own width, not the window's. */
+  container-type: inline-size;
+  animation: fe-in 460ms var(--fe-out) backwards;
+}
+
+/* Head: how many files, what they gained and lost, and the one key ------------------------------------------------ */
+
+.fe-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.fe-said {
+  flex: 1;
+  min-width: 0;
+  outline: none;
+}
+.fe-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 24px;
+  white-space: nowrap;
+}
+/* While files are written, put back or written again, a soft band of light crosses the title. */
+.fe-title[data-shine='true'] {
+  /* As wide as its words, so the band spends its whole run on them. */
+  width: fit-content;
+  max-width: 100%;
+  background-image: linear-gradient(100deg, var(--fe-soft) 36%, #fff 50%, var(--fe-soft) 64%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: fe-shimmer 2200ms linear infinite;
+}
+/* A picture, or no motion wanted: the title stands in its own colour. */
+.fe[data-still='true'] .fe-title[data-shine='true'] {
+  background: none;
+  color: var(--fe-text);
+}
+@media (prefers-reduced-motion: reduce) {
+  .fe-title[data-shine='true'] {
+    background: none;
+    color: var(--fe-text);
+  }
+}
+.fe-title .kit-roll {
+  vertical-align: top;
+}
+.fe-detail {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  margin-top: 2px;
+  color: var(--fe-soft);
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.fe-totals {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 6px;
+  font-weight: 500;
+}
+.fe-where {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Counts in the diff's own green and red. A zero says nothing changed that way, so it steps back to faint. */
+.fe [data-kind='added'] {
+  color: var(--fe-green);
+}
+.fe [data-kind='removed'] {
+  color: var(--fe-red);
+}
+.fe [data-kind][data-zero='true'],
+.fe .fe-count[data-kind='made'] {
+  color: var(--fe-faint);
+}
+
+/* Pinned to the head's end, so it never moves when the title changes. It comes in once the agent has finished. */
+.fe-head-key {
+  flex-shrink: 0;
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease;
+}
+.fe-head-key[data-shown='true'] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 320ms var(--fe-out),
+    transform 440ms var(--fe-out);
+}
+
+/* The files ------------------------------------------------------------------------------------------------------- */
+
+/* The list reaches 10px past the words on each side, so a row's lit slab has room round its words. */
+.fe-list {
+  margin: 12px -10px 0;
+  padding: 0;
+  list-style: none;
+  transition: margin-top 440ms var(--fe-drawer);
+}
+/* Every file put back: the gap over the list folds away with the rows, so the card's padding stays even. */
+.fe[data-state='undone'] .fe-list {
+  margin-top: 0;
+  transition-duration: 320ms;
+}
+
+/* A file put back folds away; one that arrives rises in. */
+.fe-item {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 440ms var(--fe-drawer);
+  animation: fe-in 380ms var(--fe-out) calc(var(--fe-i, 0) * 50ms + 90ms) backwards;
+}
+.fe-item[data-back='true'] {
+  grid-template-rows: 0fr;
+  transition-duration: 320ms;
+}
+.fe-item-in {
+  min-height: 0;
+  margin: 0 -6px;
+  padding: 0 6px;
+  overflow: hidden;
+  transition: opacity 320ms var(--fe-out) 70ms;
+}
+.fe-item[data-back='true'] > .fe-item-in {
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+
+/* One row per file: its mark, its name and folder, what it gained, what it lost, and a chevron that opens its lines. */
+.fe-row {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto auto 16px;
+  align-items: center;
+  column-gap: 12px;
+  width: 100%;
+  min-height: 40px;
+  margin: 1px 0;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--fe-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    transform var(--kit-press-time) ease-out;
+}
+/* The row being read stays lit a little. */
+.fe-row[data-open='true'] {
+  background-color: rgba(255, 255, 255, 0.04);
+}
+.fe-row:active {
+  --kit-press-time: 75ms;
+  transform: var(--kit-press-row);
+}
+.fe-row:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: -2px;
+}
+
+.fe-mark {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  color: var(--fe-soft);
+  transition:
+    color var(--kit-hover) ease,
+    opacity 250ms ease,
+    transform 250ms var(--fe-drawer);
+}
+.fe-mark svg {
+  width: 18px;
+  height: 18px;
+}
+.fe-mark[data-busy='true'] {
+  color: var(--fe-text);
+}
+.fe-mark[data-busy='true'] svg {
+  width: 16px;
+  height: 16px;
+}
+/* A file waiting its turn to be put back or written again: its mark stands back until the app is on it. Its words
+   stay readable. */
+.fe-row[data-work='next'] .fe-mark {
+  opacity: 0.4;
+}
+
+/* The name first; the folder after it gives way first when room runs short. */
+.fe-name {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.fe-file {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+.fe-folder {
+  flex: 0 100 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--fe-faint);
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+}
+
+/* Each column of counts is as wide as its widest entry (measured by the part), so the figures line up down the list. */
+.fe-count {
+  min-width: var(--fe-col-0, 3ch);
+  font-size: 12.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 18px;
+  text-align: right;
+}
+/* What a file lost sits close after what it gained, as in the head, and reads from the left, so a wider entry in its
+   column ("New") never pushes the pair apart. */
+.fe-count + .fe-count {
+  min-width: var(--fe-col-1, 3ch);
+  margin-left: -6px;
+  text-align: left;
+}
+.fe-count-in {
+  display: inline-block;
+}
+
+.fe-chevron {
+  width: 16px;
+  height: 16px;
+  color: var(--fe-soft);
+  transition:
+    color var(--kit-hover) ease,
+    transform 320ms var(--fe-drawer);
+}
+.fe-row[aria-expanded='true'] .fe-chevron {
+  color: var(--fe-text);
+  transform: rotate(180deg);
+}
+
+/* Under the pointer a row lights, its mark grows a touch and its chevron leans the way it opens. */
+@media (hover: hover) {
+  .fe-row:hover {
+    background-color: rgba(255, 255, 255, 0.06);
+  }
+  .fe-row:hover .fe-mark,
+  .fe-row:hover .fe-chevron {
+    color: var(--fe-text);
+  }
+  .fe-row:hover .fe-mark {
+    transform: scale(1.08);
+  }
+  .fe-row[aria-expanded='false']:hover .fe-chevron {
+    transform: translateY(1.5px);
+  }
+  .fe-row[aria-expanded='true']:hover .fe-chevron {
+    transform: rotate(180deg) translateY(1.5px);
+  }
+}
+
+/* A file's lines, under its row ---------------------------------------------------------------------------------- */
+
+.fe-open {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--fe-drawer);
+}
+.fe-open[data-open='true'] {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+/* Leaving, the content fades in 140ms while the room closes in 320ms, so it is gone before its room is. */
+.fe-open-in {
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+.fe-open[data-open='true'] > .fe-open-in {
+  opacity: 1;
+  transition: opacity 320ms var(--fe-out) 70ms;
+}
+
+/* The box sits under the row's words, from the mark's column to the chevron's. */
+.fe-diff {
+  /* The number column fits the file's longest number. */
+  --fe-num: calc(var(--fe-digits, 2) * 7.4px + 18px);
+  --fe-sign-w: 16px;
+
+  position: relative;
+  margin: 4px 10px 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--fe-code);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+/* A long file scrolls inside the box. */
+.fe-diff-scroll {
+  max-height: 360px;
+  padding: 6px 0;
+  overflow-y: auto;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+  scrollbar-width: thin;
+}
+/* The foot fades only while there is more below. Inset 1px, so the box keeps its edge. */
+.fe-diff::after {
+  content: '';
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  left: 1px;
+  height: 36px;
+  border-radius: 0 0 11px 11px;
+  background: linear-gradient(to bottom, transparent, var(--fe-code));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+.fe-diff[data-more='true']::after {
+  opacity: 1;
+}
+
+.fe-line {
+  display: grid;
+  grid-template-columns: var(--fe-num) var(--fe-sign-w) minmax(0, 1fr);
+  min-height: var(--fe-lineh);
+  padding-right: 10px;
+  color: var(--fe-kept);
+  font-family: var(--fe-mono);
+  font-size: 12px;
+  line-height: var(--fe-lineh);
+}
+.fe-num {
+  padding-right: 8px;
+  color: var(--fe-faint);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  user-select: none;
+}
+.fe-sign {
+  color: var(--fe-faint);
+  text-align: center;
+  user-select: none;
+}
+/* A long line wraps under itself rather than hiding off the edge, two characters in from where its code starts. */
+.fe-text {
+  min-width: 0;
+  padding-left: calc((var(--fe-lead, 0) + 2) * 1ch);
+  text-indent: calc((var(--fe-lead, 0) + 2) * -1ch);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* What came is the text colour on a faint green wash with a green edge; what went is struck through on a red one. The
+   washes are solid, mixed onto the diff's ground, so the code on them keeps its contrast. */
+.fe-line[data-kind='added'] {
+  background: color-mix(in srgb, var(--fe-green) 8%, var(--fe-code));
+  box-shadow: inset 2px 0 0 var(--fe-green);
+  color: var(--fe-text);
+}
+.fe-line[data-kind='added'] .fe-sign {
+  color: var(--fe-green);
+}
+.fe-line[data-kind='added'] .fe-num {
+  color: color-mix(in srgb, var(--fe-green) 88%, var(--fe-code));
+}
+.fe-line[data-kind='removed'] {
+  background: color-mix(in srgb, var(--fe-red) 8%, var(--fe-code));
+  box-shadow: inset 2px 0 0 var(--fe-red);
+  color: rgba(242, 242, 242, 0.74);
+}
+.fe-line[data-kind='removed'] .fe-sign {
+  color: var(--fe-red);
+}
+/* Struck from the code's first character, never across its indent. */
+.fe-gone {
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--fe-red) 60%, transparent);
+  text-decoration-thickness: 1px;
+}
+
+/* Lines the change left alone, folded behind a small raised key where the code starts. Its chevron flips once open. */
+.fe-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  margin: 4px 0 4px calc(var(--fe-num) + var(--fe-sign-w));
+  padding: 0 10px 0 7px;
+  border: 0;
+  border-radius: 8px;
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 1px 2px rgba(0, 0, 0, 0.3);
+  color: var(--fe-text);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    transform var(--kit-press-time) ease-out;
+}
+.fe-more svg {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  color: var(--fe-soft);
+  transition: transform 320ms var(--fe-drawer);
+}
+.fe-more[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+@media (hover: hover) {
+  .fe-more:hover {
+    background-color: rgba(255, 255, 255, 0.13);
+  }
+  .fe-more[aria-expanded='false']:hover svg {
+    transform: translateY(1.5px);
+  }
+}
+.fe-more:active {
+  --kit-press-time: 75ms;
+  transform: var(--kit-press-chip);
+}
+.fe-more:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+.fe-lines {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--fe-drawer);
+}
+.fe-lines[data-open='true'] {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+.fe-lines-in {
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+.fe-lines[data-open='true'] > .fe-lines-in {
+  opacity: 1;
+  transition: opacity 320ms var(--fe-out) 70ms;
+}
+
+/* One key under the lines puts this file back. The room under it keeps its shadow and focus ring inside the fold. */
+.fe-file-keys {
+  display: flex;
+  gap: 8px;
+  padding: 10px 10px 8px;
+}
+
+/* Files put back --------------------------------------------------------------------------------------------------- */
+
+.fe-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--fe-drawer);
+}
+.fe-fold[data-open='true'] {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+.fe-fold-in {
+  min-height: 0;
+  margin: 0 -6px;
+  padding: 0 6px;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease;
+}
+.fe-fold[data-open='true'] > .fe-fold-in {
+  padding-bottom: 6px;
+  margin-bottom: -6px;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 320ms var(--fe-out) 70ms,
+    transform 440ms var(--fe-out) 70ms;
+}
+
+/* One line under the list, with Redo at its end. A hairline sets it apart from the files. */
+.fe-back {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 12px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+.fe-back-said {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--fe-soft);
+  font-size: 13px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  outline: none;
+}
+
+/* Words that change: a new React key replays this. */
+.fe-swap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  animation: fe-swap 320ms var(--fe-out) backwards;
+}
+.fe-title > .fe-swap {
+  display: inline;
+}
+/* The head key's words sit in a face of their own, so its icon still answers the pointer. */
+@media (hover: hover) and (pointer: fine) {
+  .fe-head-key .kit-button:not([aria-disabled='true']):hover .fe-swap > svg {
+    transform: var(--kit-icon-go);
+  }
+}
+
+.fe-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A narrow card: the folders go, and the code steps down a half size. */
+@container (max-width: 340px) {
+  .fe-folder {
+    display: none;
+  }
+  .fe-diff {
+    --fe-num: calc(var(--fe-digits, 2) * 7px + 14px);
+    --fe-sign-w: 14px;
+  }
+  .fe-line {
+    padding-right: 8px;
+    font-size: 11.5px;
+  }
+}
+/* Very narrow: the place under the title gives way to the counts. */
+@container (max-width: 280px) {
+  .fe-where {
+    display: none;
+  }
+}
+
+@keyframes fe-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes fe-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+@keyframes fe-swap {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+
+/* A picture: no motion. */
+.fe[data-still='true'],
+.fe[data-still='true'] *,
+.fe[data-still='true'] *::before,
+.fe[data-still='true'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fe,
+  .fe *,
+  .fe *::before,
+  .fe *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}

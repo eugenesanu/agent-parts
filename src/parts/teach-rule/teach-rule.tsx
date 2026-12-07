@@ -29,6 +29,11 @@ export interface TeachRuleProps {
   scopes: RuleScope[];
   scope: string;
   onScopeChange: (id: string) => void;
+  /**
+   * The saved rule as one line in what the agent now does, its reach folded in: "Greets all customers by first name".
+   * Leave out to show the rule as written, with its reach on a line under it.
+   */
+  summary?: string;
   state: RuleState;
   onSave?: () => void;
   onDismiss?: () => void;
@@ -72,6 +77,7 @@ export function TeachRule({
   scopes,
   scope,
   onScopeChange,
+  summary,
   state,
   onSave,
   onDismiss,
@@ -108,8 +114,8 @@ export function TeachRule({
   };
 
   const headTitle = asking ? words.title : state === 'saved' ? words.saved : words.dismissed;
-  const headDetail = asking ? words.ask : state === 'saved' ? rule.trim() : words.dismissedDetail;
-  const reach = state === 'saved' ? scopes[picked]?.label : undefined;
+  const headDetail = asking ? words.ask : state === 'saved' ? summary || rule.trim() : words.dismissedDetail;
+  const reach = state === 'saved' && !summary ? scopes[picked]?.label : undefined;
   const back = state === 'saved' ? onUndo : onReopen;
 
   return (

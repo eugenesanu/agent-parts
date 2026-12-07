@@ -105,6 +105,14 @@
 .al-mark[data-kind='done'] {
   background-color: color-mix(in srgb, var(--al-green) 13%, transparent);
 }
+/* Settled, the mark stands level with the middle of all the words beside it, the outcome's lines too, so the card sits
+   even: each outcome line is 22px, so the mark moves down half that per line. */
+.al-mark {
+  transform: translateY(calc(var(--al-lines, 0) * 11px));
+  transition:
+    background-color 400ms ease,
+    transform 440ms var(--al-drawer);
+}
 .al-mark[data-kind='done'] .al-bang {
   opacity: 0;
   transform: scale(0.6);

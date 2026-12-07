@@ -46,15 +46,27 @@ interface Frame {
   next: string[];
   /** How much of the agent's answer to Edit is out. */
   reply: number;
+  /** The facts open under Details, once scheduled. */
+  details: boolean;
 }
 
-const START: Frame = { out: 0, card: false, state: 'confirm', on: true, run: null, next: SOON, reply: 0 };
+const START: Frame = {
+  out: 0,
+  card: false,
+  state: 'confirm',
+  on: true,
+  run: null,
+  next: SOON,
+  reply: 0,
+  details: false,
+};
 const WHOLE: Frame = { ...START, out: LINE.length, card: true };
 const LIVE: Frame = { ...WHOLE, state: 'live' };
 
 const STATES: Record<string, Frame> = {
   confirm: WHOLE,
   scheduled: LIVE,
+  details: { ...LIVE, details: true },
   ran: { ...LIVE, run: { state: 'ran', when: 'Mon 2 Mar', result: '14 invoices' }, next: LATER },
   paused: { ...LIVE, on: false },
   failed: { ...LIVE, run: { state: 'failed', reason: 'Billing didn’t answer' }, next: LATER },
@@ -196,6 +208,8 @@ export function ScheduledTaskDemo({
               );
             }}
             onEdit={reply}
+            details={frame.details}
+            onDetailsChange={(details) => put({ ...now.current, details })}
             still={still}
           />
         )}

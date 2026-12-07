@@ -263,6 +263,24 @@
 .fl-icon:active {
   transform: var(--kit-press-icon);
 }
+.fl-icon[data-gone='true'] {
+  visibility: hidden;
+  opacity: 0;
+  transform: scale(0.8);
+  pointer-events: none;
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease,
+    visibility 0s 160ms;
+}
+.fl-icon[data-gone='false'] {
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    opacity 200ms ease,
+    transform 240ms var(--fl-out),
+    visibility 0s;
+}
 .fl-icon:focus-visible {
   outline: 2px solid rgba(255, 255, 255, 0.5);
   outline-offset: -2px;

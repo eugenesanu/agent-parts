@@ -21,7 +21,7 @@ export interface SideOption {
 export interface SideFact {
   /** "Arrives". */
   label: string;
-  /** The options that do best on this row: their value is drawn white, the rest soft. */
+  /** The options that do best on this row: their value is drawn green, the rest soft. */
   best?: string[];
 }
 
@@ -62,7 +62,7 @@ const WORDS = {
   changeLabel: (name: string) => `${name} is picked. Change`,
   /** What pressing Change does, as its hover name. */
   back: (count: number) => `Back to all ${COUNT[count] ?? count}`,
-  /** Said after a value that is the best in its row, so the white of it is not the only sign. */
+  /** Said after a value that is the best in its row, so the green of it is not the only sign. */
   best: 'best',
   /** Read once when the pick is made or taken back. */
   picked: (name: string, next: string) => `${name} picked. ${next}`,
@@ -146,6 +146,7 @@ export function SideOptions({
               aria-hidden
               className="op-lit"
               data-on={!picked && lit === option.id}
+              data-rest={!picked && !lit && option.id === suggested}
               style={{ '--op-c': index + 2, '--op-rows': rows } as CSSProperties}
             />
           ))}

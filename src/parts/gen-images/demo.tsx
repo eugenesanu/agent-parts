@@ -2,12 +2,20 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { GenImages, type GenImage, type GenStrength, type GenVariation, type GenView } from './gen-images';
+import {
+  GenImages,
+  type GenImage,
+  type GenMaking,
+  type GenStrength,
+  type GenVariation,
+  type GenView,
+} from './gen-images';
 import { INK, PAPER, Poster, type PosterSpec } from './posters';
 
 import './demo.css';
 
 const QUESTION = 'Make a riso poster for our open day.';
+const MAKINGS: GenMaking[] = ['dots', 'steps', 'top', 'glow'];
 const LINE = 'Here are four takes. Use one, or vary it.';
 
 interface Made {
@@ -175,12 +183,13 @@ export function GenImagesDemo({
   nonce: number;
   /** "make" makes the four; "vary" varies one and uses a variation; "compare" puts two under one line. */
   auto?: string;
-  /** "card" draws the card alone, with no chat round it. */
+  /** "card" draws the card alone, with no chat round it. "dots", "steps", "top" or "glow" picks how images are made. */
   variant?: string;
   /** True when the state came from ?state=: draw it with no motion, for a picture. A state picked on the stage stays alive. */
   frozen?: boolean;
 }) {
   const alone = variant === 'card';
+  const making = MAKINGS.find((item) => item === variant) ?? 'dots';
   const state = STATES[view] ?? null;
   // Alone on a tile, a film that is about the images already made starts with them made.
   const madeAlready = alone && (auto === 'vary' || auto === 'compare');
@@ -317,6 +326,7 @@ export function GenImagesDemo({
           <GenImages
             title="Open day poster"
             detail="Riso print, 1080 × 1080"
+            making={making}
             images={images}
             view={frame.view}
             picked={frame.picked}

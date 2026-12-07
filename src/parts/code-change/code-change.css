@@ -124,15 +124,23 @@
 .cd-tab[aria-pressed='true'] {
   color: var(--cd-text);
 }
-/* How many lines each file gains and loses. In grey like the lines themselves: no green, no red. */
+/* How many lines each file gains and loses, in the diff's own green and red. The file not shown goes quieter. */
 .cd-count {
-  color: var(--cd-faint);
   font-size: 12px;
   font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
-.cd-tab[aria-pressed='true'] .cd-count {
-  color: var(--cd-soft);
+.cd-count [data-kind='added'] {
+  color: color-mix(in srgb, var(--cd-green) 72%, var(--cd-surface));
+}
+.cd-count [data-kind='removed'] {
+  color: color-mix(in srgb, var(--cd-red) 72%, var(--cd-surface));
+}
+.cd-tab[aria-pressed='true'] .cd-count [data-kind='added'] {
+  color: var(--cd-green);
+}
+.cd-tab[aria-pressed='true'] .cd-count [data-kind='removed'] {
+  color: var(--cd-red);
 }
 @media (hover: hover) {
   .cd-tab[aria-pressed='false']:hover {
@@ -145,9 +153,10 @@
   border-radius: 10px;
 }
 
-/* The lines. Red and green mean failed and done everywhere in this kit, so the diff uses neither: what comes is white,
-   with a "+" and a white edge at its left; what goes is faint and struck through, with a "−"; what stays sits soft
-   between them, so the eye lands on the change. Nothing here takes a fill but what can be pressed. */
+/* The lines. What comes is green: a green "+", a green edge at its left and a faint green wash, its code in the text
+   colour. What goes is red: a red "−", a red edge and a faint red wash, its code faint and struck through in red. What
+   stays sits soft between them, with no wash, so the eye lands on the change. The washes are solid, mixed onto the
+   diff's ground, so the code on them keeps its contrast. */
 
 /* As tall as the file shown. Switching files eases its grid row from one height to the other (played from the script). */
 .cd-view {
@@ -203,23 +212,28 @@
   overflow-wrap: anywhere;
 }
 .cd-row[data-kind='added'] {
-  box-shadow: inset 2px 0 0 rgba(255, 255, 255, 0.85);
+  background: color-mix(in srgb, var(--cd-green) 8%, var(--cd-code));
+  box-shadow: inset 2px 0 0 var(--cd-green);
   color: var(--cd-text);
 }
 .cd-row[data-kind='added'] .cd-sign {
-  color: var(--cd-text);
+  color: var(--cd-green);
 }
 .cd-row[data-kind='added'] .cd-num {
-  color: var(--cd-kept);
+  color: color-mix(in srgb, var(--cd-green) 88%, var(--cd-code));
 }
-.cd-row[data-kind='removed'],
+.cd-row[data-kind='removed'] {
+  background: color-mix(in srgb, var(--cd-red) 8%, var(--cd-code));
+  box-shadow: inset 2px 0 0 var(--cd-red);
+  color: rgba(242, 242, 242, 0.74);
+}
 .cd-row[data-kind='removed'] .cd-sign {
-  color: var(--cd-faint);
+  color: var(--cd-red);
 }
 /* Struck from the code's first character, never across its indent. */
 .cd-gone {
   text-decoration: line-through;
-  text-decoration-color: rgba(255, 255, 255, 0.28);
+  text-decoration-color: color-mix(in srgb, var(--cd-red) 60%, transparent);
   text-decoration-thickness: 1px;
 }
 

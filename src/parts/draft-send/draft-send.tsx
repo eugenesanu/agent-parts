@@ -632,12 +632,18 @@ export function DraftSend({
       <div className="ds-foot ds-fill" style={fill(4)} data-zone="foot">
         {keys ? (
           <div className="ds-keys">
-            <button type="button" className="ds-key" onClick={copy}>
-              <span className="ds-glyphs">
-                <Copy className="ds-glyph" data-on={!copied} aria-hidden />
-                <Check className="ds-glyph ds-done" data-on={copied} aria-hidden />
+            <button type="button" className="ds-key" data-copied={copied} onClick={copy}>
+              {/* Both faces share one spot: the icon and the words change together, and the key keeps its width. */}
+              <span className="ds-faces">
+                <span className="ds-face" data-on={!copied} aria-hidden={copied || undefined}>
+                  <Copy aria-hidden />
+                  {words.copy}
+                </span>
+                <span className="ds-face ds-done" data-on={copied} aria-hidden={!copied || undefined}>
+                  <Check aria-hidden />
+                  {words.copied}
+                </span>
               </span>
-              {words.copy}
             </button>
             {/* Once pressed, the key says the email is going, and stays white: it is not switched off. */}
             <button

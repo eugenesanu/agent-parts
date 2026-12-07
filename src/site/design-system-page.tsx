@@ -371,7 +371,7 @@ export function DesignSystemPage() {
 
       <Piece
         title="Fields"
-        use="A label over the field, with Optional at its right when it may be left empty. A hint goes under the label or under the field. An error takes the hint’s place below and turns the edge amber."
+        use="A label over the field, with “(optional)” right after it when it may be left empty. A hint goes under the label or under the field. An error takes the hint’s place below and turns the edge amber."
         name="<Field label optional hint hintPosition error>"
       >
         <Stage className="!grid !items-start gap-6 sm:grid-cols-2">

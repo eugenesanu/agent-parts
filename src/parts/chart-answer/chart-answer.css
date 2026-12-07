@@ -179,7 +179,8 @@
 .ca-col[data-active='true']::before {
   opacity: 1;
 }
-/* A bar carries its tone as its colour, so the plain ones and the striped one change together. */
+/* A bar carries its tone as its colour, so the plain ones and the striped one change together.
+   Every tone is solid, mixed onto the card, so the scale's lines never show through a bar. */
 .ca-bar {
   position: relative;
   width: 100%;
@@ -188,24 +189,24 @@
   min-height: 2px;
   border-radius: 5px 5px 0 0;
   background: currentColor;
-  color: rgba(255, 255, 255, 0.2);
+  color: color-mix(in srgb, #fff 20%, var(--ca-surface));
   transform-origin: center bottom;
   transition: color var(--kit-hover) ease;
   animation: ca-grow 640ms var(--ca-out) calc(140ms + var(--ca-i) * 28ms) backwards;
 }
 .ca-col[data-partial='true'] .ca-bar {
-  background: repeating-linear-gradient(135deg, currentColor 0 1.5px, transparent 1.5px 5px);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 55%, transparent);
+  background: repeating-linear-gradient(135deg, currentColor 0 1.5px, var(--ca-surface) 1.5px 5px);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 55%, var(--ca-surface));
 }
 /* What the answer is about is lit. While a bar is picked the others step back, so the picked one leads. */
 .ca-col[data-lit='true'] .ca-bar {
   color: #e6e6e6;
 }
 .ca-bars[data-picking='true'] .ca-bar {
-  color: rgba(255, 255, 255, 0.14);
+  color: color-mix(in srgb, #fff 14%, var(--ca-surface));
 }
 .ca-bars[data-picking='true'] .ca-col[data-lit='true'] .ca-bar {
-  color: rgba(255, 255, 255, 0.42);
+  color: color-mix(in srgb, #fff 42%, var(--ca-surface));
 }
 .ca-bars[data-picking='true'] .ca-col[data-active='true'] .ca-bar {
   color: #fff;

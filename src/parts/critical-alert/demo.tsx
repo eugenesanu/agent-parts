@@ -20,9 +20,9 @@ const CANCELLED_BY_NEXT: AlertOutcome = {
 };
 
 /** The clock, in seconds, and where it stands in a picture. A recording of the page runs a short one out. */
-const SECONDS = 15;
+const SECONDS = 30;
 const SHORT = 4;
-const STILL_AT = 11;
+const STILL_AT = 24;
 const HOLD_MS = 1200;
 /** When a recording presses the first key, and how long it rests before the next press. */
 const FIRST_AT = 2600;

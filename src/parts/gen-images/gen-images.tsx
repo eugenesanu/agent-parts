@@ -39,6 +39,13 @@ export interface GenVariation {
  */
 export type GenView = 'grid' | 'pairing' | 'compare' | 'picked' | 'used';
 export type GenStrength = 'subtle' | 'strong';
+/**
+ * How an image shows it is being made, and how it arrives. dots: a halftone screen while it works, then the picture
+ * shows through dots that grow until they close up. steps: a soft light while it works, then three rough looks, each
+ * sharper. top: a scan line while it works, then the picture comes down over a blurred first look. glow: soft clouds
+ * while it works, then the picture settles out of its own colours.
+ */
+export type GenMaking = 'dots' | 'steps' | 'top' | 'glow';
 
 export interface GenImagesProps {
   /** What was made: "Open day poster". */
@@ -62,6 +69,8 @@ export interface GenImagesProps {
   usedDetail?: string;
   /** For a picture: shows this image's Use, Vary and Look closer as if the pointer were on it. */
   reveal?: string | null;
+  /** How an image shows it is being made, and how it arrives. Halftone dots unless you pick another. */
+  making?: GenMaking;
   onUse?: (id: string) => void;
   onVary?: (id: string) => void;
   onCompare?: () => void;
@@ -172,6 +181,7 @@ export function GenImages({
   defaultSplit = 0.5,
   usedDetail = '',
   reveal = null,
+  making = 'dots',
   onUse,
   onVary,
   onCompare,
@@ -187,6 +197,16 @@ export function GenImages({
 }: GenImagesProps) {
   const words = { ...WORDS, ...ownWords };
   const ready = images.length > 0 && images.every((item) => item.ready);
+  // An image that was being made a moment ago arrives with its reveal; one already made when the card drew does not.
+  const [made, setMade] = useState(() => images.filter((item) => item.ready).map((item) => item.id));
+  const [fresh, setFresh] = useState<string[]>([]);
+  // Revealed once: it keeps still, so the plain fade-in for a made image never plays after its reveal.
+  const [revealed, setRevealed] = useState<string[]>([]);
+  const newly = images.filter((item) => item.ready && !made.includes(item.id)).map((item) => item.id);
+  if (newly.length > 0) {
+    setMade([...made, ...newly]);
+    if (!still) setFresh([...fresh, ...newly]);
+  }
   const pickedAt = images.findIndex((item) => item.id === picked);
   const source = pickedAt >= 0 ? images[pickedAt] : null;
   const chosenAt = variations.findIndex((item) => item.id === chosen);
@@ -209,6 +229,8 @@ export function GenImages({
 
   // A look closer at one image, inside the grid. It ends when the view changes.
   const [expanded, setExpanded] = useState<string | null>(null);
+  // Made smaller, the look closer goes back into its place in the grid the way it came out, then leaves.
+  const [leaving, setLeaving] = useState<string | null>(null);
   // The large image grows out of its place in the grid; from anywhere else it fades in.
   const [seenView, setSeenView] = useState(view);
   const [enter, setEnter] = useState<'grow' | 'fade' | 'none'>('none');
@@ -216,9 +238,12 @@ export function GenImages({
     setSeenView(view);
     if (view === 'picked' && seenView !== 'used') setEnter(seenView === 'grid' && !expanded ? 'grow' : 'fade');
     if (expanded) setExpanded(null);
+    if (leaving) setLeaving(null);
   }
   const expandedAt = view === 'grid' ? images.findIndex((item) => item.id === expanded) : -1;
   const closer = expandedAt >= 0 ? images[expandedAt] : null;
+  const leavingAt = !closer && view === 'grid' ? images.findIndex((item) => item.id === leaving) : -1;
+  const look = closer ?? (leavingAt >= 0 ? images[leavingAt]! : null);
 
   // A new choice fades in over the last one, which stays under it until it is whole.
   const [shown, setShown] = useState({ id: bigId, under: null as string | null });
@@ -293,11 +318,13 @@ export function GenImages({
 
   const open = (id: string) => {
     move.current = 'shrink';
+    setLeaving(null);
     setExpanded(id);
   };
   const shrink = () => {
     if (!expanded) return;
     move.current = `closer:${expanded}`;
+    if (!still) setLeaving(expanded);
     setExpanded(null);
   };
   const use = (id: string) => {
@@ -378,7 +405,7 @@ export function GenImages({
   const bigTag = chosenAt >= 0 && source ? words.from(source.label) : (source?.label ?? '');
 
   return (
-    <div ref={root} className="gi" data-view={view} data-still={still} onKeyDown={escape}>
+    <div ref={root} className="gi" data-view={view} data-making={making} data-still={still} onKeyDown={escape}>
       <div className="gi-head">
         <div ref={head} className="gi-heading" tabIndex={-1}>
           <div className="gi-title">{title}</div>
@@ -429,8 +456,21 @@ export function GenImages({
                 data-id={item.id}
                 data-ready={item.ready}
                 data-reveal={reveal === item.id}
+                data-fresh={fresh.includes(item.id) ? 'true' : revealed.includes(item.id) ? 'done' : 'false'}
                 style={{ '--gi-i': index } as CSSProperties}
+                onAnimationEnd={(event) => {
+                  if (event.animationName.startsWith('gi-made-')) {
+                    setFresh((now) => now.filter((id) => id !== item.id));
+                    setRevealed((now) => (now.includes(item.id) ? now : [...now, item.id]));
+                  }
+                }}
               >
+                {/* Arriving, a soft copy of the picture lies under it: the first look it comes out of. */}
+                {fresh.includes(item.id) && (
+                  <span className="gi-first" aria-hidden>
+                    {item.image}
+                  </span>
+                )}
                 {!item.ready ? (
                   <span className="gi-wait" aria-hidden />
                 ) : view === 'pairing' ? (
@@ -488,19 +528,27 @@ export function GenImages({
           })}
         </div>
 
-        {closer && (
-          <div className="gi-layer gi-look" style={origin(expandedAt)}>
+        {look && (
+          <div
+            className="gi-layer gi-look"
+            data-leaving={!closer}
+            inert={!closer}
+            style={origin(closer ? expandedAt : leavingAt)}
+            onAnimationEnd={(event) => {
+              if (!closer && event.target === event.currentTarget) setLeaving(null);
+            }}
+          >
             <div className="gi-face" data-look="smaller" onClick={shrink}>
-              <Picture image={closer.image} alt={closer.alt} />
+              <Picture image={look.image} alt={look.alt} />
             </div>
-            <span className="gi-tag">{closer.label}</span>
+            <span className="gi-tag">{look.label}</span>
             <div className="gi-acts" data-on="true">
               <button
                 type="button"
                 className="gi-act"
                 data-act="use"
-                aria-label={words.useLabel(closer.label)}
-                onClick={() => use(closer.id)}
+                aria-label={words.useLabel(look.label)}
+                onClick={() => use(look.id)}
               >
                 {words.use}
               </button>
@@ -508,8 +556,8 @@ export function GenImages({
                 type="button"
                 className="gi-act"
                 data-act="vary"
-                aria-label={words.varyLabel(closer.label)}
-                onClick={() => vary(closer.id)}
+                aria-label={words.varyLabel(look.label)}
+                onClick={() => vary(look.id)}
               >
                 {words.vary}
               </button>

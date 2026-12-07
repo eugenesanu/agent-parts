@@ -866,7 +866,7 @@ export const PART_COPY: Record<string, PartCopy> = {
       'The agent found two to four real options (quotes, plans, times, suppliers) and the choice is the person’s: price against speed, cost against risk.',
     does: [
       'Puts the options in columns and the facts on rows, so every value stands level with the ones it is weighed against.',
-      'Draws the best value in each row white and the rest soft, so the trade-offs read at a glance. A screen reader hears “best” after it.',
+      'Draws the best value in each row green and the rest soft, so the strengths read at a glance. A screen reader hears “best” after it.',
       'Marks the agent’s lean with a small grey “Suggested” and says why in one sentence under the card. Nothing is picked for you.',
       'Gives every option the same Pick key, so the layout never pushes toward one.',
       'Lifts the column under the pointer or the keyboard a little, so the eye can read down it.',
@@ -998,21 +998,23 @@ export const PART_COPY: Record<string, PartCopy> = {
       'A place that closes soon says so in the card’s one small amber mark: “Closes in 20 min”.',
       'Picking a place folds the others away, and their pins with them; the walk there draws in on the map as a dashed line.',
       'Under the picked place, Directions opens the walk in the person’s maps, and the white Book a table is the main thing to do.',
+      'Book a table turns into the booking itself, each step on the way to a yes; booked, the whole card folds down to when and where, and the way there.',
       'All places, in the head, brings every place back; pressing the picked place again does the same.',
       'The arrow keys move along the places; a screen reader hears each pick once, with its walk.',
     ],
   },
   'scheduled-task': {
     blurb:
-      'The agent set up a task that runs on a clock and shows it before it is scheduled. Before and after, the card says when it runs next and what it can touch, and a switch in its corner pauses it in one press.',
+      'The agent set up a task that runs on a clock and shows it before it is scheduled: when it runs next and what it can touch. Once scheduled the card folds small, those facts one press away behind a chevron, and a switch in its corner pauses it in one press.',
     useWhen:
       'The person asks for something to happen again and again (a weekly summary, a daily check, a monthly report) and the agent will do it later, on its own, without them watching.',
     does: [
       'Shows the task as label and value rows before anything is scheduled: the next three runs, where it sends what it makes, and what it can read.',
       'Says the time zone with the time, “Every Monday at 09:00 (your time)”, as the app writes it.',
       'Schedule reads “Scheduling…” until the app answers. Then a green check draws “Scheduled”, the switch comes into the corner, and the keys become Run now and Edit.',
+      'Once scheduled, folds the facts behind a chevron at the end of its news line, so the card is its name, one line and its keys.',
       'Keeps the first key the next thing to do with the task: Run now, “Running…” while it runs, Run again after a failed run, Resume while paused.',
-      'Pauses in one press on the switch: the next runs fold away and read “Paused”.',
+      'Pauses in one press on the switch: the line reads “Paused” and the next run waits for Resume.',
       'While a run is going, says what it is touching: “Reading Billing”, under a moving band of light.',
       'After a run, one line says when it ran and what it made, with View; a failed run gets a red “!” and why.',
       'Moves focus to the task’s name when Schedule leaves, and says each change once to a screen reader.',

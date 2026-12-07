@@ -572,22 +572,34 @@
   transform: rotate(180deg);
 }
 
-/* Copied: the copy icon gives way to a green check in the same cell, and back. */
-.ds-glyphs {
-  display: grid;
+/* Copied: the copy icon and its word give way to a green check and "Copied" in the same spot, and back. */
+.ds-faces {
+  display: inline-grid;
   place-items: center;
 }
-.ds-glyph {
+.ds-face {
+  display: inline-flex;
   grid-area: 1 / 1;
+  align-items: center;
+  gap: 6px;
   transition:
     opacity 200ms var(--ds-drawer),
+    filter 200ms var(--ds-drawer);
+}
+.ds-face svg {
+  transition:
+    opacity 250ms var(--ds-drawer),
     transform 250ms var(--ds-drawer);
 }
-.ds-glyph[data-on='false'] {
+.ds-face[data-on='false'] {
+  opacity: 0;
+  filter: blur(2px);
+}
+.ds-face[data-on='false'] svg {
   opacity: 0;
   transform: scale(0.5);
 }
-.ds-done {
+.ds-done svg {
   color: var(--ds-green);
 }
 

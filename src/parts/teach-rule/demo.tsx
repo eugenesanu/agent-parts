@@ -5,6 +5,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { TeachRule, type RuleScope, type RuleState } from './teach-rule';
 
 const RULE = 'Greet customers by their first name';
+/** What it now does, said once saved, for each reach. */
+const SUMMARY: Record<string, string> = {
+  one: 'Greets Anna Keller by first name',
+  all: 'Greets all customers by first name',
+};
 const SCOPES: RuleScope[] = [
   { id: 'one', label: 'Anna Keller', reach: 'Her replies only' },
   { id: 'all', label: 'All customers', reach: 'About 140 replies a week' },
@@ -90,6 +95,7 @@ export function TeachRuleDemo({
       scopes={SCOPES}
       scope={frame.scope}
       onScopeChange={(scope) => put({ ...now.current, scope })}
+      summary={frame.rule === RULE ? SUMMARY[frame.scope] : undefined}
       state={frame.state}
       onSave={() => put({ ...now.current, state: 'saved' })}
       onDismiss={() => put({ ...now.current, state: 'dismissed' })}

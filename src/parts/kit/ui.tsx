@@ -524,11 +524,11 @@ export interface FieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
   ref?: Ref<HTMLInputElement>;
 }
 
-/** A text field, with its label, Optional, a hint above or below, and an error. */
+/** A text field, with its label, "(optional)", a hint above or below, and an error. */
 export function Field({
   label,
   optional,
-  optionalLabel = 'Optional',
+  optionalLabel = '(optional)',
   hint,
   hintPosition = 'below',
   error,
@@ -554,7 +554,7 @@ export function Field({
   const hintBelow = Boolean(hint) && hintPosition === 'below' && !error;
   const described =
     [describedBy, (hintAbove || hintBelow) && ids.hint, error && ids.error].filter(Boolean).join(' ') || undefined;
-  // Optional and the prefix are read with the name: "Budget, Optional, €".
+  // "(optional)" and the prefix are read with the name: "Budget, (optional), €".
   const named = label && (optional || prefix) ? [ids.label, optional && ids.optional, prefix && ids.prefix] : null;
 
   return (

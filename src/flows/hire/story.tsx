@@ -251,6 +251,11 @@ export const RULE_SCOPES: RuleScope[] = [
   { id: 'gift', label: 'Gift cards', reach: 'About 6 requests a month' },
   { id: 'credit', label: 'Gift cards and store credit', reach: 'About 15 requests a month' },
 ];
+/** What it now does, said once saved, for each reach. */
+export const RULE_SUMMARY: Record<string, string> = {
+  gift: 'Asks you before refunding a gift card',
+  credit: 'Asks you before refunding a gift card or store credit',
+};
 
 /* Step 5: the job card, and the one key that starts it. */
 

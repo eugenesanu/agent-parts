@@ -170,6 +170,16 @@ export function RecordCard({
           <div className="rd-title">{title}</div>
           {detail && <div className="rd-detail">{detail}</div>}
         </div>
+        {/* Leaving for the system is a way out, not a thing to do here: a quiet key in the corner. */}
+        {href ? (
+          <a className="rd-open" href={href} target="_blank" rel="noopener noreferrer" onClick={onOpen}>
+            {openWords}
+          </a>
+        ) : (
+          <button type="button" className="rd-open" onClick={onOpen}>
+            {openWords}
+          </button>
+        )}
       </div>
 
       <dl className="rd-facts" aria-label={words.facts}>
@@ -246,15 +256,6 @@ export function RecordCard({
         >
           {words.log}
         </button>
-        {href ? (
-          <a className="rd-key" href={href} target="_blank" rel="noopener noreferrer" onClick={onOpen}>
-            {openWords}
-          </a>
-        ) : (
-          <button type="button" className="rd-key" onClick={onOpen}>
-            {openWords}
-          </button>
-        )}
       </div>
 
       {/* Log a call: one line about the call, and a key that says where it goes. */}

@@ -160,7 +160,8 @@
   outline-offset: 2px;
 }
 /* Its name: after a 400ms rest under a mouse, at once from the keyboard, never under a finger. */
-.sk-toggle::after {
+.sk-toggle::after,
+.sk-more::after {
   content: attr(data-tip);
   position: absolute;
   right: 0;
@@ -185,7 +186,8 @@
     transform 120ms ease;
 }
 @media (hover: hover) and (pointer: fine) {
-  .sk-toggle:hover::after {
+  .sk-toggle:hover::after,
+  .sk-more:hover::after {
     opacity: 1;
     transform: none;
     transition:
@@ -193,7 +195,8 @@
       transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms);
   }
 }
-.sk-toggle:focus-visible::after {
+.sk-toggle:focus-visible::after,
+.sk-more:focus-visible::after {
   opacity: 1;
   transform: none;
 }
@@ -203,6 +206,14 @@
 .sk-facts {
   margin: 12px 0 0;
 }
+/* Scheduled, the facts open under their Details row, which already holds the room above them. */
+.sk[data-state='live'] .sk-facts {
+  margin-top: 0;
+}
+.sk[data-state='live'] .sk-fact:first-child {
+  border-top: 1px solid var(--sk-hair);
+}
+
 .sk-fact {
   display: flex;
   align-items: flex-start;
@@ -225,6 +236,75 @@
   margin: 0;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
+}
+
+/* Once scheduled, a small key at the end of the news line opens the facts under it. The chevron turns over while they
+   are open and, under the pointer, nudges the way it opens. */
+.sk-more {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: 0 -4px 0 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background-color: rgba(255, 255, 255, 0);
+  color: var(--sk-faint);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    transform 160ms var(--sk-out);
+}
+.sk-more[aria-expanded='true'] {
+  background-color: rgba(255, 255, 255, 0.06);
+  color: var(--sk-text);
+}
+.sk-chev {
+  width: 16px;
+  height: 16px;
+  transition: transform 260ms var(--sk-out);
+}
+.sk-chev[data-open='true'] {
+  transform: rotate(180deg);
+}
+@media (hover: hover) {
+  .sk-more:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: var(--sk-text);
+  }
+  .sk-more:hover .sk-chev {
+    transform: translateY(1.5px);
+  }
+  .sk-more:hover .sk-chev[data-open='true'] {
+    transform: rotate(180deg) translateY(1.5px);
+  }
+}
+.sk-more:active {
+  transform: var(--kit-press-chip);
+}
+.sk-more:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+/* The line sits in a fold that clips, so the key's name stands at its left, inside the line's own height. */
+.sk-more::after {
+  top: 50%;
+  right: calc(100% + 6px);
+  bottom: auto;
+  transform: translate(3px, -50%);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sk-more:hover::after {
+    transform: translate(0, -50%);
+  }
+}
+.sk-more:focus-visible::after {
+  transform: translate(0, -50%);
 }
 
 /* The runs after the next one, soft, folded away while the task is paused. */
@@ -254,13 +334,14 @@
 
 /* The latest news: scheduled, running, ran or failed, with what can be done about it ----------------------------- */
 
+/* Right under the head: the card's news is the next thing read. */
 .sk-line {
   display: flex;
   align-items: center;
   box-sizing: border-box;
   min-height: 40px;
+  margin-top: 8px;
   padding: 5px 0;
-  border-top: 1px solid var(--sk-hair);
   outline: none;
 }
 .sk-event {
@@ -319,6 +400,13 @@
 }
 .sk-event[data-new='true'] .sk-check {
   animation: sk-draw 360ms var(--sk-out) 120ms both;
+}
+/* Paused: two soft bars. */
+.sk-bars {
+  fill: none;
+  stroke: var(--sk-soft);
+  stroke-width: 1.8;
+  stroke-linecap: round;
 }
 /* Running: an open ring, not yet a mark of how it went. */
 .sk-ring {
@@ -472,6 +560,19 @@
   display: block;
   animation: sk-tick 320ms var(--sk-out) both;
 }
+.sk-key-in {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+/* Resume: a filled play mark before the word, in the key's own ink. */
+.sk-play {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  margin-left: -2px;
+  fill: currentColor;
+}
 
 .sk-sr {
   position: absolute;
@@ -553,7 +654,8 @@
 }
 /* Reduced motion takes the movement away, not the waits that mean something: a name still waits for a resting pointer. */
 @media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) {
-  .sk-toggle:hover::after {
+  .sk-toggle:hover::after,
+  .sk-more:hover::after {
     transition-delay: var(--kit-tip-wait, 400ms) !important;
   }
 }

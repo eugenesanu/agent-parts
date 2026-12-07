@@ -6,6 +6,8 @@
   --op-soft: rgba(214, 214, 214, 0.62);
   --op-faint: rgba(255, 255, 255, 0.5);
   --op-hair: rgba(255, 255, 255, 0.07);
+  /* Where an option does best: the one colour on the card, so the wins read apart from the plain facts. */
+  --op-best: var(--kit-green);
   /* What arrives or settles: fast off the mark, then a long soft landing. */
   --op-out: var(--kit-quint);
   /* Room that opens or closes. */
@@ -92,7 +94,8 @@
   padding: 0;
 }
 
-/* The column under the pointer or the keyboard, lifted a little so the eye can read down it. */
+/* The column under the pointer or the keyboard, lifted a little so the eye can read down it.
+   With nothing pointed at, the suggested column rests lifted, so the card has one place to start reading. */
 .op-lit {
   grid-column: var(--op-c);
   grid-row: 1 / span var(--op-rows);
@@ -103,7 +106,8 @@
   pointer-events: none;
   transition: opacity var(--kit-hover) ease;
 }
-.op-lit[data-on='true'] {
+.op-lit[data-on='true'],
+.op-lit[data-rest='true'] {
   opacity: 1;
 }
 
@@ -195,10 +199,10 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-/* The best in each row reads first: white and a shade heavier. A screen reader hears "best" after it. */
+/* The best in each row reads first: green and a shade heavier. A screen reader hears "best" after it. */
 .op-value[data-best='true'],
 .op-price[data-best='true'] {
-  color: var(--op-text);
+  color: var(--op-best);
 }
 .op-value[data-best='true'] {
   font-weight: 500;

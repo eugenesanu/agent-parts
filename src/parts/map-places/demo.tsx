@@ -2,13 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { MapPlaces, type MapPlace } from './map-places';
+import { MapPlaces, type BookingStepState, type MapBooking, type MapPlace } from './map-places';
 
 import './demo.css';
 
 const QUESTION = 'Somewhere vegetarian for lunch near the office?';
 const LINE = 'Three vegetarian places a short walk away, all open now.';
-const asking = (name: string) => `Asking ${name} for a table for one at 12:45.`;
 
 /** Made-up places on the part's made-up streets. Each walk runs along them from the office, where Dana is. */
 const YOU = { x: 168, y: 132 };
@@ -55,8 +54,28 @@ const TYPE_MS = 22;
 const LEAD = 600;
 /** The card comes this long after the line is out. */
 const CARD_AFTER = 260;
-/** The agent's next line starts this long after Book a table is pressed. */
-const REPLY_AFTER = 500;
+/** After Book a table: the request goes, the place answers, the invite lands. */
+const SENT_AFTER = 900;
+const ANSWER_AFTER = 3200;
+const CALENDAR_AFTER = 4000;
+/** The last check is seen, then the card folds down to the booking. */
+const SETTLE_AFTER = 5000;
+
+const STEPS = [
+  { id: 'sent', name: 'Request sent', doing: 'Sending the request' },
+  { id: 'answer', name: 'Table confirmed', doing: 'Waiting for an answer' },
+  { id: 'calendar', name: 'Added to your calendar', doing: 'Adding it to your calendar' },
+];
+
+function bookingAt(states: BookingStepState[], done: boolean): MapBooking {
+  return {
+    when: 'Today at 12:45',
+    guests: '1',
+    note: 'Added to your calendar',
+    done,
+    steps: STEPS.map((step, index) => ({ ...step, state: states[index] ?? 'queued' })),
+  };
+}
 
 interface Frame {
   /** How much of the agent's line is out. */
@@ -66,12 +85,13 @@ interface Frame {
   /** The place drawn as pointed at, for a picture or a film. */
   lit: string | null;
   closing: boolean;
-  /** The place a table was asked for, once Book a table is pressed, and how much of that line is out. */
-  booked: string | null;
-  after: number;
+  /** Once Book a table is pressed: where each step of the booking stands. */
+  booking: BookingStepState[] | null;
+  /** Booked and settled: the card is the booking alone. */
+  settled: boolean;
 }
 
-const START: Frame = { out: 0, card: false, picked: null, lit: null, closing: false, booked: null, after: 0 };
+const START: Frame = { out: 0, card: false, picked: null, lit: null, closing: false, booking: null, settled: false };
 const WHOLE: Frame = { ...START, out: LINE.length, card: true };
 
 const STATES: Record<string, Frame> = {
@@ -79,6 +99,8 @@ const STATES: Record<string, Frame> = {
   hover: { ...WHOLE, lit: 'bramble' },
   picked: { ...WHOLE, picked: 'fennel' },
   closing: { ...WHOLE, closing: true },
+  booking: { ...WHOLE, picked: 'fennel', booking: ['done', 'running', 'queued'] },
+  booked: { ...WHOLE, picked: 'fennel', booking: ['done', 'done', 'done'], settled: true },
 };
 
 /** What the agent says, typed a few letters at a time, with a caret, and the rest held unseen so lines never rewrap. */
@@ -106,7 +128,7 @@ export function MapPlacesDemo({
   variant,
   frozen = false,
 }: {
-  /** "play", or one state: "list", "hover", "picked", "closing". */
+  /** "play", or one state: "list", "hover", "picked", "closing", "booking", "booked". */
   view: string;
   /** Change it to play again from the start. */
   nonce: number;
@@ -147,22 +169,15 @@ export function MapPlacesDemo({
     timers.current = [];
   }, []);
 
-  /** Book a table: the agent says, in its next line, that it is asking. Once is enough. */
-  const book = useCallback(
-    (id: string) => {
-      if (alone || now.current.booked) return;
-      const name = PLACES.find((place) => place.id === id)?.name ?? '';
-      put({ ...now.current, booked: id, after: 0 });
-      const text = asking(name);
-      const beats = Math.ceil(text.length / TYPE_CHARS);
-      for (let beat = 1; beat <= beats; beat += 1) {
-        later(REPLY_AFTER + beat * TYPE_MS, () =>
-          put({ ...now.current, after: Math.min(text.length, beat * TYPE_CHARS) }),
-        );
-      }
-    },
-    [alone, later, put],
-  );
+  /** Book a table: the keys turn into the booking, and its steps go by. Once is enough. */
+  const book = useCallback(() => {
+    if (now.current.booking) return;
+    put({ ...now.current, booking: ['running', 'queued', 'queued'] });
+    later(SENT_AFTER, () => put({ ...now.current, booking: ['done', 'running', 'queued'] }));
+    later(ANSWER_AFTER, () => put({ ...now.current, booking: ['done', 'done', 'running'] }));
+    later(CALENDAR_AFTER, () => put({ ...now.current, booking: ['done', 'done', 'done'] }));
+    later(SETTLE_AFTER, () => put({ ...now.current, settled: true }));
+  }, [later, put]);
 
   useEffect(() => {
     clear();
@@ -193,7 +208,6 @@ export function MapPlacesDemo({
   }, [first, state, nonce, auto, alone, clear, later, put]);
 
   const still = Boolean(state) && frozen;
-  const booked = PLACES.find((place) => place.id === frame.booked);
 
   return (
     <div key={shot} ref={stage} className="mpd" data-alone={alone} data-still={still}>
@@ -212,12 +226,12 @@ export function MapPlacesDemo({
               onPick={(picked) => put({ ...now.current, picked })}
               lit={frame.lit}
               onBook={book}
+              booking={frame.picked && frame.booking ? bookingAt(frame.booking, frame.settled) : null}
               still={still}
             />
           )}
         </div>
       )}
-      {!alone && booked && frame.after > 0 && <Said text={asking(booked.name)} out={frame.after} />}
     </div>
   );
 }

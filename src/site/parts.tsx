@@ -1186,6 +1186,12 @@ export const PARTS: Record<string, Part> = {
     ],
     autos: ['make', 'vary', 'compare'],
     stage: 880,
+    variants: [
+      { id: 'steps', label: 'Sharpen' },
+      { id: 'top', label: 'Scan' },
+      { id: 'glow', label: 'Glow' },
+      { id: 'dots', label: 'Halftone' },
+    ],
     tile: { view: 'grid', auto: 'compare', variant: 'card', top: true, scale: 0.7, wide: 440 },
   },
   'file-made': {
@@ -1223,9 +1229,11 @@ export const PARTS: Record<string, Part> = {
       { id: 'hover', label: 'Pointed at' },
       { id: 'picked', label: 'Picked' },
       { id: 'closing', label: 'Closes soon' },
+      { id: 'booking', label: 'Booking' },
+      { id: 'booked', label: 'Booked' },
     ],
     autos: ['find', 'pick'],
-    stage: 700,
+    stage: 740,
     tile: { view: 'list', auto: 'pick', variant: 'card', top: true, scale: 0.82, wide: 440 },
   },
   'scheduled-task': {
@@ -1234,6 +1242,7 @@ export const PARTS: Record<string, Part> = {
     states: [
       { id: 'confirm', label: 'To confirm' },
       { id: 'scheduled', label: 'Scheduled' },
+      { id: 'details', label: 'Details open' },
       { id: 'ran', label: 'Ran' },
       { id: 'paused', label: 'Paused' },
       { id: 'failed', label: 'Run failed' },

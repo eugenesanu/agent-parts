@@ -151,7 +151,7 @@ export function FileMade({
   const fill = (index: number) => ({ '--fl-i': index }) as CSSProperties;
 
   const openFromRows = (event: MouseEvent<HTMLDivElement>) => {
-    if (open || (event.target instanceof Element && event.target.closest('button'))) return;
+    if (!more || open || (event.target instanceof Element && event.target.closest('button'))) return;
     onToggle?.(true);
   };
 
@@ -187,9 +187,13 @@ export function FileMade({
           <div className="fl-pane fl-fill" data-open={showing} style={fill(1)}>
             <div className="fl-pane-head">
               <Tabs sheets={sheets} at={at} words={words} onPick={pick} still={still} />
+              {/* A sheet that shows whole has nothing more to open: the key steps away rather than do nothing. */}
               <button
                 type="button"
                 className="fl-icon fl-tip"
+                data-gone={!more}
+                tabIndex={more ? undefined : -1}
+                aria-hidden={!more || undefined}
                 data-tip={showing ? words.closePreview : words.preview}
                 aria-label={showing ? words.closePreview : words.preview}
                 aria-expanded={showing}

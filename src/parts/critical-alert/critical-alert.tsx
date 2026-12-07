@@ -325,7 +325,15 @@ export function CriticalAlert({
           : '';
 
   return (
-    <section ref={root} className="al" aria-label={title} data-state={state} data-open={open} data-still={still}>
+    <section
+      ref={root}
+      className="al"
+      aria-label={title}
+      data-state={state}
+      data-open={open}
+      data-still={still}
+      style={{ '--al-lines': resolved ? ((outcome ?? ended.current)?.lines.length ?? 0) : 0 } as CSSProperties}
+    >
       <div className="al-head">
         <span className="al-mark" data-kind={resolved ? 'done' : 'alert'} aria-hidden>
           <i className="al-halo" />

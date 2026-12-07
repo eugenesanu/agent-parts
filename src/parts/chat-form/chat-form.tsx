@@ -79,7 +79,7 @@ const WORDS = {
   change: 'Change',
   /** The line under the title once sent. */
   sent: 'Sent. I’ll look with these.',
-  optional: 'Optional',
+  optional: '(optional)',
   none: 'None',
   needed: (label: string) => `${label} is needed.`,
   fewer: 'One fewer',

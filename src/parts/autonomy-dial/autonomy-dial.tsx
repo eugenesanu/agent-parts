@@ -84,6 +84,8 @@ const NAME_AT = 103;
 // Too close to the middle the angle swings wildly, so the pointer is ignored there.
 const DEAD = 12;
 const CATCH_MS = 110;
+/** How long the first fill takes. The CSS holds the same number. */
+const ENTRY_MS = 1200;
 // On a rail the knob is this wide, in px, and the scale has this many ticks from one stop to the next.
 const WHEEL = 56;
 const RAIL_TICKS = 16;
@@ -361,6 +363,8 @@ export function AutonomyDial({
   const current = Math.max(0, Math.min(value ?? own, last));
   // The knob starts at zero and turns to its level a moment after it arrives, so the ring fills on entry.
   const [arrived, setArrived] = useState(still || !arrive);
+  // The first fill takes its time and lands softly. Moves after it answer at the usual pace.
+  const [entering, setEntering] = useState(!still && arrive);
   // Where a drag holds the knob, in degrees from the start of the scale. Null while it rests on a stop.
   const [held, setHeld] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -384,14 +388,18 @@ export function AutonomyDial({
   const choose = (index: number) => {
     const next = Math.max(0, Math.min(index, last));
     if (next === current) return;
+    setEntering(false);
     if (value === undefined) setOwn(next);
     onChange?.(next);
   };
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setArrived(true), reducedMotion() ? 0 : 360);
+    const calm = reducedMotion();
+    const timer = window.setTimeout(() => setArrived(true), calm ? 0 : 360);
+    const settled = window.setTimeout(() => setEntering(false), calm ? 0 : 360 + ENTRY_MS);
     return () => {
       window.clearTimeout(timer);
+      window.clearTimeout(settled);
       window.clearTimeout(catchTimer.current);
     };
   }, []);
@@ -536,7 +544,7 @@ export function AutonomyDial({
   );
 
   return (
-    <div className="au" data-shape={shape} data-still={still}>
+    <div className="au" data-shape={shape} data-still={still} data-entering={entering}>
       <div className="au-head">
         <div className="au-title">{title}</div>
         {note && <div className="au-head-note">{note}</div>}

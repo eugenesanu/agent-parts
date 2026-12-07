@@ -6,6 +6,8 @@
   --ad-hair: rgba(255, 255, 255, 0.07);
   --ad-amber: #f5b544;
   --ad-ease: var(--kit-quint);
+  --ad-move: 640ms;
+  --ad-move-ease: var(--ad-ease);
 
   position: relative;
   z-index: 1;
@@ -23,6 +25,12 @@
   font-size: 14px;
   text-align: left;
   animation: au-rise 460ms var(--ad-ease) both;
+}
+
+/* The first fill: a slow, even start and a long soft landing, not a flick that brakes hard. */
+.au[data-entering='true'] {
+  --ad-move: 1200ms;
+  --ad-move-ease: cubic-bezier(0.45, 0.05, 0.2, 1);
 }
 
 .au-head {
@@ -152,10 +160,10 @@
   fill: none;
   stroke: #fff;
   stroke-width: 28;
-  transition: stroke-dasharray 640ms var(--ad-ease);
+  transition: stroke-dasharray var(--ad-move) var(--ad-move-ease);
 }
 .au-turn {
-  transition: transform 640ms var(--ad-ease);
+  transition: transform var(--ad-move) var(--ad-move-ease);
 }
 /* In a drag the mark sits under the pointer with no delay at all.
    Only the first moment eases, so it does not jump from its stop to the pointer. */
@@ -223,7 +231,7 @@
   flex-direction: column;
   align-items: center;
   transform: translateY(calc(var(--ad-at, 0) * -46px));
-  transition: transform 640ms var(--ad-ease);
+  transition: transform var(--ad-move) var(--ad-move-ease);
 }
 .au-dial[data-dragging='true'] .au-num-strip {
   transition-duration: 220ms;
@@ -347,7 +355,7 @@
 }
 .au-rule[data-lit='true'] {
   clip-path: inset(0 calc(100% - 100% * var(--ad-along)) 0 0);
-  transition: clip-path 640ms var(--ad-ease);
+  transition: clip-path var(--ad-move) var(--ad-move-ease);
 }
 .au-rule[data-lit='true'] i {
   background: rgba(255, 255, 255, 0.92);
@@ -360,7 +368,7 @@
   position: absolute;
   inset: 0;
   transform: translateX(calc((100% - 56px) * var(--ad-along)));
-  transition: transform 640ms var(--ad-ease);
+  transition: transform var(--ad-move) var(--ad-move-ease);
   pointer-events: none;
 }
 .au-wheel {
@@ -404,7 +412,7 @@
 /* The light on the knob stays put. Only its grip and its mark roll. */
 .au-roll {
   transform: rotate(calc(var(--ad-along) * var(--ad-turns) * 360deg));
-  transition: transform 640ms var(--ad-ease);
+  transition: transform var(--ad-move) var(--ad-move-ease);
 }
 .au-wheel .au-grip {
   stroke-width: 4;

@@ -58,6 +58,7 @@
   height: 18px;
 }
 .rd-heading {
+  flex: 1;
   min-width: 0;
 }
 .rd-title {
@@ -313,10 +314,10 @@
 
 /* Keys ---------------------------------------------------------------------- */
 
-/* Three equal keys while they fit their words; past that, each keeps its words and the rest share what is left. */
+/* Two equal keys while they fit their words; past that, each keeps its words and the other takes what is left. */
 .rd-actions {
   display: grid;
-  grid-template-columns: repeat(3, minmax(max-content, 1fr));
+  grid-template-columns: repeat(2, minmax(max-content, 1fr));
   gap: 8px;
   padding-top: 12px;
 }
@@ -390,12 +391,59 @@
 .rd-key[aria-busy='true'] {
   cursor: default;
 }
+/* Open in the system: a tertiary key, words only, its edge lined up with the card's text. */
+.rd-open {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  margin: 0 -8px 0 0;
+  padding: 0 8px 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--rd-soft);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease,
+    transform 160ms var(--rd-out);
+}
+.rd-open:active {
+  transform: var(--kit-press-chip);
+}
+.rd-open:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
 .rd-out {
   flex-shrink: 0;
   width: 15px;
   height: 15px;
-  margin-right: -2px;
-  color: var(--rd-soft);
+  /* The arrow is drawn small in its box: pulled in, so it stands as near its words as any other icon. */
+  margin: 0 -2px 0 -1px;
+  color: var(--rd-faint);
+  transition:
+    transform 250ms var(--rd-drawer),
+    color var(--kit-hover) ease;
+}
+/* Under the pointer the key lights and its arrow goes a little the way it points, as every out arrow in the kit. */
+@media (hover: hover) and (pointer: fine) {
+  .rd-open:hover {
+    background-color: rgba(255, 255, 255, 0.06);
+    color: var(--rd-text);
+  }
+  .rd-open:hover .rd-out {
+    transform: translate(1.5px, -1.5px);
+    color: var(--rd-text);
+  }
 }
 
 /* Log a call: the note and Save, folded under the keys ---------------------- */
@@ -530,9 +578,6 @@
 @container (max-width: 300px) {
   .rd-actions {
     grid-template-columns: 1fr 1fr;
-  }
-  .rd-actions > :last-child {
-    grid-column: 1 / -1;
   }
 }
 

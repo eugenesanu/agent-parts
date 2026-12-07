@@ -1,3 +1,15 @@
+/* Where a revealing image is: the size of its dots, and how far down its sharp edge has come. */
+@property --gi-dot {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --gi-edge {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+
 /* Generated images: four made in a grid, one taken large with variations under it, or two under one line. */
 
 .gi {
@@ -135,9 +147,13 @@
   min-height: 0;
   animation: gi-in 380ms var(--gi-out) calc(var(--gi-i, 0) * 50ms + 80ms) backwards;
 }
-/* Made: the image fades in where its shimmer was. */
+/* Made: the image fades in where it was being made, unless it arrives with its reveal (below). */
 .gi-tile[data-ready='true'] {
   animation: gi-appear 560ms ease backwards;
+}
+.gi-tile[data-fresh='true'],
+.gi-tile[data-fresh='done'] {
+  animation: none;
 }
 
 /* Being made: a sunk square, and a band of light crossing it slowly. */
@@ -469,6 +485,14 @@ button.gi-face:active {
 }
 .gi-big[data-enter='fade'] {
   animation: gi-appear 320ms ease backwards;
+}
+/* Made smaller: the same move run back, into its corner of the grid. Its keys and number go first. */
+.gi-look[data-leaving='true'] {
+  animation: gi-shrink 440ms var(--gi-out) both;
+  pointer-events: none;
+}
+.gi-look[data-leaving='true'] :is(.gi-tag, .gi-acts, .gi-closer) {
+  animation: gi-leave 120ms ease both;
 }
 .gi-look .gi-tag,
 .gi-look .gi-acts,
@@ -873,6 +897,16 @@ button.gi-face:active {
     transform: translate(var(--gi-fx, 0px), var(--gi-fy, 0px)) scale(0.49);
   }
 }
+@keyframes gi-shrink {
+  to {
+    transform: translate(var(--gi-fx, 0px), var(--gi-fy, 0px)) scale(0.49);
+  }
+}
+@keyframes gi-leave {
+  to {
+    opacity: 0;
+  }
+}
 @keyframes gi-sweep {
   to {
     transform: translateX(100%);
@@ -910,6 +944,240 @@ button.gi-face:active {
 }
 
 /* A picture: no motion. The band of light rests partway across what is being made. */
+/* Being made, and arriving --------------------------------------------------------------------------------------
+   Four ways, picked with `making`. Each has a look while the image is being made (on the sunk square, no picture yet)
+   and a reveal once it is made. The reveal runs once, on an image that was being made while the card was in view. */
+
+.gi-first {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  pointer-events: none;
+}
+/* The blur sits on the picture inside, so the square clips it and no haze spills past its edge. */
+.gi-first > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: var(--gi-blur, none);
+  transform: var(--gi-grow, none);
+}
+
+/* Halftone dots: while it works, a faint screen of dots with a brighter wave passing over it; made, the picture shows
+   through dots that grow until they close up, over a soft first look that fades as they do. */
+.gi[data-making='dots'] .gi-wait {
+  background-color: rgba(255, 255, 255, 0.025);
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.09) 1.2px, transparent 1.7px);
+  background-size: 7px 7px;
+  background-position: center;
+}
+.gi[data-making='dots'] .gi-wait::after {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.34) 1.5px, transparent 2px) center / 7px 7px;
+  -webkit-mask-image: linear-gradient(115deg, transparent 35%, #000 50%, transparent 65%);
+  mask-image: linear-gradient(115deg, transparent 35%, #000 50%, transparent 65%);
+  -webkit-mask-size: 300% 100%;
+  mask-size: 300% 100%;
+  transform: none;
+  animation: gi-dot-wave 2200ms linear infinite;
+  animation-delay: calc(var(--gi-i, 0) * -320ms);
+}
+.gi[data-making='dots'] .gi-tile[data-fresh='true'] .gi-pic {
+  -webkit-mask-image: radial-gradient(circle, #000 var(--gi-dot), transparent calc(var(--gi-dot) + 0.6px));
+  mask-image: radial-gradient(circle, #000 var(--gi-dot), transparent calc(var(--gi-dot) + 0.6px));
+  -webkit-mask-size: 7px 7px;
+  mask-size: 7px 7px;
+  -webkit-mask-position: center;
+  mask-position: center;
+  animation: gi-made-dots 1400ms cubic-bezier(0.55, 0, 0.3, 1) both;
+}
+.gi[data-making='dots'] .gi-first {
+  --gi-blur: blur(16px) saturate(0.6);
+  --gi-grow: scale(1.1);
+  animation: gi-first-fade 1400ms ease both;
+}
+
+/* Steps: while it works, a soft light drifts; made, three rough looks, each sharper, then the image. */
+.gi[data-making='steps'] .gi-wait::after {
+  inset: -20%;
+  background: radial-gradient(35% 35% at 50% 50%, rgba(255, 255, 255, 0.13), transparent 70%);
+  filter: blur(8px);
+  transform: none;
+  animation: gi-drift 2600ms ease-in-out infinite alternate;
+  animation-delay: calc(var(--gi-i, 0) * -650ms);
+}
+.gi[data-making='steps'] .gi-tile[data-fresh='true'] .gi-pic > * {
+  animation: gi-made-steps 1500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.gi[data-making='steps'] .gi-first {
+  display: none;
+}
+
+/* From the top: while it works, a line of light scans down; made, the sharp picture comes down over a blurred one. */
+.gi[data-making='top'] .gi-wait::after {
+  top: -40%;
+  bottom: auto;
+  height: 40%;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgba(255, 255, 255, 0.06) 80%,
+    rgba(255, 255, 255, 0.3) 99%,
+    transparent
+  );
+  transform: none;
+  animation: gi-scan 1800ms cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  animation-delay: calc(var(--gi-i, 0) * -450ms);
+}
+.gi[data-making='top'] .gi-tile[data-fresh='true'] .gi-pic {
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(var(--gi-edge) - 22%), transparent var(--gi-edge));
+  mask-image: linear-gradient(180deg, #000 calc(var(--gi-edge) - 22%), transparent var(--gi-edge));
+  animation: gi-made-top 1300ms cubic-bezier(0.45, 0.05, 0.35, 1) both;
+}
+.gi[data-making='top'] .gi-first {
+  --gi-blur: blur(20px) saturate(0.7);
+  --gi-grow: scale(1.12);
+}
+
+/* Glow: while it works, soft clouds turn slowly; made, the picture settles out of a glow of its own colours. */
+.gi[data-making='glow'] .gi-wait::after {
+  inset: -30%;
+  background:
+    radial-gradient(40% 40% at 35% 35%, rgba(255, 255, 255, 0.12), transparent 70%),
+    radial-gradient(35% 35% at 68% 66%, rgba(255, 255, 255, 0.08), transparent 70%);
+  filter: blur(10px);
+  transform: none;
+  animation: gi-turn 3200ms ease-in-out infinite alternate;
+  animation-delay: calc(var(--gi-i, 0) * -800ms);
+}
+/* The square fades; the blur sits on the picture inside it, so the square clips it. */
+.gi[data-making='glow'] .gi-tile[data-fresh='true'] .gi-pic {
+  animation: gi-made-glow 1400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.gi[data-making='glow'] .gi-tile[data-fresh='true'] .gi-pic > * {
+  animation: gi-glow-focus 1400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.gi[data-making='glow'] .gi-first {
+  --gi-blur: blur(22px) saturate(1.3);
+  --gi-grow: scale(1.4);
+  animation: gi-first-glow 1400ms ease both;
+}
+
+@keyframes gi-dot-wave {
+  from {
+    -webkit-mask-position: 100% 0;
+    mask-position: 100% 0;
+  }
+  to {
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
+  }
+}
+@keyframes gi-made-dots {
+  from {
+    --gi-dot: 0px;
+  }
+  to {
+    --gi-dot: 5.4px;
+  }
+}
+@keyframes gi-first-fade {
+  0% {
+    opacity: 0;
+  }
+  20%,
+  70% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes gi-drift {
+  from {
+    transform: translate(-14%, -10%);
+  }
+  to {
+    transform: translate(14%, 12%);
+  }
+}
+@keyframes gi-made-steps {
+  0%,
+  22% {
+    filter: blur(22px) saturate(0.6);
+    transform: scale(1.12);
+  }
+  30%,
+  48% {
+    filter: blur(10px) saturate(0.8);
+    transform: scale(1.06);
+  }
+  56%,
+  74% {
+    filter: blur(4px) saturate(0.95);
+    transform: scale(1.02);
+  }
+  86%,
+  100% {
+    filter: blur(0) saturate(1);
+    transform: none;
+  }
+}
+@keyframes gi-scan {
+  to {
+    transform: translateY(350%);
+  }
+}
+@keyframes gi-made-top {
+  from {
+    --gi-edge: 0%;
+  }
+  to {
+    --gi-edge: 122%;
+  }
+}
+@keyframes gi-turn {
+  from {
+    transform: rotate(0deg) scale(1);
+  }
+  to {
+    transform: rotate(60deg) scale(1.15);
+  }
+}
+@keyframes gi-made-glow {
+  0%,
+  35% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes gi-glow-focus {
+  0%,
+  35% {
+    filter: blur(14px);
+    transform: scale(1.05);
+  }
+  100% {
+    filter: blur(0);
+    transform: none;
+  }
+}
+@keyframes gi-first-glow {
+  0% {
+    opacity: 0;
+  }
+  25%,
+  60% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
 .gi[data-still='true'],
 .gi[data-still='true'] *,
 .gi[data-still='true'] *::before,

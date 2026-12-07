@@ -1,6 +1,7 @@
 'use client';
 
-import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { ChevronDown } from 'lucide-react';
 
 import './scheduled-task.css';
 
@@ -40,6 +41,13 @@ export interface ScheduledTaskProps {
   onEdit?: () => void;
   /** Opens what the last run made. */
   onView?: () => void;
+  /**
+   * Once scheduled, the facts fold behind a chevron at the end of the news line, so the card stays small. Whether they
+   * are open; leave out to let the part keep it.
+   */
+  details?: boolean;
+  defaultDetails?: boolean;
+  onDetailsChange?: (open: boolean) => void;
   /** Draws one moment with no motion, for a picture or a docs page. */
   still?: boolean;
   words?: Partial<typeof WORDS>;
@@ -47,11 +55,15 @@ export interface ScheduledTaskProps {
 
 const WORDS = {
   facts: 'Task',
+  details: 'Details',
+  hideDetails: 'Hide details',
   next: 'Next runs',
   sendsTo: 'Sends to',
   canRead: 'Can read',
   none: 'None',
   paused: 'Paused',
+  /** Next runs, while paused. */
+  whenResumed: 'When you resume it',
   switchName: 'Runs on schedule',
   pause: 'Pause',
   resume: 'Resume',
@@ -85,6 +97,7 @@ type Words = typeof WORDS;
 /** What the line under the facts says. */
 type TaskEvent =
   | { kind: 'scheduled' }
+  | { kind: 'paused' }
   | { kind: 'running' }
   | { kind: 'ran'; when: string; result: string }
   | { kind: 'failed'; reason: string }
@@ -100,8 +113,8 @@ const idOf = (event: TaskEvent | null) => {
 const fill = (index: number) => ({ '--sk-i': index }) as CSSProperties;
 
 /**
- * A task the agent will run on a clock. It says when it runs next and what it can touch before it is scheduled and
- * every moment after, and a switch in its corner pauses it in one press.
+ * A task the agent will run on a clock. It says when it runs next and what it can touch before it is scheduled; after,
+ * those facts fold behind a chevron at the end of its news line, and a switch in its corner pauses it in one press.
  */
 export function ScheduledTask({
   title,
@@ -119,6 +132,9 @@ export function ScheduledTask({
   onRunNow,
   onEdit,
   onView,
+  details,
+  defaultDetails = false,
+  onDetailsChange,
   still = false,
   words: ownWords,
 }: ScheduledTaskProps) {
@@ -128,20 +144,31 @@ export function ScheduledTask({
   const cancelled = state === 'cancelled';
   const paused = live && !on;
   const running = live && run?.state === 'running';
+  const [ownDetails, setOwnDetails] = useState(defaultDetails);
+  const detailsOpen = details ?? ownDetails;
+  // Before it is scheduled the facts are what the person agrees to, so they show in full. After, they wait behind the
+  // chevron; turned down, they go.
+  const factsOpen = state === 'confirm' || busy || (live && detailsOpen);
+  const factsId = useId();
+  const toggleDetails = () => {
+    const next = !detailsOpen;
+    if (details === undefined) setOwnDetails(next);
+    onDetailsChange?.(next);
+  };
 
   let event: TaskEvent | null = null;
   if (cancelled) event = { kind: 'cancelled' };
   else if (live && run?.state === 'running') event = { kind: 'running' };
   else if (live && run?.state === 'ran') event = { kind: 'ran', when: run.when, result: run.result };
   else if (live && run?.state === 'failed') event = { kind: 'failed', reason: run.reason };
-  else if (live && on) event = { kind: 'scheduled' };
+  else if (live) event = on ? { kind: 'scheduled' } : { kind: 'paused' };
 
   // The line keeps its last words while it folds away, and words that change replay their arrival; the first never do.
   const [kept, setKept] = useState({ event, id: idOf(event), turn: 0 });
   if (event && idOf(event) !== kept.id) setKept({ event, id: idOf(event), turn: kept.turn + 1 });
   const shown = event ?? kept.event;
 
-  const firstRun = paused ? words.paused : cancelled ? words.none : (next[0] ?? words.none);
+  const firstRun = paused ? words.whenResumed : cancelled ? words.none : (next[0] ?? words.none);
   const firstTurn = useTurn(firstRun);
 
   // The first key is always the next thing to do with the task.
@@ -217,33 +244,7 @@ export function ScheduledTask({
         </div>
       </div>
 
-      <dl className="sk-facts" aria-label={words.facts}>
-        <div className="sk-fact sk-fill" style={fill(1)}>
-          <dt className="sk-label">{words.next}</dt>
-          <dd className="sk-value">
-            <span key={firstTurn} className={firstTurn ? 'sk-swap' : undefined}>
-              {firstRun}
-            </span>
-            <span className="sk-later" data-open={!paused && !cancelled}>
-              <span className="sk-later-in">
-                {next.slice(1, 3).map((date) => (
-                  <span key={date}>{date}</span>
-                ))}
-              </span>
-            </span>
-          </dd>
-        </div>
-        <div className="sk-fact sk-fill" style={fill(2)}>
-          <dt className="sk-label">{words.sendsTo}</dt>
-          <dd className="sk-value">{sendsTo}</dd>
-        </div>
-        <div className="sk-fact sk-fill" style={fill(3)}>
-          <dt className="sk-label">{words.canRead}</dt>
-          <dd className="sk-value">{canRead}</dd>
-        </div>
-      </dl>
-
-      {/* The latest news about the task, under the facts it is about. */}
+      {/* The latest news about the task. Once it is scheduled, a chevron at its end opens the facts under it. */}
       <div className="sk-fold" data-open={event !== null} inert={event === null}>
         <div className="sk-fold-in">
           <div className="sk-line">
@@ -257,7 +258,50 @@ export function ScheduledTask({
                 onView={onView}
               />
             )}
+            {live && (
+              <button
+                type="button"
+                className="sk-more"
+                aria-expanded={detailsOpen}
+                aria-controls={factsId}
+                aria-label={words.details}
+                data-tip={detailsOpen ? words.hideDetails : words.details}
+                onClick={toggleDetails}
+              >
+                <ChevronDown className="sk-chev" data-open={detailsOpen} aria-hidden />
+              </button>
+            )}
           </div>
+        </div>
+      </div>
+
+      <div className="sk-fold" data-open={factsOpen} inert={!factsOpen}>
+        <div className="sk-fold-in">
+          <dl id={factsId} className="sk-facts" aria-label={words.facts}>
+            <div className="sk-fact sk-fill" style={fill(1)}>
+              <dt className="sk-label">{words.next}</dt>
+              <dd className="sk-value">
+                <span key={firstTurn} className={firstTurn ? 'sk-swap' : undefined}>
+                  {firstRun}
+                </span>
+                <span className="sk-later" data-open={!paused && !cancelled}>
+                  <span className="sk-later-in">
+                    {next.slice(1, 3).map((date) => (
+                      <span key={date}>{date}</span>
+                    ))}
+                  </span>
+                </span>
+              </dd>
+            </div>
+            <div className="sk-fact sk-fill" style={fill(2)}>
+              <dt className="sk-label">{words.sendsTo}</dt>
+              <dd className="sk-value">{sendsTo}</dd>
+            </div>
+            <div className="sk-fact sk-fill" style={fill(3)}>
+              <dt className="sk-label">{words.canRead}</dt>
+              <dd className="sk-value">{canRead}</dd>
+            </div>
+          </dl>
         </div>
       </div>
 
@@ -266,7 +310,12 @@ export function ScheduledTask({
           {lead ? (
             <div key="live" className="sk-actions sk-fill" style={fill(4)}>
               <button type="button" className="sk-key" data-main={lead.main} aria-busy={running} onClick={lead.press}>
-                <span key={leadTurn} className={leadTurn ? 'sk-swap' : undefined}>
+                <span key={leadTurn} className={leadTurn ? 'sk-key-in sk-swap' : 'sk-key-in'}>
+                  {lead.id === 'resume' && (
+                    <svg className="sk-play" viewBox="0 0 16 16" aria-hidden>
+                      <path d="M5 3.6v8.8a.9.9 0 0 0 1.37.77l7.03-4.4a.9.9 0 0 0 0-1.54L6.37 2.83A.9.9 0 0 0 5 3.6z" />
+                    </svg>
+                  )}
                   {lead.label}
                 </span>
               </button>
@@ -332,6 +381,12 @@ function Event({
             <path className="sk-check" d="M4.5 9.5l3 3 6-7" />
           </svg>
         </span>
+      ) : event.kind === 'paused' ? (
+        <span className="sk-mark" aria-hidden>
+          <svg viewBox="0 0 18 18">
+            <path className="sk-bars" d="M7 6v6M11 6v6" />
+          </svg>
+        </span>
       ) : event.kind === 'running' ? (
         <span className="sk-mark" aria-hidden>
           <svg viewBox="0 0 18 18">
@@ -351,6 +406,11 @@ function Event({
       {event.kind === 'scheduled' && (
         <span className="sk-said" data-tone="done">
           {words.scheduled}
+        </span>
+      )}
+      {event.kind === 'paused' && (
+        <span className="sk-said" data-tone="quiet">
+          {words.paused}
         </span>
       )}
       {event.kind === 'running' && (

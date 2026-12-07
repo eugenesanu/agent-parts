@@ -54,6 +54,7 @@ import {
   REQUEST,
   ROUNDS,
   RULE_SCOPES,
+  RULE_SUMMARY,
   SURE_LEAD,
   SURE_START,
   SURE_SWEEP,
@@ -1199,6 +1200,7 @@ export function HireFlow({
               scopes={RULE_SCOPES}
               scope={trial.scope}
               onScopeChange={(scope) => trialSet({ scope })}
+              summary={trial.ruleText === ruleItem?.rule?.text ? RULE_SUMMARY[trial.scope] : undefined}
               state={trial.rule}
               onSave={() => trialSet({ rule: 'saved' })}
               onDismiss={() => trialSet({ rule: 'dismissed' })}

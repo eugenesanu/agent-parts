@@ -382,7 +382,7 @@ function Tabs({
           >
             {item.name}
             <span className="cd-count" aria-hidden>
-              +{added} −{removed}
+              <span data-kind="added">+{added}</span> <span data-kind="removed">−{removed}</span>
             </span>
           </button>
         );

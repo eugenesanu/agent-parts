@@ -7,6 +7,7 @@
   --mp-soft: rgba(214, 214, 214, 0.62);
   --mp-faint: rgba(255, 255, 255, 0.5);
   --mp-amber: #f5b544;
+  --mp-green: #6ee7a0;
   /* The map's own greys: the ground sits below the card, the pins a step above the streets. */
   --mp-ground: #141414;
   --mp-pin: #4a4a4a;
@@ -402,9 +403,9 @@
 }
 .mp-star {
   flex-shrink: 0;
-  width: 11px;
-  height: 11px;
-  margin-right: -2px;
+  width: 13px;
+  height: 13px;
+  margin-right: -1px;
   fill: currentColor;
 }
 
@@ -545,6 +546,280 @@
   height: 15px;
   margin-right: -2px;
   color: var(--mp-soft);
+  transition: transform 250ms var(--mp-drawer);
+}
+/* Under the pointer the arrow goes a little the way it points, as every out arrow in the kit. */
+@media (hover: hover) and (pointer: fine) {
+  .mp-key:hover .mp-out {
+    transform: translate(1.5px, -1.5px);
+  }
+}
+
+/* Booking ------------------------------------------------------------------- */
+
+/* While a table is being booked the picked place is held: its row no longer reads as a key. */
+.mp[data-booking='true'] .mp-place,
+.mp[data-booking='true'] .mp-pin-lift {
+  cursor: default;
+}
+
+/* Book a table becomes a sunk panel in the keys' place: it starts a little smaller and lit, as the key it was, and
+   settles. What was asked heads it, with where it stands at the right; the steps run down under it. */
+.mp-book {
+  margin: 8px 0 10px;
+  padding: 12px 14px 6px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  outline: none;
+  transform-origin: 75% 0;
+  animation: mp-morph 520ms var(--mp-out) backwards;
+}
+.mp-book-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+.mp-ask {
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 20px;
+}
+.mp-ask-when {
+  display: block;
+  color: var(--mp-soft);
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 18px;
+}
+.mp-pill {
+  flex-shrink: 0;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--mp-text);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  white-space: nowrap;
+  transition:
+    background-color 300ms ease,
+    color 300ms ease;
+}
+.mp-pill[data-done='true'] {
+  background: color-mix(in srgb, var(--mp-green) 13%, transparent);
+  color: var(--mp-green);
+}
+.mp-pill-words {
+  display: inline-block;
+  animation: mp-in 340ms var(--mp-out) 60ms backwards;
+}
+
+.mp-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* One step: its mark, its name, and when it was done at the right. A short rail joins its mark to the one above. */
+.mp-step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  font-size: 13px;
+  line-height: 18px;
+}
+.mp-step + .mp-step::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: 8.25px;
+  width: 1.5px;
+  height: 14px;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.12);
+  transition: background-color 300ms ease;
+}
+.mp-step[data-lit='true']::before {
+  background: rgba(255, 255, 255, 0.42);
+}
+.mp-step-name {
+  flex: 1;
+  min-width: 0;
+  color: var(--mp-soft);
+  transition: color 300ms ease;
+}
+.mp-step[data-state='queued'] .mp-step-name {
+  color: var(--mp-faint);
+}
+.mp-step[data-state='done'] .mp-step-name {
+  color: var(--mp-text);
+}
+/* What it is on right now: a band of light crosses the words for as long as it waits. */
+.mp-working {
+  background-image: linear-gradient(100deg, var(--mp-soft) 36%, #fff 50%, var(--mp-soft) 64%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: mp-shimmer 2200ms linear infinite;
+}
+
+/* The marks, as in Step states: a ring not started, a turning arc in progress, a check drawn on a disc when done. */
+.mp-tick {
+  display: block;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  overflow: visible;
+}
+.mp-tick circle,
+.mp-tick path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mp-ring {
+  stroke: rgba(255, 255, 255, 0.22);
+  stroke-width: 1.5;
+}
+.mp-track {
+  stroke: rgba(255, 255, 255, 0.14);
+  stroke-width: 1.5;
+}
+.mp-arc {
+  stroke: #fff;
+  stroke-width: 1.5;
+  stroke-dasharray: 13 38.84;
+  transform-origin: 10px 10px;
+  animation: mp-spin 800ms linear infinite;
+}
+.mp-tick .mp-disc {
+  fill: rgba(255, 255, 255, 0.13);
+}
+.mp-draw {
+  stroke: #fff;
+  stroke-width: 1.6;
+  stroke-dasharray: 1;
+}
+/* Booked: every check turns green with the pill. */
+.mp-book[data-done='true'] .mp-disc {
+  fill: color-mix(in srgb, var(--mp-green) 17%, transparent);
+}
+.mp-book[data-done='true'] .mp-draw {
+  stroke: var(--mp-green);
+}
+.mp-tick[data-fresh='true'] {
+  animation: mp-pop 300ms var(--mp-out) backwards;
+}
+.mp-tick[data-fresh='true'] .mp-draw {
+  animation: mp-draw 320ms var(--mp-out) 120ms backwards;
+}
+
+/* Settled: the card folds down to the booking alone. A green check, what happened, then when and where. */
+.mp-done {
+  outline: none;
+}
+.mp-done-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.mp-done-mark {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--mp-green) 14%, transparent);
+}
+.mp-done-mark svg {
+  width: 20px;
+  height: 20px;
+}
+.mp-done-check {
+  fill: none;
+  stroke: var(--mp-green);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+}
+.mp[data-settled='true'] .mp-done-check {
+  animation: mp-draw 380ms var(--mp-out) 260ms backwards;
+}
+.mp-done-words {
+  min-width: 0;
+}
+/* When and where under the head, each picture in the check's column and the words in its title's. The lines
+   start at the words, never under a picture. */
+.mp-sum {
+  margin: 12px 0 4px;
+}
+.mp-sum-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 10px 0;
+  box-sizing: border-box;
+}
+.mp-sum-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 48px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.07);
+}
+.mp-sum-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.86);
+}
+.mp-sum-icon svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+.mp-sum-words {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+.mp-sum-soft {
+  display: block;
+  color: var(--mp-soft);
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 18px;
+}
+/* The way there, small, at the end of the place's row. */
+.mp-key[data-size='small'] {
+  flex-shrink: 0;
+  height: 32px;
+  padding: 0 10px 0 12px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+.mp-key[data-size='small'] .mp-out {
+  width: 14px;
+  height: 14px;
 }
 
 .mp-sr {
@@ -586,6 +861,39 @@
 @keyframes mp-fade {
   from {
     opacity: 0;
+  }
+}
+@keyframes mp-morph {
+  from {
+    background-color: rgba(255, 255, 255, 0.16);
+    transform: scale(0.96);
+  }
+}
+@keyframes mp-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes mp-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes mp-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes mp-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
   }
 }
 

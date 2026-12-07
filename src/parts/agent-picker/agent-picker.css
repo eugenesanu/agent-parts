@@ -1,0 +1,435 @@
+.ag {
+  --ag-text: #f2f2f2;
+  --ag-soft: rgba(214, 214, 214, 0.62);
+  --ag-faint: rgba(255, 255, 255, 0.5);
+  /* What arrives or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
+  --ag-out: var(--kit-quint);
+  /* Lists that answer a press. */
+  --ag-select: var(--kit-select);
+  --ag-leave: var(--kit-exit);
+  /* A row under the pointer or the keyboard. */
+  --ag-lit: rgba(255, 255, 255, 0.07);
+
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+  color: var(--ag-text);
+  font-size: 14px;
+  line-height: 20px;
+  text-align: left;
+}
+
+/* The key: what is picked, in words. The head's model, its effort faint after it, the sub-agents' model behind
+   their mark while they are on, and a chevron. */
+.ag-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 32px;
+  margin: 0;
+  padding: 0 8px 0 11px;
+  border: 0;
+  border-radius: 16px;
+  background-color: transparent;
+  color: var(--ag-text);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    transform 160ms var(--ag-out);
+}
+.ag-key[aria-expanded='true'] {
+  background-color: var(--ag-lit);
+}
+.ag-key:active {
+  transform: var(--kit-press-chip);
+}
+.ag-key:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+.ag-key-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ag-key-soft {
+  color: var(--ag-faint);
+}
+.ag-key-team {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  margin-left: 4px;
+}
+.ag-key-team svg {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  color: var(--ag-soft);
+}
+/* A new pick rises into place; the key's width follows at once, and the buttons at the far end never move. */
+.ag-key[data-swap='true'] > span {
+  animation: ag-swap 320ms var(--ag-out) backwards;
+}
+.ag-chevron {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  color: var(--ag-soft);
+  stroke-width: 2.25;
+  transition: transform 240ms var(--ag-out);
+}
+.ag-key[aria-expanded='true'] .ag-chevron {
+  transform: rotate(180deg);
+}
+@media (hover: hover) {
+  .ag-key:hover {
+    background-color: var(--ag-lit);
+  }
+  .ag-key:hover:not([aria-expanded='true']) .ag-chevron {
+    transform: translateY(1.5px);
+  }
+}
+
+/* The lists. They grow from the corner nearest the key and leave the same way, faster. */
+.ag-float {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 0;
+  z-index: 20;
+  width: 284px;
+  max-width: calc(100vw - 32px);
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.95);
+  transform-origin: left bottom;
+  transition:
+    opacity 120ms ease,
+    transform 120ms var(--ag-leave),
+    visibility 0s linear 120ms;
+}
+.ag[data-side='bottom'] .ag-float {
+  top: calc(100% + 10px);
+  bottom: auto;
+  transform-origin: left top;
+}
+.ag-float[data-open='true'] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 150ms var(--ag-select),
+    transform 150ms var(--ag-select),
+    visibility 0s;
+}
+.ag-menu,
+.ag-sub {
+  display: grid;
+  box-sizing: border-box;
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--kit-raised);
+  box-shadow: var(--kit-shadow-raised);
+}
+.ag-menu:focus,
+.ag-sub:focus {
+  outline: none;
+}
+/* Says what the list picks. The list carries the same name for a screen reader. */
+.ag-title {
+  margin: 0;
+  padding: 4px 10px 6px;
+  color: var(--ag-faint);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.ag-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 36px;
+  margin: 0;
+  padding: 6px 10px 6px 7px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--ag-text);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 18px;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    transform var(--kit-press-time) ease-out;
+}
+.ag-row:active {
+  --kit-press-time: 75ms;
+  transform: var(--kit-press-row);
+}
+.ag-row:focus {
+  outline: none;
+}
+.ag-row:focus-visible {
+  background-color: var(--ag-lit);
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: -2px;
+}
+.ag-row[data-lit='true'],
+.ag-opener[aria-expanded='true'] {
+  background-color: var(--ag-lit);
+}
+
+/* The models are words alone; the settings under them carry a bare mark in the same column, white while it is on. */
+.ag-model,
+.ag-opener {
+  padding-left: 10px;
+}
+.ag-disc {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  color: var(--ag-soft);
+  transition:
+    color 200ms ease,
+    transform 240ms var(--ag-out);
+}
+.ag-disc svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+/* Bars lit up to the picked level, the rest dim, so the level reads at a glance. */
+.ag-disc .ag-meter {
+  width: 18px;
+  height: 18px;
+}
+.ag-meter rect {
+  fill: rgba(255, 255, 255, 0.2);
+  transition: fill 220ms ease;
+}
+.ag-meter rect[data-on='true'] {
+  fill: var(--ag-text);
+}
+.ag-disc[data-on='true'] {
+  color: var(--ag-text);
+}
+.ag-row[data-lit='true'] .ag-disc,
+.ag-opener[aria-expanded='true'] .ag-disc {
+  transform: scale(1.12);
+}
+.ag-words {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.ag-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ag-role {
+  overflow: hidden;
+  color: var(--ag-soft);
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 17px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* One mark at the end of a row: its number, or the check once it is the one picked. A 16px column whose centre
+   lines up with the chevrons below it. */
+.ag-end {
+  display: grid;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  place-items: center;
+  width: 24px;
+  margin-left: auto;
+  padding-left: 8px;
+}
+.ag-end > * {
+  grid-area: 1 / 1;
+}
+.ag-num {
+  color: var(--ag-faint);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  transition: opacity 120ms ease;
+}
+.ag-row[aria-checked='true'] .ag-num {
+  opacity: 0;
+}
+.ag-tick {
+  display: block;
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: var(--ag-text);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.5;
+}
+.ag-tick path {
+  opacity: 0;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition:
+    opacity 120ms ease,
+    stroke-dashoffset 0s linear 120ms;
+}
+.ag-row[aria-checked='true'] .ag-tick path {
+  opacity: 1;
+  stroke-dashoffset: 0;
+  transition:
+    opacity 80ms ease,
+    stroke-dashoffset 380ms var(--ag-out);
+}
+
+.ag-line {
+  height: 1px;
+  margin: 6px 10px;
+  background: rgba(255, 255, 255, 0.07);
+}
+.ag-value {
+  overflow: hidden;
+  min-width: 0;
+  margin-left: auto;
+  color: var(--ag-soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ag-opener > .ag-name {
+  flex-shrink: 0;
+}
+.ag-go {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  margin-right: 1px;
+  color: var(--ag-soft);
+  stroke-width: 2.25;
+  transition: transform 240ms var(--ag-out);
+}
+/* The chevron leans out under the pointer only: once its list is open it sits back in the column. */
+.ag-opener[data-lit='true'] .ag-go {
+  transform: translateX(2px);
+}
+@media (hover: hover) {
+  .ag-row:hover {
+    background-color: var(--ag-lit);
+  }
+  .ag-row:hover .ag-disc {
+    transform: scale(1.12);
+  }
+  .ag-opener:hover .ag-go {
+    transform: translateX(2px);
+  }
+}
+
+/* A list beside the models, level with the row that opened it. Placed by the part: on the side with room. */
+.ag-sub {
+  position: absolute;
+  bottom: 0;
+  left: calc(100% + 6px);
+  width: 236px;
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.95);
+  transform-origin: left bottom;
+  transition:
+    opacity 120ms ease,
+    transform 120ms var(--ag-leave),
+    visibility 0s linear 120ms;
+}
+.ag-sub[data-flip='left'] {
+  transform-origin: right bottom;
+}
+.ag-sub[data-flip='over'] {
+  transform-origin: center bottom;
+}
+.ag-sub[data-open='true'] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 150ms var(--ag-select),
+    transform 150ms var(--ag-select),
+    visibility 0s;
+}
+.ag-note {
+  margin: 0;
+  padding: 4px 10px 8px;
+  color: var(--ag-soft);
+  font-size: 12.5px;
+  line-height: 17px;
+}
+.ag-level {
+  padding-left: 10px;
+}
+.ag-level .ag-name {
+  flex: 0 1 auto;
+}
+.ag-tag {
+  flex-shrink: 0;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ag-text);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.ag-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes ag-swap {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+
+/* A picture: no motion. */
+.ag[data-still='true'],
+.ag[data-still='true'] * {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ag,
+  .ag *,
+  .ag *::before {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}

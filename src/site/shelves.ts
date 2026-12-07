@@ -29,6 +29,7 @@ export const SHELVES: Shelf[] = [
     icon: ChatIcon,
     items: [
       { name: 'Prompt box', slug: 'prompt-box' },
+      { name: 'Agent picker', slug: 'agent-picker' },
       { name: 'Suggestion chips', slug: 'suggestion-chips' },
       { name: 'Clarifying question', slug: 'clarifying-question' },
       { name: 'Streamed answer', slug: 'streamed-answer' },

@@ -7,6 +7,10 @@
     "name": "Agent handoff",
     "blurb": "The agent hands a job to a person with a short packet: why it stopped, what it found, what it would do. Then it takes the job back."
   },
+  "agent-picker": {
+    "name": "Agent picker",
+    "blurb": "Pick the model, how hard it works, and the model its sub-agents run on, from one key in the prompt box."
+  },
   "agents-in-parallel": {
     "name": "Agents in parallel",
     "blurb": "One job split across several agents that run at the same time, drawn as a fork and a join. One gets stuck and asks in its own row, and the others keep going."

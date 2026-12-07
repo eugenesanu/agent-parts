@@ -313,6 +313,19 @@ export const PART_COPY: Record<string, PartCopy> = {
       'Takes a message sent in the meantime and holds it above the box as “Next”, until its turn.',
     ],
   },
+  'agent-picker': {
+    blurb: 'Pick the model, how hard it works, and the model its sub-agents run on, from one key in the prompt box.',
+    useWhen:
+      'A product lets people choose the model, and big tasks go faster when a head agent hands parts of them to sub-agents.',
+    does: [
+      'Shows the whole pick on one quiet key: the model, its effort and, when sub-agents are on, their model.',
+      'Lists the models with one line on what each is good at. The picked one carries a check; a key from 1 to 9 picks one.',
+      'Draws effort as a row of bars that light up to the picked level.',
+      'One Sub-agents row: Off, or the model they run on, which can differ from the head’s.',
+      'Opens the effort and sub-agent lists beside the models, on the side with room, or over them on a phone.',
+      'The new pick rises into the key; the buttons at the far end never move.',
+    ],
+  },
   'dry-run-preview': {
     blurb:
       'The agent rehearses a big action on your real data and shows what would change. Nothing happens until you say so.',

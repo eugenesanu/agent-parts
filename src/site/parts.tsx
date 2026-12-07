@@ -73,6 +73,9 @@ const LowConfidenceDemo = dynamic(
   loader('low-confidence-highlight', () => import('@/parts/low-confidence/demo').then((mod) => mod.LowConfidenceDemo)),
 );
 const PlanDemo = dynamic(loader('plan-that-ticks-off', () => import('@/parts/plan/demo').then((mod) => mod.PlanDemo)));
+const AgentPickerDemo = dynamic(
+  loader('agent-picker', () => import('@/parts/agent-picker/demo').then((mod) => mod.AgentPickerDemo)),
+);
 const PromptBoxDemo = dynamic(
   loader('prompt-box', () => import('@/parts/prompt-box/demo').then((mod) => mod.PromptBoxDemo)),
 );
@@ -569,6 +572,20 @@ export const PARTS: Record<string, Part> = {
       { id: 'beside', label: 'Droplet' },
     ],
     tile: { view: 'typing', auto: 'send' },
+  },
+  'agent-picker': {
+    name: 'Agent picker',
+    Demo: AgentPickerDemo,
+    states: [
+      { id: 'closed', label: 'Closed' },
+      { id: 'models', label: 'Models open' },
+      { id: 'effort', label: 'Effort open' },
+      { id: 'subagents', label: 'Sub-agents open' },
+      { id: 'picked', label: 'Sub-agents picked' },
+      { id: 'working', label: 'Team working' },
+    ],
+    autos: ['pick'],
+    tile: { view: 'models', auto: 'pick', scale: 0.84 },
   },
   'dry-run-preview': {
     name: 'Dry-run preview',

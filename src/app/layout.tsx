@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { Analytics } from '@vercel/analytics/next';
 import { Funnel_Display, Inter, JetBrains_Mono } from 'next/font/google';
 
 import '@/parts/kit/kit.css';
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${inter.variable} ${mono.variable} ${brand.variable}`} suppressHydrationWarning>
       <body className="font-sans">
         <Shell>{children}</Shell>
+        <Analytics />
       </body>
     </html>
   );

@@ -1,4 +1,4 @@
-/* The home page's shelf tiles: drawings in the knobs' style that play while the pointer is on them. */
+/* Each shelf's drawing, on its home tile and its page: in the knobs' style, playing while the pointer is on it. */
 .hs-art {
   display: block;
   width: 100%;

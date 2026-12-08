@@ -17,7 +17,7 @@ import { buttonLook, type ButtonLook } from '@/parts/kit/ui';
 import { FLOWS, flowHref } from './flows';
 import { SearchIcon } from './glyphs';
 import { preloadPart } from './preload';
-import { SHELVES, type Shelf } from './shelves';
+import { shelfHref, SHELVES, type Shelf } from './shelves';
 import { AUTHOR } from './site';
 
 // True after a press on a link inside the site, so the next page starts at its top. Back and forward keep their place.
@@ -112,18 +112,43 @@ function Wordmark() {
 /** A path without its last slash, so "/parts/" and "/parts" are the same page. */
 const bare = (path: string) => path.replace(/\/+$/, '') || '/';
 
+/** The raised tile beside a group's name. */
+function ShelfMark({ icon: Icon }: { icon: Shelf['icon'] }) {
+  return (
+    <span
+      aria-hidden
+      className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-[7px] bg-chip bg-gradient-to-b from-white/[0.06] to-white/0 text-soft shadow-[inset_0_1px_0_rgba(255,255,255,0.08),inset_0_0_0_1px_rgba(255,255,255,0.04),0_1px_2px_rgba(0,0,0,0.3)]"
+    >
+      <Icon width={14} height={14} />
+    </span>
+  );
+}
+
 /** A group's name: a label, not a link, in small capitals beside a raised tile. */
-function GroupLabel({ icon: Icon, children }: { icon: Shelf['icon']; children: ReactNode }) {
+function GroupLabel({ icon, children }: { icon: Shelf['icon']; children: ReactNode }) {
   return (
     <div className="mb-1 flex items-center gap-3 px-3 py-[5px] text-[11px] font-semibold uppercase tracking-[0.09em] text-faint">
-      <span
-        aria-hidden
-        className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-[7px] bg-chip bg-gradient-to-b from-white/[0.06] to-white/0 text-soft shadow-[inset_0_1px_0_rgba(255,255,255,0.08),inset_0_0_0_1px_rgba(255,255,255,0.04),0_1px_2px_rgba(0,0,0,0.3)]"
-      >
-        <Icon width={14} height={14} />
-      </span>
+      <ShelfMark icon={icon} />
       {children}
     </div>
+  );
+}
+
+/** A shelf's name over its parts, leading to the shelf's own page. */
+function ShelfLink({ shelf, path }: { shelf: Shelf; path: string }) {
+  const href = shelfHref(shelf);
+  const current = bare(href) === bare(path);
+  return (
+    <SiteLink
+      href={href}
+      aria-current={current ? 'page' : undefined}
+      className={`mb-1 flex items-center gap-3 rounded-[10px] px-3 py-[5px] text-[11px] font-semibold uppercase tracking-[0.09em] transition-colors ${
+        current ? 'bg-chip text-ink' : 'text-faint hover:bg-chip hover:text-ink'
+      }`}
+    >
+      <ShelfMark icon={shelf.icon} />
+      {shelf.name}
+    </SiteLink>
   );
 }
 
@@ -203,7 +228,7 @@ function Sidebar({ path }: { path: string }) {
       </div>
       {SHELVES.map((shelf) => (
         <div key={shelf.name} className="pb-3">
-          <GroupLabel icon={shelf.icon}>{shelf.name}</GroupLabel>
+          <ShelfLink shelf={shelf} path={path} />
           {shelf.items.map((item) => (
             <ItemLink key={item.name} href={`/${item.slug}/`} path={path}>
               {item.name}
@@ -307,6 +332,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const library = path !== '/' && !about;
   const shelf =
     path === '/parts' ||
+    path.startsWith('/parts/') ||
     path === '/introduction' ||
     path === '/installation' ||
     path === '/design-system' ||

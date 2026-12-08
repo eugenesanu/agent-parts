@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 
 import { FLOWS, flowHref } from '@/site/flows';
+import { shelfHref, SHELVES } from '@/site/shelves';
 import { SITE_URL } from '@/site/site';
 import { SLUGS } from '@/site/sources';
 
@@ -10,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
     '/',
     '/parts/',
+    ...SHELVES.map(shelfHref),
     '/about/',
     '/introduction/',
     '/installation/',

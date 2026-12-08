@@ -18,6 +18,10 @@ export interface ShelfItem {
 
 export interface Shelf {
   name: string;
+  /** Its page's address under /parts/. */
+  slug: string;
+  /** One line under its name on its page. */
+  blurb: string;
   /** The filled icon on the shelf's tile in the sidebar. */
   icon: ComponentType<SVGProps<SVGSVGElement>>;
   items: ShelfItem[];
@@ -26,6 +30,8 @@ export interface Shelf {
 export const SHELVES: Shelf[] = [
   {
     name: 'Chat',
+    slug: 'chat',
+    blurb: 'The prompt box, the answer and everything said in between.',
     icon: ChatIcon,
     items: [
       { name: 'Prompt box', slug: 'prompt-box' },
@@ -44,6 +50,8 @@ export const SHELVES: Shelf[] = [
   },
   {
     name: 'Voice',
+    slug: 'voice',
+    blurb: 'Talking to an agent, and checking what it heard before it acts.',
     icon: MicIcon,
     items: [
       { name: 'Talk to type', slug: 'talk-to-type' },
@@ -56,6 +64,8 @@ export const SHELVES: Shelf[] = [
   },
   {
     name: 'Working',
+    slug: 'working',
+    blurb: 'What an agent shows while it thinks, plans and calls its tools.',
     icon: PulseIcon,
     items: [
       { name: 'Thinking line', slug: 'thinking-line' },
@@ -66,6 +76,8 @@ export const SHELVES: Shelf[] = [
   },
   {
     name: 'Answers',
+    slug: 'answers',
+    blurb: 'Answers a person can check: sources, confidence and the math behind them.',
     icon: BulbIcon,
     items: [
       { name: 'Source-linked claims', slug: 'source-linked-claims' },
@@ -78,6 +90,8 @@ export const SHELVES: Shelf[] = [
   },
   {
     name: 'Results',
+    slug: 'results',
+    blurb: 'The finished things an agent hands back: drafts, forms, files and changes.',
     icon: CardsIcon,
     items: [
       { name: 'Draft to send', slug: 'draft-to-send' },
@@ -96,6 +110,8 @@ export const SHELVES: Shelf[] = [
   },
   {
     name: 'Checks',
+    slug: 'checks',
+    blurb: 'The moments a person approves, reviews or stops what the agent is about to do.',
     icon: ClipboardCheckIcon,
     items: [
       { name: 'Risk-tiered approval', slug: 'risk-tiered-approval' },
@@ -119,6 +135,8 @@ export const SHELVES: Shelf[] = [
   },
   {
     name: 'Workflows',
+    slug: 'workflows',
+    blurb: 'Runs of many steps: progress, failures, handoffs and a safe way to stop.',
     icon: FlowIcon,
     items: [
       { name: 'Failed step', slug: 'failed-step' },
@@ -132,6 +150,8 @@ export const SHELVES: Shelf[] = [
   },
   {
     name: 'Control',
+    slug: 'control',
+    blurb: 'How much the agent may do on its own, and the limits around it.',
     icon: SlidersIcon,
     items: [
       { name: 'Autonomy dial', slug: 'autonomy-dial' },
@@ -146,7 +166,11 @@ export const SHELVES: Shelf[] = [
   },
   {
     name: 'Data',
+    slug: 'data',
+    blurb: 'Tables of what the agent found or changed.',
     icon: SheetIcon,
     items: [{ name: 'Data table', slug: 'data-table' }],
   },
 ];
+
+export const shelfHref = (shelf: Shelf) => `/parts/${shelf.slug}/`;

@@ -8,6 +8,23 @@ import { ART, useArtPlay } from './shelf-art';
 import { SiteLink } from './shell';
 import { shelfHref, SHELVES } from './shelves';
 
+const CARD_WIDE = 320;
+const CARD_TALL = 277;
+const SCALE = CARD_WIDE / 300;
+/**
+ * Where each drawing's middle sits in its 300 x 230 frame, so the card can centre it; a home tile keeps every drawing
+ * at its foot, under the name. Chat and Control run off the card's edge on purpose, so they keep to its foot here too,
+ * and Answers off its right side. Left out, x is the frame's own middle.
+ */
+const MIDDLE: Partial<Record<string, { x?: number; y: number }>> = {
+  Voice: { y: 118 },
+  Working: { y: 124 },
+  Answers: { y: 116 },
+  Results: { y: 134 },
+  Checks: { x: 160, y: 106 },
+  Workflows: { x: 154, y: 105 },
+};
+
 /** One shelf's own page: its name and drawing, then every part on it, then the shelves either side. */
 export function ShelfPage({ slug }: { slug: string }) {
   const { ref, on, handlers } = useArtPlay<HTMLDivElement>();
@@ -17,6 +34,9 @@ export function ShelfPage({ slug }: { slug: string }) {
   const after = SHELVES[(at + 1) % SHELVES.length];
   const parts = shelf.items.filter((item) => item.slug in PARTS);
   const Art = ART[shelf.name];
+  const middle = MIDDLE[shelf.name];
+  const top = middle ? CARD_TALL / 2 - middle.y * SCALE : CARD_TALL - 230 * SCALE;
+  const left = middle?.x ? (150 - middle.x) * SCALE : 0;
 
   return (
     <div className="mx-auto max-w-[980px]">
@@ -33,9 +53,12 @@ export function ShelfPage({ slug }: { slug: string }) {
           <div
             ref={ref}
             {...handlers}
-            className="hidden w-[320px] flex-shrink-0 overflow-hidden rounded-[28px] bg-stage pt-8 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.04)] sm:block"
+            className="relative hidden flex-shrink-0 overflow-hidden rounded-[28px] bg-stage shadow-[inset_0_0_0_1px_rgba(255,255,255,0.04)] sm:block [&_svg]:overflow-visible"
+            style={{ width: CARD_WIDE, height: CARD_TALL }}
           >
-            <Art on={on} />
+            <div className="absolute w-full" style={{ top, left }}>
+              <Art on={on} />
+            </div>
           </div>
         )}
       </div>

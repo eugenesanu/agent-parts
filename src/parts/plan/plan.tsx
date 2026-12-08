@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
-import { ArrowUp, ChevronLeft } from 'lucide-react';
+import { ArrowUp } from 'lucide-react';
 
 import './plan.css';
 
@@ -57,7 +57,7 @@ const WORDS = {
   other: 'Something else',
   otherHint: 'Say what you want',
   send: 'Answer',
-  back: 'Previous question',
+  back: 'Back',
   count: (at: number, of: number) => `${at} of ${of}`,
   skip: 'Skip, use recommended',
 };
@@ -296,6 +296,12 @@ export function Plan({
                 </svg>
               </span>
               <span className="pl-step-text">{step.text}</span>
+              {/* Which question this is, on the step it holds up. */}
+              {step.id === hostId && questions.length > 1 && (
+                <span className="pl-count" data-on={asking && step.state === 'waiting'}>
+                  <Swap value={words.count(index + 1, questions.length)} />
+                </span>
+              )}
             </div>
 
             <div className="pl-fold" data-open={Boolean(step.note)}>
@@ -327,8 +333,8 @@ export function Plan({
                                 <span className="pl-choice-top">
                                   <span className="pl-choice-label">{choice.label}</span>
                                   {choice.recommended && <span className="pl-tag">{words.recommended}</span>}
-                                  <svg className="pl-choice-check" viewBox="0 0 12 12" aria-hidden>
-                                    <path d="M2.5 6.4l2.3 2.3 4.7-5" pathLength={1} />
+                                  <svg className="pl-choice-check" viewBox="0 0 24 24" aria-hidden>
+                                    <path d="M4 12l5 5L20 6" pathLength={1} />
                                   </svg>
                                 </span>
                                 {choice.detail && <span className="pl-choice-detail">{choice.detail}</span>}
@@ -369,8 +375,8 @@ export function Plan({
                               >
                                 <span className="pl-choice-top">
                                   <span className="pl-choice-label">{typedOwn && mine ? mine : words.other}</span>
-                                  <svg className="pl-choice-check" viewBox="0 0 12 12" aria-hidden>
-                                    <path d="M2.5 6.4l2.3 2.3 4.7-5" pathLength={1} />
+                                  <svg className="pl-choice-check" viewBox="0 0 24 24" aria-hidden>
+                                    <path d="M4 12l5 5L20 6" pathLength={1} />
                                   </svg>
                                 </span>
                               </button>
@@ -380,23 +386,11 @@ export function Plan({
                     </div>
 
                     <div className="pl-ask-foot">
-                      <span className="pl-pager">
-                        <button
-                          type="button"
-                          className="pl-back"
-                          data-on={index > 0}
-                          aria-label={words.back}
-                          data-tip={words.back}
-                          aria-hidden={index === 0}
-                          tabIndex={index > 0 ? 0 : -1}
-                          onClick={back}
-                        >
-                          <ChevronLeft />
+                      {index > 0 && (
+                        <button type="button" className="pl-back" onClick={back}>
+                          {words.back}
                         </button>
-                        {questions.length > 1 && (
-                          <span className="pl-count">{words.count(index + 1, questions.length)}</span>
-                        )}
-                      </span>
+                      )}
                       <button type="button" className="pl-skip" onClick={skip}>
                         {words.skip}
                       </button>

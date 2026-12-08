@@ -108,6 +108,7 @@
   padding: 6px 0;
 }
 .pl-step-text {
+  flex: 1;
   min-width: 0;
   color: var(--pl-faint);
   line-height: 20px;
@@ -211,8 +212,11 @@
   grid-template-rows: 1fr;
   transition-duration: 440ms;
 }
+/* Six spare pixels each side, so a choice's shadow and focus ring are not cut by the fold. */
 .pl-fold-in {
   min-height: 0;
+  margin: 0 -6px;
+  padding: 0 6px;
   overflow: hidden;
   opacity: 0;
   transition: opacity 140ms ease;
@@ -230,20 +234,21 @@
 }
 
 /* The question ---------------------------------------------------------------
-   It opens inside the step it holds up. One grey panel, no border, with the choices as rows in it. */
+   It opens inside the step it holds up, hung under the step's words. No panel round it: each choice is a key of its
+   own, so the eye lands on what is to be picked and not on a box. */
 
 .pl-ask {
-  margin: 4px 0 8px;
-  padding: 14px 6px 4px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.045);
+  margin: 2px 0 8px 26px;
 }
 .pl-ask-room {
+  margin: 0 -6px -6px;
+  padding: 0 6px;
   overflow: hidden;
   transition: height 320ms var(--pl-drawer);
 }
 /* One question gives way to the next in place: it fades out, the next fades in. Nothing slides. */
 .pl-ask-in {
+  padding-bottom: 6px;
   transition: opacity 200ms ease;
 }
 .pl-ask-in[data-fading='true'] {
@@ -251,50 +256,47 @@
   transition-duration: 150ms;
 }
 .pl-question {
-  padding: 0 8px;
   font-weight: 500;
   line-height: 20px;
 }
 .pl-choices {
-  margin-top: 10px;
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
 }
 
-/* Each choice is a whole row to press, not a small circle. */
+/* Each choice is a raised key to press, not a small circle. Picked, it is pressed into the card with a check in its
+   corner. */
 .pl-choice {
   position: relative;
   display: block;
   width: 100%;
   margin: 0;
-  padding: 9px 8px;
+  padding: 11px 36px 11px 14px;
   border: 0;
-  border-radius: 10px;
-  background: none;
+  border-radius: 12px;
+  background-color: var(--kit-key);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  box-shadow: var(--kit-shadow-key);
   color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
-    background-color var(--kit-hover) ease,
-    transform 160ms var(--pl-out);
-}
-.pl-choice + .pl-choice::before,
-.pl-choice + .pl-other::before,
-.pl-other::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 8px;
-  left: 8px;
-  height: 1px;
-  background: var(--pl-hair);
+    background-color 200ms ease-out,
+    box-shadow 200ms ease-out,
+    transform var(--kit-press-time) ease-out;
 }
 /* A press is answered at once. */
 .pl-choice:active {
-  transform: var(--kit-press-row);
+  --kit-press-time: 75ms;
+  transform: scale(0.985);
 }
 .pl-choice[data-on='true'] {
-  background: rgba(255, 255, 255, 0.07);
+  background-color: var(--kit-sunk);
+  background-image: none;
+  box-shadow: var(--kit-shadow-sunk);
 }
 .pl-choice-top {
   display: flex;
@@ -302,10 +304,14 @@
   gap: 8px;
 }
 .pl-choice-label {
-  flex: 1;
   min-width: 0;
   font-weight: 500;
   line-height: 20px;
+}
+/* The last way out: an outline only, in grey, so it waits behind the agent's own choices. */
+.pl-choice-quiet {
+  background: none;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
 }
 .pl-choice-quiet .pl-choice-label {
   color: var(--pl-soft);
@@ -317,43 +323,71 @@
 }
 .pl-choice-detail {
   display: block;
-  margin-top: 1px;
+  margin-top: 2px;
   color: var(--pl-soft);
   font-size: 13px;
   line-height: 18px;
 }
-/* The agent's own pick is named in a whisper, so it informs without pushing. */
+/* The agent's own pick is named in grey words beside its name, not on a chip: the card already has its pill and the
+   question count. */
 .pl-tag {
   flex-shrink: 0;
-  color: var(--pl-faint);
+  /* A touch brighter than the soft grey: it sits where the key's top light is. */
+  color: rgba(226, 226, 226, 0.68);
   font-size: 12px;
   line-height: 20px;
-  transition: opacity 150ms ease;
+  white-space: nowrap;
 }
-.pl-choice[data-on='true'] .pl-tag {
+/* Which question of how many, at the right end of the step that asks. */
+.pl-count {
+  flex-shrink: 0;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 6px;
+  background: var(--kit-chip);
+  color: var(--pl-text);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
   opacity: 0;
+  transition: opacity 140ms ease;
+}
+.pl-count[data-on='true'] {
+  opacity: 1;
+  transition: opacity 320ms var(--pl-out) 70ms;
 }
 .pl-choice-check {
   position: absolute;
-  top: 13px;
+  top: 9px;
   right: 10px;
   display: block;
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   color: var(--pl-text);
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.pl-choice .pl-choice-check path {
+  stroke-width: 2.75;
+}
+.pl-choice[data-on='true'] .pl-choice-check {
+  opacity: 1;
 }
 .pl-choice[data-on='true'] .pl-choice-check path {
   stroke-dashoffset: 0;
-  transition: stroke-dashoffset 300ms var(--pl-out) 40ms;
+  transition: stroke-dashoffset 280ms var(--pl-drawer);
 }
 
 /* Typing an answer of one's own. */
 .pl-other {
-  position: relative;
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 5px 5px 8px;
+  padding: 7px 7px 7px 14px;
+  border-radius: 12px;
+  background: var(--kit-sunk);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
 }
 .pl-input {
   flex: 1;
@@ -449,21 +483,15 @@
   transform: var(--kit-press-icon);
 }
 
+/* Under the choices: "Back" at the left once there is a question to go back to, the skip at the right. On the first
+   question the skip stands alone at the left. Their words line up with the choices' edges. */
 .pl-ask-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   height: 36px;
-  padding: 0 4px 0 2px;
-}
-.pl-pager {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  color: var(--pl-faint);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
+  margin: 4px -6px 0;
 }
 .pl-back,
 .pl-skip {
@@ -482,84 +510,27 @@
     opacity 200ms ease,
     transform 160ms var(--pl-out);
 }
-/* The way back takes its place only once there is a question to go back to. */
-.pl-back {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  margin-right: 0;
-}
-.pl-back[data-on='false'] {
-  width: 6px;
-  opacity: 0;
-  pointer-events: none;
-}
-.pl-back svg {
-  display: block;
-  width: 14px;
-  height: 14px;
-}
-/* Its name, over it: after a rest of 400ms under a mouse, at once from the keyboard, never under a finger. */
-.pl-back::after {
-  content: attr(data-tip);
-  position: absolute;
-  bottom: calc(100% + 6px);
-  /* It sits at the panel's left edge, so its name starts where the button starts. */
-  left: 0;
-  z-index: 5;
-  padding: 4px 9px;
-  border-radius: 8px;
-  background: #0c0c0c;
-  box-shadow:
-    0 0 0 1px #3a3a3a,
-    0 10px 22px -8px rgba(0, 0, 0, 0.9);
-  color: var(--pl-text);
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 18px;
-  white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-  transform: translate(0, 3px);
-  transition:
-    opacity 120ms ease,
-    transform 120ms ease;
-}
-@media (hover: hover) and (pointer: fine) {
-  .pl-back:hover::after {
-    opacity: 1;
-    transform: translate(0, 0);
-    transition:
-      opacity 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
-      transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms);
-  }
-}
-.pl-back:focus-visible::after {
-  opacity: 1;
-  transform: translate(0, 0);
-}
+.pl-back,
 .pl-skip {
   height: 26px;
-  margin-right: -4px;
-  padding: 0 8px;
+  padding: 0 6px;
   border-radius: 9px;
   color: var(--pl-soft);
   line-height: 20px;
 }
-.pl-back:active {
-  transform: var(--kit-press-icon);
-}
+.pl-back:active,
 .pl-skip:active {
   transform: var(--kit-press-chip);
 }
 
 @media (hover: hover) {
-  .pl-choice:hover {
-    background-color: rgba(255, 255, 255, 0.06);
+  /* Under the pointer a choice lights and rises a hair. */
+  .pl-choice:not([data-on='true']):hover {
+    background-color: var(--kit-key-hover);
+    transform: translateY(-1px);
+  }
+  .pl-choice-quiet:not([data-on='true']):hover {
+    background-color: var(--kit-tint);
   }
   .pl-back:hover {
     background-color: rgba(255, 255, 255, 0.06);
@@ -573,12 +544,15 @@
     background-color: #d2d2d2;
   }
 }
-.pl-choice:focus-visible,
 .pl-back:focus-visible,
 .pl-skip:focus-visible,
 .pl-send:focus-visible {
   outline: 2px solid rgba(255, 255, 255, 0.5);
   outline-offset: -2px;
+}
+.pl-choice:focus-visible {
+  outline: 2px solid var(--kit-focus);
+  outline-offset: 2px;
 }
 
 @keyframes pl-in {

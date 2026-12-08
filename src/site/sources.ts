@@ -701,15 +701,15 @@ The usual way shows a plan in one card, a loud yellow "Needs your input" badge u
 - One dark card. Title "Plan", and a quiet grey pill in the corner: "Step 2 of 4" while it works, "Waiting for you" in plain white when it needs the person, "Done" in green at the end. No yellow badge.
 - The steps are a list. Each has a small mark and its words: a hollow ring and faint words for a step still to come, a small spinner and a soft band of light across the words for the one in progress, a drawn check and grey words for a finished one.
 - The step that waits for the person has an amber ring and white words. That ring is the only amber on the card.
-- The question opens inside that step: one grey panel with no border, the question in white, and the choices as rows. Each choice is a whole row to press, not a small radio circle: its name, one line on what picking it means, and "Recommended" in faint text at the right of the agent's own pick.
-- One click answers. The row gets a tint and a small check that draws itself, stays for a moment so the click is seen to land, and the next question takes its place. Nothing slides: one fades out, the next fades in, and the panel eases to the new height.
-- A last quiet row, "Something else", turns into a text field with a round send button that lights once there is text. The other choices stay clickable above it.
-- Under the choices, in faint text: a small back arrow once there is a question to go back to (named "Previous question" over it under the pointer, starting where the arrow starts), "1 of 2", and at the right "Skip, use recommended".
-- After the last answer the panel folds away, the answers stay under the step in faint text ("Leave them alone · No message"), the step's ring becomes a spinner and the plan goes on.
+- The question opens inside that step, hung under the step's words (indented to them), with no panel round it: the question in white, then the choices. Each choice is its own raised key (radius 12, 6px apart), not a small radio circle: its name, one line on what picking it means, and on the agent's own pick "Recommended" in grey words beside the name, with no chip. Under the pointer a key lights and rises 1px.
+- One click answers. The key is pressed into the card (a dark sunk fill, the light on top gone) and a 14px check draws itself in its top-right corner, stays for a moment so the click is seen to land, and the next question takes its place. Nothing slides: one fades out, the next fades in, and the room eases to the new height.
+- A last quiet key, "Something else", is an outline only with grey words, and turns into a text field of the same size with a round send button that lights once there is text. The other choices stay clickable above it.
+- With more than one question, the step that asks shows which one at its right end, on a small grey chip with white words ("1 of 2"). It is the only chip besides the pill in the corner. Under the choices, in grey words: "Back" at the left once there is a question to go back to, and "Skip, use recommended" at the right; on the first question the skip stands alone at the left. Their words line up with the choices' edges.
+- After the last answer the question folds away, the answers stay under the step in faint text ("Leave them alone · No message"), the step's ring becomes a spinner and the plan goes on.
 
 Motion, the part that matters here:
 - What arrives eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1)). Nothing bounces or runs past its place.
-- The panel opens and closes on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 320 to 440ms) and its words fade.
+- The question opens and closes on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 320 to 440ms) and its words fade.
 - A step's mark changes face in place: the old one fades and shrinks a little, the new one fades in, the check draws.
 - The words in the corner swap with a 6px slide and the pill eases to the new width.
 - A press answers at once. Hover tints only on devices that hover. With prefers-reduced-motion everything changes at once.`,

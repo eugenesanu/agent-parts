@@ -48,18 +48,18 @@ function useStops(ref: RefObject<Element | null>, count: number, every: number) 
  * When a light at `spot` changes as the mark travels from `from` to `to`: the moment the mark passes it. The mark moves
  * on the house ease-out curve, so the light waits for the same share of the move.
  */
-function passAt(spot: number, from: number, to: number, row = 0) {
+export function passAt(spot: number, from: number, to: number, row = 0) {
   if (from === to || (spot - from) * (spot - to) > 0) return row * LAG;
   const share = Math.abs(spot - from) / Math.abs(to - from);
   return (1 - (1 - share) ** (1 / 5)) * MOVE * 0.9 + row * LAG;
 }
 
-const delay = (ms: number): CSSProperties => ({
+export const delay = (ms: number): CSSProperties => ({
   transitionDelay: `${Math.round(ms)}ms`,
 });
 
 /** The raised body every picture shares: the knobs' and faders' face, shadow and lit edge. */
-function Material({ id }: { id: string }) {
+export function Material({ id }: { id: string }) {
   return (
     <defs>
       <linearGradient id={`${id}-face`} x1="0" y1="0" x2="0" y2="1">

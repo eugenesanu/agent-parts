@@ -7,6 +7,7 @@ import { FlowCard } from './flow-card';
 import { FLOWS } from './flows';
 import { HeroBackdrop } from './hero-backdrop';
 import { HomeBento } from './home-bento';
+import { HomeShelves } from './home-shelves';
 import { PART_ORDER, PartCard } from './part-card';
 import { GitHubMark, SiteLink } from './shell';
 import { REPO_URL } from './site';
@@ -66,6 +67,7 @@ export function HomePage() {
       </div>
 
       <HomeBento />
+      <HomeShelves />
     </>
   );
 }

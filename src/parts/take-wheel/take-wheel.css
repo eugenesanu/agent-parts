@@ -150,24 +150,25 @@
 /* The arrow's tip is the spot. A dark arrow with a white rim reads on a light page and on a dark one. */
 .tw-pointer svg {
   display: block;
-  width: 16px;
-  height: 16px;
-  margin: -1.5px 0 0 -2.5px;
+  width: 22px;
+  height: 22px;
+  margin: -2px 0 0 -3.5px;
   overflow: visible;
 }
 .tw-pointer path {
   fill: #121212;
   stroke: #ffffff;
-  stroke-width: 1.2;
+  stroke-width: 0.9;
   stroke-linejoin: round;
 }
+/* Tucked under the arrow, with its sharper corner the one nearest the tip. */
 .tw-tag {
   position: absolute;
-  top: 13px;
+  top: 14px;
   left: 10px;
   height: 20px;
   padding: 0 7px;
-  border-radius: 7px;
+  border-radius: 3px 7px 7px 7px;
   background: #121212;
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.16),
@@ -180,8 +181,10 @@
 }
 /* Near the right edge the name stands at the pointer's other side, so it is never cut. */
 .tw-pointer[data-flip='true'] .tw-tag {
-  right: 4px;
+  top: 17px;
+  right: 6px;
   left: auto;
+  border-radius: 7px 3px 7px 7px;
 }
 .tw-click {
   position: absolute;

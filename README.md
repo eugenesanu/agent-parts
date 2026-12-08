@@ -10,6 +10,10 @@ Free parts for AI agent products. Small, finished pieces for the moments an agen
 
 ## What's inside
 
+<a href="https://agentsparts.com">
+  <img src=".github/readme/board-shelves.webp" width="100%" alt="Eight shelves of parts, each a tile with its own drawing: Chat, Voice, Working, Answers, Results, Checks, Workflows and Control, under the heading Browse by moment">
+</a>
+
 36 parts on six shelves, free and MIT licensed:
 
 - **Chat**: prompt box, suggestion chips, clarifying question, streamed answer, answer actions.

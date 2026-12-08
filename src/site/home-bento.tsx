@@ -53,7 +53,10 @@ export const delay = (ms: number): CSSProperties => ({
   transitionDelay: `${Math.round(ms)}ms`,
 });
 
-/** The raised body every picture shares: the knobs' and faders' face, shadow and lit edge. */
+/**
+ * The raised body every picture shares: the knobs’ and faders’ face, shadow and lit edge. The shadows work in sRGB: in
+ * the default linearRGB the dark face is cut to four shades on its way through the filter, and shows as bands.
+ */
 export function Material({ id }: { id: string }) {
   return (
     <defs>
@@ -76,10 +79,10 @@ export function Material({ id }: { id: string }) {
         <stop offset="0.55" stopColor="#fff" stopOpacity="0.03" />
         <stop offset="1" stopColor="#fff" stopOpacity="0.08" />
       </linearGradient>
-      <filter id={`${id}-lift`} x="-40%" y="-40%" width="180%" height="200%">
+      <filter id={`${id}-lift`} x="-40%" y="-40%" width="180%" height="200%" colorInterpolationFilters="sRGB">
         <feDropShadow dx="0" dy="14" stdDeviation="16" floodColor="#000" floodOpacity="0.55" />
       </filter>
-      <filter id={`${id}-cap`} x="-40%" y="-40%" width="180%" height="220%">
+      <filter id={`${id}-cap`} x="-40%" y="-40%" width="180%" height="220%" colorInterpolationFilters="sRGB">
         <feDropShadow dx="0" dy="5" stdDeviation="6" floodColor="#000" floodOpacity="0.6" />
       </filter>
     </defs>
@@ -237,7 +240,7 @@ function FairKeys() {
   );
 }
 
-// The scale runs the whole width of the picture, so it starts and ends where the card’s words do.
+// The scale runs the whole width of the picture, so it starts and ends where the cardâs words do.
 const SWITCH_TICKS = Array.from({ length: 61 }, (_, index) => round(1 + (index * 458) / 60));
 const SWITCH_STOPS = [SWITCH_TICKS[10], SWITCH_TICKS[50]];
 
@@ -299,7 +302,7 @@ const WAVE = [
   3, 4, 3, 5, 6, 4, 3, 2, 3, 4, 5, 7, 6, 5, 7, 8, 6, 4, 5, 6, 5, 3, 4, 5, 6, 7, 5, 4, 3, 5, 6, 8, 7, 5, 4, 3, 4, 5, 4,
   3, 2, 3, 4, 3, 2, 2, 3, 2, 3,
 ];
-/** One step of the dot grid, across and up. The columns run the whole width of the picture, like the card’s words. */
+/** One step of the dot grid, across and up. The columns run the whole width of the picture, like the cardâs words. */
 const GRID = 456 / (WAVE.length - 1);
 const COLUMNS = WAVE.map((_, index) => round(2 + index * GRID));
 const STATES = [

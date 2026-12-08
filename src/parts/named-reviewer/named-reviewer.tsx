@@ -182,28 +182,6 @@ export function NamedReviewer({
         </span>
       </div>
 
-      <div className="nr-fold" data-open={Boolean(line) || canTakeBack}>
-        <div className="nr-fold-in">
-          <div className="nr-line">
-            <span key={line} className="nr-swap">
-              {line}
-            </span>
-            {canTakeBack && (
-              <button
-                type="button"
-                className="nr-small"
-                onClick={() => {
-                  tookBack.current = true;
-                  onTakeBack?.();
-                }}
-              >
-                {words.takeBack}
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-
       <div className="nr-fold" data-open={acting && !choosing} inert={!acting || choosing}>
         <div ref={keys} className="nr-fold-in">
           <div className="nr-actions" data-single={people.length === 0}>
@@ -258,6 +236,29 @@ export function NamedReviewer({
             <button type="button" className="nr-key nr-keep" onKeyDown={onListKey} onClick={() => onPicking?.(false)}>
               {words.keep}
             </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Under the keys, what a signature sets off; once they are gone, what is left to say sits under the row. */}
+      <div className="nr-fold" data-open={Boolean(line) || canTakeBack}>
+        <div className="nr-fold-in">
+          <div className="nr-line" data-stake={acting}>
+            <span key={line} className="nr-swap">
+              {line}
+            </span>
+            {canTakeBack && (
+              <button
+                type="button"
+                className="nr-small"
+                onClick={() => {
+                  tookBack.current = true;
+                  onTakeBack?.();
+                }}
+              >
+                {words.takeBack}
+              </button>
+            )}
           </div>
         </div>
       </div>

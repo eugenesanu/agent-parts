@@ -5,22 +5,17 @@ import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode,
 import { buttonLook } from '@/parts/kit/ui';
 
 import { SiteLink } from './shell';
-import { SHELVES } from './shelves';
 
 import './home-bento.css';
 
-const RAD = Math.PI / 180;
+const AMBER = '#f5b544';
 /** How long a cap or knob takes to reach its next stop, in ms. The lights behind it follow the same curve. */
 const MOVE = 900;
 /** How much later each row of dots lights than the row inside it, in ms. */
 const LAG = 90;
 
-// Rounded, so the server and the browser, whose sines differ in the last digit, draw the same picture.
+// Rounded, so the server and the browser, whose maths can differ in the last digit, draw the same picture.
 const round = (value: number) => Math.round(value * 100) / 100;
-const polar = (cx: number, cy: number, r: number, deg: number) => [
-  round(cx + Math.cos(deg * RAD) * r),
-  round(cy + Math.sin(deg * RAD) * r),
-];
 
 /** Steps through `count` stops while the picture is on screen. Reduced motion keeps it on its first stop. */
 function useStops(ref: RefObject<Element | null>, count: number, every: number) {
@@ -91,139 +86,153 @@ export function Material({ id }: { id: string }) {
   );
 }
 
-const SHELF_ANGLES = SHELVES.map((_, index) => -152 + index * (124 / Math.max(1, SHELVES.length - 1)));
-const DIAL_STEP = 124 / Math.max(1, SHELVES.length - 1) / 8;
-/** How many ticks run on past each end of the shelves: enough to go round the knob until the foot of the card cuts them. */
-const DIAL_PAST = 21;
-const DIAL_TICKS = Array.from(
-  { length: 8 * (SHELVES.length - 1) + 1 + 2 * DIAL_PAST },
-  (_, index) => SHELF_ANGLES[0] + (index - DIAL_PAST) * DIAL_STEP,
-);
-const DIAL_FOOT = 400;
+/** The run of actions along the top, one dot every step, off both sides of the picture. */
+const TRACK = Array.from({ length: 38 }, (_, index) => 4 + index * 16);
+const TRACK_Y = 44;
+/** Where the risky action stops and waits, over the gap between the keys; and where it goes once it is answered. */
+const GATE = 300;
+const ONWARD = 468;
+const KEY_WIDE = 200;
+const KEY_TALL = 70;
+const KEY_Y = 172;
+const KEYS = [
+  { word: 'Approve', x: 80 },
+  { word: 'Decline', x: 320 },
+];
+const RULER = Array.from({ length: 21 }, (_, index) => index * (KEY_WIDE / 20));
+const RULER_Y = KEY_Y + KEY_TALL + 28;
+const SPAN_ROWS = [0, 1, 2, 3, 4, 5];
 
-/** A knob rising from the bottom of the card, turning from shelf to shelf. Its face counts the parts on that shelf. */
-function ShelfDial() {
+/**
+ * A run of actions. The small ones pass on their own; the risky one stops over two keys of the same size and waits,
+ * amber, until a press lets it go on. Under each key a ruler and its rows of dots show the two are equal.
+ */
+function FairKeys() {
   const id = useId().replace(/:/g, '');
   const ref = useRef<SVGSVGElement>(null);
-  const { at, from } = useStops(ref, SHELVES.length, 2400);
-  const [cx, cy] = [300, 296];
-  const mark = SHELF_ANGLES[at];
-  const was = SHELF_ANGLES[from];
-  const shelf = SHELVES[at];
-  const count = shelf.items.length;
+  const { at, from } = useStops(ref, 3, 2400);
+  const head = at === 2 ? ONWARD : GATE;
+  const was = from === 2 ? ONWARD : GATE;
+  const waits = at === 0;
+  const pressed = at === 1;
 
   return (
-    <svg ref={ref} viewBox={`0 0 600 ${DIAL_FOOT}`} className="hb-art" aria-hidden>
+    <svg ref={ref} viewBox="0 0 600 400" className="hb-art" aria-hidden>
       <Material id={id} />
-      {[0, 1, 2].map((row) => {
-        const far = row / 4;
-        const r = 210 + 14 * row;
-        return DIAL_TICKS.map((deg) => {
-          const [x, y] = polar(cx, cy, r, deg);
-          if (y > DIAL_FOOT + 2) return null;
-          const lit = deg <= mark + 0.01;
+      {[-1, 0, 1].map((row) =>
+        TRACK.map((x) => {
+          const lit = x <= head + 0.01;
+          const side = row !== 0;
           return (
             <circle
-              key={`${row}-${deg}`}
+              key={`${row}-${x}`}
               className="hb-light"
               cx={x}
-              cy={y}
-              r={2 - 0.45 * row}
+              cy={TRACK_Y + row * 14}
+              r={side ? 1.4 : 2}
               fill="#fff"
-              fillOpacity={round(lit ? 0.62 * (1 - far) ** 1.4 : 0.1 * (1 - far))}
-              style={delay(passAt(deg, was, mark, row + 1))}
+              fillOpacity={lit ? (side ? 0.22 : 0.62) : side ? 0.05 : 0.1}
+              style={delay(passAt(x, was, head, side ? 1 : 0))}
             />
           );
-        });
-      })}
-      {DIAL_TICKS.map((deg, index) => {
-        const step = index - DIAL_PAST;
-        const major = step >= 0 && step <= 8 * (SHELVES.length - 1) && step % 8 === 0;
-        const [x1, y1] = polar(cx, cy, 172, deg);
-        const [x2, y2] = polar(cx, cy, major ? 196 : 186, deg);
-        if (y1 > DIAL_FOOT + 2) return null;
-        return (
-          <line
-            key={deg}
-            className="hb-light"
-            x1={x1}
-            y1={y1}
-            x2={x2}
-            y2={y2}
-            stroke="#fff"
-            strokeWidth={2}
-            strokeLinecap="round"
-            strokeOpacity={deg <= mark + 0.01 ? 0.84 : 0.12}
-            style={delay(passAt(deg, was, mark))}
-          />
-        );
-      })}
-      {SHELVES.map((item, index) => {
-        const deg = SHELF_ANGLES[index];
-        const [x, y] = polar(cx, cy, 262, deg);
-        const anchor = deg < -100 ? 'end' : deg > -80 ? 'start' : 'middle';
-        return (
-          <text
-            key={item.name}
-            className="hb-label"
-            x={x}
-            y={y}
-            textAnchor={anchor}
-            dominantBaseline="middle"
-            data-on={index === at}
-          >
-            {item.name}
-          </text>
-        );
-      })}
+        }),
+      )}
 
-      <circle cx={cx} cy={cy} r={150} fill={`url(#${id}-face)`} filter={`url(#${id}-lift)`} />
-      <circle cx={cx} cy={cy} r={149.5} fill="none" stroke={`url(#${id}-edge)`} />
-      <g
-        className="hb-turn"
-        style={{
-          transform: `rotate(${mark}deg)`,
-          transformOrigin: `${cx}px ${cy}px`,
-        }}
-      >
-        {Array.from({ length: 120 }, (_, index) => {
-          const [x1, y1] = polar(cx, cy, 132, index * 3);
-          const [x2, y2] = polar(cx, cy, 142, index * 3);
-          return <line key={index} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#fff" strokeOpacity={0.08} />;
-        })}
-        <line
-          x1={cx + 96}
-          y1={cy}
-          x2={cx + 120}
-          y2={cy}
-          stroke="#fff"
-          strokeOpacity={0.94}
-          strokeWidth={5}
-          strokeLinecap="round"
-        />
+      <line
+        className="hb-light"
+        x1={GATE}
+        y1={TRACK_Y + 30}
+        x2={GATE}
+        y2={KEY_Y - 12}
+        stroke={waits ? AMBER : '#fff'}
+        strokeOpacity={waits ? 0.7 : 0.12}
+        strokeWidth={1.5}
+        strokeDasharray="2 6"
+        strokeLinecap="round"
+      />
+
+      <g className="hb-slide" style={{ transform: `translateX(${head}px)` }}>
+        <g key={waits ? 'arrives' : 'answered'} className={waits ? 'hb-arrive' : undefined}>
+          <circle cx={0} cy={TRACK_Y} r={22} fill={`url(#${id}-face)`} filter={`url(#${id}-cap)`} />
+          <circle cx={0} cy={TRACK_Y} r={21.5} fill="none" stroke={`url(#${id}-edge)`} />
+          <circle
+            className="hb-light"
+            cx={0}
+            cy={TRACK_Y}
+            r={7}
+            fill={waits ? AMBER : '#fff'}
+            fillOpacity={waits ? 1 : 0.94}
+          />
+        </g>
       </g>
-      <circle cx={cx} cy={cy} r={86} fill={`url(#${id}-sunk)`} />
-      <circle cx={cx} cy={cy} r={85.5} fill="none" stroke={`url(#${id}-lip)`} />
-      <text
-        key={`n-${at}`}
-        className="hb-count hb-swap"
-        x={cx}
-        y={cy - 10}
-        textAnchor="middle"
-        dominantBaseline="middle"
-      >
-        {count}
-      </text>
-      <text
-        key={`w-${at}`}
-        className="hb-unit hb-swap"
-        x={cx}
-        y={cy + 24}
-        textAnchor="middle"
-        dominantBaseline="middle"
-      >
-        {count === 1 ? 'part' : 'parts'}
-      </text>
+
+      {KEYS.map((key, index) => {
+        const down = pressed && index === 0;
+        return (
+          <g key={key.word}>
+            <g className="hb-press" style={{ transform: `translateY(${down ? 3 : 0}px)` }}>
+              <rect
+                x={key.x}
+                y={KEY_Y}
+                width={KEY_WIDE}
+                height={KEY_TALL}
+                rx={18}
+                fill={`url(#${id}-face)`}
+                filter={`url(#${id}-${down ? 'cap' : 'lift'})`}
+              />
+              <rect
+                className="hb-light"
+                x={key.x + 0.5}
+                y={KEY_Y + 0.5}
+                width={KEY_WIDE - 1}
+                height={KEY_TALL - 1}
+                rx={17.5}
+                fill="none"
+                stroke={down ? '#fff' : `url(#${id}-edge)`}
+                strokeOpacity={down ? 0.3 : 1}
+              />
+              <text
+                className="hb-key"
+                x={key.x + KEY_WIDE / 2}
+                y={KEY_Y + KEY_TALL / 2}
+                textAnchor="middle"
+                dominantBaseline="central"
+                data-on={down}
+              >
+                {key.word}
+              </text>
+            </g>
+            {RULER.map((step, tick) => {
+              const end = tick === 0 || tick === RULER.length - 1;
+              return (
+                <line
+                  key={step}
+                  x1={key.x + step}
+                  y1={RULER_Y}
+                  x2={key.x + step}
+                  y2={RULER_Y + (end ? 22 : 12)}
+                  stroke="#fff"
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeOpacity={end ? 0.84 : 0.24}
+                />
+              );
+            })}
+            {SPAN_ROWS.map((row) =>
+              RULER.map((step) => (
+                <circle
+                  key={`${row}-${step}`}
+                  cx={key.x + step}
+                  cy={RULER_Y + 40 + row * 14}
+                  r={round(1.8 - row * 0.2)}
+                  fill="#fff"
+                  fillOpacity={round(0.3 * (1 - row / 6) ** 1.6)}
+                />
+              )),
+            )}
+          </g>
+        );
+      })}
     </svg>
   );
 }
@@ -409,11 +418,11 @@ export function HomeBento() {
       <div className="mt-10 grid gap-5 lg:grid-cols-[1.35fr_1fr]">
         <Card
           big
-          title="A part for every moment"
-          lead="Asking, working, answering, checking, handing over."
-          rest="Each part comes with every state it goes through."
+          title="Rules built into every part"
+          lead="Only the risky action stops and waits for you."
+          rest="Approve and Decline are always the same size, so nothing pushes you toward yes."
         >
-          <ShelfDial />
+          <FairKeys />
         </Card>
         <Card
           title="Take it as code or as a prompt"

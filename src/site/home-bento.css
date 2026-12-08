@@ -22,29 +22,32 @@
   fill: #fff;
 }
 
-.hb-count {
-  fill: #fff;
-  font-size: 40px;
+.hb-key {
+  fill: rgba(255, 255, 255, 0.62);
+  font-size: 18px;
   font-weight: 500;
-  letter-spacing: -0.02em;
+  transition: fill 250ms ease;
 }
-.hb-unit {
-  fill: rgba(255, 255, 255, 0.45);
-  font-size: 13px;
-}
-.hb-swap {
-  animation: hb-swap 250ms ease both;
-}
-@keyframes hb-swap {
-  from {
-    opacity: 0;
-    filter: blur(2px);
-  }
+.hb-key[data-on='true'] {
+  fill: #fff;
 }
 
-.hb-turn,
 .hb-slide {
   transition: transform 900ms var(--kit-quint);
+}
+.hb-press {
+  transition: transform 160ms ease;
+}
+
+/* The next action comes in from the left to wait at the keys. */
+.hb-arrive {
+  animation: hb-arrive 700ms var(--kit-quint) both;
+}
+@keyframes hb-arrive {
+  from {
+    opacity: 0;
+    transform: translateX(-90px);
+  }
 }
 
 /* On a phone the pictures draw at about half size, so their words grow to stay readable. */
@@ -52,19 +55,20 @@
   .hb-label {
     font-size: 19px;
   }
-  .hb-unit {
-    font-size: 17px;
+  .hb-key {
+    font-size: 24px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .hb-light,
   .hb-label,
-  .hb-turn,
-  .hb-slide {
+  .hb-key,
+  .hb-slide,
+  .hb-press {
     transition: none;
   }
-  .hb-swap {
+  .hb-arrive {
     animation: none;
   }
 }

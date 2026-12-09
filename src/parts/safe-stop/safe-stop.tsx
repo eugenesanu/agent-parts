@@ -1,6 +1,14 @@
 'use client';
 
-import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactNode,
+} from 'react';
 import { Undo2 } from 'lucide-react';
 
 import './safe-stop.css';
@@ -12,7 +20,7 @@ export interface SafeStopProps {
   /** What the run does: "Moving customers to Pro annual". */
   action: string;
   phase: Phase;
-  /** How many items the run has. Each gets its own cell, so this suits runs of up to about 24. */
+  /** How many items the run has. Up to 24, each gets its own cell; past that the cells join into one bar. */
   total: number;
   /** How many are finished. */
   done: number;
@@ -24,6 +32,8 @@ export interface SafeStopProps {
   onResume?: () => void;
   /** Give it only if the finished items can be put back. Without it there is no undo button. */
   onUndo?: () => void;
+  /** How many were put back, for the undone card. Leave it out and it counts them from where the run stopped; a card that never drew Stopped says "Everything was put back." instead. */
+  putBack?: number;
   words?: Partial<typeof WORDS>;
   /** Draws the current state with no motion, for a picture or a docs page. */
   still?: boolean;
@@ -45,7 +55,14 @@ const WORDS = {
   /** The one promise a stop has to keep. */
   safe: 'Nothing was left half-done.',
   back: 'Everything was put back.',
+  putBack: (count: number) => `${count} put back`,
+  toPutBack: (count: number) => `${count} left`,
 };
+
+/** Past this many items a cell would shrink to a sliver, so the cells join into one bar. */
+const CELLS = 24;
+/** A press this soon after the key changed its meaning is the end of a double press, not a new one. */
+const REPEAT = 400;
 
 /**
  * Swaps one piece of text for the next: the old one leaves upward as the new one rises in.
@@ -160,6 +177,7 @@ export function SafeStop({
   onStop,
   onResume,
   onUndo,
+  putBack,
   words: ownWords,
   still = false,
 }: SafeStopProps) {
@@ -170,26 +188,39 @@ export function SafeStop({
   const going = phase === 'running' || phase === 'stopping';
 
   // Where the run stood when it stopped. The numbers stay drawn while their words fold away.
-  const stood = useRef({ done, left: total - done });
-  if (phase === 'stopped') stood.current = { done, left: total - done };
+  // `seen` is set once the card has drawn Stopped: only then is there a count of its own to put back.
+  const stood = useRef({ done, left: total - done, seen: false });
+  if (phase === 'stopped') stood.current = { done, left: total - done, seen: true };
+  const backCount = putBack ?? (stood.current.seen ? stood.current.done : undefined);
 
-  const line = busy ? (current ?? words[phase]) : phase === 'undone' ? words.back : words.finished(done);
-  const canUndo = Boolean(onUndo) && stood.current.done > 0;
-  const said =
-    phase === 'stopped'
-      ? `${words.stopped}. ${words.finished(done)}, ${words.left(total - done)}. ${words.safe}`
-      : phase === 'undone'
+  const line = busy
+    ? (current ?? words[phase])
+    : phase === 'undone'
+      ? backCount === undefined
         ? words.back
+        : words.putBack(backCount)
+      : words.finished(done);
+  const canUndo = Boolean(onUndo) && stood.current.done > 0;
+  // The pill is the status line: what it says aloud past its one word, said once as each state lands.
+  // Undoing keeps the words of the stop, so nothing is read again until it has all been put back.
+  const said =
+    phase === 'stopped' || phase === 'undoing'
+      ? `. ${words.finished(stood.current.done)}, ${words.left(stood.current.left)}. ${words.safe}`
+      : phase === 'undone'
+        ? `. ${words.back}`
         : phase === 'done'
-          ? `${words.done}. ${words.finished(done)}`
+          ? `. ${words.finished(done)}`
           : '';
 
   // The key says "Stopping" and "Undoing" itself, so the pill keeps the state before them.
   const pill = phase === 'stopping' ? words.running : phase === 'undoing' ? words.stopped : words[phase];
 
+  const merged = total > CELLS;
+  const share = Math.min(1, Math.max(0, (done + (going ? (progress ?? 0) : 0)) / Math.max(total, 1)));
+
   const root = useRef<HTMLDivElement>(null);
   const status = useRef<HTMLSpanElement>(null);
-  // The keys fold away once the run is over or put back, so the keyboard goes to the line that says how it ended:
+  // The keys fold away once the run is over or put back, so the keyboard goes to the pill that says how it ended:
   // after a press, and when the run ends by itself on a key that holds focus.
   // A layout effect, so that key still holds focus here, before its fold turns inert.
   const refocus = useRef(false);
@@ -201,25 +232,58 @@ export function SafeStop({
     if (want && (!at || at === document.body || root.current?.contains(at)))
       status.current?.focus({ preventScroll: true });
   }, [phase]);
+  // A key that folds away while it holds focus hands it to the pill too, however it came to fold.
+  useLayoutEffect(() => {
+    const at = document.activeElement;
+    if (at instanceof HTMLElement && at.dataset.gone === 'true' && root.current?.contains(at))
+      status.current?.focus({ preventScroll: true });
+  });
   const holdsFocus = () => Boolean(root.current?.contains(document.activeElement));
 
-  const press = () => {
+  // One key is Stop, then Stopping, then Resume, and the stop lands by itself. The end of a double click, a second
+  // Enter or a held key must not undo what the first press asked: ignore any press this soon after the last press
+  // or after the keys changed their meaning.
+  const changedAt = useRef(-Infinity);
+  useLayoutEffect(() => {
+    changedAt.current = performance.now();
+  }, [phase]);
+  const tooSoon = (event: MouseEvent<HTMLButtonElement>) =>
+    event.detail > 1 || performance.now() - changedAt.current < REPEAT;
+  const noRepeat = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (event.repeat) event.preventDefault();
+  };
+
+  const press = (event: MouseEvent<HTMLButtonElement>) => {
+    if (tooSoon(event)) return;
+    if (phase !== 'running' && phase !== 'stopped') return;
+    changedAt.current = performance.now();
     refocus.current = holdsFocus();
     if (phase === 'running') onStop?.();
-    if (phase === 'stopped') onResume?.();
+    else onResume?.();
   };
 
   return (
     <div ref={root} className="ss" data-phase={phase} data-still={still}>
       <div className="ss-head">
         <div className="ss-title">{title}</div>
-        <span className="ss-pill">
+        <span
+          ref={status}
+          className="ss-pill"
+          role="status"
+          aria-atomic="true"
+          tabIndex={-1}
+          // Holding focus after a key folded away, a second Space must not scroll the page.
+          onKeyDown={(event) => {
+            if (event.key === ' ') event.preventDefault();
+          }}
+        >
           <Swap value={pill} fit />
+          <span className="ss-sr">{said}</span>
         </span>
       </div>
       <div className="ss-action">{action}</div>
 
-      {/* One cell for each item: finished, in hand, not started. */}
+      {/* One cell for each item: finished, in hand, not started. Past 24, one bar filled to the share done. */}
       <div
         className="ss-cells"
         role="progressbar"
@@ -227,9 +291,14 @@ export function SafeStop({
         aria-valuemin={0}
         aria-valuemax={total}
         aria-valuenow={done}
-        style={{ '--ss-n': total } as CSSProperties}
+        style={{ '--ss-n': merged ? 1 : total } as CSSProperties}
       >
-        {Array.from({ length: total }, (_, index) => {
+        {merged && (
+          <span className="ss-cell" data-state="bar" style={{ '--ss-p': share } as CSSProperties}>
+            <i />
+          </span>
+        )}
+        {Array.from({ length: merged ? 0 : total }, (_, index) => {
           const state = index < done ? 'done' : index === done && going ? 'live' : 'todo';
           const measured = state === 'live' && progress !== undefined;
           return (
@@ -248,27 +317,21 @@ export function SafeStop({
 
       {/* Under the cells: the item in hand and the count while it works, and where things stand once it has stopped. */}
       <div className="ss-legend">
-        <span className="ss-now">
+        <span className="ss-now" title={line}>
           <Swap value={line} shine={busy} typed />
         </span>
         <span className="ss-right" aria-hidden={!busy && phase !== 'stopped'}>
-          <span className="ss-count" data-on={busy}>
-            <Count text={words.count(done, total)} />
+          {/* Putting back, it counts what is left to put back, so a falling number does not read as progress. */}
+          <span className="ss-count" data-on={busy && !(phase === 'undoing' && done === 0)}>
+            <span>
+              <Count text={phase === 'undoing' ? words.toPutBack(done) : words.count(done, total)} />
+            </span>
           </span>
           <span className="ss-left" data-on={phase === 'stopped'}>
-            {words.left(stood.current.left)}
+            <span>{words.left(stood.current.left)}</span>
           </span>
         </span>
       </div>
-
-      {/* Said once when it has stopped and once when it ends. The items in between are not read out. */}
-      <span ref={status} className="ss-sr" role="status" tabIndex={-1}>
-        {said}
-      </span>
-
-      <Fold open={phase === 'stopped'}>
-        <div className="ss-safe">{words.safe}</div>
-      </Fold>
 
       <Fold open={going || phase === 'stopped' || phase === 'undoing'} wide>
         <div className="ss-keys">
@@ -281,6 +344,7 @@ export function SafeStop({
             aria-disabled={phase === 'stopping'}
             aria-hidden={phase === 'undoing' || phase === 'undone'}
             tabIndex={phase === 'undoing' || phase === 'undone' ? -1 : 0}
+            onKeyDown={noRepeat}
             onClick={press}
           >
             <span className="ss-icon" data-kind={paused ? 'play' : 'stop'} aria-hidden>
@@ -300,8 +364,10 @@ export function SafeStop({
               aria-disabled={phase !== 'stopped'}
               aria-hidden={!paused || !canUndo}
               tabIndex={phase === 'stopped' && canUndo ? 0 : -1}
-              onClick={() => {
-                if (phase !== 'stopped') return;
+              onKeyDown={noRepeat}
+              onClick={(event) => {
+                if (tooSoon(event) || phase !== 'stopped') return;
+                changedAt.current = performance.now();
                 refocus.current = holdsFocus();
                 onUndo();
               }}
@@ -311,6 +377,11 @@ export function SafeStop({
             </button>
           )}
         </div>
+      </Fold>
+
+      {/* Under the keys, so they stay where the pointer is while the promise comes and goes. */}
+      <Fold open={phase === 'stopped'}>
+        <div className="ss-safe">{words.safe}</div>
       </Fold>
     </div>
   );

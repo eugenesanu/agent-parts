@@ -2,7 +2,6 @@
   --ss-surface: #1b1b1b;
   --ss-text: #f2f2f2;
   --ss-soft: rgba(214, 214, 214, 0.62);
-  --ss-faint: rgba(255, 255, 255, 0.5);
   --ss-green: #6ee7a0;
   /* What arrives or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
   --ss-out: var(--kit-quint);
@@ -11,6 +10,7 @@
   /* What leaves is short and starts at once. */
   --ss-leave: var(--kit-exit);
 
+  container-type: inline-size;
   width: 100%;
   max-width: 420px;
   padding: 20px;
@@ -55,9 +55,9 @@
     background-color 300ms ease,
     color 300ms ease;
 }
-.ss[data-phase='stopped'] .ss-pill,
-.ss[data-phase='undoing'] .ss-pill {
-  color: var(--ss-text);
+/* It takes the keyboard when the keys fold away: a line, not a control, so no ring. */
+.ss-pill:focus {
+  outline: none;
 }
 .ss[data-phase='done'] .ss-pill {
   background: color-mix(in srgb, var(--ss-green) 13%, transparent);
@@ -197,6 +197,10 @@
   opacity: 1;
   transform: none;
 }
+/* Past 24 items the cells join into one bar, filled to the share that is done. */
+.ss-cell[data-state='bar'] i {
+  opacity: 1;
+}
 /* No progress reported for the item in hand: its cell breathes, so the run still looks alive. */
 .ss-cell[data-breathe='true'] i {
   transform: none;
@@ -216,6 +220,7 @@
 }
 .ss-now {
   min-width: 0;
+  overflow: hidden;
   color: var(--ss-soft);
   transition: color 300ms ease;
 }
@@ -225,36 +230,63 @@
 .ss[data-phase='done'] .ss-now {
   color: var(--ss-text);
 }
+/* A name too long for the row ends in "…" before the count, which keeps its room. */
+.ss-now > .ss-swap,
+.ss-now .ss-swap-now {
+  display: block;
+}
+.ss-now .ss-swap-now {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 /* The count and the words that take its place share one cell, so the row keeps its height. */
 .ss-right {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   flex-shrink: 0;
-  justify-items: end;
   color: var(--ss-soft);
   font-variant-numeric: tabular-nums;
 }
+/* Once hidden, words give their room back to the line at the left, and spill leftward, inside the card. */
 .ss-right > span {
+  display: flex;
+  justify-content: flex-end;
   grid-area: 1 / 1;
+  max-width: 0;
   opacity: 0;
   transform: translateY(6px);
   visibility: hidden;
   transition:
     opacity 140ms ease,
     transform 140ms ease,
-    visibility 0s linear 140ms;
+    visibility 0s linear 140ms,
+    max-width 0s linear 140ms;
 }
 .ss-right > span[data-on='true'] {
+  max-width: 1000px;
   opacity: 1;
   transform: none;
   visibility: visible;
   transition:
     opacity 340ms var(--ss-out) 60ms,
     transform 340ms var(--ss-out) 60ms,
-    visibility 0s;
+    visibility 0s,
+    max-width 0s;
+}
+
+/* Stopped, both facts give way in step, so a long left-hand fact never takes all the cut. */
+.ss[data-phase='stopped'] .ss-right {
+  flex-shrink: 1;
+  min-width: 0;
+}
+.ss-left > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .ss-safe {
-  padding-top: 14px;
+  padding-top: 12px;
   color: var(--ss-soft);
   line-height: 20px;
 }
@@ -303,6 +335,7 @@
     opacity 160ms ease,
     transform 160ms var(--ss-out),
     flex-grow 460ms var(--ss-out),
+    height 460ms var(--ss-out),
     margin 460ms var(--ss-out),
     padding 460ms var(--ss-out);
 }
@@ -311,7 +344,7 @@
     background-color: rgba(255, 255, 255, 0.13);
   }
 }
-/* A press is answered at once: the key sinks a little and its shadow closes up. */
+/* A press is answered at once: the key shrinks a little and its shadow closes up. */
 .ss-key:active {
   transform: var(--kit-press-key);
   box-shadow:
@@ -331,9 +364,43 @@
   opacity: 0;
   pointer-events: none;
 }
+/* A label too long for its key ends in "…" and the mark keeps its place. The room is the key's, worked out from
+   the card: a key alone in its row, or one of two side by side. */
+.ss-key .ss-swap > span {
+  max-width: calc(100cqw - 45px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: top;
+}
+.ss[data-phase='stopped'] .ss-key .ss-swap > span {
+  max-width: calc(50cqw - 49px);
+}
 .ss-key:focus-visible {
   outline: 2px solid rgba(255, 255, 255, 0.5);
   outline-offset: 2px;
+}
+
+/* Under 300px of room the keys stand one over another, full width, so a count on Undo is never cut. */
+@container (max-width: 299px) {
+  .ss-keys {
+    flex-direction: column;
+  }
+  .ss-key {
+    flex: none;
+  }
+  .ss-key + .ss-key {
+    margin-top: 8px;
+  }
+  .ss[data-phase='stopped'] .ss-key .ss-swap > span {
+    max-width: calc(100cqw - 45px);
+  }
+  .ss-key[data-gone='true'] {
+    height: 0;
+    margin: 0 4px;
+  }
+  .ss-key[data-gone='true'] + .ss-key {
+    margin-top: 0;
+  }
 }
 
 /* The mark on the key: a square for Stop that turns into a triangle for Resume. */

@@ -1125,23 +1125,30 @@ Motion:
 An agent works through a batch, one item at a time. A stop that cuts it off mid-item can leave a record half-changed. This stop finishes the item in hand, says where things stand, and lets the person go on or go back.
 
 - One dark card. A title ("Plan change"), a quiet pill in the corner ("Running", "Stopped", "Undone", and "Done" in green; "Stopping" and "Undoing" are said by the key alone, so the pill keeps the state before them), and under the title, in grey, what the run does ("Moving customers to Pro annual"). No amber and no red anywhere: a stop is not an alarm.
-- The centre of the card is one slim bar cut into cells, one for each item (12 here): 6px tall, rounded ends, 4px between them. A cell that is not started is a faint track. The one in hand fills from the left at an even speed as progress is reported. A finished one is flat soft white. The bar is a reading, not a control: no gradient, no shadow, nothing raised, so it never looks like a key.
-- Under the cells, one row. While it works: at the left the item in hand in shimmering grey ("Moving Anna Keller"), at the right the count ("7 of 12"), where only the digit that changed moves.
+- The centre of the card is one slim bar cut into cells, one for each item (12 here): 6px tall, rounded ends, 4px between them. A cell that is not started is a faint track. The one in hand fills from the left at an even speed as progress is reported. A finished one is flat soft white. The bar is a reading, not a control: no gradient, no shadow, nothing raised, so it never looks like a key. Cells suit up to 24 items; past 24 they join into one bar of the same look, filled to the share that is done.
+- Under the cells, one row that never wraps. While it works: at the left the item in hand in shimmering grey ("Moving Anna Keller"), at the right the count ("7 of 12"), where only the digit that changed moves. A name too long for the row ends in "…" before the count, which keeps its room, and the whole name shows on hover.
 - At the foot, one full-width key: a small square and "Stop". It is a raised key: a soft gradient lit from above, a fine light edge on top, a short soft shadow.
 - Stop pressed: the key keeps its look and only its words change ("Stopping"), the line reads "Finishing Anna Keller first", and that cell fills to its end. Nothing else starts.
-- Stopped: the row under the cells becomes the summary, placed like a legend. At the left, under the lit cells, in white: "8 moved". At the right, under the empty ones, in grey: "4 not started". Under it one grey line: "Nothing was left half-done."
-- The key comes back up as "Resume" (its square turns into a triangle) and gives half the row to a second key that grows in from the right: "Undo the 8". Both weigh the same.
+- Stopped: the row under the cells becomes the summary, placed like a legend. At the left, under the lit cells, in white: "8 moved". At the right, under the empty ones, in grey: "4 not started". Words too long for the row both end in "…", in step. Under the keys, one grey line: "Nothing was left half-done." It sits under them so the keys stay where the pointer is while it comes and goes.
+- The key comes back up as "Resume" (its square turns into a triangle) and gives half the row to a second key that grows in from the right: "Undo the 8". Both weigh the same. A label too long for its key ends in "…", and its mark stays in place.
 - Resume: the Undo key folds away, the first key takes the row back and reads "Stop" again, and the run goes on to "Done".
-- Undo: the Resume key folds away, the Undo key takes the row and its words change ("Undoing"), and the lit cells drain back to empty, the last one first, while the line names each item ("Putting back Sofia Rossi"). At the end the keys fold away and the line reads "Everything was put back."
+- Undo: the Resume key folds away, the Undo key takes the row and its words change ("Undoing"), and the lit cells drain back to empty, the last one first, while the line names each item ("Putting back Sofia Rossi") and the count at the right says what is left ("5 left"), so a falling number never reads as progress. At the end the keys fold away and the line reads "8 put back"; the pill already says "Undone". A card drawn straight on Undone, that never saw the stop and is given no count, reads "Everything was put back." instead.
 - Leave out the undo handler when finished items cannot be put back: then there is only Resume.
+- One key is Stop, then Stopping, then Resume, and the stop lands by itself, so the end of a double press on Stop must not resume the run, and on Resume must not stop it again: ignore the second click of a double click, a held key's repeats, and any press within 400ms of the last press or of the key changing its meaning.
+- Keyboard: Tab reaches each key in reading order, with a 2px ring at 50% white, 2px out. When a key that holds focus folds away, for whatever reason, focus moves to the pill (focusable, no ring), never to the page, and a Space pressed there does not scroll the page.
+- Screen reader: the pill is the one status line. Past its word it carries hidden words, said once as each state lands: "Stopped. 8 moved, 4 not started. Nothing was left half-done.", "Undone. Everything was put back.", "Done. 12 moved". The items in between are not read out.
+- Narrow card: under 300px of room inside it, the two keys stand one over another, full width, and the one that leaves folds its height away, so a count on Undo is never cut.
+- Width: the card takes its width from its parent, up to its own maximum, so a box that sizes to its content (a popover, a toast) must give it a width.
 
 Motion, the part that matters here:
 - A cell's fill moves at an even speed between two reports of progress (200ms, linear), so it glides instead of stepping. A drained cell empties the way it filled.
 - Keys change width by flex-grow on one curve (cubic-bezier(0.23, 1, 0.32, 1), 460ms); the one that leaves also fades in 160ms. Text on a key swaps with a 6px slide while the key's label eases to its new width.
 - When the line under the cells says something new, the old words go at once and the new ones type in, one letter after the other, in half a second at most.
 - Each block that comes or goes (the promise line, the keys) first makes its own room on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms), then rises 6px into it. Leaving, it fades in 140ms and the room closes after.
-- A press answers at once: the key sinks 1px and its shadow closes up. Nothing bounces or runs past its place.
-- Every state change is a transition, so it can turn round mid-way. Hover tints only on devices that hover. With prefers-reduced-motion everything changes at once.`,
+- A press answers at once: the key shrinks to 0.97 and its shadow closes up. Nothing bounces or runs past its place.
+- Every state change is a transition, so it can turn round mid-way. Hover tints only on devices that hover. With prefers-reduced-motion everything changes at once.
+
+The rule that must not be broken: a stop never cuts an item off halfway. It lands only between two items.`,
   },
   'dry-run-preview': {
     folder: 'dry-run',

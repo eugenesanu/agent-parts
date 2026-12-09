@@ -37,6 +37,8 @@ interface Frame {
   done: number;
   /** How far the item in hand is, 0 to 1. */
   progress: number;
+  /** How many an undo puts back. */
+  back?: number;
 }
 
 const START: Frame = { phase: 'running', done: 0, progress: 0 };
@@ -45,7 +47,7 @@ const STATES: Record<string, Frame> = {
   running: { phase: 'running', done: 6, progress: 0.5 },
   stopping: { phase: 'stopping', done: 7, progress: 0.67 },
   stopped: { phase: 'stopped', done: 8, progress: 0 },
-  undone: { phase: 'undone', done: 0, progress: 0 },
+  undone: { phase: 'undone', done: 0, progress: 0, back: 8 },
   done: { phase: 'done', done: TOTAL, progress: 0 },
 };
 
@@ -149,12 +151,12 @@ export function SafeStopDemo({
       return;
     }
     put({ ...at, done: 0 });
-    later(420, () => put({ phase: 'undone', done: 0, progress: 0 }));
+    later(420, () => put({ phase: 'undone', done: 0, progress: 0, back: at.back }));
   }, [later, put]);
 
   const undo = useCallback(() => {
     if (now.current.phase !== 'stopped') return;
-    put({ ...now.current, phase: 'undoing' });
+    put({ ...now.current, phase: 'undoing', back: now.current.done });
     later(BACK + 200, back);
   }, [later, put, back]);
 
@@ -197,6 +199,7 @@ export function SafeStopDemo({
       onStop={stop}
       onResume={resume}
       onUndo={undo}
+      putBack={frame.back}
       words={WORDS}
       still={Boolean(state) && frozen}
     />

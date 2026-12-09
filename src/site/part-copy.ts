@@ -268,11 +268,12 @@ export const PART_COPY: Record<string, PartCopy> = {
       'Stop does not cut the agent off mid-item. It finishes the one in hand, shows where things stand, and lets you go on or go back.',
     useWhen: 'An agent works through a batch, and a stop halfway could leave a record half-changed.',
     does: [
-      'Gives each item its own cell of a slim bar, so the run reads at a glance: done, in hand, not started.',
-      'On Stop, finishes the item in hand first, and the key says "Stopping" until it has.',
+      'Gives each item its own cell of a slim bar (one joined bar past 24), so the run reads at a glance: done, in hand, not started.',
+      'On Stop, finishes the item in hand first, and the key says “Stopping” until it has.',
       'Then says where things stand, right under the cells: how many are done, how many were never touched.',
       'Makes one promise in words: nothing was left half-done.',
-      'Turns Stop into Resume and opens Undo beside it. Undo drains the cells back, the last one first.',
+      'Turns Stop into Resume and opens Undo next to it, or under it on a narrow card. Undo drains the cells back, the last one first, and counts what is left to put back.',
+      'Ignores the second press of a double click, so a fast double press on Stop never resumes the run.',
     ],
   },
   'plan-that-ticks-off': {
@@ -438,9 +439,9 @@ export const PART_COPY: Record<string, PartCopy> = {
       'Says why in one plain sentence, and what is safe.',
       'Asks once, with two ways forward.',
       'Keeps the finished steps. Retry starts at the broken one.',
-    ],
       'Shows only the keys the app can act on, and takes a double-click as one press.',
       'Ends in red when the run gives up, in grey when someone stops it.',
+    ],
   },
   'step-states': {
     blurb:
@@ -466,8 +467,8 @@ export const PART_COPY: Record<string, PartCopy> = {
       "Puts the agent's pick on the light key, and keeps the other way out one tap away.",
       'Takes the job back, then folds the whole card into one line: what it did and who was told, or a red “!” if it could not finish.',
       'Keeps the details one tap away under that line, and lets you dismiss it.',
-    ],
       'Ignores a second click, a second Enter or a held key right after a press, so the key that has just turned into Approve is never pressed by mistake.',
+    ],
   },
   'hand-over': {
     blurb:
@@ -575,8 +576,8 @@ export const PART_COPY: Record<string, PartCopy> = {
       'Gives each agent a row: a mark, its share of the job, and the step in hand, lit by a band of light while it runs.',
       'An agent that gets stuck turns its mark into an amber ring and asks right in its own row, with two keys.',
       'The others never wait for it. They finish and say what they brought back.',
-      'Counts in the corner what needs you first, then what still runs.',
       'An agent that fails says why beside a red “!”, and waits for Skip or Retry.',
+      'Counts in the corner what needs you first, then what still runs.',
       'Merges nothing until every agent is back, and says how many it still waits for.',
       'Ends on one line with a green check: what came of it all.',
       'Folds the branches away once every agent is back, behind that one line. Summary opens them again.',

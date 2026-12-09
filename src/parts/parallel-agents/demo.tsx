@@ -61,6 +61,8 @@ const done = (worker: Worker, line: string): Worker => ({ ...worker, state: 'don
 
 const START: Frame = { state: 'running', workers: [PRICES, DELIVERY, PAPERS, REVIEWS], answer: 'count', left: [] };
 const ASKING: Worker = { ...PAPERS, state: 'asking' };
+/** The route data did not come back: the person sends it again or goes on without it. */
+const TIMED_OUT: Worker = { ...DELIVERY, state: 'failed', line: 'Route data timed out' };
 const ALL_BACK = [
   done(PRICES, BACK.prices),
   done(DELIVERY, BACK.delivery),
@@ -75,9 +77,21 @@ const STATES: Record<string, Frame> = {
     ...START,
     workers: [done(PRICES, BACK.prices), done(DELIVERY, BACK.delivery), ASKING, done(REVIEWS, BACK.reviews)],
   },
+  failed: {
+    ...START,
+    workers: [done(PRICES, BACK.prices), TIMED_OUT, done(PAPERS, PAPERS_BACK.count), done(REVIEWS, BACK.reviews)],
+  },
   merging: { ...START, state: 'merging', workers: ALL_BACK },
   done: { ...START, state: 'done', workers: ALL_BACK },
   summary: { ...START, state: 'done', workers: ALL_BACK, summaryOpen: true },
+  skipped: {
+    ...START,
+    state: 'done',
+    workers: ALL_BACK.map((worker) =>
+      worker.id === 'delivery' ? { ...DELIVERY, state: 'skipped', line: undefined } : worker,
+    ),
+    summaryOpen: true,
+  },
   leftout: {
     state: 'done',
     workers: ALL_BACK.map((worker) => (worker.id === 'papers' ? done(PAPERS, PAPERS_BACK.leave) : worker)),
@@ -94,7 +108,7 @@ export function ParallelAgentsDemo({
   frozen = false,
   from,
 }: {
-  /** "play", or one state: "running", "stuck", "held", "merging", "done", "summary", "leftout". */
+  /** "play", or one state: "running", "stuck", "held", "failed", "merging", "done", "summary", "skipped", "leftout". */
   view: string;
   /** Change it to play again from the start. */
   nonce: number;
@@ -145,7 +159,7 @@ export function ParallelAgentsDemo({
       const frame = now.current;
       if (frame.state !== 'running') return;
       const workers = frame.workers.map((worker) => (worker.id === id ? { ...worker, ...patch } : worker));
-      const allBack = workers.every((worker) => worker.state === 'done');
+      const allBack = workers.every((worker) => worker.state === 'done' || worker.state === 'skipped');
       put({
         state: allBack ? 'merging' : 'running',
         workers,
@@ -172,6 +186,25 @@ export function ParallelAgentsDemo({
       later(AFTER_ANSWER, () => change(workerId, { state: 'done', line: PAPERS_BACK[now.current.answer] }));
     },
     [change, later],
+  );
+
+  /** Sent again: the agent starts over and comes back this time. */
+  const retry = useCallback(
+    (workerId: string) => {
+      if (now.current.workers.find((other) => other.id === workerId)?.state !== 'failed') return;
+      change(workerId, { state: 'running', line: DELIVERY.line });
+      later(AFTER_ANSWER, () => change(workerId, { state: 'done', line: BACK[workerId] }));
+    },
+    [change, later],
+  );
+
+  /** Skipped: the job goes on without that agent. */
+  const skip = useCallback(
+    (workerId: string) => {
+      if (now.current.workers.find((other) => other.id === workerId)?.state !== 'failed') return;
+      change(workerId, { state: 'skipped', line: undefined });
+    },
+    [change],
   );
 
   /** Brought back: the job is open again, and the agent that asked checks the one it had left out. */
@@ -214,6 +247,7 @@ export function ParallelAgentsDemo({
   }, [first, state, stuck, nonce, auto, frozen, clear, later, put, change, answer, merged]);
 
   const kept = frame.answer === 'leave' ? 2 : 3;
+  const skipped = frame.workers.some((worker) => worker.state === 'skipped');
 
   return (
     <ParallelAgents
@@ -222,9 +256,11 @@ export function ParallelAgentsDemo({
       lead="Lead agent split the brief in 4"
       workers={frame.workers}
       state={frame.state}
-      merging="Merging 4 results"
-      outcome={`Shortlist of ${kept} suppliers ready`}
+      merging={`Merging ${skipped ? 3 : 4} results`}
+      outcome={`Shortlist of ${kept} suppliers ready${skipped ? ', without delivery times' : ''}`}
       onAnswer={answer}
+      onRetry={retry}
+      onSkip={skip}
       leftOut={frame.left}
       onBringBack={bringBack}
       defaultSummaryOpen={state?.summaryOpen}

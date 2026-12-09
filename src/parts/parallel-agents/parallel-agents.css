@@ -6,6 +6,8 @@
   --pa-green: #6ee7a0;
   /* The one accent: an agent that waits for a person. */
   --pa-amber: #f5b544;
+  /* An agent that failed. */
+  --pa-red: #ff8a7e;
   /* The trunk and its branches. A solid grey, so two strokes that overlap do not add up. */
   --pa-rail: #484848;
   /* What arrives or settles: fast off the mark, then a long soft landing. */
@@ -84,6 +86,10 @@
 .pa-pill[data-tone='done'] {
   background: color-mix(in srgb, var(--pa-green) 13%, transparent);
   color: var(--pa-green);
+}
+.pa-pill[data-tone='failed'] {
+  background: color-mix(in srgb, var(--pa-red) 13%, transparent);
+  color: color-mix(in srgb, var(--pa-red) 60%, #fff);
 }
 
 /* The fork and the join: a point at the top, a point at the foot ----------------------------------------------- */
@@ -273,13 +279,20 @@ button.pa-join:focus-visible {
   gap: 10px;
   min-height: 40px;
 }
+/* A long name gives way first, down to a few letters; then the step does. Both end in "…". */
 .pa-name {
-  flex-shrink: 0;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
   font-weight: 500;
   line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .pa-line {
-  min-width: 0;
+  flex-shrink: 0;
+  /* All of the row but the mark, two gaps and 5em kept for the name. */
+  max-width: calc(100% - 38px - 5em);
   margin-left: auto;
   overflow: hidden;
   color: var(--pa-soft);
@@ -290,8 +303,15 @@ button.pa-join:focus-visible {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* The words rise in on their own box, so the box itself ends in "…". */
+.pa-line > .pa-swap {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: top;
+}
 
-/* One mark per agent: not started, running, has a question, back. */
+/* One mark per agent: not started, running, has a question, back, failed, skipped. */
 .pa-mark {
   display: grid;
   flex-shrink: 0;
@@ -325,6 +345,18 @@ button.pa-join:focus-visible {
 .pa-flag .pa-point {
   fill: var(--pa-amber);
   stroke: none;
+}
+/* A fail is a bare "!", never a ×. */
+.pa-fail {
+  animation: pa-tick 320ms var(--pa-out) both;
+}
+.pa-fail path {
+  stroke: var(--pa-red);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+}
+.pa-fail circle {
+  fill: var(--pa-red);
 }
 .pa-check {
   stroke: var(--pa-soft);
@@ -393,23 +425,31 @@ button.pa-join:focus-visible {
   font-size: 13.5px;
   line-height: 20px;
 }
+/*
+  Keys share the row equally. A label that does not fit is never cut: its key takes the room its words need, and when
+  the two no longer fit side by side, each takes a line of its own. Words longer than the whole row wrap inside the key.
+*/
 .pa-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 12px;
 }
-.pa-actions[data-single='true'] {
-  grid-template-columns: 1fr;
+.pa-actions:first-child {
+  margin-top: 0;
+}
+.pa-actions > .pa-key {
+  flex: 1 1 0;
+  min-width: fit-content;
 }
 .pa-key {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-width: 0;
-  height: 36px;
+  min-height: 36px;
   margin: 0;
-  padding: 0 12px;
+  padding: 8px 12px;
   border: 0;
   border-radius: 10px;
   background-color: rgba(255, 255, 255, 0.08);
@@ -423,7 +463,8 @@ button.pa-join:focus-visible {
   font: inherit;
   font-size: 13.5px;
   font-weight: 500;
-  white-space: nowrap;
+  line-height: 20px;
+  text-align: center;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
@@ -463,10 +504,13 @@ button.pa-join:focus-visible {
 }
 .pa-key[data-size='small'] {
   flex-shrink: 0;
+  min-height: 0;
   height: 28px;
   padding: 0 11px;
+  white-space: nowrap;
   border-radius: 9px;
   font-size: 13px;
+  line-height: 1.5;
 }
 
 /* What an answer left out, under the card ---------------------------------------------------------------------- */
@@ -589,11 +633,15 @@ button.pa-join:focus-visible {
     margin-top: 6px;
   }
   .pa-line {
+    max-width: none;
     margin-left: 0;
     text-align: left;
   }
   .pa-actions {
-    grid-template-columns: 1fr;
+    flex-direction: column;
+  }
+  .pa-actions > .pa-key {
+    flex: none;
   }
   /* The chevron alone says it opens: the word is kept for a screen reader only. */
   .pa-more-word {

@@ -3,13 +3,16 @@ import { colour } from './highlight';
 import { Mono, TEXT_LINK } from './prose';
 import { KeyLink, SiteLink } from './shell';
 import { SHELVES } from './shelves';
-import { INSTALL_FOLDER, installLine, registryUrl } from './site';
+import { INSTALL_FOLDER, installLine, partImport, registryUrl } from './site';
+import { readPart } from './sources';
 
 const TEXT = 'max-w-[640px] text-pretty text-base leading-[26px] text-soft';
 const HEADING = 'mt-14 text-[22px] font-medium leading-[30px] tracking-[-0.015em] text-ink';
 
 /** The part every example on the page uses. */
 const EXAMPLE = 'undo-window';
+/** A part whose file is not named like its page, to show the import line can differ from the address. */
+const RENAMED = 'failed-step';
 
 const USAGE = `'use client';
 
@@ -43,6 +46,10 @@ const EXPECTS = [
 export async function InstallPage() {
   const count = SHELVES.reduce((sum, shelf) => sum + shelf.items.length, 0);
   const usage = await colour(USAGE, 'tsx');
+  const renamed = await readPart(RENAMED);
+  const react = renamed?.files.find((file) => file.label === 'React');
+  const given = react && 'runs' in react ? partImport(react.runs.map(([, text]) => text).join('')) : undefined;
+  const renamedName = SHELVES.flatMap((shelf) => shelf.items).find((item) => item.slug === RENAMED)?.name;
 
   return (
     <div className="mx-auto max-w-[880px]">
@@ -103,6 +110,22 @@ export async function InstallPage() {
         from your own file, for example <Mono>{`./${INSTALL_FOLDER}/${EXAMPLE}`}</Mono>. The props are listed at the top
         of the part’s React file.
       </p>
+      {given && renamedName && (
+        <>
+          <p className={`mt-4 ${TEXT}`}>
+            A part’s file is not always named like its page: the{' '}
+            <SiteLink href={`/${RENAMED}/`} className={TEXT_LINK}>
+              {renamedName.toLowerCase()}
+            </SiteLink>{' '}
+            is saved as{' '}
+            <span className="whitespace-nowrap">
+              <Mono>{given.file}.tsx</Mono>
+            </span>
+            . Every part’s Install tab gives the line that imports it, like this one:
+          </p>
+          <CodeLine line={given.line} runs={given.runs} label="Import line" className="mt-4" />
+        </>
+      )}
       <p className={`mt-4 ${TEXT}`}>A part expects four things from your project:</p>
       <ul className={`mt-3 list-disc space-y-2 pl-5 marker:text-faint ${TEXT}`}>
         {EXPECTS.map((line) => (

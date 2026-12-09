@@ -37,7 +37,10 @@ const GROUPS = [
   ['image', 'picture', 'photo', 'generate'],
   ['source', 'citation', 'reference', 'evidence', 'quote'],
   ['privacy', 'mask', 'redact', 'pii', 'personal', 'sensitive'],
-  ['human', 'person', 'handoff', 'escalate', 'takeover', 'supervisor', 'colleague'],
+  ['human', 'person', 'handoff', 'escalate', 'escalation', 'takeover', 'supervisor', 'colleague'],
+  ['stop', 'pause', 'cancel', 'halt', 'interrupt', 'abort', 'resume'],
+  ['parallel', 'subagent', 'multi', 'orchestrator'],
+  ['timeline', 'logs', 'logging', 'trace', 'duration', 'history'],
   ['settings', 'control', 'autonomy', 'limit', 'threshold', 'dial', 'slider'],
   ['tool', 'command', 'slash', 'mention', 'function'],
   ['confidence', 'uncertain', 'unsure', 'sure', 'highlight'],
@@ -78,8 +81,9 @@ const NOISE = new Set([
 
 /** How much a match counts by where it is. */
 const WEIGHT = { name: 10, shelf: 8, blurb: 4, detail: 2 };
-/** A word found through one of its kin, or with one letter wrong, counts less than the word itself, and only in the
-    name, the shelf and the first line: further down the page it would find nearly everything. */
+/** A word found through one of its kin counts less than the word itself, and only in the name and the shelf; with one
+    letter wrong, also in the first line. Further down it would find nearly everything, and lift parts that only say
+    "stops" over the ones that say "cancel". */
 const KIN = 0.7;
 const TYPO = 0.6;
 
@@ -141,10 +145,11 @@ export function search(index: Indexed[], terms: string[]): SearchHit[] {
     let best = 0;
     for (const field of Object.keys(WEIGHT) as Field[]) {
       const loose = field !== 'detail';
+      const kinHere = field === 'name' || field === 'shelf';
       for (const word of doc.fields[field]) {
         let found = 0;
         for (const [want, kin] of looks[at])
-          if ((kin === 1 || loose) && word.startsWith(want)) found = Math.max(found, kin);
+          if ((kin === 1 || kinHere) && word.startsWith(want)) found = Math.max(found, kin);
         if (!found && typos && loose && (near(term, word.slice(0, term.length + 1)) || near(term, word))) found = TYPO;
         best = Math.max(best, WEIGHT[field] * found);
       }

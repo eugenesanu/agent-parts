@@ -146,8 +146,11 @@ export function PartCanvas({
   );
 }
 
-/** `view` stands a card still in another state than the part's own pick. Under the pointer it plays the same. */
-export function PartCard({ slug, view }: { slug: string; view?: string }) {
+/**
+ * `view` stands a card still in another state than the part's own pick. Under the pointer it plays the same.
+ * `showShelf={false}` leaves out the shelf's name, on a shelf's own page where the heading already says it.
+ */
+export function PartCard({ slug, view, showShelf = true }: { slug: string; view?: string; showShelf?: boolean }) {
   const [playing, setPlaying] = useState(false);
   const [nonce, setNonce] = useState(0);
 
@@ -174,7 +177,7 @@ export function PartCard({ slug, view }: { slug: string; view?: string }) {
             {PARTS[slug].name}
           </SiteLink>
         </h2>
-        <span className="flex-shrink-0 text-xs text-faint">{SHELF_OF[slug]}</span>
+        {showShelf && <span className="flex-shrink-0 text-xs text-faint">{SHELF_OF[slug]}</span>}
       </div>
     </article>
   );

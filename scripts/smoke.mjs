@@ -391,6 +391,13 @@ try {
     await sleep(150);
     const line = await run(`document.querySelector('[role="tabpanel"] pre')?.textContent ?? ''`);
     if (!line.endsWith(file)) problems.push(`${where}: the Install tab does not point at ${file}`);
+    // src/site/site.ts reads the line from the part's React file, and gives none when it cannot find the part in it.
+    const imports = await run(
+      `document.querySelector('[role="tabpanel"] pre[aria-label="Import line"]')?.textContent ?? ''`,
+    );
+    if (!/^import \{ \w+(, \w+)* \} from '@\/components\/agent-parts\/[\w-]+';$/.test(imports)) {
+      problems.push(`${where}: the Install tab has no import line`);
+    }
     installs += 1;
   }
   for (const file of asked) {

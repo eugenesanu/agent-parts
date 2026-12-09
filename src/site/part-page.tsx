@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { RotateCcw } from 'lucide-react';
 
@@ -12,7 +12,7 @@ import { PARTS } from './parts';
 import { Segmented, tabId } from './segmented';
 import { Mono, TEXT_LINK } from './prose';
 import { SiteLink } from './shell';
-import { INSTALL_FOLDER } from './site';
+import { INSTALL_FOLDER, partImport } from './site';
 
 // Only a part with a flow draws its card, so the flow's app loads on that page alone.
 const FlowCard = dynamic(() => import('./flow-card').then((mod) => mod.FlowCard));
@@ -118,6 +118,11 @@ export function PartPage({
   const runs = file && ('runs' in file ? file.runs : shared[file.src]);
   const code = runs ? runs.map(([, text]) => text).join('') : prompt;
   const Demo = part.Demo;
+  // What the install gives, read from the same React file it copies, so the line is right where the file is not named like the page.
+  const given = useMemo(() => {
+    const react = files.find((item) => item.label === 'React');
+    return react && 'runs' in react ? partImport(react.runs.map(([, text]) => text).join('')) : undefined;
+  }, [files]);
 
   return (
     <div className="mx-auto max-w-[880px]">
@@ -194,8 +199,26 @@ export function PartPage({
         <div id={panel} role="tabpanel" aria-labelledby={tabId(panel, tab)} className="mt-4">
           <CodeLine line={install} label="Install command" />
           <p className="mt-4 text-pretty text-sm leading-6 text-soft">
-            Run it in your project’s folder. It saves the part in <Mono>{INSTALL_FOLDER}</Mono>, with the three shared
-            files: <Mono>kit.css</Mono>, <Mono>ui.tsx</Mono> and <Mono>icons.tsx</Mono>.{' '}
+            Run it in your project’s folder. It saves{' '}
+            {given ? (
+              <>
+                {/* A file name breaks at its hyphen otherwise, on a phone. */}
+                <span className="whitespace-nowrap">
+                  <Mono>{given.file}.tsx</Mono>
+                </span>{' '}
+                and{' '}
+                <span className="whitespace-nowrap">
+                  <Mono>{given.file}.css</Mono>
+                </span>
+              </>
+            ) : (
+              'the part'
+            )}{' '}
+            in <Mono>{INSTALL_FOLDER}</Mono>, with the three shared files: <Mono>kit.css</Mono>, <Mono>ui.tsx</Mono> and{' '}
+            <Mono>icons.tsx</Mono>.{given && ' Then import the part from there:'}
+          </p>
+          {given && <CodeLine line={given.line} runs={given.runs} label="Import line" className="mt-4" />}
+          <p className="mt-4 text-sm leading-6 text-soft">
             <SiteLink href="/installation/" className={TEXT_LINK}>
               How installing works
             </SiteLink>

@@ -33,9 +33,20 @@ function shell(line: string): Run[] {
 
 /**
  * One line to run in a terminal, with Copy beside it. `label` names it for a screen reader: "Install command".
- * The line scrolls in its own space, so on a phone a long one never runs under the button.
+ * The line scrolls in its own space, so on a phone a long one never runs under the button. `runs` colours a line that is
+ * code rather than a command.
  */
-export function CodeLine({ line, label, className = '' }: { line: string; label: string; className?: string }) {
+export function CodeLine({
+  line,
+  runs,
+  label,
+  className = '',
+}: {
+  line: string;
+  runs?: Run[];
+  label: string;
+  className?: string;
+}) {
   return (
     <div className={`${BOX} flex items-center ${className}`}>
       <pre
@@ -45,7 +56,7 @@ export function CodeLine({ line, label, className = '' }: { line: string; label:
         // The line fades out over its own right padding, so a cut one reads as "there is more", and its end is never hidden.
         className="site-scroll code-block min-w-0 flex-1 overflow-auto py-[22px] pl-6 pr-4 outline-none [mask-image:linear-gradient(to_right,#000_calc(100%-16px),transparent)]"
       >
-        <Runs runs={shell(line)} />
+        <Runs runs={runs ?? shell(line)} />
       </pre>
       <div className="shrink-0 pr-4">
         <CopyButton text={line} label="Copy" />

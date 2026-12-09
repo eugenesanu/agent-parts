@@ -16,16 +16,21 @@ const HEADING = 'mt-14 text-[22px] font-medium leading-[30px] tracking-[-0.015em
 /** What sits on each shelf, in one sentence. */
 const ON_SHELF: Record<string, string> = {
   Chat: 'The prompt box, suggestions to start from, a question from the agent when your request is not clear, the answer as it streams in, and the buttons under it.',
+  Voice:
+    'Talking to an agent: words typed as you say them, a check on what it heard, a live call, a read-back before it acts, a person who can take the call over, and what happened once it ends.',
   Working:
     'What you see while the agent works: a thinking line, a plan that ticks off, each tool it calls, and progress on a run that takes minutes.',
   Answers:
     'Answers you can check: every claim linked to its source, a number with the math behind it, a chart, and a mark on each field the agent was not sure about.',
+  Results:
+    'What the agent hands back: an email to send, options side by side, a small form, a time to book, an order to pay, images, a file, a code change, places on a map and a task that runs on a clock.',
   Checks:
     'The places where a person reviews or approves: approvals sorted by risk, a dry run before the real one, an undo window, the list of what changed, and an inbox of what waits for you.',
   Workflows:
-    'Runs with many steps: the state of each step, a step that failed, a timeline of the run, a handoff to another agent or to a person, and a stop that leaves nothing half done.',
+    'Runs with many steps: the state of each step, a step that failed, a timeline of the run, agents working in parallel, a handoff to another agent or to a person, and a stop that leaves nothing half done.',
   Control:
     'How much the agent may do alone: an autonomy dial, permissions for each tool, a confidence threshold, and the sources it may read.',
+  Data: 'One table of runs, approvals and agents: pick rows to act on them together, and on a phone it turns into a list.',
 };
 
 const RULES = [
@@ -124,7 +129,7 @@ export function IntroPage() {
         </p>
 
         <h2 className={HEADING}>What is in it</h2>
-        <p className={`mt-3 ${TEXT}`}>The parts sit on six shelves.</p>
+        <p className={`mt-3 ${TEXT}`}>The parts sit on {SHELVES.length} shelves.</p>
       </div>
 
       <dl className="mt-6 max-w-[800px] space-y-6">
@@ -143,7 +148,7 @@ export function IntroPage() {
                 <span className="text-[15px] font-medium leading-6 text-ink">{shelf.name}</span>
                 <span className="text-[13px] leading-6 text-faint">{size}</span>
               </dt>
-              <dd className="text-pretty text-[15px] leading-6 text-soft">{ON_SHELF[shelf.name]}</dd>
+              <dd className="text-pretty text-[15px] leading-6 text-soft">{ON_SHELF[shelf.name] ?? shelf.blurb}</dd>
             </div>
           );
         })}

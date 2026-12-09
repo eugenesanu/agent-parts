@@ -14,14 +14,17 @@ Free parts for AI agent products. Small, finished pieces for the moments an agen
   <img src=".github/readme/board-shelves.webp" width="100%" alt="Eight shelves of parts, each a tile with its own drawing: Chat, Voice, Working, Answers, Results, Checks, Workflows and Control, under the heading Browse by moment">
 </a>
 
-36 parts on six shelves, free and MIT licensed:
+74 parts on nine shelves, free and MIT licensed:
 
-- **Chat**: prompt box, suggestion chips, clarifying question, streamed answer, answer actions.
-- **Working**: thinking line, plan that ticks off, tool call, long-run progress.
+- **Chat**: prompt box, agent picker, suggestion chips, clarifying question, streamed answer, answer actions, edit and resend, failed answer, commands and mentions, reply to a line, memory notice, side panel.
+- **Voice**: talk to type, heard it right, voice session, read back before acting, listen in and take over, after the call.
+- **Working**: thinking line, plan that ticks off, tool call, inline check, long-run progress.
 - **Answers**: source-linked claims, low-confidence highlight, decide first then reveal, chart answer, show the math, found for you.
-- **Checks**: risk-tiered approval, dry-run preview, undo window, what changed, review findings, checklist review, evidence beside verdict, review coverage, approval inbox, while you were away.
-- **Workflows**: failed step, step states, run timeline, agent handoff, hand over to a person, stop to a safe state.
-- **Control**: autonomy dial, autonomy rail, tool permissions, confidence threshold, connect a source.
+- **Results**: draft to send, options side by side, small form in chat, pick a time, order summary, record card, generated images, file made, code change, files edited, map and places, scheduled task.
+- **Checks**: risk-tiered approval, critical alert, dry-run preview, sample before scale, masked before sending, named reviewer, undo window, what changed, review findings, checklist review, evidence beside verdict, document annotations, fill from a file, read a receipt, review coverage, approval inbox, while you were away.
+- **Workflows**: failed step, step states, run timeline, agents in parallel, agent handoff, hand over to a person, stop to a safe state.
+- **Control**: autonomy dial, autonomy rail, tool permissions, spend limit, confidence threshold, connect a source, take the wheel, teach it a rule.
+- **Data**: data table.
 
 Every part shows each of its states on its page. All of them work with a keyboard and a screen reader, and stand still when the visitor asks for reduced motion.
 
@@ -52,7 +55,7 @@ import { UndoWindow } from '@/components/agent-parts/undo-window';
 <UndoWindow title="Refund sent to Anna Keller" state="counting" onUndo={undoRefund} />;
 ```
 
-The path starts with `@/`, which a Next.js project sets up. In a project without it, write the path from your own file.
+The path starts with `@/`, which a Next.js project sets up. In a project without it, write the path from your own file. A part's file is not always named like its page (the failed step is `RunSteps` in `run-steps.tsx`), so take the import line from the part's Install tab.
 
 A part needs React 19 and `lucide-react`, and nothing else. It does not use Tailwind: its styles are plain CSS in its own file, every class carries the part's prefix, and its accent colours are variables at the top of that file. It does expect the usual CSS reset (border-box sizing, no default margins, buttons that take the page's font), which Tailwind's preflight or any modern reset gives. The text of a part is a `words` prop, so you can translate it or change one label.
 
@@ -75,7 +78,7 @@ npm install
 npm run dev
 ```
 
-The site opens on `http://localhost:3470`. Each part lives in `src/parts/<name>/` as one `.tsx` and one `.css`, with a `demo.tsx` that only the site uses.
+The site opens on `http://localhost:3470`. Each part lives in `src/parts/<folder>/` as `<folder>.tsx` and `<folder>.css` (generated images adds `posters.tsx`), with a `demo.tsx`, and sometimes a `demo.css`, that only the site uses. Autonomy rail has no folder of its own: it is the autonomy dial on a rail. The pieces every part shares are in `src/parts/kit/`.
 
 ```bash
 npm run typecheck

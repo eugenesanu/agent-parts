@@ -134,6 +134,10 @@
   "hire-an-agent": {
     "name": "Hire an agent"
   },
+  "inline-check": {
+    "name": "Inline check",
+    "blurb": "The agent checks what you named right where it names it. Each address is a chip that shimmers while the tool runs, then turns green, red or amber, and the verdict types in after it."
+  },
   "listen-in-and-take-over": {
     "name": "Listen in and take over",
     "blurb": "A person listens to an agent’s live call as it is said. When the call goes past what the agent may do, one line says so, and one press takes over without the caller hearing silence."

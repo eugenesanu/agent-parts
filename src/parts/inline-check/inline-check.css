@@ -1,0 +1,230 @@
+/* What the agent checks, drawn where it names it: a chip that runs its check in place, then shows the verdict.
+   Needs kit.css loaded once in the app for the --kit-* variables, the spinner and the tip. */
+
+.ic-line {
+  --ic-text: #f2f2f2;
+  --ic-soft: rgba(214, 214, 214, 0.62);
+  --ic-green: #6ee7a0;
+  --ic-red: #ff8a7e;
+  --ic-amber: #f5b544;
+  --ic-out: var(--kit-quint);
+
+  margin: 0;
+  color: var(--ic-text);
+  font-size: 15px;
+  line-height: 26px;
+  text-align: left;
+  overflow-wrap: break-word;
+}
+
+/* The chip ------------------------------------------------------------------------------------------------------------
+   A small raised pill that sits in the line like a word. Its mark is a disc set 4px in, so the pill's round end and
+   the disc share one centre. */
+
+.ic-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  max-width: 100%;
+  height: 24px;
+  /* A touch more than a space between the chip and the words after it. */
+  margin: 1px 2px 0 0;
+  padding: 0 10px 0 4px;
+  border: 0;
+  border-radius: 12px;
+  background-color: var(--kit-chip);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0));
+  box-shadow: var(--kit-shadow-chip);
+  color: var(--ic-text);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 18px;
+  vertical-align: top;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 200ms ease-out,
+    transform var(--kit-press-time) ease-out;
+}
+@media (hover: hover) {
+  .ic-chip:hover {
+    background-color: var(--kit-key-hover);
+  }
+  .ic-chip:hover .ic-mark {
+    transform: scale(1.1);
+  }
+}
+.ic-chip:active {
+  --kit-press-time: 75ms;
+  transform: var(--kit-press-chip);
+}
+.ic-chip:focus-visible {
+  outline: 2px solid var(--kit-focus);
+  outline-offset: 2px;
+}
+
+.ic-mark {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  color: var(--ic-soft);
+  transition:
+    background-color 220ms ease,
+    transform 200ms var(--ic-out);
+}
+.ic-mark svg {
+  width: 12px;
+  height: 12px;
+  overflow: visible;
+}
+.ic-mark path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+}
+.ic-mark[data-status='ok'] {
+  background-color: color-mix(in srgb, var(--ic-green) 18%, transparent);
+  color: var(--ic-green);
+}
+.ic-mark[data-status='bad'] {
+  background-color: color-mix(in srgb, var(--ic-red) 20%, transparent);
+  color: var(--ic-red);
+}
+.ic-mark[data-status='unsure'] {
+  background-color: color-mix(in srgb, var(--ic-amber) 19%, transparent);
+  color: var(--ic-amber);
+}
+
+/* A verdict that has just come back: the disc fades in and its drawing draws itself; a warning gives one small shake. */
+.ic-mark[data-fresh='true'] {
+  animation: ic-fade 220ms ease-out backwards;
+}
+.ic-mark[data-fresh='true'] path {
+  animation: ic-draw 320ms var(--ic-out) 90ms backwards;
+}
+.ic-mark[data-fresh='true'] path + path {
+  animation-delay: 220ms;
+}
+.ic-mark[data-fresh='true'][data-status='bad'] svg {
+  animation: ic-shake 380ms ease-in-out 180ms;
+}
+
+/* The address, and "Copied" over it after a press. The chip keeps the address's width, so nothing in the line moves. */
+.ic-value {
+  display: grid;
+  min-width: 0;
+}
+.ic-address,
+.ic-copied {
+  grid-area: 1 / 1;
+  transition: opacity 160ms ease-out;
+}
+.ic-address {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ic-copied {
+  justify-self: center;
+  opacity: 0;
+}
+.ic-chip[data-copied='true'] .ic-address {
+  opacity: 0;
+}
+.ic-chip[data-copied='true'] .ic-copied {
+  opacity: 1;
+}
+
+/* While the tool runs, a band of light crosses the address. Its dimmest stop is the soft grey. */
+.ic-address[data-shine='true'] {
+  background-image: linear-gradient(100deg, var(--ic-soft) 36%, #fff 50%, var(--ic-soft) 64%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: ic-shimmer 1800ms linear infinite;
+}
+.ic-chip[data-still='true'] .ic-address[data-shine='true'] {
+  background: none;
+  color: var(--ic-text);
+}
+
+/* The agent's words after the chip, typed in once the verdict is back. */
+.ic-letter {
+  animation: ic-letter 0s linear calc(var(--ic-k) * var(--ic-tick)) backwards;
+}
+
+.ic-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ic-line[data-still='true'] *,
+.ic-chip[data-still='true'],
+.ic-chip[data-still='true'] * {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ic-address[data-shine='true'] {
+    background: none;
+    color: var(--ic-text);
+    animation: none;
+  }
+  .ic-line *,
+  .ic-chip,
+  .ic-chip * {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+@keyframes ic-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ic-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes ic-shake {
+  20% {
+    transform: translateX(-1.5px);
+  }
+  45% {
+    transform: translateX(1.5px);
+  }
+  70% {
+    transform: translateX(-1px);
+  }
+}
+@keyframes ic-letter {
+  from {
+    visibility: hidden;
+  }
+}
+@keyframes ic-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}

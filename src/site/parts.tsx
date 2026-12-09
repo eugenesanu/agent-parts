@@ -223,6 +223,9 @@ const FileMadeDemo = dynamic(
 const CodeChangeDemo = dynamic(
   loader('code-change', () => import('@/parts/code-change/demo').then((mod) => mod.CodeChangeDemo)),
 );
+const InlineCheckDemo = dynamic(
+  loader('inline-check', () => import('@/parts/inline-check/demo').then((mod) => mod.InlineCheckDemo)),
+);
 const FilesEditedDemo = dynamic(
   loader('files-edited', () => import('@/parts/files-edited/demo').then((mod) => mod.FilesEditedDemo)),
 );
@@ -476,6 +479,20 @@ export const PARTS: Record<string, Part> = {
     ],
     autos: ['open', 'retry'],
     tile: { view: 'open', auto: 'open', top: true, scale: 0.9 },
+  },
+  'inline-check': {
+    name: 'Inline check',
+    Demo: InlineCheckDemo,
+    states: [
+      { id: 'checking', label: 'Checking' },
+      { id: 'one', label: 'One back' },
+      { id: 'done', label: 'Checked' },
+      { id: 'unsure', label: 'Can’t tell' },
+      { id: 'copied', label: 'Copied' },
+    ],
+    autos: ['check', 'copy'],
+    centered: true,
+    tile: { view: 'done', auto: 'check', scale: 0.9 },
   },
   'checklist-review': {
     name: 'Checklist review',

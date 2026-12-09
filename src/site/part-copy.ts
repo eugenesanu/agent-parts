@@ -999,6 +999,20 @@ export const PART_COPY: Record<string, PartCopy> = {
       'A screen reader hears “Added:” or “Removed:” before each changed line, and each change of the card once.',
     ],
   },
+  'inline-check': {
+    blurb:
+      'The agent checks what you named right where it names it. Each address is a chip that shimmers while the tool runs, then turns green, red or amber, and the verdict types in after it.',
+    useWhen:
+      'An agent runs a few things a person gave it (email addresses, links, phone numbers, order numbers) through a tool, and each answer belongs next to the thing it is about.',
+    does: [
+      'Writes each address as a small chip in the answer, so the thing checked and its verdict share one line.',
+      'Runs every check at once: each chip holds a spinner while a band of light crosses the address.',
+      'Draws the verdict on the chip as it lands: a green check for deliverable, a red warning for not deliverable, an amber question when the tool can’t tell.',
+      'Types the agent’s words after a chip only once its check is back (“is not deliverable: no mailbox by that name”), so nothing is said before it is known.',
+      'Copies the address on a press. “Copied” takes its place for a moment, and the line does not move.',
+      'A screen reader hears each check when it starts and its verdict when it is back.',
+    ],
+  },
   'files-edited': {
     blurb:
       'What the agent just wrote, file by file: how many lines each one gained and lost, its lines one press away, and a way to put back one file or all of them.',

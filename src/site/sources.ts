@@ -2277,6 +2277,30 @@ Motion:
 
 The rule never broken: every place shows how far it is from the person and whether it is open now.`,
   },
+  'inline-check': {
+    folder: 'inline-check',
+    files: [
+      { label: 'React', file: 'inline-check.tsx' },
+      { label: 'CSS', file: 'inline-check.css' },
+    ],
+    prompt: `Build an "inline check" for an AI agent chat: the things the agent checks, drawn as chips inside its answer, each running its check in place.
+
+The person asks "Which of Maya’s emails is deliverable, maya@ferngrove.co or m.okafor@ferngrove.co?". The usual answer is a paragraph with the addresses in bold and the verdicts somewhere in the sentences. Here each address is a chip that shows its own check, and the agent's words about it wait until the check is back.
+
+- The agent's line first, typed: "Let me check both on Leadwell." Then one line per address, 8px apart, 15px text on 26px, #f2f2f2.
+- Each line leads with a chip that sits in the text like a word: 24px tall, a full pill (radius 12), white at 7% with a faint light top edge, 13.5px medium, padding 4px left and 10px right. At its start a 16px disc, set 4px in so it shares the pill's round end; 6px on, the address. A long address ends in an ellipsis rather than break the chip.
+- Checking: the disc holds a small spinner (12px, the soft grey rgba(214, 214, 214, 0.62)) and a band of light crosses the address, from the soft grey through white. Both addresses check at the same time.
+- Back, each disc takes its verdict: deliverable, a green disc (#6ee7a0 at 18%) with a green check; not deliverable, a red disc (#ff8a7e at 20%) with a red warning mark (!, never ×); can't tell, an amber disc (#f5b544 at 19%) with an amber question mark. The address turns back to plain white.
+- Only then do the agent's words after the chip type in, one letter after the other in half a second at most: "is deliverable. Send it here.", "is not deliverable: no mailbox by that name.", "can’t be confirmed: ferngrove.co accepts any address."
+- The chip is a button that copies the address. Its name shows over it after a 400ms rest under a mouse: "Copy". Pressed, "Copied" takes the address's place for 1.4s, centred, while the chip keeps its width, so nothing in the line moves.
+- Under the pointer the chip's fill rises to 13% white and its disc grows 10%. A press sinks it to 97% at once (75ms) and lets it back softly (200ms). The keyboard reaches each chip and sees a 2px ring at half white.
+- A screen reader hears "Checking maya@ferngrove.co" when a check starts and "maya@ferngrove.co: Deliverable" when it is back, and "Copied" after a press. The chip's name is "Copy maya@ferngrove.co".
+
+Motion:
+- The lines rise 6px and fade in (420ms, cubic-bezier(0.23, 1, 0.32, 1)), 60ms apart.
+- The band of light takes 1.8s to cross. A verdict's disc fades in (220ms) and its drawing draws itself (320ms, 90ms later; the warning's dot 130ms after its stroke). A warning gives one small shake, 1.5px.
+- With prefers-reduced-motion the band stands still and everything else changes at once.`,
+  },
   'files-edited': {
     folder: 'files-edited',
     files: [

@@ -464,9 +464,10 @@ export const PART_COPY: Record<string, PartCopy> = {
       'Hands over a packet of the facts the person needs, so they decide without opening anything else.',
       'Shows who holds the job right now, and moves a dot along the line when it changes hands.',
       "Puts the agent's pick on the light key, and keeps the other way out one tap away.",
-      'Takes the job back, then folds the whole card into one line: what it did and who was told.',
+      'Takes the job back, then folds the whole card into one line: what it did and who was told, or a red “!” if it could not finish.',
       'Keeps the details one tap away under that line, and lets you dismiss it.',
     ],
+      'Ignores a second click, a second Enter or a held key right after a press, so the key that has just turned into Approve is never pressed by mistake.',
   },
   'hand-over': {
     blurb:
@@ -575,8 +576,8 @@ export const PART_COPY: Record<string, PartCopy> = {
       'The others never wait for it. They finish and say what they brought back.',
       'Counts in the corner what needs you first, then what still runs.',
       'Merges nothing until every agent is back, and says how many it still waits for.',
-      'Ends on one line with a green check: what came of it all.',
       'An agent that fails says why beside a red “!”, and waits for Skip or Retry.',
+      'Ends on one line with a green check: what came of it all.',
       'Folds the branches away once every agent is back, behind that one line. Summary opens them again.',
       'Keeps what an answer left out in a darker strip under the card, where it can be brought back.',
     ],

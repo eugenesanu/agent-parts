@@ -6,6 +6,8 @@
   --ah-green: #6ee7a0;
   /* The one accent: a job that waits for a person. */
   --ah-amber: #f5b544;
+  /* Only for a job the agent could not finish. */
+  --ah-red: #ff8a7e;
   /* What arrives or settles: quick off the mark, then a long soft landing. */
   --ah-out: var(--kit-quint);
   /* Height: the curve of a drawer. */
@@ -30,6 +32,7 @@
   color: var(--ah-text);
   font-size: 14px;
   text-align: left;
+  container: ah / inline-size;
   animation: ah-in 460ms var(--ah-out) backwards;
 }
 
@@ -40,14 +43,17 @@
   gap: 12px;
 }
 .ah-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: 15px;
   font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 24px;
 }
-/* The corner says who has the job: amber while it waits for a person, grey while it is in hand, green once done. */
+/* The corner says who has the job, in words. The amber stays on the dot below. */
 .ah-pill {
   flex-shrink: 0;
+  max-width: 60%;
   height: 24px;
   padding: 0 9px;
   border-radius: 8px;
@@ -58,19 +64,11 @@
   line-height: 24px;
   white-space: nowrap;
   outline: none;
-  transition:
-    background-color 300ms ease,
-    color 300ms ease;
-}
-.ah[data-phase='waiting'] .ah-pill {
-  background: color-mix(in srgb, var(--ah-amber) 13%, transparent);
-  color: var(--ah-amber);
-}
-.ah[data-phase='picked'] .ah-pill {
-  color: var(--ah-text);
 }
 .ah-pill-words {
-  display: inline-block;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
   animation: ah-in 340ms var(--ah-out) 60ms backwards;
 }
 .ah-reason {
@@ -89,13 +87,23 @@
   gap: 12px;
   margin-top: 18px;
 }
+/* A long name gives way, ending in "…"; the whole name is its hover label. */
 .ah-side {
   display: flex;
-  flex-shrink: 0;
+  min-width: 0;
   align-items: center;
   gap: 8px;
   opacity: 0.5;
   transition: opacity 300ms ease;
+}
+/* The agent's name gives way first, down to one letter and its "…": the person's is the one to read, up to 60% of
+   the row. 104px is the agent's least (badge, gap, 20px of name), the track's least and the two gaps. */
+.ah-side:first-child {
+  min-width: 56px;
+}
+.ah-side:last-child {
+  flex-shrink: 0;
+  max-width: min(60%, 100% - 104px);
 }
 .ah-side[data-holds='true'] {
   opacity: 1;
@@ -120,12 +128,19 @@
 }
 .ah-person {
   display: grid;
+  min-width: 0;
+}
+.ah-name,
+.ah-role {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .ah-name {
   font-size: 13px;
   font-weight: 500;
   line-height: 18px;
-  white-space: nowrap;
 }
 .ah-role {
   color: var(--ah-faint);
@@ -175,8 +190,12 @@
 .ah[data-phase='waiting'] .ah-dot {
   background: var(--ah-amber);
 }
-.ah[data-phase='done'] .ah-dot {
+/* Done, the dot takes the outcome's colour: green when done, red when failed, white when declined. */
+.ah[data-phase='done'][data-kind='done'] .ah-dot {
   background: var(--ah-green);
+}
+.ah[data-phase='done'][data-kind='failed'] .ah-dot {
+  background: var(--ah-red);
 }
 
 /* The packet -------------------------------------------------------------------
@@ -253,6 +272,12 @@
   stroke: var(--ah-soft);
   stroke-width: 1.8;
 }
+.ah-end-icon[data-kind='failed'] {
+  background: color-mix(in srgb, var(--ah-red) 13%, transparent);
+}
+.ah-end-icon[data-kind='failed'] path {
+  stroke: var(--ah-red);
+}
 /* As the card folds, the disc grows in and its tick draws itself. */
 .ah[data-done='true'] .ah-end-icon {
   animation: ah-pop 360ms var(--ah-out) 140ms backwards;
@@ -279,13 +304,11 @@
   font-size: 13px;
   line-height: 18px;
 }
+/* Once one name here has shown, the next shows at once, until the pointer has been away for 300ms. */
 .ah-end-tools {
   display: flex;
   flex-shrink: 0;
   gap: 2px;
-}
-/* Once one name here has shown, the next shows at once, until the pointer has been away for 300ms. */
-.ah-end-tools {
   transition: --kit-tip-wait 0s 300ms;
 }
 @media (hover: hover) and (pointer: fine) {
@@ -424,9 +447,11 @@
   align-items: center;
   justify-content: center;
   min-width: 0;
-  height: 40px;
+  min-height: 40px;
+  /* A long label takes a second line rather than losing its end: it may carry the amount. */
+  max-height: 84px;
   margin: 0 4px;
-  padding: 0 12px;
+  padding: 10px 12px;
   overflow: hidden;
   border: 0;
   border-radius: 12px;
@@ -440,9 +465,12 @@
   color: var(--ah-text);
   font: inherit;
   font-weight: 500;
-  white-space: nowrap;
+  line-height: 20px;
+  text-align: center;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+  /* Decline stays one line tall while it grows in, so its words do not stretch the row on the way; after, a
+     second line opens at an even pace rather than in one frame. */
   transition:
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
@@ -450,7 +478,8 @@
     transform 160ms var(--ah-out),
     flex-grow 460ms var(--ah-out),
     margin 460ms var(--ah-out),
-    padding 460ms var(--ah-out);
+    padding 460ms var(--ah-out),
+    max-height 460ms linear 460ms;
 }
 .ah-key[data-lit='true'] {
   background-color: #ececec;
@@ -461,6 +490,16 @@
     0 1px 2px rgba(0, 0, 0, 0.3),
     0 4px 10px -6px rgba(0, 0, 0, 0.5);
   color: #121212;
+  /* Its new words may need a second line as Decline takes half the row: the key opens to it at an even pace. */
+  transition:
+    background-color var(--kit-hover) ease,
+    box-shadow var(--kit-hover) ease,
+    transform 160ms var(--ah-out),
+    flex-grow 460ms var(--ah-out),
+    max-height 460ms linear;
+}
+.ah[data-phase='waiting'] .ah-key[data-lit='true'] {
+  max-height: 40px;
 }
 @media (hover: hover) {
   .ah-key:hover {
@@ -479,6 +518,7 @@
 }
 .ah-key[data-gone='true'] {
   flex-grow: 0;
+  max-height: 40px;
   margin: 0;
   padding: 0;
   opacity: 0;
@@ -486,8 +526,35 @@
 }
 .ah-label {
   display: inline-block;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* Under 260px of room the keys stand one over another, full width, and Decline grows in from above. */
+@container ah (max-width: 259px) {
+  .ah-keys {
+    flex-direction: column;
+  }
+  .ah-key {
+    flex: none;
+    margin: 0 4px 8px;
+    transition:
+      background-color var(--kit-hover) ease,
+      box-shadow var(--kit-hover) ease,
+      opacity 160ms ease,
+      transform 160ms var(--ah-out),
+      min-height 460ms var(--ah-out),
+      max-height 460ms var(--ah-out),
+      margin 460ms var(--ah-out),
+      padding 460ms var(--ah-out);
+  }
+  .ah-key:last-child {
+    margin-bottom: 0;
+  }
+  .ah-key[data-gone='true'] {
+    min-height: 0;
+    max-height: 0;
+    margin: 0 4px;
+  }
 }
 .ah-label[data-fresh='true'] {
   animation: ah-in 340ms var(--ah-out) 60ms backwards;

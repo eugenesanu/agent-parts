@@ -7,7 +7,7 @@ import { AgentHandoff, type HandoffPhase } from './agent-handoff';
 const PERSON = { name: 'Dana Kim', initials: 'DK', role: 'Billing' };
 const PACKET = [
   { label: 'Customer', value: 'Anna Keller, Pro annual since 2023' },
-  { label: 'Order', value: '#4471, €840, arrived damaged' },
+  { label: 'Order', value: '#4471, arrived damaged' },
   { label: 'Tried', value: 'Sent a replacement. Anna refused it.' },
   { label: 'Suggests', value: 'Approve. Her first claim in 3 years.' },
 ];
@@ -19,6 +19,10 @@ const LINES = {
   decline: {
     working: 'Writing to Anna',
     outcome: { title: 'Refund declined', body: 'Anna was told why by email.', kind: 'declined' as const },
+  },
+  failed: {
+    working: "Refunding €840 to Anna's card",
+    outcome: { title: 'Refund failed', body: 'Her card was closed. Nothing was sent.', kind: 'failed' as const },
   },
 };
 type Choice = keyof typeof LINES;
@@ -54,6 +58,7 @@ const STATES: Record<string, Frame> = {
   picked: { phase: 'picked', choice: 'approve' },
   back: { phase: 'back', choice: 'approve' },
   done: { phase: 'done', choice: 'approve' },
+  failed: { phase: 'done', choice: 'failed' },
 };
 
 export function AgentHandoffDemo({
@@ -63,11 +68,11 @@ export function AgentHandoffDemo({
   frozen = false,
   from,
 }: {
-  /** "play", or one state: "waiting", "picked", "back", "done". */
+  /** "play", or one state: "waiting", "picked", "back", "done", "failed". */
   view: string;
   /** Change it to play again from the start. */
   nonce: number;
-  /** "pickup" presses Pick it up by itself, "approve" and "decline" go on to press that key too, for a recording. */
+  /** "pickup" presses Pick it up by itself, "approve" and "decline" go on to press that key too, for a recording; "failed" approves and the refund fails. */
   auto?: string;
   /** True when the state came from ?state=: draw it with no motion, for a picture. A state picked on the stage stays alive. */
   frozen?: boolean;
@@ -121,7 +126,10 @@ export function AgentHandoffDemo({
     put(first);
     if (state) return clear;
     if (auto && !picked) later(PICK_AT, pickUp);
-    if (auto === 'approve' || auto === 'decline') later(picked ? DECIDE_PICKED_AT : DECIDE_AT, () => decide(auto));
+    // "failed" approves, and the agent then cannot finish the refund.
+    if (auto === 'approve' || auto === 'decline' || auto === 'failed') {
+      later(picked ? DECIDE_PICKED_AT : DECIDE_AT, () => decide(auto));
+    }
     return clear;
   }, [first, state, picked, nonce, auto, clear, later, put, pickUp, decide]);
 
@@ -139,7 +147,15 @@ export function AgentHandoffDemo({
 
   if (frame.dismissed) {
     return (
-      <span ref={rest} role="status" tabIndex={-1} style={REST}>
+      <span
+        ref={rest}
+        role="status"
+        tabIndex={-1}
+        style={REST}
+        onKeyDown={(event) => {
+          if (event.key === ' ') event.preventDefault();
+        }}
+      >
         Dismissed
       </span>
     );

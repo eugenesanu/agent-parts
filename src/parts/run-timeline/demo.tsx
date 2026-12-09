@@ -6,14 +6,16 @@ import { RunTimeline, type Kind, type Status, type Step } from './run-timeline';
 
 const TITLE = 'Refunds for 14 late orders';
 
-/** The run as it went, in seconds from its start. */
-const PLAN: {
+interface Planned {
   id: string;
   name: string;
   parts: { from: number; to: number; kind?: Kind }[];
   detail: string;
   meta?: string;
-}[] = [
+}
+
+/** The run as it went, in seconds from its start. */
+const PLAN: Planned[] = [
   {
     id: 'read',
     name: 'Read the 14 orders',
@@ -29,7 +31,7 @@ const PLAN: {
   },
   {
     id: 'approve',
-    name: 'Wait for approval',
+    name: 'Ask Dana to sign off',
     parts: [{ from: 41, to: 171, kind: 'wait' }],
     detail: 'Asked Dana to approve the three refunds over €200. Dana approved all three.',
   },
@@ -51,6 +53,31 @@ const PLAN: {
   },
 ];
 const END = 252;
+
+/** The same run, had the payment provider failed on the retry too. */
+const FAILED_PLAN: Planned[] = PLAN.map((step) =>
+  step.id === 'send'
+    ? {
+        ...step,
+        parts: [
+          { from: 171, to: 189, kind: 'fail' },
+          { from: 189, to: 214, kind: 'fail' },
+        ],
+        detail: 'The payment provider timed out on both tries. No refund was sent.',
+      }
+    : step,
+);
+/** The same run, stopped by a person while it waited for Dana. */
+const STOPPED_PLAN: Planned[] = PLAN.map((step) =>
+  step.id === 'approve'
+    ? {
+        ...step,
+        parts: [{ from: 41, to: 118, kind: 'wait' }],
+        detail: 'You stopped the run while it waited for Dana. No refund was sent.',
+      }
+    : step,
+);
+const PLANS = { failed: FAILED_PLAN, stopped: STOPPED_PLAN };
 /** The demo plays a four minute run in about eleven seconds: one of its seconds counts for this many. */
 const SCALE = 22;
 const TICK = 100;
@@ -61,6 +88,8 @@ interface Frame {
   /** Where the run's clock stands, in seconds. */
   at: number;
   open: string | null;
+  /** How the run ended, when it did not end done. */
+  end?: 'failed' | 'stopped';
 }
 
 const START: Frame = { at: 0, open: null };
@@ -70,11 +99,13 @@ const STATES: Record<string, Frame> = {
   waiting: { at: 118, open: null },
   done: { at: END, open: null },
   open: { at: END, open: 'send' },
+  failed: { at: 214, open: null, end: 'failed' },
+  stopped: { at: 118, open: null, end: 'stopped' },
 };
 
 /** The steps as they stand at one moment: what has started, what is still going, what is over. */
-function stepsAt(at: number): Step[] {
-  return PLAN.map(({ id, name, parts, detail, meta }) => {
+function stepsAt(at: number, plan: Planned[] = PLAN): Step[] {
+  return plan.map(({ id, name, parts, detail, meta }) => {
     const over = at >= parts[parts.length - 1].to;
     return {
       id,
@@ -104,7 +135,7 @@ export function RunTimelineDemo({
   frozen = false,
   from,
 }: {
-  /** "play", or one state: "running", "waiting", "done", "open". */
+  /** "play", or one state: "running", "waiting", "done", "open", "failed", "stopped". */
   view: string;
   /** Change it to play again from the start. */
   nonce: number;
@@ -155,8 +186,8 @@ export function RunTimelineDemo({
     <RunTimeline
       key={shot}
       title={TITLE}
-      status={statusAt(frame.at)}
-      steps={stepsAt(frame.at)}
+      status={frame.end ?? statusAt(frame.at)}
+      steps={stepsAt(frame.at, frame.end ? PLANS[frame.end] : PLAN)}
       elapsed={frame.at}
       expected={300}
       open={frame.open}

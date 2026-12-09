@@ -125,12 +125,13 @@ export const PART_COPY: Record<string, PartCopy> = {
   'run-timeline': {
     blurb:
       'A run laid out along time. Every step is a bar on its own lane, so you see where the time went and what waited for a person.',
-    useWhen: 'A run is over or stuck, and somebody asks what took so long.',
+    useWhen: 'A run is over, stuck or failed, and somebody asks what took so long.',
     does: [
       'Gives each step its own slim lane, as long as the whole run. The step is the part of it that is lit.',
-      'Puts one axis over the lanes, with round marks: every minute, not every 47 seconds.',
-      'Draws waiting for a person in striped amber, the one accent, and says under the title how much of the run it was.',
+      'Puts one axis over the lanes, with round marks: every minute, not every 47 seconds. On a narrow card it shows fewer, so none touch.',
+      'Draws waiting for a person in striped amber, the one accent. The line under the title is its key, with the total when the run waited more than once.',
       'Shows a try that failed as a short red bar, with the retry right after it on the same lane.',
+      'Ends a run as Done, Failed or Stopped. What never started keeps its empty lane.',
       'While it runs, a fine line marks now. The step in hand grows with the clock.',
       'A line follows the pointer across every lane and reads the moment it stands on.',
       'A row opens to what happened, in a sentence or two, with the tool’s name in small type.',
@@ -438,9 +439,9 @@ export const PART_COPY: Record<string, PartCopy> = {
       'Asks once, with two ways forward.',
       'Keeps the finished steps. Retry starts at the broken one.',
     ],
-  },
       'Shows only the keys the app can act on, and takes a double-click as one press.',
       'Ends in red when the run gives up, in grey when someone stops it.',
+  },
   'step-states': {
     blurb:
       'Every run as a row of small marks, one for each step, so a list of runs reads at a glance: what is done, what runs, what waits for you.',

@@ -24,6 +24,7 @@
   color: var(--rt-text);
   font-size: 14px;
   text-align: left;
+  container-type: inline-size;
   animation: rt-in 460ms var(--rt-out) backwards;
 }
 
@@ -40,8 +41,22 @@
   letter-spacing: -0.01em;
   line-height: 24px;
 }
-.rt-pill {
+/* All the pill's words stand in one cell, unseen but the one in force, so the box is as wide as the longest. */
+.rt-pill-box {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   flex-shrink: 0;
+  justify-items: end;
+  max-width: 60%;
+}
+.rt-pill-box > * {
+  grid-area: 1 / 1;
+}
+.rt-pill-ghost {
+  visibility: hidden;
+}
+.rt-pill {
+  max-width: 100%;
   height: 24px;
   padding: 0 9px;
   border-radius: 8px;
@@ -56,15 +71,19 @@
     background-color 300ms ease,
     color 300ms ease;
 }
-.rt[data-status='waiting'] .rt-pill {
-  color: var(--rt-text);
-}
 .rt[data-status='done'] .rt-pill {
   background: color-mix(in srgb, var(--rt-green) 13%, transparent);
   color: var(--rt-green);
 }
+.rt[data-status='failed'] .rt-pill {
+  background: color-mix(in srgb, var(--rt-red) 13%, transparent);
+  color: color-mix(in srgb, var(--rt-red) 60%, #fff);
+}
+/* A word too long for 60% of the card ends in "…"; its hover label has all of it. */
 .rt-pill-text {
   display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
   animation: rt-rise 320ms var(--rt-out) backwards;
 }
 
@@ -84,6 +103,16 @@
   align-items: center;
   gap: 7px;
   animation: rt-fade 320ms ease backwards;
+}
+.rt-sum-wait[data-empty='true'] {
+  visibility: hidden;
+}
+/* On a narrow card the key has its own line from the start, so the rows never move when it arrives or the time grows. */
+@container (max-width: 360px) {
+  .rt-sum {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
 /* The same stripes as the waiting bar, so the line under the title is also the key to the chart. */
 .rt-swatch {
@@ -123,6 +152,10 @@
 }
 .rt-mark[data-edge='end'] {
   transform: translateX(-100%);
+}
+/* A mark that would touch its neighbour on a narrow card. */
+.rt-mark[data-hidden='true'] {
+  visibility: hidden;
 }
 /* While the pointer reads a moment, the marks step back so the reading stands alone. */
 .rt-body[data-scrub='true'] .rt-mark {
@@ -277,7 +310,7 @@
     left 140ms linear,
     opacity 400ms ease;
 }
-.rt[data-status='done'] .rt-lane::after {
+.rt[data-over='true'] .rt-lane::after {
   opacity: 0;
 }
 .rt-bar {
@@ -290,10 +323,6 @@
   transition:
     left 500ms var(--rt-out),
     width 500ms var(--rt-out);
-}
-/* A second try stands a hair away from the one that failed. */
-.rt-bar + .rt-bar {
-  margin-left: 2px;
 }
 .rt-bar[data-kind='fail'] {
   background-color: var(--rt-red);
@@ -347,6 +376,15 @@
 }
 .rt-detail p {
   margin: 0;
+}
+
+.rt-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .rt-detail .rt-meta {
   margin-top: 4px;

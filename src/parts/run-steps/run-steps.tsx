@@ -1,6 +1,14 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type MouseEvent,
+} from 'react';
 import { RotateCw } from 'lucide-react';
 
 import './run-steps.css';
@@ -9,7 +17,8 @@ import './run-steps.css';
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export type StepStatus = 'queued' | 'running' | 'done' | 'failed' | 'skipped';
-export type RunStatus = 'running' | 'needs-you' | 'done';
+/** "failed": the run gave up for good. "stopped": a person stopped it. Neither offers Retry or Skip. */
+export type RunStatus = 'running' | 'needs-you' | 'done' | 'failed' | 'stopped';
 
 export interface RunStep {
   id: string;
@@ -17,12 +26,16 @@ export interface RunStep {
   /** One quiet line under the label: the plan while queued, live progress while running, the result once done. */
   detail?: string;
   status: StepStatus;
-  /** Shown at the right once the step ends, for example "1.8s". */
+  /** Shown at the right once the step ends, for example "2 s". */
   time?: string;
   /** Why the step failed, in plain words. Typed out when it fails. */
   reason?: string;
   /** What is safe, under the reason. */
   note?: string;
+  /** False for a step that must not run twice, such as a refund already sent. Default true. */
+  canRetry?: boolean;
+  /** False for a step the run cannot do without, such as a payment. Default true. */
+  canSkip?: boolean;
 }
 
 export interface RunStepsProps {
@@ -31,7 +44,9 @@ export interface RunStepsProps {
   status: RunStatus;
   /** Words in the corner pill, for example "Step 2 of 4". */
   summary: string;
+  /** Leave it out and the Retry key is not drawn. */
   onRetry?: (stepId: string) => void;
+  /** Leave it out and the Skip key is not drawn. */
   onSkip?: (stepId: string) => void;
   words?: Partial<typeof WORDS>;
   /** Draws the current state with no motion, for a picture or a docs page. */
@@ -43,10 +58,22 @@ export interface RunStepsProps {
 const WORDS = {
   retry: 'Retry from here',
   skip: 'Skip step',
+  /** Said by a screen reader after each step's label. */
+  state: {
+    queued: 'Not started',
+    running: 'Running',
+    done: 'Done',
+    failed: 'Failed',
+    skipped: 'Skipped',
+  } satisfies Record<StepStatus, string>,
+  /** Said by a screen reader when a step fails, before its reason. */
+  failed: (step: string) => `${step} failed.`,
 };
 
 const FOLD_MS = 460;
 const TYPE_MS = 15;
+/** A second press this soon after the first is the same press: a double-click, Enter twice, a held key. */
+const REPEAT = 400;
 
 function StepIcon({ status }: { status: StepStatus }) {
   return (
@@ -122,6 +149,13 @@ function Typed({ text, instant, onDone }: { text: string; instant: boolean; onDo
   );
 }
 
+type Press = (event: MouseEvent<HTMLButtonElement>) => void;
+
+/** A held Enter repeats; only its first press counts. */
+const holdOnce = (event: KeyboardEvent<HTMLButtonElement>) => {
+  if (event.repeat) event.preventDefault();
+};
+
 function Issue({
   step,
   still,
@@ -129,33 +163,48 @@ function Issue({
   words,
   onRetry,
   onSkip,
+  onKeysFocus,
 }: {
   step: RunStep;
   still: boolean;
   instant: boolean;
   words: typeof WORDS;
-  onRetry?: (stepId: string) => void;
-  onSkip?: (stepId: string) => void;
+  onRetry?: Press;
+  onSkip?: Press;
+  onKeysFocus: () => void;
 }) {
-  const [ready, setReady] = useState(still || instant);
+  const [ready, setReady] = useState(still || instant || !step.reason);
   const failed = step.status === 'failed';
 
+  // While it folds shut the box is inert, so its keys cannot be pressed on the way out.
   return (
-    <div className="rs-issue" data-ready={ready} role={failed ? 'alert' : undefined}>
-      <p className="rs-reason">
-        <Typed text={step.reason ?? ''} instant={still || instant} onDone={() => setReady(true)} />
-      </p>
-      {step.note && <p className="rs-note">{step.note}</p>}
-      <div className="rs-actions">
-        {/* Retrying is the step the agent recommends, so it is the light key. */}
-        <button type="button" className="rs-key" data-lit tabIndex={failed ? 0 : -1} onClick={() => onRetry?.(step.id)}>
-          <RotateCw aria-hidden />
-          {words.retry}
-        </button>
-        <button type="button" className="rs-key" tabIndex={failed ? 0 : -1} onClick={() => onSkip?.(step.id)}>
-          {words.skip}
-        </button>
+    <div className="rs-issue" data-ready={ready} inert={!failed}>
+      <div className="rs-said" role={failed ? 'alert' : undefined}>
+        <span className="rs-sr">{words.failed(step.label)}</span>
+        {step.reason && (
+          <p className="rs-reason">
+            <Typed text={step.reason} instant={still || instant} onDone={() => setReady(true)} />
+          </p>
+        )}
+        {step.note && <p className="rs-note">{step.note}</p>}
       </div>
+      {(onRetry || onSkip) && (
+        // The keys wait, unseen and out of reach, until the reason is typed. They sit outside the alert, so their arrival does not make it speak again.
+        <div className="rs-actions" inert={!ready} onFocus={onKeysFocus}>
+          {/* Retrying is the step the agent recommends, so it is the light key. */}
+          {onRetry && (
+            <button type="button" className="rs-key" data-lit onClick={onRetry} onKeyDown={holdOnce}>
+              <RotateCw aria-hidden />
+              {words.retry}
+            </button>
+          )}
+          {onSkip && (
+            <button type="button" className="rs-key" onClick={onSkip} onKeyDown={holdOnce}>
+              {words.skip}
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -163,25 +212,32 @@ function Issue({
 function Step({
   step,
   index,
+  over,
   still,
   instant,
   words,
+  accept,
   onRetry,
   onSkip,
 }: {
   step: RunStep;
   index: number;
+  over: boolean;
   still: boolean;
   instant: boolean;
   words: typeof WORDS;
+  accept: () => boolean;
   onRetry?: ((stepId: string) => void) | undefined;
   onSkip?: ((stepId: string) => void) | undefined;
 }) {
   const failed = step.status === 'failed';
   const row = useRef<HTMLLIElement>(null);
-  const refocus = useRef(false);
-  // The issue stays drawn while its fold closes, and is built again on the next failure so it types again.
+  const keysHadFocus = useRef(false);
+  // The issue stays drawn while its fold closes.
   const [issueShown, setIssueShown] = useState(failed);
+  // Each new failure builds the box again, so it types and is announced again even if the last one has not folded yet.
+  const [failures, setFailures] = useState({ failed, count: failed ? 1 : 0 });
+  if (failures.failed !== failed) setFailures({ failed, count: failures.count + (failed ? 1 : 0) });
 
   useEffect(() => {
     if (failed) {
@@ -192,25 +248,36 @@ function Step({
     return () => window.clearTimeout(timer);
   }, [failed]);
 
-  // The keys fold away once pressed, so a keyboard user who pressed one lands on the step itself.
-  useEffect(() => {
-    if (failed || !refocus.current) return;
-    refocus.current = false;
+  const retry = !over && step.canRetry !== false ? onRetry : undefined;
+  const skip = !over && step.canSkip !== false ? onSkip : undefined;
+  const keysLive = failed && Boolean(retry || skip);
+
+  // When the keys fold away, a keyboard user who was on them lands on the step, whose new line says what happened.
+  useLayoutEffect(() => {
+    if (keysLive || !keysHadFocus.current) return;
+    keysHadFocus.current = false;
     const at = document.activeElement;
     if (!at || at === document.body || row.current?.contains(at)) row.current?.focus({ preventScroll: true });
-  }, [failed]);
+  }, [keysLive]);
 
-  const press = (act?: (stepId: string) => void) => (stepId: string) => {
-    refocus.current = Boolean(row.current?.contains(document.activeElement));
-    act?.(stepId);
-  };
+  const press = (act?: (stepId: string) => void): Press | undefined =>
+    act &&
+    ((event) => {
+      if (event.detail > 1 || step.status !== 'failed' || !accept()) return;
+      act(step.id);
+    });
 
   return (
     <li
       ref={row}
       className="rs-step"
       data-status={step.status}
+      aria-current={step.status === 'running' ? 'step' : undefined}
       tabIndex={-1}
+      // Focus lands here after a key folds away: the rest of a Space pressed twice must not scroll the page.
+      onKeyDown={(event) => {
+        if (event.key === ' ' && event.target === event.currentTarget) event.preventDefault();
+      }}
       style={{ '--rs-i': index } as CSSProperties}
     >
       <div className="rs-rail">
@@ -220,6 +287,7 @@ function Step({
       <div>
         <div className="rs-row">
           <span className="rs-label">{step.label}</span>
+          <span className="rs-sr">{words.state[step.status]}</span>
           {step.time && <span className="rs-time">{step.time}</span>}
         </div>
         {!failed && (
@@ -231,14 +299,18 @@ function Step({
         )}
         <div className="rs-fold" data-open={failed}>
           <div className="rs-fold-in">
-            {(failed || issueShown) && step.reason && (
+            {(failed || issueShown) && (
               <Issue
+                key={failures.count}
                 step={step}
                 still={still}
                 instant={instant}
                 words={words}
-                onRetry={press(onRetry)}
-                onSkip={press(onSkip)}
+                onRetry={press(retry)}
+                onSkip={press(skip)}
+                onKeysFocus={() => {
+                  keysHadFocus.current = true;
+                }}
               />
             )}
           </div>
@@ -260,6 +332,28 @@ export function RunSteps({
   instant = false,
 }: RunStepsProps) {
   const words = { ...WORDS, ...ownWords };
+  const over = status === 'failed' || status === 'stopped';
+  const pressedAt = useRef(-Infinity);
+  const releaseHold = useRef<() => void>(undefined);
+  useEffect(() => () => releaseHold.current?.(), []);
+
+  const accept = () => {
+    const now = performance.now();
+    if (now - pressedAt.current < REPEAT) return false;
+    pressedAt.current = now;
+    // The pressed key folds away and the card gets shorter, so the rest of a double-click can land on the next step or below the card: anywhere on the page it must not select words or take focus. The next single press ends the hold.
+    releaseHold.current?.();
+    const hold = (event: globalThis.MouseEvent) => {
+      if (event.detail > 1) event.preventDefault();
+      else releaseHold.current?.();
+    };
+    document.addEventListener('mousedown', hold, true);
+    releaseHold.current = () => {
+      document.removeEventListener('mousedown', hold, true);
+      releaseHold.current = undefined;
+    };
+    return true;
+  };
 
   return (
     <section className="rs" data-still={still} aria-label={title}>
@@ -277,9 +371,11 @@ export function RunSteps({
             key={step.id}
             step={step}
             index={index}
+            over={over}
             still={still}
             instant={instant}
             words={words}
+            accept={accept}
             onRetry={onRetry}
             onSkip={onSkip}
           />

@@ -744,6 +744,8 @@ export const PARTS: Record<string, Part> = {
       { id: 'skipped', label: 'Skipped' },
     ],
     autos: ['retry', 'skip'],
+      { id: 'failed', label: 'Failed' },
+      { id: 'stopped', label: 'Stopped' },
     tile: { view: 'needs-you', auto: 'retry', top: true, scale: 0.88, wide: 420 },
   },
   'step-states': {

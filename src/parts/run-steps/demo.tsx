@@ -20,10 +20,10 @@ const PLAN: RunStep[] = [
   { id: 'email', label: 'Email the summary', detail: 'To the finance team', status: 'queued' },
 ];
 
-const READ_DONE = { status: 'done', detail: '42 invoices read', time: '1.8s' } as const;
-const MATCH_DONE = { status: 'done', detail: '42 payments matched', time: '3.1s' } as const;
-const POST_DONE = { status: 'done', detail: '42 entries posted', time: '2.4s' } as const;
-const EMAIL_DONE = { status: 'done', detail: 'Sent to 3 people', time: '0.6s' } as const;
+const READ_DONE = { status: 'done', detail: '42 invoices read', time: '2 s' } as const;
+const MATCH_DONE = { status: 'done', detail: '42 payments matched', time: '3 s' } as const;
+const POST_DONE = { status: 'done', detail: '42 entries posted', time: '2 s' } as const;
+const EMAIL_DONE = { status: 'done', detail: 'Sent to 3 people', time: '1 s' } as const;
 
 interface Frame {
   steps: RunStep[];
@@ -61,6 +61,20 @@ const STILLS: Record<string, Frame> = {
     status: 'done',
     summary: 'Done, 1 skipped',
   },
+  failed: {
+    steps: withChanges({
+      read: READ_DONE,
+      match: MATCH_DONE,
+      post: { status: 'failed', reason: 'The ledger did not answer after 3 tries.' },
+    }),
+    status: 'failed',
+    summary: 'Failed',
+  },
+  stopped: {
+    steps: withChanges({ read: READ_DONE, match: MATCH_DONE, post: { detail: 'Stopped by you' } }),
+    status: 'stopped',
+    summary: 'Stopped',
+  },
 };
 
 const START: Frame = { steps: PLAN, status: 'running', summary: 'Starting' };
@@ -74,7 +88,7 @@ export function RunStepsDemo({
   frozen = false,
   from,
 }: {
-  /** "play", or one state drawn still: "running", "needs-you", "done", "skipped". */
+  /** "play", or one state drawn still: "running", "needs-you", "done", "skipped", "failed", "stopped". */
   view: string;
   /** Change it to play again from the start. */
   nonce: number;

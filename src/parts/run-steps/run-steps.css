@@ -6,11 +6,11 @@
   --rs-line: rgba(255, 255, 255, 0.09);
   --rs-line-on: rgba(255, 255, 255, 0.32);
   --rs-red: #ff8a7e;
-  --rs-amber: #f5b544;
   --rs-green: #6ee7a0;
   --rs-ease: var(--kit-quint);
   --rs-drawer: var(--kit-drawer);
 
+  container-type: inline-size;
   width: 100%;
   max-width: 420px;
   padding: 20px 20px 8px;
@@ -57,9 +57,10 @@
     background-color 300ms ease,
     color 300ms ease;
 }
-.rs-pill[data-status='needs-you'] {
-  background: color-mix(in srgb, var(--rs-amber) 14%, transparent);
-  color: var(--rs-amber);
+/* "Needs you" and "Stopped" keep the plain pill: the failed step's own mark is the one accent. */
+.rs-pill[data-status='failed'] {
+  background: color-mix(in srgb, var(--rs-red) 13%, transparent);
+  color: color-mix(in srgb, var(--rs-red) 60%, #fff);
 }
 .rs-pill[data-status='done'] {
   background: color-mix(in srgb, var(--rs-green) 12%, transparent);
@@ -239,8 +240,13 @@
 }
 .rs-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 12px;
+}
+.rs-said > .rs-sr:first-child + .rs-note,
+.rs-said:has(> .rs-sr:only-child) + .rs-actions {
+  margin-top: 0;
 }
 /* A raised key: lit from above, a fine edge, and a soft shadow under it. Light only for the step the agent recommends. */
 .rs-key {
@@ -248,9 +254,10 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  height: 40px;
-  padding: 0 12px;
+  gap: 6px;
+  min-height: 40px;
+  max-width: 100%;
+  padding: 10px 12px;
   border: 0;
   border-radius: 12px;
   background-color: rgba(255, 255, 255, 0.08);
@@ -265,13 +272,14 @@
   font-size: 14px;
   font-weight: 500;
   line-height: 20px;
-  white-space: nowrap;
+  text-align: center;
   cursor: pointer;
+  user-select: none;
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
-    transform 160ms var(--kit-quint);
+    transform 200ms ease-out;
 }
 .rs-key svg {
   flex-shrink: 0;
@@ -296,8 +304,30 @@
     background-color: #d2d2d2;
   }
 }
+/* A press is answered at once: the key gives a little and its shadow closes up. */
 .rs-key:active {
   transform: var(--kit-press-key);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 1px rgba(0, 0, 0, 0.25),
+    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+  transition-duration: var(--kit-hover), var(--kit-hover), 75ms;
+}
+.rs-key[data-lit='true']:active {
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
+    0 1px 1px rgba(0, 0, 0, 0.3);
+}
+/* Under about 300px of room the keys stand one over another, full width, so no label is cut. */
+@container (max-width: 300px) {
+  .rs-actions {
+    flex-direction: column;
+  }
+  .rs-key {
+    width: 100%;
+  }
 }
 .rs-key:focus-visible {
   outline: 2px solid rgba(255, 255, 255, 0.5);
@@ -477,6 +507,11 @@
 }
 .rs[data-still='true'] .rs-i-close {
   opacity: 0;
+}
+/* With the shimmer stopped, the running label reads in full white, as with reduced motion. */
+.rs[data-still='true'] .rs-step[data-status='running'] .rs-label {
+  background: none;
+  color: var(--rs-text);
 }
 
 @media (prefers-reduced-motion: reduce) {

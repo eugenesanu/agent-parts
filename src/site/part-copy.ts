@@ -439,6 +439,8 @@ export const PART_COPY: Record<string, PartCopy> = {
       'Keeps the finished steps. Retry starts at the broken one.',
     ],
   },
+      'Shows only the keys the app can act on, and takes a double-click as one press.',
+      'Ends in red when the run gives up, in grey when someone stops it.',
   'step-states': {
     blurb:
       'Every run as a row of small marks, one for each step, so a list of runs reads at a glance: what is done, what runs, what waits for you.',

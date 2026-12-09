@@ -756,7 +756,9 @@ export const PARTS: Record<string, Part> = {
       { id: 'approved', label: 'Approved' },
       { id: 'done', label: 'Done' },
     ],
-    autos: ['approve'],
+      { id: 'declined', label: 'Declined' },
+      { id: 'failed', label: 'Failed' },
+    autos: ['approve', 'decline'],
     tile: { view: 'mixed', auto: 'approve', top: true, scale: 0.88, wide: 420 },
   },
   'agent-handoff': {

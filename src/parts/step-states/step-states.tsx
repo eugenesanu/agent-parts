@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from 'react';
 
 import './step-states.css';
 
@@ -19,6 +19,10 @@ export interface Run {
   steps: RunStep[];
   /** One line on where the run stands: "Paying 14 invoices", "Waits for your approval". */
   line: string;
+  /** Its failed step is being tried again: the corner counts the run as running, not as failed. */
+  retrying?: boolean;
+  /** A person stopped or declined it: the steps it never took stay not started, and the run counts as through. */
+  stopped?: boolean;
 }
 
 export interface StepStatesProps {
@@ -28,18 +32,34 @@ export interface StepStatesProps {
   runs: Run[];
   /** Give it to put an Approve key on every run that waits for a person. */
   onApprove?: (runId: string) => void;
-  words?: Partial<typeof WORDS>;
+  /** Give it to put a Decline key beside Approve, at the same weight. */
+  onDecline?: (runId: string) => void;
+  /** Any word, or any one state's word, on its own. */
+  words?: Partial<Omit<typeof WORDS, 'state'>> & { state?: Partial<typeof WORDS.state> };
   /** Draws the current state with no motion, for a picture or a docs page. */
   still?: boolean;
 }
 
 const WORDS = {
-  /** The corner, while runs wait for a person, while they run, and once all are through. */
-  waiting: (count: number) => (count === 1 ? '1 waits for you' : `${count} wait for you`),
+  /** The corner: runs that need a person, then runs that failed, then runs still going, then runs not started. */
+  waiting: (count: number) => (count === 1 ? '1 needs you' : `${count} need you`),
+  failed: (count: number) => `${count} failed`,
   running: (count: number) => `${count} running`,
+  queued: (count: number) => `${count} not started`,
+  /** The corner once every run is through and a person stopped some of them. */
+  stopped: (count: number) => `${count} stopped`,
   done: 'All done',
+  none: 'No runs',
   approve: 'Approve',
+  decline: 'Decline',
+  /** Said to a screen reader in the corner once a key is pressed. */
+  approved: (run: string) => `${run} approved.`,
+  declined: (run: string) => `${run} declined.`,
+  /** A key's name for a screen reader, with the run it acts on. */
+  keyLabel: (key: string, run: string) => `${key}: ${run}`,
   steps: 'Steps',
+  /** The label over a mark. */
+  tip: (step: string, state: string) => `${step} · ${state}`,
   state: {
     queued: 'Not started',
     running: 'Running',
@@ -49,6 +69,11 @@ const WORDS = {
     skipped: 'Skipped',
   } satisfies Record<StepState, string>,
 };
+
+/** A second press this soon after the last one, on any key of the card, is the same press: a double click, or Enter pressed twice. */
+const REPEAT = 400;
+/** How far a mark's label stays from the card's edge. */
+const EDGE = 16;
 
 /** One mark for each state a step can be in. A step that changes draws its new mark in; the old one goes at once. */
 function Mark({ state }: { state: StepState }) {
@@ -122,54 +147,143 @@ function Typed({ text }: { text: string }) {
   );
 }
 
-const waits = (run: Run) => run.steps.some((step) => step.state === 'waiting');
-const busy = (run: Run) => run.steps.some((step) => step.state === 'running' || step.state === 'failed');
 const passed = (step?: RunStep) => step?.state === 'done' || step?.state === 'skipped';
+const waits = (run: Run) => !run.stopped && run.steps.some((step) => step.state === 'waiting');
+const failed = (run: Run) => !run.stopped && !run.retrying && run.steps.some((step) => step.state === 'failed');
+const through = (run: Run) => Boolean(run.stopped) || run.steps.every((step) => passed(step));
+const started = (run: Run) => run.steps.some((step) => step.state !== 'queued');
+const busy = (run: Run) => !through(run) && !waits(run) && !failed(run) && started(run);
+/** The mark the Tab key lands on: the step where the run stands, or its last. */
+const current = (run: Run) => {
+  const at = run.steps.findIndex((step) => !passed(step) && step.state !== 'queued');
+  return at >= 0 ? at : Math.max(0, run.steps.length - 1);
+};
+
+function cornerOf(runs: Run[], words: typeof WORDS) {
+  const count = (test: (run: Run) => boolean) => runs.filter(test).length;
+  const waiting = count(waits);
+  if (runs.length === 0) return { kind: 'none', text: words.none };
+  if (waiting > 0) return { kind: 'waiting', text: words.waiting(waiting) };
+  const lost = count(failed);
+  if (lost > 0) return { kind: 'failed', text: words.failed(lost) };
+  const running = count(busy);
+  if (running > 0) return { kind: 'running', text: words.running(running) };
+  const queued = count((run) => !through(run) && !started(run));
+  if (queued > 0) return { kind: 'queued', text: words.queued(queued) };
+  const stopped = count((run) => Boolean(run.stopped));
+  if (stopped > 0) return { kind: 'stopped', text: words.stopped(stopped) };
+  return { kind: 'done', text: words.done };
+}
+
+/** Lines a mark's label up with the card's edge wherever centring it on the mark would carry it past, and keeps it no wider than the card. */
+function placeTip(dot: HTMLElement) {
+  const card = dot.closest('.sp')?.getBoundingClientRect();
+  if (!card) return;
+  const box = dot.getBoundingClientRect();
+  const middle = box.left + box.width / 2;
+  dot.style.setProperty('--sp-room-l', `${middle - card.left - EDGE}px`);
+  dot.style.setProperty('--sp-room-r', `${card.right - EDGE - middle}px`);
+  dot.style.setProperty('--sp-tip-max', `${card.width - EDGE * 2}px`);
+}
 
 /**
  * A list of runs, each run's steps as a row of small marks: not started, running, waits for you, failed, skipped, done.
- * The marks line up in one column, so the list reads at a glance. A run that waits for a person gets an Approve key.
+ * The marks line up in one column, so the list reads at a glance. A run that waits for a person gets an Approve key, and Decline beside it when given.
  */
-export function StepStates({ title, subtitle, runs, onApprove, words: ownWords, still = false }: StepStatesProps) {
-  const words = { ...WORDS, ...ownWords };
-  const waiting = runs.filter(waits).length;
-  const running = runs.filter(busy).length;
-  const pill =
-    waiting > 0
-      ? { kind: 'waiting', text: words.waiting(waiting) }
-      : running > 0
-        ? { kind: 'running', text: words.running(running) }
-        : { kind: 'done', text: words.done };
+export function StepStates({
+  title,
+  subtitle,
+  runs,
+  onApprove,
+  onDecline,
+  words: ownWords,
+  still = false,
+}: StepStatesProps) {
+  const words = { ...WORDS, ...ownWords, state: { ...WORDS.state, ...ownWords?.state } };
+  const corner = cornerOf(runs, words);
   const root = useRef<HTMLDivElement>(null);
-  // The run whose Approve key was pressed from the keyboard. Once its key folds away, focus goes on.
-  const refocus = useRef<string | null>(null);
+  const pill = useRef<HTMLSpanElement>(null);
+  // What last held focus in the card, so focus can go to the pill when that folds away or goes.
+  const held = useRef<HTMLElement | null>(null);
+  // When any key of the card was last pressed.
+  const pressedAt = useRef(-Infinity);
+  // The sentence the pill says to a screen reader after a press.
+  const [told, setTold] = useState('');
+  // The mark of each run that the Tab key lands on, once a person has moved it with the arrows.
+  const [picked, setPicked] = useState<Record<string, number>>({});
 
-  const approve = (id: string) => {
-    if (root.current?.contains(document.activeElement)) refocus.current = id;
-    onApprove?.(id);
+  const answer = (run: Run, event: MouseEvent<HTMLButtonElement>, said: string, then?: (runId: string) => void) => {
+    if (event.detail > 1) return;
+    const at = performance.now();
+    if (at - pressedAt.current < REPEAT) return;
+    pressedAt.current = at;
+    setTold(said);
+    then?.(run.id);
   };
 
+  // A held Enter or Space clicks on every repeat.
+  const holdOnce = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (event.repeat) event.preventDefault();
+  };
+
+  // Each run's chain is one Tab stop; the arrow keys walk its marks.
+  const walk = (run: Run, from: number, event: KeyboardEvent<HTMLOListElement>) => {
+    const last = run.steps.length - 1;
+    const next =
+      event.key === 'ArrowRight'
+        ? Math.min(last, from + 1)
+        : event.key === 'ArrowLeft'
+          ? Math.max(0, from - 1)
+          : event.key === 'Home'
+            ? 0
+            : event.key === 'End'
+              ? last
+              : null;
+    if (next === null) return;
+    event.preventDefault();
+    setPicked((all) => ({ ...all, [run.id]: next }));
+    event.currentTarget.querySelectorAll<HTMLElement>('.sp-dot')[next]?.focus();
+  };
+
+  // A key that folds away, or a row that goes, hands focus to the pill: never to the page, never to another run's key.
   useEffect(() => {
-    const id = refocus.current;
-    const node = root.current;
-    const run = runs.find((item) => item.id === id);
-    if (!id || !node || (run && waits(run))) return;
-    refocus.current = null;
+    const was = held.current;
+    if (!was || (was.isConnected && !was.closest('[inert]'))) return;
+    held.current = null;
     const at = document.activeElement;
-    if (at && at !== document.body && !node.contains(at)) return;
-    const target =
-      node.querySelector<HTMLElement>('.sp-fold[data-open="true"] .sp-key') ??
-      node.querySelector<HTMLElement>('.sp-pill');
-    target?.focus({ preventScroll: true });
+    if (at === was || !at || at === document.body) pill.current?.focus({ preventScroll: true });
   }, [runs]);
 
+  const asking = Boolean(onApprove || onDecline);
+
   return (
-    <div ref={root} className="sp" data-still={still}>
+    <div
+      ref={root}
+      className="sp"
+      data-still={still}
+      onFocus={(event) => {
+        held.current = event.target;
+      }}
+      onBlur={(event) => {
+        if (event.relatedTarget && !root.current?.contains(event.relatedTarget)) held.current = null;
+      }}
+    >
       <div className="sp-head">
         <div className="sp-title">{title}</div>
-        <span className="sp-pill" role="status" data-kind={pill.kind} tabIndex={-1}>
-          <span key={pill.text} className="sp-pill-words">
-            {pill.text}
+        <span
+          ref={pill}
+          className="sp-pill"
+          role="status"
+          data-kind={corner.kind}
+          tabIndex={-1}
+          // Focus lands here after a press; a second Space must not scroll the page.
+          onKeyDown={(event) => {
+            if (event.key === ' ') event.preventDefault();
+          }}
+        >
+          {told && <span className="sp-sr">{told} </span>}
+          <span key={corner.text} className="sp-pill-words">
+            {corner.text}
           </span>
         </span>
       </div>
@@ -178,21 +292,33 @@ export function StepStates({ title, subtitle, runs, onApprove, words: ownWords, 
       <ul className="sp-runs">
         {runs.map((run, index) => {
           const asks = waits(run);
+          const stop = Math.min(picked[run.id] ?? current(run), run.steps.length - 1);
           return (
-            <li key={run.id} className="sp-run" style={{ '--sp-i': index } as CSSProperties}>
-              <span className="sp-name">{run.name}</span>
-              <ol className="sp-steps" aria-label={`${words.steps}: ${run.name}`}>
+            <li key={run.id} className="sp-run" data-asks={asks} style={{ '--sp-i': index } as CSSProperties}>
+              <span className="sp-name" title={run.name}>
+                {run.name}
+              </span>
+              <ol
+                className="sp-steps"
+                aria-label={`${words.steps}: ${run.name}`}
+                onKeyDown={(event) => walk(run, stop, event)}
+              >
                 {run.steps.map((step, at) => {
                   const said = step.note ?? words.state[step.state];
                   return (
-                    <li key={step.name} className="sp-step">
+                    <li key={at} className="sp-step">
                       {at > 0 && <span className="sp-link" data-lit={passed(run.steps[at - 1])} aria-hidden />}
                       <span
                         className="sp-dot"
-                        data-tip={`${step.name} · ${said}`}
-                        tabIndex={0}
+                        data-tip={words.tip(step.name, said)}
+                        tabIndex={at === stop ? 0 : -1}
                         role="img"
                         aria-label={`${step.name}: ${said}`}
+                        onPointerEnter={(event) => placeTip(event.currentTarget)}
+                        onFocus={(event) => {
+                          placeTip(event.currentTarget);
+                          if (at !== stop) setPicked((all) => ({ ...all, [run.id]: at }));
+                        }}
                       >
                         <Mark state={step.state} />
                       </span>
@@ -200,15 +326,36 @@ export function StepStates({ title, subtitle, runs, onApprove, words: ownWords, 
                   );
                 })}
               </ol>
-              <span className="sp-line" data-state={asks ? 'waiting' : busy(run) ? 'busy' : 'rest'}>
+              <span className="sp-line" title={run.line}>
                 <Typed text={run.line} />
               </span>
-              {onApprove && (
+              {asking && (
                 <div className="sp-fold" data-open={asks}>
                   <div className="sp-fold-in" inert={!asks}>
-                    <button type="button" className="sp-key" onClick={() => approve(run.id)}>
-                      {words.approve}
-                    </button>
+                    <div className="sp-keys">
+                      {onApprove && (
+                        <button
+                          type="button"
+                          className="sp-key"
+                          aria-label={words.keyLabel(words.approve, run.name)}
+                          onKeyDown={holdOnce}
+                          onClick={(event) => answer(run, event, words.approved(run.name), onApprove)}
+                        >
+                          {words.approve}
+                        </button>
+                      )}
+                      {onDecline && (
+                        <button
+                          type="button"
+                          className="sp-key"
+                          aria-label={words.keyLabel(words.decline, run.name)}
+                          onKeyDown={holdOnce}
+                          onClick={(event) => answer(run, event, words.declined(run.name), onDecline)}
+                        >
+                          {words.decline}
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </div>
               )}

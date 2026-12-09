@@ -40,7 +40,7 @@
   letter-spacing: -0.01em;
   line-height: 24px;
 }
-/* The corner counts the runs that wait for you; with none waiting, the ones still going; then it turns green. */
+/* The corner counts the runs that need you; with none, the ones that failed, then the ones still going; then it turns green. */
 .sp-pill {
   flex-shrink: 0;
   height: 24px;
@@ -56,15 +56,15 @@
     background-color 300ms ease,
     color 300ms ease;
 }
-.sp-pill[data-kind='waiting'] {
-  background: color-mix(in srgb, var(--sp-amber) 13%, transparent);
-  color: var(--sp-amber);
+.sp-pill[data-kind='failed'] {
+  background: color-mix(in srgb, var(--sp-red) 13%, transparent);
+  color: color-mix(in srgb, var(--sp-red) 60%, #fff);
 }
 .sp-pill[data-kind='done'] {
   background: color-mix(in srgb, var(--sp-green) 13%, transparent);
   color: var(--sp-green);
 }
-/* No ring: it is not a control. Focus reaches it from code, after the last Approve folds away, or from a click. */
+/* No ring: it is not a control. Focus reaches it from code, once a pressed key folds away, or from a click. */
 .sp-pill:focus {
   outline: none;
 }
@@ -160,42 +160,35 @@
   font-size: 12px;
   font-weight: 500;
   line-height: 18px;
-  white-space: nowrap;
+  /* A long label wraps inside the card rather than running past it (width set from code). */
+  box-sizing: border-box;
+  width: max-content;
+  max-width: var(--sp-tip-max, 240px);
   pointer-events: none;
   opacity: 0;
-  transform: translate(-50%, 3px);
+  /* Centred on its mark, unless that carries it past the card's edge: then it lines up with the edge (rooms set from code). */
+  --sp-x: max(calc(var(--sp-room-l, 999px) * -1), min(-50%, calc(var(--sp-room-r, 999px) - 100%)));
+  transform: translate(var(--sp-x), 3px);
   transition:
     opacity 120ms ease,
     transform 120ms ease;
 }
-/* The last marks sit at the card's right edge: their names line up with it instead of hanging out past it. */
-.sp-step:nth-last-child(-n + 2) .sp-dot::after {
-  right: -4px;
-  left: auto;
-  transform: translateY(3px);
-}
 @media (hover: hover) and (pointer: fine) {
   .sp-dot:hover::after {
     opacity: 1;
-    transform: translate(-50%, 0);
+    transform: translate(var(--sp-x), 0);
     transition:
       opacity 200ms var(--sp-out) var(--kit-tip-wait, 400ms),
       transform 200ms var(--sp-out) var(--kit-tip-wait, 400ms);
-  }
-  .sp-step:nth-last-child(-n + 2) .sp-dot:hover::after {
-    transform: none;
   }
 }
 /* Under the keyboard the name shows at once, with the same look. */
 .sp-dot:focus-visible::after {
   opacity: 1;
-  transform: translate(-50%, 0);
+  transform: translate(var(--sp-x), 0);
   transition:
     opacity 200ms var(--sp-out),
     transform 200ms var(--sp-out);
-}
-.sp-step:nth-last-child(-n + 2) .sp-dot:focus-visible::after {
-  transform: none;
 }
 .sp-dot:focus-visible {
   border-radius: 50%;
@@ -213,7 +206,7 @@
   }
 }
 
-/* The line under the name: grey while it runs or rests, amber while it waits for you. */
+/* The line under the name, in grey: the amber mark is enough. */
 .sp-line {
   grid-row: 2;
   grid-column: 1;
@@ -223,10 +216,10 @@
   line-height: 20px;
   white-space: nowrap;
   text-overflow: ellipsis;
-  transition: color 300ms ease;
 }
-.sp-line[data-state='waiting'] {
-  color: var(--sp-amber);
+/* While a run waits, its line may take a second line: the amount beside Approve is never cut. */
+.sp-run[data-asks='true'] .sp-line {
+  white-space: normal;
 }
 .sp-letter {
   animation: sp-letter 1ms linear backwards;
@@ -240,6 +233,23 @@
   }
   .sp-line {
     grid-column: 1 / -1;
+  }
+}
+/* Narrower still, the name takes the whole row and the marks go under it, still in one column down the list. */
+@container (max-width: 300px) {
+  .sp-name {
+    grid-column: 1 / -1;
+  }
+  .sp-steps {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    row-gap: 6px;
+    justify-self: start;
+    margin: 4px 0 2px;
+  }
+  .sp-line {
+    grid-row: 3;
   }
 }
 
@@ -276,13 +286,24 @@
     transform 440ms var(--sp-out) 70ms;
 }
 
+/* Approve and Decline, side by side at the same weight; on a narrow card one over the other, full width. */
+.sp-keys {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+@container (max-width: 300px) {
+  .sp-keys {
+    flex-direction: column;
+  }
+}
+
 /* A raised key at the small size. */
 .sp-key {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   height: 28px;
-  margin-top: 10px;
   padding: 0 11px;
   border: 0;
   border-radius: 9px;
@@ -386,7 +407,7 @@
 .sp-mark[data-fresh='true'] .sp-draw + .sp-draw {
   animation-delay: 200ms;
 }
-/* A step that waits for you breathes once on arrival, then holds still: the amber is enough. */
+/* A step that waits for you starts a brighter amber and settles once on arrival, then holds still: the amber is enough. */
 .sp-mark[data-fresh='true'][data-state='waiting'] .sp-disc {
   animation: sp-halo 900ms ease-out 200ms backwards;
 }

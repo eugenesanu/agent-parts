@@ -449,8 +449,8 @@ export const PART_COPY: Record<string, PartCopy> = {
       'Gives each state its own mark: not started, running, waits for you, failed, skipped, done.',
       'Lines the marks up in one column, so the eye reads down the list, not across each row.',
       'Says where each run stands in one line under its name, typed in as it changes.',
-      'Saves amber for the one thing a person must do, and puts an Approve key right there.',
-      'Counts the runs that wait for you in the corner, then turns green when all are through.',
+      "Keeps amber for the one step a person must do, and puts Approve and Decline under that run's line.",
+      'Counts the runs that need you in the corner, says when one failed, and turns green when every run is done, or counts the ones a person stopped.',
     ],
   },
   'agent-handoff': {

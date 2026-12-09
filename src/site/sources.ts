@@ -258,7 +258,7 @@ Motion, the part that matters here:
 - The ring round the mark only scales and fades (2s, from 1 to 1.9, gone by 70%). The red edge and the light are one layer that only fades (600ms). Nothing with a shadow or a filter moves.
 - The clock's arc moves at an even speed. The held key's fill is a transform, linear over the hold; draining takes 260ms.
 - Each block that comes or goes first makes its own room on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms), then rises 6px into it. Leaving, it fades in 140ms and the room closes after. The two sets of keys swap in the same place: the old one leaves upward as the new one rises.
-- The check draws itself in 380ms. A press answers at once: a key sinks 1px. Nothing bounces or runs past its place.
+- The check draws itself in 380ms. A press answers at once: a key gives 3%. Nothing bounces or runs past its place.
 - Hover tints only on devices that hover. With prefers-reduced-motion everything changes at once, but the key is still held for its full time.`,
   },
   'read-a-receipt': {
@@ -750,7 +750,7 @@ Motion, the part that matters here:
 - What arrives eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1)). Nothing bounces or runs past its place.
 - The reason folds away on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 320ms) after its words have faded.
 - The count in the pill swaps with a 6px slide and the pill eases to the new width.
-- A press answers at once: a key sinks 1px and its shadow closes up.
+- A press answers at once: a key gives 3% and its shadow closes up.
 - Hover tints only on devices that hover. With prefers-reduced-motion everything changes at once.`,
   },
   'prompt-box': {
@@ -842,7 +842,7 @@ Motion, the part that matters here:
 - The dim fades in over 150ms and out over 150ms.
 - The blocks rise in one after the other once the panel is in, 50ms apart.
 - When a count changes ("Fix 5" to "Fix 4", "2 of 5" to "3 of 5", the totals in the head) only the digit rolls, like a counter. The words stay put.
-- A press answers at once: a key sinks 1px, an arrow key dips to 94%. Hover tints only on devices that hover, and a white key dims under the pointer.
+- A press answers at once: a key gives 3%, an arrow key dips to 94%. Hover tints only on devices that hover, and a white key dims under the pointer.
 - With prefers-reduced-motion everything changes at once.`,
   },
   'review-findings': {
@@ -874,7 +874,7 @@ Motion, the part that matters here:
 - Keys change width by flex-grow on the same curve (460ms); the one that leaves also fades in 160ms. When a key or the pill changes to another text, the old one leaves with a 6px slide and the box eases to the new width. When only a number in it changes ("Fix all 5" to "Fix 4", "Fixing 2 of 5" to "Fixing 3 of 5", the number beside the title), the words stay put: the digit alone rolls like a counter, in from above when the number falls, and a word that goes ("all") closes its own width.
 - A row that folds away, a detail that opens and the line about what was left out all move on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1)).
 - Rows come in one after the other when the card arrives, 40ms apart, and the keys come in after the last row. The agent's line above the card is typed out first, with a caret.
-- A press answers at once: the key sinks 1px, the box dips to 90%. Nothing bounces or runs past its place.
+- A press answers at once: the key gives 3%, the box dips to 90%. Nothing bounces or runs past its place.
 - Every state change is a transition, so it can turn round mid-way. Hover tints only on devices that hover. With prefers-reduced-motion everything changes at once.`,
   },
   'step-states': {
@@ -966,7 +966,7 @@ Motion:
 - The switch's raised piece slides in 340ms on a curve that is quick off the mark and lands softly (cubic-bezier(0.23, 1, 0.32, 1)). It moves its own width plus the gap, so it lands exactly under the next word.
 - A row changed by Always allow lights up in 200ms and fades back over 900ms.
 - The corner's words rise 6px when they change.
-- A press answers at once: a key sinks 1px, the switch's words and the text button give 3%. Hover tints only on devices that hover. With prefers-reduced-motion everything changes at once.`,
+- A press answers at once: a key gives 3%, the switch's words and the text button give 3%. Hover tints only on devices that hover. With prefers-reduced-motion everything changes at once.`,
   },
   'confidence-threshold': {
     folder: 'confidence-fader',
@@ -1019,7 +1019,7 @@ Motion:
 - The skeleton is a 12px round bar with a slow light through it (a 25/50/75 gradient at 200% width, 2.4s).
 - Boxes and the third line make their own room on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms), then rise 6px into it; leaving, they fade in 140ms and the room closes after in 320ms.
 - The agent's words type in one letter after another, in half a second at most, while a soft band of light crosses them.
-- Hover tints only on devices that hover. A press answers at once: a key sinks 1px. With prefers-reduced-motion everything changes at once.`,
+- Hover tints only on devices that hover. A press answers at once: a key gives 3%. With prefers-reduced-motion everything changes at once.`,
   },
   'hand-over': {
     folder: 'hand-over',
@@ -1082,7 +1082,7 @@ Motion:
 - A settled finding's card closes in 320ms on the drawer curve while its line opens in 440ms, so the card seems to fold into the line. The next finding rises 6px and fades in, in 460ms.
 - Skeleton to words: both layers fade across each other in place in 250ms ease-in-out, the one leaving going 2px soft. Nothing slides. The skeleton is a 12px round bar with a slow light through it (a 25/50/75 gradient at 200% width, 2.4s).
 - The agent's words type in one letter after another, in half a second at most.
-- Hover tints only on devices that hover. A press answers at once: a key sinks 1px, a row shrinks to 0.99. With prefers-reduced-motion everything changes at once.`,
+- Hover tints only on devices that hover. A press answers at once: a key gives 3%, a row shrinks to 0.99. With prefers-reduced-motion everything changes at once.`,
   },
   'while-you-were-away': {
     folder: 'while-away',
@@ -1112,7 +1112,7 @@ Motion:
 - A count rolls: only the digit that changes moves, in from below when it rises and from above when it falls.
 - The pressed answer takes the row in 420ms; the pair folds 380ms later.
 - The agent's words type in one letter after another, in half a second at most.
-- Hover tints only on devices that hover. A press answers at once: a key sinks 1px, a row shrinks to 0.99. With prefers-reduced-motion everything changes at once.`,
+- Hover tints only on devices that hover. A press answers at once: a key gives 3%, a row shrinks to 0.99. With prefers-reduced-motion everything changes at once.`,
   },
   'stop-to-a-safe-state': {
     folder: 'safe-stop',
@@ -1166,7 +1166,7 @@ Before an agent changes hundreds of records, it rehearses on the real data and s
 - When the rehearsal ends, the skeleton and the records cross-fade in place: 250ms, ease-in-out, the layer on its way out going 2px soft as it fades. Nothing slides: every word appears exactly where its bar was. Both layers share one cell, so the box does not change size. The amber line and the buttons open after that.
 - The box holds two real records, each with its name, its state now in grey, a small arrow icon, and the state it would get in white. A third row in faint text says how many more there are ("and 1,199 more"). Never more than two records.
 - One amber line in a tinted box says what the run would leave alone and why ("3 more got a reply this week. They would be left alone.").
-- Two buttons side by side with exactly the same weight and width: "Run for real" and "Cancel". They are raised keys: a soft gradient lit from above, a fine light edge on top, a short soft shadow. Pressed, a key sinks 1px and its shadow closes up.
+- Two buttons side by side with exactly the same weight and width: "Run for real" and "Cancel". They are raised keys: a soft gradient lit from above, a fine light edge on top, a short soft shadow. Pressed, a key gives 3% and its shadow closes up.
 - Run for real: the buttons fold away, a thin bar opens under the number, and the same number counts up again from 0 over "archived so far". The bar moves at an even speed between two reports of progress.
 - Done: the bar and the samples fold away. What stays is the number over "tickets archived" and the line about what was left alone, now in plain grey ("3 with a reply this week were left alone.").
 - Cancel: everything under the title folds away and one line says "Nothing was changed."
@@ -1191,7 +1191,7 @@ Requests scattered over chats and emails get approved without being read. One pi
 - No outer card. A title ("Waiting for you") with the count beside it in a small amber pill, and a quiet "Show all" button with a chevron at the right.
 - Under it a stack of dark cards, all the same height. Only the one in front shows its words: a round icon, the action on one line ("Refund €1,240.00 to Northwind Ltd"), why it waits in grey ("Over your €500 limit"), and two buttons side by side, "Approve" and "Decline", with exactly the same weight and width.
 - Two more cards show as slivers under the front one, each 10px lower, 5% smaller and a shade darker. Any further ones wait unseen.
-- The buttons and the cards have depth: a soft gradient lit from above, a one pixel light edge at the top, and a soft shadow under them. A pressed button sinks 1px and its shadow closes up.
+- The buttons and the cards have depth: a soft gradient lit from above, a one pixel light edge at the top, and a soft shadow under them. A pressed button gives 3% and its shadow closes up.
 - A decision lifts the front card off the pile (up 24px, a little smaller, fading) while every card behind moves up one place and the new front card gets its words. The count drops, the new number falling in from above.
 - No swipe to decide. A risky action should take a deliberate click.
 - "Show all" spreads the stack into a list, every card with its own buttons, so they can be decided in any order. The same button, now "Stack", gathers them again.
@@ -2320,7 +2320,7 @@ Keyboard and screen reader:
 
 Motion:
 - The card rises 6px and fades in (460ms, cubic-bezier(0.23, 1, 0.32, 1)); the map 60ms later. The pins drop 12px into place, 520ms each, 90ms apart from 220ms; each row rises 6px with its pin, 90ms apart from 260ms.
-- A row dips to 0.99 when pressed, in 75ms. A key sinks 1px.
+- A row dips to 0.99 when pressed, in 75ms. A key gives 3%.
 - With prefers-reduced-motion everything changes at once: the walk appears whole.
 
 The rule never broken: every place shows how far it is from the person and whether it is open now.`,

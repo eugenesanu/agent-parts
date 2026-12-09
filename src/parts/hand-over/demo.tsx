@@ -15,6 +15,7 @@ const BRIEF: BriefLine[] = [
 const SAID: PersonMessage[] = [
   { id: 'hi', text: 'Hi, I’ve read your brief, so no need to go over it again.' },
   { id: 'owner', text: 'Dana owns Field Ops now. Anything else while I’m here?' },
+  { id: 'reply', from: 'user', text: 'No, that’s all. Thanks, Maya!' },
 ];
 
 const WORKING = 'Moving Support while you wait';
@@ -38,6 +39,7 @@ const STATES: Record<string, Frame> = {
   waiting: { step: 'waiting', moved: 2, working: WORKING, messages: [] },
   joined: JOINED,
   back: { step: 'back', moved: 4, messages: SAID },
+  unsent: { step: 'unsent', moved: 2, messages: [] },
   offline: { step: 'offline', moved: 2, messages: [] },
 };
 
@@ -58,7 +60,7 @@ export function HandOverDemo({
   frozen = false,
   from,
 }: {
-  /** "play", or one state: "offered", "brief", "waiting", "joined", "back", "offline". */
+  /** "play", or one state: "offered", "brief", "unsent", "waiting", "joined", "back", "offline". */
   view: string;
   /** Change it to play again from the start. */
   nonce: number;
@@ -98,12 +100,13 @@ export function HandOverDemo({
     timers.current.push(window.setTimeout(run, ms));
   }, []);
 
-  /** The person joins, then writes: each message holds its place as a skeleton until it is written. */
+  /** The person joins, then writes: each message holds its place as a skeleton until it is written. Then the user answers. */
   const join = useCallback(() => {
     put({ step: 'joined', messages: [{ ...SAID[0], typing: true }] });
     later(WRITE_MS, () => put({ messages: [SAID[0]] }));
     later(WRITE_MS * 2, () => put({ messages: [SAID[0], { ...SAID[1], typing: true }] }));
-    later(WRITE_MS * 3.2, () => put({ messages: SAID }));
+    later(WRITE_MS * 3.2, () => put({ messages: SAID.slice(0, 2) }));
+    later(WRITE_MS * 4.6, () => put({ messages: SAID }));
   }, [later, put]);
 
   const bring = useCallback(() => {
@@ -135,7 +138,7 @@ export function HandOverDemo({
     now.current = first;
     setFrame(now.current);
     if (resumed && resumed !== START) {
-      if (resumed.step === 'brief') later(NEXT_AT, send);
+      if (resumed.step === 'brief' || resumed.step === 'unsent') later(NEXT_AT, send);
       if (resumed.step === 'joined') later(NEXT_AT, handBack);
       return stop;
     }

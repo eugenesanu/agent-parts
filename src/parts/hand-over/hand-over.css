@@ -4,6 +4,9 @@
   --ho-soft: rgba(214, 214, 214, 0.62);
   --ho-faint: rgba(255, 255, 255, 0.5);
   --ho-green: #6ee7a0;
+  --ho-red: #ff8a7e;
+  /* The person's mark, unless the person brings their own colour. */
+  --ho-tint: #c9a2ff;
   --ho-out: var(--kit-quint);
   --ho-drawer: var(--kit-drawer);
   --ho-leave: var(--kit-exit);
@@ -77,6 +80,7 @@
 }
 .ho-ask {
   margin: 12px 0 0;
+  outline: none;
   color: var(--ho-soft);
   font-size: 14px;
   line-height: 21px;
@@ -98,13 +102,19 @@
   grid-template-columns: 1fr 0fr;
   column-gap: 0;
 }
+/* A grid, so two keys of unequal labels stay the same height. */
 .ho-slot {
+  display: grid;
   min-width: 0;
   transition: opacity 160ms ease;
 }
 .ho-keys[data-pick='first'] > .ho-slot:nth-child(2) {
   opacity: 0;
   pointer-events: none;
+}
+/* While it gives its room up, its label stays on one line, so it never makes the row taller. */
+.ho-keys[data-pick='first'] > .ho-slot:nth-child(2) .ho-key-label {
+  white-space: nowrap;
 }
 /* A raised key: lit from above, a fine edge, a soft shadow under it. The first key's look sits on its slab,
    so the slab can open into the box that takes its place. */
@@ -124,18 +134,21 @@
     border-radius 300ms var(--ho-out),
     transform 160ms var(--ho-out);
 }
+/* A label never ends in "…": too long beside the other key, the keys stand one over another; too long for the whole
+   row, it takes a second line. */
 .ho-key {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
-  height: 40px;
-  padding: 0 12px;
+  min-height: 40px;
+  padding: 6px 12px;
   overflow: hidden;
   border: 0;
   color: var(--ho-text);
   font: inherit;
   font-weight: 500;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  text-align: center;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -208,6 +221,9 @@
   color: var(--ho-faint);
   font-size: 12.5px;
   line-height: 18px;
+}
+.ho-who-note[data-tone='failed'] {
+  color: var(--ho-red);
 }
 /* A person's mark: initials on their own colour. The agent never has one. */
 .ho-mark {
@@ -370,6 +386,12 @@
     background: rgba(255, 255, 255, 0.05);
   }
 }
+/* No pointer ever finds it on a touch screen, so there it rests on the hover fill: it reads as something to edit. */
+@media (hover: none) {
+  .ho-brief-text:not([readonly]) {
+    background: rgba(255, 255, 255, 0.05);
+  }
+}
 .ho-brief-text:not([readonly]):focus {
   background: rgba(0, 0, 0, 0.22);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
@@ -399,7 +421,12 @@
   }
 }
 .ho-send .ho-line {
+  width: 100%;
   justify-items: center;
+}
+.ho-send .ho-line-now,
+.ho-send .ho-line-gone {
+  white-space: normal;
 }
 
 /* Quiet rows ------------------------------------------------------------------------------ */
@@ -416,6 +443,7 @@
 }
 .ho-quiet-words {
   flex: 1;
+  outline: none;
   min-width: 0;
   line-height: 18px;
 }
@@ -491,6 +519,17 @@
   font-size: 12.5px;
   line-height: 20px;
 }
+.ho-log {
+  display: grid;
+}
+/* The user's replies to the person: the same bubble as the request, on the right. */
+.ho-reply {
+  margin-top: 12px;
+  animation: ho-in 420ms var(--ho-out) backwards;
+}
+.ho-reply + .ho-reply {
+  margin-top: 4px;
+}
 .ho-person {
   display: flex;
   align-items: flex-start;
@@ -523,7 +562,9 @@
   border-radius: 16px;
 }
 .ho-bubble .ho-line-now,
-.ho-bubble .ho-line-gone {
+.ho-bubble .ho-line-gone,
+.ho-reply .ho-line-now,
+.ho-reply .ho-line-gone {
   white-space: normal;
 }
 .ho-bubble-bones {
@@ -552,6 +593,15 @@
   flex: 1;
   min-width: 0;
 }
+.ho-strip-words {
+  outline: none;
+}
+/* The meanwhile line wraps rather than lose its end, inside a word too long for the line. */
+.ho-strip-words .ho-line-now,
+.ho-strip-words .ho-line-gone {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .ho-strip[data-busy='true'] .ho-working {
   background: linear-gradient(
     100deg,
@@ -571,6 +621,7 @@
   display: inline-flex;
   align-items: center;
   gap: 9px;
+  max-width: 100%;
 }
 /* Listening: three short bars that rise and fall, out of step. */
 .ho-ear {
@@ -743,6 +794,28 @@
   animation: ho-roll-out 180ms var(--ho-leave) forwards;
 }
 
+/* A label too long to sit beside the other, or a card too narrow for two keys: the keys stand one over another, and
+   the one not pressed folds away under the other. */
+.ho-keys[data-stack='true'] {
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr 1fr;
+  row-gap: 8px;
+  transition:
+    grid-template-rows 420ms var(--ho-out),
+    row-gap 420ms var(--ho-out);
+}
+.ho-keys[data-stack='true'][data-pick='first'] {
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr 0fr;
+  row-gap: 0;
+}
+.ho-keys[data-stack='true'] > .ho-slot {
+  min-height: 0;
+}
+.ho-keys[data-stack='true'][data-pick='first'] > .ho-slot:nth-child(2) {
+  overflow: hidden;
+}
+
 /* A phone, or any narrow card: the brief's labels go above their lines. */
 @container (max-width: 340px) {
   .ho-brief-row {
@@ -756,33 +829,10 @@
     width: calc(100% + 12px);
     margin: 0 -6px;
   }
-  .ho-strip-words .ho-line-now {
-    white-space: normal;
-  }
-  /* Too narrow for two keys side by side: they stack, and the one not pressed folds away under the other. */
-  .ho-keys {
-    grid-template-columns: 1fr;
-    grid-template-rows: 1fr 1fr;
-    row-gap: 8px;
-    transition:
-      grid-template-rows 420ms var(--ho-out),
-      row-gap 420ms var(--ho-out);
-  }
-  .ho-keys[data-pick='first'] {
-    grid-template-columns: 1fr;
-    grid-template-rows: 1fr 0fr;
-    row-gap: 0;
-  }
-  .ho-slot {
-    min-height: 0;
-  }
-  .ho-keys[data-pick='first'] > .ho-slot:nth-child(2) {
-    overflow: hidden;
-  }
 }
 @media (pointer: coarse) {
   .ho-key {
-    height: 44px;
+    min-height: 44px;
   }
   .ho-chip,
   .ho-peek {

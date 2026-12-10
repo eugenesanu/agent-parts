@@ -53,7 +53,7 @@ export async function InstallPage() {
 
   return (
     <div className="mx-auto max-w-[880px]">
-      <h1 className="text-display font-medium leading-display tracking-display">Installation</h1>
+      <h1 className="text-balance text-display font-medium leading-display tracking-display">Installation</h1>
       <p className="mt-4 max-w-[640px] text-pretty text-lead leading-lead text-ink">
         There are three ways to put a part in your project: one line, a prompt, or the files copied by hand. Every
         part’s page has all three.

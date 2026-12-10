@@ -297,7 +297,7 @@ export function DesignSystemPage({ kit }: { kit: KitValues }) {
 
   return (
     <div className="mx-auto max-w-[880px]">
-      <h1 className="text-display font-medium leading-display tracking-display">Design system</h1>
+      <h1 className="text-balance text-display font-medium leading-display tracking-display">Design system</h1>
       <p className="mt-4 max-w-[640px] text-pretty text-lead leading-lead text-ink">
         Every part is built from the same colours and the same pieces: keys, links, chips, tabs, fields, tick boxes,
         switches, menus, popovers, windows and notes, and the same motion for loading, waiting and sorting. They live in

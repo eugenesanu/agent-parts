@@ -126,7 +126,7 @@ export function PartPage({
 
   return (
     <div className="mx-auto max-w-[880px]">
-      <h1 className="text-display font-medium leading-display tracking-display">{part.name}</h1>
+      <h1 className="text-balance text-display font-medium leading-display tracking-display">{part.name}</h1>
       <p className="mt-2 text-base text-soft">{copy.blurb}</p>
       {copy.note && <p className="mt-3 text-base text-soft">{copy.note}</p>}
 

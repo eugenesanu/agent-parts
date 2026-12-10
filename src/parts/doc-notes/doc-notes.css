@@ -261,6 +261,8 @@
   color: var(--kit-faint);
   font-family: var(--dn-mono);
   font-size: var(--kit-type-tiny);
+  /* Mono at its own size would stand taller than the clause's line and push it down a pixel. */
+  line-height: var(--kit-line-tiny);
 }
 
 /* The words a note is about: painted the way a highlighter goes over a line, left to right, one line after the other.

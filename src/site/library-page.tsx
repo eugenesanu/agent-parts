@@ -94,7 +94,9 @@ export function LibraryPage() {
 
   return (
     <div className="mx-auto max-w-[980px]">
-      <h1 className="text-display font-medium leading-display tracking-display">Interface parts for AI agents</h1>
+      <h1 className="text-balance text-display font-medium leading-display tracking-display">
+        Interface parts for AI agents
+      </h1>
       <p className="mt-2 max-w-[560px] text-base text-soft">
         Small, finished pieces for the moments an agent asks, acts, fails and answers. Each one comes with its states,
         its code and a prompt.

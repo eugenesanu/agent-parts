@@ -9,7 +9,7 @@ export function AboutPage() {
     <div className="site-art relative isolate -mx-5 -mt-16 overflow-hidden px-5 pt-16 sm:-mx-7 sm:px-7">
       <AboutBackdrop />
       <section className="mx-auto max-w-[640px] pb-20 pt-10 sm:pb-28 sm:pt-16">
-        <h1 className="text-display font-medium leading-display tracking-display">{AUTHOR.name}</h1>
+        <h1 className="text-balance text-display font-medium leading-display tracking-display">{AUTHOR.name}</h1>
         <p className="mt-3 text-lead leading-body text-soft">Product designer and design engineer</p>
 
         <div className="mt-10 space-y-5 text-pretty text-lead leading-lead text-soft">

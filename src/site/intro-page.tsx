@@ -83,7 +83,7 @@ export function IntroPage() {
   return (
     <div className="mx-auto max-w-[960px]">
       <div className="max-w-[640px]">
-        <h1 className="text-display font-medium leading-display tracking-display">Introduction</h1>
+        <h1 className="text-balance text-display font-medium leading-display tracking-display">Introduction</h1>
         <p className="mt-2 text-title leading-6 text-soft">
           Designed and built by{' '}
           <a href={AUTHOR.url} target="_blank" rel="noreferrer" className={TEXT_LINK}>

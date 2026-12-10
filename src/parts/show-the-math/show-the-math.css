@@ -259,6 +259,8 @@
   color: var(--sm-faint);
   font-family: var(--sm-mono);
   font-size: var(--kit-type-tiny);
+  /* Mono at its own size would stand taller than the clause's line and push it down a pixel. */
+  line-height: var(--kit-line-tiny);
 }
 .sm-box-foot {
   display: flex;

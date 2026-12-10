@@ -29,7 +29,7 @@ export interface FoundDoc {
   edited: string;
   /** Who edited it last: "Priya Shah". */
   editor: string;
-  /** Two or three lines from it, word for word. */
+  /** Two or three lines from it, word for word. Given while `read` is false, the skeleton takes their exact room. */
   quote: string;
   /** In a conflict: the exact words or dates that differ from the other doc. Only these are marked. */
   differs?: string[];
@@ -167,6 +167,24 @@ function Bone({ width }: { width: number | string }) {
   return <span className="ff-bone" style={{ width }} aria-hidden />;
 }
 
+/**
+ * The skeleton of a text. The words are laid out unseen under it, so it has exactly their lines at any width, and
+ * nothing moves when they come: a bar for each full line, and a shorter one, `last`, on the last.
+ */
+function Bones({ last, children }: { last: number | string; children: ReactNode }) {
+  return (
+    <span className="ff-bones" aria-hidden>
+      <span className="ff-bones-room">{children}</span>
+      <span className="ff-bones-rows">
+        {['100%', '92%', '97%', '90%', '95%', '92%', '98%'].map((width, index) => (
+          <Bone key={index} width={width} />
+        ))}
+      </span>
+      <Bone width={last} />
+    </span>
+  );
+}
+
 /** A check that draws itself when it turns on. */
 function Check({ on }: { on: boolean }) {
   return (
@@ -203,11 +221,18 @@ function QuoteText({ doc, read }: { doc: FoundDoc; read: boolean }) {
         {read ? (
           <Quote text={doc.quote} marks={doc.differs} />
         ) : (
-          <span className="ff-bones">
-            <Bone width="100%" />
-            <Bone width="92%" />
-            <Bone width="58%" />
-          </span>
+          <Bones last="58%">
+            {/* Words still unknown hold two lines. */}
+            {doc.quote ? (
+              <Quote text={doc.quote} marks={doc.differs} />
+            ) : (
+              <>
+                &nbsp;
+                <br />
+                &nbsp;
+              </>
+            )}
+          </Bones>
         )}
       </Line>
     </span>
@@ -226,20 +251,19 @@ function SourceLine({
   note?: string | undefined;
   words: Words;
 }) {
+  const said = (
+    <>
+      <span className="ff-source-name">{doc.name}</span>
+      {` · ${note ?? words.edited(doc.edited)}`}
+    </>
+  );
   return (
     <>
       <span className="ff-tile ff-tile-tiny" aria-hidden>
         {doc.icon}
       </span>
       <Line id={read ? (note ?? 'read') : 'bone'} className="ff-source-words">
-        {read ? (
-          <>
-            <span className="ff-source-name">{doc.name}</span>
-            {` · ${note ?? words.edited(doc.edited)}`}
-          </>
-        ) : (
-          <Bone width={150} />
-        )}
+        {read ? said : <Bones last={150}>{said}</Bones>}
       </Line>
     </>
   );
@@ -424,7 +448,7 @@ function Found({ finding, props, words }: { finding: Finding; props: FoundForYou
       {/* Why this one leads: it is what a person needs first. The rest of the doc's facts wait under the words. */}
       {finding.why && (
         <p className="ff-lead">
-          <Line id={read ? 'why' : 'bone'}>{read ? finding.why : <Bone width="64%" />}</Line>
+          <Line id={read ? 'why' : 'bone'}>{read ? finding.why : <Bones last="64%">{finding.why}</Bones>}</Line>
         </p>
       )}
       <Excerpt doc={doc} read={read} words={words} />
@@ -467,8 +491,10 @@ function Conflict({ finding, props, words }: { finding: Finding; props: FoundFor
               <QuoteText doc={doc} read={read} />
               <span className="ff-source ff-pick-source">
                 <SourceLine doc={doc} read={read} note={off ? words.ignored : undefined} words={words} />
-                <Check on={on} />
               </span>
+              <svg viewBox="0 0 24 24" className="ff-pick-check" aria-hidden>
+                <path d="M4 12l5 5L20 6" pathLength={1} />
+              </svg>
             </button>
           );
         })}

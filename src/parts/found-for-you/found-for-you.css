@@ -139,9 +139,6 @@
 .ff-lead .ff-line-gone {
   white-space: normal;
 }
-.ff-lead .ff-bone {
-  margin: 5px 0;
-}
 
 /* The words, as they stand in the doc, and the doc they come from: one grey box with no border. */
 .ff-excerpt {
@@ -168,10 +165,30 @@
   background: color-mix(in srgb, var(--ff-amber) 16%, transparent);
   color: color-mix(in srgb, var(--ff-amber) 25%, #fff);
 }
+/* A skeleton as tall as its words: they hold the room unseen, a bar lies in each full line, and a shorter one in the
+   last. Bars past the words' own lines are cut off. */
 .ff-bones {
+  position: relative;
+  display: block;
+}
+.ff-bones-room {
+  display: block;
+  visibility: hidden;
+}
+.ff-bones-rows {
+  position: absolute;
+  inset: 0 0 1lh;
   display: grid;
-  grid-auto-rows: 22px;
+  grid-auto-rows: 1lh;
+  align-content: start;
   align-items: center;
+  overflow: hidden;
+}
+.ff-bones > .ff-bone {
+  position: absolute;
+  bottom: calc((1lh - 12px) / 2);
+  left: 0;
+  max-width: 100%;
 }
 /* The doc's name and age under the words. Pressed, it opens where the doc lives and who edited it last. */
 .ff-source {
@@ -456,7 +473,8 @@ button.ff-source::before {
 }
 
 /* Two docs disagree ---------------------------------------------------------------------
-   Both as equal rows to press. Only the exact words that differ are marked. */
+   Both as equal raised keys. Only the exact words that differ are marked. The one picked stays pressed into the card;
+   the other lies flat and goes grey, its marked words too. */
 
 .ff-picks {
   display: grid;
@@ -464,41 +482,98 @@ button.ff-source::before {
   margin-top: 12px;
 }
 .ff-pick {
+  position: relative;
   display: block;
   width: 100%;
   padding: 0;
   border: 0;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.04);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  background-color: rgba(255, 255, 255, 0.06);
+  box-shadow: var(--kit-shadow-key);
   color: var(--ff-text);
   font: inherit;
   text-align: left;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
-    background-color var(--kit-hover) ease,
-    box-shadow 240ms ease,
-    opacity 300ms ease,
-    transform 160ms var(--ff-out);
+    background-color 200ms ease-out,
+    box-shadow 200ms ease-out,
+    transform 200ms ease-out;
+}
+.ff-pick .ff-quote,
+.ff-pick .ff-quote mark,
+.ff-pick .ff-source,
+.ff-pick .ff-source-name,
+.ff-pick .ff-tile {
+  transition:
+    background-color 200ms ease-out,
+    color 200ms ease-out;
 }
 @media (hover: hover) {
-  .ff-pick:hover {
-    background: rgba(255, 255, 255, 0.07);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  .ff-pick[data-on='false'][data-off='false']:hover {
+    background-color: rgba(255, 255, 255, 0.09);
   }
 }
 .ff-pick:active {
   transform: var(--kit-press-row);
+  transition-duration: 75ms;
 }
 .ff-pick[data-on='true'] {
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  background-color: rgba(0, 0, 0, 0.36);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.6),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.13),
+    0 1px 0 rgba(255, 255, 255, 0.04);
+  transform: var(--kit-press-row);
+}
+.ff-pick[data-on='true'] .ff-quote {
+  color: var(--ff-text);
 }
 .ff-pick[data-off='true'] {
-  opacity: 0.5;
+  background-color: rgba(255, 255, 255, 0.025);
+  box-shadow: none;
+}
+.ff-pick[data-off='true'] .ff-quote,
+.ff-pick[data-off='true'] .ff-source-name {
+  color: var(--ff-faint);
+}
+.ff-pick[data-off='true'] .ff-quote mark {
+  background-color: rgba(255, 255, 255, 0.05);
+  color: inherit;
+}
+.ff-pick[data-off='true'] .ff-tile {
+  background-color: rgba(255, 255, 255, 0.04);
+  color: var(--ff-faint);
 }
 .ff-pick-source {
   padding-bottom: 10px;
+}
+/* The check's room in the corner is always kept, so a pick never wraps the words again. */
+.ff-pick .ff-quote {
+  padding-right: 32px;
+}
+.ff-pick-check {
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--ff-text);
+  stroke-width: 2.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.ff-pick[data-on='true'] .ff-pick-check {
+  opacity: 1;
+}
+.ff-pick[data-on='true'] .ff-pick-check path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 280ms var(--ff-drawer);
 }
 
 /* Nothing found ---------------------------------------------------------------------------- */
@@ -756,9 +831,6 @@ button.ff-source::before {
   );
   background-size: 200% 100%;
   animation: ff-bone 2.4s ease-in-out infinite;
-}
-.ff-source .ff-bone {
-  margin: 3px 0;
 }
 .ff-letter {
   animation: ff-letter 1ms linear backwards;

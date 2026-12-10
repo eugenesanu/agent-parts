@@ -23,8 +23,8 @@ const SOURCES: Record<string, Source> = {
 
 A lead agent splits one job, a supplier shortlist, across four agents that run at the same time: prices, delivery times, certificates, reviews. One of them gets stuck and needs a person. The others must not wait for it, and nothing is merged until all four are back.
 
-- One dark card, 420px wide at most, radius 20, padding 20. Head: the job in white, 15px semibold ("Supplier shortlist"), and a 24px grey pill in the corner with white words. The pill says what needs you first, then what still runs: "1 needs you", else "4 running", then "Merging", then green "Done".
-- Under the head the fork, as a drawing: a small grey point, 7px, and beside it in grey, 13px, what the lead did ("Lead agent split the brief in 4"). From under the point a trunk runs down, 1.5px, a solid dark grey. Each agent is a branch off it: the line leaves the trunk and turns a round corner (radius 9) into that agent's row.
+- One dark card, 420px wide at most, radius 20, padding 20 (14 at the foot). Head: the job in white, 15px semibold ("Supplier shortlist"), and a 24px grey pill in the corner with white words. The pill says what needs you first, then what still runs: "1 needs you", else "4 running", then "Merging", then green "Done".
+- Under the head the fork, as a drawing: a small grey point, 7px, and beside it in grey, 13px, what the lead did ("Lead agent split the brief in 4"). From under the point a trunk runs down, 1.5px, a solid dark grey. Each agent is a branch off it: the line leaves the trunk and turns a round corner (radius 8) into that agent's row.
 - An agent's row is 40px: one mark, 18px, then its share of the job in white, medium weight ("Prices"), then at the right end, in grey, 13px, the step in hand ("Reading 3 price lists"). While it runs, a band of light crosses those words and the mark is a small turning arc. Back, the mark is a grey check that draws itself and the words say what it brought ("Lowest quote €18,400").
 - A stuck agent: its mark becomes an amber ring with a point in it, the only amber on the card, and the row keeps no words of its own: the question under it says it. Under its row, still inside its branch, a box opens (white at 5%, radius 12, padding 12): the question in white, 13.5px ("Halden Freight's safety certificate ran out in March. Count them anyway?"), and under it two keys side by side, 36px: a quiet raised key ("Leave them out") and a white key for the agent's own pick ("Count them").
 - The other agents keep running and come back while the question stands open. The trunk goes on past the open box.
@@ -38,8 +38,8 @@ A lead agent splits one job, a supplier shortlist, across four agents that run a
 - On a card under 340px the step goes on a line under the agent's name, the two keys stand one over the other, and the result line keeps only its chevron ("Summary" stays for a screen reader). A line that wraps keeps the same 8px of air over and under it as a line that does not.
 
 Motion:
-- The card rises 6px and fades in (460ms, cubic-bezier(0.23, 1, 0.32, 1)). The rows follow 40ms apart.
-- New words in a row, the pill and the join rise 5px and fade in (320ms). A check draws in 360ms.
+- The card rises 6px and fades in (440ms, cubic-bezier(0.23, 1, 0.32, 1)). The rows follow 36ms apart.
+- New words in a row, the pill and the join rise 5px and fade in (320ms). A check draws in 320ms.
 - The question's box opens on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms) and closes in 320ms after its content has faded in 140ms.
 - Hover tints only on devices that hover. With prefers-reduced-motion everything changes at once.
 
@@ -65,12 +65,12 @@ An agent has prepared a payment run and a person must answer for it. A review th
 - Signed: the keys fold away, the pill turns green and says "Done", and the right end of the reviewer's row becomes a green check that draws itself and "Signed 14:16" in white. The row is now the record: who, what they are, when. The line under it says what came of it, in white: "Payments go out at 18:00."
 - Only the reviewer sees keys. Anyone else sees the name, since when, and the line.
 - Keyboard: Tab goes through Pass on and the white key. Opening the list puts the keyboard on the first person who can be picked; Escape or "Keep it" closes it and puts the keyboard back on Pass on. When the keys go for good, the keyboard goes to the pill; after "Take it back" it goes to the white key. A screen reader hears "Sam Okafor is the reviewer now." and "Signed off by Ingrid Solheim at 14:16."
-- On a card under 340px the two keys stand one over the other and a person's role goes under their name.
+- On a card under 380px the two keys stand one over the other and a person's role goes under their name.
 
 Motion:
-- The card rises 6px and fades in (460ms, cubic-bezier(0.23, 1, 0.32, 1)).
+- The card rises 6px and fades in (440ms, cubic-bezier(0.23, 1, 0.32, 1)).
 - The keys and the list each close on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 320ms) after their content has faded in 140ms, and open in 440ms.
-- A new reviewer, new words in the pill, the line and the row's right end rise 5px and fade in (320ms). The check draws in 360ms.
+- A new reviewer, new words in the pill, the line and the row's right end rise 5px and fade in (320ms). The check draws in 320ms.
 - Hover tints only on devices that hover. With prefers-reduced-motion everything changes at once.
 
 Never show more than one reviewer, and never offer a group to pass it to.`,
@@ -99,8 +99,8 @@ An agent is about to do one thing to many records: send 1,200 renewal reminders.
 - On a card under 340px what was done goes on a line under the name; under 300px the keys stand one over the other.
 
 Motion:
-- The card rises 6px and fades in (460ms, cubic-bezier(0.23, 1, 0.32, 1)). Rows follow 36ms apart.
-- A check draws in 360ms. A cell changes colour over 300ms.
+- The card rises 6px and fades in (440ms, cubic-bezier(0.23, 1, 0.32, 1)). Rows follow 36ms apart.
+- A check draws in 320ms. A cell changes colour over 320ms.
 - The list, the keys and the meter each close on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 320ms) after their content has faded in 140ms.
 - New words in the pill, the line and the white key rise 5px and fade in (320ms).
 - Hover tints only on devices that hover. With prefers-reduced-motion everything changes at once.
@@ -129,10 +129,10 @@ An agent is about to hand a customer's message to something outside the product:
 - On a card under 300px the key takes the whole row under the line.
 
 Motion:
-- The card rises 6px and fades in (460ms, cubic-bezier(0.23, 1, 0.32, 1)).
-- A cover is drawn by a clip from its left edge in 460ms on the same curve, 150ms after the one before it.
-- Let through, the cover leaves to the right in 240ms (cubic-bezier(0.4, 0, 1, 1)) and the amber wash fades in under it. Hidden again, it is drawn back in 380ms.
-- The count swaps with a 5px rise (320ms). The check draws in 360ms.
+- The card rises 6px and fades in (440ms, cubic-bezier(0.23, 1, 0.32, 1)).
+- A cover is drawn by a clip from its left edge in 440ms on the same curve, 150ms after the one before it.
+- Let through, the cover leaves to the right in 200ms (cubic-bezier(0.4, 0, 1, 1)) and the amber wash fades in under it. Hidden again, it is drawn back in 440ms.
+- The count swaps with a 5px rise (320ms). The check draws in 320ms.
 - Hover effects only on devices that hover. With prefers-reduced-motion everything changes at once.
 
 Never show a summary of what will be sent: show the text itself, as it will leave.`,
@@ -160,9 +160,9 @@ An agent's work costs money as it goes: model calls, searches, paid data. Someon
 - On a card under 340px the switch takes the whole row under its label; under 300px the keys stand one over the other.
 
 Motion:
-- The card rises 6px and fades in (460ms, cubic-bezier(0.23, 1, 0.32, 1)).
-- The fill and the limit's mark move by transform in 440ms on the same curve. The hatched stretch is cut by a clip, not scaled, so its lines keep their pitch; it fades in over 320ms and out in 170ms.
-- The switch's thumb slides in 340ms. New words in the pill, the line and the white key rise 5px and fade in (320ms).
+- The card rises 6px and fades in (440ms, cubic-bezier(0.23, 1, 0.32, 1)).
+- The fill and the limit's mark move by transform in 440ms on the same curve. The hatched stretch is cut by a clip, not scaled, so its lines keep their pitch; it fades in over 320ms and out in 140ms.
+- The switch's thumb slides in 320ms. New words in the pill, the line and the white key rise 5px and fade in (320ms).
 - The block opens on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms) and closes in 320ms after its content has faded.
 - Hover tints only on devices that hover. With prefers-reduced-motion everything changes at once.
 
@@ -191,11 +191,11 @@ A person has just corrected the agent's work: they changed "Dear Ms Keller," to 
 - On a card under 340px the small key drops under the head as a full-width key; under 300px the two keys stand one over the other.
 
 Motion:
-- The card rises 6px and fades in (460ms, cubic-bezier(0.23, 1, 0.32, 1)).
-- The line through the old wording is drawn left to right (420ms, after 320ms), and the new wording rises in after it.
-- The switch's thumb slides under the picked reach in 340ms; the reach line swaps with a 5px rise.
+- The card rises 6px and fades in (440ms, cubic-bezier(0.23, 1, 0.32, 1)).
+- The line through the old wording is drawn left to right (440ms, after 320ms), and the new wording rises in after it.
+- The switch's thumb slides under the picked reach in 320ms; the reach line swaps with a 5px rise.
 - The form closes on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 320ms) once its content has faded (140ms). Opening takes 440ms.
-- The check draws in 360ms. New words in the head rise 5px and fade in (320ms).
+- The check draws in 320ms. New words in the head rise 5px and fade in (320ms).
 - Hover tints only on devices that hover. With prefers-reduced-motion everything changes at once.
 
 Never save a rule the person has not read in words, and never start on the widest reach.`,
@@ -211,8 +211,8 @@ Never save a rule the person has not read in words, and never start on the wides
 An agent uses a browser for someone: it books a courier, fills in a form, clicks through a site. The person can watch, and some steps are not the agent's to take: a password, a payment, a choice only they can make. The usual way shows a live screen and a small pause icon, and a click on the screen fights the agent's pointer. Give the screen one owner at a time, and one key that passes it over and back.
 
 - One dark card, 440px wide at most, radius 20, padding 20. Head: what the agent is doing in white, 15px semibold ("Booking a courier"), and a 24px pill in the corner: "Agent driving", "Needs you", "You’re driving", then green "Done". The pill is grey with white words in every state but the last.
-- Under the head a sunk box (radius 12, a little darker than the card, a fine edge). On top a 30px line with a small globe icon and the page's address in grey monospace, 12px ("parcelhop.example/book"). Under it the screen, inset 4px, radius 9, 16 to 10. The screen is a slot: a picture, a video or the live page goes in it.
-- The agent's pointer lies over the screen: a dark arrow with a white rim, its tip on the spot, and a small dark tag tucked under it with the word "Agent" (20px tall, radius 7 but 3 at the corner nearest the tip, 12px white words). Its place comes in as shares of the screen's width and height, so it holds at any size. Near the right edge the tag stands at the pointer's other side. Each click draws one small ring at the tip that grows and fades.
+- Under the head a sunk box (radius 12, a little darker than the card, a fine edge). On top a 30px line with a small globe icon and the page's address in grey monospace, 12px ("parcelhop.example/book"). Under it the screen, inset 4px, radius 8, 16 to 10. The screen is a slot: a picture, a video or the live page goes in it.
+- The agent's pointer lies over the screen: a dark arrow with a white rim, its tip on the spot, and a small dark tag tucked under it with the word "Agent" (20px tall, radius 8 but 3 at the corner nearest the tip, 12px white words). Its place comes in as shares of the screen's width and height, so it holds at any size. Near the right edge the tag stands at the pointer's other side. Each click draws one small ring at the tip that grows and fades.
 - While the agent drives, the screen takes no clicks and no keys (inert): a stray press never fights the pointer.
 - Under the screen one line, 13px, in a row 36px tall. Agent driving: the step in hand in grey with a band of light crossing it ("Typing the delivery address"). Needs you: the row becomes an amber strip (amber at 9%, amber words, radius 12) that says why it stopped: "Stopped at the sign-in. It never types your password." You drive: grey, "The agent waits. Nothing moves until you hand back." Done: a green check that draws itself and the result in white ("Pickup booked for Friday 6 Dec").
 - Under the line one full-width key, 40px, radius 12, always in the same place. While the agent drives it is a quiet raised key, "Take over". When the agent stops and needs the person it turns white, still "Take over". Once taken it stays white and says "Hand back". It is one key whose words and colour change, never two keys swapping.
@@ -222,10 +222,10 @@ An agent uses a browser for someone: it books a courier, fills in a form, clicks
 - Keyboard: the key is reached with Tab and keeps the keyboard when its words change. While the person drives, Tab goes into the page. When the key folds away, the keyboard goes to the pill. A screen reader hears each change once: "The agent stopped and needs you. Stopped at the sign-in…", "You are driving. The agent waits until you hand back."
 
 Motion:
-- The card rises 6px and fades in (460ms, cubic-bezier(0.23, 1, 0.32, 1)).
-- The pointer glides to each spot in 720ms on the same curve, by transform only. A click ring grows from 0.4 to 1.7 and fades in 460ms.
-- The pointer leaves in 170ms and returns in 320ms. The ring round the screen is a layer that only fades.
-- New words in the pill, the line and the key rise 5px and fade in (320ms). The key's colour changes over 300ms.
+- The card rises 6px and fades in (440ms, cubic-bezier(0.23, 1, 0.32, 1)).
+- The pointer glides to each spot in 720ms on the same curve, by transform only. A click ring grows from 0.4 to 1.7 and fades in 440ms.
+- The pointer leaves in 140ms and returns in 320ms. The ring round the screen is a layer that only fades.
+- New words in the pill, the line and the key rise 5px and fade in (320ms). The key's colour changes over 320ms.
 - The key's room closes on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 320ms) after its words have faded.
 - Hover tints only on devices that hover. With prefers-reduced-motion everything changes at once.
 
@@ -254,11 +254,11 @@ An agent finds something that cannot wait for the next review: a payment about t
 - On a narrow card each key is as wide as its words need. Narrower still, the two stand one over the other.
 
 Motion, the part that matters here:
-- The card rises 6px and fades in (460ms, cubic-bezier(0.23, 1, 0.32, 1)). The facts, the clock row and the key follow 45 to 60ms apart, all in place within half a second: an alert is not slow.
+- The card rises 6px and fades in (440ms, cubic-bezier(0.23, 1, 0.32, 1)). The facts, the clock row and the key follow 36 to 78ms apart, all in place within three quarters of a second: an alert is not slow.
 - The ring round the mark only scales and fades (2s, from 1 to 1.9, gone by 70%). The red edge and the light are one layer that only fades (600ms). Nothing with a shadow or a filter moves.
-- The clock's arc moves at an even speed. The held key's fill is a transform, linear over the hold; draining takes 260ms.
+- The clock's arc moves at an even speed. The held key's fill is a transform, linear over the hold; draining takes 320ms.
 - Each block that comes or goes first makes its own room on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms), then rises 6px into it. Leaving, it fades in 140ms and the room closes after. The two sets of keys swap in the same place: the old one leaves upward as the new one rises.
-- The check draws itself in 380ms. A press answers at once: a key gives 3%. Nothing bounces or runs past its place.
+- The check draws itself in 440ms. A press answers at once: a key gives 3%. Nothing bounces or runs past its place.
 - Hover tints only on devices that hover. With prefers-reduced-motion everything changes at once, but the key is still held for its full time.`,
   },
   'read-a-receipt': {
@@ -291,9 +291,9 @@ The usual way is a form that fills itself from a photo and gives the photo back 
 
 Motion:
 - What arrives eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1)). Nothing bounces.
-- The card rises in 6px. The photo lands with a 14px rise in 560ms. The four corners fly in from 12px outside, 50ms apart, in 460ms. The photo turns straight and grows on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 820ms), and the corners fade 600ms after.
-- The scan line takes 1.7s from the top to the foot on an ease-in-out curve (cubic-bezier(0.45, 0, 0.55, 1)), fades, and starts again 2s after it began. The light crosses a waiting bar every 1.5s. Each value is typed in a little over half a second at most. The four corners on its words close in from 1.3 times their size in 420ms.
-- The dark round lit words fades in 220ms; the opening and the lens glide to the next field in 380ms, and the lens comes in with a 5px rise.
+- The card rises in 6px. The photo lands with a 14px rise in 560ms. The four corners fly in from 12px outside, 50ms apart, in 440ms. The photo turns straight and grows on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 820ms), and the corners fade 600ms after.
+- The scan line takes 1.7s from the top to the foot on an ease-in-out curve, fades, and starts again 2s after it began. The light crosses a waiting bar every 1.5s. Each value is typed in a little over half a second at most. The four corners on its words close in from 1.3 times their size in 440ms.
+- The dark round lit words fades in 200ms; the opening and the lens glide to the next field in 440ms, and the lens comes in with a 5px rise.
 - A reason opens and closes on the drawer curve (440ms open, 320ms closed).
 - Hover effects only on devices that hover. With prefers-reduced-motion everything changes at once: the photo turns straight in one step and nothing glides.`,
   },
@@ -345,14 +345,14 @@ The usual way is one number in the chat, or a number with a long paragraph of re
 - A line is a button. A small chevron after its name points down, is always there, and turns over while it is open. It opens to a darker box with no border: the rule, quoted word for word in the card's own type, with its number in small monospace before it. Under the quote one small raised grey key at the right: "Leave it out".
 - At the foot, "Ruled out 3" in grey with a chevron that points down, is always there, and turns over when open. It opens the lines the agent left out, the same lines stepped back to grey, each with why in place of the working ("For a delivery over 2 hours late. The tracking shows none.") and what it would add, in faint type ("−€240.00"). One opens to its rule, what it would be ("1 delivery × −€240.00") and "Count it".
 - A line that moves folds out of one list and into the other, in the same order, and the figure rolls to the new sum. The count of ruled-out lines rolls too.
-- Once a person has changed the working, one faint line under the figure says what the agent's figure was ("Agent said €11,336.40") with "Reset" after it as a small raised key (28px, radius 9) with an undo icon. Moved lines say so after their rule: "Added by you", "Left out by you".
+- Once a person has changed the working, one faint line under the figure says what the agent's figure was ("Agent said €11,336.40") with "Reset" after it as a small raised key (28px, radius 8) with an undo icon. Moved lines say so after their rule: "Added by you", "Left out by you".
 - On a card narrower than 340px the figure gives up a little size. Size it by the width of the card, with a container query, not by the screen.
 
 Motion:
 - What arrives eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1)). Nothing bounces.
 - The card rises in 6px, then the figure and the lines fade in with a 6px rise, 36ms apart.
 - Lines open, fold away and fold in on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms; 320ms when closing).
-- A rolling digit comes in from below when it rises and from above when it falls, in 320ms, and the old one leaves in 180ms.
+- A rolling digit comes in from below when it rises and from above when it falls, in 320ms, and the old one leaves in 140ms.
 - Hover effects only on devices that hover. With prefers-reduced-motion everything changes at once.`,
   },
   'review-coverage': {
@@ -372,12 +372,12 @@ The usual way is a long list and an "Approve all" button. Nobody opens 28 invoic
 - A row opens to a darker box with no border: what the agent was unsure of in amber, if anything ("The invoice is €40.00 over the order."), then labels and values in two columns (Order, Received, Match), and at the right a small switch on a sunk track, "Pay" and "Hold", with a raised piece under the call in force. A flagged item has no call yet, so no piece is raised. Held, the piece is tinted red, the row's dot and cell turn red and its amount is struck through. Opening a row is what counts as seen. A row that opens near the foot brings the list down with it as it grows, so its whole box ends up in view, clear of the fade, without a scroll by hand.
 - Two keys at the foot. A raised grey one, "Check 3 at random", opens three rows nobody has opened yet and marks each "At random" in faint type after the name. A lit white one says what it will do: "See the 2 flagged" while a flagged item has no call (a press opens them and glides the list to the first), then "Pay 27" once each has one. Never disabled: the words change instead. When nothing is left to spot check, the grey key gives its room to the white one.
 - Paid: the list fades, the card eases to a shorter height and shows a green check in an 80px circle, "27 invoices paid", and one grey line that keeps the coverage with the decision: "1 held back. You opened 9 of 28, 3 of them at random."
-- On a card narrower than 340px the keys stand one over the other and the switch goes under the facts. Size it by the width of the card, with a container query, not by the screen.
+- On a card narrower than 380px the keys stand one over the other; under 440px the switch goes under the facts. Size it by the width of the card, with a container query, not by the screen.
 
 Motion:
 - What arrives eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1)). Nothing bounces.
-- The card rises in 6px, then the bar, the line and the rows fade in with a 6px rise, 36ms apart.
-- A cell fills from the left in 460ms. Rows open on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms) and close in 320ms; the list glides to the first row a key opened.
+- The card rises in 6px, then the bar, the line and the rows fade in with a 6px rise, the rows 36ms apart.
+- A cell fills from the left in 440ms. Rows open on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms) and close in 320ms; the list glides to the first row a key opened.
 - The words of the white key swap: the old ones leave upward as the new ones rise in, and the key eases to its new width.
 - Hover effects only on devices that hover. With prefers-reduced-motion everything changes at once.`,
   },
@@ -399,7 +399,7 @@ The usual way is a list of verdicts with a section number after each, and the do
 - A press on a rule (or on its words in the document) glides the document so those words sit near the top, and paints them in the colour of the verdict, left to right, like a highlighter: white for a pass, red for a fail, amber for a question.
 - Right under the clause a note opens over the text that follows: the rule's name, why in one or two grey lines ("The cap is 3 months of fees. The policy asks for 12."), and the four verdicts as keys in a row (32px, radius 10: Pass, Fail, Ask, N/A), each led by the ring its verdict leaves on the row, in that verdict's colour. The current key is tinted in its colour (white for Pass and N/A, red for Fail, amber for Ask) with its ring filled. A press changes it; the name then says "Agent said Fail" in faint type at the far end. The note is lighter than the page, with a solid edge, so it never melts into it.
 - When the agent looked for something and did not find it (a notice period), the words it did find are painted, and a dashed amber edge goes round the whole section it read. The note stands under that section.
-- A rule that rests on nothing in the document (Insurance: not mentioned, so it does not apply): the pages step back to half strength and the note stands over them, above the bar.
+- A rule that rests on nothing in the document (Insurance: not mentioned, so it does not apply): the pages step back to 42% strength and the note stands over them, above the bar.
 - A small floating bar at the foot of the pages: an up arrow, where the rule in view is ("Page 2 of 2", or "Not in the document"), a down arrow. The arrows are bare 28px buttons with their names over them under the pointer ("Previous rule", "Next rule"). They walk the rules. Up and Down on the list do the same; 1 to 4 give the rule in view its verdict.
 - On a card narrower than 620px there is no room for the pages. Size it by the width of the card, with a container query, not by the screen. The pane goes, and the rule in view opens under its row: the clause quoted in the serif on a dark box with its words painted, why, and the four verdicts as taller keys.
 
@@ -475,7 +475,7 @@ The usual way is a log: four hundred lines with timestamps, where nobody can see
 
 Motion:
 - What arrives eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1)). Nothing bounces.
-- The card rises in 8px, then the rows fade in with a 5px rise, 45ms apart.
+- The card rises in 8px, then the rows fade in with a 5px rise, 36ms apart.
 - When the axis gets a new end, the bars and the marks glide to their new places in 500ms.
 - A row opens on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms) and closes in 320ms.
 - Hover effects only on devices that hover. With prefers-reduced-motion everything changes at once and nothing drifts.
@@ -506,8 +506,8 @@ The usual way is a chart dropped into the chat with a legend and a rainbow of co
 
 Motion:
 - What arrives eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1)). Nothing bounces.
-- The card rises in 8px. The bars grow from the floor, one after the other, 28ms apart, 640ms each. The mark fades in once they stand.
-- Chart and table swap in place: the one that leaves fades in 120ms, the one that comes rises 6px in 380ms. The pill of the switch slides in 340ms.
+- The card rises in 8px. The bars grow from the floor, one after the other, 36ms apart, 640ms each. The mark fades in after 620ms, while the last bars still rise.
+- Chart and table swap in place: the one that leaves fades in 140ms, the one that comes rises 6px in 440ms. The pill of the switch slides in 320ms.
 - "How this was counted" opens on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms) and closes in 320ms.
 - Hover effects only on devices that hover. With prefers-reduced-motion everything changes at once.`,
   },
@@ -531,12 +531,12 @@ The usual way is a grid of big cards with an emoji and two lines each, and a pre
 
 Motion:
 - What arrives eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1)). Nothing bounces.
-- The row makes its room on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms). The chips fade in with a 6px rise, one after the other, 40ms apart. Folding away takes 320ms and the chips go at once.
+- The row makes its room on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms). The chips fade in with a 6px rise, one after the other, 36ms apart. Folding away takes 320ms and the chips go at once.
 - A press answers at once: the chip dips to 97% of its size for as long as it is held.
 - The pressed chip drops onto the box's border and melts into it like a drop, the way Stop flows out of Send in a prompt box. It never goes inside the box. It all takes 240ms. A copy of it falls straight down, never sideways, gathering speed (cubic-bezier(0.5, 0, 0.75, 0)), and a neck joins it to the box's top edge just before it gets there. At 55% its bottom hits the border; then, on cubic-bezier(0.23, 1, 0.32, 1), it flattens into a line 2px thick and a quarter wider than the chip, lying right on the border's own line, and thins away into the border from 70%. The chip's grey is the border's grey, so the line becomes part of the border. Its words fade out in the first 30%.
 - It lands only on the straight part of the border, between the rounded corners (2px clear of each). A chip over a corner, the first or the last in the row, narrows as it falls so it never hangs past the curve, and its line stays on the straight part too. It moves sideways only when its own middle is over a corner.
 - The drop is an SVG filter over the copy and a stand-in for the top of the box in the box's own grey, 2px inside its edge so the box's fine edge stays in sight: a 3.2px blur, then an alpha matrix of 18 and -7 to sharpen the edge again, then the crisp shapes drawn back on top. Drops only join cleanly as solid shapes, so both are solid greys, the chip's see-through fill mixed with what is behind it, with no shadow.
-- The others and the "Try asking" line fade out with the press (120ms), and the box's empty line with them. The prompt goes into the box the moment the chip has gone in and fades in over 110ms, with the caret at its end. The chip's place in the row stays empty meanwhile, so the others do not jump.
+- The others and the "Try asking" line fade out with the press (140ms), and the box's empty line with them. The prompt goes into the box the moment the chip has gone in and fades in over 110ms, with the caret at its end. The chip's place in the row stays empty meanwhile, so the others do not jump.
 - The falling copy lives in a layer of its own over the whole page (fixed, above everything, no pointer events), so the folding row it leaves cannot cut it off. The filter runs only over the room round the chip and the top of the box, and only while it falls.
 - Hover effects only on devices that hover. With prefers-reduced-motion everything changes at once and nothing travels.`,
   },
@@ -551,7 +551,7 @@ Motion:
 The usual way is a spinner and "Working…" for twenty minutes, or a percent bar that makes its numbers up. Nobody knows what is done, how long is left, whether it is stuck, or whether closing the tab kills it. Answer those four things on one calm card.
 
 - One dark card with large round corners. At the top the name of the job in white ("Translating the help centre into German") and a quiet grey pill in the corner: "Running", and "Done" in green at the end.
-- Under the title one line that names the phase in hand ("Translating the articles"), in grey, with a soft band of light crossing the words while the agent works. When the phase changes, the old words leave upward and the new ones rise in. The line is a button: a small chevron after the words points down, is always there, and turns over while the phases are open. A press opens the phases, right under that line and above the bar.
+- Under the title one line that names the phase in hand ("Translating the articles"), in grey, with a soft band of light crossing the words while the agent works. When the phase changes, the old words go at once and the new ones type in. The line is a button: a small chevron after the words points down, is always there, and turns over while the phases are open. A press opens the phases, right under that line and above the bar.
 - Then one slim bar, 6px tall, cut into the phases of the run with 4px between them, each piece as wide as its share of the time. A finished piece is full white. The piece in hand fills from the left in a dimmer white and lights up when it is whole. The rest is a faint track. It is a reading, not a button: flat, no gradient, no shadow.
 - Under the bar, in grey: at the left where the phase in hand stands, in real numbers ("31 of 86 articles"), at the right how long still ("About 4 min left", and "Under a minute left" at the end). Round the estimate to minutes. Leave it out when it cannot be told.
 - Open, a quiet grey box with no border sits between the line and the bar and lists every phase in order, each with a small mark and its words in the tense of its state: a drawn check, grey words and the time it took for a finished one ("Read 86 articles", "1 min"), a pulsing dot and white words for the one in hand, a hollow ring and faint words for one still to come ("Check the links").
@@ -565,7 +565,7 @@ Motion:
 - The bar never jumps and never runs ahead of itself. Draw it from one number for the whole run that eases toward the real one (a fifth of the gap every 40ms), and give each piece its share of that number. So a piece is always whole before the next one starts, however far apart the readings come. Do not put a width transition on each piece: two pieces would then move at once.
 - The phases and the foot open on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms) and their words fade in after the room. Closing takes 320ms.
 - When the line under the title says something new, the old words go at once and the new ones type in, one letter after the other, in half a second at most.
-- A check draws itself in 420ms. A press answers at once: a key goes down 1px.
+- A check draws itself in 440ms. A press answers at once: a key gives 3%.
 - Hover effects only on devices that hover. With prefers-reduced-motion the band of light stands still and everything else changes at once.`,
   },
   'answer-actions': {
@@ -581,7 +581,7 @@ The usual way is six or seven small grey icons of the same weight, a tick that f
 - One row of icon buttons under the answer, left aligned, the first icon on the edge of the text above. Four buttons, in this order: copy, try again, thumbs up, thumbs down. Each is 28px with a 16px icon, faint grey, and turns white on a soft tint under the pointer. The row shows once the answer is whole, with a fade and a 6px rise.
 - Each button has a name, shown in one small label over it: "Copy", "Try again", "Good answer", "Bad answer". The label is near black with a solid grey edge, so it stands clear of the text behind it.
 - The label has two ways to appear. Cold: the pointer must rest on a button for 400ms, then the label rises in over it. Warm: once a label is showing, moving to another button shows its name at once, and the same label glides over to it (200ms) instead of fading out and in. The row stays warm for 300ms after the pointer leaves it, then the wait is back. With the keyboard the name shows at once. A finger gets no label.
-- A press is answered in the button itself. Copy: the copy icon swaps to a green check in the same place, and back after 1.5 seconds. The old icon shrinks to half and blurs out (200ms) while the new one grows from half and sharpens in (250ms), both on cubic-bezier(0.32, 0.72, 0, 1). No word is added and nothing in the row moves. The label over the button reads "Copied" meanwhile, and a screen reader hears it once. Nothing changes if the copy fails.
+- A press is answered in the button itself. Copy: the copy icon swaps to a green check in the same place, and back after 1.5 seconds. The old icon shrinks to half and blurs out (200ms) while the new one grows from half and sharpens in (200ms), both on cubic-bezier(0.32, 0.72, 0, 1). No word is added and nothing in the row moves. The label over the button reads "Copied" meanwhile, and a screen reader hears it once. Nothing changes if the copy fails.
 - Thumbs up: the thumb fills, and the word "Thanks" comes out beside it for a moment. The button makes room for the word and the buttons after it glide over. A second press takes the verdict back.
 - Thumbs down: the thumb fills and one quiet grey box with no border opens right under the row. It asks "What went wrong?" and offers the reasons as raised chips of the same weight (32px, radius 10), each a whole press: "Not correct", "Not what I asked", "Too long", "Something else". One press sends the reason, the box folds away, and the button says "Noted, thanks". No pop-up, no tick boxes, no second Send.
 - "Something else" turns the reasons into one line to type in, with a round send button that lights once there is text. Enter sends.
@@ -591,9 +591,9 @@ The usual way is six or seven small grey icons of the same weight, a tick that f
 
 Motion:
 - What arrives eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1)). Nothing bounces.
-- A word that a button says makes its room on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 380ms) and fades in 80ms later. It leaves faster.
+- A word that a button says makes its room on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms) and fades in 60ms later. It leaves faster.
 - The box under the row opens on the drawer curve in 440ms and closes in 320ms.
-- A press answers at once: the button dips to 94% of its size for as long as it is held.
+- A press answers at once: the button dips to 95% of its size for as long as it is held.
 - Hover effects only on devices that hover. With prefers-reduced-motion everything changes at once.`,
   },
   'streamed-answer': {
@@ -609,7 +609,7 @@ The usual way prints each piece the moment the network delivers it. The text com
 Pace:
 - The network delivers in bursts and gaps. Do not print pieces as they come. Hold what arrived and let it out as whole words at a steady rate: spread whatever is waiting over about 0.6 seconds, never slower than 9 words a second, never faster than 90. A burst is smoothed out and a short gap is not seen.
 - A word that is still growing waits until the space after it has arrived. Never show half a word.
-- Each word fades in over about 460ms. It does not move: moving words make a paragraph shake.
+- Each word fades in over about 440ms. It does not move: moving words make a paragraph shake.
 - While the page is hidden (another tab), put out everything that arrived at once.
 
 Formatting:
@@ -633,7 +633,7 @@ Endings:
 Motion:
 - What arrives eases out (cubic-bezier(0.23, 1, 0.32, 1)). Nothing bounces.
 - The line under an unfinished answer opens on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms) and its words fade in after the room.
-- The pill rises 8px and fades in over 380ms, and leaves in 140ms.
+- The pill rises 8px in 440ms and fades in over 200ms, and leaves in 140ms.
 - A press answers at once. Hover effects only on devices that hover.
 - With prefers-reduced-motion the words appear without a fade and the area follows without the smooth scroll.`,
   },
@@ -658,12 +658,12 @@ The usual way is a grey box with a function name ("inventory_check") and a block
 - On a row narrower than 400px (a phone, a side panel) the result drops under the words, "Try again" goes under the reason as a taller key, and the open box takes the full width. Size it by the width of the row, with a container query, not by the screen.
 
 Motion:
-- What arrives eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1), 300 to 440ms). Nothing bounces.
+- What arrives eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1), 320 to 440ms). Nothing bounces.
 - A new row fades in with a 6px rise. When the sentence changes, the old words go at once and the new ones type in, one letter after the other, in half a second at most, while the line eases to the new width so the chevron glides.
 - The light takes 1.5s for one turn round the tile and fades out in 320ms when the tool is back. The result rises in 5px, 80ms later.
 - The row opens on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms) and its words fade in after the room. Closing takes 320ms and the words go first.
 - A press answers at once: the row dips a little for as long as it is held. Hover effects only on devices that hover.
-- With prefers-reduced-motion the light and the band stand still and everything else changes at once.`,
+- With prefers-reduced-motion the light stands still, there is no band, and everything else changes at once.`,
   },
   'checklist-review': {
     folder: 'checklist-review',
@@ -680,21 +680,21 @@ An agent has checked a document against a list of rules. Every rule gets one of 
 - The grid: a row for each rule and four narrow columns at the right, one for each verdict. The columns are named once, at the top: a number in larger type (how many rules stand under it) over a small faint name ("Pass", "Fail", "Ask", "N/A"). The number for Fail is red and for Ask amber. Those are the only colours.
 - A row is one line: the name of the rule at the left, and its mark in the column of its verdict. The mark is a small ring with the verdict drawn in it: a check, an exclamation mark, a question mark, a dash. The three other places in the row hold a faint dot.
 - The agent's verdict is a hollow ring. A verdict a person changed is a filled disc, so what is yours shows.
-- Under the pointer, the row and the column light up together. The row gets a soft tint. A band of light runs down the column, tinted clearly red for Fail and amber for Ask and plain for the other two, and the column's name at the top turns full strength in its own colour. On a row, the lit column is the one of its verdict, so the mark reads without tracing the column up. On another place in the row, that column lights instead, and the band slides over. A row (its tint, its chevron and its column) and a place (its ring) light only once the pointer slows down on them (it moved under 6px in the last 70ms), so rows and places crossed on the way somewhere else (down the card, or down to the send key) neither blink nor make the band hop from column to column. Only a move of the hand counts: rows that shift under a still pointer (one opens, another closes) and focus moving into the note change nothing, a pointer off the grid for under 140ms keeps the light, and a row still waiting is dropped when the pointer leaves the grid. The keyboard lights a place at once. The band passes behind what an open row holds (its reason and its note), never across it.
+- Under the pointer, the row and the column light up together. The row gets a soft tint. A band of light runs down the column, tinted clearly red for Fail and amber for Ask and plain for the other two, and the column's name at the top turns full strength in its own colour. On a row, the lit column is the one of its verdict, so the mark reads without tracing the column up. On another place in the row, that column lights instead, and the band slides over. A row (its tint and its column) and a place (its ring) light only once the pointer slows down on them (it moved under 6px in the last 70ms), so rows and places crossed on the way somewhere else (down the card, or down to the send key) neither blink nor make the band hop from column to column. Only a move of the hand counts: rows that shift under a still pointer (one opens, another closes) and focus moving into the note change nothing, a pointer off the grid for under 140ms keeps the light, and a row still waiting is dropped when the pointer leaves the grid. The keyboard lights a place at once. The band passes behind what an open row holds (its reason and its note), never across it.
 - A small label rises over the place once it lights, after a short beat. It is near black with a solid grey edge, darker than the card, so it stands clear of the lit column behind it. On the mark it names the verdict ("Ask"). On an empty place it says what a press does ("Change to Fail"), and the dot becomes a ring.
 - A press on an empty place moves the mark there. A change to a fail or a question opens the row, on its note. A second press on a mark a person set takes the change back: the agent's verdict returns, hollow again, and the label over that mark says so ("Back to Pass").
 - A small chevron beside the name of the row says the row opens: it points down, is always there, and turns over while the row is open.
 - A press on the name opens the row. Inside, with one even inset on every side: one grey sentence that says why, with the place in the document in faint monospace at its end ("§9.1"), and for a fail or a question one quiet box that holds the label "Note to the supplier" and the text the agent drafted, which can be edited in place. Nothing is open at the start.
-- One button at the foot, white, never greyed out. It says what goes with the review: "Send with 2 notes", or "Send review" when there are none. After sending, everything on the card fades and a success state takes its place: an 80px circle with a soft green tint and a 24px check in it, 24px under it the title "Review sent" in 18px bold, and under that one grey line ("The supplier gets your 2 notes."). The card eases to its new, shorter height.
-- On a card narrower than 420px (a phone, a side panel) there is no room for four columns, and on a touch screen there is no pointer to hover with. There the counts become one strip across the top, each row says its own verdict at its end (a check for a pass, the word and the mark for the other three), and a press opens the row on four named keys, 40px tall: "Pass", "Fail", "Ask", "N/A", each led by the ring its verdict leaves on the row, in that verdict's colour (red for Fail, amber for Ask). The current key is tinted in its colour with its ring filled. Size it by the width of the card, with a container query, not by the screen.
+- One button at the foot, white, never greyed out. It says what goes with the review: "Send with 2 notes", or "Send review" when there are none. After sending, everything on the card fades and a success state takes its place: an 80px circle with a soft green tint and a 24px check in it, 24px under it the title "Review sent" in 18px semibold, and under that one grey line ("The supplier gets your 2 notes."). The card eases to its new, shorter height.
+- On a card narrower than 420px (a phone, a side panel) there is no room for four columns, and on a touch screen there is no pointer to hover with. On the narrow card the counts become one strip across the top and each row says its own verdict at its end (a check for a pass, the word and the mark for the other three); on both, a press opens the row on four named keys, 40px tall: "Pass", "Fail", "Ask", "N/A", each led by the ring its verdict leaves on the row, in that verdict's colour (red for Fail, amber for Ask). The current key is tinted in its colour with its ring filled. Size it by the width of the card, with a container query, not by the screen.
 - Keys 1 to 4 give the open rule its verdict. The up and down arrows open the rule above or below.
 
 Motion:
 - What arrives eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1)). Nothing bounces.
 - A row opens and closes on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 320 to 440ms) and its words fade.
-- The band of light slides between columns in 260ms. The label fades in with a 3px rise after 120ms and leaves at once.
+- The band of light slides between columns in 320ms. The label fades in with a 3px rise 40ms after its place lights and leaves at once.
 - A mark that moves fades in a touch small and settles. In the counts, only the digit that changed rolls.
-- Sent: the grid fades in 170ms, the card eases to the new height on the drawer curve, the circle sharpens in from an 8px blur (400ms) and the words rise in 60ms later.
+- Sent: the grid fades in 140ms, the card eases to the new height on the drawer curve, the circle sharpens in from an 8px blur (440ms) and the words rise in 60ms later.
 - A press answers at once. Hover effects only on devices that hover. With prefers-reduced-motion everything changes at once.`,
   },
   'plan-that-ticks-off': {
@@ -746,7 +746,7 @@ An agent has read a document into fields. Most are right. Checking all of them t
 - On a card narrower than 340px (a phone, a side panel) the label goes over its value, so both readings and a long value keep the whole width and nothing is cut short. Size it by the width of the card, with a container query, not by the screen.
 
 Motion, the part that matters here:
-- The value, the keys and the text field share one cell and fade into each other in place (out in 140ms, in over 260ms), so a row never jumps sideways.
+- The value, the keys and the text field share one cell and fade into each other in place (out in 140ms, in over 320ms), so a row never jumps sideways.
 - What arrives eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1)). Nothing bounces or runs past its place.
 - The reason folds away on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 320ms) after its words have faded.
 - The count in the pill swaps with a 6px slide and the pill eases to the new width.
@@ -763,9 +763,9 @@ Motion, the part that matters here:
 
 An agent takes a while. People think of the next thing before it is done, so the box keeps taking messages while the agent works.
 
-- One dark box with large round corners, lit a little from above, with a fine edge and a soft shadow. Under the pointer the box lifts a shade, its edge brightens a little and the placeholder turns a touch lighter. While the caret is in it the edge brightens fully. No glow.
+- One dark box with large round corners, lit a little from above, with a fine edge and a soft shadow. Under the pointer the box lifts a shade and its edge brightens a little. While the caret is in it the edge brightens fully. No glow.
 - The text grows the box as it is typed, up to six lines, then scrolls inside. Placeholder: "Ask, or say what to do". Enter sends, Shift and Enter makes a new line, and Enter that confirms a typed character (Japanese, Chinese) does neither.
-- Once there is something to send, the shortcut shows left of the send button: the word "Enter" in small faint text and a small return arrow after it, as an icon with no box round it, 10px from the button. It comes out from behind the button (half its size at first, 460ms on the ease-out curve) and goes back in when the box is empty again. It is a reading, not a button: no fill, no edge, no pointer. Hidden on touch screens.
+- Once there is something to send, the shortcut shows left of the send button: the word "Enter" in small faint text and a small return arrow after it, as an icon with no box round it, 10px from the button. It comes out from behind the button (half its size at first, 440ms on the ease-out curve) and goes back in when the box is empty again. It is a reading, not a button: no fill, no edge, no pointer. Hidden on touch screens.
 - Under the text, a row of round buttons: a plus at the left to attach a file, and Send at the right with an arrow up.
 - A button that is only an icon names itself in a small near-black label with a grey edge, after the pointer rests on it for 400ms, at once from the keyboard, never on a touch screen. At the box's edges the label lines up with the button's outer edge, so it never hangs out past the box.
 - Send is quiet grey while there is nothing to send, and a lit white key once there is text or a file. Pressed with nothing to send, it puts the caret in the box.
@@ -777,9 +777,9 @@ An agent takes a while. People think of the next thing before it is done, so the
 
 Motion, the part that matters here:
 - Typing is never animated: the box takes the height of its text at once.
-- What arrives eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1), 280 to 340ms). Nothing bounces or runs past its place.
+- What arrives eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1), 320ms). Nothing bounces or runs past its place.
 - A block that comes or goes (the files, the queue) first makes or gives back its room on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1)).
-- A press answers at once: a round button dips to 94% of its size for as long as it is held.
+- A press answers at once: a round button dips to 95% of its size for as long as it is held.
 - Hover tints only on devices that hover. With prefers-reduced-motion everything changes at once.`,
   },
   'agent-picker': {
@@ -792,13 +792,13 @@ Motion, the part that matters here:
 
 A person picks the model the agent runs on and how hard it works, without leaving the box. For big tasks they can also turn on sub-agents: the agent becomes a head that plans the task and checks the work, and hands parts of it to sub-agents, which can run on a different model from the head (for example one that reads more at once). Turning them on and picking their model is one choice, in one row. All of it sits behind one quiet key in the box's bottom row.
 
-- The key sits in the prompt box's bottom row, after the attach button: a ghost pill 32px tall, radius 16, padding 0 8px 0 11px, no fill at rest. It says the head's model (13.5px, weight 500, the main text colour), its effort after it in faint grey ("Kestrel 5.2 Medium"), and a small chevron (14px, soft grey). With sub-agents on it goes on: their mark (14px, soft grey) and their model ("Kestrel 5.2 Medium [mark] Heron 5.5 1M"). Under the pointer the key gets a white 7% fill and the chevron dips 1.5px. While the list is open the fill stays and the chevron turns over.
+- The key sits in the prompt box's bottom row, after the attach button: a ghost pill 32px tall, radius 14, padding 0 8px 0 11px, no fill at rest. It says the head's model (13.5px, weight 500, the main text colour), its effort after it in faint grey ("Kestrel 5.2 Medium"), and a small chevron (14px, soft grey). With sub-agents on it goes on: their mark (14px, soft grey) and their model ("Kestrel 5.2 Medium [mark] Heron 5.5 1M"). Under the pointer the key gets a white 7% fill and the chevron dips 1.5px. While the list is open the fill stays and the chevron turns over.
 - The list opens over the key, 10px above it, left edges lined up: 284px wide, padding 6px, radius 14, a raised grey (#212121) with a fine light edge and a deep soft shadow. At the top a faint 12px label, "Model".
-- One row per model, 36px and up, radius 9, padding-left 10px: its name (13.5px, 500) over one line of what it is good at (12.5px, soft grey, cut with an ellipsis). At the far end its number in faint grey, 1 to 9. The head's model carries a check in place of its number (15px, stroke 2.5, main text colour). One mark per row: never a number and a check together.
+- One row per model, 36px and up, radius 8, padding-left 10px: its name (13.5px, 500) over one line of what it is good at (12.5px, soft grey, cut with an ellipsis). At the far end its number in faint grey, 1 to 9. The head's model carries a check in place of its number (15px, stroke 2.5, main text colour). One mark per row: never a number and a check together.
 - Under a hairline (inset 10px), two rows of the same shape, each opening a list beside: a bare 18px mark with no tile behind it, lined up with the model names, then the setting's name, its value in soft grey at the right (never wrapping) and a chevron pointing right.
 - "Effort": a level mark, one bar per level rising in height (3px wide, rounded, from 6 to 18 of 24), lit white up to the picked level and dim (white 20%) above it, so "High" shows three of four bars. When the level changes, the bars light or dim one after another from the lowest, 36ms apart.
 - "Sub-agents": a filled mark of work flowing out to several places (never a face or a sparkle), soft grey while off and white while on. Its value is "Off" or the sub-agents' model.
-- The lists beside open 6px from the models, their foot level with the row that opened them: 236px wide, the same panel. At the top one soft line: "More effort is more thorough, but slower and uses more of your limit." or "The head plans and checks. Sub-agents do the parts." Then one row per choice: "Low", "Medium", "High", "Max" (a level can carry a small tag after its name, "Recommended": 11.5px, 500, white on white 8%, radius 6, 20px tall), or "Off" followed by every model. The picked choice has the check at the far end.
+- The lists beside open 6px from the models, their foot level with the row that opened them: 236px wide, the same panel. At the top one soft line: "More effort is more thorough, but slower and uses more of your limit." or "The head plans and checks. Sub-agents do the parts." Then one row per choice: "Low", "Medium", "High", "Max" (a level can carry a small tag after its name, "Recommended": 12px, 500, white on white 8%, radius 6, 20px tall), or "Off" followed by every model. The picked choice has the check at the far end.
 - A list beside takes the side with room inside the window or the nearest box that crops (a side panel, a card): right, else left, else over the models, inside the box.
 - Picking a model, a level or the sub-agents' model closes the lists. The new words rise 5px into the key and fade in; the key's width follows at once, and the send button at the far end never moves.
 - An answer written with sub-agents carries a faint 12.5px line over its words, "Kestrel 5.2 with 3 sub-agents", and while it works the line reads "3 sub-agents on Heron 5.5 1M are reading sources".
@@ -810,9 +810,9 @@ Keyboard and screen reader:
 - Under a mouse a list beside opens once the pointer rests on its row for 50ms, and closes once it rests on another row for 120ms, so a pointer crossing a row on its way into the open list keeps it.
 
 Motion, the part that matters here:
-- Each list grows from the corner nearest what opened it: scale 0.95 to 1 with a fade, 150ms on cubic-bezier(0.16, 1, 0.3, 1). It leaves the same way in 120ms on cubic-bezier(0.4, 0, 1, 1).
+- Each list grows from the corner nearest what opened it: scale 0.95 to 1 with a fade, 150ms on cubic-bezier(0.16, 1, 0.3, 1). It leaves the same way in 140ms on cubic-bezier(0.4, 0, 1, 1).
 - A row under the pointer gets a white 7% fill and its mark grows to 112%; a chevron pointing right moves 2px right.
-- A picked check draws itself, as a tick being made: 380ms on cubic-bezier(0.23, 1, 0.32, 1).
+- A picked check draws itself, as a tick being made: 440ms on cubic-bezier(0.23, 1, 0.32, 1).
 - A pressed row gives 1%, at once. Hover tints only on devices that hover. With prefers-reduced-motion everything changes at once.
 
 Never put a second mark on a row: its number or its check, not both.`,
@@ -829,7 +829,7 @@ An agent has changed several things, or is about to. The panel shows each change
 
 - A panel that slides in from the right and floats: 12px from the top, right and bottom of the window, 90% wide up to 512px, corners of 12px, a deep soft shadow. Under 640px it fills the screen with square corners. Behind it the page is dimmed with black at 70%.
 - Escape, a cross in the top right corner (16px in, level with the title: a bare 28px button with a 16px icon, named "Close" beside it under the pointer) or a press on the dimmed page closes it. The keyboard focus goes into the panel when it opens, stays inside while it is open, and goes back to the button that opened it.
-- Head: a bold 18px title ("What changed") and under it in grey how many changes and the total in small monospace ("5 changes  +8 −4"). A hairline under the head.
+- Head: a semibold 18px title ("What changed") and under it in grey how many changes and the total in small monospace ("5 changes  +8 −4"). A hairline under the head.
 - Body, scrolling: one block for each change. In the block: what was wrong in one line, the file under it in small faint monospace, and at the right what this change added and took out ("+1 −1").
 - Under that, the lines in a grey box with no edge, in 12px monospace: only the lines that changed, with a line of what is around them. A sign column at the left shows "−" and "+". The old line has a faint red wash and light grey text, the new one a faint green wash and white text. Inside each, the exact words that differ have a stronger wash of the same colour, with white words on it. Every word and sign on a wash stands at 7 to 1 or more.
 - A long change shows its first lines and, under the box, "Show 3 more lines" as a small text button (26px, grey words that turn white on a soft tint under the pointer), which opens the rest.
@@ -838,11 +838,11 @@ An agent has changed several things, or is about to. The panel shows each change
 - The same panel serves before the fixes: title "What it would change", each block has a quiet box to tick instead of Undo (soft grey with a white check, hollow when unticked), and the key at the foot is a lit white key that counts, "Fix 4". With nothing ticked it reads "Pick what to fix" and a press lights the boxes once.
 
 Motion, the part that matters here:
-- The panel comes in over 400ms on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1)) from fully off to the right, fading in. It leaves in 250ms, ease-in, moving 40% of its width and shrinking to 98% as it fades.
+- The panel comes in over 440ms on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1)) from fully off to the right, fading in. It leaves in 200ms, ease-in, moving 40% of its width and shrinking to 98% as it fades.
 - The dim fades in over 150ms and out over 150ms.
-- The blocks rise in one after the other once the panel is in, 50ms apart.
+- The blocks rise in one after the other from 160ms into the panel's slide, 50ms apart.
 - When a count changes ("Fix 5" to "Fix 4", "2 of 5" to "3 of 5", the totals in the head) only the digit rolls, like a counter. The words stay put.
-- A press answers at once: a key gives 3%, an arrow key dips to 94%. Hover tints only on devices that hover, and a white key dims under the pointer.
+- A press answers at once: a key gives 3%, an arrow key dips to 95%. Hover tints only on devices that hover, and a white key dims under the pointer.
 - With prefers-reduced-motion everything changes at once.`,
   },
   'review-findings': {
@@ -855,9 +855,9 @@ Motion, the part that matters here:
 
 An agent has reviewed some work and found several things it can fix itself. The card lists them like tasks, lets the person choose, and then shows the fixes going in one by one. It sits in the chat, under a line from the agent.
 
-- One dark card. Title "Code review" with a small number beside it: a 22px badge (radius 7, white at 10%, 12px semibold) that counts the findings still open. It follows the list, rolls down one digit at a time as the fixes land, and leaves at none.
+- One dark card. Title "Code review" with a small number beside it: a 22px badge (radius 8, white at 10%, 12px semibold) that counts the findings still open. It follows the list, rolls down one digit at a time as the fixes land, and leaves at none.
 - The corner is empty until the fixes start. Then a quiet pill says how far they are: "Fixing 2 of 5", then "5 fixed" in green.
-- One row for each finding, worst first: a mark at the left, what is wrong in one line of white text, and under it the file in small faint monospace. No group headings, and no cut-off text: a long line wraps.
+- One row for each finding, worst first: a mark at the left, what is wrong in one line of white text, and under it the file in small faint monospace. No group headings, and no cut-off finding: a long line wraps.
 - At the end of the row, level with the finding and just before the chevron, one word says how bad it is, colour coded and nothing else: "Critical" in red (#ff8a7e), "Bug" in amber (#f5b544), "Nit" in the text colour. 12.5px semibold. No icon, no pill, no dot.
 - A small chevron pointing down at the right of a row opens one or two grey sentences under it: what is wrong and what the fix does. Open, it points up. It is a bare 24px button named "Details" beside it under the pointer.
 - Before the fixes start, the mark is a box to tick. Every finding starts ticked: a small soft grey box with a white check that draws itself, quiet enough that the findings stay the loudest thing in the row. A press on the row unticks it: the box goes hollow and the line goes grey.
@@ -870,10 +870,10 @@ An agent has reviewed some work and found several things it can fix itself. The 
 - Once the fixes have started, a press on a row opens its detail, because there is nothing left to tick.
 
 Motion, the part that matters here:
-- The box turns into the ring by its corner radius (340ms, cubic-bezier(0.23, 1, 0.32, 1)) while it shrinks to 78%. Checks draw themselves along their path. The strike through a fixed line is 1px and draws from left to right in 480ms, a beat after the check.
-- Keys change width by flex-grow on the same curve (460ms); the one that leaves also fades in 160ms. When a key or the pill changes to another text, the old one leaves with a 6px slide and the box eases to the new width. When only a number in it changes ("Fix all 5" to "Fix 4", "Fixing 2 of 5" to "Fixing 3 of 5", the number beside the title), the words stay put: the digit alone rolls like a counter, in from above when the number falls, and a word that goes ("all") closes its own width.
+- The box turns into the ring by its corner radius (320ms, cubic-bezier(0.23, 1, 0.32, 1)) while it shrinks to 87.5%. Checks draw themselves along their path. The strike through a fixed line is 1px and draws from left to right in 480ms, a beat after the check.
+- Keys change width by flex-grow on the same curve (440ms); the one that leaves also fades in 140ms. When a key or the pill changes to another text, the old one leaves with a 6px slide and the box eases to the new width. When only a number in it changes ("Fix all 5" to "Fix 4", "Fixing 2 of 5" to "Fixing 3 of 5", the number beside the title), the words stay put: the digit alone rolls like a counter, in from above when the number falls, and a word that goes ("all") closes its own width.
 - A row that folds away, a detail that opens and the line about what was left out all move on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1)).
-- Rows come in one after the other when the card arrives, 40ms apart, and the keys come in after the last row. The agent's line above the card is typed out first, with a caret.
+- Rows come in one after the other when the card arrives, 36ms apart, and the keys come in after the last row. The agent's line above the card is typed out first, with a caret.
 - A press answers at once: the key gives 3%, the box dips to 90%. Nothing bounces or runs past its place.
 - Every state change is a transition, so it can turn round mid-way. Hover tints only on devices that hover. With prefers-reduced-motion everything changes at once.`,
   },
@@ -891,7 +891,7 @@ An agent runs the same few steps over many items, and a person keeps an eye on s
 - Four rows, split by fine lines. Each row: the run's name at the left ("Halden Freight", 14px, 500), and under it one grey line on where it stands ("Matching 9 payments", "Done in 2 min"). A name or line too long for its room ends in "…", and the whole text shows on hover; only the line of a run that waits for a person goes on to a second line instead, so its amount is never cut.
 - At the right of each row, its steps as a chain of five 18px marks joined by short 8px lines: Fetch invoices, Match payments, Approve, Pay, Send receipts. The chains line up in one column down the card, so the eye reads down the list, not across each row.
 - One mark for each state: not started is a faint ring; running, a white arc that turns; waits for you, an amber disc with a pause sign; done, a soft white disc with a tick; failed, a soft red disc with a warning mark (!); skipped, a ring with a short dash. The line that joins two marks lights up once the run has passed the first. A run whose failed step is being tried again counts as running, not failed.
-- Amber is kept for the one step a person must do: only the pause mark is amber. The run's line stays grey ("Waits for your approval · €4,200"). Under it, two small raised keys side by side at the same weight (28px tall, radius 9, 13px words, 8px apart): "Approve" and "Decline". A screen reader hears each with its run: "Approve: Halden Freight".
+- Amber is kept for the one step a person must do: only the pause mark is amber. The run's line stays grey ("Waits for your approval · €4,200"). Under it, two small raised keys side by side at the same weight (28px tall, radius 8, 13px words, 8px apart): "Approve" and "Decline". A screen reader hears each with its run: "Approve: Halden Freight".
 - Approved, the keys fold away and the run goes on: the Approve mark becomes a tick, Pay starts to turn. Declined, the Approve mark becomes the skipped ring labelled "Declined by you", Pay and Send receipts stay not started, and the line says "Declined, nothing paid".
 - A double click, Enter pressed twice or a held key answers once: any press within 400ms of the last one is ignored, on whichever run's key it lands, so a second Enter can never answer the next run too. The pill then says to a screen reader what was done, as a sentence before its count: "Halden Freight declined."
 - Pointing at a mark shows its step and state in a small dark label over it ("Approve · Waits for you", "Approve · Not needed, under €1,000"). The label is centred on its mark unless that would carry it past the card's edge; then it lines up 16px inside the edge. A label wider than the card less 32px wraps.
@@ -899,10 +899,10 @@ An agent runs the same few steps over many items, and a person keeps an eye on s
 - Narrow card: under 340px of room the marks keep to the name's row and the line runs under both. Under 300px the name takes the whole row, the marks go under it (still one column down the list), and the keys stand one over the other, full width.
 
 Motion:
-- A mark that changes draws itself in: it grows from 60% in 300ms on a curve that is quick off the mark and lands softly (cubic-bezier(0.23, 1, 0.32, 1)), and its tick or warning mark draws on as a stroke in 320ms, 120ms later. A failed mark gives one small shake (2px, 400ms). A mark that waits for you starts a brighter amber (45%) and settles to its 17% fill in 900ms, once, then holds still; no halo. Marks already there when the card appears just sit.
+- A mark that changes draws itself in: it grows from 60% in 320ms on a curve that is quick off the mark and lands softly (cubic-bezier(0.23, 1, 0.32, 1)), and its tick or warning mark draws on as a stroke in 320ms, 120ms later. A failed mark gives one small shake (2px, 440ms). A mark that waits for you starts a brighter amber (45%) and settles to its 17% fill in 900ms, once, then holds still; no halo. Marks already there when the card appears just sit.
 - When a run's line says something new, the old words go at once and the new ones type in, one letter after the other, in half a second at most.
-- The rows rise 6px into place one after the other, 36ms apart, when the card appears. When the corner's words change, the new ones rise 6px in 340ms after a 60ms wait.
-- The keys make their own room under the line on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms), so the rows below move down, and rise 6px into it: a 320ms fade and a 440ms rise, both after a 70ms wait. Leaving, they fade in 140ms and the room closes in 320ms.
+- The rows rise 6px into place one after the other, 36ms apart, when the card appears. When the corner's words change, the new ones rise 6px in 320ms after a 60ms wait.
+- The keys make their own room under the line on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms), so the rows below move down, and rise 6px into it: a 320ms fade and a 440ms rise, both after an 80ms wait. Leaving, they fade in 140ms and the room closes in 320ms.
 - A press answers at once: the key shrinks to 97%. Labels over the marks wait 400ms under a mouse, then the next one shows at once until the pointer has been away for 300ms, and never show under a finger.
 - With prefers-reduced-motion everything changes at once.
 
@@ -933,12 +933,12 @@ An agent reaches something it may not do alone and hands the job to a person. It
 
 Motion:
 - Handed over, the dot sets off from the agent and travels to the person's end in 900ms on an ease that starts and lands gently (cubic-bezier(0.65, 0, 0.35, 1)), then waits there in amber. Handed back, it travels home the same way.
-- The side that holds the job brightens and the other dims in 300ms.
-- Keys change width by flex-grow on one curve (cubic-bezier(0.23, 1, 0.32, 1), 460ms); the one that leaves also fades in 160ms. A key's new words rise 6px into place in 340ms; the old ones go at once. A key whose words need a second line opens to it at an even pace over 460ms, never in one frame.
+- The side that holds the job brightens and the other dims in 320ms.
+- Keys change width by flex-grow on one curve (cubic-bezier(0.23, 1, 0.32, 1), 440ms); the one that leaves also fades in 140ms. A key's new words rise 6px into place in 320ms; the old ones go at once. A key whose words need a second line opens to it at an even pace over 440ms, never in one frame.
 - Each block that comes or goes (the keys, the line) first makes its own room on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms), then rises 6px into it. Leaving, it fades in 140ms and the room closes after.
 - The line under the packet types its words in, one letter after the other, in half a second at most, and a soft band of light crosses it while the agent works.
-- Done, the title, the packet and the line fold away while the one-line summary opens in their place, so the card shrinks into it. Its disc grows in from 60% and the tick draws itself in as a stroke. The details open and close on the same drawer curve, and the chevron turns over in 340ms.
-- Dismissed, the card fades and lifts 4px in 220ms (cubic-bezier(0.4, 0, 1, 1)), then leaves the page.
+- Done, the title, the packet and the line fold away while the one-line summary opens in their place, so the card shrinks into it. Its disc grows in from 60% and the tick draws itself in as a stroke. The details open and close on the same drawer curve, and the chevron turns over in 320ms.
+- Dismissed, the card fades and lifts 4px in 200ms (cubic-bezier(0.4, 0, 1, 1)), then leaves the page.
 - The icon buttons name themselves beside them after a rest of 400ms under a mouse, at once from the keyboard, never under a finger.
 - A press answers at once: the key gives 3%. With prefers-reduced-motion everything changes at once.
 
@@ -957,13 +957,13 @@ A person sets what an agent may do on its own, tool by tool. Each tool is Allow,
 - One dark card. Title "What the agent may do", and a quiet pill in the corner that counts what the agent may do alone ("2 of 6 allowed"). While the agent waits for an answer the pill turns amber and reads "Asking you". Amber is the one accent, kept for that.
 - The tools in three groups, each under a small grey name: Look things up (Search the web, Read orders), Change things (Edit an order, Issue a refund), Talk to people (Email a customer, Post in team chat).
 - Each row: a small icon on a soft rounded square, the tool's name, a grey line on its reach under it ("Up to €500", "#support channel"), and at the right a three-way switch: Allow, Ask, Off. The switch is a sunk track with one raised piece that slides under the level in force. A tool that is off has its icon go grey.
-- The request opens at the top, under the title, in a grey box with no border. It starts like the tool's own row: the tool's icon on its rounded square and what the agent wants in a few words ("Email Anna Keller"). Under that, the thing itself in grey (the email's first lines) in a sunk, slightly darker field. No label or dot over it: the amber pill already says the agent is asking.
+- The request opens at the top, under the title, in a grey box with no border. It starts like the tool's own row: the tool's icon, bare with no square behind it, and what the agent wants in a few words ("Email Anna Keller"). Under that, the thing itself in grey (the email's first lines) in a sunk, slightly darker field. No label or dot over it: the amber pill already says the agent is asking.
 - Three answers in one row: "Deny" as a quiet text button at the left, and at the right two small raised keys, "Always allow" (dark) and "Allow once" (light, the safe pick).
 - Always allow: the request folds away, the email row's switch slides from Ask to Allow, the row lights up softly for a moment, and the pill counts one more ("3 of 6 allowed"). Allow once and Deny only fold the request away; nothing in the panel changes.
 
 Motion:
 - The request makes its own room on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms), then rises 6px into it. Leaving, it fades in 140ms and the room closes after in 320ms.
-- The switch's raised piece slides in 340ms on a curve that is quick off the mark and lands softly (cubic-bezier(0.23, 1, 0.32, 1)). It moves its own width plus the gap, so it lands exactly under the next word.
+- The switch's raised piece slides in 320ms on a curve that is quick off the mark and lands softly (cubic-bezier(0.23, 1, 0.32, 1)). It moves its own width plus the gap, so it lands exactly under the next word.
 - A row changed by Always allow lights up in 200ms and fades back over 900ms.
 - The corner's words rise 6px when they change.
 - A press answers at once: a key gives 3%, the switch's words and the text button give 3%. Hover tints only on devices that hover. With prefers-reduced-motion everything changes at once.`,
@@ -988,10 +988,10 @@ A person sets how sure an agent must be before it acts alone. Below that line th
 - The fader is a slider for the keys too: arrows move 1%, Page Up and Down 5%, Home and End to the ends. A screen reader hears the value and the three counts.
 
 Motion, the part that makes it:
-- On arrival every column grows from the floor, one dot on top of the other: each dot comes in at its place from 30% size in 260ms, 42ms after the one under it, all columns at the same pace. No sweep from left to right.
+- On arrival every column grows from the floor, one dot on top of the other: each dot comes in at its place from 30% size in 320ms, 36ms after the one under it, all columns at the same pace. No sweep from left to right.
 - Dragging, the cap, the line, the lit slot and the lit ticks sit under the pointer with no delay; only the first 110ms eases to the pointer. Every dot that crosses the line changes colour at once.
 - A click or a key glides the cap and the line there in 420ms on a curve that is quick off the mark and lands softly (cubic-bezier(0.23, 1, 0.32, 1)), and the dots that change side turn in a ripple that climbs each column, 12ms a row.
-- Each count rolls like a mechanical counter: every digit is a window on a strip of 0 to 9 that turns through the digits between, in 520ms (220ms while dragging).
+- Each count rolls like a mechanical counter: every digit is a window on a strip of 0 to 9 that turns through the digits between, in 520ms (200ms while dragging).
 - With prefers-reduced-motion everything changes at once.`,
   },
   'connect-a-source': {
@@ -1014,8 +1014,8 @@ Motion, the part that makes it:
 
 Motion:
 - What arrives eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1)). Nothing bounces.
-- A key's new words rise 6px into place in 340ms and the key eases to its new width; the old words go at once.
-- The line under a name hands over like a skeleton reveal: both layers fade across each other in place in 250ms ease-in-out, the one leaving going 2px soft. Nothing slides.
+- A key's new words rise 6px into place in 320ms and the key eases to its new width; the old words go at once.
+- The line under a name hands over like a skeleton reveal: both layers fade across each other in place in 200ms ease-in-out, the one leaving going 2px soft. Nothing slides.
 - The skeleton is a 12px round bar with a slow light through it (a 25/50/75 gradient at 200% width, 2.4s).
 - Boxes and the third line make their own room on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms), then rise 6px into it; leaving, they fade in 140ms and the room closes after in 320ms.
 - The agent's words type in one letter after another, in half a second at most, while a soft band of light crosses them.
@@ -1048,8 +1048,8 @@ Motion:
 
 Motion:
 - What arrives eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1)). Nothing bounces.
-- The pressed key takes the row in 420ms on that curve; the other fades in 160ms as its room closes. The box then opens under the key's place on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms) and its rows rise 6px into it.
-- Skeleton to words, and any line that changes in place: both layers fade across each other in 250ms ease-in-out, the one leaving going 2px soft. Nothing slides. The skeleton is a 12px round bar with a slow light through it (a 25/50/75 gradient at 200% width, 2.4s).
+- The pressed key takes the row in 440ms on that curve; the other fades in 140ms as its room closes. The box then opens under the key's place on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms) and its rows rise 6px into it.
+- Skeleton to words, and any line that changes in place: both layers fade across each other in 200ms ease-in-out, the one leaving going 2px soft. Nothing slides. The skeleton is a 12px round bar with a slow light through it (a 25/50/75 gradient at 200% width, 2.4s).
 - The agent's words type in one letter after another, in half a second at most. The person's messages and the user's replies rise 6px in.
 - The pill's digits roll the way the whole number went: 9 to 10 comes in from below, though its last digit falls.
 - Hover tints only on devices that hover. A press answers at once: a key gives 3%. With prefers-reduced-motion everything changes at once.
@@ -1074,13 +1074,13 @@ Never let one press of the key undo what it just did.`,
 - Nothing found: a search icon in a soft circle, "No strategy doc found", and two equal keys, "Point me to it" and "Skip for now", led by a search icon and a skip icon. "Point me to it" takes the row and opens into a search field in its place, with a cross to close it and up to three docs under it; picking one brings it in and asks "Keep it in sync?". "Skip for now" folds to "Strategy, skipped for now".
 - While the agent reads a doc that has just come in, a skeleton holds the place of its why line, its quote and its age. It is exactly as tall as the words: lay them out unseen under it, one bar for each full line and a shorter one on the last, so nothing moves when they come.
 - No greyed-out buttons anywhere: a key turns into the next thing it can do.
-- On a card narrower than 340px the tiles get smaller and long lines break instead of being cut. Size it with a container query on the card, not by the screen.
+- On a card narrower than 340px the quoted words get smaller and long lines break instead of being cut. Size it with a container query on the card, not by the screen.
 
 Motion:
 - What arrives eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1)). Nothing bounces.
-- The pressed key takes the row in 420ms on that curve; the other fades in 160ms as its room closes. The box then opens under the key's place on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms) and its rows rise 6px into it.
-- A settled finding's card closes in 320ms on the drawer curve while its line opens in 440ms, so the card seems to fold into the line. The next finding rises 6px and fades in, in 460ms.
-- Skeleton to words: both layers fade across each other in place in 250ms ease-in-out, the one leaving going 2px soft. Nothing slides. The skeleton is a 12px round bar with a slow light through it (a 25/50/75 gradient at 200% width, 2.4s).
+- The pressed key takes the row in 440ms on that curve; the other fades in 140ms as its room closes. The box then opens under the key's place on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms) and its rows rise 6px into it.
+- A settled finding's card closes in 320ms on the drawer curve while its line opens in 440ms, so the card seems to fold into the line. The next finding rises 6px and fades in, in 440ms.
+- Skeleton to words: both layers fade across each other in place in 200ms ease-in-out, the one leaving going 2px soft. Nothing slides. The skeleton is a 12px round bar with a slow light through it (a 25/50/75 gradient at 200% width, 2.4s).
 - The agent's words type in one letter after another, in half a second at most.
 - Hover tints only on devices that hover. A press answers at once: a key gives 3%, a row shrinks to 0.99. With prefers-reduced-motion everything changes at once.`,
   },
@@ -1108,9 +1108,9 @@ Motion:
 Motion:
 - What arrives eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1)). Nothing bounces.
 - Lists, lines and the foot make their own room on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms), then rise 6px into it; leaving, they fade in 140ms and the room closes after in 320ms. The card folding down to "All caught up" is the same fold.
-- Skeleton to words, and any word that changes in place (a tier's name, Undo to Redo): both layers fade across each other in 250ms ease-in-out, the one leaving going 2px soft. Nothing slides. The skeleton is a 12px round bar with a slow light through it (a 25/50/75 gradient at 200% width, 2.4s).
+- Skeleton to words, and any word that changes in place (a tier's name, Undo to Redo): both layers fade across each other in 200ms ease-in-out, the one leaving going 2px soft, the one coming sharpening from 2px. Nothing slides. The skeleton is a 12px round bar with a slow light through it (a 25/50/75 gradient at 200% width, 2.4s).
 - A count rolls: only the digit that changes moves, in from below when it rises and from above when it falls.
-- The pressed answer takes the row in 420ms; the pair folds 380ms later.
+- The pressed answer takes the row in 440ms; the pair folds a second after the press.
 - The agent's words type in one letter after another, in half a second at most.
 - Hover tints only on devices that hover. A press answers at once: a key gives 3%, a row shrinks to 0.99. With prefers-reduced-motion everything changes at once.`,
   },
@@ -1142,7 +1142,7 @@ An agent works through a batch, one item at a time. A stop that cuts it off mid-
 
 Motion, the part that matters here:
 - A cell's fill moves at an even speed between two reports of progress (200ms, linear), so it glides instead of stepping. A drained cell empties the way it filled.
-- Keys change width by flex-grow on one curve (cubic-bezier(0.23, 1, 0.32, 1), 460ms); the one that leaves also fades in 160ms. Text on a key swaps with a 6px slide while the key's label eases to its new width.
+- Keys change width by flex-grow on one curve (cubic-bezier(0.23, 1, 0.32, 1), 440ms); the one that leaves also fades in 140ms. Text on a key swaps with a 6px slide while the key's label eases to its new width.
 - When the line under the cells says something new, the old words go at once and the new ones type in, one letter after the other, in half a second at most.
 - Each block that comes or goes (the promise line, the keys) first makes its own room on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms), then rises 6px into it. Leaving, it fades in 140ms and the room closes after.
 - A press answers at once: the key shrinks to 0.97 and its shadow closes up. Nothing bounces or runs past its place.
@@ -1163,7 +1163,7 @@ Before an agent changes hundreds of records, it rehearses on the real data and s
 - One dark card. Title "Dry run", and in the corner a quiet pill that reads "Rehearsing", then "Nothing changed yet", then "Running for real", then "Done" in green. Under the title, in grey, what the agent was asked to do ("Archive tickets older than 90 days").
 - One large number is the centre of the card. While the agent rehearses it counts up from 0, fast at first and slow at the end, over shimmering words ("Checking tickets"). Then the words become "tickets would be archived".
 - From the moment the number starts to count, a grey box with no border sits under it with a skeleton of the records: bars where the words will be, row for row, with a slow light passing through them (2.4s). Only the records get a skeleton, nothing else.
-- When the rehearsal ends, the skeleton and the records cross-fade in place: 250ms, ease-in-out, the layer on its way out going 2px soft as it fades. Nothing slides: every word appears exactly where its bar was. Both layers share one cell, so the box does not change size. The amber line and the buttons open after that.
+- When the rehearsal ends, the skeleton and the records cross-fade in place: 200ms, ease-in-out, the layer on its way out going 2px soft as it fades. Nothing slides: every word appears exactly where its bar was. Both layers share one cell, so the box does not change size. The amber line and the buttons open with it.
 - The box holds two real records, each with its name, its state now in grey, a small arrow icon, and the state it would get in white. A third row in faint text says how many more there are ("and 1,199 more"). Never more than two records.
 - One amber line in a tinted box says what the run would leave alone and why ("3 more got a reply this week. They would be left alone.").
 - Two buttons side by side with exactly the same weight and width: "Run for real" and "Cancel". They are raised keys: a soft gradient lit from above, a fine light edge on top, a short soft shadow. Pressed, a key gives 3% and its shadow closes up.
@@ -1195,14 +1195,14 @@ Requests scattered over chats and emails get approved without being read. One pi
 - A decision lifts the front card off the pile (up 24px, a little smaller, fading) while every card behind moves up one place and the new front card gets its words. The count drops, the new number falling in from above.
 - No swipe to decide. A risky action should take a deliberate click.
 - "Show all" spreads the stack into a list, every card with its own buttons, so they can be decided in any order. The same button, now "Stack", gathers them again.
-- After the first decision a quiet line opens under the pile: "Approved Refund €1,240.00 to Northwind Ltd" with "Undo" at the right as a small raised key (28px, radius 9) with an undo icon. Undo puts the card back the way it left. Offer it only for as long as the action can really be taken back.
+- After the first decision a quiet line opens under the pile: "Approved Refund €1,240.00 to Northwind Ltd" with "Undo" at the right as a small raised key (28px, radius 8) with an undo icon. Undo puts the card back the way it left. Offer it only for as long as the action can really be taken back.
 - With nothing left, the pile's room shows a green check that draws itself, "All clear" and "Nothing waits for you".
 - After a decision the keyboard focus moves to the same button on the next card.
 
 Motion, the part that matters here:
 - Every card's place comes from one number, how many still wait before it, so the stack, the list and a decision are all the same transition and can turn round mid-way.
-- What arrives or settles eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1), about 460ms). Nothing bounces or runs past its place.
-- What leaves is shorter (220 to 300ms).
+- What arrives or settles eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1), about 440ms). Nothing bounces or runs past its place.
+- What leaves is shorter (200 to 320ms).
 - The height of the pile follows a drawer curve (cubic-bezier(0.32, 0.72, 0, 1)).
 - Hover tints only on devices that hover. With prefers-reduced-motion everything changes at once.`,
   },
@@ -1228,11 +1228,11 @@ A wait with nothing on screen looks broken. A wait that says what is happening l
 - Done, the words become "Thought for 7s", the seconds close up into them, and the answer starts under the line. The trail stays one click away.
 
 Motion, the part that matters here:
-- Everything that arrives eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1), 300 to 440ms). Nothing bounces or runs past its place.
-- What leaves is faster than what arrives (about 170ms).
+- Everything that arrives eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1), 320 to 440ms). Nothing bounces or runs past its place.
+- What leaves is faster than what arrives (about 140ms).
 - Text moves 6px and fades. No blur, no scale on text.
-- The trail opens on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms) and its rows come in one after the other, 32ms apart. Closing takes 320ms and the rows go at once.
-- A press answers at once: the line dips to 98% of its size for as long as it is held.
+- The trail opens on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms) and its rows come in one after the other, 36ms apart. Closing takes 320ms and the rows go at once.
+- A press answers at once: the line dips to 99% of its size for as long as it is held.
 - Hover tints only on devices that hover. Every state change is a transition, so a second click mid-way turns it round instead of restarting.
 - With prefers-reduced-motion the band of light and the wave stand still and everything else changes at once.`,
   },
@@ -1250,7 +1250,7 @@ A person who sees the agent's answer first tends to go along with it. So ask for
 - Under it one quiet grey box with no border that holds everything to decide by, each fact with its name: "Customer" Anna Keller, "Amount" €48.00, "Bought" 41 days ago, and last the rule, "Policy" Refunds within 30 days, next to the fact it judges. Names in grey in one column, values in white in the next, so the values line up. No facts strung on one line with dots between them.
 - "Your call", in white and semibold so it reads as a heading and not as one more fact: two or three buttons side by side with exactly the same weight and width. None is the primary one.
 - Before the person picks, the card shows nothing of the agent: no label, no placeholder, no hint of how long its answer is. In a real product the answer is held back on the server until the person decides.
-- Once the person picks: their button turns solid with a check and grows over the whole row, and the other choices fold away under it. Room opens under it and "Agent's call" rises in: its pick in bold, "High confidence" at the right, and one or two sentences of why.
+- Once the person picks: their button turns solid with a check and grows over the whole row, and the other choices fold away under it. Room opens under it and "Agent's call" rises in: its pick in semibold, "High confidence" at the right, and one or two sentences of why.
 - Same call: keep it quiet. The agent's pick is not written out again. "Same as yours" in green stands at the right of "Agent's call", only the reason shows under it, and one row says what was done ("Refund sent"), with no second line.
 - Different call: an amber box opens. "You differ", then "You said Decline. It says Refund.", then two equal buttons: "Keep Decline" and "Switch to Refund". After that answer the box folds into a row that records whose call stood ("Declined", "Your call, against the agent's. Logged for review.").
 
@@ -1359,7 +1359,7 @@ The agent has just done something on its own. The bar says so and gives the pers
 - The words say what was done in the past tense ("Refund sent to Anna Keller") and the one detail that matters ("€48.00 to Visa ending 4421").
 - The dial is a ring that drains over ten seconds with the seconds left in its middle.
 - The clock stops while a mouse pointer or the keyboard focus is on the bar. A tap on a phone does not stop it.
-- "Undo" is the only button: a small raised key (28px, radius 9) with an undo icon. Pressing it swaps the words to "Refund undone" and "Nothing left the account", the dial to an undo icon, and the key to "Redo" with a redo icon, which opens a new window.
+- "Undo" is the only button: a small raised key (28px, radius 8) with an undo icon. Pressing it swaps the words to "Refund undone" and "Nothing left the account", the dial to an undo icon, and the key to "Redo" with a redo icon, which opens a new window.
 - When the window runs out, the dial becomes a green check, the second line reads "Can no longer be undone", and the button's column closes so the words take the room. Never leave an Undo button that no longer works.
 
 ${MOTION}`,
@@ -1387,7 +1387,7 @@ Never show more than three rows.
 
 A second place for the same question, for a long run whose chat would push it out of view: on top of the prompt box.
 
-- The question and the prompt box are one surface (radius 22, the box's own fill and edge). Inside it the question draws no card: the question in 15px weight 500, the two choices under it, a hairline inset 16px and as close to the last choice as the line between the two, then the box's text field. The surface takes the box's focus ring.
+- The question and the prompt box are one surface (radius 20, the box's own fill and edge). Inside it the question draws no card: the question in 15px weight 500, the two choices under it, a hairline inset 16px and as close to the last choice as the line between the two, then the box's text field. The surface takes the box's focus ring.
 - When the agent asks, the room over the field opens in 440ms on a drawer curve, cubic-bezier(0.32, 0.72, 0, 1), and the question fades in at once, not typed. The chat above gives up the height and keeps its last line in view.
 - There is no third row: the field is it. Its placeholder says "Or type another name", and what is sent while the question waits is the answer. It is in the chat at once, so the room closes in the same moment and the question stands above it as the agent's own line. A name nobody has gets one line back in the chat ("No one here is called “zed”. Who should get it?"), and the room stays closed.
 - It never takes the focus when it arrives. A screen reader is told the question.
@@ -1421,9 +1421,9 @@ An agent runs several steps in a row and one of them breaks. Starting the whole 
 - Narrow: under 300px of room inside the card the two keys stand one over another, full width, white key first. No key label is ever cut: a long label wraps inside its key. A long step label wraps and its time keeps its room.
 
 Motion:
-- The steps rise 6px into place in 420ms on a quick-off, soft-landing curve (cubic-bezier(0.23, 1, 0.32, 1)), 50ms apart. The pill's new words rise 6px in 320ms on the same curve.
-- A turning arc takes 800ms a turn; the band of light crosses a running label in 2200ms. A finished arc closes its ring in 460ms and the tick draws on as a stroke in 320ms.
-- Failed: the red disc fades in and the "!" draws on, then the mark and the label shake once, 3px side to side, in 400ms. The box opens on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1)) in 440ms and closes in 320ms. The reason types at 15ms a letter with a thin caret, its full height held from the first letter. Then the safe line and the keys fade in and rise 6px (420ms), the keys 90ms after.
+- The steps rise 6px into place in 440ms on a quick-off, soft-landing curve (cubic-bezier(0.23, 1, 0.32, 1)), 50ms apart. The pill's new words rise 6px in 320ms on the same curve.
+- A turning arc takes 800ms a turn; the band of light crosses a running label in 2200ms. A finished arc closes its ring in 440ms and the tick draws on as a stroke in 320ms.
+- Failed: the red disc fades in and the "!" draws on as the mark and the label shake once, 3px side to side, in 440ms. The box opens on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1)) in 440ms and closes in 320ms. The reason types at 15ms a letter with a thin caret, its full height held from the first letter. Then the safe line and the keys fade in and rise 6px (440ms), the keys 90ms after.
 - A press answers at once: the key gives to 97% in 75ms and its shadow closes up.
 - Drawn still for a picture, nothing moves, and the running label is plain white. With prefers-reduced-motion everything changes at once, the reason appears whole, and the running label is plain white.
 
@@ -1440,11 +1440,11 @@ Never leave a key that no longer does anything: a key that cannot act is not dra
 - At the top a row of tabs on a sunk track, with a raised pill under the one that is on: "Runs 12", "Approvals 5", "Agents 5". The count is faint and rolls when it changes. Each tab is its own table, with its own columns, menus and keys. At the far end a quiet "Columns" key opens a menu of the columns, each with a check, to hide or show them.
 - One dark box with large round corners. A sticky head row in faint 12.5px type; rows 48px tall, 60px when a row has a picture or a grey line under its title. A hairline under each row and a fainter one between the cells. Under the pointer the row lights a little and the cell under it a little more.
 - The first column is the title. A press anywhere in that cell opens the row, and a small ↗ slides out of the end of the title while the pointer is on it. Statuses are coloured words, never badges: "Done" green, "Failed" red, "Needs you" amber, "Running" grey with a band of light crossing it.
-- A sortable head cycles up, down, off. The sorted column is tinted, and the rows glide to their new places (250ms, cubic-bezier(0.22, 1, 0.36, 1)). Amount columns line up at the right and put the sort arrow before the word.
+- A sortable head cycles up, down, off. The sorted column is tinted, and the rows glide to their new places (200ms, cubic-bezier(0.23, 1, 0.32, 1)). Amount columns line up at the right and put the sort arrow before the word.
 - A cell that can be copied (an ID) shows a small copy key at its end under the pointer, over a fade of the cell's own colour. Pressed, it turns into a green check for a moment.
 - A ⋮ at the end of each row opens its menu, grown from the corner of the key; it opens upward when there is no room below. Red items go last, after a line. The arrow keys walk it; Escape gives the keyboard back to the ⋮.
 - Ticks at the start of each row, and one in the head that ticks all, half-way when some are. Shift ticks the whole range since the last one.
-- Once a row is ticked, a bar rises from the foot of the box (250ms, cubic-bezier(0.32, 0.72, 0, 1), from 12px down at 95%) over a band of blur: three blurs stacked (2, 4 and 8px), each fading out lower, so the blur builds up evenly toward the foot with no hard line. The box makes room under the rows so the last one can still be read above the bar. The bar says "3 selected", with only the digit rolling, then a quiet "Clear", the other keys, and the one that matters last, lit white. It eases to the width of what it says, and keeps its last count while it leaves (200ms). Escape clears.
+- Once a row is ticked, a bar rises from the foot of the box (200ms, cubic-bezier(0.32, 0.72, 0, 1), from 12px down at 95%) over a band of blur: three blurs stacked (2, 4 and 8px), each fading out lower, so the blur builds up evenly toward the foot with no hard line. The box makes room under the rows so the last one can still be read above the bar. The bar says "3 selected", with only the digit rolling, then a quiet "Clear", the other keys, and the one that matters last, lit white. It eases to the width of what it says, and keeps its last count while it leaves (200ms). Escape clears.
 - A key that cannot be taken back asks first, inside the bar: "Delete 3 runs?" with one grey line, "Their logs go with them.", a quiet "Cancel" and a red "Delete". Rows that go fold shut where they stood (320ms) and the rows under them close the gap.
 - A table whose order matters (Agents) has a grip at the start of each row and no sorting. Dragged 4px, the row lifts a touch bigger with a shadow, on a spring (cubic-bezier(0.34, 1.45, 0.64, 1)), and the rows it passes glide out of its way. Near the top or foot of the box the list scrolls by itself. The arrow keys, Home and End move the row from its grip, and "Move up" and "Move down" sit in its menu before the red items. Escape puts a dragged row back. Each move is read out: "Scout moved to position 1 of 5."
 - An opened row slides in from the right inside the box, over a dimmed table: its picture and title, then every column as a label and a value, the hidden ones too. Escape closes it and gives the keyboard back to the title.
@@ -1468,12 +1468,12 @@ Motion:
 
 Speech is often heard wrong ("at for" for "at four"), and an agent acts on what it is sent. So speaking only ever writes: the person reads the words, fixes them and sends them.
 
-- The same dark box as a prompt box: up to 456px wide, corners of 22px, a fine edge, a soft shadow, the text growing the box up to six lines; past that it scrolls, and while it listens the newest words stay in view. Placeholder: "Ask, or say what to do".
+- The same dark box as a prompt box: up to 456px wide, corners of 20px, a fine edge, a soft shadow, the text growing the box up to six lines; past that it scrolls, and while it listens the newest words stay in view. Placeholder: "Ask, or say what to do".
 - The app owns the speech: it starts and stops it from the part's callbacks (onListen, onLock, onStop, onDiscard), sets listening ("held" or "locked"), writes settled words into value through onChange, and keeps the last few unsure words in guess, clearing it when speech ends, even if no final result came. A box you talk into needs value and onChange. Where speech can't be used (no microphone, or leave refused) the app leaves out onListen: the box draws no mic and keeps its usual foot, and if the mic had the keyboard the caret takes it; if not, focus stays where it was.
 - In the bar under the text, at the right: a round mic key beside a round Send key, both 32px. The mic never moves; only its face changes.
 - Hold the mic to talk; letting go stops and keeps the words. A tap shorter than 250ms locks it hands-free instead, until the mic is tapped again, Send is pressed or Escape is pressed. Space or Enter on the mic works like the pointer: held to talk, tapped to lock. A screen reader's press, which can not be held, turns hands-free on and the next one turns it off.
 - While held, the hand can still change its mind, as in a voice note. Pointer events with touch-action none, so a finger works the same; after 8px the drag picks one way, left or up, and keeps it.
-  - Slide left to throw the take away. At the right of the bar, faint words "Slide to discard" with a left chevron that nudges 3px every 1.6s; they wait 280ms, so a quick tap never flashes them. The words follow the finger exactly, with no easing, and stop at the start of the bar; the time fades out of their way. Past 72px, or 80% of the room on a narrow box, they turn into a bin and a white "Release to discard", the words just heard dim to faint and the voice to 35%. Letting go there throws away only what was just heard, never the words that were there before. Dragged back, it turns back; let go short of it, the words spring home (280ms) and the take is kept.
+  - Slide left to throw the take away. At the right of the bar, faint words "Slide to discard" with a left chevron that nudges 3px every 1.6s; they wait 280ms, so a quick tap never flashes them. The words follow the finger exactly, with no easing, and stop at the start of the bar; the time fades out of their way. Past 72px, or 80% of the room on a narrow box, they turn into a bin and a white "Release to discard", the words just heard dim to faint and the voice to 35%. Letting go there throws away only what was just heard, never the words that were there before. Dragged back, it turns back; let go short of it, the words spring home (320ms) and the take is kept.
   - Slide up to keep it listening. A small lock mark (24 by 34px, radius 12, a fine edge) waits 8px above the mic while held, with a chevron over a padlock. Dragged up, it rises with the finger (up to 16px) and fills from below; at 52px it locks hands-free, the same as a tap, and the finger can let go. While held, the words keep 70px of room at their right, taken in one step when the mark shows and given back when the hold ends, so they wrap before the mark, never under it, and wrap once rather than on every frame.
   - Letting go anywhere else stops and keeps the words.
   - Keyboard, while Space or Enter is held: the hint reads "Esc to discard"; Escape throws the take away, the up arrow locks. Once hands-free, Escape stops and keeps.
@@ -1492,10 +1492,10 @@ Speech is often heard wrong ("at for" for "at four"), and an agent acts on what 
 - Every word, the clock's m:ss and the space between settled and guessed words included, comes from one words object the app can override.
 
 Motion:
-- The listening row opens from the mic leftward with a clip on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 520ms) and closes in 260ms.
+- The listening row opens from the mic leftward with a clip on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 520ms) and closes in 320ms.
 - The hint and Discard each open their own room at the bar's right (440ms on the same curve, 320ms to close). The row is cut at its sides, so the closed hint waiting at its end never widens the page.
 - While a finger drags, nothing between it and what follows it is eased; the bin and the chevron swap with a short fade and scale.
-- A press answers at once: a round key dips to 94% of its size for as long as it is held, and a held mic stays pressed.
+- A press answers at once: a round key dips to 95% of its size for as long as it is held, and a held mic stays pressed.
 - Hover tints only on devices that hover. With prefers-reduced-motion everything changes at once, the voice only rises and falls (its swell and grain stand still), and the colour does not drift.
 
 Speech never sends itself.`,
@@ -1514,11 +1514,11 @@ A person says "Book a table for 15 at Lumen on Friday at 8". Speech to text is u
 - While it hears, each word lands in the bubble on its own as it comes (a fade and a 4px rise, 320ms). No caret. Under the bubble, at its right end, 6px down: the person's voice as a wave, 24 bars 3px wide and 3px apart, radius 1.5, in the text colour, from a 3px dot to 16px tall, the newest bar coming in at the right every 70ms, read from the voice level the app hands in. When nothing moves (a still picture, reduced motion, no level), the bars stand as the levels the app hands in for the voice so far, or lie flat as dots with none. Beside it, 8px away, the time spoken in faint, 12.5px, tabular ("0:02").
 - When it stops hearing, the wave cross-fades into the faint word "Spoken" in its place, and the time stays where it is, 8px after it ("Spoken 0:03").
 - The words it is not sure of stay white but get a dotted amber line 4px under them (dots 1.7px wide, 4px apart), drawn in as they turn into buttons. They are the only amber on screen.
-- Under the bubble, 22px down, room for the agent's own line, which the app hands in and the part places there, 15px on a 24px line: "Before I book, check the words I wasn’t sure of." Once it is out (the app holds the row back while its line still comes in), a row opens under it, 14px down (22px under the bubble when there is no line): a raised key 36px tall, radius 11, "Book it", and beside it in grey, 13px, "2 left to check".
+- Under the bubble, 22px down, room for the agent's own line, which the app hands in and the part places there, 15px on a 24px line: "Before I book, check the words I wasn’t sure of." Once it is out (the app holds the row back while its line still comes in), a row opens under it, 14px down (22px under the bubble when there is no line): a raised key 36px tall, radius 10, "Book it", and beside it in grey, 13px, "2 left to check".
 - A press on a marked word lights it in amber at 18% and opens a card hanging 8px under that word (236px wide, radius 14, padding 8, #0c0c0c with a 1px #3a3a3a edge and a soft shadow). It starts at the word's left edge and grows from that corner; if it would leave the column it aligns to the word's right edge and grows from there, and it follows its word when the column changes width. It may cover the lines below. No close button.
 - In the card: the two readings as two raised keys of the same width and weight, 34px tall, radius 10, its best guess first ("50", "15"), then a 34px pencil key to type another. When speech to text gives only its guess, the card holds that one reading and the pencil. Under them, 8px down, only when the app can play the recording: just that bit of it, a 26px play key, the bit's bars in grey (the same 3px bars, flat dots when the app has no levels for it), and its length in faint at the right ("0:01"). Play lights the bars white from left to right over the bit's own length.
 - The pencil turns the readings into a field in the same place, with a check to use what was typed and a back key. Enter uses it, Escape goes back.
-- Picking a reading closes the card and swaps the word in place: the old word leaves 5px upward in 170ms, the new one rises 5px in 340ms, and the word's box takes the new width at once. Its amber line fades out. Pressed again, the card opens with the settled reading lit.
+- Picking a reading closes the card and swaps the word in place: the old word leaves 5px upward in 140ms, the new one rises 5px in 320ms, and the word's box takes the new width at once. Its amber line fades out. Pressed again, the card opens with the settled reading lit.
 - As each word settles, only the digit of "2 left to check" rolls. At none it becomes "All checked" and the key turns white (#ececec, hover #d2d2d2).
 - "Book it" is never switched off. Pressed while words wait, it opens the card of the first of them. Pressed with all settled, it acts once: until the app answers (the request it returns settles, or the state changes), more presses on the key or on the marked words are ignored, so a double tap never books twice and no word changes under a request in flight.
 - Once it acts: the row folds away, the marked words become plain words, and the app says what it did in its own next line, and announces it in its own status line: "Booked: a table for 15 at Lumen, Friday at 20:00."
@@ -1528,7 +1528,7 @@ A person says "Book a table for 15 at Lumen on Friday at 8". Speech to text is u
 Motion:
 - The card grows from its corner like a menu: scale 0.95 to 1 with a fade, 150ms, cubic-bezier(0.16, 1, 0.3, 1), and leaves the same way in 150ms ease-in.
 - The row opens on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms) and closes in 320ms after its content has faded.
-- The digit rolls in from 60% above as the count goes down (320ms), the old one leaves 60% downward (180ms).
+- The digit rolls in from 60% above as the count goes down (320ms), the old one leaves 60% downward (140ms).
 - The wave moves by transform only, never by a re-render.
 - Hover tints only on devices that hover. With prefers-reduced-motion everything changes at once and the wave stands still.
 
@@ -1552,16 +1552,16 @@ A person talks to an agent out loud. With nothing to read, they must always know
 - Under it the caption, centred, 344px wide at most, in a box of a fixed 72px so nothing under it ever moves. The newest words sit at the foot. The line in progress is 15px: the person's words in soft grey, landing whole one at a time; the agent's in white, typed letter by letter in step with its voice. The line before steps back above it: 13px, faint, at most two lines. When the line in progress wraps, the caption slides up by a line; the top 10px fade out. Each line has its own id, so a line that grows as speech is heard keeps its place and only its new words rise in.
 - The person may speak while the agent speaks. The agent stops at once: its line ends where it was cut, with a faint dash, and the rest of the sentence is never shown. The word says "You cut in" while the person's words land, then "Thinking".
 - Foot, 20px under the caption: two keys of the same width side by side, 40px, radius 12, a raised grey with a fine light edge on top: a microphone icon and "Mute", and a small filled square and "End". They never move or fold while the call is live. Muted, the Mute key stays lit (white at 15%), its icon is a struck-out microphone and its word says "Unmute".
-- Ended: Mute folds away sideways and End takes the whole row as "Call again" with a phone icon. With no way to call again, both keys fade out in 170ms while their row closes (320ms, cubic-bezier(0.32, 0.72, 0, 1)), so the card ends under the caption.
+- Ended: Mute folds away sideways and End takes the whole row as "Call again" with a phone icon. With no way to call again, both keys fade out in 140ms while their row closes (320ms, cubic-bezier(0.32, 0.72, 0, 1)), so the card ends under the caption.
 - Each voice's loudness comes from the app as its own function, read once a frame (0 to 1): the person's microphone, and the agent's own audio. Without one, that voice is drawn as flat bars. A still picture takes its bars from the app as a list of levels, or draws flat bars.
 - Keyboard: Tab reaches Mute and End. When the call ends, a keyboard on either key moves to Call again, or, with no way to call again, to the words "Call ended". Mute says what a press does ("Mute", "Unmute") and is never also marked as pressed. A screen reader hears only what the call does not already say ("Muted", "You cut in", "Call ended"), and each line once, as soon as all of it is out and its words can no longer change, or once it is cut ("Billing agent: I see two charges…"): never a speech-recognition guess, never word by word, and never the ticking time.
 
 Motion:
-- The card rises 6px and fades in (460ms, cubic-bezier(0.23, 1, 0.32, 1)).
-- The bars move from script through transforms, never a re-render per frame, never a filter. A change of speaker or a pause eases the bars to their new heights in about a third of a second; colour and fading take 320ms. Nothing jumps, nothing bounces.
-- The word and the key labels swap in place: the old leaves 5px upward in 170ms (cubic-bezier(0.4, 0, 1, 1)), the new rises 5px in 320ms. A new key icon softens in from a 4px blur in 220ms.
-- A person's word rises 4px and fades in over 260ms. The line before steps back from 10px lower in 380ms.
-- With prefers-reduced-motion the bars step instead of sliding, the light along the dots stands still, and everything else changes at once.
+- The card rises 6px and fades in (440ms, cubic-bezier(0.23, 1, 0.32, 1)).
+- The bars move from script through transforms, never a re-render per frame, never a filter. A change of speaker or a pause eases the bars to their new heights in about a third of a second; fading takes 320ms. Nothing jumps, nothing bounces.
+- The word and the key labels swap in place: the old leaves 5px upward in 140ms (cubic-bezier(0.4, 0, 1, 1)), the new rises 5px in 320ms. A new key icon softens in from a 4px blur in 200ms.
+- A person's word rises 4px and fades in over 320ms. The line before steps back from 10px lower in 440ms.
+- With prefers-reduced-motion the bars step instead of sliding, the dots rest at 50% with no light passing, and everything else changes at once.
 
 Never move or hide Mute and End while the call is live.`,
   },
@@ -1588,9 +1588,9 @@ The agent is about to do something that cannot be taken back: send €2,400.00 t
 - Keyboard: Tab reaches Say it again, Don’t send, then Send. When the keys give way, the keyboard moves to the status line, which says what happened; if the send fails, it goes back to Send. A screen reader hears the line once as a whole sentence, never letter by letter, and again after each "Say it again", then "Heard yes. Press Send €2,400.00 to go ahead." or "Heard no. Nothing was sent.", then "Sending €2,400.00" and the outcome or the reason it failed, each once.
 
 Motion:
-- The card rises 6px and fades in (460ms, cubic-bezier(0.23, 1, 0.32, 1)).
+- The card rises 6px and fades in (440ms, cubic-bezier(0.23, 1, 0.32, 1)).
 - The key row opens on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms) with its content rising 6px.
-- After a tap the keys fade in 170ms (cubic-bezier(0.4, 0, 1, 1)) while their room closes on the drawer curve in 320ms; the line in their place rises 5px and fades in over 320ms after a 170ms wait. When the next line takes its place, the old one first fades out in 170ms on the same exit curve; the check draws in 380ms. No key widens or slides.
+- After a tap the keys fade in 140ms (cubic-bezier(0.4, 0, 1, 1)) while their room closes on the drawer curve in 320ms; the line in their place rises 5px and fades in over 320ms after a 140ms wait. When the next line takes its place, the old one first fades out in 140ms on the same exit curve; the check draws in 440ms. No key widens or slides.
 - The bars move by transform from script, never a re-render per frame. Nothing glows, nothing bounces.
 - Hover tints only on devices that hover. With prefers-reduced-motion the line appears whole, the wave stands still and everything changes at once.
 
@@ -1611,7 +1611,7 @@ An agent answers a phone call; a person watches over it from a screen. They read
 - The agent's words are typed letter by letter in step with its voice, with no caret. The caller's and your words land whole, one at a time. Words not said yet already hold their room, so a line never re-wraps as it fills.
 - When the call goes past the agent's limit, one line joins the transcript in place of a name: an amber ring with a point in it, and the words in the text colour: "Asked for €340.00. The agent may refund up to €200.00." That mark is the only amber on the card. At the same time the key turns white. The agent keeps talking to the caller while it waits.
 - A faint centred line, with hairlines either side, marks each change of hands: "You joined at 3:42", "Handed back at 4:10", "Call ended at 4:12".
-- In the pill, before its words, a live meter: three bars 2px wide, 2px apart, 10px tall, in the pill's text colour. While anyone talks they follow the loudness the app hands in, each bar at its own speed so they never move as one, and when nobody talks they ease down to a third of their height. With no loudness from the app they rise in 240ms and stand still at about two thirds while anyone talks: the card never makes up a voice. The transcript already says who is talking, so the meter carries no name.
+- In the pill, before its words, a live meter: three bars 2px wide, 2px apart, 10px tall, in the pill's text colour. While anyone talks they follow the loudness the app hands in, each bar at its own speed so they never move as one, and when nobody talks they ease down to 30% of their height. With no loudness from the app they rise in 200ms and stand still at about two thirds while anyone talks: the card never makes up a voice. The transcript already says who is talking, so the meter carries no name.
 - Foot, 16px under the pane: one key as wide as the card, 40px tall, radius 12: "Take over", a quiet raised grey before the flag, white with near-black words once flagged (hover #d2d2d2). After the words, a 20px key cap with "T" (10% white on the grey key, 9% black with #2a2a2a on the white one), hidden on touch screens. Taken over, the same key says "Hand back", with no cap. Both words share one cell, so the key never moves.
 - Take over works at any moment, flagged or not. The key answers at once and the pill says "You’re on". Nobody is cut off: whoever is talking ends their sentence, then the agent says "Let me bring in my colleague, one moment." so the caller hears no gap, the joined line appears and your words land as you speak. Hand back works the same way: your sentence ends, the handed-back line appears, the pill says "Agent on call", and the agent carries on.
 - Ended: the key folds away under the transcript and the pill says "Ended", with no meter.
@@ -1619,11 +1619,11 @@ An agent answers a phone call; a person watches over it from a screen. They read
 - Keyboard: Tab reaches the transcript, which the arrow keys scroll (its ring goes round the pane), then the key; T takes over while focus is anywhere in the card. A press within 400ms of the last one is ignored, so a double click never takes over and hands straight back. If the key held the keyboard when the call ended, it moves to the pill. The transcript is a log named "Transcript": a screen reader hears each line once it is final ("Maya: No, both of them…"), the flag once ("Needs you. Asked for €340.00…"), and each change of hands; never word by word, never the ticking time.
 
 Motion:
-- The card rises 6px and fades in (460ms, cubic-bezier(0.23, 1, 0.32, 1)).
-- A new line rises 6px and fades in over 340ms; when the transcript grows while you read at the foot, it slides up into place in 320ms instead of jumping. A landed word rises 4px in 260ms.
-- The flag's ring draws itself round in 420ms and the point fades in after it. A hand-over line's hairlines grow out from the middle.
-- The meter's bars move from script through transforms, never a re-render per frame, and the loop runs only while someone talks and the app gives a loudness. When the talk stops they ease down to rest in 240ms.
-- The pill and key words swap in place: the old fades out where it stands in 170ms (cubic-bezier(0.4, 0, 1, 1)), the new rises 5px in 320ms. The key's colour changes over 300ms. The foot folds away in 320ms.
+- The card rises 6px and fades in (440ms, cubic-bezier(0.23, 1, 0.32, 1)).
+- A new line rises 6px and fades in over 320ms; when the transcript grows while you read at the foot, it slides up into place in 320ms instead of jumping. A landed word rises 4px in 320ms.
+- The flag's ring draws itself round in 440ms and the point fades in after it. A hand-over line's hairlines grow out from the middle.
+- The meter's bars move from script through transforms, never a re-render per frame, and the loop runs only while someone talks and the app gives a loudness. When the talk stops they ease down to rest in 200ms.
+- The pill and key words swap in place: the old fades out where it stands in 140ms (cubic-bezier(0.4, 0, 1, 1)), the new rises 5px in 320ms. The key's colour changes over 320ms. The foot folds away in 320ms.
 - With prefers-reduced-motion everything changes at once and the meter stands still.
 
 Taking over is one press from any moment, in the same place, and the caller never hears silence.`,
@@ -1643,7 +1643,7 @@ An agent took a phone call alone and a person reads it afterwards. A summary on 
 - The strip is 28px tall and holds as many bars as its width fits: 2px wide, 2px apart, radius 1, from a 2px dot to 28px. Each bar is one slice of the call: the caller's voice in the text colour (#f2f2f2), the agent's in grey (#8f8f8f), a silence a dot at 22% white. Its height is the loudest of the recording's levels under it (0 to 1, handed in by the app). With no levels it never makes up a voice: each turn is drawn as level bars at half height.
 - Only the stretches a line on the card points at (the ask, each action, each quote) stand at full strength. The rest of the call steps well back, as scenery: the caller's white to 26%, the agent's grey to 34%, silences as they are. The eye goes to the moments that matter.
 - Over the strip, a 16px lane of marks, each over the middle of its stretch: a 6px grey dot for each action, the amber ring with a point (#f5b544, 11px) for what waits. A press plays from it. A click on the strip itself plays from that point: a click, not a pointer going down, so a scroll that starts on the strip never starts the call.
-- A row and its mark answer together. With the pointer on a row, on its time, or on the mark itself: the mark grows by half and a soft flat disc of its own colour (22% strength, 24px) opens behind it, white for an action, amber for what waits; a band opens behind that stretch of the strip (white at 12%, amber at 22% for what waits, 4px taller than the bars each way, radius 6, at least 14px wide), its bars go white and every other bar drops to 22%; and the row itself is lit. No glow anywhere: the disc and the band are flat fills.
+- A row and its mark answer together. With the pointer on a row, on its time, or on the mark itself: the mark grows (a dot by half, the ring by 28%) and a soft flat disc of its own colour (22% strength, 24px) opens behind it, white for an action, amber for what waits; a band opens behind that stretch of the strip (white at 12%, amber at 22% for what waits, 4px taller than the bars each way, radius 6, at least 14px wide), its bars go white and every other bar drops to 22%; and the row itself is lit. No glow anywhere: the disc and the band are flat fills.
 - One rule decides the colours: only what waits for a person is white. Everything that is done is grey.
 - Section "Waits for you" (13px semibold, white), 22px under the strip. What waits stands in the card's one box (white at 5% with a fine edge, radius 14, reaching 10px past the words on each side): a row with a 20px mark (the amber ring), "Refund €340.00 to Maya" in white 14px medium, under it "Over the agent’s €200.00 limit" in grey 13px, and at the right its time ("1:26") as a quiet key, faint 12.5px, 24px tall. Under the row, inside the box and as wide as it, two raised keys of the same width and weight, 40px, radius 12: "Decline", "Refund €340.00". They are the only raised keys on the card. Under the pointer the whole box lifts to 8%.
 - Section "What it did" (its heading grey): one row per action, a faint check, the action in the past tense in grey, regular weight ("Updated Maya’s billing address", "Was 14 Harbour Street" fainter under it), a quiet Undo (words only, 28px, a tint under the pointer) when it can still be taken back, and its time. Rows are 44px at least, with no lines between them. A row turns white while it is the one in question.
@@ -1657,10 +1657,10 @@ An agent took a phone call alone and a person reads it afterwards. A summary on 
 - On a card under 340px the two answers stack and a quote's name sits above its words.
 
 Motion:
-- The card rises 6px as it arrives (460ms, cubic-bezier(0.23, 1, 0.32, 1)).
-- Words that change in place leave 5px upward in 170ms (cubic-bezier(0.4, 0, 1, 1)) as the new ones rise 5px in 320ms.
-- The picked key spreads in 420ms; the keys fold 380ms later in 320ms on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1)). Undo's room closes the same way.
-- The playhead eases 300ms when it jumps and moves linearly between ticks while playing.
+- The card rises 6px as it arrives (440ms, cubic-bezier(0.23, 1, 0.32, 1)).
+- Words that change in place leave 5px upward in 140ms (cubic-bezier(0.4, 0, 1, 1)) as the new ones rise 5px in 320ms.
+- The picked key spreads in 440ms; the keys fold 380ms later in 320ms on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1)). Undo's room closes the same way.
+- The playhead eases 320ms when it jumps and moves linearly between ticks while playing.
 - With prefers-reduced-motion everything changes at once, the record settles at once, and the meter stands still.
 
 Every summary line can be checked against the call itself, and what waits for a person is never buried under the summary.`,
@@ -1678,7 +1678,7 @@ A person sent a message, read the answer, and wants to change what they asked. T
 - A chat column, 456px wide at most. The person's message on the right: a bubble at most 82% of the column, padding 9px 14px, radius 18 18 6 18, 9% white, 15px text on a 22px line. The answer on the left under it, as plain text, 15px on a 24px line.
 - Under the bubble, right aligned, 6px down, a row 28px tall. Two icon buttons, 28px with a 16px line icon in grey (rgba(214, 214, 214, 0.62)): "Edit" (a pencil) and "Copy". They show while the pointer is on the message or the keyboard is in the row (150ms fade), and always on a touch screen. The last glyph lines up with the bubble's edge.
 - Edit: the bubble becomes a text box in the same place, at the same width (240px at least) and with the same radius, padding and type, so no word moves. It sinks: 24% black with a 1px edge at 10% white, almost white (62%) while the caret is in it. It grows with the text, one line at a time. The caret lands at the end.
-- In the same 28px row, at the right: two small raised keys (28px, radius 9, 13px medium): "Cancel", then "Send" in white (#ececec, #d2d2d2 on hover). Escape cancels, Enter sends, Shift+Enter starts a new line. Nothing else in the thread moves while editing.
+- In the same 28px row, at the right: two small raised keys (28px, radius 8, 13px medium): "Cancel", then "Send" in white (#ececec, #d2d2d2 on hover). Escape cancels, Enter sends, Shift+Enter starts a new line. Nothing else in the thread moves while editing.
 - Send with an empty box: nothing is sent, "Write something first" shows in amber (#f5b544, 13px) left of the keys, and the caret goes back in the box.
 - Send: the box settles back into a bubble where it stands. The old answer fades out and its room closes; then the new answer is typed in. A version switch now stands at the right end of the row: a left chevron, "2 of 2" in grey 13px tabular figures, a right chevron. When the count changes, only the digit that changed moves.
 - The chevrons step through the versions. Each step swaps the message and its answer together. A chevron with nowhere to go stays, dimmed to 22% white on purpose, and its name says why: "No earlier version", "No later version". It is never disabled.
@@ -1689,10 +1689,10 @@ A person sent a message, read the answer, and wants to change what they asked. T
 - On a touch screen the buttons are 36px and the row 36px tall.
 
 Motion:
-- The old answer's words fade in 170ms (cubic-bezier(0.4, 0, 1, 1)); 150ms after the send its room closes in 320ms on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1)). The new answer starts 560ms after the send.
-- The box settles back in 360ms: its 24% black and bright edge ease into the bubble's 9% white.
+- The old answer's words fade in 140ms (cubic-bezier(0.4, 0, 1, 1)); 150ms after the send its room closes in 320ms on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1)). The new answer starts 560ms after the send.
+- The box settles back in 320ms: its 24% black and bright edge ease into the bubble's 9% white.
 - A version step: the message and its answer rise 5px and fade in together, 320ms, cubic-bezier(0.23, 1, 0.32, 1). No slide.
-- A digit in the count rolls: the new one in from 60% below in 320ms, the old one out 60% upward in 180ms; going back, the other way.
+- A digit in the count rolls: the new one in from 60% below in 320ms, the old one out 60% upward in 140ms; going back, the other way.
 - A press dips the button at once. With prefers-reduced-motion everything changes at once.
 
 An edit never throws away the earlier try: every version, with the answer it got, stays one press away.`,
@@ -1716,7 +1716,7 @@ The answer:
 The line under it:
 - It opens once the last word that arrived is typed, 14px under it, by a fold: the grid row goes from 0fr to 1fr (440ms open, 320ms closed) and its words fade in.
 - 14px words on 20px lines. An 18px mark on the left, the words 10px after it, the keys pinned at the right end, so they never move when the words change. Each sentence wraps whole. In an answer narrower than 400px the keys stand under the words.
-- Small raised keys: 28px tall, radius 9, 13px words. None is white: no key outweighs the answer.
+- Small raised keys: 28px tall, radius 8, 13px words. None is white: no key outweighs the answer.
 
 Connection lost:
 - Mark: a disc tinted with red at 17%, and a red "!".
@@ -1729,7 +1729,7 @@ Connection lost:
 Limit reached:
 - Not a fault, so no red. Mark: a grey disc with the hands of a clock.
 - "You’ve reached today’s limit." then, fainter, "It resets at 18:00." The app formats the time.
-- Key: "Copy what arrived". Pressed, it says "Copied" with a green check that draws itself in 360ms, for 2 seconds, at the same width.
+- Key: "Copy what arrived". Pressed, it says "Copied" with a green check that draws itself in 320ms, for 2 seconds, at the same width.
 
 Stopped by the person:
 - Mark: a grey disc with a small rounded square, the mark of the Stop button they pressed.
@@ -1758,7 +1758,7 @@ Never throw away words that already arrived, and never show a failure without sa
 While writing to an agent, a person types "/" to hand it a tool, or "@" to bring in a colleague or a file. A menu opens beside what they typed, narrows as they type, and what they pick becomes a chip in the text.
 
 The box:
-- A dark box (#1c1c1c, radius 22, padding 14px 12px 10px), lit a little from above, with a fine edge at 7% white that turns 20% while the caret is in it. Text 15px on a 24px line; it grows with the text up to six lines, then scrolls inside. Placeholder "Type / for tools, @ to mention" at 50% white. Under the text at the right, a round 32px Send key: quiet grey with nothing to send, white (#ececec, #d2d2d2 under the pointer) once there is text. Enter sends, Shift and Enter makes a new line.
+- A dark box (#1c1c1c, radius 20, padding 14px 12px 10px), lit a little from above, with a fine edge at 7% white that turns 20% while the caret is in it. Text 15px on a 24px line; it grows with the text up to six lines, then scrolls inside. Placeholder "Type / for tools, @ to mention" at 50% white. Under the text at the right, a round 32px Send key: quiet grey with nothing to send, white (#ececec, #d2d2d2 under the pointer) once there is text. Enter sends, Shift and Enter makes a new line.
 - The text is typed into a see-through textarea laid over a copy of the same text, and the copy draws the chips, so both wrap the same and a chip sits exactly under its words.
 
 The menu:
@@ -1769,20 +1769,20 @@ The menu:
 - Typing narrows the list at once: a name matches when one of its words starts with the typed letters, and those letters are lit white and semibold in each name.
 - Up to five rows show; past that the list scrolls, and its foot fades over the last 40px only while there is more below.
 - At the foot, after an inset hairline, the keys that work, drawn as signs with no box round them: up and down arrows "Move", a return arrow "Pick", "esc" spelled small "Close". Hidden on a touch screen.
-- No match: one 40px row and no foot. "Nothing called “invoice”" (no full stop) in the soft grey at the left, and at the right a small "Clear" key (24px tall, radius 7, 8% white, words at 80% white) that takes the typed letters away and shows the whole list again. The menu keeps its width and its corner.
+- No match: one 40px row and no foot. "Nothing called “invoice”" (no full stop) in the soft grey at the left, and at the right a small "Clear" key (24px tall, radius 8, 8% white, words at 80% white) that takes the typed letters away and shows the whole list again. The menu keeps its width and its corner.
 
 Picking and chips:
 - Enter, Tab or a click picks. The typed "/sum" or "@an" is replaced by a chip, "Summarize", "@Anna Keller" or "budget-q3.xlsx", then a space, with the caret after it.
 - A chip is a soft tile behind its words: 9% white, radius 6, white words (7 to 1 on it). Its 2px of padding is given back by a negative margin, so the words keep their place. Two chips one space apart give up half of that on the sides that face, so they never touch. A chip is one unbreakable unit: its spaces are no-break spaces and a word joiner follows each hyphen or slash, so it never splits across two lines and moves to the next line whole.
 - A command's chip is violet, so a tool reads apart from people and files: a tint of #a58bff at 18%, words #cbbcff (7 to 1 on it); lit, the tint goes to 30% with a 1px ring at 55% and words #ddd3ff.
-- Resting the pointer on a command's chip, in the box or in a sent message, opens a small card over it after 400ms: the command's icon in a 28px violet square (#a58bff at 16%), its name in 13.5px medium, and its one line in soft grey under it. The same floating look as the menu (#0c0c0c, a 1px #3a3a3a ring, radius 12, padding 8px 14px 8px 8px), at most 260px wide, kept inside the box. It grows from its bottom-left corner, scale 0.95 to 1, 150ms, and leaves in 120ms. In a sent message the chip takes a Tab stop and the keyboard opens the card at once; the card is its description for a screen reader. Typing or scrolling the box closes it.
+- Resting the pointer on a command's chip, in the box or in a sent message, opens a small card over it after 400ms: the command's icon in a 28px violet square (#a58bff at 16%), its name in 13.5px medium, and its one line in soft grey under it. The same floating look as the menu (#0c0c0c, a 1px #3a3a3a ring, radius 12, padding 8px 14px 8px 8px), at most 260px wide, kept inside the box. It grows from its bottom-left corner, scale 0.95 to 1, 150ms, and leaves in 140ms. In a sent message the chip takes a Tab stop and the keyboard opens the card at once; the card is its description for a screen reader. Typing or scrolling the box closes it.
 - A chip is one thing: a caret that lands inside it jumps to the edge it was heading for. Backspace right after a chip lights it first (20% white, a 1px ring at 32%); the next Backspace takes it out whole. Typing into a chip's words turns it back into plain text.
 
 Keyboard: the caret never leaves the field. The field is a combobox pointing at the highlighted row (aria-activedescendant). Up and Down move the highlight and wrap, Home and End jump to the ends, Enter or Tab picks, Escape closes the menu and keeps what was typed as plain text. The pointer and the keys share one highlight (7% white, the words brightening); only the keys draw a 2px inset ring. A press in the menu never takes focus from the text. A screen reader hears how many rows match as the list narrows.
 
 Motion:
 - The menu grows from the corner nearest its "/" or "@": scale 0.95 to 1 and fade in, 150ms, cubic-bezier(0.16, 1, 0.3, 1). It leaves the same way, 150ms, easing in.
-- A new chip's tile fades in over 240ms. Typing is never animated. With prefers-reduced-motion everything changes at once.
+- A new chip's tile fades in over 200ms. Typing is never animated. With prefers-reduced-motion everything changes at once.
 
 The rule never broken: the menu never takes the caret out of the text, and what was typed stays when nothing is picked.`,
   },
@@ -1799,14 +1799,14 @@ The agent gave a long answer, a plan of several steps, and the person wants to q
 - A chat column, 456px wide at most, at the height the page gives it. The thread scrolls inside it, with no scrollbar; an edge fades over 28px only while there is more past it. The box sits under the thread, 16px down.
 - The person's message on the right: a bubble at most 82% of the column, padding 9px 14px, radius 18 18 6 18, 9% white, 15px on a 22px line. The answer on the left under it, 16px down, plain text, 15px on a 24px line, paragraphs 12px apart. Turns stand 28px apart.
 - Selecting words inside an answer paints them a neutral grey (20% white), never an accent. Once the selection rests (at once on a mouse release, 180ms after it stops changing otherwise), a small floating key "Reply" with a quote icon hangs 6px above the end of the selection, reaching 14px back over it: 32px tall, radius 10, near black (#0c0c0c) with a 1px #3a3a3a ring and a soft shadow, 13px medium words, the icon in grey. It grows from the corner nearest the words (scale 0.95 to 1 with a fade, 150ms, cubic-bezier(0.16, 1, 0.3, 1)), and near the column's right side it hangs from its own right edge. With no room above in the thread, or under a finger (the phone's own menu is above), it hangs 6px below. Pressing it never clears the selection. A selection outside an answer, across two answers, or in an answer still arriving gets no key. A press elsewhere or Escape lets it go.
-- Reply: the key leaves (150ms), the browser's selection goes, and the same words take a quieter wash (10% white, radius 5, reaching 3px past the words on each side, each line rounded) that settles from the selection's grey in 420ms and stays while the quote is in the box. At the top inside the box, a quote line opens its room (440ms, cubic-bezier(0.32, 0.72, 0, 1)) and rises in: a 2px rule (36% white, 18px tall), the words in grey 13px on one line ending in an ellipsis, and a round 32px × at the right named "Remove the quote". The caret goes into the box; its placeholder says "Ask about these words". A screen reader hears "Replying to: <words>" once.
-- Send (Enter, or the round key that turns white once there is text): the quote line closes (320ms), the wash in the answer fades (360ms), and the message arrives with the quoted words at its top: the same 2px rule, the words in grey 13px on an 18px line, two lines at most, 6px above the question. A new answer is typed under it. A thread resting at its foot follows the new words; one scrolled up stays where it is.
+- Reply: the key leaves (150ms), the browser's selection goes, and the same words take a quieter wash (10% white, radius 6, reaching 3px past the words on each side, each line rounded) that settles from the selection's grey in 440ms and stays while the quote is in the box. At the top inside the box, a quote line opens its room (440ms, cubic-bezier(0.32, 0.72, 0, 1)) and rises in: a 2px rule (36% white, 18px tall), the words in grey 13px on one line ending in an ellipsis, and a round 32px × at the right named "Remove the quote". The caret goes into the box; its placeholder says "Ask about these words". A screen reader hears "Replying to: <words>" once.
+- Send (Enter, or the round key that turns white once there is text): the quote line closes (320ms), the wash in the answer fades (320ms), and the message arrives with the quoted words at its top: the same 2px rule, the words in grey 13px on an 18px line, two lines at most, 6px above the question. A new answer is typed under it. A thread resting at its foot follows the new words; one scrolled up stays where it is.
 - Pressing the quote in a sent message ("Show these words in the answer: <words>") scrolls the thread so the words stand in view (smoothly, and only if they are out of sight), then lights them: the wash comes up to 20% white in 200ms, holds 600ms, and goes in 360ms.
-- Keyboard: every whole answer is a Tab stop. Reached from the keyboard it picks its first sentence at once and shows Reply over it with an Enter sign; the arrow keys step a sentence at a time (Reply glides after it, 260ms), Home and End go to the ends, Enter or Space replies, Escape lets go. A screen reader hears "Sentence 4 of 5: <words>" on each step, and the answer is described as "Arrow keys pick a sentence. Enter replies to it." Tab then reaches each quote in the messages, the box and Send.
+- Keyboard: every whole answer is a Tab stop. Reached from the keyboard it picks its first sentence at once and shows Reply over it with an Enter sign; the arrow keys step a sentence at a time (Reply glides after it, 320ms), Home and End go to the ends, Enter or Space replies, Escape lets go. A screen reader hears "Sentence 4 of 5: <words>" on each step, and the answer is described as "Arrow keys pick a sentence. Enter replies to it." Tab then reaches each quote in the messages, the box and Send.
 - On a touch screen the selection is the phone's own, and Reply hangs below it.
 
 Motion:
-- New turns rise 6px and fade in (420ms, cubic-bezier(0.23, 1, 0.32, 1)). The answer's words still to come hold their room unseen, so no line jumps.
+- New turns rise 6px and fade in (440ms, cubic-bezier(0.23, 1, 0.32, 1)). The answer's words still to come hold their room unseen, so no line jumps.
 - With prefers-reduced-motion everything changes at once, the thread jumps instead of gliding, and lit words still hold 900ms before they go.
 
 The person always sees exactly which words they are replying to, before and after sending.`,
@@ -1822,16 +1822,16 @@ The person always sees exactly which words they are replying to, before and afte
 While answering, the agent saved a fact about the person for later chats ("Dana is vegetarian"). The usual way keeps it silently, or says "Memory updated" without saying what. The person must see the words that are kept, once, where it happened, and be able to change them or drop them right there, not in a settings page.
 
 The line:
-- It settles in under the answer once the answer is out: its room opens on a fold (the grid row goes from 0fr to 1fr in 440ms on cubic-bezier(0.32, 0.72, 0, 1)), and the line rises 6px into it and fades in (420ms, 90ms later). 14px words on 20px lines, 14px under the answer.
-- A quiet button, 28px tall, padding 4px 8px, radius 9, pulled 8px left so its mark lines up with the answer's words. In it: a filled bookmark (16px, soft grey), 8px gap, "Saved to memory · " in faint grey (50% white), the fact in soft grey (rgba(214, 214, 214, 0.62)), and a 14px chevron pointing down, faint. Each part wraps whole onto the next line before it breaks.
+- It settles in under the answer once the answer is out: its room opens on a fold (the grid row goes from 0fr to 1fr in 440ms on cubic-bezier(0.32, 0.72, 0, 1)), and the line rises 6px into it and fades in (440ms, 90ms later). 14px words on 20px lines, 14px under the answer.
+- A quiet button, 28px tall, padding 4px 8px, radius 8, pulled 8px left so its mark lines up with the answer's words. In it: a filled bookmark (16px, soft grey), 8px gap, "Saved to memory · " in faint grey (50% white), the fact in soft grey (rgba(214, 214, 214, 0.62)), and a 14px chevron pointing down, faint. Each part wraps whole onto the next line before it breaks.
 - No accent colour: keeping a fact is neither done (green) nor waiting on a person (amber).
-- Under the pointer, or while its card is open: 7% white behind it, the label and mark turn soft, the fact turns white, the chevron flips up.
+- Under the pointer, or while its card is open: 7% white behind it, the label and mark turn 70% white, the fact turns white, the chevron flips up.
 - After an edit it reads "Updated memory · Dana is vegetarian, eats fish"; after an undo, "Back in memory · Dana is vegetarian". New words rise 5px and fade in over 320ms.
 
 The card:
 - The line opens it: a press, a mouse resting on it for 400ms, or Enter and Space. A card the mouse opened closes when the pointer has been off both for 300ms; a press pins it. It closes on Escape, on a press anywhere else, and when the keyboard tabs out of it. No close button.
 - It hangs 6px under the line, its left edge on the line's, and grows from that corner: scale 0.95 to 1 and fade in, 150ms, cubic-bezier(0.16, 1, 0.3, 1); it leaves the same way. 264px wide (never wider than the answer plus 16px), padding 6, radius 14, #0c0c0c with a 1px #3a3a3a ring and a soft shadow (0 10px 22px -8px at 90% black).
-- In it: the fact, 14px medium white, inset 10px; under it, 4px down, where and when it was kept as the app words it, "From this chat, just now", 12.5px faint; then, 10px down, two keys of equal weight side by side: "Edit" and "Forget" (28px, radius 9, 13px medium, 8% white, lit a little from above).
+- In it: the fact, 14px medium white, inset 10px; under it, 4px down, where and when it was kept as the app words it, "From this chat, just now", 12.5px faint; then, 10px down, two keys of equal weight side by side: "Edit" and "Forget" (28px, radius 8, 13px medium, 8% white, lit a little from above).
 - Opened from the keyboard, focus lands on Edit. The arrow keys move between the two keys and wrap; Home and End go to either end. Escape puts focus back on the line.
 
 Edit:
@@ -1876,8 +1876,8 @@ The agent wrote something long, a document, that is too big for a chat bubble. T
 
 Motion:
 - The panel comes in from the right on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1)) in 440ms while the chat slides left in the same time; shutting, both go back in 320ms. Both move by transform only, so no line of text rewraps.
-- A version swap: the body rises 5px and fades in, 320ms, cubic-bezier(0.23, 1, 0.32, 1). In the count only the digit that changes rolls: in from 60% below in 320ms, out upward in 180ms; going back, the other way.
-- A new card rises in over 380ms. A press dips a button at once.
+- A version swap: the body rises 5px and fades in, 320ms, cubic-bezier(0.23, 1, 0.32, 1). In the count only the digit that changes rolls: in from 60% below in 320ms, out upward in 140ms; going back, the other way.
+- A new card rises in over 440ms. A press dips a button at once.
 - With prefers-reduced-motion everything moves at once; the text still arrives as it is written.
 
 A rewrite never replaces what the person read: every version stays one press away, and the chat and the panel always show the same one.`,
@@ -1894,10 +1894,10 @@ The person asked the agent to write to someone. The agent wrote the email, but i
 
 - A card in the chat, 440px wide at most, padding 20px, radius 20, #1b1b1b with a 1px edge at 6% white. 14px text.
 - Row "To": a label 52px wide (13px, grey rgba(214, 214, 214, 0.62)), then the name (500 weight) and the address beside it in grey 13px ("Dana Whitlock  dana@haldenfreight.example"). The address is always on screen, never behind a hover; on a narrow card it wraps under the name, whole. Rows are 36px at least, with a hairline (7% white) between.
-- Row "Subject": the subject in 500 weight, typed into where it stands. Under the pointer and while the caret is in it, it sinks into a box 32px tall, radius 9: 24% black with a 1px edge at 10% white, at 62% white while typing. The box's padding is pulled back with a negative margin, so no letter moves.
+- Row "Subject": the subject in 500 weight, typed into where it stands. Under the pointer and while the caret is in it, it sinks into a box 32px tall, radius 10: 24% black with a 1px edge at 10% white, at 62% white while typing. The box's padding is pulled back with a negative margin, so no letter moves.
 - A hairline, then the words: 14px on a 22px line, kept as written (line breaks stay). They sink the same way, radius 12, and the box grows with the text. The caret lands where the person pressed. Cmd+Enter or Ctrl+Enter sends from there.
-- Under the words, three quiet chips: "Shorter", "Warmer", "More formal" (28px, radius 9, 6% white, grey 13px medium; 10% white and full text colour on hover).
-- A chip rewrites the email as a new version: the old words fade in 170ms but keep their room, and the new words are typed in with a caret. In the chips' place: "Making it shorter" in grey with a band of light passing through it, and a small raised "Stop" key (a filled 9px square). Stop keeps what has arrived.
+- Under the words, three quiet chips: "Shorter", "Warmer", "More formal" (28px, radius 8, 6% white, grey 13px medium; 10% white and full text colour on hover).
+- A chip rewrites the email as a new version: the old words fade in 140ms but keep their room, and the new words are typed in with a caret. In the chips' place: "Making it shorter" in grey with a band of light passing through it, and a small raised "Stop" key (a filled 9px square). Stop keeps what has arrived.
 - Once there are two versions, a switch stands at the right end of the chips' row: a left chevron, "2 of 2" in grey 13px tabular figures, a right chevron. Each step swaps the words. A chevron with nowhere to go stays, dimmed to 22% white, and its name says why: "No earlier version", "No later version". It is never disabled. Left and Right step the versions while the switch has focus.
 - The keys, 16px under the chips, side by side at the same width, 40px tall, radius 12: "Copy" (raised, 8% white) and "Send" in white (#ececec, #d2d2d2 on hover, #121212 text).
 - Send with empty words: "Write something first" in amber (#f5b544, 13px) opens under the words, and the caret goes back in. Send while a rewrite is still arriving: "Still writing: wait, or stop it", and focus moves to Stop. Send is never greyed out.
@@ -1909,11 +1909,11 @@ The person asked the agent to write to someone. The agent wrote the email, but i
 - Names of the icon buttons show in a small near black label (#0c0c0c, a 1px #3a3a3a ring, 12px) after 400ms under a resting mouse, at once from the keyboard, never under a finger. On a touch screen the chevrons are 36px. When the card's inside is narrower than 240px the keys stand one over the other.
 
 Motion:
-- The card fills top-down: each row rises 6px and fades in, 380ms, cubic-bezier(0.23, 1, 0.32, 1), 70ms apart, the keys last.
-- A version step: the words rise 5px and fade in, 320ms. When the words' height changes, their room settles on the new height in 320ms on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1)). In the count only the digit that changes rolls: in from 60% below in 320ms, out upward in 180ms.
-- A fold opens its room from 0fr to 1fr in 440ms and closes it in 320ms on the drawer curve; its words fade in after 70ms, and out in 140ms before the room is gone.
-- "Sending…", "Sent" and "Undo" rise 5px into the same key or row. The check draws in 360ms. A press dips a key at once.
-- With prefers-reduced-motion everything changes at once and the band of light stands still; the rewrite is still typed in as it arrives.
+- The card fills top-down: each row rises 6px and fades in, 440ms, cubic-bezier(0.23, 1, 0.32, 1), 72ms apart, the keys last.
+- A version step: the words rise 5px and fade in, 320ms. When the words' height changes, their room settles on the new height in 320ms on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1)). In the count only the digit that changes rolls: in from 60% below in 320ms, out upward in 140ms.
+- A fold opens its room from 0fr to 1fr in 440ms and closes it in 320ms on the drawer curve; its words fade in after 80ms, and out in 140ms before the room is gone.
+- "Sending…", "Sent" and "Undo" rise 5px into the same key or row. The check draws in 320ms. A press dips a key at once.
+- With prefers-reduced-motion everything changes at once and there is no band of light; the rewrite is still typed in as it arrives.
 
 Nothing is sent until the person presses Send, and they always see exactly who gets it.`,
   },
@@ -1941,7 +1941,7 @@ Lighting a column:
 - The column under the pointer, or holding the keyboard, lifts: a 14px-radius tint at 3.5% white with a 3.5% ring runs from the head to the key, fading in 150ms. The eye can read down it. With nothing pointed at, the suggested column rests lifted the same way, so the card has one place to start reading; the tint moves to whichever column the pointer is on.
 
 Pick:
-- Pressing Pick keeps that column and folds the others away: their cells fade out in 140ms, then their columns go from 1fr to 0fr over 440ms (cubic-bezier(0.32, 0.72, 0, 1)), so the picked column takes the room. Nothing is left dimmed beside it.
+- Pressing Pick keeps that column and folds the others away: their cells fade out in 140ms and, from 60ms, their columns go from 1fr to 0fr over 440ms (cubic-bezier(0.32, 0.72, 0, 1)), so the picked column takes the room. Nothing is left dimmed beside it.
 - The picked column reads as a plain box of facts: all its values and its price turn white, as nothing is left to compare. The mark stays only if the picked option is the suggested one.
 - Under it the card says what happens next, in 13.5px soft grey, on a fold that opens in 440ms: "Next, I book a pallet slot at the rail depot for Mon 9 Mar."
 - The reason under the card folds away: it was only for choosing.
@@ -1958,9 +1958,9 @@ Keyboard and screen reader:
 - A key whose column folds away never keeps the focus: it moves to the picked option's key. Folded columns are inert.
 
 Motion:
-- The card rises 6px and fades in (460ms, cubic-bezier(0.23, 1, 0.32, 1)), then fills from the top: the heads, each row 60ms after the one above, the keys last, the reason after them.
+- The card rises 6px and fades in (440ms, cubic-bezier(0.23, 1, 0.32, 1)), then fills from the top: the heads, each row 72ms after the one above, the keys last, the reason after them.
 - Going back, the columns open in 440ms and their cells fade in 200ms later.
-- A press dips the key at once (1px down, scale 0.985).
+- A press dips the key at once (scale 0.97).
 - With prefers-reduced-motion everything changes at once; Change still waits 400ms for a resting mouse before it shows its name.
 
 The rule never broken: every option looks equally pickable. The agent's suggestion is said, never pre-selected.`,
@@ -1976,11 +1976,11 @@ The rule never broken: every option looks equally pickable. The agent's suggesti
 The agent needs a few details before it can go on (a date, how many people, a budget) and asks for all of them at once in a small form inside the chat, under one line of its own. It fills in what it could find itself. Asking one question at a time takes a dozen turns, and a value the agent guessed that looks like one the person typed gets sent unread: here every guess says where it came from until the person changes it.
 
 - A card up to 440px wide, padding 20px, radius 20, #1b1b1b with a 1px edge at white 6% and a soft shadow under it. Words #f2f2f2, soft rgba(214, 214, 214, 0.62), faint white 50%.
-- Head: the title (15/24, 600), "Room for the team day", and under it in soft 13/18 what the details are for: "I’ll look for rooms near the office with these." Level with the title at the right, the head keeps room for a small "Change" key (28px, radius 9), shown only once sent, so the title never moves; the line under the title runs the card's whole width.
+- Head: the title (15/24, 600), "Room for the team day", and under it in soft 13/18 what the details are for: "I’ll look for rooms near the office with these." Level with the title at the right, the head keeps room for a small "Change" key (28px, radius 8), shown only once sent, so the title never moves; the line under the title runs the card's whole width.
 - Fields, 16px under the head, in two columns 12px apart, rows 16px apart; a field may take the whole row. Each has its label above it (12.5/18, 500, soft), with a faint "(optional)" right after the label, 4px from it, for a field that is not required.
-- A text field: 36px, radius 10, rgba(0, 0, 0, 0.24) with a 1px edge at white 10%, 16% under the pointer, 62% while typing; 13.5px words. It may show a soft prefix inside, before the value ("€").
-- A count: the same box, the number at the left with a soft unit after it ("8 people"), and two quiet icon keys at the right (minus and plus, 28px, radius 8). Only the digit that changes rolls: 60% up and fading in 320ms, the old one leaving 60% the other way in 180ms. At the end of the range a key is dimmed on purpose and its name says why ("At least 1"). The number itself is a spinbutton: arrows move it by one, Page Up and Down by five, Home and End to the ends.
-- Options to pick any of: chips 30px tall, radius 9, 13px words, a 1px edge at white 10% and soft words with a faint plus; picked, the chip is pressed into the card: a sunk fill (black 30%, a 1px inner shadow at the top, a 1px edge at white 10%, no light on top), white words, and a check (stroke 2.5) in the plus's place, so the chip never changes width. The plus goes in 80ms and the check draws itself in its place, the stroke running from its short arm up the long one (dash offset from the whole path to 0), 280ms on cubic-bezier(0.32, 0.72, 0, 1). Unpicked, the check fades in 120ms and the plus comes back. Colours ease over 200ms; a press shrinks the chip to 97% in 75ms. A picked chip's hover name says what pressing it does: "Not needed".
+- A text field: 36px, radius 10, rgba(0, 0, 0, 0.24) with a 1px edge at white 38%, 50% under the pointer, 82% while typing; 13.5px words. It may show a soft prefix inside, before the value ("€").
+- A count: the same box, the number at the left with a soft unit after it ("8 people"), and two quiet icon keys at the right (minus and plus, 28px, radius 8). Only the digit that changes rolls: 60% up and fading in 320ms, the old one leaving 60% the other way in 140ms. At the end of the range a key is dimmed on purpose and its name says why ("At least 1"). The number itself is a spinbutton: arrows move it by one, Page Up and Down by five, Home and End to the ends.
+- Options to pick any of: chips 32px tall, radius 10, 13px words, raised (white 7%, a 1px edge at white 4%) with white words and a faint plus; picked, the chip is pressed into the card: a sunk fill (black 30%, a 1px inner shadow at the top, a 1px edge at white 8%, no light on top), white words, and a check (stroke 2.5) in the plus's place, so the chip never changes width. The plus goes in 80ms and the check draws itself in its place, the stroke running from its short arm up the long one (dash offset from the whole path to 0), 320ms on cubic-bezier(0.32, 0.72, 0, 1). Unpicked, the check fades in 140ms and the plus comes back. Colours ease over 200ms; a press shrinks the chip to 97% in 75ms. A picked chip's hover name says what pressing it does: "Not needed".
 - A guess: a field the agent filled carries a soft note under it, 6px down, 12.5/18, saying where the value came from: "From your calendar: the team’s free day", "From your team list". The moment the person changes the value the note folds away. Nothing else marks it: the value itself reads like any other.
 - Then one white key the width of the card, 20px under the fields, 40px, radius 12: "Send details" (#ececec, words #121212, hover #d2d2d2).
 - Sent too early: Send is never switched off. Pressed with a required field empty, that field's edge turns amber at 55% (full amber while the person is in it), a line in amber folds open under it saying what is missing ("Add the most you’d pay."), and the keyboard goes into the field. As soon as it has a value the line folds away.
@@ -1988,7 +1988,7 @@ The agent needs a few details before it can go on (a date, how many people, a bu
 - Keyboard: Tab goes through the fields in reading order, one stop for a count and one per chip; Enter in a text field sends. Sent with the keyboard in the form, focus lands on Change; opened again, on the first field. A screen reader hears each field's note with it, "Add the most you’d pay." once when Send finds it empty, and the answers once when sent.
 - A narrow card (under 340px of room): one field to a row.
 
-Motion: the card rises 6px and fades in (460ms, quint), then each field one after another, 60ms apart, the key last. Notes fold open on the grid row (440ms open, 320ms closed, drawer curve), their words fading in 70ms after. With reduced motion everything changes at once.
+Motion: the card rises 6px and fades in (440ms, quint), then each field one after another, 72ms apart, the key last. Notes fold open on the grid row (440ms open, 320ms closed, drawer curve), their words fading in 80ms after. With reduced motion everything changes at once.
 
 Never send a value the agent guessed as if the person had said it: every guess shows where it came from until the person touches it.`,
   },
@@ -2005,10 +2005,10 @@ The person asked for 30 minutes with Dana this week. The usual way is a list of 
 The card:
 - At most 440px wide, padding 20, radius 20, #1b1b1b with a 1px ring at 6% white and a soft shadow. Words #f2f2f2, soft rgba(214, 214, 214, 0.62), faint white 50%.
 - Head: the title, 15px semibold on 24px ("30 min with Dana Whitlock"), and under it, 2px down, in soft 13/18: "Times you’re both free · your time, UTC+1". The time zone is in this line in every state. At the head's right, two 28px icon keys (radius 8, 16px chevrons) move a week back or on. At the first or last week an arrow stays, dimmed on purpose (white 24%), and its name says why: "No earlier days".
-- 16px down, the day strip: a sunk track (radius 12, 4px inside, black 18% with an inner shadow) holding five equal days, 48px tall. Each day is a weekday in faint 12/16 over its date in 15/20 medium; today reads "Today" in place of its weekday. A raised thumb (radius 8, #343434 to #2d2d2d, lit from above) sits under the day picked and slides to a new one in 340ms.
+- 16px down, the day strip: a sunk track (radius 12, 4px inside, black 18% with an inner shadow) holding five equal days, 48px tall. Each day is a weekday in faint 12/16 over its date in 15/20 medium; today reads "Today" in place of its weekday. A raised thumb (radius 8, #343434 to #2d2d2d, lit from above) sits under the day picked and slides to a new one in 320ms.
 - 12px under it, the day's free times, four to a row, 8px apart: raised keys 56px tall, radius 12, the time centred, 8% white lit a little from above, 13.5px medium, tabular figures. The room is as tall as the day's own times: changing day opens or closes it on the grid rows (440ms open, 320ms closed). A day with nothing free stays pressable and says so in one row, in soft 13px: "Nothing suits you both on Wednesday".
 - A press answers at once: the key shrinks to 0.97 in 75ms and eases back in 200ms.
-- Picked: the key is pressed in. Its top light and shadow go and it sinks into the card (black 30% with an inner shadow), the time stays #f2f2f2, and a small 14px check (stroke 2.75) in its top-right corner, 9px from the top and 10px from the right, draws itself from the short arm through the long one, 280ms on cubic-bezier(0.32, 0.72, 0, 1), as if ticked. Picking another time fades the old check in 120ms. Not a white fill: white is Book's alone. Pressing it again unpicks it, and its name says so: "Press again to unpick".
+- Picked: the key is pressed in. Its top light and shadow go and it sinks into the card (black 30% with an inner shadow), the time stays #f2f2f2, and a small 14px check (stroke 2.75) in its top-right corner, 9px from the top and 10px from the right, draws itself from the short arm through the long one, 320ms on cubic-bezier(0.32, 0.72, 0, 1), as if ticked. Picking another time fades the old check in 140ms. Not a white fill: white is Book's alone. Pressing it again unpicks it, and its name says so: "Press again to unpick".
 - 16px down, one white key the width of the card, 40px, radius 12 (#ececec, words #121212, hover #d2d2d2): "Book", and "Book 11:00" once a time is picked. Its width never changes.
 - The part takes formatted strings: days, times, the zone and the meeting's when come as the app writes them.
 
@@ -2017,12 +2017,12 @@ Book:
 - Pressed with a time, the key reads "Booking…" until the answer comes back. A second press does nothing.
 - Booked: the day strip and the times fold away while the meeting folds in, 440ms on the drawer curve. The line under the title swaps to "Invites sent · your time, UTC+1"; the week arrows give their corner to a green "Booked" pill (24px, radius 8, green at 13%) whose check draws itself.
 - The meeting is label and value rows, 40px each, 13.5px, the label soft in a 64px column, divided by hairlines (white 7%): When "Tue 10 Mar, 11:00 – 11:30", With "You and Dana Whitlock", Where the video link. Then two equal raised keys, 8px apart: "Change" and "Add to calendar". Change opens the times again with the booked time still picked.
-- Taken: if the time goes to someone else before it is booked, it fades and shrinks where it stood (180ms, the exit curve), the times after it slide over to their new places (440ms), and the room it freed closes on the grid rows. A line folds open under them: a red "!" disc and, in soft 13px, "11:00 was just taken. The other times are still free." Nothing is picked.
+- Taken: if the time goes to someone else before it is booked, it fades and shrinks where it stood (140ms, the exit curve), the times after it slide over to their new places (440ms), and the room it freed closes on the grid rows. A line folds open under them: a red "!" disc and, in soft 13px, "11:00 was just taken. The other times are still free." Nothing is picked.
 
 Narrow (the card's own width, not the window's):
 - Under 390px of room, three times to a row, so a picked time's check never touches its words.
 - Under 360px, the time zone takes its own line under "Times you’re both free" instead of breaking after the dot.
-- Under 320px, the weekdays go to 11.5px. Under 280px, Change and Add to calendar stand one over the other.
+- Under 320px, the weekdays go to 11px. Under 280px, Change and Add to calendar stand one over the other.
 
 Keyboard and screen reader:
 - The days are one group of toggle keys, the times another; the arrow keys, Home and End move along each. A day's name says what it holds: "Tuesday 10 March, 5 times free".
@@ -2030,7 +2030,7 @@ Keyboard and screen reader:
 - One status line says each change once: "Tuesday 10 March: 5 times free.", "11:00 picked. Press Book to book it.", "Booking 11:00.", "Booked Tue 10 Mar, 11:00 – 11:30, with You and Dana Whitlock. Invites sent.", "11:00 was just taken. Pick another time."
 
 Motion:
-- The card rises 6px and fades in (460ms, cubic-bezier(0.23, 1, 0.32, 1)); the days come in 30ms apart, then the times the same way, each rising 5px.
+- The card rises 6px and fades in (440ms, cubic-bezier(0.23, 1, 0.32, 1)); the days come in 36ms apart, each rising 6px, then the times the same way, each rising 5px.
 - Changing day or week replays the times; the thumb slides. A press dips a key at once.
 - Folds go from 0fr to 1fr on the grid row (440ms open, 320ms closed); what leaves fades in 140ms, before its room closes.
 - With prefers-reduced-motion everything changes at once: the check appears whole and a taken time simply goes. Names still wait 400ms for a resting mouse.
@@ -2058,13 +2058,13 @@ The card:
 - The part does no sums: the app hands in every amount as it writes it and works them out again after each change. A whole amount reads "€412", never "€412.00"; one with cents keeps two decimals ("€9.90").
 
 Changing the order:
-- A count goes up or down by one; the line's price, the subtotal, the VAT, the total and the key's total all follow. In each amount only the characters that change roll: the new one comes in from 60% below in 320ms (cubic-bezier(0.23, 1, 0.32, 1)) while the old one leaves upward in 180ms; going down, the other way.
+- A count goes up or down by one; the line's price, the subtotal, the VAT, the total and the key's total all follow. In each amount only the characters that change roll: the new one comes in from 60% below in 320ms (cubic-bezier(0.23, 1, 0.32, 1)) while the old one leaves upward in 140ms; going down, the other way.
 - × takes a line out: in the same room, the line gives way to its name in soft grey over a faint "Removed", and a small "Undo" key with an undo arrow where the count and price were. Nothing under it moves. Undo puts it back as it was.
 - A pencil swaps its row's value; the new words rise 5px and fade in, 320ms.
 
 Pay:
-- Pressed, the key says "Paying…" and stays white; it is never greyed. Cancel fades out in 140ms (there is nothing left to cancel). The count boxes, × and both pencils fade out too (160ms), and the column they stood in closes up: every price, sum and row value slides 38px right to the card's edge, transform only, 320ms on cubic-bezier(0.23, 1, 0.32, 1). Each count stays as a soft number just left of its price, never written with ×.
-- Paid: the keys give way to a green check (#6ee7a0) that draws itself in 360ms, "Paid" in medium and "Receipt sent for order OK-20418" in soft 13px, in a 24px row 10px under the rows, so the gap above it keeps the rhythm of the rows. Removed lines fold away (the grid row goes from 1fr to 0fr in 320ms on cubic-bezier(0.32, 0.72, 0, 1)).
+- Pressed, the key says "Paying…" and stays white; it is never greyed. Cancel fades out in 140ms (there is nothing left to cancel). The count boxes, × and both pencils fade out too (140ms), and the column they stood in closes up: every price, sum and row value slides 38px right to the card's edge, transform only, 320ms on cubic-bezier(0.23, 1, 0.32, 1). Each count stays as a soft number just left of its price, never written with ×.
+- Paid: the keys give way to a green check (#6ee7a0) that draws itself in 320ms, "Paid" in medium and "Receipt sent for order OK-20418" in soft 13px, in a 24px row 10px under the rows, so the gap above it keeps the rhythm of the rows. Removed lines fold away (the grid row goes from 1fr to 0fr in 320ms on cubic-bezier(0.32, 0.72, 0, 1)).
 - Declined: a line folds open over the keys, 12px down: a red "!" disc (#ff8a7e on a 17% red disc, 18px) and "Your bank declined it." in the text colour, then "Nothing was charged." in soft, 13/18. The white key turns into "Use another card"; a new card puts the key back to "Pay €412.60".
 - Pressed with nothing left in the order, Pay says "Nothing left to pay for. Put something back first." in amber (#f5b544, 13px) over the keys, and the keyboard goes to the last Undo.
 - Cancel folds the order away under the title (440ms open, 320ms closed); one line says "Order cancelled" and "Nothing was charged", with a small Undo.
@@ -2077,8 +2077,8 @@ Keyboard and screen reader:
 Narrow (the card's own width, not the window's): under 340px of room each line takes two rows, the name with × at its right over the count and the price; the price leaves the × column free, so it still ends where the sums and rows end.
 
 Motion:
-- The card rises 6px and fades in (460ms), then fills from the top: the head, each line 70ms after the one above, the sums, the rows, the keys last.
-- Words that change rise 5px and fade in, 320ms. A press dips a key at once (1px down, scale 0.985).
+- The card rises 6px and fades in (440ms), then fills from the top: the head, each line 72ms after the one above, the sums, the rows, the keys last.
+- Words that change rise 5px and fade in, 320ms. A press dips a key at once (scale 0.97).
 - With prefers-reduced-motion everything changes at once; names still wait 400ms for a resting mouse.
 
 The pay key always shows the exact total, and nothing is charged until the person presses it.`,
@@ -2095,7 +2095,7 @@ The person asked what's new with a customer. The usual answer is a paragraph of 
 
 The card:
 - At most 440px wide, padding 20, radius 20, #1b1b1b with a 1px ring at 6% white and a soft shadow. Words #f2f2f2, soft rgba(214, 214, 214, 0.62), faint white 50%.
-- Head: a 36px tile (radius 10, white 8%) with a filled 18px building icon, then the name, 15px semibold on 24px ("Halden Freight"), and under it in soft 13/18 one line: "Customer since 2021". At the head's right end, a tertiary key: "Open in CRM" with a 15px arrow out, 13px medium soft words, no fill, 32px tall, radius 10, its words lined up with the card's text edge. Under the pointer it takes a 6% white tint, the words go white and the arrow moves 1.5px up and right (250ms) and back.
+- Head: a 36px tile (radius 10, white 8%) with a filled 18px building icon, then the name, 15px semibold on 24px ("Halden Freight"), and under it in soft 13/18 one line: "Customer since 2021". At the head's right end, a tertiary key: "Open in CRM" with a 15px arrow out, 13px medium soft words, no fill, 32px tall, radius 10, its words lined up with the card's text edge. Under the pointer it takes a 6% white tint, the words go white and the arrow moves 1.5px up and right (200ms) and back.
 - 12px down, the facts as label and value rows, 40px each, 13.5px, the label soft in an 88px column, the value medium with tabular figures and an ellipsis, divided by hairlines (white 7%): Contact "Dana Whitlock", Plan "Growth, billed yearly", Invoices "2 open · €3,180", Last contact "Tue 3 Mar · email", Owner "Anna Keller".
 - One small amber mark on the card, beside the invoices: "1 overdue", 20px tall, radius 6, 12px medium, amber #f5b544 on amber at 13%.
 - Under the facts, after one more hairline, a 40px row in soft 13px: "From your CRM · read 2 min ago". At its right a 28px refresh icon key (radius 8) whose name says where it reads from: "Read again from your CRM".
@@ -2121,7 +2121,7 @@ Keyboard and screen reader:
 - One status line says each change once: "Saving the call to your CRM.", "Call logged in your CRM.", "Reading Halden Freight again from your CRM.", "Read just now."
 
 Motion:
-- The card rises 6px and fades in (460ms, cubic-bezier(0.23, 1, 0.32, 1)); the head, each row, the source line and then the keys follow 40ms apart.
+- The card rises 6px and fades in (440ms, cubic-bezier(0.23, 1, 0.32, 1)); the head, each row, the source line and then the keys follow 36ms apart.
 - Folds go from 0fr to 1fr on the grid row (440ms open, 320ms closed); what leaves fades in 140ms, before its room closes. A press dips a key at once.
 - With prefers-reduced-motion everything changes at once and the reading words are plain soft text; names still wait 400ms for a resting mouse.
 
@@ -2139,9 +2139,9 @@ The person asked for a riso poster for Okapi Print Studio’s open day. The usua
 
 The card:
 - At most 440px wide, padding 20, radius 20, #1b1b1b with a 1px ring at 6% white and a soft shadow. Words #f2f2f2, soft rgba(214, 214, 214, 0.62), faint white 50%.
-- Head: the title, 15px semibold on 24px ("Open day poster"), and under it, 2px down, in soft 13/18: "Riso print, 1080 × 1080". At the head's right one small raised key, 28px, radius 9, 13px: "Compare".
-- 16px down, a square stage the card’s width. In it the four images, two by two, 8px apart, radius 12, each with its number in its bottom-right corner, 8px in: a tag 20px tall, radius 6, #0c0c0c, 11.5px medium white.
-- On the image under the pointer or the keyboard: "Use" and "Vary" at its bottom-left, 8px in, 6px apart, and a 28px "Look closer" key with a 14px expand icon at its top-right. These are floating keys: 28px, radius 9, #0c0c0c, 13px medium white, so they read over any picture. They fade in (150ms) as they rise 4px (200ms). On a touch screen they are always there.
+- Head: the title, 15px semibold on 24px ("Open day poster"), and under it, 2px down, in soft 13/18: "Riso print, 1080 × 1080". At the head's right one small raised key, 28px, radius 8, 13px: "Compare".
+- 16px down, a square stage the card’s width. In it the four images, two by two, 8px apart, radius 12, each with its number in its bottom-right corner, 8px in: a tag 20px tall, radius 6, #0c0c0c, 12px medium white.
+- On the image under the pointer or the keyboard: "Use" and "Vary" at its bottom-left, 8px in, 6px apart, and a 28px "Look closer" key with a 14px expand icon at its top-right. These are floating keys: 28px, radius 8, #0c0c0c, 13px medium white, so they read over any picture. They fade in (150ms) as they slide 4px in from their edge (200ms). On a touch screen they are always there.
 - The part takes each image as the app renders it, with its alt text and its number. The pictures may be as colourful as they like; nothing around them is.
 
 Making:
@@ -2152,24 +2152,24 @@ Making:
 
 Use and Vary:
 - Use: the image grows out of its own place in the grid until it fills the stage, 440ms on cubic-bezier(0.23, 1, 0.32, 1), and four subtle variations are made from it. Vary does the same and makes four strong ones. The corner key becomes "All 4" with a 14px chevron left, which goes back to the grid. Its number stays in its corner.
-- Under the stage, a "Variations" row folds open: the label, 13.5px medium, and at its right a Subtle and Strong switch (a sunk track, radius 12, 4px inside, black 18%; keys 28px, 12.5px; a raised thumb, #343434 to #2d2d2d, slides under the chosen one in 340ms). Changing it makes the four again.
-- 12px down, five equal squares, 8px apart, radius 10: the image itself first, captioned "Image 2", then the four variations, each captioned "From 2" (12px soft, white when chosen). While they are being made, the label reads "Making variations" under the moving light, and each square waits like the grid did.
+- Under the stage, a "Variations" row folds open: the label, 13.5px medium, and at its right a Subtle and Strong switch (a sunk track, radius 12, 4px inside, black 18%; keys 28px, 12.5px; a raised thumb, #343434 to #2d2d2d, slides under the chosen one in 320ms). Changing it makes the four again.
+- 10px down, five equal squares, 8px apart, radius 10: the image itself first, captioned "Image 2", then the four variations, each captioned "From 2" (12px soft, white when chosen). While they are being made, the label reads "Making variations" under the moving light, and each square waits like the grid did.
 - Choosing a variation crossfades the large image to it (320ms), and its corner tag reads "From 2". Pressing the chosen variation again goes back to the image it came from; its name says so: "Back to 2".
 - 16px down, two keys side by side at the same width, 40px tall, radius 12: "Download" (raised, 8% white; its arrow turns into a check for 1.6s) and white "Use this" (#ececec, words #121212, hover #d2d2d2).
 - Use this: the keys and the variations fold away, the line under the title swaps to where it went, "Added to the open day post", and the corner key gives its place to a green "Used" pill (24px, radius 8, green #6ee7a0 at 13%) whose check draws itself. The large image keeps its "From 2".
 
 Chosen:
 - A chosen image, in the grid while pairing or in the strip, is pressed in: its picture shrinks to 0.94 (0.86 in the strip) into a well of black 30% with an inner shadow, so the card shows round it. Not a white ring: white is Use this alone.
-- In its top-right corner a small check, 12px, stroke 3, 7px from the top and right edges, on a quiet 18px #0c0c0c disc with a ring of white 14% so it reads over any picture. It draws itself from the short arm through the long one, 280ms on cubic-bezier(0.32, 0.72, 0, 1). Unpicked, it fades in 120ms.
+- In its top-right corner a small check, 12px, stroke 3, 7px from the top and right edges, on a quiet 18px #0c0c0c disc with a ring of white 14% so it reads over any picture. It draws itself from the short arm through the long one, 320ms on cubic-bezier(0.32, 0.72, 0, 1). Unpicked, it fades in 140ms.
 
 Compare:
 - Compare: the line under the title reads "Pick two to compare", the corner key becomes "Cancel", and the four images become toggle keys. A marked one is pressed in with its check; pressed again it unmarks, and its name says so: "Press again to unmark".
 - The second mark opens the comparison: the two images share the square stage, the first to the left of one line, the second to the right. The line is 2px #f2f2f2 with a 32px round #0c0c0c handle carrying a 16px left-and-right chevron. Their numbers sit in the bottom corners, the first at the left, the second at the right. The detail reads "Drag the line to compare".
-- The pointer drags the line from anywhere on the stage, and it follows at once. A click or a key glides it there in 360ms. Only transforms move: each image is cut by sliding its frame, never by resizing it.
+- The pointer drags the line from anywhere on the stage, and it follows at once. A click or a key glides it there in 320ms. Only transforms move: each image is cut by sliding its frame, never by resizing it.
 - Under it, two raised keys, "Use 1" and "Use 3". Either one takes that image as Use does.
 
 Narrow (the card's own width, not the window's):
-- Under 340px of room, the keys on the images go to 12.5px with 9px sides and 4px apart, the strip to 6px apart, its captions to 11.5px.
+- Under 340px of room, the keys on the images go to 12.5px with 9px sides and 4px apart, the strip to 6px apart, its captions to 11px.
 - Under 280px, Download and Use this stand one over the other.
 
 Keyboard and screen reader:
@@ -2180,7 +2180,7 @@ Keyboard and screen reader:
 - One status line says each change once: "4 images ready.", "Image 2, shown large.", "Making strong variations of image 2.", "4 variations of image 2 ready.", "Variation 3 from image 2 chosen.", "Pick two images to compare.", "Image 1 marked. Pick one more.", "Comparing image 1 and image 3. Move the line with the arrow keys.", "Used. Added to the open day post."
 
 Motion:
-- The card rises 6px and fades in (460ms, cubic-bezier(0.23, 1, 0.32, 1)); the squares follow 50ms apart.
+- The card rises 6px and fades in (440ms, cubic-bezier(0.23, 1, 0.32, 1)); the squares follow 50ms apart.
 - Folds go from 0fr to 1fr on the grid row (440ms open, 320ms closed, on cubic-bezier(0.32, 0.72, 0, 1)); what leaves fades first. A press dips an image to 0.97 in 75ms and a key at once.
 - With prefers-reduced-motion everything changes at once: no band of light (the words go plain soft), no growing, and the check appears whole. Names still wait 400ms for a resting mouse.
 
@@ -2201,15 +2201,15 @@ The person asked for Halden Freight's Q3 costs in a spreadsheet they can send on
 The card:
 - At most 440px wide, padding 20, radius 20, #1b1b1b with a 1px ring at 6% white and a soft shadow. Words #f2f2f2, soft rgba(214, 214, 214, 0.62), faint white 50%. 14px text.
 - Head: a 40px square at 7% white, radius 10, holding the file's filled mark in soft grey (20px; a grid for a spreadsheet, a page for a document), and 12px to its right the file's name, 14px medium on 20px in the card's own font, cut short with an ellipsis ("Halden-Freight-Q3-costs.xlsx"), over what the file is in soft 13/18, as the app writes it: "Spreadsheet, 3 sheets, 48 KB".
-- 16px down, the preview: a box radius 12, solid #161616 with a 1px edge at 6% white, padding 4.
-- Along its top, the sheets by name, 12.5px medium, 26px tall, padding 0 9px: the one shown in the text colour on a raised thumb (radius 8, #2f2f2f to #292929 with a fine light top edge), the others soft. The thumb is measured to the picked name and slides to the next one in 340ms, cubic-bezier(0.23, 1, 0.32, 1). At the far right, a 28px chevron key, radius 8, soft, pointing down; it flips once open.
+- 16px down, the preview: a box radius 12, solid #161616 with a 1px edge at 6% white, padding 4 (2 at the foot).
+- Along its top, the sheets by name, 12.5px medium, 26px tall, padding 0 9px: the one shown in the text colour on a raised thumb (radius 8, #2f2f2f to #292929 with a fine light top edge), the others soft. The thumb is measured to the picked name and slides to the next one in 320ms, cubic-bezier(0.23, 1, 0.32, 1). At the far right, a 28px chevron key, radius 8, soft, pointing down; it flips once open.
 - Under them, the sheet as a table, 8px in from the box's sides: rows 28px tall with a hairline over each (7% white), 12.5px words with tabular figures, the column names in faint 12px medium. The first column starts at the left and takes 1.5 shares of the width; the rest end at the right and take 1 each, unless the sheet says otherwise (the notes sheet lines both up at the left, one share and two). Cells cut short with an ellipsis.
 - Closed, it shows the first three rows; while there is more below, the last one fades into the box (a 26px gradient to #161616).
 - 16px down, two keys side by side at the same width, 40px tall, radius 12: "Download" with a download arrow (raised, 8% white) and "Open" in white (#ececec, #d2d2d2 on hover, #121212 words).
 - The part does no sums: the app hands in every cell as it writes it. Money in one column keeps one shape: if one value there has cents, every value shows them.
 
 Making:
-- While the file is being made, the card is the head alone: under the name, "Making the file" with a band of light crossing it (2200ms, endless), then ", sheet 2 of 3" in soft. When the sheet changes only its digit rolls: the new one comes in from 60% below in 320ms while the old leaves upward in 180ms. Nothing stands in for the preview until there is one.
+- While the file is being made, the card is the head alone: under the name, "Making the file" with a band of light crossing it (2200ms, endless), then ", sheet 2 of 3" in soft. When the sheet changes only its digit rolls: the new one comes in from 60% below in 320ms while the old leaves upward in 140ms. Nothing stands in for the preview until there is one.
 - Made, the line under the name swaps to what the file is (the new words rise 5px and fade in, 320ms), and the preview and the keys fold open under it (the grid row goes from 0fr to 1fr in 440ms on cubic-bezier(0.32, 0.72, 0, 1)), the keys rising in 180ms after.
 
 Preview:
@@ -2217,7 +2217,7 @@ Preview:
 - Pressing another sheet's name shows that sheet; it softens in from a 2px blur and a fade in 320ms. The preview is as tall as that sheet's own rows: every row is 28px, so the room is a count of rows, and it eases to the new sheet's height in 320ms on cubic-bezier(0.32, 0.72, 0, 1), the keys following. Never pad a short sheet with empty rows. Pressing the chevron again closes it, 320ms.
 
 Download and Open:
-- Pressed, Download's arrow becomes a green check (#6ee7a0) that draws itself in 360ms, and the key says "Downloaded" for 2.4 seconds, then goes back. It never greys, and its width never changes.
+- Pressed, Download's arrow becomes a green check (#6ee7a0) that draws itself in 320ms, and the key says "Downloaded" for 2.4 seconds, then goes back. It never greys, and its width never changes.
 - Open hands the file to its own app.
 
 Failed:
@@ -2231,7 +2231,7 @@ Keyboard and screen reader:
 Narrow (the card's own width, not the window's): under 330px of room the table keeps its first three columns. Under 240px the keys stand one over the other.
 
 Motion:
-- The card rises 6px and fades in (460ms), then fills from the top, 70ms apart: the head, the preview, the keys last.
+- The card rises 6px and fades in (440ms), then fills from the top, 72ms apart: the head, the preview, the keys last.
 - What leaves fades in 140ms while its room closes in 320ms. With reduced motion everything changes at once, and the band of light becomes plain soft words.
 
 Never let the file be the only place to find out what is in it: the card always says what the file is and shows the first rows of what it holds before anyone downloads or opens it.`,
@@ -2250,22 +2250,22 @@ The card:
 - At most 440px wide, padding 20, radius 20, #1b1b1b with a 1px ring at 6% white and a soft shadow. Words #f2f2f2, soft rgba(214, 214, 214, 0.62), faint white 50%. 14px text.
 - Head: what the change does, 15px semibold on 24px ("Round VAT on each line"), and under it where it would be written, soft 13/18, as the app names it: "billing-api on main".
 - 16px down, the diff's box: radius 12, solid #161616 with a 1px edge at 6% white, padding 4.
-- Along its top, a bar of tabs as an editor shows them: the files by name, 13px medium, 40px tall, padding 0 10px, each followed 6px on by how many lines it gains and loses in 12px tabular figures: "invoice.ts +6 −2", "tax.ts +1 −1". A hairline (8% white) runs under the whole bar. The file shown has its name in the text colour, its counts in full green and red, and a 2px white line under it, as wide as its words; the others are soft with their counts a little quieter and brighten under the pointer. The line is measured to the picked name and slides to the next in 340ms, cubic-bezier(0.23, 1, 0.32, 1). The part counts the lines from the diff itself, so a tab can never disagree with what it shows.
+- Along its top, a bar of tabs as an editor shows them: the files by name, 13px medium, 40px tall, padding 0 10px, each followed 6px on by how many lines it gains and loses in 12px tabular figures: "invoice.ts +6 −2", "tax.ts +1 −1". A hairline (8% white) runs under the whole bar. The file shown has its name in the text colour, its counts in full green and red, and a 2px white line under it, as wide as its words; the others are soft with their counts a little quieter and brighten under the pointer. The line is measured to the picked name and slides to the next in 320ms, cubic-bezier(0.23, 1, 0.32, 1). The part counts the lines from the diff itself, so a tab can never disagree with what it shows.
 - 6px under the bar, the lines: 12px monospace (ui-monospace, SF Mono, Menlo) on 20px, no syntax colour. Three columns: the line number in faint, right-aligned, as wide as the longest number in any of the files so it never shifts between them; a 16px column for the sign; the code.
 - Colour says what changed. A line added is the text colour on a faint green wash (green #6ee7a0 at 8%, mixed solid onto the diff's ground), with a green "+", a 2px green edge at the box's left and its number in green (88% mixed onto the ground, so it reads 7 to 1 on the wash). A line taken out is the text colour at 74% on a faint red wash (red #ff8a7e at 8%), struck through from its first character (never across the indent) with a 1px line in red at 60%, with a red "−" and no number (it has none in the file as it will be). A line kept has no wash and sits soft: the text colour at 66%, so the eye lands on the change. Each file's count reads "+6" in green and "−2" in red, a little quieter for the file not shown. The numbers are the file's once the change is applied.
 - A long line wraps under itself rather than running off the edge, so every character of the change stays in view.
-- Lines the change leaves alone fold behind a small raised key that starts where the code starts: 26px, radius 8, 8% white with a fine light top edge (13% under the pointer), a soft 14px chevron down, then "Show 12 unchanged lines" in 12.5px medium; 5px of room above and below. Pressed, the lines open in place under it (the grid row goes from 0fr to 1fr in 440ms on cubic-bezier(0.32, 0.72, 0, 1), the lines fading in 70ms after) the chevron flips and the key says "Hide 12 unchanged lines"; pressed again, they close in 320ms. Each run opens on its own.
+- Lines the change leaves alone fold behind a small raised key that starts where the code starts: 26px, radius 8, 8% white with a fine light top edge (13% under the pointer), a soft 14px chevron down, then "Show 12 unchanged lines" in 12.5px medium; 5px of room above and below. Pressed, the lines open in place under it (the grid row goes from 0fr to 1fr in 440ms on cubic-bezier(0.32, 0.72, 0, 1), the lines fading in 80ms after) the chevron flips and the key says "Hide 12 unchanged lines"; pressed again, they close in 320ms. Each run opens on its own.
 - 16px down, two keys side by side at the same width, 40px tall, radius 12: "Copy" with a copy mark (raised, 8% white) and "Apply 2 files" in white (#ececec, #d2d2d2 on hover, #121212 words). Apply always names how many files it writes: "Apply 1 file" for one.
 
 Switching files:
-- Pressing another file's name shows its diff, fading in over 280ms, and the box eases from the last file's height to the new one's in 320ms on cubic-bezier(0.32, 0.72, 0, 1), through its grid row, the keys following. Never pad a short file with empty lines.
+- Pressing another file's name shows its diff, fading in over 320ms, and the box eases from the last file's height to the new one's in 320ms on cubic-bezier(0.32, 0.72, 0, 1), through its grid row, the keys following. Never pad a short file with empty lines.
 
 Copy:
-- Pressed, the copy mark becomes a green check (#6ee7a0) that draws itself in 360ms, and the key says "Copied" for 2.4 seconds, then goes back. It never greys, and its width never changes.
+- Pressed, the copy mark becomes a green check (#6ee7a0) that draws itself in 320ms, and the key says "Copied" for 2.4 seconds, then goes back. It never greys, and its width never changes.
 
 Apply:
 - Pressed, the white key says "Applying…" (the words rise 5px and fade in, 320ms). It stays white, is never greyed, and a second press does nothing.
-- Written, the keys fold away (their words fade in 140ms while the room closes in 320ms) and one line opens in their place, 14px down: a green check that draws itself, "Applied" in medium, the files by name in soft 13px ("invoice.ts, tax.ts"), and at its right end a small raised "Undo" key (28px, radius 9, 13px, with an undo arrow). Undo puts the files back as they were, and the keys come back.
+- Written, the keys fold away (their words fade in 140ms while the room closes in 320ms) and one line opens in their place, 14px down: a green check that draws itself, "Applied" in medium, the files by name in soft 13px ("invoice.ts, tax.ts"), and at its right end a small raised "Undo" key (28px, radius 8, 13px, with an undo arrow). Undo puts the files back as they were, and the keys come back.
 
 Conflict:
 - If a file changed since the diff was written, nothing is written, not even the files that did not change. The keys fold away and, 14px down, a red "!" disc (#ff8a7e on a 17% red disc, 18px) sits beside "invoice.ts changed since this was written." in the text colour, medium, then "Nothing was applied." in soft, 13/18. 16px down, one white key across the card: "Show the new file", which opens the file as it stands now.
@@ -2276,10 +2276,10 @@ Keyboard and screen reader:
 - When a control leaves, focus goes to the next thing on the card, never to the page: from Apply to the line that says "Applied", or to "Show the new file"; from Undo back to Apply.
 - One status line says each change once: "Applying 2 files.", "Applied to invoice.ts and tax.ts.", "Nothing was applied. invoice.ts changed since this was written.", "Undone. invoice.ts and tax.ts are back as they were.", "Showing tax.ts: 1 line added, 1 taken out.", "12 unchanged lines shown.", "Change copied."
 
-Narrow (the card's own width, not the window's): under 340px of room the code steps down to 11.5px and its columns close up. Under 250px the keys stand one over the other.
+Narrow (the card's own width, not the window's): under 340px of room the code steps down to 11px and its columns close up. Under 250px the keys stand one over the other.
 
 Motion:
-- The card rises 6px and fades in (460ms), then fills from the top, 70ms apart: the head, the diff, the keys last.
+- The card rises 6px and fades in (440ms), then fills from the top, 72ms apart: the head, the diff, the keys last.
 - With reduced motion everything changes at once.
 
 Never write a file before the person presses Apply, and never let Apply hide how many files it touches: the key always names the count, and every one of those files is a tab on the card with its whole change.`,
@@ -2328,7 +2328,7 @@ Keyboard and screen reader:
 - When the keys turn into the booking, the keyboard goes to the booking panel, and when the card folds down, to the summary. Its steps are a list named "Booking"; each step says its state after its words.
 
 Motion:
-- The card rises 6px and fades in (460ms, cubic-bezier(0.23, 1, 0.32, 1)); the map 60ms later. The pins drop 12px into place, 520ms each, 90ms apart from 220ms; each row rises 6px with its pin, 90ms apart from 260ms.
+- The card rises 6px and fades in (440ms, cubic-bezier(0.23, 1, 0.32, 1)); the map 60ms later. The pins drop 12px into place, 520ms each, 90ms apart from 220ms; each row rises 6px with its pin, 90ms apart from 260ms.
 - A row dips to 0.99 when pressed, in 75ms. A key gives 3%.
 - With prefers-reduced-motion everything changes at once: the walk appears whole.
 
@@ -2354,9 +2354,9 @@ The person asks "Which of Maya’s emails is deliverable, maya@ferngrove.co or m
 - A screen reader hears "Checking maya@ferngrove.co" when a check starts and "maya@ferngrove.co: Deliverable" when it is back, and "Copied" after a press. The chip's name is "Copy maya@ferngrove.co".
 
 Motion:
-- The lines rise 6px and fade in (420ms, cubic-bezier(0.23, 1, 0.32, 1)), 60ms apart.
-- The band of light takes 1.8s to cross. A verdict's disc fades in (220ms) and its drawing draws itself (320ms, 90ms later; the warning's dot 130ms after its stroke). A warning gives one small shake, 1.5px.
-- With prefers-reduced-motion the band stands still and everything else changes at once.`,
+- The lines rise 6px and fade in (440ms, cubic-bezier(0.23, 1, 0.32, 1)), 60ms apart.
+- The band of light takes 1.8s to cross. A verdict's disc fades in (200ms) and its drawing draws itself (320ms, 90ms later; the warning's dot 130ms after its stroke). A warning gives one small shake, 1.5px.
+- With prefers-reduced-motion there is no band (the address stays plain white) and everything else changes at once.`,
   },
   'files-edited': {
     folder: 'files-edited',
@@ -2371,13 +2371,13 @@ The person asked the agent to fix a bug and it wrote four files on its own. The 
 The card:
 - At most 440px wide, padding 20, radius 20, #1b1b1b with a 1px ring at 6% white and a soft shadow. Words #f2f2f2, soft rgba(214, 214, 214, 0.62), faint white 50%. 14px text.
 - Head: the title, 15px semibold on 24px: "Edited 4 files", the number rolling in place when it changes. Under it, 13/18: what the files gained and lost in all, "+16" in green #6ee7a0 and "−3" in red #ff8a7e, 500 weight, tabular, 6px apart, then 8px on, soft, where they are as the app names it: "calder-sites on main". A count of 0 is faint.
-- At the head's right end, pinned there and centred on both lines: a small raised key (28px, radius 9, 13px, 8% white with a fine light top edge) with an undo arrow: "Undo all".
+- At the head's right end, pinned there and centred on both lines: a small raised key (28px, radius 8, 13px, 8% white with a fine light top edge) with an undo arrow: "Undo all".
 - 12px down, the files, one row each, 40px tall, no dividers. Each row is one button reaching 10px past the words on both sides, radius 10. In it: a filled 18px mark in soft (a page with angle brackets cut out for code, a page with lines for text, picked by the name's ending), 12px on the name in 500 weight, then 8px on its folder in faint 12.5px ("src/lib"); the folder gives way first when room runs short. Then two right-aligned columns in 12.5px medium tabular figures, as wide as the longest count on the card so they line up down the list: "+6" in green and "−1" in red. A file the agent made shows a faint "New" in the second column instead. The second column reads from the left and sits 6px after the first, so the pair stays close whatever is under it. Last, a 16px chevron down in soft.
 - Under the pointer a row lights to 6% white, its mark grows 8% and turns white, and its chevron leans 1.5px down.
 
 Opening a file:
-- Pressing a row opens that file's lines under it (the grid row goes from 0fr to 1fr in 440ms on cubic-bezier(0.32, 0.72, 0, 1), the content fading in 70ms after) and closes any other. The row stays lit at 4% and its chevron turns over.
-- The lines sit in a box as wide as the row: radius 12, solid #161616 with a 1px edge at 6% white, 6px of room top and bottom, at most 260px tall and scrolling past that. 12px monospace on 20px in three columns: the line number in faint, right-aligned; a 16px column for the sign; the code, wrapping under itself two characters in from where it starts.
+- Pressing a row opens that file's lines under it (the grid row goes from 0fr to 1fr in 440ms on cubic-bezier(0.32, 0.72, 0, 1), the content fading in 80ms after) and closes any other. The row stays lit at 4% and its chevron turns over.
+- The lines sit in a box from the row's mark to its chevron: radius 12, solid #161616 with a 1px edge at 6% white, 6px of room top and bottom, at most 360px tall and scrolling past that. 12px monospace on 20px in three columns: the line number in faint, right-aligned; a 16px column for the sign; the code, wrapping under itself two characters in from where it starts.
 - A line added is the text colour on a faint green wash (green at 8%, mixed solid onto the box), with a green "+", a 2px green edge at the left and its number in green. A line taken out is the text colour at 74% on a faint red wash, struck through from its first character with a 1px line in red at 60%, a red "−" and no number. A line kept sits at 66% with no wash.
 - Lines the change left alone fold behind a small raised key where the code starts: 26px, radius 8, "Show 2 unchanged lines" with a 14px chevron. Pressed, they open in place and it says "Hide 2 unchanged lines".
 - 10px under the box, a small raised key: "Undo this file".
@@ -2394,10 +2394,10 @@ Keyboard and screen reader:
 - Tab reaches the head key, each row, and inside an open file its unchanged-lines keys and "Undo this file". Each row says its file to a screen reader: "domain-check.ts in src/lib: 6 lines added, 1 taken out".
 - When a key folds away under the keyboard, focus goes to the line that says what is back, never to the page.
 - One status line says each change once: "Editing dns-setup.tsx.", "Edited 4 files.", "Undoing 4 files." as an undo starts and "Undone. All 4 files are back as they were." as it ends (never one line per file), "Redone. domain-check.md has the change again."
-- On a card under 340px the folders go and the code steps down to 11.5px.
+- On a card under 380px the folders go and the code steps down to 11px.
 
 Motion:
-- The card rises 6px and fades in (460ms, cubic-bezier(0.23, 1, 0.32, 1)); its rows follow 50ms apart. New words rise 5px and fade in (320ms).
+- The card rises 6px and fades in (440ms, cubic-bezier(0.23, 1, 0.32, 1)); its rows follow 50ms apart. New words rise 5px and fade in (320ms).
 - Hover tints only on devices that hover. With prefers-reduced-motion everything changes at once.
 
 Never leave a file's row on the card once it is back as it was, and never let Undo all put back more than the card shows.`,
@@ -2420,9 +2420,9 @@ The card:
 - The part takes formatted strings: dates and times come as the app writes them.
 
 Schedule:
-- Pressed, it reads "Scheduling…" until the app answers (never greyed; a second press does nothing). Then a line folds open 8px under the head (440ms, drawer curve) after a hairline, 40px, 13px: a green check (#6ee7a0) in an 18px mark that draws itself, and "Scheduled" in green.
-- The switch comes into the corner (scale 0.95 to 1 and a fade, 340ms, 180ms late): a 34 × 20 track on a 40 × 28 key, on with a green knob on green at 28%. Under the pointer its edge lights up and the knob brightens and grows a tenth. Its name is "Runs on schedule"; under a resting mouse it says what a press does, "Pause" or "Resume".
-- The facts fold away (320ms), so the card is the head, one line of news and the keys. At the end of that line sits a small ghost key, 28px, radius 8, with a 16px chevron in faint white, named "Details" (its name shows after a 400ms rest, as the switch's does, at the key's left side so the line's fold never clips it). Under the pointer it gets a 8% white fill, the chevron turns white and nudges down 1.5px. Pressed, the facts open under the line (440ms, drawer curve), each row after a hairline, the chevron turns over (260ms) and the key keeps a 6% fill while they are open.
+- Pressed, it reads "Scheduling…" until the app answers (never greyed; a second press does nothing). Then a line folds open 8px under the head (440ms, drawer curve), 40px, 13px: a green check (#6ee7a0) in an 18px mark that draws itself, and "Scheduled" in green.
+- The switch comes into the corner (scale 0.95 to 1 and a fade, 320ms, 180ms late): a 34 × 20 track on a 40 × 28 key, on with a green knob on green at 28%. Under the pointer, while off, the knob brightens. Its name is "Runs on schedule"; under a resting mouse it says what a press does, "Pause" or "Resume".
+- The facts fold away (320ms), so the card is the head, one line of news and the keys. At the end of that line sits a small ghost key, 28px, radius 8, with a 16px chevron in faint white, named "Details" (its name shows after a 400ms rest, as the switch's does, at the key's left side so the line's fold never clips it). Under the pointer it gets a 8% white fill, the chevron turns white and nudges down 1.5px. Pressed, the facts open under the line (440ms, drawer curve), each row after a hairline, the chevron turns over (320ms) and the key keeps a 6% fill while they are open.
 - The keys become "Run now" and "Edit", in the same places. The first key is always the next thing to do with the task: "Run now"; "Running…" while it runs; a white "Run again" after a failed run; a white "Resume" with a small filled play mark before it while paused.
 
 Live:
@@ -2440,7 +2440,7 @@ Keyboard and screen reader:
 Narrow (the card's own width, not the window's): a no-break space keeps "(your time)" in one piece when the line wraps. Under 340px of room the label column is 80px; under 260px the keys stand one over the other.
 
 Motion:
-- The card rises 6px and fades in (460ms, cubic-bezier(0.23, 1, 0.32, 1)); the head, each row and then the keys follow 40ms apart.
+- The card rises 6px and fades in (440ms, cubic-bezier(0.23, 1, 0.32, 1)); the head, each row and then the keys follow 36ms apart.
 - Words that change rise 5px into place (320ms). Folds go from 0fr to 1fr on the grid row (440ms open, 320ms closed); what leaves fades in 140ms, before its room closes. A press dips a key at once; the switch shrinks to 0.97.
 - With prefers-reduced-motion everything changes at once and the running words are plain soft text; the switch's name still waits 400ms for a resting mouse.
 

@@ -6,11 +6,11 @@
   "scripts": {
     "predev": "npm run registry",
     "dev": "next dev -p 3470",
-    "prebuild": "npm run registry",
+    "prebuild": "npm run registry && node scripts/kit-check.mjs",
     "build": "next build",
     "registry": "node scripts/registry.mjs",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint src scripts",
+    "lint": "eslint src scripts && node scripts/kit-check.mjs",
     "format": "prettier --write src scripts",
     "format:check": "prettier --check src scripts",
     "smoke": "node scripts/smoke.mjs"

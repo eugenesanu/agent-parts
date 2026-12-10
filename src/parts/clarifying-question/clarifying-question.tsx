@@ -1,6 +1,15 @@
 'use client';
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { ArrowDown, ArrowUp, CornerDownLeft, Plus, Search, X } from 'lucide-react';
 
 import { SearchNoneIcon } from '@/parts/kit/icons';
@@ -474,6 +483,63 @@ export function ClarifyingQuestion({
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+export interface QuestionDockProps {
+  /** The question that waits for an answer. Null when there is none: its room folds away and the box stands alone. */
+  ask: Pick<ClarifyingQuestionProps, 'question' | 'choices' | 'words'> | null;
+  /** The answer, while it shows its check. Set `ask` to null a moment later, when the agent goes on. */
+  picked: Picked | null;
+  onPick: (picked: Picked) => void;
+  /** Your prompt box. While a question waits, what is sent from it is the answer. */
+  children: ReactNode;
+  /** Draws the current state with no motion, for a picture or a docs page. */
+  still?: boolean;
+}
+
+/**
+ * The question on top of the prompt box, in one surface with it. It stays in view while the chat scrolls, and the box
+ * takes any answer that is not among the choices, so there is no third row.
+ */
+export function QuestionDock({ ask, picked, onPick, children, still = false }: QuestionDockProps) {
+  const room = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  // The last question stays drawn while its room folds away.
+  const last = useRef({ ask, picked });
+  if (ask) last.current = { ask, picked };
+  const shown = ask ? { ask, picked } : last.current;
+  const open = Boolean(ask);
+
+  // Answered from the keyboard, the question takes its rows away: the box takes the focus. After a tap it does not, so
+  // a phone does not raise its keyboard.
+  useLayoutEffect(() => {
+    const focused = document.activeElement;
+    if (open || !room.current?.contains(focused) || !focused?.matches(':focus-visible')) return;
+    box.current?.querySelector<HTMLElement>('textarea, input')?.focus({ preventScroll: true });
+  }, [open]);
+
+  return (
+    <div className="cq-dock" data-still={still}>
+      <span className="cq-sr" role="status">
+        {ask?.question}
+      </span>
+      <div ref={room} className="cq-room" data-open={open} inert={!open}>
+        <div className="cq-room-in">
+          {shown.ask && (
+            <ClarifyingQuestion
+              key={shown.ask.question}
+              {...shown.ask}
+              picked={shown.picked}
+              onPick={onPick}
+              instant
+              still={still}
+            />
+          )}
+        </div>
+      </div>
+      <div ref={box}>{children}</div>
     </div>
   );
 }

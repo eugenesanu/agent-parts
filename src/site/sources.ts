@@ -1376,7 +1376,7 @@ When a request can mean more than one thing, the agent stops before it acts and 
 
 - The question is the agent's own line in the chat, typed out with a caret.
 - Under it, one dark card with three rows at most: up to two real choices and a search.
-- Each choice has a round mark with initials, a name, and the one detail that tells it from the other ("Finance · emailed last week").
+- Each choice has a round mark with initials, a name, and the one detail that tells it from the other ("Finance, emailed last week").
 - The third row ("Someone else") turns into a search field when picked. The two choices stay above it and stay clickable. The field has a bare 28px close button at the right, named "Close search" beside it under the pointer; Escape and a click outside close it too.
 - Typing drops a panel under the card with up to four matches from everyone else: round mark, name with the typed letters in white, team at the right. Up and Down move and wrap at the ends, Enter picks. The pointer and the keys share one tinted highlight; only the keys draw a ring. The panel grows from its top corner (scale 0.95 to 1 with a fade, 150ms, a fast ease out) and leaves the same way in 150ms. Key hints in the panel's footer are drawn icons, not typed arrows.
 - No match: the panel shows an icon in a soft circle, "No one called “zed”" with no full stop, and a "Clear search" link under it.
@@ -1384,6 +1384,15 @@ When a request can mean more than one thing, the agent stops before it acts and 
 - After a pick the other rows fold away, the chosen row stays with a check, and the agent carries on in the next line.
 
 Never show more than three rows.
+
+A second place for the same question, for a long run whose chat would push it out of view: on top of the prompt box.
+
+- The question and the prompt box are one surface (radius 22, the box's own fill and edge). Inside it the question draws no card: the question in 15px weight 500, the two choices under it, a hairline inset 16px and as close to the last choice as the line between the two, then the box's text field. The surface takes the box's focus ring.
+- When the agent asks, the room over the field opens in 440ms on a drawer curve, cubic-bezier(0.32, 0.72, 0, 1), and the question fades in at once, not typed. The chat above gives up the height and keeps its last line in view.
+- There is no third row: the field is it. Its placeholder says "Or type another name", and what is sent while the question waits is the answer. A name nobody has gets one line in the chat, and the question stays.
+- It never takes the focus when it arrives. A screen reader is told the question.
+- In the chat, the finished steps fold into one line ("6 steps done") that opens them again.
+- After an answer the other row folds away and the chosen one holds its check for 620ms. Then the room closes in 320ms, and the question and the answer stay in the chat as two ordinary messages. Answered from the keyboard, the focus goes to the field.
 
 ${MOTION}`,
   },

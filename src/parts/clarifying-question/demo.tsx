@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { ClarifyingQuestion, Typed, type Choice, type Picked } from './clarifying-question';
+import { QuestionOnBox } from './box-demo';
+import { ClarifyingQuestion, Typed, type Picked } from './clarifying-question';
+import { CHOICES, PEOPLE } from './people';
 
 import './demo.css';
 
@@ -10,23 +12,6 @@ type Phase = 'request' | 'thinking' | 'asking';
 
 const REQUEST = 'Send the Q3 report to Sam.';
 const QUESTION = 'Two people here are called Sam. Which one?';
-
-const CHOICES: Choice[] = [
-  { id: 'carter', title: 'Sam Carter', hint: 'Finance · emailed last week', initials: 'SC', tint: '#f5b544' },
-  { id: 'okafor', title: 'Sam Okafor', hint: 'Design · no emails yet', initials: 'SO', tint: '#7cb8ff' },
-];
-
-const PEOPLE: Choice[] = [
-  { id: 'haddad', title: 'Samira Haddad', hint: 'Legal', tint: '#c9a2ff' },
-  { id: 'brandt', title: 'Samuel Brandt', hint: 'Sales', tint: '#6ee7a0' },
-  { id: 'reyes', title: 'Samantha Reyes', hint: 'Marketing', tint: '#ff9d8a' },
-  { id: 'nowak', title: 'Sasha Nowak', hint: 'Finance', tint: '#7ad7e0' },
-  { id: 'raman', title: 'Priya Raman', hint: 'Finance', tint: '#f5b544' },
-  { id: 'vidal', title: 'Tomás Vidal', hint: 'Design', tint: '#c9a2ff' },
-  { id: 'lin', title: 'Mei Lin', hint: 'Operations', tint: '#7cb8ff' },
-  { id: 'weber', title: 'Jonas Weber', hint: 'Engineering', tint: '#c9a2ff' },
-  { id: 'diallo', title: 'Amara Diallo', hint: 'People', tint: '#6ee7a0' },
-];
 
 const FIRST: Picked = { id: CHOICES[0].id, title: CHOICES[0].title };
 
@@ -42,12 +27,18 @@ const STILLS: Record<string, { phase: Phase; picked: Picked | null; query?: stri
 const AUTO_SEARCH = 'sami';
 
 export function ClarifyingQuestionDemo({
-  view,
-  nonce,
-  auto,
-  frozen = false,
-  from,
-}: {
+  variant,
+  ...props
+}: ChatProps & {
+  /** "chat": the question is a line in the chat. "box": it sits on top of the prompt box. */
+  variant?: string;
+}) {
+  if (variant !== 'box') return <QuestionInChat {...props} />;
+  const { view, nonce, auto, frozen = false } = props;
+  return <QuestionOnBox key={`${view}-${nonce}-${auto ?? ''}`} view={view} auto={auto} frozen={frozen} />;
+}
+
+interface ChatProps {
   /** "play", or one state drawn still: "thinking", "asking", "searching", "no-match", "picked". */
   view: string;
   /** Change it to play again from the start. */
@@ -58,7 +49,9 @@ export function ClarifyingQuestionDemo({
   frozen?: boolean;
   /** The state a gallery card showed still: the film picks up from it. */
   from?: string;
-}) {
+}
+
+function QuestionInChat({ view, nonce, auto, frozen = false, from }: ChatProps) {
   const stillView = STILLS[view] ?? null;
   // A card that showed the question picks from it: nothing before it plays again.
   const asked = !stillView && auto === 'pick' && from === 'asking';

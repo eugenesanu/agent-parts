@@ -734,6 +734,10 @@ export const PARTS: Record<string, Part> = {
     ],
     autos: ['pick', 'search'],
     stage: 700,
+    variants: [
+      { id: 'box', label: 'On the prompt box' },
+      { id: 'chat', label: 'In the chat' },
+    ],
     tile: { view: 'asking', auto: 'pick', scale: 0.88, wide: 420 },
   },
   'failed-step': {

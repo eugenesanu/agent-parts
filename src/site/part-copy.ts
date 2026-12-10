@@ -430,6 +430,7 @@ export const PART_COPY: Record<string, PartCopy> = {
       'Shows the one detail that tells the choices apart.',
       'The third row searches everyone else: type, and a panel drops with matches.',
       'The two choices stay clickable while you search.',
+      'After a long run it can sit on the prompt box instead: the box grows to hold the question and stays in view while the chat scrolls. What you type there is the answer.',
     ],
   },
   'failed-step': {

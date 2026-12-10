@@ -1,0 +1,207 @@
+/* The chat round the question on the prompt box: a request, a run that folds once it has to ask, and the answer. */
+.cqb {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 456px;
+  height: 540px;
+  color: #f2f2f2;
+  font-size: 15px;
+  line-height: 22px;
+  text-align: left;
+}
+.cqb-thread {
+  flex: 1;
+  min-height: 0;
+  padding: 16px 4px 24px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 16px, #000 calc(100% - 24px), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 16px, #000 calc(100% - 24px), transparent 100%);
+}
+.cqb-turns {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+.cqb-user {
+  align-self: flex-end;
+  max-width: 82%;
+  padding: 9px 14px;
+  border-radius: 18px 18px 6px 18px;
+  background: rgba(255, 255, 255, 0.09);
+  overflow-wrap: anywhere;
+  animation: cqb-rise 420ms var(--kit-quint) backwards;
+}
+.cqb-say {
+  margin: 10px 0 0;
+  overflow-wrap: anywhere;
+  animation: cqb-rise 420ms var(--kit-quint) backwards;
+}
+.cqb-say:first-child {
+  margin-top: 0;
+}
+
+/* The run: its words while it works, then one line that opens the finished steps. */
+.cqb-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: -4px -8px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--kit-soft);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    color var(--kit-hover) ease;
+}
+.cqb-line svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 320ms var(--kit-drawer);
+}
+.cqb-line[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+@media (hover: hover) {
+  .cqb-line:hover {
+    background: var(--kit-tint);
+    color: var(--kit-text);
+  }
+}
+.cqb-line:focus-visible {
+  outline: 2px solid var(--kit-focus);
+  outline-offset: -2px;
+}
+.cqb-working {
+  display: inline-block;
+  background: linear-gradient(100deg, var(--kit-soft) 36%, #fff 50%, var(--kit-soft) 64%) 0 0 / 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: cqb-shimmer 2200ms linear infinite;
+}
+.cqb-swap {
+  animation: cqb-rise 340ms var(--kit-quint) backwards;
+}
+
+.cqb-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--kit-drawer);
+}
+.cqb-fold[data-open='true'] {
+  grid-template-rows: 1fr;
+  transition-duration: 440ms;
+}
+.cqb-fold-in {
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+.cqb-fold[data-open='true'] > .cqb-fold-in {
+  opacity: 1;
+  transition: opacity 320ms var(--kit-quint) 70ms;
+}
+.cqb-steps {
+  margin: 0;
+  padding: 8px 0 2px;
+  list-style: none;
+  font-size: 14px;
+}
+.cqb-step {
+  display: flex;
+  gap: 10px;
+  padding: 4px 0;
+  line-height: 20px;
+  animation: cqb-rise 340ms var(--kit-quint) backwards;
+}
+.cqb-step[data-done='true'] {
+  color: var(--kit-soft);
+}
+.cqb-mark {
+  position: relative;
+  flex-shrink: 0;
+  width: 14px;
+  height: 20px;
+}
+.cqb-mark > * {
+  position: absolute;
+  top: 4px;
+  left: 1px;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  transition: opacity 200ms ease;
+}
+.cqb-mark i {
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  border-top-color: var(--kit-text);
+  border-radius: 50%;
+  animation: cqb-spin 800ms linear infinite;
+}
+.cqb-mark path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 420ms var(--kit-quint) 60ms;
+}
+.cqb-step[data-done='true'] .cqb-mark i {
+  opacity: 0;
+  animation: none;
+}
+.cqb-step[data-done='true'] .cqb-mark path {
+  stroke-dashoffset: 0;
+}
+.cqb-step[data-done='false'] .cqb-mark svg {
+  opacity: 0;
+}
+
+@keyframes cqb-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes cqb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes cqb-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+.cqb[data-still='true'] * {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cqb * {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+  .cqb-working {
+    background: none;
+    color: var(--kit-soft);
+  }
+}

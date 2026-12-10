@@ -12,7 +12,7 @@
   /* A line the change leaves alone: between what goes (faint) and what comes (the text colour). */
   --cd-kept: rgba(242, 242, 242, 0.66);
   --cd-mono: var(--kit-mono);
-  --cd-lineh: 20px;
+  --cd-lineh: var(--kit-line-row);
   /* What arrives or settles: fast off the mark, then a long soft landing. */
   --cd-out: var(--kit-quint);
   /* Room that opens or closes. */

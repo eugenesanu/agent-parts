@@ -17,6 +17,7 @@
 //     15px, line-height 16 to 24px (unless the rule's height is the same: words centred in their own box), the
 //     title's letter-spacing, a corner of 5 to 22px, a transition or animation length of 100 to 470ms, any
 //     cubic-bezier(), and a monospace or serif font list.
+//   - The same sizes, lines, corners and lengths held in a part's own variable that one of those properties reads.
 //   - A colour, or a box shadow, written out that equals a kit one.
 //   - The skeleton's line heights in ui.tsx, which must equal the kit's lines.
 //   - In the site's TS and TSX (not the parts): Tailwind's arbitrary text-[size], leading-[…], rounded-[…],
@@ -567,6 +568,10 @@ function checkSheet(file, tree) {
   const decls = declarations(tree);
   const vars = new Map();
   for (const { prop, value } of decls) if (prop.startsWith('--')) vars.set(prop, [...(vars.get(prop) ?? []), value]);
+  const readersOf = new Map();
+  for (const { prop, value } of decls)
+    for (const [, name] of value.matchAll(/var\(\s*(--[\w-]+)/g))
+      readersOf.set(name, new Set([...(readersOf.get(name) ?? []), prop]));
   for (const decl of decls) {
     const { prop, value, line, selector } = decl;
     const at = { file, line, selector, prop, value };
@@ -588,6 +593,37 @@ function checkSheet(file, tree) {
     }
 
     if (decl.keyframes || decl.reduced || decl.still) continue;
+
+    // A part's own variable is a hook a reader overrides, so it reads the kit too wherever a size or timing reads it.
+    if (prop.startsWith('--') && !prop.startsWith('--kit-')) {
+      const readers = [...(readersOf.get(prop) ?? [])];
+      const px = pxOf(plain);
+      const reads = (pattern) => readers.some((reader) => pattern.test(reader));
+      if (reads(/^font-size$/) && inBand(px, TYPE_BAND))
+        add({
+          ...at,
+          rule: 'type-size',
+          fix: fixFor(prop, plain, [onScale(plain, px, TYPE_STEPS)], `type steps ${listSteps(TYPE_STEPS)}`),
+        });
+      if (reads(/^line-height$/) && inBand(px, LINE_BAND))
+        add({
+          ...at,
+          rule: 'line-height',
+          fix: fixFor(prop, plain, [onScale(plain, px, LINE_STEPS)], `line steps ${listSteps(LINE_STEPS)}`),
+        });
+      if (reads(/^border(-[a-z]+)*-radius$/) && inBand(px, CORNER_BAND))
+        add({
+          ...at,
+          rule: 'radius',
+          fix: fixFor(prop, plain, [onScale(plain, px, CORNER_STEPS)], `corner steps ${listSteps(CORNER_STEPS)}`),
+        });
+      if (reads(/^(transition|animation)/) && TIME.test(plain) && inBand(msOf(plain), TIME_BAND))
+        add({
+          ...at,
+          rule: 'duration',
+          fix: fixFor(prop, plain, [onScale(plain, msOf(plain), TIME_STEPS)], `timing steps ${listSteps(TIME_STEPS)}`),
+        });
+    }
 
     if (prop === 'font-size' && inBand(pxOf(plain), TYPE_BAND)) {
       const parts = [onScale(plain, pxOf(plain), TYPE_STEPS)];

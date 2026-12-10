@@ -12,7 +12,7 @@
   /* A line the change left alone: between what went (faint) and what came (the text colour). */
   --fe-kept: rgba(242, 242, 242, 0.66);
   --fe-mono: var(--kit-mono);
-  --fe-lineh: 20px;
+  --fe-lineh: var(--kit-line-row);
   /* What arrives or settles: fast off the mark, then a long soft landing. */
   --fe-out: var(--kit-quint);
   /* Room that opens or closes. */

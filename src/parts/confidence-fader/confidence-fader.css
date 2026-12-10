@@ -11,7 +11,7 @@
   /* What arrives or settles: quick off the mark, then a long soft landing. */
   --cf-out: var(--kit-quint);
   /* The cap and its line glide this long to a new value; a drag carries them with no delay. */
-  --cf-glide: 420ms;
+  --cf-glide: var(--kit-arrive);
   /* The dots and the scale both run this far in from each side, so the cap never hangs past the card. */
   --cf-inset: 14px;
   --cf-dot: 5px;

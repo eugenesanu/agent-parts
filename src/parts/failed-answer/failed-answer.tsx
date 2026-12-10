@@ -26,7 +26,7 @@ export interface FailedAnswerProps {
   status: FailedAnswerStatus;
   /** Why it was cut. Read while the status is "cut". */
   reason?: FailReason;
-  /** Lost: whole seconds until it tries again by itself. The app counts down; only the digit that changes rolls. */
+  /** Lost: whole seconds until it tries again by itself. The app counts down. */
   retryIn?: number;
   /** Lost: there is no connection at all. It waits instead of counting; try again the moment it is back. */
   offline?: boolean;
@@ -68,7 +68,7 @@ const WORDS = {
   later: 'Later version',
   first: 'No earlier version',
   last: 'No later version',
-  /** The time left, as a clock. Only the characters that change roll. */
+  /** The time left, as a clock. */
   clock: (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`,
   /** Read once by screen readers when the line opens. The countdown is never read out. */
   saidLost: 'Lost the connection. The answer carries on once it is back.',
@@ -310,10 +310,7 @@ export function FailedAnswer({
                           words.waiting
                         ) : (
                           <>
-                            {words.retryIn}{' '}
-                            <span aria-hidden>
-                              <Roll text={words.clock(Math.max(0, retryIn))} />
-                            </span>
+                            {words.retryIn} <span aria-hidden>{words.clock(Math.max(0, retryIn))}</span>
                           </>
                         )}
                       </span>

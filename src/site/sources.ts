@@ -1711,7 +1711,7 @@ The line under it:
 
 Connection lost:
 - Mark: a disc tinted with red at 17%, and a red "!".
-- "Lost the connection." in soft grey, then, fainter, "Trying again in 0:04". The app counts down whole seconds. Only the digit that changes rolls: the old one slides down and out in 180ms, the new one comes in from above in 320ms. At nought it tries again by itself.
+- "Lost the connection." in soft grey, then, fainter, "Trying again in 0:04". The app counts down whole seconds, as plain text with tabular figures: each second simply replaces the last, with no animation. At nought it tries again by itself.
 - Key: "Retry now".
 - Offline, with no connection at all: "You’re offline. Waiting for the connection", and no countdown. It tries again the moment the connection is back.
 - While it tries: the line becomes one word, "Reconnecting", crossed by a band of light every 2.2s. No mark and no key. A keyboard user who pressed Retry now lands on the line.

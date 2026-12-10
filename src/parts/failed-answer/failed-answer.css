@@ -241,7 +241,7 @@
   animation: fa-shimmer 2200ms linear infinite;
 }
 
-/* The countdown: only the digit that changes moves, like a counter. --fa-way is 1 going up, -1 down. */
+/* The version count: only the digit that changes moves, like a counter. --fa-way is 1 going up, -1 down. */
 .fa-rolls {
   display: inline-block;
 }

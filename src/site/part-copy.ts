@@ -793,7 +793,7 @@ export const PART_COPY: Record<string, PartCopy> = {
     useWhen: 'An answer can be cut off half-way: by the network, by a usage limit, or by the person pressing Stop.',
     does: [
       'Keeps every word that arrived, ending where they stopped. No full stop is added, and no dot or caret is left at the end.',
-      'Lost connection: a red “!”, “Trying again in 0:04” in which only the digit rolls, and “Retry now”. Offline, it waits and tries the moment the connection is back.',
+      'Lost connection: a red “!”, “Trying again in 0:04” counting down, and “Retry now”. Offline, it waits and tries the moment the connection is back.',
       'Reconnecting is one word with a band of light. Once through, the line folds away and the answer carries on from its last character, never typing a word twice.',
       'A reached limit is not a fault, so it has no red: a grey clock, when the limit resets, and “Copy what arrived”.',
       'Stopped offers “Continue” and “Try again”. A fresh answer keeps the old one as version 1 of 2.',

@@ -262,7 +262,7 @@
     background-color 300ms ease,
     box-shadow 300ms ease,
     color 300ms ease,
-    transform 160ms var(--hr-out);
+    transform var(--kit-press-time) ease-out;
 }
 .hr-key[data-main='true'] {
   background-color: var(--kit-main);
@@ -280,6 +280,7 @@
   }
 }
 .hr-key:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
   box-shadow: var(--kit-shadow-key-down);
 }
@@ -369,7 +370,7 @@
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    transform 160ms var(--hr-out);
+    transform var(--kit-press-time) ease-out;
 }
 .hr-pick {
   flex: 1 1 0;
@@ -405,6 +406,7 @@
 }
 .hr-pick:active,
 .hr-pick-icon:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
   box-shadow: var(--kit-shadow-key-down);
 }
@@ -452,10 +454,11 @@
   transition:
     background-color var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    transform 160ms var(--hr-out);
+    transform var(--kit-press-time) ease-out;
 }
 .hr-mini:active,
 .hr-play:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-icon);
 }
 @media (hover: hover) {

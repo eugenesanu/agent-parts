@@ -125,7 +125,7 @@
     background-color var(--kit-hover) ease,
     box-shadow 260ms ease,
     border-radius 300ms var(--ho-out),
-    transform 160ms var(--ho-out);
+    transform var(--kit-press-time) ease-out;
 }
 /* A label never ends in "…": too long beside the other key, the keys stand one over another; too long for the whole
    row, it takes a second line. */
@@ -159,6 +159,7 @@
 .ho-slot > .ho-key:active,
 .ho-slab:has(> .ho-key:active),
 .ho-send:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
 }
 /* The key, pressed, opens into a grey box with no border that holds who gets the job and what they get. */
@@ -457,7 +458,7 @@
   transition:
     background-color var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    transform 160ms var(--ho-out);
+    transform var(--kit-press-time) ease-out;
 }
 @media (hover: hover) {
   .ho-chip:hover {
@@ -466,6 +467,7 @@
   }
 }
 .ho-chip:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-chip);
 }
 .ho-check {

@@ -422,7 +422,7 @@
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    transform 160ms var(--pl-out);
+    transform var(--kit-press-time) ease-out;
 }
 .pl-send svg {
   display: block;
@@ -475,6 +475,7 @@
   color: var(--kit-on-main);
 }
 .pl-send:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-icon);
 }
 
@@ -503,7 +504,7 @@
     background-color var(--kit-hover) ease,
     color var(--kit-hover) ease,
     opacity var(--kit-quick) ease,
-    transform 160ms var(--pl-out);
+    transform var(--kit-press-time) ease-out;
 }
 .pl-back,
 .pl-skip {
@@ -515,6 +516,7 @@
 }
 .pl-back:active,
 .pl-skip:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-chip);
 }
 

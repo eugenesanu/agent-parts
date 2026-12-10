@@ -331,7 +331,7 @@
   transition:
     background-color var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    transform 160ms var(--ah-out);
+    transform var(--kit-press-time) ease-out;
 }
 .ah-icon svg {
   width: 16px;
@@ -348,6 +348,7 @@
   }
 }
 .ah-icon:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-icon);
 }
 .ah-icon:focus-visible {
@@ -466,7 +467,7 @@
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
     opacity 160ms ease,
-    transform 160ms var(--ah-out),
+    transform var(--kit-press-time) ease-out,
     flex-grow 460ms var(--ah-out),
     margin 460ms var(--ah-out),
     padding 460ms var(--ah-out),
@@ -497,6 +498,7 @@
   }
 }
 .ah-key:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
 }
 .ah-key:focus-visible {
@@ -528,7 +530,7 @@
       background-color var(--kit-hover) ease,
       box-shadow var(--kit-hover) ease,
       opacity 160ms ease,
-      transform 160ms var(--ah-out),
+      transform var(--kit-press-time) ease-out,
       min-height 460ms var(--ah-out),
       max-height 460ms var(--ah-out),
       margin 460ms var(--ah-out),

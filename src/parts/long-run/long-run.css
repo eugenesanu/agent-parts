@@ -119,9 +119,10 @@
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--kit-hover) ease,
-    transform 160ms var(--lr-out);
+    transform var(--kit-press-time) ease-out;
 }
 .lr-now:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-chip);
 }
 .lr-now:focus-visible,
@@ -462,7 +463,7 @@
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    transform 160ms var(--lr-out);
+    transform var(--kit-press-time) ease-out;
 }
 .lr-key svg {
   display: block;
@@ -487,6 +488,7 @@
   opacity: 0;
 }
 .lr-key:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
   box-shadow: var(--kit-shadow-key-down);
 }

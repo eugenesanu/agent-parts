@@ -292,7 +292,7 @@
   transition:
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
-    transform 160ms var(--vs-out);
+    transform var(--kit-press-time) ease-out;
 }
 /* Muted, the key stays lit, so a glance says the microphone is off. Its words say what a press does: Unmute. */
 .vs-key[data-muted='true'] {
@@ -307,6 +307,7 @@
   }
 }
 .vs-key:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
   box-shadow: var(--kit-shadow-key-down);
 }

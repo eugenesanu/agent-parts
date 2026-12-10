@@ -177,7 +177,7 @@
   transition:
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
-    transform 160ms var(--fa-out);
+    transform var(--kit-press-time) ease-out;
 }
 @media (hover: hover) {
   .fa-key:hover {
@@ -186,6 +186,7 @@
 }
 /* A press is answered at once: the key sinks a little and its shadow closes up. */
 .fa-key:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
   box-shadow: var(--kit-shadow-key-down);
 }
@@ -293,7 +294,7 @@
   transition:
     background-color var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    transform 160ms var(--fa-out);
+    transform var(--kit-press-time) ease-out;
 }
 .fa-icon svg {
   width: 16px;
@@ -357,6 +358,7 @@
   transform: translate(var(--fa-tip-x, -50%), 0);
 }
 .fa-icon:not([aria-disabled='true']):active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-icon);
 }
 

@@ -303,7 +303,7 @@ button.ff-source::before {
     background-color var(--kit-hover) ease,
     box-shadow 260ms ease,
     border-radius 300ms var(--ff-out),
-    transform 160ms var(--ff-out);
+    transform var(--kit-press-time) ease-out;
 }
 .ff-key {
   display: flex;
@@ -347,6 +347,7 @@ button.ff-source::before {
 }
 .ff-slot > .ff-key:active,
 .ff-slab:has(> .ff-key:active) {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
 }
 /* The key, pressed, opens into a grey box with no border that holds what comes next. */
@@ -398,7 +399,7 @@ button.ff-source::before {
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--kit-hover) ease,
-    transform 160ms var(--ff-out);
+    transform var(--kit-press-time) ease-out;
 }
 @media (hover: hover) {
   .ff-choice:hover {
@@ -406,6 +407,7 @@ button.ff-source::before {
   }
 }
 .ff-choice:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-row);
 }
 .ff-choice-words {
@@ -663,7 +665,7 @@ button.ff-source::before {
   transition:
     background-color var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    transform 160ms var(--ff-out);
+    transform var(--kit-press-time) ease-out;
 }
 .ff-close svg {
   width: 15px;
@@ -676,6 +678,7 @@ button.ff-source::before {
   }
 }
 .ff-close:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-icon);
 }
 .ff-results {
@@ -708,7 +711,7 @@ button.ff-source::before {
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--kit-hover) ease,
-    transform 160ms var(--ff-out);
+    transform var(--kit-press-time) ease-out;
 }
 @media (hover: hover) {
   .ff-result:hover {
@@ -716,6 +719,7 @@ button.ff-source::before {
   }
 }
 .ff-result:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-row);
 }
 .ff-result-name {
@@ -776,7 +780,7 @@ button.ff-source::before {
   transition:
     background-color var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    transform 160ms var(--ff-out);
+    transform var(--kit-press-time) ease-out;
 }
 @media (hover: hover) {
   .ff-redo:hover {
@@ -785,6 +789,7 @@ button.ff-source::before {
   }
 }
 .ff-redo:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-chip);
 }
 

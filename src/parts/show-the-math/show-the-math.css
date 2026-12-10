@@ -104,7 +104,7 @@
   transition:
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
-    transform 160ms var(--kit-quint);
+    transform var(--kit-press-time) ease-out;
 }
 .sm-reset svg {
   flex-shrink: 0;
@@ -126,6 +126,7 @@
   }
 }
 .sm-reset:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
 }
 .sm-reset:focus-visible {
@@ -294,7 +295,7 @@
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--kit-hover) ease,
-    transform 160ms var(--sm-out);
+    transform var(--kit-press-time) ease-out;
 }
 @media (hover: hover) {
   .sm-key:hover {
@@ -302,6 +303,7 @@
   }
 }
 .sm-key:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
 }
 .sm-key:focus-visible {
@@ -330,10 +332,11 @@
   transition:
     background-color var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    transform 160ms var(--sm-out);
+    transform var(--kit-press-time) ease-out;
   animation: sm-in 420ms var(--sm-out) 260ms backwards;
 }
 .sm-ruled:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-chip);
 }
 .sm-ruled-count {

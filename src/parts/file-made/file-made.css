@@ -202,7 +202,7 @@
   transition:
     color var(--kit-hover) ease,
     background-color var(--kit-hover) ease,
-    transform 160ms var(--fl-out);
+    transform var(--kit-press-time) ease-out;
 }
 .fl-tab[aria-pressed='true'] {
   color: var(--fl-text);
@@ -214,6 +214,7 @@
   }
 }
 .fl-tab:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-chip);
 }
 .fl-tab:focus-visible {
@@ -247,7 +248,7 @@
   transition:
     background-color var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    transform 160ms var(--fl-out);
+    transform var(--kit-press-time) ease-out;
 }
 .fl-icon svg {
   width: 16px;
@@ -258,6 +259,7 @@
   transform: rotate(180deg);
 }
 .fl-icon:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-icon);
 }
 .fl-icon[data-gone='true'] {
@@ -489,7 +491,7 @@
   transition:
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
-    transform 160ms var(--fl-out);
+    transform var(--kit-press-time) ease-out;
 }
 .fl-key svg {
   flex-shrink: 0;
@@ -504,6 +506,7 @@
   color: var(--kit-on-main);
 }
 .fl-key:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
   box-shadow: var(--kit-shadow-key-down);
 }

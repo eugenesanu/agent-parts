@@ -108,7 +108,7 @@
   text-align: left;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: transform 160ms var(--wa-out);
+  transition: transform var(--kit-press-time) ease-out;
 }
 .wa-row > * {
   position: relative;
@@ -133,6 +133,7 @@
   }
 }
 .wa-row:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-row);
 }
 .wa-row[tabindex='-1'] {
@@ -293,7 +294,7 @@
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--kit-hover) ease,
-    transform 160ms var(--wa-out);
+    transform var(--kit-press-time) ease-out;
 }
 .wa-undo svg {
   flex-shrink: 0;
@@ -310,6 +311,7 @@
   }
 }
 .wa-undo:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
 }
 
@@ -417,7 +419,7 @@
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--kit-hover) ease,
-    transform 160ms var(--wa-out);
+    transform var(--kit-press-time) ease-out;
 }
 @media (hover: hover) {
   .wa-key:hover {
@@ -425,6 +427,7 @@
   }
 }
 .wa-key:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
 }
 /* The answer holds the row for a beat before the pair folds. */
@@ -458,7 +461,7 @@
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--kit-hover) ease,
-    transform 160ms var(--wa-out);
+    transform var(--kit-press-time) ease-out;
 }
 @media (hover: hover) {
   .wa-seen:hover {
@@ -466,6 +469,7 @@
   }
 }
 .wa-seen:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
 }
 

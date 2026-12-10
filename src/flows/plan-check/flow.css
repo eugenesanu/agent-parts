@@ -263,7 +263,7 @@
   transition:
     background-color var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    transform 160ms var(--kit-quint);
+    transform var(--kit-press-time) ease-out;
 }
 .pc-clear svg {
   width: 14px;
@@ -276,6 +276,7 @@
   }
 }
 .pc-clear:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-icon);
 }
 .pc-clear:focus-visible {
@@ -441,7 +442,7 @@
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--kit-hover) ease,
-    transform 160ms var(--kit-quint);
+    transform var(--kit-press-time) ease-out;
   animation: pc-rise 360ms var(--kit-quint) both;
 }
 .pc-sheets li:nth-child(2) .pc-sheet-row {
@@ -459,6 +460,7 @@
   background-color: var(--kit-chip);
 }
 .pc-sheet-row:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-row);
 }
 .pc-sheet-row:focus-visible {
@@ -1004,7 +1006,7 @@
   transition:
     background-color var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    transform 160ms var(--kit-quint);
+    transform var(--kit-press-time) ease-out;
 }
 .pc-step svg {
   width: 16px;
@@ -1017,6 +1019,7 @@
   }
 }
 .pc-step:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-icon);
 }
 .pc-step:focus-visible {

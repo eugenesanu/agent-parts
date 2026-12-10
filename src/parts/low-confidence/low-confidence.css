@@ -181,9 +181,10 @@
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--kit-hover) ease,
-    transform 160ms var(--lc-out);
+    transform var(--kit-press-time) ease-out;
 }
 .lc-value-btn:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-chip);
 }
 .lc-value-btn:disabled {
@@ -239,7 +240,7 @@
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    transform 160ms var(--lc-out);
+    transform var(--kit-press-time) ease-out;
 }
 .lc-key {
   flex: 1 1 0;
@@ -310,6 +311,7 @@
 /* A press is answered at once: the key sinks a little and its shadow closes up. */
 .lc-key:active,
 .lc-save:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
   box-shadow: var(--kit-shadow-key-down);
 }
@@ -357,9 +359,10 @@
   transition:
     background-color var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    transform 160ms var(--kit-quint);
+    transform var(--kit-press-time) ease-out;
 }
 .lc-mini:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-icon);
 }
 .lc-mini::after {

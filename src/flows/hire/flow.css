@@ -292,7 +292,7 @@
   transition:
     background-color var(--kit-hover) ease,
     opacity var(--kit-quick) ease,
-    transform 160ms var(--kit-quint);
+    transform var(--kit-press-time) ease-out;
 }
 @media (hover: hover) {
   .hi-key:hover {
@@ -300,6 +300,7 @@
   }
 }
 .hi-key:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
 }
 .hi-key:focus-visible {

@@ -170,7 +170,7 @@
     background-color var(--kit-hover) ease,
     color var(--kit-hover) ease,
     opacity 170ms ease,
-    transform 160ms var(--rb-out);
+    transform var(--kit-press-time) ease-out;
 }
 .rb-icon svg {
   width: 16px;
@@ -227,6 +227,7 @@
   transform: none;
 }
 .rb-icon:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-icon);
 }
 
@@ -327,7 +328,7 @@
     background-color var(--rb-tint) ease,
     box-shadow var(--rb-tint) ease,
     color var(--rb-tint) ease,
-    transform 160ms var(--rb-out);
+    transform var(--kit-press-time) ease-out;
 }
 /* Lit white once a voice yes is heard: the send is one tap away, and still a tap. */
 .rb-key[data-main='true'] {
@@ -347,6 +348,7 @@
   }
 }
 .rb-key:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
   box-shadow: var(--kit-shadow-key-down);
 }

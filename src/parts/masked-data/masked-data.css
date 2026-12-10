@@ -74,7 +74,7 @@
   white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: transform 160ms var(--mk-out);
+  transition: transform var(--kit-press-time) ease-out;
 }
 .mk-piece:disabled {
   cursor: default;
@@ -137,6 +137,7 @@
   }
 }
 .mk-piece:not(:disabled):active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-chip);
 }
 .mk-piece:focus-visible {
@@ -269,7 +270,7 @@
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
     opacity var(--kit-change) var(--mk-out),
-    transform 160ms var(--mk-out);
+    transform var(--kit-press-time) ease-out;
 }
 /* While the agent looks, and once the text is sent, the key is away but keeps its room, so the line never jumps. */
 .mk-key[data-away='true'] {
@@ -284,6 +285,7 @@
   }
 }
 .mk-key:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
   box-shadow: var(--kit-shadow-key-down);
 }

@@ -215,7 +215,7 @@
   transition:
     background-color var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    transform 160ms var(--kit-quint);
+    transform var(--kit-press-time) ease-out;
 }
 .of-person svg {
   flex-shrink: 0;
@@ -234,6 +234,7 @@
   color: #fff;
 }
 .of-person:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-row);
 }
 .of-person:focus-visible {
@@ -350,7 +351,7 @@
   transition:
     background-color var(--kit-hover) ease,
     opacity var(--kit-quick) ease,
-    transform 160ms var(--kit-quint);
+    transform var(--kit-press-time) ease-out;
 }
 @media (hover: hover) {
   .of-go:hover {
@@ -358,6 +359,7 @@
   }
 }
 .of-go:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
 }
 .of-go:focus-visible {

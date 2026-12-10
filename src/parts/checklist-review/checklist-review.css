@@ -538,7 +538,7 @@ button.cr-source {
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    transform 160ms var(--cr-out);
+    transform var(--kit-press-time) ease-out;
 }
 /* Each key carries the ring its verdict leaves on the row, in the verdict's own colour, so key and mark read as one. */
 .cr-choice-mark {
@@ -585,6 +585,7 @@ button.cr-source {
   color: var(--cr-amber);
 }
 .cr-choice:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-chip);
 }
 .cr-choice:focus-visible {
@@ -760,7 +761,7 @@ button.cr-source {
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color 220ms ease,
-    transform 160ms var(--cr-out);
+    transform var(--kit-press-time) ease-out;
 }
 @media (hover: hover) {
   .cr-key:hover {
@@ -768,6 +769,7 @@ button.cr-source {
   }
 }
 .cr-key:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
 }
 .cr-key:focus-visible {

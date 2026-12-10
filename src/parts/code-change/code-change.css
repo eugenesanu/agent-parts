@@ -260,7 +260,7 @@
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--kit-hover) ease,
-    transform 160ms var(--cd-out);
+    transform var(--kit-press-time) ease-out;
 }
 .cd-more svg {
   flex-shrink: 0;
@@ -278,6 +278,7 @@
   }
 }
 .cd-more:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-chip);
 }
 .cd-more:focus-visible {
@@ -375,7 +376,7 @@
   transition:
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
-    transform 160ms var(--cd-out);
+    transform var(--kit-press-time) ease-out;
 }
 .cd-key svg {
   flex-shrink: 0;
@@ -405,6 +406,7 @@
   cursor: default;
 }
 .cd-key:active:not([aria-busy='true']) {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
   box-shadow: var(--kit-shadow-key-down);
 }

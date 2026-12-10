@@ -108,7 +108,7 @@
   background: transparent;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: transform 160ms var(--sk-out);
+  transition: transform var(--kit-press-time) ease-out;
 }
 .sk-track {
   position: relative;
@@ -150,6 +150,7 @@
   }
 }
 .sk-toggle:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-chip);
 }
 .sk-toggle:focus-visible {
@@ -253,7 +254,7 @@
   transition:
     background-color var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    transform 160ms var(--sk-out);
+    transform var(--kit-press-time) ease-out;
 }
 .sk-more[aria-expanded='true'] {
   background-color: var(--kit-tint);
@@ -280,6 +281,7 @@
   }
 }
 .sk-more:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-chip);
 }
 .sk-more:focus-visible {
@@ -500,7 +502,7 @@
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    transform 160ms var(--sk-out);
+    transform var(--kit-press-time) ease-out;
 }
 /* The small key, for an action inside a line (View after a run). */
 .sk-key[data-size='small'] {
@@ -527,6 +529,7 @@
 }
 /* A press is answered at once: the key sinks a little and its shadow closes up. */
 .sk-key:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
   box-shadow: var(--kit-shadow-key-down);
 }

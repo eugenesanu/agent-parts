@@ -47,10 +47,11 @@
   transition:
     background-color var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    transform 160ms var(--aa-out);
+    transform var(--kit-press-time) ease-out;
 }
 /* A press is answered at once, before anything else moves. */
 .aa-btn:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-icon);
 }
 .aa-btn:focus-visible,
@@ -349,9 +350,10 @@
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--kit-hover) ease,
-    transform 160ms var(--aa-out);
+    transform var(--kit-press-time) ease-out;
 }
 .aa-chip:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-chip);
 }
 
@@ -402,7 +404,7 @@
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    transform 160ms var(--aa-out);
+    transform var(--kit-press-time) ease-out;
 }
 .aa-send svg {
   display: block;
@@ -455,6 +457,7 @@
   transform: translate(-50%, 0);
 }
 .aa-send:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-icon);
 }
 

@@ -211,7 +211,7 @@
     background-color 300ms ease,
     color 300ms ease,
     box-shadow 300ms ease,
-    transform 160ms var(--rd-out);
+    transform var(--kit-press-time) ease-out;
 }
 .rd-refresh[data-suggest='true'] {
   grid-template-columns: 16px 1fr;
@@ -259,6 +259,7 @@
   }
 }
 .rd-refresh:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-icon);
 }
 .rd-refresh[data-suggest='true']:active {
@@ -340,7 +341,7 @@
   transition:
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
-    transform 160ms var(--rd-out);
+    transform var(--kit-press-time) ease-out;
 }
 /* Log a call while its note is open: a lighter paint, so the open fold reads as its own. */
 .rd-key[aria-expanded='true'] {
@@ -364,6 +365,7 @@
   }
 }
 .rd-key:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
   box-shadow: var(--kit-shadow-key-down);
 }
@@ -397,9 +399,10 @@
   transition:
     background-color var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    transform 160ms var(--rd-out);
+    transform var(--kit-press-time) ease-out;
 }
 .rd-open:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-chip);
 }
 .rd-open:focus-visible {

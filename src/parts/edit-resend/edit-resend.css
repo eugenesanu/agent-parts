@@ -146,7 +146,7 @@
   transition:
     background-color var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    transform 160ms var(--er-out);
+    transform var(--kit-press-time) ease-out;
 }
 .er-icon svg {
   width: 16px;
@@ -195,6 +195,7 @@
   transform: translate(var(--er-tip-x, -50%), 0);
 }
 .er-icon:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-icon);
 }
 /* A chevron with nowhere to go: dimmed on purpose, still there, and its name says why. */
@@ -302,7 +303,7 @@
   transition:
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
-    transform 160ms var(--er-out);
+    transform var(--kit-press-time) ease-out;
 }
 /* The one main action: a white key. */
 .er-key[data-main='true'] {
@@ -312,6 +313,7 @@
   color: var(--kit-on-main);
 }
 .er-key:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
   box-shadow: var(--kit-shadow-key-down);
 }

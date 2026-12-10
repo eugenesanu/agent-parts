@@ -118,7 +118,7 @@
   -webkit-tap-highlight-color: transparent;
   transition:
     color var(--kit-hover) ease,
-    transform 160ms var(--rl-out);
+    transform var(--kit-press-time) ease-out;
 }
 .rl-strip-words {
   display: -webkit-box;
@@ -129,6 +129,7 @@
   line-clamp: 2;
 }
 .rl-strip:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-chip);
 }
 .rl-strip:focus-visible {
@@ -376,7 +377,7 @@
   transition:
     background-color var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    transform 160ms var(--rl-out);
+    transform var(--kit-press-time) ease-out;
 }
 .rl-x svg {
   display: block;
@@ -384,6 +385,7 @@
   height: 15px;
 }
 .rl-x:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-icon);
 }
 
@@ -450,7 +452,7 @@
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    transform 160ms var(--rl-out);
+    transform var(--kit-press-time) ease-out;
 }
 .rl-send svg {
   display: block;
@@ -465,6 +467,7 @@
   color: var(--kit-on-main);
 }
 .rl-send:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-icon);
 }
 .rl-send:focus-visible,

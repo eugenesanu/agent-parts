@@ -245,9 +245,10 @@
   transition:
     background-color var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    transform 160ms var(--ds-out);
+    transform var(--kit-press-time) ease-out;
 }
 .ds-chip:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-chip);
 }
 .ds-chip:focus-visible {
@@ -329,7 +330,7 @@
   transition:
     background-color var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    transform 160ms var(--ds-out);
+    transform var(--kit-press-time) ease-out;
 }
 .ds-icon svg {
   width: 16px;
@@ -375,6 +376,7 @@
   transform: translate(var(--ds-tip-x, -50%), 0);
 }
 .ds-icon:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-icon);
 }
 /* A chevron with nowhere to go: dimmed on purpose, still there, and its name says why. */
@@ -496,7 +498,7 @@
   transition:
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
-    transform 160ms var(--ds-out);
+    transform var(--kit-press-time) ease-out;
 }
 .ds-key svg {
   flex-shrink: 0;
@@ -526,6 +528,7 @@
   cursor: default;
 }
 .ds-key:active:not([aria-busy='true']) {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
   box-shadow: var(--kit-shadow-key-down);
 }

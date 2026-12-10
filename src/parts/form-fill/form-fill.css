@@ -479,9 +479,10 @@
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--kit-hover) ease,
-    transform 160ms var(--fm-out);
+    transform var(--kit-press-time) ease-out;
 }
 .fm-mark-key:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-icon);
 }
 .fm-mark-key:focus-visible {
@@ -685,7 +686,7 @@
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--kit-hover) ease,
-    transform 160ms var(--fm-out);
+    transform var(--kit-press-time) ease-out;
 }
 .fm-ok {
   padding-left: 8px;
@@ -701,6 +702,7 @@
 }
 .fm-ok:active,
 .fm-choose:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
 }
 .fm-ok:focus-visible,
@@ -766,9 +768,10 @@
   transition:
     background-color var(--kit-hover) ease,
     opacity var(--kit-quick) ease,
-    transform 160ms var(--fm-out);
+    transform var(--kit-press-time) ease-out;
 }
 .fm-key:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
 }
 @media (hover: hover) {

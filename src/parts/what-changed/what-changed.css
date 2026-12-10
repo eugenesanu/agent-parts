@@ -117,7 +117,7 @@
   transition:
     background-color var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    transform 160ms var(--wc-out);
+    transform var(--kit-press-time) ease-out;
 }
 .wc-close svg {
   width: 16px;
@@ -162,6 +162,7 @@
 }
 .wc-close:active,
 .wc-step:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-icon);
 }
 
@@ -319,7 +320,7 @@ button.wc-pick {
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--kit-hover) ease,
-    transform 160ms var(--wc-out);
+    transform var(--kit-press-time) ease-out;
 }
 .wc-undo svg {
   width: 14px;
@@ -331,6 +332,7 @@ button.wc-pick {
   transform: scaleX(-1);
 }
 .wc-undo:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
 }
 
@@ -423,9 +425,10 @@ button.wc-pick {
   transition:
     background-color var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    transform 160ms var(--wc-out);
+    transform var(--kit-press-time) ease-out;
 }
 .wc-more:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-chip);
 }
 
@@ -481,7 +484,7 @@ button.wc-pick {
   transition:
     background-color var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    transform 160ms var(--wc-out);
+    transform var(--kit-press-time) ease-out;
 }
 .wc-step svg {
   width: 16px;
@@ -552,7 +555,7 @@ button.wc-pick {
     background-color 220ms ease,
     box-shadow 220ms ease,
     color 220ms ease,
-    transform 160ms var(--wc-out);
+    transform var(--kit-press-time) ease-out;
 }
 .wc-key[data-lit='true'] {
   background-color: var(--kit-main);
@@ -561,6 +564,7 @@ button.wc-pick {
   color: var(--kit-on-main);
 }
 .wc-key:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
 }
 

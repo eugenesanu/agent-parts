@@ -74,7 +74,7 @@
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--kit-hover) ease,
-    transform 160ms var(--tc-out);
+    transform var(--kit-press-time) ease-out;
 }
 .tc-line:disabled {
   cursor: default;
@@ -93,6 +93,7 @@
 }
 /* A press is answered at once, before anything else moves. */
 .tc-line:active:not(:disabled) {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-row);
 }
 .tc-line:focus-visible,

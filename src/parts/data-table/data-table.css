@@ -96,7 +96,7 @@
   transition:
     color var(--kit-hover) ease,
     background-color var(--kit-hover) ease,
-    transform 160ms var(--dt-out);
+    transform var(--kit-press-time) ease-out;
 }
 .dt-tab[aria-selected='true'] {
   color: var(--dt-text);
@@ -108,6 +108,7 @@
   }
 }
 .dt-tab:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-chip);
 }
 .dt-tab-count {
@@ -154,7 +155,7 @@
   transition:
     background-color var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    transform 160ms var(--dt-out);
+    transform var(--kit-press-time) ease-out;
 }
 .dt-key svg {
   width: 15px;
@@ -167,6 +168,7 @@
   }
 }
 .dt-key:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
 }
 .dt-key[data-look='quiet'] {
@@ -573,7 +575,7 @@
   transition:
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
-    transform 160ms var(--dt-out);
+    transform var(--kit-press-time) ease-out;
 }
 /* A hit area the size of the cell around it. */
 .dt-tick::after {
@@ -587,6 +589,7 @@
   }
 }
 .dt-tick:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-icon);
 }
 .dt-tick[data-state='on'],
@@ -647,7 +650,7 @@
   transition:
     background-color var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    transform 160ms var(--dt-out);
+    transform var(--kit-press-time) ease-out;
 }
 .dt-dots {
   width: 32px;
@@ -674,6 +677,7 @@
 .dt-dots:active,
 .dt-copy-key:active,
 .dt-close:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-icon);
 }
 .dt-grip {

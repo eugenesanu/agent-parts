@@ -241,7 +241,7 @@
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--kit-hover) ease,
-    transform 160ms var(--ev-out);
+    transform var(--kit-press-time) ease-out;
 }
 @media (hover: hover) {
   .ev-key:hover {
@@ -249,6 +249,7 @@
   }
 }
 .ev-key:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
 }
 .ev-key:focus-visible {
@@ -532,7 +533,7 @@
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    transform 160ms var(--ev-out);
+    transform var(--kit-press-time) ease-out;
 }
 /* Each key carries the ring its verdict leaves on the row, in the verdict's own colour, so key and mark read as one. */
 .ev-choice-mark {
@@ -566,6 +567,7 @@
   color: var(--ev-soft);
 }
 .ev-choice:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-chip);
 }
 .ev-choice:focus-visible,
@@ -709,9 +711,10 @@
   transition:
     background-color var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    transform 160ms var(--kit-quint);
+    transform var(--kit-press-time) ease-out;
 }
 .ev-step:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-icon);
 }
 .ev-step svg {

@@ -376,7 +376,7 @@
   transition:
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
-    transform 160ms var(--al-out);
+    transform var(--kit-press-time) ease-out;
 }
 /* A lit white key: the answer the card asks for, and the way out that can be taken back. */
 .al-key-lit {
@@ -386,6 +386,7 @@
   color: var(--kit-on-main);
 }
 .al-key:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
 }
 /* The key that is held: a dark raised key with red words, so it never reads as the easy one. */

@@ -212,12 +212,13 @@
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--kit-hover) ease,
-    transform 160ms var(--rt-out);
+    transform var(--kit-press-time) ease-out;
 }
 .rt-row[data-opens='true'] {
   cursor: pointer;
 }
 .rt-row[data-opens='true']:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-row);
 }
 .rt-row:focus-visible {

@@ -362,7 +362,7 @@
     background-image 300ms ease,
     box-shadow 300ms ease,
     color 300ms ease,
-    transform 160ms var(--li-out);
+    transform var(--kit-press-time) ease-out;
 }
 /* While a flag waits, and while the call is yours, it is the one main action: a white key. */
 .li-key[data-main='true'] {
@@ -381,6 +381,7 @@
   }
 }
 .li-key:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
   box-shadow: var(--kit-shadow-key-down);
 }

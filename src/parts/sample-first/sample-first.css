@@ -159,7 +159,7 @@
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--kit-hover) ease,
-    transform 160ms var(--sb-out);
+    transform var(--kit-press-time) ease-out;
   animation: sb-in 380ms var(--sb-out) calc(min(var(--sb-i, 0), 10) * var(--kit-stagger)) backwards;
 }
 .sb-row:disabled {
@@ -241,6 +241,7 @@
   }
 }
 .sb-row:not(:disabled):active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-row);
 }
 .sb-row:focus-visible {
@@ -398,7 +399,7 @@
   transition:
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
-    transform 160ms var(--sb-out);
+    transform var(--kit-press-time) ease-out;
 }
 .sb-key[data-main='true'] {
   background-color: var(--kit-main);
@@ -415,6 +416,7 @@
   }
 }
 .sb-key:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
   box-shadow: var(--kit-shadow-key-down);
 }

@@ -42,12 +42,13 @@
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--kit-hover) ease,
-    transform 160ms var(--ag-out);
+    transform var(--kit-press-time) ease-out;
 }
 .ag-key[aria-expanded='true'] {
   background-color: var(--ag-lit);
 }
 .ag-key:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-chip);
 }
 .ag-key:focus-visible {

@@ -344,9 +344,10 @@
   transition:
     color var(--kit-hover) ease,
     background-color var(--kit-hover) ease,
-    transform 160ms var(--ca-out);
+    transform var(--kit-press-time) ease-out;
 }
 .ca-switch button:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-chip);
 }
 .ca-switch[data-at='table']::before {
@@ -380,9 +381,10 @@
   transition:
     background-color var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    transform 160ms var(--ca-out);
+    transform var(--kit-press-time) ease-out;
 }
 .ca-how:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-chip);
 }
 /* The chevron says the words open. It is always there, points down, and turns over while they are open. */

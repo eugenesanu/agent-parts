@@ -311,7 +311,7 @@
     background-color 300ms ease,
     color 300ms ease,
     box-shadow var(--kit-hover) ease,
-    transform 160ms var(--tw-out);
+    transform var(--kit-press-time) ease-out;
 }
 /* Once the wheel is the person's to take or give, the key is the one main action: a white key. */
 .tw-key[data-main='true'] {
@@ -330,6 +330,7 @@
   }
 }
 .tw-key:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
   box-shadow: var(--kit-shadow-key-down);
 }

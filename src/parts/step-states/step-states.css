@@ -316,7 +316,7 @@
   transition:
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
-    transform 160ms var(--sp-out);
+    transform var(--kit-press-time) ease-out;
 }
 @media (hover: hover) {
   .sp-key:hover {
@@ -324,6 +324,7 @@
   }
 }
 .sp-key:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
 }
 .sp-key:focus-visible {

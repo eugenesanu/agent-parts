@@ -148,7 +148,7 @@
   cursor: pointer;
   transition:
     background-color var(--kit-hover) ease,
-    transform 160ms var(--ac-out);
+    transform var(--kit-press-time) ease-out;
 }
 @media (hover: hover) {
   .ac-play:hover {
@@ -156,6 +156,7 @@
   }
 }
 .ac-play:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-icon);
 }
 .ac-play:focus-visible {
@@ -692,7 +693,7 @@
   transition:
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
-    transform 160ms var(--ac-out);
+    transform var(--kit-press-time) ease-out;
 }
 .ac-key[data-size='small'] {
   width: auto;
@@ -718,6 +719,7 @@
   }
 }
 .ac-key:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
   box-shadow: var(--kit-shadow-key-down);
 }

@@ -489,9 +489,10 @@
   transition:
     background-color var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    transform 160ms var(--kit-quint);
+    transform var(--kit-press-time) ease-out;
 }
 .rf-more:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-icon);
 }
 .rf-more svg {
@@ -653,7 +654,7 @@
     box-shadow 220ms ease,
     color 220ms ease,
     opacity 160ms ease,
-    transform 160ms var(--rf-out),
+    transform var(--kit-press-time) ease-out,
     flex-grow 460ms var(--rf-out),
     margin 460ms var(--rf-out),
     padding 460ms var(--rf-out);
@@ -675,6 +676,7 @@
 }
 /* A press is answered at once: the key sinks a little and its shadow closes up. */
 .rf-key:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
 }
 /* While the agent finishes the fix in hand, the key keeps its look and only its words change. */

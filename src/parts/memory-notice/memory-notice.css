@@ -95,12 +95,13 @@
   transition:
     background-color var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    transform 160ms var(--mn-out);
+    transform var(--kit-press-time) ease-out;
 }
 .mn-notice[aria-expanded='true'] {
   background-color: var(--kit-chip);
 }
 .mn-notice:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-chip);
 }
 .mn-notice:focus-visible,
@@ -192,13 +193,14 @@
   transition:
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
-    transform 160ms var(--mn-out);
+    transform var(--kit-press-time) ease-out;
 }
 .mn-undo svg {
   width: 14px;
   height: 14px;
 }
 .mn-undo:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
   box-shadow: var(--kit-shadow-key-down);
 }
@@ -349,7 +351,7 @@
     background-color var(--kit-quick) ease,
     box-shadow var(--kit-quick) ease,
     color var(--kit-quick) ease,
-    transform 160ms var(--mn-out);
+    transform var(--kit-press-time) ease-out;
 }
 .mn-key[data-main='true'] {
   background-color: var(--kit-main);
@@ -358,6 +360,7 @@
   color: var(--kit-on-main);
 }
 .mn-key:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
   box-shadow: var(--kit-shadow-key-down);
 }

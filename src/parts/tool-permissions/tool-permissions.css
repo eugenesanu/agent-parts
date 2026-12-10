@@ -145,7 +145,7 @@
   transition:
     background-color var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    transform 160ms var(--tp-out);
+    transform var(--kit-press-time) ease-out;
 }
 @media (hover: hover) {
   .tp-deny:hover {
@@ -154,6 +154,7 @@
   }
 }
 .tp-deny:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-chip);
 }
 /* A raised key at the small size: lit from above, a fine edge, and a soft shadow under it. Light only for the step the agent recommends. */
@@ -180,7 +181,7 @@
   transition:
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
-    transform 160ms var(--tp-out);
+    transform var(--kit-press-time) ease-out;
 }
 .tp-key[data-lit='true'] {
   background-color: var(--kit-main);
@@ -197,6 +198,7 @@
   }
 }
 .tp-key:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
 }
 .tp-key:focus-visible,
@@ -333,7 +335,7 @@
   transition:
     color var(--kit-hover) ease,
     background-color var(--kit-hover) ease,
-    transform 160ms var(--tp-out);
+    transform var(--kit-press-time) ease-out;
 }
 .tp-switch button[aria-pressed='true'] {
   color: var(--tp-text);
@@ -345,6 +347,7 @@
   }
 }
 .tp-switch button:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-chip);
 }
 

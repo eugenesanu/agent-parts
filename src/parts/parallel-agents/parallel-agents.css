@@ -466,7 +466,7 @@ button.pa-join:focus-visible {
   transition:
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
-    transform 160ms var(--pa-out);
+    transform var(--kit-press-time) ease-out;
 }
 .pa-key[data-main='true'] {
   background-color: var(--kit-main);
@@ -483,6 +483,7 @@ button.pa-join:focus-visible {
   }
 }
 .pa-key:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
   box-shadow: var(--kit-shadow-key-down);
 }

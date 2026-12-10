@@ -174,7 +174,7 @@
   transition:
     color var(--kit-hover) ease,
     background-color var(--kit-hover) ease,
-    transform 160ms var(--kit-quint);
+    transform var(--kit-press-time) ease-out;
 }
 .pt-weekday {
   color: var(--kit-faint);
@@ -211,6 +211,7 @@
   }
 }
 .pt-day:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-chip);
 }
 .pt-day:focus-visible {

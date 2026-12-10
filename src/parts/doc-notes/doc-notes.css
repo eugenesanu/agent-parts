@@ -486,9 +486,10 @@
   transition:
     background-color var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    transform 160ms var(--kit-quint);
+    transform var(--kit-press-time) ease-out;
 }
 .dn-icon:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-icon);
 }
 .dn-icon svg {
@@ -630,7 +631,7 @@
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    transform 160ms var(--dn-out);
+    transform var(--kit-press-time) ease-out;
 }
 .dn-send svg {
   display: block;
@@ -646,6 +647,7 @@
   color: var(--kit-on-main);
 }
 .dn-send:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-icon);
 }
 @media (hover: hover) {
@@ -734,7 +736,7 @@
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--kit-hover) ease,
-    transform 160ms var(--dn-out);
+    transform var(--kit-press-time) ease-out;
 }
 .dn-pick-key svg {
   width: 15px;
@@ -742,6 +744,7 @@
   color: var(--dn-soft);
 }
 .dn-pick-key:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-chip);
 }
 @media (hover: hover) {
@@ -810,9 +813,10 @@
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--kit-hover) ease,
-    transform 160ms var(--dn-out);
+    transform var(--kit-press-time) ease-out;
 }
 .dn-undo:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
 }
 @media (hover: hover) {

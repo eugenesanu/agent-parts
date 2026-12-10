@@ -239,7 +239,7 @@
   transition:
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
-    transform 160ms var(--op-out);
+    transform var(--kit-press-time) ease-out;
 }
 @media (hover: hover) {
   .op-key:hover {
@@ -248,6 +248,7 @@
 }
 /* A press is answered at once: the key sinks a little and its shadow closes up. */
 .op-key:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
   box-shadow: var(--kit-shadow-key-down);
 }

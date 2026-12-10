@@ -375,7 +375,7 @@ button.gi-face:active {
 .gi-act {
   transition:
     background-color var(--kit-hover) ease,
-    transform 160ms var(--gi-out);
+    transform var(--kit-press-time) ease-out;
 }
 .gi-closer.gi-act {
   position: absolute;
@@ -396,6 +396,7 @@ button.gi-face:active {
   }
 }
 .gi-act:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-chip);
 }
 .gi-act:focus-visible {
@@ -699,7 +700,7 @@ button.gi-face:active {
   transition:
     color var(--kit-hover) ease,
     background-color var(--kit-hover) ease,
-    transform 160ms var(--gi-out);
+    transform var(--kit-press-time) ease-out;
 }
 .gi-switch button[aria-pressed='true'] {
   color: var(--gi-text);
@@ -711,6 +712,7 @@ button.gi-face:active {
   }
 }
 .gi-switch button:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-chip);
 }
 .gi-switch button:focus-visible {
@@ -750,7 +752,7 @@ button.gi-face:active {
   transition:
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
-    transform 160ms var(--gi-out);
+    transform var(--kit-press-time) ease-out;
 }
 .gi-key[data-size='small'] {
   height: 28px;
@@ -774,6 +776,7 @@ button.gi-face:active {
   }
 }
 .gi-key:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
   box-shadow: var(--kit-shadow-key-down);
 }

@@ -285,7 +285,7 @@
   transition:
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
-    transform 160ms var(--kit-quint);
+    transform var(--kit-press-time) ease-out;
 }
 @media (hover: hover) {
   .ra-key:hover {
@@ -293,6 +293,7 @@
   }
 }
 .ra-key:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
 }
 .ra-key:focus-visible {

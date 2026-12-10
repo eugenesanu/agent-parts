@@ -516,9 +516,10 @@
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--kit-hover) ease,
-    transform 160ms var(--rr-out);
+    transform var(--kit-press-time) ease-out;
 }
 .rr-mark-key:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-icon);
 }
 .rr-mark-key:focus-visible {
@@ -762,7 +763,7 @@
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--kit-hover) ease,
-    transform 160ms var(--rr-out);
+    transform var(--kit-press-time) ease-out;
 }
 .rr-ok:not(.rr-pick) {
   padding-left: 8px;
@@ -778,6 +779,7 @@
 }
 .rr-ok:active,
 .rr-choose:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
 }
 .rr-ok:focus-visible,
@@ -845,9 +847,10 @@
   transition:
     background-color var(--kit-hover) ease,
     opacity var(--kit-quick) ease,
-    transform 160ms var(--rr-out);
+    transform var(--kit-press-time) ease-out;
 }
 .rr-key:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
 }
 @media (hover: hover) {

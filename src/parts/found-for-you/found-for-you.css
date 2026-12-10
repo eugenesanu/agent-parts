@@ -548,9 +548,12 @@ button.ff-source::before {
 .ff-pick-source {
   padding-bottom: 10px;
 }
-/* The check's room in the corner is always kept, so a pick never wraps the words again. */
-.ff-pick .ff-quote {
-  padding-right: 32px;
+/* The check's room in the corner is always kept, on the first line alone, so a pick never wraps the words again. */
+.ff-pick .ff-quote :is(.ff-line-now, .ff-line-gone)::before {
+  content: '';
+  float: right;
+  width: 18px;
+  height: 1lh;
 }
 .ff-pick-check {
   position: absolute;

@@ -490,10 +490,13 @@ export function ClarifyingQuestion({
 export interface QuestionDockProps {
   /** The question that waits for an answer. Null when there is none: its room folds away and the box stands alone. */
   ask: Pick<ClarifyingQuestionProps, 'question' | 'choices' | 'words'> | null;
-  /** The answer, while it shows its check. Set `ask` to null a moment later, when the agent goes on. */
+  /** The picked choice, while it shows its check. Set `ask` to null a moment later, when the agent goes on. */
   picked: Picked | null;
   onPick: (picked: Picked) => void;
-  /** Your prompt box. While a question waits, what is sent from it is the answer. */
+  /**
+   * Your prompt box. While a question waits, what is sent from it is the answer: set `ask` to null as it goes into the
+   * chat, and put the question there above it. When the answer does not settle it, ask again in the chat.
+   */
   children: ReactNode;
   /** Draws the current state with no motion, for a picture or a docs page. */
   still?: boolean;

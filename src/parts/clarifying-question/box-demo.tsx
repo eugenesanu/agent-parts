@@ -23,7 +23,8 @@ const STEPS = [
   ['Making the PDF', 'Made the PDF, 8 pages'],
 ] as const;
 
-type Phase = 'working' | 'asking' | 'sending' | 'sent';
+/** "unsettled": something was typed that names nobody, or several people. The question is back in the chat, still open. */
+type Phase = 'working' | 'asking' | 'unsettled' | 'sending' | 'sent';
 
 /** Something typed that was not an answer, or that came after it, and what the agent said to it. */
 interface Turn {
@@ -35,27 +36,31 @@ interface Frame {
   phase: Phase;
   done: number;
   picked: Picked | null;
+  /** The person's own words for it: the name of the choice, or what they typed. */
+  answer: string;
   text: string;
   turns: Turn[];
 }
 
 const FIRST: Picked = { id: CHOICES[0].id, title: CHOICES[0].title };
-const START: Frame = { phase: 'working', done: 2, picked: null, text: '', turns: [] };
+const START: Frame = { phase: 'working', done: 2, picked: null, answer: '', text: '', turns: [] };
 const ASKING: Frame = { ...START, phase: 'asking', done: STEPS.length };
 
 const STATES: Record<string, Frame> = {
   thinking: { ...START, done: 3 },
   asking: ASKING,
   searching: { ...ASKING, text: 'Samira Haddad' },
-  'no-match': { ...ASKING, turns: [{ you: 'zed', agent: unknown('zed', 0) }] },
-  picked: { ...ASKING, phase: 'sent', picked: FIRST },
+  'no-match': { ...ASKING, phase: 'unsettled', turns: [{ you: 'zed', agent: unknown('zed', 0) }] },
+  picked: { ...ASKING, phase: 'sent', picked: FIRST, answer: FIRST.title },
 };
 
 const STEP_MS = 850;
 const AUTO_NAME = 'Samira';
 
 function unknown(typed: string, count: number) {
-  return count ? `${count} people here match “${typed}”. Which one?` : `No one here is called “${typed}”.`;
+  return count
+    ? `${count} people here match “${typed}”. What is the full name?`
+    : `No one here is called “${typed}”. Who should get it?`;
 }
 
 /** The question on top of the prompt box: the same five states as in the chat, with the box as the third row. */
@@ -82,10 +87,21 @@ export function QuestionOnBox({ view, auto, frozen }: { view: string; auto?: str
     (picked: Picked) => {
       clear();
       pinned.current = true;
-      patch({ picked, text: '' });
-      // The answer holds its check for a moment, then the question leaves the box and stays in the chat.
+      patch({ picked, answer: picked.title, text: '' });
+      // The choice holds its check for a moment, then the question leaves the box and stays in the chat.
       later(620, () => patch({ phase: 'sending' }));
       later(2600, () => patch({ phase: 'sent' }));
+    },
+    [clear, later, patch],
+  );
+
+  // A typed answer is in the chat at once, so the question leaves the box with it.
+  const settle = useCallback(
+    (picked: Picked, answer: string) => {
+      clear();
+      pinned.current = true;
+      patch({ phase: 'sending', picked, answer, text: '' });
+      later(1980, () => patch({ phase: 'sent' }));
     },
     [clear, later, patch],
   );
@@ -100,8 +116,16 @@ export function QuestionOnBox({ view, auto, frozen }: { view: string; auto?: str
     }
     const wanted = typed.toLowerCase();
     const found = [...CHOICES, ...PEOPLE].filter((item) => item.title.toLowerCase().includes(wanted));
-    if (found.length === 1) pick({ id: found[0].id, title: found[0].title });
-    else patch({ text: '', turns: [...frame.turns, { you: typed, agent: unknown(typed, found.length) }] });
+    if (found.length === 1) {
+      settle({ id: found[0].id, title: found[0].title }, typed);
+      return;
+    }
+    clear();
+    patch({
+      phase: 'unsettled',
+      text: '',
+      turns: [...frame.turns, { you: typed, agent: unknown(typed, found.length) }],
+    });
   };
 
   useEffect(() => {
@@ -119,10 +143,12 @@ export function QuestionOnBox({ view, auto, frozen }: { view: string; auto?: str
       AUTO_NAME.split('').forEach((_, index) => {
         later(asks + 1500 + index * 120, () => patch({ text: AUTO_NAME.slice(0, index + 1) }));
       });
-      later(asks + 1500 + AUTO_NAME.length * 120 + 700, () => pick({ id: PEOPLE[0].id, title: PEOPLE[0].title }));
+      later(asks + 1500 + AUTO_NAME.length * 120 + 700, () =>
+        settle({ id: PEOPLE[0].id, title: PEOPLE[0].title }, AUTO_NAME),
+      );
     }
     return clear;
-  }, [state, auto, clear, later, patch, pick]);
+  }, [state, auto, clear, later, patch, pick, settle]);
 
   // The thread keeps its end in view while the box under it grows and shrinks, until the person scrolls up.
   const atEnd = () => {
@@ -141,7 +167,7 @@ export function QuestionOnBox({ view, auto, frozen }: { view: string; auto?: str
     return () => watch.disconnect();
   }, []);
 
-  const { phase, done, picked, text } = frame;
+  const { phase, done, picked, answer, text } = frame;
   const answered = phase === 'sending' || phase === 'sent';
   // What was typed before the answer stands above it in the chat, and what came after it under it.
   const [before, setBefore] = useState(0);
@@ -208,14 +234,14 @@ export function QuestionOnBox({ view, auto, frozen }: { view: string; auto?: str
               </div>
             </div>
             {phase !== 'working' && <p className="cqb-say">{READY}</p>}
-            {answered && <p className="cqb-say">{QUESTION}</p>}
+            {(answered || phase === 'unsettled') && <p className="cqb-say">{QUESTION}</p>}
           </div>
 
           {draw(frame.turns.slice(0, before), 0)}
 
           {answered && picked && (
             <>
-              <div className="cqb-user">{picked.title}</div>
+              <div className="cqb-user">{answer}</div>
               <div>
                 {phase === 'sending' ? (
                   <span className="cqb-working">Sending it</span>

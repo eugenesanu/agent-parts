@@ -1389,10 +1389,10 @@ A second place for the same question, for a long run whose chat would push it ou
 
 - The question and the prompt box are one surface (radius 22, the box's own fill and edge). Inside it the question draws no card: the question in 15px weight 500, the two choices under it, a hairline inset 16px and as close to the last choice as the line between the two, then the box's text field. The surface takes the box's focus ring.
 - When the agent asks, the room over the field opens in 440ms on a drawer curve, cubic-bezier(0.32, 0.72, 0, 1), and the question fades in at once, not typed. The chat above gives up the height and keeps its last line in view.
-- There is no third row: the field is it. Its placeholder says "Or type another name", and what is sent while the question waits is the answer. A name nobody has gets one line in the chat, and the question stays.
+- There is no third row: the field is it. Its placeholder says "Or type another name", and what is sent while the question waits is the answer. It is in the chat at once, so the room closes in the same moment and the question stands above it as the agent's own line. A name nobody has gets one line back in the chat ("No one here is called “zed”. Who should get it?"), and the room stays closed.
 - It never takes the focus when it arrives. A screen reader is told the question.
 - In the chat, the finished steps fold into one line ("6 steps done") that opens them again.
-- After an answer the other row folds away and the chosen one holds its check for 620ms. Then the room closes in 320ms, and the question and the answer stay in the chat as two ordinary messages. Answered from the keyboard, the focus goes to the field.
+- After a click on a choice the other row folds away and the chosen one holds its check for 620ms. Then the room closes in 320ms, and the question and the answer stay in the chat as two ordinary messages. Answered from the keyboard, the focus goes to the field.
 
 ${MOTION}`,
   },

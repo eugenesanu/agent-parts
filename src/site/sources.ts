@@ -2518,7 +2518,8 @@ function piecesFor(codes: string[]) {
     for (const name of code.match(UI_IMPORT)?.[1].split(',') ?? []) {
       for (const piece of PIECES_OF[name.replace(/^\s*type\s+/, '').trim()] ?? []) used.add(piece);
     }
-    for (const [, name] of code.matchAll(/\bkit-([a-z-]+)/g)) {
+    // A class, never a value: --kit-chip is the chip colour, not the chip piece.
+    for (const [, name] of code.matchAll(/(?<![\w-])kit-([a-z-]+)/g)) {
       const piece = name === 'tools' ? 'tip' : name;
       if (PIECES.has(piece)) used.add(piece);
     }
@@ -2529,9 +2530,11 @@ function piecesFor(codes: string[]) {
 /** A copied part must work on its own, so its CSS tab opens with the shared kit values and pieces it reads. */
 function withKit(css: string, pieces: string[]) {
   const shared = pieces.map((piece) => PIECES.get(piece) ?? '');
-  const names = [...new Set([...shared, css].join('\n').match(/--kit-[a-z0-9-]+/g) ?? [])];
-  const values = names.filter((name) => name in KIT);
-  const registered = names.filter((name) => name in KIT_REGISTERED);
+  const names = new Set([...shared, css].join('\n').match(/--kit-[a-z0-9-]+/g) ?? []);
+  // A value made from other values brings them too, so --kit-red-words comes with --kit-red.
+  for (const name of names) for (const inner of KIT[name]?.match(/--kit-[a-z0-9-]+/g) ?? []) names.add(inner);
+  const values = [...names].filter((name) => name in KIT);
+  const registered = [...names].filter((name) => name in KIT_REGISTERED);
   if (!values.length && !registered.length && !shared.length) return css;
   const blocks = [
     ...(values.length ? [`:root {\n${values.map((name) => `  ${name}: ${KIT[name]};`).join('\n')}\n}`] : []),

@@ -67,7 +67,7 @@ export function SpinnerDemo() {
   return (
     <>
       <Spinner label="Loading runs" />
-      <span className="inline-flex items-center gap-2 text-[13px] leading-[18px] text-[color:var(--kit-soft)]">
+      <span className="inline-flex items-center gap-2 text-detail leading-detail text-[color:var(--kit-soft)]">
         <Spinner size={14} />
         Reading Billing
       </span>
@@ -89,7 +89,7 @@ function RunBones() {
     <div className="grid gap-4">
       {RUNS.map((run) => (
         <div key={run.name} className="flex items-center gap-3">
-          <Skeleton shape="block" width={36} height={36} style={{ borderRadius: 10 }} />
+          <Skeleton shape="block" width={36} height={36} style={{ borderRadius: 'var(--kit-radius-field)' }} />
           <div className="grid min-w-0 flex-1">
             <Skeleton line="row" width="55%" />
             <Skeleton line="detail" width="38%" />
@@ -117,19 +117,19 @@ export function RevealDemo() {
   return (
     <div className="grid w-full gap-4 sm:grid-cols-[minmax(0,420px)_1fr] sm:items-start">
       <div className="kit-card">
-        <div className="text-[15px] font-semibold leading-6 tracking-[-0.01em]">Last runs</div>
+        <div className="text-title font-semibold leading-6 tracking-title">Last runs</div>
         <SkeletonReveal loading={bones} skeleton={<RunBones />} loadingLabel="Loading runs" className="mt-4">
           <div className="grid gap-4">
             {RUNS.map((run) => (
               <div key={run.name} className="flex items-center gap-3">
-                <span className="grid h-9 w-9 flex-shrink-0 place-items-center rounded-[10px] bg-[color:var(--kit-chip)] [&>svg]:h-[18px] [&>svg]:w-[18px]">
+                <span className="grid h-9 w-9 flex-shrink-0 place-items-center rounded-field bg-chip [&>svg]:h-[18px] [&>svg]:w-[18px]">
                   {run.icon}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <div className="text-[14px] font-medium leading-5">{run.name}</div>
-                  <div className="text-[13px] leading-[18px] text-[color:var(--kit-soft)]">{run.detail}</div>
+                  <div className="text-row font-medium leading-5">{run.name}</div>
+                  <div className="text-detail leading-detail text-[color:var(--kit-soft)]">{run.detail}</div>
                 </div>
-                <span className="text-[12.5px] leading-[18px] text-[color:var(--kit-faint)]">{run.time}</span>
+                <span className="text-note leading-detail text-[color:var(--kit-faint)]">{run.time}</span>
               </div>
             ))}
           </div>
@@ -142,7 +142,7 @@ export function RevealDemo() {
         <Button size="small" onClick={() => load(90)}>
           Reload, quick
         </Button>
-        <span className="w-full text-[12.5px] leading-[18px] text-[color:var(--kit-faint)]" role="status">
+        <span className="w-full text-note leading-detail text-[color:var(--kit-faint)]" role="status">
           {took}
         </span>
       </div>
@@ -164,7 +164,7 @@ export function RollDemo() {
   return (
     <div className="grid gap-4">
       <div>
-        <div className="text-[13px] leading-[18px] text-[color:var(--kit-soft)]">Refunded this month</div>
+        <div className="text-detail leading-detail text-[color:var(--kit-soft)]">Refunded this month</div>
         <div className="mt-1 text-[32px] font-semibold leading-10 tracking-[-0.03em]">
           <RollingNumber value={euros(cents)} />
         </div>
@@ -246,9 +246,9 @@ export function DialogDemo() {
           {['0412', '0413', '0417'].map((number) => (
             <div
               key={number}
-              className="flex items-center justify-between gap-3 rounded-[12px] bg-[color:var(--kit-tint)] px-3 py-2"
+              className="flex items-center justify-between gap-3 rounded-key bg-[color:var(--kit-tint)] px-3 py-2"
             >
-              <span className="text-[14px] font-medium leading-5 text-[color:var(--kit-text)]">Invoice {number}</span>
+              <span className="text-row font-medium leading-5 text-[color:var(--kit-text)]">Invoice {number}</span>
               <Button size="small" variant="tertiary" onClick={() => setInvoice(true)}>
                 Open
               </Button>
@@ -326,8 +326,8 @@ export function SortDemo() {
       >
         {(step) => (
           <span className="flex items-center justify-between gap-3">
-            <span className="text-[14px] font-medium leading-5">{step.label}</span>
-            <span className="text-[12.5px] leading-[18px] text-[color:var(--kit-faint)] tabular-nums">
+            <span className="text-row font-medium leading-5">{step.label}</span>
+            <span className="text-note leading-detail text-[color:var(--kit-faint)] tabular-nums">
               {steps.indexOf(step) + 1}
             </span>
           </span>
@@ -362,7 +362,7 @@ export function PickedDemo() {
     });
   };
   return (
-    <div className="relative h-[300px] w-full max-w-[420px] overflow-y-auto overscroll-contain rounded-[20px] bg-[color:var(--kit-surface)] shadow-[var(--kit-shadow-card)]">
+    <div className="relative h-[300px] w-full max-w-[420px] overflow-y-auto overscroll-contain rounded-card bg-[color:var(--kit-surface)] shadow-[var(--kit-shadow-card)]">
       <div className="grid gap-3 px-5 pb-24 pt-5">
         {mails.map((mail) => (
           <Checkbox
@@ -374,7 +374,7 @@ export function PickedDemo() {
           />
         ))}
         {mails.length === 0 && (
-          <p className="m-0 text-[13px] leading-[18px] text-[color:var(--kit-soft)]">Nothing left to sort.</p>
+          <p className="m-0 text-detail leading-detail text-[color:var(--kit-soft)]">Nothing left to sort.</p>
         )}
       </div>
       <PickedBar count={picked.length} onClear={() => setPicked([])}>

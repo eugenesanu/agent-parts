@@ -1,5 +1,6 @@
 import { DesignSystemPage } from '@/site/design-system-page';
 import { shareMeta } from '@/site/share';
+import { KIT } from '@/site/sources';
 
 export const metadata = shareMeta({
   title: 'Design system',
@@ -8,5 +9,5 @@ export const metadata = shareMeta({
 });
 
 export default function Page() {
-  return <DesignSystemPage />;
+  return <DesignSystemPage kit={KIT} />;
 }

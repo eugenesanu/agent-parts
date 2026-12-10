@@ -18,21 +18,21 @@ function ShelfTile({ shelf }: { shelf: Shelf }) {
     <div ref={ref} {...handlers}>
       <SiteLink
         href={shelfHref(shelf)}
-        className="group flex h-full flex-col overflow-hidden rounded-[24px] bg-stage shadow-[inset_0_0_0_1px_rgba(255,255,255,0.04)] outline-none transition-shadow duration-200 hover:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)] focus-visible:shadow-[0_0_0_2px_rgba(255,255,255,0.5)] sm:rounded-[28px]"
+        className="group flex h-full flex-col overflow-hidden rounded-[24px] bg-stage shadow-[inset_0_0_0_1px_rgba(255,255,255,0.04)] outline-none transition-shadow duration-quick hover:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)] focus-visible:shadow-[0_0_0_2px_rgba(255,255,255,0.5)] sm:rounded-[28px]"
       >
         <div className="flex items-start justify-between gap-3 px-4 pt-4 sm:px-6 sm:pt-6">
           <div className="min-w-0">
             <h3 className="text-[17px] font-medium leading-[1.25] tracking-[-0.015em] text-ink sm:text-[20px]">
               {shelf.name}
             </h3>
-            <p className="mt-0.5 text-[14px] leading-[20px] text-soft sm:text-[15px]">
+            <p className="mt-0.5 text-row leading-row text-soft sm:text-title">
               {count} {count === 1 ? 'part' : 'parts'}
             </p>
           </div>
           {/* Slides in under the pointer or the keyboard: the tile opens its shelf. */}
           <ArrowRight
             aria-hidden
-            className="mt-[2px] size-[18px] flex-shrink-0 -translate-x-1.5 text-ink opacity-0 transition-[opacity,transform] duration-200 ease-out group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 sm:size-5"
+            className="mt-[2px] size-[18px] flex-shrink-0 -translate-x-1.5 text-ink opacity-0 transition-[opacity,transform] duration-quick ease-out group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 sm:size-5"
           />
         </div>
         <div className="mt-auto pt-4 sm:pt-6">{Art ? <Art on={on} /> : <div className="aspect-[300/230]" />}</div>

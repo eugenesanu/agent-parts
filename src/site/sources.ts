@@ -2455,7 +2455,7 @@ const KIT_UI = readFileSync(path.join(process.cwd(), 'src/parts/kit/ui.tsx'), 'u
 /** The kit's pieces, each under its `/* @kit <name> *\/` line. What stands before the first one is the values. */
 const PIECE_LINE = /^\/\* @kit ([a-z-]+) \*\/\n/gm;
 const KIT_VALUES = KIT_CSS.slice(0, KIT_CSS.search(PIECE_LINE));
-const KIT = Object.fromEntries(
+export const KIT = Object.fromEntries(
   [...(KIT_VALUES.match(/:root \{[\s\S]*?\n\}/)?.[0] ?? '').matchAll(/^\s*(--kit-[a-z0-9-]+):\s*([^;]+);/gm)].map(
     ([, name, value]) => [name, value.replace(/\s+/g, ' ').trim()],
   ),

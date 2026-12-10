@@ -74,7 +74,7 @@ export function ShotStage() {
   const part = setup ? PARTS[setup.slug] : undefined;
 
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 1000, background: '#121212', overflow: 'hidden' }}>
+    <div style={{ position: 'fixed', inset: 0, zIndex: 1000, background: 'var(--kit-page)', overflow: 'hidden' }}>
       {setup && <Backdrop kind={setup.bg} loopMs={setup.loopMs} />}
       <div
         id="shot"
@@ -98,8 +98,8 @@ export function ShotStage() {
             transform: `translateY(${shift ?? 0}px)`,
             // The same time and curve as the card's change of height, so top and bottom close in together.
             transition: [
-              hidden ? `opacity ${FADE_MS}ms cubic-bezier(0.4, 0, 1, 1)` : null,
-              shift !== null ? 'transform 420ms cubic-bezier(0.32, 0.72, 0, 1)' : null,
+              hidden ? `opacity ${FADE_MS}ms var(--kit-exit)` : null,
+              shift !== null ? 'transform 420ms var(--kit-drawer)' : null,
             ]
               .filter(Boolean)
               .join(', ') || 'none',

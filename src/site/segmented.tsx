@@ -82,12 +82,12 @@ export function Segmented({
       aria-label={label}
       onKeyDown={tabs ? move : undefined}
       data-ready={ready && pill !== null}
-      className={`site-seg relative flex ${tight ? 'gap-0.5 sm:gap-1' : 'gap-1'} p-1 ${small ? 'rounded-[12px]' : 'rounded-[14px]'} ${fill ? 'w-full sm:w-auto' : ''}`}
+      className={`site-seg relative flex ${tight ? 'gap-0.5 sm:gap-1' : 'gap-1'} p-1 ${small ? 'rounded-key' : 'rounded-panel'} ${fill ? 'w-full sm:w-auto' : ''}`}
     >
       {pill && (
         <span
           aria-hidden
-          className={`site-seg-pill ${small ? 'rounded-[8px]' : 'rounded-[10px]'}`}
+          className={`site-seg-pill ${small ? 'rounded-pill' : 'rounded-field'}`}
           style={{ width: pill.width, transform: `translateX(${pill.left}px)` }}
         />
       )}
@@ -109,8 +109,8 @@ export function Segmented({
             onClick={() => onChange(item.id)}
             className={`site-seg-item relative z-[1] font-medium transition-colors ${
               small
-                ? 'h-7 rounded-[8px] px-2.5 text-[12.5px]'
-                : `h-8 rounded-[10px] text-[13px] ${tight ? 'px-1 sm:px-3.5' : fill ? 'px-2 sm:px-3.5' : 'px-3.5'}`
+                ? 'h-7 rounded-pill px-2.5 text-note'
+                : `h-8 rounded-field text-detail ${tight ? 'px-1 sm:px-3.5' : fill ? 'px-2 sm:px-3.5' : 'px-3.5'}`
             } ${fill ? 'flex-1 sm:flex-none' : ''} ${on ? 'text-ink' : 'text-soft hover:text-ink'}`}
           >
             {item.label}

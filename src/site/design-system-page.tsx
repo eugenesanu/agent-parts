@@ -11,7 +11,7 @@ import {
   ThumbsUp,
   Undo2,
 } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
 
 import * as KitIcons from '@/parts/kit/icons';
 import {
@@ -56,45 +56,136 @@ import { SITE_URL } from './site';
 const TEXT = 'max-w-[640px] text-pretty text-base leading-[26px] text-soft';
 const HEADING = 'mt-14 text-[22px] font-medium leading-[30px] tracking-[-0.015em] text-ink';
 
-const COLOURS: { group: string; items: { token: string; value: string; use: string; words?: boolean }[] }[] = [
+/** The values in kit.css's first `:root`, by their whole names. */
+export type KitValues = Record<string, string>;
+
+type Tokens = { group: string; items: { token: string; use: string; words?: boolean }[] }[];
+
+const COLOURS: Tokens = [
   {
     group: 'Ground',
     items: [
-      { token: 'page', value: '#121212', use: 'What the parts sit on' },
-      { token: 'surface', value: '#1b1b1b', use: 'The card' },
-      { token: 'raised', value: '#212121', use: 'Menus and popovers' },
-      { token: 'float', value: '#0c0c0c', use: 'Tips' },
+      { token: 'page', use: 'What the parts sit on' },
+      { token: 'surface', use: 'The card' },
+      { token: 'raised', use: 'Menus and popovers' },
+      { token: 'float', use: 'Tips' },
     ],
   },
   {
     group: 'Words',
     items: [
-      { token: 'text', value: '#f2f2f2', use: 'Titles, values, keys', words: true },
-      { token: 'soft', value: '#d6d6d6 at 62%', use: 'Details, second lines', words: true },
-      { token: 'faint', value: 'white at 50%', use: 'Times, counts. Never lower', words: true },
+      { token: 'text', use: 'Titles, values, keys', words: true },
+      { token: 'soft', use: 'Details, second lines', words: true },
+      { token: 'faint', use: 'Times, counts. Never lower', words: true },
     ],
   },
   {
     group: 'Meaning',
     items: [
-      { token: 'green', value: '#6ee7a0', use: 'Done, safe, kept' },
-      { token: 'amber', value: '#f5b544', use: 'Waits on a person' },
-      { token: 'red', value: '#ff8a7e', use: 'Failed, can’t be undone' },
+      { token: 'green', use: 'Done, safe, kept' },
+      { token: 'amber', use: 'Waits on a person' },
+      { token: 'red', use: 'Failed, can’t be undone' },
     ],
   },
 ];
 
-const TYPE: { role: string; size: string; className: string }[] = [
-  { role: 'Big figure', size: '32 / 40, 600', className: 'text-[32px] font-semibold leading-10 tracking-[-0.03em]' },
-  { role: 'Card title', size: '15 / 24, 600', className: 'text-[15px] font-semibold leading-6 tracking-[-0.01em]' },
-  { role: 'Row, key, value', size: '14 / 20, 500', className: 'text-[14px] font-medium leading-5' },
-  { role: 'Detail', size: '13 / 18, 400', className: 'text-[13px] leading-[18px] text-[color:var(--kit-soft)]' },
+const CORNERS: Tokens = [
   {
-    role: 'Time, count, note',
-    size: '12.5 / 18',
-    className: 'text-[12.5px] leading-[18px] text-[color:var(--kit-faint)]',
+    group: 'Surfaces',
+    items: [
+      { token: 'card', use: 'Cards and windows' },
+      { token: 'panel', use: 'Menus and popovers' },
+    ],
+  },
+  {
+    group: 'Pieces',
+    items: [
+      { token: 'key', use: 'Keys, options, tracks' },
+      { token: 'field', use: 'Fields, chips, switches' },
+      { token: 'pill', use: 'Pills, tips, icon keys' },
+      { token: 'tag', use: 'Code in a line, bones' },
+    ],
   },
 ];
+
+const TIMING: Tokens = [
+  {
+    group: 'Four lengths',
+    items: [
+      { token: 'fade', use: 'What leaves, before its room closes' },
+      { token: 'quick', use: 'A small answer: a tick, an icon swap' },
+      { token: 'change', use: 'What changes in place: words, a colour' },
+      { token: 'arrive', use: 'What arrives, and the room it opens' },
+    ],
+  },
+  {
+    group: 'Hover and order',
+    items: [
+      { token: 'hover', use: 'A key lighting up under the pointer' },
+      { token: 'room-wait', use: 'How long words wait for their room' },
+      { token: 'stagger', use: 'Between rows that come in turn' },
+    ],
+  },
+];
+
+interface TypeRow {
+  role: string;
+  /** The kit's size and line, by name. */
+  step?: [size: string, line: string];
+  /** A size outside the kit, as numbers. */
+  size?: string;
+  weight?: number;
+  className: string;
+}
+
+/** The big figure is the page's own; every other row is a kit size on a kit line. */
+const TYPE: TypeRow[] = [
+  {
+    role: 'Big figure',
+    size: '32 / 40',
+    weight: 600,
+    className: 'text-[32px] font-semibold leading-10 tracking-[-0.03em]',
+  },
+  {
+    role: 'Card title',
+    step: ['title', 'title'],
+    weight: 600,
+    className: 'text-title font-semibold leading-title tracking-title',
+  },
+  { role: 'Row, key, value', step: ['row', 'row'], weight: 500, className: 'text-row font-medium leading-row' },
+  { role: 'Words to read', step: ['row', 'read'], className: 'text-row leading-read' },
+  { role: 'Field, option, label', step: ['control', 'row'], className: 'text-control leading-row' },
+  {
+    role: 'Detail',
+    step: ['detail', 'detail'],
+    weight: 400,
+    className: 'text-detail leading-detail text-[color:var(--kit-soft)]',
+  },
+  {
+    role: 'Time, count, note',
+    step: ['note', 'detail'],
+    className: 'text-note leading-detail text-[color:var(--kit-faint)]',
+  },
+  { role: 'Tip, pill', step: ['small', 'detail'], weight: 500, className: 'text-small font-medium leading-detail' },
+  {
+    role: 'Badge, axis label',
+    step: ['tiny', 'tiny'],
+    className: 'text-tiny leading-tiny text-[color:var(--kit-faint)]',
+  },
+];
+
+/** A kit value as a person reads it: `rgba(214, 214, 214, 0.62)` is #d6d6d6 at 62%. */
+function shown(value = '') {
+  const rgba = value.match(/^rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)$/);
+  if (!rgba) return value;
+  const hex = `#${rgba
+    .slice(1, 4)
+    .map((part) => Number(part).toString(16).padStart(2, '0'))
+    .join('')}`;
+  return `${hex === '#ffffff' ? 'white' : hex} at ${Math.round(Number(rgba[4]) * 100)}%`;
+}
+
+const px = (value = '') => value.replace(/px$/, '');
 
 const TIMES = ['09:30', '11:00', '14:15', '16:45'];
 const FILTERS = ['Refunds', 'Over €500', 'This week'];
@@ -119,7 +210,7 @@ const ICONS = Object.entries(KitIcons);
 function Stage({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
     <div
-      className={`mt-5 flex flex-wrap items-center gap-3 rounded-[20px] bg-stage p-6 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.03)] sm:p-8 ${className}`}
+      className={`mt-5 flex flex-wrap items-center gap-3 rounded-card bg-stage p-6 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.03)] sm:p-8 ${className}`}
     >
       {children}
     </div>
@@ -142,7 +233,56 @@ function Label({ children }: { children: ReactNode }) {
   return <div className="mt-3 w-full text-xs text-faint first:mt-0">{children}</div>;
 }
 
-export function DesignSystemPage() {
+function Swatch({ style, children }: { style: CSSProperties; children?: ReactNode }) {
+  return (
+    <span
+      className="grid h-12 w-12 flex-shrink-0 place-items-center rounded-key text-title font-semibold shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]"
+      style={style}
+      aria-hidden
+    >
+      {children}
+    </span>
+  );
+}
+
+/** Each token's name, its value as kit.css has it, and what it is for. A swatch paints with the token itself. */
+function TokenGrid({
+  groups,
+  kit,
+  name = (token) => `--kit-${token}`,
+  swatch,
+}: {
+  groups: Tokens;
+  kit: KitValues;
+  name?: (token: string) => string;
+  swatch?: (item: Tokens[number]['items'][number], value: string) => ReactNode;
+}) {
+  return (
+    <div className="mt-5 grid gap-6 rounded-card bg-stage p-6 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.03)] sm:p-8">
+      {groups.map(({ group, items }) => (
+        <div key={group}>
+          <div className="text-xs text-faint">{group}</div>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {items.map((item) => (
+              <div key={item.token} className="flex items-center gap-3">
+                {swatch?.(item, `var(${name(item.token)})`)}
+                <span className="min-w-0">
+                  <span className="block text-detail font-medium text-ink">{item.token}</span>
+                  <span className="block truncate font-mono text-[11.5px] text-faint">
+                    {shown(kit[name(item.token)])}
+                  </span>
+                  <span className="block text-note text-soft">{item.use}</span>
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function DesignSystemPage({ kit }: { kit: KitValues }) {
   const [picked, setPicked] = useState<string[]>(['Refunds']);
   const [time, setTime] = useState('11:00');
   const [view, setView] = useState<(typeof VIEWS)[number]['value']>('list');
@@ -175,50 +315,62 @@ export function DesignSystemPage() {
         A dark card with white words at three strengths, and three colours that each mean one thing. White at low
         strength paints everything else. Every token is <Mono>--kit-</Mono> and its name.
       </p>
-      <div className="mt-5 grid gap-6 rounded-[20px] bg-stage p-6 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.03)] sm:p-8">
-        {COLOURS.map(({ group, items }) => (
-          <div key={group}>
-            <div className="text-xs text-faint">{group}</div>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {items.map(({ token, value, use, words }) => (
-                <div key={token} className="flex items-center gap-3">
-                  <span
-                    className="grid h-12 w-12 flex-shrink-0 place-items-center rounded-[12px] text-[15px] font-semibold shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]"
-                    style={
-                      words ? { background: 'var(--kit-surface)', color: `var(--kit-${token})` } : { background: value }
-                    }
-                    aria-hidden
-                  >
-                    {words ? 'Aa' : null}
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-[13px] font-medium text-ink">{token}</span>
-                    <span className="block truncate font-mono text-[11.5px] text-faint">{value}</span>
-                    <span className="block text-[12.5px] text-soft">{use}</span>
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
+      <TokenGrid
+        groups={COLOURS}
+        kit={kit}
+        swatch={({ words }, value) => (
+          <Swatch style={words ? { background: 'var(--kit-surface)', color: value } : { background: value }}>
+            {words ? 'Aa' : null}
+          </Swatch>
+        )}
+      />
 
       <h2 className={HEADING}>Type</h2>
       <p className={`mt-3 ${TEXT}`}>
         The page’s own font. Two weights do the work: 500 for anything you read as a thing, 600 for titles and big
-        numbers.
+        numbers. Seven sizes sit on five lines that climb in 2px steps, so a row keeps its height whichever size sits in
+        it. A size is <Mono>--kit-type-</Mono> and its name, a line <Mono>--kit-line-</Mono> and its name.
       </p>
       <div className="kit-card mt-5 !max-w-none !p-6 sm:!p-8">
-        {TYPE.map(({ role, size, className }) => (
+        {TYPE.map(({ role, weight, step, size, className }) => (
           <div
             key={role}
             className="flex items-baseline gap-4 border-t border-white/[0.07] py-3 first:border-0 first:pt-0"
           >
-            <span className="w-32 flex-shrink-0 text-[12.5px] text-[color:var(--kit-faint)]">{size}</span>
+            <span className="w-32 flex-shrink-0 text-note text-[color:var(--kit-faint)]">
+              {step ? `${px(kit[`--kit-type-${step[0]}`])} / ${px(kit[`--kit-line-${step[1]}`])}` : size}
+              {weight ? `, ${weight}` : null}
+            </span>
             <span className={className}>{role}</span>
+            {step && (
+              <span className="ml-auto hidden flex-shrink-0 font-mono text-[11.5px] text-faint sm:block">
+                {step[0]} / {step[1]}
+              </span>
+            )}
           </div>
         ))}
       </div>
+
+      <h2 className={HEADING}>Corners</h2>
+      <p className={`mt-3 ${TEXT}`}>
+        Corners grow with what they round. Inside a track or a list a corner is the outer one less the gap, so the steps
+        land on one another. A circle is 50% and a capsule 999px. Every corner is <Mono>--kit-radius-</Mono> and its
+        name.
+      </p>
+      <TokenGrid
+        groups={CORNERS}
+        kit={kit}
+        name={(token) => `--kit-radius-${token}`}
+        swatch={(_, value) => <Swatch style={{ background: 'var(--kit-surface)', borderRadius: value }} />}
+      />
+
+      <h2 className={HEADING}>Timing</h2>
+      <p className={`mt-3 ${TEXT}`}>
+        Four lengths, by what a thing does. What leaves goes first and quickest; what arrives takes longest, and its
+        words wait for the room to open. Loops, and a sequence a part times on its own, keep their own numbers. Every
+        timing is <Mono>--kit-</Mono> and its name.
+      </p>
+      <TokenGrid groups={TIMING} kit={kit} />
 
       <Piece
         title="Buttons"
@@ -294,7 +446,7 @@ export function DesignSystemPage() {
         name="<TextLink> or <LinkButton>"
       >
         <Stage>
-          <p className="max-w-[420px] text-[14px] leading-[22px] text-[color:var(--kit-text)]">
+          <p className="max-w-[420px] text-row leading-read text-[color:var(--kit-text)]">
             Read from <TextLink href="#links">invoice-0412.pdf</TextLink>, page 2.{' '}
             <span className="text-[color:var(--kit-soft)]">
               Nothing matched your search. <LinkButton tone="soft">Clear the filters</LinkButton>
@@ -363,7 +515,7 @@ export function DesignSystemPage() {
       >
         <Stage className="!block">
           <Tabs id="ds-tabs" label="Answer views" items={TABS} value={tab} onChange={setTab} />
-          <TabPanel id="ds-tabs" value={tab} className="mt-4 max-w-[480px] text-[14px] leading-[22px] text-soft">
+          <TabPanel id="ds-tabs" value={tab} className="mt-4 max-w-[480px] text-row leading-read text-soft">
             {TAB_TEXT[tab]}
           </TabPanel>
         </Stage>
@@ -489,7 +641,7 @@ export function DesignSystemPage() {
               { id: 'report', label: 'Report a problem', disabled: true },
             ]}
           />
-          <span className="text-[12.5px] text-[color:var(--kit-faint)]" role="status">
+          <span className="text-note text-[color:var(--kit-faint)]" role="status">
             Last picked: {did}
           </span>
         </Stage>
@@ -542,7 +694,7 @@ export function DesignSystemPage() {
           <Segmented label="View" options={VIEWS} value={view} onChange={setView} />
           <div className="grid gap-2">
             <Meter label="Spent of the limit" value={share} />
-            <div className="flex items-center justify-between text-[12.5px] text-[color:var(--kit-faint)]">
+            <div className="flex items-center justify-between text-note text-[color:var(--kit-faint)]">
               <span className="tabular-nums">{Math.round(share * 100)}% of €10.00</span>
               <LinkButton tone="soft" onClick={() => setShare((now) => (now >= 0.8 ? 0.12 : now + 0.2))}>
                 Spend more
@@ -638,13 +790,13 @@ export function DesignSystemPage() {
         tile behind show through. Controls stay plain lines from <Mono>lucide-react</Mono>: 16px in a key, 14px in a
         small key or a chip, 12px in a pill.
       </p>
-      <div className="mt-5 grid grid-cols-3 gap-2 rounded-[20px] bg-stage p-6 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.03)] sm:grid-cols-5 sm:p-8 lg:grid-cols-7">
+      <div className="mt-5 grid grid-cols-3 gap-2 rounded-card bg-stage p-6 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.03)] sm:grid-cols-5 sm:p-8 lg:grid-cols-7">
         {ICONS.map(([name, Icon]) => (
-          <div key={name} className="flex flex-col items-center gap-2 rounded-[12px] px-1 py-3">
-            <span className="grid h-10 w-10 place-items-center rounded-[11px] bg-[color:var(--kit-chip)] text-ink">
+          <div key={name} className="flex flex-col items-center gap-2 rounded-key px-1 py-3">
+            <span className="grid h-10 w-10 place-items-center rounded-[11px] bg-chip text-ink">
               <Icon width={20} height={20} />
             </span>
-            <span className="max-w-full truncate font-mono text-[11px] text-faint">{name.replace(/Icon$/, '')}</span>
+            <span className="max-w-full truncate font-mono text-tiny text-faint">{name.replace(/Icon$/, '')}</span>
           </div>
         ))}
       </div>
@@ -665,10 +817,10 @@ export function DesignSystemPage() {
         <Stage className="justify-center">
           <div className="kit-card">
             <div className="flex items-center justify-between gap-3">
-              <div className="text-[15px] font-semibold leading-6 tracking-[-0.01em]">Refund request</div>
+              <div className="text-title font-semibold leading-6 tracking-title">Refund request</div>
               <Pill tone="waiting">Needs you</Pill>
             </div>
-            <p className="mt-0.5 text-[13px] leading-[18px] text-[color:var(--kit-soft)]">
+            <p className="mt-0.5 text-detail leading-detail text-[color:var(--kit-soft)]">
               Anna Keller, €48.00, bought 41 days ago
             </p>
             <div className="mt-4 flex flex-wrap gap-2">

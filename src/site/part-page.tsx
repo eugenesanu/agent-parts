@@ -149,7 +149,7 @@ export function PartPage({
           role="tabpanel"
           aria-labelledby={tabId(panel, tab)}
           // On a phone the part stands on the page itself: a frame round it would only take width from it.
-          className={`relative mt-4 flex flex-col ${part.variants ? 'pt-14' : 'pt-6'} sm:rounded-[20px] sm:bg-stage sm:px-6 sm:pb-6 sm:pt-16 sm:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.03)]`}
+          className={`relative mt-4 flex flex-col ${part.variants ? 'pt-14' : 'pt-6'} sm:rounded-card sm:bg-stage sm:px-6 sm:pb-6 sm:pt-16 sm:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.03)]`}
           style={{ minHeight: part.stage ?? 580 }}
         >
           {part.variants && (
@@ -186,7 +186,7 @@ export function PartPage({
                   setView(item.id);
                   setFrozen(false);
                 }}
-                className={`h-8 rounded-[10px] px-3 text-[13px] font-medium transition-colors ${
+                className={`h-8 rounded-field px-3 text-detail font-medium transition-colors ${
                   view === item.id ? 'bg-chip-on text-ink' : 'text-soft hover:bg-chip hover:text-ink'
                 }`}
               >
@@ -229,7 +229,7 @@ export function PartPage({
           id={panel}
           role="tabpanel"
           aria-labelledby={tabId(panel, tab)}
-          className="relative mt-4 rounded-[20px] bg-stage shadow-[inset_0_0_0_1px_rgba(255,255,255,0.03)] has-[pre:focus-visible]:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.03),0_0_0_2px_rgba(255,255,255,0.5)]"
+          className="relative mt-4 rounded-card bg-stage shadow-[inset_0_0_0_1px_rgba(255,255,255,0.03)] has-[pre:focus-visible]:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.03),0_0_0_2px_rgba(255,255,255,0.5)]"
         >
           <div className="absolute right-4 top-4">
             <CopyButton text={code} label="Copy" />
@@ -262,11 +262,11 @@ export function PartPage({
 
       <div className="mt-10 grid gap-10 sm:grid-cols-2">
         <section>
-          <h2 className="text-[13px] font-medium text-ink">Use when</h2>
+          <h2 className="text-detail font-medium text-ink">Use when</h2>
           <p className="mt-2 text-sm leading-6 text-soft">{copy.useWhen}</p>
         </section>
         <section>
-          <h2 className="text-[13px] font-medium text-ink">What it does</h2>
+          <h2 className="text-detail font-medium text-ink">What it does</h2>
           <ul className="mt-2 space-y-3 text-sm leading-6 text-soft">
             {copy.does.map((line) => (
               <li key={line}>{line}</li>
@@ -277,7 +277,7 @@ export function PartPage({
 
       {part.flow && (
         <section className="mt-12">
-          <h2 className="text-[13px] font-medium text-ink">See it in a flow</h2>
+          <h2 className="text-detail font-medium text-ink">See it in a flow</h2>
           <p className="mt-2 text-sm leading-6 text-soft">The same part inside a whole app.</p>
           <div className="mt-4">
             <FlowCard slug={part.flow} />

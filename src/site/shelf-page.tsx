@@ -44,7 +44,7 @@ export function ShelfPage({ slug }: { slug: string }) {
         <div className="max-w-[460px] sm:pb-6">
           <h1 className="text-[36px] font-medium leading-[44px] tracking-[-0.025em]">{shelf.name}</h1>
           <p className="mt-2 text-pretty text-base text-soft">{shelf.blurb}</p>
-          <p className="mt-4 text-[14px] leading-5 text-soft">
+          <p className="mt-4 text-row leading-5 text-soft">
             {parts.length} {parts.length === 1 ? 'part' : 'parts'}
           </p>
         </div>

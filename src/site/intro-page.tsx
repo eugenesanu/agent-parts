@@ -58,7 +58,7 @@ function Board({
   first?: boolean;
 }) {
   return (
-    <figure className="mt-12 overflow-hidden rounded-[20px] shadow-[0_0_0_1px_rgba(255,255,255,0.06)]">
+    <figure className="mt-12 overflow-hidden rounded-card shadow-[0_0_0_1px_rgba(255,255,255,0.06)]">
       <picture>
         <source media="(max-width: 536px)" srcSet={small.src} width={small.width} height={small.height} />
         <img
@@ -84,7 +84,7 @@ export function IntroPage() {
     <div className="mx-auto max-w-[960px]">
       <div className="max-w-[640px]">
         <h1 className="text-[36px] font-medium leading-[44px] tracking-[-0.025em]">Introduction</h1>
-        <p className="mt-2 text-[15px] leading-6 text-soft">
+        <p className="mt-2 text-title leading-6 text-soft">
           Designed and built by{' '}
           <a href={AUTHOR.url} target="_blank" rel="noreferrer" className={TEXT_LINK}>
             {AUTHOR.name}
@@ -145,10 +145,10 @@ export function IntroPage() {
                 >
                   <Icon width={14} height={14} />
                 </span>
-                <span className="text-[15px] font-medium leading-6 text-ink">{shelf.name}</span>
-                <span className="text-[13px] leading-6 text-faint">{size}</span>
+                <span className="text-title font-medium leading-6 text-ink">{shelf.name}</span>
+                <span className="text-detail leading-6 text-faint">{size}</span>
               </dt>
-              <dd className="text-pretty text-[15px] leading-6 text-soft">{ON_SHELF[shelf.name] ?? shelf.blurb}</dd>
+              <dd className="text-pretty text-title leading-6 text-soft">{ON_SHELF[shelf.name] ?? shelf.blurb}</dd>
             </div>
           );
         })}

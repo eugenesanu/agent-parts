@@ -14,7 +14,7 @@
 
 .hb-label {
   fill: rgba(255, 255, 255, 0.36);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   font-weight: 500;
   transition: fill 250ms ease;
 }

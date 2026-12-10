@@ -159,7 +159,7 @@ export function LibraryPage() {
       </div>
 
       {/* How many a search found. Read out as it changes; the empty page below says the rest. */}
-      <p role="status" className={searching && count > 0 ? 'mt-5 text-[13px] leading-5 text-faint' : 'sr-only'}>
+      <p role="status" className={searching && count > 0 ? 'mt-5 text-detail leading-5 text-faint' : 'sr-only'}>
         {searching &&
           (count ? `${count} ${count === 1 ? 'result' : 'results'} for “${typed}”` : `Nothing for “${typed}”`)}
       </p>
@@ -198,7 +198,7 @@ export function LibraryPage() {
           <h2 className="mt-5 text-[17px] font-medium leading-6 text-ink">
             {elsewhere > 0 ? `No “${typed}” in ${shelf}` : `Nothing matches “${typed}”`}
           </h2>
-          <p className="mt-1.5 max-w-[380px] text-[14px] leading-5 text-soft">
+          <p className="mt-1.5 max-w-[380px] text-row leading-5 text-soft">
             {elsewhere > 0
               ? `${elsewhere} ${elsewhere === 1 ? 'part matches' : 'parts match'} in other shelves.`
               : 'Try one word, or start from one of these.'}

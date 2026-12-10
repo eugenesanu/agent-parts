@@ -27,7 +27,7 @@
 .hs-rise {
   transform-box: fill-box;
   transform-origin: 100% 100%;
-  animation: hs-rise 420ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation: hs-rise 420ms var(--kit-quint) both;
 }
 @keyframes hs-rise {
   from {
@@ -39,7 +39,7 @@
 .hs-ping {
   transform-box: fill-box;
   transform-origin: center;
-  animation: hs-ping 900ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation: hs-ping 900ms var(--kit-quint) both;
 }
 @keyframes hs-ping {
   from {
@@ -63,16 +63,16 @@
 }
 
 .hs-lift {
-  transition: transform 400ms cubic-bezier(0.23, 1, 0.32, 1);
+  transition: transform 400ms var(--kit-quint);
 }
 
 .hs-swing,
 .hs-turn {
-  transition: transform 900ms cubic-bezier(0.23, 1, 0.32, 1);
+  transition: transform 900ms var(--kit-quint);
 }
 
 .hs-draw {
-  transition: stroke-dashoffset 300ms cubic-bezier(0.23, 1, 0.32, 1);
+  transition: stroke-dashoffset 300ms var(--kit-quint);
 }
 
 .hs-live {

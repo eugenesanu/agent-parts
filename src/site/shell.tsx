@@ -93,7 +93,7 @@ function Wordmark() {
   return (
     <SiteLink
       href="/"
-      className="flex items-center gap-[10px] text-ink transition-transform duration-[160ms] ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97]"
+      className="flex items-center gap-[10px] text-ink transition-transform duration-[160ms] ease-quint active:scale-[0.97]"
     >
       <svg width="22" height="22" viewBox="0 0 40 40" fill="currentColor" aria-hidden>
         <path
@@ -127,7 +127,7 @@ function ShelfMark({ icon: Icon }: { icon: Shelf['icon'] }) {
 /** A group's name: a label, not a link, in small capitals beside a raised tile. */
 function GroupLabel({ icon, children }: { icon: Shelf['icon']; children: ReactNode }) {
   return (
-    <div className="mb-1 flex items-center gap-3 px-3 py-[5px] text-[11px] font-semibold uppercase tracking-[0.09em] text-faint">
+    <div className="mb-1 flex items-center gap-3 px-3 py-[5px] text-tiny font-semibold uppercase tracking-[0.09em] text-faint">
       <ShelfMark icon={icon} />
       {children}
     </div>
@@ -142,7 +142,7 @@ function ShelfLink({ shelf, path }: { shelf: Shelf; path: string }) {
     <SiteLink
       href={href}
       aria-current={current ? 'page' : undefined}
-      className={`mb-1 flex items-center gap-3 rounded-[10px] px-3 py-[5px] text-[11px] font-semibold uppercase tracking-[0.09em] transition-colors ${
+      className={`mb-1 flex items-center gap-3 rounded-field px-3 py-[5px] text-tiny font-semibold uppercase tracking-[0.09em] transition-colors ${
         current ? 'bg-chip text-ink' : 'text-faint hover:bg-chip hover:text-ink'
       }`}
     >
@@ -159,7 +159,7 @@ function ItemLink({ href, path, children }: { href: string; path: string; childr
     <SiteLink
       href={href}
       aria-current={current ? 'page' : undefined}
-      className={`ml-9 block rounded-[10px] px-3 py-[7px] text-[13px] font-medium transition-colors ${
+      className={`ml-9 block rounded-field px-3 py-[7px] text-detail font-medium transition-colors ${
         current ? 'bg-chip text-ink' : 'text-gray-700 hover:bg-chip hover:text-ink'
       }`}
     >
@@ -175,7 +175,7 @@ function GuideLink({ href, path, children }: { href: string; path: string; child
     <SiteLink
       href={href}
       aria-current={current ? 'page' : undefined}
-      className={`block rounded-[10px] px-3 py-[7px] text-[13px] font-medium transition-colors ${
+      className={`block rounded-field px-3 py-[7px] text-detail font-medium transition-colors ${
         current ? 'bg-chip text-ink' : 'text-gray-700 hover:bg-chip hover:text-ink'
       }`}
     >
@@ -302,7 +302,7 @@ function useScrolled() {
 
 function Footer() {
   return (
-    <footer className="mx-auto flex w-full max-w-[1296px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 pb-10 pt-8 text-[13px] text-faint sm:px-7">
+    <footer className="mx-auto flex w-full max-w-[1296px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 pb-10 pt-8 text-detail text-faint sm:px-7">
       <span>
         Designed and built by{' '}
         <a href={AUTHOR.url} target="_blank" rel="noreferrer" className="text-soft transition-colors hover:text-ink">

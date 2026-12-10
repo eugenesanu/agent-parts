@@ -176,7 +176,7 @@ const NOTES: Record<string, ReactNode> = {
 function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
-      <h3 className="text-[13px] font-medium text-ink">{title}</h3>
+      <h3 className="text-detail font-medium text-ink">{title}</h3>
       <div className="mt-3">{children}</div>
     </section>
   );
@@ -184,7 +184,7 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
 
 function Mark({ icon: Icon }: { icon: LucideIcon }) {
   return (
-    <span className="grid size-7 shrink-0 place-items-center rounded-[8px] bg-white/[0.06] text-soft">
+    <span className="grid size-7 shrink-0 place-items-center rounded-pill bg-white/[0.06] text-soft">
       <Icon aria-hidden className="size-3.5" strokeWidth={2} />
     </span>
   );
@@ -193,7 +193,7 @@ function Mark({ icon: Icon }: { icon: LucideIcon }) {
 /** The one number, as the stretch of time it measures. */
 function Goal({ from, to }: { from: string; to: string }) {
   return (
-    <div className="flex items-center gap-3 rounded-[12px] bg-white/[0.04] px-3 py-2.5">
+    <div className="flex items-center gap-3 rounded-key bg-white/[0.04] px-3 py-2.5">
       <Mark icon={Timer} />
       <p className="flex min-w-0 flex-wrap items-center gap-x-2 text-sm font-medium leading-6 text-ink">
         <span>{from}</span>
@@ -227,7 +227,7 @@ function Tests({ items }: { items: { icon: LucideIcon; name: string; a: string; 
       {items.map((item) => (
         <li key={item.name} className="flex items-start gap-3">
           <Mark icon={item.icon} />
-          <div className="min-w-0 text-sm leading-[22px]">
+          <div className="min-w-0 text-sm leading-read">
             <p className="font-medium text-ink">{item.name}</p>
             <p className="text-soft">
               {item.a} <span className="px-0.5 text-faint">vs</span> {item.b}
@@ -249,7 +249,7 @@ function PartLinks({ items }: { items: { icon: LucideIcon; slug: string }[] }) {
         <li key={item.slug}>
           <SiteLink
             href={`/${item.slug}/`}
-            className="-mx-2 flex items-center gap-3 rounded-[10px] px-2 py-1.5 text-sm leading-6 text-ink transition-colors hover:bg-white/[0.04]"
+            className="-mx-2 flex items-center gap-3 rounded-field px-2 py-1.5 text-sm leading-6 text-ink transition-colors hover:bg-white/[0.04]"
           >
             <Mark icon={item.icon} />
             <span className="min-w-0 flex-1">{SHELF_ITEMS.find((part) => part.slug === item.slug)?.name}</span>
@@ -293,7 +293,7 @@ export function FlowPage({ slug }: { slug: string }) {
                 <ChevronLeft aria-hidden />
                 <span className="hidden sm:inline">All parts</span>
               </SiteLink>
-              <h1 className="sr-only text-[13px] font-medium text-soft md:not-sr-only md:truncate">{flow.name}</h1>
+              <h1 className="sr-only text-detail font-medium text-soft md:not-sr-only md:truncate">{flow.name}</h1>
             </>
           ),
           aside: (
@@ -306,7 +306,7 @@ export function FlowPage({ slug }: { slug: string }) {
       </main>
 
       <SidePanel open={about} onClose={close} title={flow.name} sub={flow.blurb}>
-        <h3 className="text-[15px] font-semibold leading-6 text-ink">Why it is built this way</h3>
+        <h3 className="text-title font-semibold leading-6 text-ink">Why it is built this way</h3>
 
         <div className="mt-5 space-y-8">{NOTES[slug]}</div>
       </SidePanel>

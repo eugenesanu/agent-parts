@@ -19,7 +19,7 @@ const LINES = {
 /** How long the rehearsal takes, and how the real run reports its progress, in ms. */
 const REHEARSAL = 1900;
 const STEPS = 12;
-const STEP_EVERY = 220;
+const STEP_EVERY = 200;
 /** How long a film that starts on the preview waits before it presses. */
 const PRESS_AFTER = 1200;
 

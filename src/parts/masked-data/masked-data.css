@@ -23,7 +23,7 @@
   font-size: var(--kit-type-row);
   text-align: left;
   container-type: inline-size;
-  animation: mk-in 460ms var(--mk-out) backwards;
+  animation: mk-in var(--kit-arrive) var(--mk-out) backwards;
 }
 
 .mk-title {
@@ -94,8 +94,8 @@
 /* Sent as it is: the words show, on an amber wash, so what leaves is plain to see. */
 .mk-real {
   transition:
-    background-color 240ms ease,
-    box-shadow 240ms ease;
+    background-color var(--kit-quick) ease,
+    box-shadow var(--kit-quick) ease;
 }
 .mk-piece[data-open='true'] .mk-real {
   background: color-mix(in srgb, var(--mk-amber) 30%, #1e1e1e);
@@ -106,11 +106,11 @@
   display: grid;
   min-width: 0;
   clip-path: inset(-1px -1px -1px -1px);
-  transition: clip-path 380ms var(--mk-out);
+  transition: clip-path var(--kit-arrive) var(--mk-out);
 }
 .mk-piece[data-open='true'] .mk-cover {
   clip-path: inset(-1px -1px -1px calc(100% + 1px));
-  transition: clip-path 240ms var(--mk-leave);
+  transition: clip-path var(--kit-quick) var(--mk-leave);
 }
 .mk-bar {
   overflow: hidden;
@@ -129,7 +129,7 @@
   clip-path: inset(-1px calc(100% + 1px) -1px -1px);
 }
 .mk[data-state='ready'] .mk-bar {
-  animation: mk-cover 460ms var(--mk-out) calc(var(--mk-i, 0) * 150ms) backwards;
+  animation: mk-cover var(--kit-arrive) var(--mk-out) calc(var(--mk-i, 0) * 150ms) backwards;
 }
 @media (hover: hover) {
   .mk-piece:not(:disabled):hover .mk-bar {
@@ -165,8 +165,8 @@
   opacity: 0;
   transform: translate(-50%, 3px);
   transition:
-    opacity 120ms ease,
-    transform 120ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 @media (hover: hover) and (pointer: fine) {
   .mk-piece:not(:disabled):hover::after {
@@ -235,7 +235,7 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-dasharray: 14;
-  animation: mk-draw 360ms var(--mk-out) 120ms both;
+  animation: mk-draw var(--kit-change) var(--mk-out) 120ms both;
 }
 .mk-swap {
   display: block;
@@ -277,7 +277,7 @@
   opacity: 0;
   transition:
     opacity var(--kit-fade) ease,
-    transform 160ms var(--mk-out);
+    transform var(--kit-fade) var(--mk-out);
 }
 @media (hover: hover) {
   .mk-key:hover {

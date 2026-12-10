@@ -8,8 +8,8 @@
 
 .hs-dot {
   transition:
-    fill-opacity 160ms ease,
-    fill 160ms ease;
+    fill-opacity var(--kit-fade) ease,
+    fill var(--kit-fade) ease;
 }
 
 .hs-caret {
@@ -27,7 +27,7 @@
 .hs-rise {
   transform-box: fill-box;
   transform-origin: 100% 100%;
-  animation: hs-rise 420ms var(--kit-quint) both;
+  animation: hs-rise var(--kit-arrive) var(--kit-quint) both;
 }
 @keyframes hs-rise {
   from {
@@ -54,16 +54,16 @@
 
 .hs-tick {
   transition:
-    stroke-opacity 160ms ease,
-    stroke 160ms ease;
+    stroke-opacity var(--kit-fade) ease,
+    stroke var(--kit-fade) ease;
 }
 
 .hs-fade {
-  transition: opacity 250ms ease;
+  transition: opacity var(--kit-quick) ease;
 }
 
 .hs-lift {
-  transition: transform 400ms var(--kit-quint);
+  transition: transform var(--kit-arrive) var(--kit-quint);
 }
 
 .hs-swing,
@@ -72,7 +72,7 @@
 }
 
 .hs-draw {
-  transition: stroke-dashoffset 300ms var(--kit-quint);
+  transition: stroke-dashoffset var(--kit-change) var(--kit-quint);
 }
 
 .hs-live {

@@ -82,7 +82,7 @@ const WORDS = {
 };
 
 /** How long the box of a swapped text holds a set width, in ms: the time it takes to ease to the new one. */
-const FIT_MS = 420;
+const FIT_MS = 320;
 
 /**
  * Swaps one text for another kind of text: the old one leaves upward as the new one rises in,

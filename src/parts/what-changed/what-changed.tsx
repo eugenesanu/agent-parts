@@ -72,7 +72,7 @@ const WORDS = {
 };
 
 /** How long the panel takes to leave, in ms. It stays in the page until then. */
-const HIDE_MS = 250;
+const HIDE_MS = 200;
 
 /** One digit that rolls to the next: in from above when the number falls, in from below when it rises. */
 function Digit({ value }: { value: string }) {

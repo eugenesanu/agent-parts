@@ -23,7 +23,7 @@
   color: var(--ca-text);
   font-size: var(--kit-type-row);
   text-align: left;
-  animation: ca-in 460ms var(--ca-out) backwards;
+  animation: ca-in var(--kit-arrive) var(--ca-out) backwards;
 }
 
 .ca-head {
@@ -56,14 +56,14 @@
   opacity: 0;
   transform: translateY(4px);
   transition:
-    opacity 110ms ease,
-    transform 110ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .ca-read-line[data-on='true'] {
   opacity: 1;
   transform: none;
   transition:
-    opacity 240ms var(--ca-out) 40ms,
+    opacity var(--kit-quick) var(--ca-out) 40ms,
     transform var(--kit-change) var(--ca-out) 40ms;
 }
 .ca-figure {
@@ -97,15 +97,15 @@
   opacity: 0;
   transform: translateY(6px);
   transition:
-    opacity 120ms ease,
-    transform 120ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .ca-view[data-on='true'] {
   opacity: 1;
   transform: none;
   transition:
-    opacity 280ms var(--ca-out) 60ms,
-    transform 380ms var(--ca-out) 60ms;
+    opacity var(--kit-change) var(--ca-out) 60ms,
+    transform var(--kit-arrive) var(--ca-out) 60ms;
 }
 
 .ca-plot {
@@ -171,7 +171,7 @@
   border-radius: var(--kit-radius-pill) var(--kit-radius-pill) 0 0;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.07));
   opacity: 0;
-  transition: opacity 160ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .ca-col[data-active='true']::before {
   opacity: 1;
@@ -189,7 +189,7 @@
   color: color-mix(in srgb, #fff 20%, var(--ca-surface));
   transform-origin: center bottom;
   transition: color var(--kit-hover) ease;
-  animation: ca-grow 640ms var(--ca-out) calc(140ms + var(--ca-i) * 28ms) backwards;
+  animation: ca-grow 640ms var(--ca-out) calc(140ms + var(--ca-i) * var(--kit-stagger)) backwards;
 }
 .ca-col[data-partial='true'] .ca-bar {
   background: repeating-linear-gradient(135deg, currentColor 0 1.5px, var(--ca-surface) 1.5px 5px);
@@ -217,7 +217,7 @@
   width: 0;
   border-left: 1px dashed rgba(255, 255, 255, 0.28);
   pointer-events: none;
-  animation: ca-fade 420ms ease 620ms backwards;
+  animation: ca-fade var(--kit-arrive) ease 620ms backwards;
 }
 .ca-note span {
   position: absolute;
@@ -326,7 +326,7 @@
   border-radius: var(--kit-radius-pill);
   background: linear-gradient(180deg, #343434, #2d2d2d);
   box-shadow: var(--kit-shadow-thumb);
-  transition: transform 340ms var(--ca-out);
+  transition: transform var(--kit-change) var(--ca-out);
 }
 .ca-switch button {
   position: relative;
@@ -394,7 +394,7 @@
   height: 14px;
   color: var(--ca-faint);
   transition:
-    transform 260ms var(--ca-out),
+    transform var(--kit-change) var(--ca-out),
     color var(--kit-hover) ease;
 }
 .ca-chev[data-open='true'] {
@@ -443,7 +443,7 @@
 }
 .ca-fold[data-open='true'] .ca-method {
   opacity: 1;
-  transition: opacity var(--kit-change) var(--ca-out) 70ms;
+  transition: opacity var(--kit-change) var(--ca-out) var(--kit-room-wait);
 }
 .ca-field {
   display: contents;

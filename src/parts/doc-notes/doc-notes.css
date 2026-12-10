@@ -33,7 +33,7 @@
   color: var(--dn-text);
   font-size: var(--kit-type-row);
   text-align: left;
-  animation: dn-in 460ms var(--dn-out) backwards;
+  animation: dn-in var(--kit-arrive) var(--dn-out) backwards;
 }
 
 /* The head ---------------------------------------------------------------------- */
@@ -98,7 +98,7 @@
   border-radius: var(--kit-radius-panel);
   background: #131313;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
-  animation: dn-in 460ms var(--dn-out) 80ms backwards;
+  animation: dn-in var(--kit-arrive) var(--dn-out) 80ms backwards;
 }
 .dn-doc {
   position: absolute;
@@ -141,7 +141,7 @@
   background: rgba(255, 255, 255, 0.22);
   opacity: 0;
   transition:
-    opacity 300ms ease,
+    opacity var(--kit-change) ease,
     --dn-read 820ms linear;
 }
 .dn-sheet[data-reading='true'] .dn-rail {
@@ -158,7 +158,7 @@
   opacity: 0;
   transform: translateY(var(--dn-read));
   transition:
-    opacity 300ms ease,
+    opacity var(--kit-change) ease,
     --dn-read 820ms linear;
 }
 .dn-sheet[data-reading='true'] .dn-tick {
@@ -166,7 +166,7 @@
 }
 /* A fresh read starts at the top at once: the line never runs back up the page. */
 .dn-sheet[data-jump='true'] :is(.dn-rail, .dn-tick) {
-  transition: opacity 300ms ease;
+  transition: opacity var(--kit-change) ease;
 }
 
 .dn-page {
@@ -272,7 +272,7 @@
   transition:
     background-color var(--kit-quick) ease,
     box-shadow var(--kit-quick) ease,
-    opacity 220ms ease;
+    opacity var(--kit-quick) ease;
   animation: dn-sweep 520ms var(--dn-out) backwards;
   animation-delay: calc(var(--dn-i) * 130ms + 60ms);
 }
@@ -342,8 +342,8 @@
     transform var(--kit-arrive) var(--dn-drawer),
     height var(--kit-arrive) var(--dn-drawer),
     background-color var(--kit-hover) ease,
-    box-shadow 240ms ease,
-    opacity 220ms ease;
+    box-shadow var(--kit-quick) ease,
+    opacity var(--kit-quick) ease;
 }
 .dn-note[data-hot='true'] {
   background-color: rgba(255, 255, 255, 0.055);
@@ -369,7 +369,7 @@
   height: 100%;
   overflow: hidden;
   border-radius: inherit;
-  animation: dn-in 420ms var(--dn-out) backwards;
+  animation: dn-in var(--kit-arrive) var(--dn-out) backwards;
 }
 .dn-note-row {
   display: flex;
@@ -521,8 +521,8 @@
   opacity: 0;
   transform: translate(-50%, 3px);
   transition:
-    opacity 120ms ease,
-    transform 120ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 /* In a note the button is at the far end, so its name hangs from its right edge and stays inside the card. */
 .dn-note .dn-icon::after,
@@ -669,7 +669,7 @@
   align-items: center;
   gap: 12px;
   padding: 8px 11px 8px 20px;
-  animation: dn-in 460ms var(--dn-out) 140ms backwards;
+  animation: dn-in var(--kit-arrive) var(--dn-out) 140ms backwards;
 }
 /* Until a person has added a note: how to add one. */
 .dn-hint {
@@ -683,15 +683,15 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   opacity: 0;
-  transition: opacity 300ms ease;
+  transition: opacity var(--kit-change) ease;
 }
 .dn-hint[data-on='true'] {
   opacity: 1;
-  transition: opacity 400ms ease 500ms;
+  transition: opacity var(--kit-arrive) ease 500ms;
 }
 .dn-hint > span {
   display: inline-block;
-  animation: dn-in 280ms var(--dn-out) backwards;
+  animation: dn-in var(--kit-change) var(--dn-out) backwards;
 }
 
 /* Over picked words ----------------------------------------------------------------
@@ -772,7 +772,7 @@
   align-items: center;
   gap: 2px;
   height: 100%;
-  animation: dn-in 280ms var(--dn-out) backwards;
+  animation: dn-in var(--kit-change) var(--dn-out) backwards;
 }
 .dn-where {
   min-width: 96px;
@@ -786,7 +786,7 @@
 }
 .dn-where > span {
   display: inline-block;
-  animation: dn-in 280ms var(--dn-out) backwards;
+  animation: dn-in var(--kit-change) var(--dn-out) backwards;
 }
 .dn-bar-in[data-gone='true'] .dn-where {
   min-width: 0;
@@ -857,7 +857,7 @@
   left: 0;
   pointer-events: none;
   user-select: none;
-  animation: dn-roll-out 180ms var(--dn-leave) forwards;
+  animation: dn-roll-out var(--kit-fade) var(--dn-leave) forwards;
 }
 
 /* A narrow card ------------------------------------------------------------------
@@ -898,7 +898,7 @@
     display: block;
   }
   .dn-note-clip {
-    animation-duration: 300ms;
+    animation-duration: var(--kit-change);
   }
   .dn-foot {
     padding-left: 16px;

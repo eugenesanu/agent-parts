@@ -116,7 +116,7 @@
   transition:
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease;
-  animation: mm-chip-in 240ms ease backwards;
+  animation: mm-chip-in var(--kit-quick) ease backwards;
 }
 /* Two chips one space apart give up half their reach on the sides that face, so they never touch. */
 .mm-chip[data-after-chip='true'] {
@@ -180,8 +180,8 @@
   transform: scale(0.95);
   transform-origin: 12px 100%;
   transition:
-    opacity 120ms ease-in,
-    transform 120ms ease-in;
+    opacity var(--kit-fade) ease-in,
+    transform var(--kit-fade) ease-in;
 }
 .mm-chip > .mm-peek {
   bottom: calc(100% + 8px);
@@ -285,8 +285,8 @@
   opacity: 0;
   transform: translateY(3px);
   transition:
-    opacity 120ms ease,
-    transform 120ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 @media (hover: hover) and (pointer: fine) {
   .mm-send:hover::after {

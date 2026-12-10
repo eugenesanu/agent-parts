@@ -22,7 +22,7 @@
   font-size: var(--kit-type-title);
   line-height: var(--kit-line-read);
   overflow-wrap: break-word;
-  animation: icd-rise 420ms var(--kit-quint) backwards;
+  animation: icd-rise var(--kit-arrive) var(--kit-quint) backwards;
 }
 
 .icd-turn {
@@ -37,7 +37,7 @@
   gap: 8px;
 }
 .icd-lines > * {
-  animation: icd-rise 420ms var(--kit-quint) backwards;
+  animation: icd-rise var(--kit-arrive) var(--kit-quint) backwards;
 }
 .icd-lines > :nth-child(2) {
   animation-delay: 60ms;

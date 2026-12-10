@@ -35,7 +35,7 @@
   font-size: var(--kit-type-title);
   line-height: var(--kit-line-read);
   white-space: pre-wrap;
-  animation: pbd-rise 420ms var(--kit-quint) backwards;
+  animation: pbd-rise var(--kit-arrive) var(--kit-quint) backwards;
 }
 .pbd-file {
   color: var(--kit-soft);
@@ -47,7 +47,7 @@
   color: var(--kit-text);
   font-size: var(--kit-type-title);
   line-height: var(--kit-line-title);
-  animation: pbd-rise 420ms var(--kit-quint) backwards;
+  animation: pbd-rise var(--kit-arrive) var(--kit-quint) backwards;
 }
 .pbd-working {
   flex-shrink: 0;
@@ -60,7 +60,7 @@
   font-size: var(--kit-type-title);
   line-height: var(--kit-line-title);
   animation:
-    pbd-rise 380ms var(--kit-quint) backwards,
+    pbd-rise var(--kit-arrive) var(--kit-quint) backwards,
     pbd-shimmer 2200ms linear infinite;
 }
 

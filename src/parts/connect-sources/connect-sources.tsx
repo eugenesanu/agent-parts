@@ -90,7 +90,7 @@ const WORDS = {
 
 /** How long Continue lights the rows when nothing is connected, and how far apart the rows light. */
 const NUDGE_MS = 760;
-const NUDGE_STEP = 70;
+const NUDGE_STEP = 72;
 
 function joined(names: string[]) {
   if (names.length < 2) return names.join('');

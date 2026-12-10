@@ -21,7 +21,7 @@
   color: var(--ad-text);
   font-size: var(--kit-type-row);
   text-align: left;
-  animation: au-rise 460ms var(--ad-ease) both;
+  animation: au-rise var(--kit-arrive) var(--ad-ease) both;
 }
 
 /* The first fill: a slow, even start and a long soft landing, not a flick that brakes hard. */
@@ -101,7 +101,7 @@
     0 3px 6px rgba(0, 0, 0, 0.32);
   transition:
     box-shadow var(--kit-hover) ease,
-    filter 180ms ease;
+    filter var(--kit-fade) ease;
 }
 /* Under the pointer the knob wakes up. Held, it sinks a little and its edge, grip and mark light up. */
 @media (hover: hover) {
@@ -192,7 +192,7 @@
   fill: #fff;
   transform-box: fill-box;
   transform-origin: left center;
-  transition: transform 220ms var(--ad-ease);
+  transition: transform var(--kit-quick) var(--ad-ease);
 }
 .au-dial[data-held='true'] .au-notch {
   transform: scaleX(1.5);
@@ -231,7 +231,7 @@
   transition: transform var(--ad-move) var(--ad-move-ease);
 }
 .au-dial[data-dragging='true'] .au-num-strip {
-  transition-duration: 220ms;
+  transition-duration: var(--kit-quick);
 }
 .au-num {
   display: block;
@@ -258,7 +258,7 @@
   white-space: nowrap;
   cursor: pointer;
   transition:
-    color 220ms ease,
+    color var(--kit-quick) ease,
     background-color var(--kit-hover) ease;
 }
 .au-stop[data-side='left'] {
@@ -395,7 +395,7 @@
     0 2px 4px rgba(0, 0, 0, 0.35);
   transition:
     box-shadow var(--kit-hover) ease,
-    filter 180ms ease;
+    filter var(--kit-fade) ease;
 }
 .au-rail[data-held='true'] .au-wheel {
   box-shadow:
@@ -443,7 +443,7 @@
   line-height: 22px;
 }
 .au-rail[data-dragging='true'] .au-num-strip {
-  transition-duration: 220ms;
+  transition-duration: var(--kit-quick);
 }
 /* In a drag the knob sits under the pointer with no delay. Only the first moment eases. */
 .au-rail[data-dragging='true'] .au-run,
@@ -519,7 +519,7 @@
   line-height: var(--kit-line-row);
   text-align: center;
   text-wrap: balance;
-  animation: au-tick 360ms var(--ad-ease) both;
+  animation: au-tick var(--kit-change) var(--ad-ease) both;
 }
 .au-say b {
   color: var(--ad-text);
@@ -535,7 +535,7 @@
   align-items: center;
   gap: 12px;
   padding: 9px 0;
-  animation: au-tick 420ms var(--ad-ease) both;
+  animation: au-tick var(--kit-arrive) var(--ad-ease) both;
 }
 .au-row::before {
   content: '';
@@ -632,7 +632,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  animation: au-tick 340ms var(--ad-ease) both;
+  animation: au-tick var(--kit-change) var(--ad-ease) both;
 }
 .au-mode-words svg {
   display: block;
@@ -657,7 +657,7 @@
   height: 14px;
   color: var(--ad-faint);
   transition:
-    transform 260ms var(--kit-quint),
+    transform var(--kit-change) var(--kit-quint),
     color var(--kit-hover) ease;
 }
 .au-mode[aria-expanded='true'] .au-chevron {

@@ -21,7 +21,7 @@
   color: var(--ho-text);
   font-size: var(--kit-type-row);
   text-align: left;
-  animation: ho-in 460ms var(--ho-out) backwards;
+  animation: ho-in var(--kit-arrive) var(--ho-out) backwards;
   container-type: inline-size;
 }
 
@@ -92,8 +92,8 @@
   column-gap: 8px;
   margin-top: 12px;
   transition:
-    grid-template-columns 420ms var(--ho-out),
-    column-gap 420ms var(--ho-out);
+    grid-template-columns var(--kit-arrive) var(--ho-out),
+    column-gap var(--kit-arrive) var(--ho-out);
 }
 .ho-keys[data-pick='first'] {
   grid-template-columns: 1fr 0fr;
@@ -103,7 +103,7 @@
 .ho-slot {
   display: grid;
   min-width: 0;
-  transition: opacity 160ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .ho-keys[data-pick='first'] > .ho-slot:nth-child(2) {
   opacity: 0;
@@ -123,8 +123,8 @@
   box-shadow: var(--kit-shadow-key);
   transition:
     background-color var(--kit-hover) ease,
-    box-shadow 260ms ease,
-    border-radius 300ms var(--ho-out),
+    box-shadow var(--kit-change) ease,
+    border-radius var(--kit-change) var(--ho-out),
     transform var(--kit-press-time) ease-out;
 }
 /* A label never ends in "…": too long beside the other key, the keys stand one over another; too long for the whole
@@ -173,9 +173,9 @@
     0 0 0 rgba(0, 0, 0, 0),
     0 0 0 0 rgba(0, 0, 0, 0);
   transition:
-    background-color 300ms ease 120ms,
-    box-shadow 300ms ease 120ms,
-    border-radius 300ms var(--ho-out) 120ms;
+    background-color var(--kit-change) ease 120ms,
+    box-shadow var(--kit-change) ease 120ms,
+    border-radius var(--kit-change) var(--ho-out) 120ms;
 }
 /* Who gets it stays in the key's place while the rest opens under it, so the box never folds shut first. */
 .ho-box-head {
@@ -331,7 +331,7 @@
 .ho-chev {
   width: 14px;
   height: 14px;
-  transition: transform 340ms var(--ho-out);
+  transition: transform var(--kit-change) var(--ho-out);
 }
 .ho-peek[aria-expanded='true'] .ho-chev {
   transform: rotate(180deg);
@@ -491,7 +491,7 @@
   stroke-linejoin: round;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  animation: ho-draw 360ms var(--ho-out) 200ms forwards;
+  animation: ho-draw var(--kit-change) var(--ho-out) 200ms forwards;
 }
 
 /* The person in the chat ------------------------------------------------------------------- */
@@ -516,7 +516,7 @@
 /* The user's replies to the person: the same bubble as the request, on the right. */
 .ho-reply {
   margin-top: 12px;
-  animation: ho-in 420ms var(--ho-out) backwards;
+  animation: ho-in var(--kit-arrive) var(--ho-out) backwards;
 }
 .ho-reply + .ho-reply {
   margin-top: 4px;
@@ -526,7 +526,7 @@
   align-items: flex-start;
   gap: 10px;
   margin-top: 12px;
-  animation: ho-in 420ms var(--ho-out) backwards;
+  animation: ho-in var(--kit-arrive) var(--ho-out) backwards;
 }
 .ho-person-words {
   display: grid;
@@ -547,7 +547,7 @@
   background: var(--kit-tint);
   font-size: var(--kit-type-row);
   line-height: var(--kit-line-row);
-  animation: ho-in 420ms var(--ho-out) backwards;
+  animation: ho-in var(--kit-arrive) var(--ho-out) backwards;
 }
 .ho-bubble + .ho-bubble {
   border-radius: 16px;
@@ -640,15 +640,15 @@
   opacity: 0;
   transform: translateY(4px);
   transition:
-    opacity 160ms ease,
-    transform 160ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .ho-strip-key[data-shown='true'] {
   opacity: 1;
   transform: none;
   transition:
     opacity var(--kit-change) var(--ho-out) 120ms,
-    transform 420ms var(--ho-out) 120ms;
+    transform var(--kit-arrive) var(--ho-out) 120ms;
 }
 /* Hidden, it takes no room, so what the agent is doing gets the whole line. */
 .ho-strip-key[data-shown='false'] {
@@ -672,7 +672,7 @@
   text-overflow: ellipsis;
 }
 .ho-line-now[data-fresh='true'] {
-  animation: ho-reveal 250ms ease-in-out backwards;
+  animation: ho-reveal var(--kit-quick) ease-in-out backwards;
 }
 .ho-line-gone {
   position: absolute;
@@ -681,7 +681,7 @@
   left: 0;
   pointer-events: none;
   user-select: none;
-  animation: ho-conceal 250ms ease-in-out forwards;
+  animation: ho-conceal var(--kit-quick) ease-in-out forwards;
 }
 /* The house skeleton: a round bar with a slow light through it, where the words will be. */
 .ho-bone {
@@ -728,8 +728,8 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity var(--kit-change) var(--ho-out) 70ms,
-    transform var(--kit-arrive) var(--ho-out) 70ms;
+    opacity var(--kit-change) var(--ho-out) var(--kit-room-wait),
+    transform var(--kit-arrive) var(--ho-out) var(--kit-room-wait);
 }
 /* Inside the key's box the fold waits for the key to take the row first. */
 .ho-slab .ho-fold-in {
@@ -782,7 +782,7 @@
   left: 0;
   pointer-events: none;
   user-select: none;
-  animation: ho-roll-out 180ms var(--ho-leave) forwards;
+  animation: ho-roll-out var(--kit-fade) var(--ho-leave) forwards;
 }
 
 /* A label too long to sit beside the other, or a card too narrow for two keys: the keys stand one over another, and
@@ -792,8 +792,8 @@
   grid-template-rows: 1fr 1fr;
   row-gap: 8px;
   transition:
-    grid-template-rows 420ms var(--ho-out),
-    row-gap 420ms var(--ho-out);
+    grid-template-rows var(--kit-arrive) var(--ho-out),
+    row-gap var(--kit-arrive) var(--ho-out);
 }
 .ho-keys[data-stack='true'][data-pick='first'] {
   grid-template-columns: 1fr;

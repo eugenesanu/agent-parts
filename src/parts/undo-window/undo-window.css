@@ -11,7 +11,7 @@
   color: var(--kit-text);
   font-size: var(--kit-type-row);
   text-align: left;
-  animation: uw-rise 460ms var(--kit-quint) both;
+  animation: uw-rise var(--kit-arrive) var(--kit-quint) both;
 }
 
 .uw-dial {
@@ -32,14 +32,14 @@
 }
 .uw-track {
   stroke: rgba(255, 255, 255, 0.1);
-  transition: opacity 300ms ease;
+  transition: opacity var(--kit-change) ease;
 }
 .uw-arc {
   stroke: #fff;
   stroke-linecap: round;
   transition:
-    stroke-dashoffset 120ms linear,
-    opacity 300ms ease;
+    stroke-dashoffset var(--kit-fade) linear,
+    opacity var(--kit-change) ease;
 }
 .uw[data-state='undone'] .uw-arc,
 .uw[data-state='kept'] .uw-arc,
@@ -59,7 +59,7 @@
   font-weight: 600;
   line-height: 1;
   font-variant-numeric: tabular-nums;
-  animation: uw-tick 260ms var(--kit-quint) both;
+  animation: uw-tick var(--kit-change) var(--kit-quint) both;
 }
 .uw-disc {
   display: grid;
@@ -69,7 +69,7 @@
   border-radius: 50%;
   background: var(--kit-key);
   color: var(--kit-soft);
-  animation: uw-fade 300ms ease both;
+  animation: uw-fade var(--kit-change) ease both;
 }
 .uw-disc svg {
   display: block;
@@ -86,7 +86,7 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-dasharray: 14;
-  animation: uw-draw 360ms var(--kit-quint) 120ms both;
+  animation: uw-draw var(--kit-change) var(--kit-quint) 120ms both;
 }
 
 .uw-words {
@@ -122,7 +122,7 @@
   grid-template-columns: 1fr;
   transition:
     grid-template-columns var(--kit-arrive) var(--kit-quint),
-    opacity 220ms ease,
+    opacity var(--kit-quick) ease,
     margin var(--kit-arrive) var(--kit-quint);
 }
 .uw-act[data-gone='true'] {
@@ -140,7 +140,7 @@
   white-space: nowrap;
 }
 .uw-act-in > * {
-  animation: uw-fade 260ms ease both;
+  animation: uw-fade var(--kit-change) ease both;
 }
 /* The same key turns from Undo into Redo and back: a new name plays the fade again. */
 .uw-act-in > [data-redo='true'] {
@@ -153,7 +153,7 @@
   font-size: var(--kit-type-note);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  animation: uw-fade 360ms ease 320ms both;
+  animation: uw-fade var(--kit-change) ease 320ms both;
 }
 
 /* An older action under the live one: no lift, no colour, so the live bar keeps the eye. */

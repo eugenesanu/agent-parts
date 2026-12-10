@@ -1,5 +1,5 @@
 .ru {
-  animation: ru-in 460ms var(--kit-quint) backwards;
+  animation: ru-in var(--kit-arrive) var(--kit-quint) backwards;
 }
 
 /* Head: a mark, what happened and the question, and once answered the way back -------------------------------- */
@@ -19,8 +19,8 @@
   background: var(--kit-key);
   color: var(--kit-soft);
   transition:
-    background-color 300ms ease,
-    color 300ms ease;
+    background-color var(--kit-change) ease,
+    color var(--kit-change) ease;
 }
 .ru-disc svg {
   width: 18px;
@@ -56,7 +56,7 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-dasharray: 14;
-  animation: ru-draw 360ms var(--kit-quint) 120ms both;
+  animation: ru-draw var(--kit-change) var(--kit-quint) 120ms both;
 }
 .ru-swap {
   display: block;
@@ -93,8 +93,8 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity var(--kit-change) var(--kit-quint) 70ms,
-    transform var(--kit-arrive) var(--kit-quint) 70ms;
+    opacity var(--kit-change) var(--kit-quint) var(--kit-room-wait),
+    transform var(--kit-arrive) var(--kit-quint) var(--kit-room-wait);
 }
 
 /* The change, in one box: the old wording struck out, an arrow, the new one. */
@@ -131,11 +131,11 @@
   height: 1px;
   background: var(--kit-soft);
   transform-origin: left center;
-  animation: ru-strike 420ms var(--kit-quint) 320ms backwards;
+  animation: ru-strike var(--kit-arrive) var(--kit-quint) 320ms backwards;
 }
 .ru-after {
   font-weight: 500;
-  animation: ru-tick 380ms var(--kit-quint) 520ms backwards;
+  animation: ru-tick var(--kit-arrive) var(--kit-quint) 520ms backwards;
 }
 
 .ru-label {

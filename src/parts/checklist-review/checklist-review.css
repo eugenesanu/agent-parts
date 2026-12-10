@@ -31,8 +31,8 @@
   color: var(--cr-text);
   font-size: var(--kit-type-row);
   text-align: left;
-  transition: height 420ms var(--cr-drawer);
-  animation: cr-in 460ms var(--cr-out) backwards;
+  transition: height var(--kit-arrive) var(--cr-drawer);
+  animation: cr-in var(--kit-arrive) var(--cr-out) backwards;
 }
 /* Sent: what is on the card fades, and the card holds its height until the success state is in. */
 .cr[data-moving='true'] {
@@ -41,7 +41,7 @@
 .cr[data-leaving='true'] > * {
   opacity: 0;
   pointer-events: none;
-  transition: opacity 170ms var(--cr-leave);
+  transition: opacity var(--kit-fade) var(--cr-leave);
 }
 
 .cr-head {
@@ -79,10 +79,10 @@
   line-height: 24px;
   white-space: nowrap;
   transition:
-    background-color 300ms ease,
-    color 300ms ease,
-    opacity 340ms var(--cr-out),
-    transform 340ms var(--cr-out);
+    background-color var(--kit-change) ease,
+    color var(--kit-change) ease,
+    opacity var(--kit-change) var(--cr-out),
+    transform var(--kit-change) var(--cr-out);
 }
 .cr-pill[data-kind='clear'] {
   color: var(--cr-soft);
@@ -100,13 +100,13 @@
   display: inline-block;
   vertical-align: top;
   white-space: nowrap;
-  transition: width 340ms var(--cr-out);
+  transition: width var(--kit-change) var(--cr-out);
 }
 .cr-swap-now {
   display: inline-block;
 }
 .cr-swap-now[data-fresh='true'] {
-  animation: cr-in 340ms var(--cr-out) 60ms backwards;
+  animation: cr-in var(--kit-change) var(--cr-out) 60ms backwards;
 }
 .cr-swap-gone {
   position: absolute;
@@ -114,7 +114,7 @@
   left: 0;
   pointer-events: none;
   user-select: none;
-  animation: cr-out 170ms var(--cr-leave) forwards;
+  animation: cr-out var(--kit-fade) var(--cr-leave) forwards;
 }
 /* What the agent is on right now: a soft band of light crosses the words for as long as it works. */
 .cr-swap [data-shine='true'] {
@@ -129,12 +129,12 @@
 }
 .cr-swap-now[data-shine='true'][data-fresh='true'] {
   animation:
-    cr-in 340ms var(--cr-out) 60ms backwards,
+    cr-in var(--kit-change) var(--cr-out) 60ms backwards,
     cr-shimmer 2200ms linear infinite;
 }
 .cr-swap-gone[data-shine='true'] {
   animation:
-    cr-out 170ms var(--cr-leave) forwards,
+    cr-out var(--kit-fade) var(--cr-leave) forwards,
     cr-shimmer 2200ms linear infinite;
 }
 /* A number that changes inside a text: only the digit moves, like a counter. */
@@ -156,7 +156,7 @@
   left: 0;
   pointer-events: none;
   user-select: none;
-  animation: cr-roll-out 180ms var(--cr-leave) forwards;
+  animation: cr-roll-out var(--kit-fade) var(--cr-leave) forwards;
 }
 
 /* Blocks that come and go: each makes its own room, then rises into it. */
@@ -182,8 +182,8 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity var(--kit-change) var(--cr-out) 70ms,
-    transform var(--kit-arrive) var(--cr-out) 70ms;
+    opacity var(--kit-change) var(--cr-out) var(--kit-room-wait),
+    transform var(--kit-arrive) var(--cr-out) var(--kit-room-wait);
 }
 
 /* The grid ------------------------------------------------------------------
@@ -203,7 +203,7 @@
 .cr-grid-head {
   position: relative;
   padding: 4px 0 6px;
-  animation: cr-in 420ms var(--cr-out) 60ms backwards;
+  animation: cr-in var(--kit-arrive) var(--cr-out) 60ms backwards;
 }
 .cr-col {
   display: flex;
@@ -219,7 +219,7 @@
   font-size: var(--kit-type-title);
   font-weight: 500;
   line-height: var(--kit-line-row);
-  transition: color 300ms ease;
+  transition: color var(--kit-change) ease;
 }
 .cr-col[data-some='true'] b {
   color: var(--cr-text);
@@ -257,7 +257,7 @@
   transition:
     opacity var(--kit-quick) ease,
     background-color var(--kit-quick) ease,
-    transform 260ms var(--cr-out);
+    transform var(--kit-change) var(--cr-out);
 }
 .cr-band[data-on='true'] {
   opacity: 1;
@@ -279,7 +279,7 @@
 .cr-item {
   border-radius: var(--kit-radius-key);
   transition: background-color var(--kit-hover) ease;
-  animation: cr-in 420ms var(--cr-out) backwards;
+  animation: cr-in var(--kit-arrive) var(--cr-out) backwards;
   animation-delay: calc(var(--cr-i) * var(--kit-stagger) + 100ms);
 }
 .cr-item[data-open='true'] {
@@ -324,7 +324,7 @@
   color: var(--cr-faint);
   transition:
     color var(--kit-hover) ease,
-    transform 260ms var(--cr-out);
+    transform var(--kit-change) var(--cr-out);
 }
 .cr-chev[data-open='true'] {
   transform: rotate(180deg);
@@ -367,7 +367,7 @@
   box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0);
   transition:
     box-shadow var(--kit-hover) ease,
-    transform 160ms var(--cr-out);
+    transform var(--kit-fade) var(--cr-out);
 }
 @media (hover: hover) {
   .cr-cell[data-at='true'] i {
@@ -396,8 +396,8 @@
   pointer-events: none;
   transform: translate(-50%, 3px);
   transition:
-    opacity 110ms ease,
-    transform 110ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .cr-cell:focus-visible::after {
   opacity: 1;
@@ -409,8 +409,8 @@
     opacity: 1;
     transform: translate(-50%, 0);
     transition:
-      opacity 180ms var(--cr-out) 40ms,
-      transform 220ms var(--cr-out) 40ms;
+      opacity var(--kit-fade) var(--cr-out) 40ms,
+      transform var(--kit-quick) var(--cr-out) 40ms;
   }
 }
 
@@ -425,15 +425,15 @@
   box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.24);
   color: rgba(255, 255, 255, 0.78);
   transition:
-    background-color 220ms ease,
-    box-shadow 220ms ease,
-    color 220ms ease,
-    transform 160ms var(--cr-out);
+    background-color var(--kit-quick) ease,
+    box-shadow var(--kit-quick) ease,
+    color var(--kit-quick) ease,
+    transform var(--kit-fade) var(--cr-out);
 }
 .cr-mark svg {
   width: 12px;
   height: 12px;
-  animation: cr-mark-in 260ms var(--cr-out) backwards;
+  animation: cr-mark-in var(--kit-change) var(--cr-out) backwards;
 }
 .cr-mark path,
 .cr-choice path {
@@ -552,9 +552,9 @@ button.cr-source {
   box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.24);
   color: rgba(255, 255, 255, 0.78);
   transition:
-    background-color 220ms ease,
-    box-shadow 220ms ease,
-    color 220ms ease;
+    background-color var(--kit-quick) ease,
+    box-shadow var(--kit-quick) ease,
+    color var(--kit-quick) ease;
 }
 .cr-choice svg {
   width: 12px;
@@ -729,8 +729,8 @@ button.cr-source {
   display: flex;
   height: 40px;
   margin-top: 14px;
-  transition: opacity 360ms var(--cr-out);
-  animation: cr-in 420ms var(--cr-out) backwards;
+  transition: opacity var(--kit-change) var(--cr-out);
+  animation: cr-in var(--kit-arrive) var(--cr-out) backwards;
   animation-delay: calc(var(--cr-n, 0) * var(--kit-stagger) + 160ms);
 }
 /* While the agent still checks, there is nothing to send yet. */
@@ -760,7 +760,7 @@ button.cr-source {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
-    background-color 220ms ease,
+    background-color var(--kit-quick) ease,
     transform var(--kit-press-time) ease-out;
 }
 @media (hover: hover) {
@@ -804,7 +804,7 @@ button.cr-source {
     color-mix(in srgb, var(--cr-green) 7%, transparent)
   );
   color: var(--cr-green);
-  animation: cr-blur-reveal 400ms var(--kit-select) backwards;
+  animation: cr-blur-reveal var(--kit-arrive) var(--kit-select) backwards;
 }
 .cr-done-icon svg {
   width: 24px;
@@ -812,7 +812,7 @@ button.cr-source {
 }
 .cr-done-text {
   max-width: 320px;
-  animation: cr-rise-in 300ms var(--cr-drawer) 60ms backwards;
+  animation: cr-rise-in var(--kit-change) var(--cr-drawer) 60ms backwards;
 }
 .cr-done-title {
   margin: 0;

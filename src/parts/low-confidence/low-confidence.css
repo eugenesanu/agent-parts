@@ -24,7 +24,7 @@
   color: var(--lc-text);
   font-size: var(--kit-type-row);
   text-align: left;
-  animation: lc-in 460ms var(--lc-out) backwards;
+  animation: lc-in var(--kit-arrive) var(--lc-out) backwards;
 }
 
 .lc-head {
@@ -54,8 +54,8 @@
   white-space: nowrap;
   outline: none;
   transition:
-    background-color 300ms ease,
-    color 300ms ease;
+    background-color var(--kit-change) ease,
+    color var(--kit-change) ease;
 }
 .lc-pill[data-tone='done'] {
   background: color-mix(in srgb, var(--lc-green) 13%, transparent);
@@ -72,13 +72,13 @@
   display: inline-block;
   vertical-align: top;
   white-space: nowrap;
-  transition: width 340ms var(--lc-out);
+  transition: width var(--kit-change) var(--lc-out);
 }
 .lc-swap-now {
   display: inline-block;
 }
 .lc-swap-now[data-fresh='true'] {
-  animation: lc-in 340ms var(--lc-out) 60ms backwards;
+  animation: lc-in var(--kit-change) var(--lc-out) 60ms backwards;
 }
 .lc-swap-gone {
   position: absolute;
@@ -86,7 +86,7 @@
   left: 0;
   pointer-events: none;
   user-select: none;
-  animation: lc-out 170ms var(--lc-leave) forwards;
+  animation: lc-out var(--kit-fade) var(--lc-leave) forwards;
 }
 
 /* The fields ---------------------------------------------------------------
@@ -139,7 +139,7 @@
   pointer-events: none;
   transition:
     opacity var(--kit-fade) ease,
-    visibility 0s linear 140ms;
+    visibility 0s linear var(--kit-fade);
 }
 .lc-cell[data-mode='value'] > .lc-value,
 .lc-cell[data-mode='keys'] > .lc-keys,
@@ -148,7 +148,7 @@
   visibility: visible;
   pointer-events: auto;
   transition:
-    opacity 340ms var(--lc-out) 60ms,
+    opacity var(--kit-change) var(--lc-out) 60ms,
     visibility 0s;
 }
 
@@ -210,7 +210,7 @@
 }
 .lc-cell[data-mode='value'] .lc-check path {
   stroke-dashoffset: 0;
-  transition: stroke-dashoffset 420ms var(--lc-out) 200ms;
+  transition: stroke-dashoffset var(--kit-arrive) var(--lc-out) 200ms;
 }
 
 /* The choices: raised keys of the same weight, so the layout does not lean toward the agent's guess. */
@@ -286,8 +286,8 @@
   opacity: 0;
   transform: translate(-50%, 3px);
   transition:
-    opacity 120ms ease,
-    transform 120ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 @media (hover: hover) and (pointer: fine) {
   .lc-key-icon:hover::after {
@@ -385,8 +385,8 @@
   opacity: 0;
   transform: translate(-50%, 3px);
   transition:
-    opacity 120ms ease,
-    transform 120ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 @media (hover: hover) and (pointer: fine) {
   .lc-mini:hover::after {
@@ -453,7 +453,7 @@
 }
 .lc-fold[data-open='true'] > .lc-fold-in {
   opacity: 1;
-  transition: opacity var(--kit-change) var(--lc-out) 70ms;
+  transition: opacity var(--kit-change) var(--lc-out) var(--kit-room-wait);
 }
 /* Why the agent is not sure. */
 .lc-why {

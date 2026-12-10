@@ -13,7 +13,7 @@
 }
 
 .uwd-older {
-  animation: uwd-in 380ms var(--kit-quint) both;
+  animation: uwd-in var(--kit-arrive) var(--kit-quint) both;
 }
 .uwd-older + .uwd-older {
   animation-delay: 60ms;

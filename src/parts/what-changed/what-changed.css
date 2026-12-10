@@ -55,10 +55,10 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.04),
     0 25px 50px -12px rgba(0, 0, 0, 0.7);
   outline: none;
-  animation: wc-panel-show 400ms var(--wc-drawer);
+  animation: wc-panel-show var(--kit-arrive) var(--wc-drawer);
 }
 .wc[data-state='closed'] .wc-panel {
-  animation: wc-panel-hide 250ms ease-in forwards;
+  animation: wc-panel-hide var(--kit-quick) ease-in forwards;
 }
 /* On a phone it takes the whole screen. */
 @media (max-width: 639px) {
@@ -144,8 +144,8 @@
   opacity: 0;
   transform: translate(3px, -50%);
   transition:
-    opacity 120ms ease,
-    transform 120ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 @media (hover: hover) and (pointer: fine) {
   .wc-close:hover::after {
@@ -187,8 +187,8 @@
 .wc-change {
   padding: 10px;
   border-radius: var(--kit-radius-panel);
-  transition: background-color 300ms ease;
-  animation: wc-in 420ms var(--wc-out) backwards;
+  transition: background-color var(--kit-change) ease;
+  animation: wc-in var(--kit-arrive) var(--wc-out) backwards;
   animation-delay: calc(var(--wc-i) * 50ms + 160ms);
 }
 .wc-change[data-at='true'] {
@@ -226,7 +226,7 @@ button.wc-pick {
 }
 .wc-name {
   line-height: var(--kit-line-row);
-  transition: color 300ms ease;
+  transition: color var(--kit-change) ease;
 }
 .wc-file {
   margin-top: 1px;
@@ -260,7 +260,7 @@ button.wc-pick {
   transition:
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
-    transform 160ms var(--wc-out);
+    transform var(--kit-fade) var(--wc-out);
 }
 .wc-pick:active .wc-box {
   transform: scale(0.9);
@@ -280,7 +280,7 @@ button.wc-pick {
   stroke-linejoin: round;
   stroke-dasharray: 1;
   stroke-dashoffset: 0;
-  transition: stroke-dashoffset 260ms var(--wc-out);
+  transition: stroke-dashoffset var(--kit-change) var(--wc-out);
 }
 .wc-change[data-off='true'] .wc-box {
   background-color: rgba(255, 255, 255, 0);
@@ -325,7 +325,7 @@ button.wc-pick {
 .wc-undo svg {
   width: 14px;
   height: 14px;
-  transition: transform 340ms var(--wc-out);
+  transition: transform var(--kit-change) var(--wc-out);
 }
 /* Undone, the arrow turns round: the same key puts the change back. */
 .wc-undo[data-undone='true'] svg {
@@ -346,7 +346,7 @@ button.wc-pick {
   font-family: var(--wc-mono);
   font-size: var(--kit-type-small);
   line-height: var(--kit-line-row);
-  transition: opacity 300ms ease;
+  transition: opacity var(--kit-change) ease;
 }
 .wc-lines {
   width: max-content;
@@ -511,8 +511,8 @@ button.wc-pick {
   opacity: 0;
   transform: translate(-50%, 3px);
   transition:
-    opacity 120ms ease,
-    transform 120ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 @media (hover: hover) and (pointer: fine) {
   .wc-step:hover::after {
@@ -552,9 +552,9 @@ button.wc-pick {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
-    background-color 220ms ease,
-    box-shadow 220ms ease,
-    color 220ms ease,
+    background-color var(--kit-quick) ease,
+    box-shadow var(--kit-quick) ease,
+    color var(--kit-quick) ease,
     transform var(--kit-press-time) ease-out;
 }
 .wc-key[data-lit='true'] {
@@ -623,7 +623,7 @@ button.wc-pick:focus-visible,
   left: 0;
   pointer-events: none;
   user-select: none;
-  animation: wc-roll-out 180ms var(--wc-leave) forwards;
+  animation: wc-roll-out var(--kit-fade) var(--wc-leave) forwards;
 }
 
 /* Lines that come and go: the room moves on a drawer curve, the lines fade. */
@@ -644,7 +644,7 @@ button.wc-pick:focus-visible,
 }
 .wc-fold[data-open='true'] > .wc-fold-in {
   opacity: 1;
-  transition: opacity var(--kit-change) var(--wc-out) 70ms;
+  transition: opacity var(--kit-change) var(--wc-out) var(--kit-room-wait);
 }
 
 /* The house panel: in from the right on the drawer curve, out a little way with a slight shrink. */

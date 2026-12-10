@@ -58,7 +58,7 @@
 }
 .sc-fold[data-open='true'] .sc-title {
   opacity: 1;
-  transition: opacity var(--kit-change) var(--sc-out) 70ms;
+  transition: opacity var(--kit-change) var(--sc-out) var(--kit-room-wait);
 }
 
 .sc-list {
@@ -90,8 +90,8 @@
   transform: translateY(6px);
   transition:
     background-color var(--kit-hover) ease,
-    opacity 120ms ease,
-    transform 120ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 /* Opening, the chips come in one after the other. */
 .sc-fold[data-open='true'] .sc-chip {
@@ -99,15 +99,15 @@
   transform: none;
   transition:
     background-color var(--kit-hover) ease,
-    opacity var(--kit-change) var(--sc-out) calc(70ms + var(--sc-i) * 40ms),
-    transform var(--kit-arrive) var(--sc-out) calc(70ms + var(--sc-i) * 40ms);
+    opacity var(--kit-change) var(--sc-out) calc(70ms + var(--sc-i) * var(--kit-stagger)),
+    transform var(--kit-arrive) var(--sc-out) calc(70ms + var(--sc-i) * var(--kit-stagger));
 }
 /* A press is answered at once, before anything else moves. */
 .sc-fold[data-open='true'] .sc-chip:active {
   transform: var(--kit-press-chip);
   transition:
     background-color var(--kit-hover) ease,
-    transform 120ms var(--sc-out);
+    transform var(--kit-fade) var(--sc-out);
 }
 /* The chip that was pressed has left for the box. Its place stays, so the others do not jump. */
 .sc-chip[data-flown='true'] {
@@ -117,7 +117,7 @@
 .sc-fold[data-open='true'] .sc-room[data-leaving='true'] .sc-title,
 .sc-fold[data-open='true'] .sc-room[data-leaving='true'] .sc-chip {
   opacity: 0;
-  transition: opacity 120ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 /* A pressed chip dropping into the box. It falls in a layer over the whole page,
    so the row it leaves cannot cut it. */

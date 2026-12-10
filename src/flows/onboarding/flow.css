@@ -175,7 +175,7 @@
 .of-plan .pl-step-row {
   padding: 6px 8px;
   border-radius: var(--kit-radius-field);
-  transition: background-color 300ms ease;
+  transition: background-color var(--kit-change) ease;
 }
 .of-plan .pl-step > .pl-fold {
   margin-top: -6px;
@@ -261,8 +261,8 @@
   width: 100%;
   max-width: 420px;
   transition:
-    opacity var(--of-leave, 180ms) var(--kit-exit),
-    transform var(--of-leave, 180ms) var(--kit-exit);
+    opacity var(--kit-fade) var(--kit-exit),
+    transform var(--kit-fade) var(--kit-exit);
 }
 .of-scene[data-leaving='true'] {
   opacity: 0;
@@ -347,7 +347,7 @@
   font-weight: 500;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  animation: of-rise 420ms var(--kit-quint) 200ms backwards;
+  animation: of-rise var(--kit-arrive) var(--kit-quint) 200ms backwards;
   transition:
     background-color var(--kit-hover) ease,
     opacity var(--kit-quick) ease,

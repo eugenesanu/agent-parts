@@ -33,7 +33,7 @@
   font-size: var(--kit-type-title);
   line-height: var(--kit-line-read);
   text-align: left;
-  animation: tc-in 380ms var(--tc-out) backwards;
+  animation: tc-in var(--kit-arrive) var(--tc-out) backwards;
 }
 
 .tc-sr {
@@ -118,8 +118,8 @@
     0 1px 2px rgba(0, 0, 0, 0.28);
   color: var(--tc-soft);
   transition:
-    background-color 260ms ease,
-    color 260ms ease;
+    background-color var(--kit-change) ease,
+    color var(--kit-change) ease;
 }
 .tc-tile svg {
   display: block;
@@ -189,7 +189,7 @@
   display: inline-block;
   vertical-align: top;
   white-space: nowrap;
-  transition: width 340ms var(--tc-out);
+  transition: width var(--kit-change) var(--tc-out);
 }
 .tc-swap-now {
   display: inline-block;
@@ -226,7 +226,7 @@
   color: var(--tc-faint);
   opacity: 0;
   transition:
-    transform 260ms var(--tc-out),
+    transform var(--kit-change) var(--tc-out),
     opacity var(--kit-quick) ease,
     color var(--kit-hover) ease;
 }
@@ -247,15 +247,15 @@
   text-align: right;
   white-space: nowrap;
   transition:
-    opacity 260ms ease 80ms,
-    transform 380ms var(--tc-out) 80ms;
+    opacity var(--kit-change) ease var(--kit-room-wait),
+    transform var(--kit-arrive) var(--tc-out) var(--kit-room-wait);
 }
 .tc-detail[data-on='false'] {
   opacity: 0;
   transform: translateY(5px);
   transition:
-    opacity 120ms ease,
-    transform 120ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .tc-detail-in {
   display: block;
@@ -286,10 +286,11 @@
   transition:
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
-    transform var(--kit-quick) var(--tc-out);
-  animation: tc-in 340ms var(--tc-out) 120ms backwards;
+    transform var(--kit-press-time) ease-out;
+  animation: tc-in var(--kit-change) var(--tc-out) 120ms backwards;
 }
 .tc-retry:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
   box-shadow: var(--kit-shadow-key-down);
 }
@@ -316,7 +317,7 @@
 }
 .tc-fold[data-open='true'] > .tc-fold-in > * {
   opacity: 1;
-  transition: opacity var(--kit-change) var(--tc-out) 70ms;
+  transition: opacity var(--kit-change) var(--tc-out) var(--kit-room-wait);
 }
 
 /* Why it failed: one plain sentence, on the column of the words. */
@@ -431,7 +432,7 @@
     white-space: normal;
     transition:
       grid-template-rows var(--kit-arrive) var(--tc-drawer),
-      opacity var(--kit-change) var(--tc-out) 70ms;
+      opacity var(--kit-change) var(--tc-out) var(--kit-room-wait);
   }
   .tc-detail[data-on='true'] {
     grid-template-rows: 1fr;

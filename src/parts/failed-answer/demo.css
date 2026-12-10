@@ -25,7 +25,7 @@
   font-size: var(--kit-type-title);
   line-height: var(--kit-line-read);
   overflow-wrap: anywhere;
-  animation: fad-rise 420ms var(--kit-quint) backwards;
+  animation: fad-rise var(--kit-arrive) var(--kit-quint) backwards;
 }
 
 .fad-box {

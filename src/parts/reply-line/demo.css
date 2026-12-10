@@ -4,7 +4,7 @@
   max-width: 456px;
   height: 520px;
   text-align: left;
-  animation: rld-rise 420ms var(--kit-quint) backwards;
+  animation: rld-rise var(--kit-arrive) var(--kit-quint) backwards;
 }
 /* On the card of the parts page the chat is shorter: the end of the answer, and the box under it. */
 .rld[data-tile='true'] {

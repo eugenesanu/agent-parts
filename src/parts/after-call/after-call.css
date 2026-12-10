@@ -26,7 +26,7 @@
   font-size: var(--kit-type-row);
   text-align: left;
   container-type: inline-size;
-  animation: ac-in 460ms var(--ac-out) backwards;
+  animation: ac-in var(--kit-arrive) var(--ac-out) backwards;
 }
 .ac button {
   font: inherit;
@@ -88,8 +88,8 @@
   opacity: 0;
   transform: scale(0.4);
   transition:
-    opacity 180ms ease,
-    transform 220ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-quick) ease;
 }
 .ac-pin > i {
   position: relative;
@@ -99,13 +99,13 @@
   background: currentColor;
   transition:
     background-color var(--kit-quick) ease,
-    transform 300ms var(--ac-out);
+    transform var(--kit-change) var(--ac-out);
 }
 .ac-pin .ac-flag {
   position: relative;
   width: 11px;
   height: 11px;
-  transition: transform 300ms var(--ac-out);
+  transition: transform var(--kit-change) var(--ac-out);
 }
 .ac-pin[data-waits='true'] {
   color: var(--ac-amber);
@@ -122,8 +122,8 @@
   opacity: 0.22;
   transform: none;
   transition:
-    opacity 260ms var(--ac-out),
-    transform 340ms var(--ac-out);
+    opacity var(--kit-change) var(--ac-out),
+    transform var(--kit-change) var(--ac-out);
 }
 .ac-pin[data-near='true'] > i {
   transform: scale(1.5);
@@ -166,7 +166,7 @@
 .ac-play-in {
   display: grid;
   place-items: center;
-  animation: ac-icon 220ms var(--ac-out) backwards;
+  animation: ac-icon var(--kit-quick) var(--ac-out) backwards;
 }
 .ac-play svg {
   width: 13px;
@@ -193,7 +193,7 @@
   width: 2px;
   border-radius: 1px;
   transform: translateY(-50%);
-  transition: opacity 220ms ease;
+  transition: opacity var(--kit-quick) ease;
 }
 .ac-bar[data-who='caller'] {
   background: var(--ac-text);
@@ -226,14 +226,14 @@
   background: rgba(255, 255, 255, 0.12);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 180ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .ac-band[data-waits='true'] {
   background: color-mix(in srgb, var(--ac-amber) 22%, transparent);
 }
 .ac-strip[data-near='true'] .ac-band {
   opacity: 1;
-  transition: opacity 260ms var(--ac-out);
+  transition: opacity var(--kit-change) var(--ac-out);
 }
 .ac-strip[data-near='true'] .ac-bar[data-who='caller'],
 .ac-strip[data-near='true'] .ac-bar[data-who='agent'] {
@@ -259,11 +259,11 @@
   inset: -4px 0;
   pointer-events: none;
   transform: translateX(calc(var(--ac-p) * 100%));
-  transition: transform 300ms var(--ac-out);
+  transition: transform var(--kit-change) var(--ac-out);
 }
-/* Playing, the playhead walks at the call's own pace between ticks. */
+/* Playing, the playhead walks at the call's own pace between ticks: one glide lasts one tick of the clock. */
 .ac-ride[data-glide='true'] {
-  transition: transform 260ms linear;
+  transition: transform 250ms linear;
 }
 .ac-playhead {
   position: absolute;
@@ -275,7 +275,7 @@
   background: #fff;
   box-shadow: 0 0 0 2px var(--ac-surface);
   opacity: 0;
-  transition: opacity 160ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .ac-playhead[data-shown='true'] {
   opacity: 1;
@@ -327,7 +327,7 @@
 .ac-more svg {
   width: 14px;
   height: 14px;
-  transition: transform 260ms var(--ac-out);
+  transition: transform var(--kit-change) var(--ac-out);
 }
 .ac-more svg[data-open='true'] {
   transform: rotate(180deg);
@@ -362,7 +362,7 @@
 }
 .ac-open[data-open='true'] > .ac-open-in {
   opacity: 1;
-  transition: opacity var(--kit-change) var(--ac-out) 70ms;
+  transition: opacity var(--kit-change) var(--ac-out) var(--kit-room-wait);
 }
 
 /* What waits stands in the card's one box: the question and its two answers together. Answered, the box lets go and
@@ -438,12 +438,12 @@
   align-self: start;
   margin-top: 0;
   color: var(--ac-soft);
-  transition: color 260ms ease;
+  transition: color var(--kit-change) ease;
 }
 .ac-mark-in {
   display: grid;
   place-items: center;
-  animation: ac-icon 240ms var(--ac-out) backwards;
+  animation: ac-icon var(--kit-quick) var(--ac-out) backwards;
 }
 .ac-mark svg {
   width: 16px;
@@ -474,7 +474,7 @@
 .ac-drawn path {
   stroke-dasharray: 1;
   stroke-dashoffset: 0;
-  animation: ac-draw 420ms var(--ac-out) 60ms backwards;
+  animation: ac-draw var(--kit-arrive) var(--ac-out) 60ms backwards;
 }
 
 .ac-words {
@@ -587,8 +587,8 @@
   opacity: 0;
   transform: translate(-50%, 3px);
   transition:
-    opacity 120ms ease,
-    transform 120ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 /* The play key and the row times sit at the card's edges: their names reach inward, not past the card. */
 .ac-play::after {
@@ -641,7 +641,7 @@
 }
 .ac-fold[data-open='true'] > .ac-fold-in {
   opacity: 1;
-  transition: opacity var(--kit-change) var(--ac-out) 70ms;
+  transition: opacity var(--kit-change) var(--ac-out) var(--kit-room-wait);
 }
 .ac-keys {
   display: grid;
@@ -649,8 +649,8 @@
   column-gap: 8px;
   padding: 2px 0 10px;
   transition:
-    grid-template-columns 420ms var(--ac-out),
-    column-gap 420ms var(--ac-out);
+    grid-template-columns var(--kit-arrive) var(--ac-out),
+    column-gap var(--kit-arrive) var(--ac-out);
 }
 .ac-keys[data-pick='approved'] {
   grid-template-columns: 0fr 1fr;
@@ -665,7 +665,7 @@
   margin: -6px;
   padding: 6px;
   overflow: hidden;
-  transition: opacity 160ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .ac-keys[data-pick='approved'] > .ac-slot:nth-child(1),
 .ac-keys[data-pick='declined'] > .ac-slot:nth-child(2) {
@@ -748,7 +748,7 @@
 }
 .ac-undo[data-open='true'] > .ac-undo-in {
   opacity: 1;
-  transition: opacity 260ms var(--ac-out) 60ms;
+  transition: opacity var(--kit-change) var(--ac-out) 60ms;
 }
 
 /* What was said: each line plays the stretch of the call it came from. */
@@ -835,8 +835,8 @@
   grid-area: 1 / 1;
   align-self: center;
   transition:
-    opacity 180ms ease,
-    transform 260ms var(--ac-out);
+    opacity var(--kit-fade) ease,
+    transform var(--kit-change) var(--ac-out);
 }
 .ac-end-time {
   color: var(--ac-faint);
@@ -913,7 +913,7 @@
   left: 0;
   pointer-events: none;
   user-select: none;
-  animation: ac-leave 170ms var(--ac-leave) forwards;
+  animation: ac-leave var(--kit-fade) var(--ac-leave) forwards;
 }
 .ac-swap[data-roll='true'] {
   overflow: hidden;
@@ -921,7 +921,7 @@
 .ac-swap[data-roll='true'] .ac-swap-gone {
   left: 50%;
   translate: -50% 0;
-  animation: ac-roll-out 180ms var(--ac-leave) forwards;
+  animation: ac-roll-out var(--kit-fade) var(--ac-leave) forwards;
 }
 .ac-swap[data-roll='true'] .ac-swap-now[data-fresh='true'] {
   animation: ac-roll-in var(--kit-change) var(--ac-out) backwards;

@@ -103,7 +103,7 @@ const WORDS = {
 const WIDE_COLUMNS = 4;
 const NARROW_COLUMNS = 3;
 /** A taken time fades out in this long; then the others slide over in SLIDE_MS. */
-const LEAVE_MS = 180;
+const LEAVE_MS = 140;
 const SLIDE_MS = 440;
 
 /** The times' rows: the first 56px, each further one 64px (8px of gap above a 56px time), the unused ones 0px. */

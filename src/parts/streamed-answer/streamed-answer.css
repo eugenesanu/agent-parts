@@ -55,7 +55,7 @@
 
 /* A word that arrives fades in. It does not move: moving words make a paragraph shake. */
 .st-word {
-  animation: st-word 460ms ease-out backwards;
+  animation: st-word var(--kit-arrive) ease-out backwards;
 }
 
 /* Lists: the mark is drawn with the row, so a row is a row from its first moment. */
@@ -71,7 +71,7 @@
 .st li {
   position: relative;
   padding-left: 24px;
-  animation: st-word 360ms ease-out backwards;
+  animation: st-word var(--kit-change) ease-out backwards;
 }
 .st ul > li::before {
   content: '';
@@ -116,7 +116,7 @@
 }
 .st-fold[data-open='true'] > .st-fold-in > * {
   opacity: 1;
-  transition: opacity var(--kit-change) var(--st-out) 70ms;
+  transition: opacity var(--kit-change) var(--st-out) var(--kit-room-wait);
 }
 .st-foot {
   display: flex;
@@ -149,9 +149,10 @@
   transition:
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
-    transform var(--kit-quick) var(--st-out);
+    transform var(--kit-press-time) ease-out;
 }
 .st-key:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
   box-shadow: var(--kit-shadow-key-down);
 }
@@ -198,8 +199,8 @@
     transparent 100%
   );
   transition:
-    --st-fade-top 220ms ease,
-    --st-fade-end 220ms ease;
+    --st-fade-top var(--kit-quick) ease,
+    --st-fade-end var(--kit-quick) ease;
 }
 .st-view[data-top='true'] {
   --st-fade-top: 32px;
@@ -254,8 +255,8 @@
   transform: translate(-50%, 0);
   transition:
     background-color var(--kit-hover) ease,
-    opacity 240ms ease,
-    transform 380ms var(--st-out);
+    opacity var(--kit-quick) ease,
+    transform var(--kit-arrive) var(--st-out);
 }
 .st-jump[data-on='true']:active {
   transform: translate(-50%, 1px) scale(0.985);

@@ -29,12 +29,12 @@
   text-align: left;
   /* The layout answers the card's own width, not the window's. */
   container-type: inline-size;
-  animation: sk-in 460ms var(--sk-out) backwards;
+  animation: sk-in var(--kit-arrive) var(--sk-out) backwards;
 }
 
 /* The card fills top-down, its keys last. */
 .sk-fill {
-  animation: sk-in 380ms var(--sk-out) calc(var(--sk-i, 0) * 40ms + 80ms) backwards;
+  animation: sk-in var(--kit-arrive) var(--sk-out) calc(var(--sk-i, 0) * var(--kit-stagger) + 80ms) backwards;
 }
 
 /* Head: what the task is, when it runs, and a corner kept for the switch ------------------------------------------ */
@@ -83,15 +83,15 @@
   width: 40px;
   transform-origin: top right;
   transition:
-    opacity 340ms var(--sk-out) 180ms,
-    transform 340ms var(--sk-out) 180ms;
+    opacity var(--kit-change) var(--sk-out) 180ms,
+    transform var(--kit-change) var(--sk-out) 180ms;
 }
 .sk-corner[data-shown='false'] {
   opacity: 0;
   transform: scale(0.95);
   transition:
-    opacity 120ms var(--sk-leave),
-    transform 120ms var(--sk-leave);
+    opacity var(--kit-fade) var(--sk-leave),
+    transform var(--kit-fade) var(--sk-leave);
 }
 
 /* The switch: on runs the task on its clock, off pauses it. One press either way, and its name says what it does. */
@@ -133,7 +133,7 @@
   background: #8c8c8c;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
   transition:
-    transform 240ms var(--sk-out),
+    transform var(--kit-quick) var(--sk-out),
     background-color var(--kit-quick) ease;
 }
 .sk-toggle[aria-checked='true'] .sk-track {
@@ -178,8 +178,8 @@
   opacity: 0;
   transform: translateY(3px);
   transition:
-    opacity 120ms ease,
-    transform 120ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 @media (hover: hover) and (pointer: fine) {
   .sk-toggle:hover::after,
@@ -263,7 +263,7 @@
 .sk-chev {
   width: 16px;
   height: 16px;
-  transition: transform 260ms var(--sk-out);
+  transition: transform var(--kit-change) var(--sk-out);
 }
 .sk-chev[data-open='true'] {
   transform: rotate(180deg);
@@ -319,7 +319,7 @@
   overflow: hidden;
   color: var(--sk-soft);
   font-weight: 400;
-  transition: opacity var(--kit-change) var(--sk-out) 70ms;
+  transition: opacity var(--kit-change) var(--sk-out) var(--kit-room-wait);
 }
 .sk-later[data-open='false'] > .sk-later-in {
   opacity: 0;
@@ -396,7 +396,7 @@
   stroke-dasharray: 14;
 }
 .sk-event[data-new='true'] .sk-check {
-  animation: sk-draw 360ms var(--sk-out) 120ms both;
+  animation: sk-draw var(--kit-change) var(--sk-out) 120ms both;
 }
 /* Paused: two soft bars. */
 .sk-bars {
@@ -463,8 +463,8 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity var(--kit-change) var(--sk-out) 70ms,
-    transform var(--kit-arrive) var(--sk-out) 70ms;
+    opacity var(--kit-change) var(--sk-out) var(--kit-room-wait),
+    transform var(--kit-arrive) var(--sk-out) var(--kit-room-wait);
 }
 
 /* Keys ------------------------------------------------------------------------------------------------------------- */

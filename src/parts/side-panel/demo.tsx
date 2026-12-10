@@ -153,7 +153,7 @@ const EDIT_CHARS = 3;
 const WRITE_MS = 22;
 /** The card comes after the line is out, and the panel opens a moment after the card. */
 const CARD_AFTER = 260;
-const OPEN_AFTER = 380;
+const OPEN_AFTER = 440;
 /** The writing starts once the panel is mostly in. */
 const WRITE_AFTER = 320;
 /** The person types slower than the agent: one key every this many ms. */

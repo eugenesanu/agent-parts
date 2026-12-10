@@ -46,14 +46,14 @@
 }
 .mn-fold[data-open='true'] > .mn-fold-in {
   opacity: 1;
-  transition: opacity var(--kit-change) var(--mn-out) 70ms;
+  transition: opacity var(--kit-change) var(--mn-out) var(--kit-room-wait);
 }
 /* Settling in under the answer: the room opens, then the line rises into it. */
 .mn-fold[data-arrive='true'] {
   animation: mn-open var(--kit-arrive) var(--mn-drawer) backwards;
 }
 .mn-fold[data-arrive='true'] > .mn-fold-in > .mn-row {
-  animation: mn-rise 420ms var(--mn-out) 90ms backwards;
+  animation: mn-rise var(--kit-arrive) var(--mn-out) 90ms backwards;
 }
 
 /* The row: as tall as a small key, with room under it for the line that shows the time left. Every state keeps
@@ -122,7 +122,7 @@
 /* Emptied, the mark comes in soft from a 4px blur: one icon giving way to another. */
 .mn-mark[data-empty='true'] {
   color: var(--mn-faint);
-  animation: mn-soften 260ms var(--mn-out) backwards;
+  animation: mn-soften var(--kit-change) var(--mn-out) backwards;
 }
 
 /* Words: what happened, then the fact. Each part wraps whole onto the next line before it breaks. */
@@ -152,7 +152,7 @@
   margin: 3px -2px 0 -2px;
   color: var(--mn-faint);
   transition:
-    transform 260ms var(--mn-out),
+    transform var(--kit-change) var(--mn-out),
     color var(--kit-hover) ease;
 }
 .mn-notice[aria-expanded='true'] .mn-chevron {

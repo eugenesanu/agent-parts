@@ -31,8 +31,8 @@
   color: var(--rc-text);
   font-size: var(--kit-type-row);
   text-align: left;
-  transition: height 420ms var(--rc-drawer);
-  animation: rc-in 460ms var(--rc-out) backwards;
+  transition: height var(--kit-arrive) var(--rc-drawer);
+  animation: rc-in var(--kit-arrive) var(--rc-out) backwards;
 }
 .rc[data-moving='true'] {
   overflow: hidden;
@@ -40,7 +40,7 @@
 .rc[data-leaving='true'] > * {
   opacity: 0;
   pointer-events: none;
-  transition: opacity 170ms var(--rc-leave);
+  transition: opacity var(--kit-fade) var(--rc-leave);
 }
 
 .rc-title {
@@ -63,13 +63,13 @@
   display: inline-block;
   vertical-align: top;
   white-space: nowrap;
-  transition: width 340ms var(--rc-out);
+  transition: width var(--kit-change) var(--rc-out);
 }
 .rc-swap-now {
   display: inline-block;
 }
 .rc-swap-now[data-fresh='true'] {
-  animation: rc-in 340ms var(--rc-out) 60ms backwards;
+  animation: rc-in var(--kit-change) var(--rc-out) 60ms backwards;
 }
 .rc-swap-gone {
   position: absolute;
@@ -77,7 +77,7 @@
   left: 0;
   pointer-events: none;
   user-select: none;
-  animation: rc-out 170ms var(--rc-leave) forwards;
+  animation: rc-out var(--kit-fade) var(--rc-leave) forwards;
 }
 .rc-roll {
   position: relative;
@@ -97,7 +97,7 @@
   left: 0;
   pointer-events: none;
   user-select: none;
-  animation: rc-roll-out 180ms var(--rc-leave) forwards;
+  animation: rc-roll-out var(--kit-fade) var(--rc-leave) forwards;
 }
 
 /* The cells ---------------------------------------------------------------------
@@ -109,7 +109,7 @@
   grid-template-columns: repeat(var(--rc-n), minmax(0, 1fr));
   gap: 3px;
   margin-top: 18px;
-  animation: rc-in 420ms var(--rc-out) 60ms backwards;
+  animation: rc-in var(--kit-arrive) var(--rc-out) 60ms backwards;
 }
 .rc-cell {
   position: relative;
@@ -119,10 +119,10 @@
   background: rgba(255, 255, 255, 0.09);
   cursor: pointer;
   transition:
-    height 220ms var(--rc-out),
-    margin 220ms var(--rc-out),
-    background-color 160ms ease,
-    opacity 160ms ease;
+    height var(--kit-quick) var(--rc-out),
+    margin var(--kit-quick) var(--rc-out),
+    background-color var(--kit-fade) ease,
+    opacity var(--kit-fade) ease;
 }
 /* A taller hit area than the cell, so an 8px cell is easy to land on. */
 .rc-cell::before {
@@ -149,8 +149,8 @@
   transform: scaleX(0);
   transform-origin: left;
   transition:
-    transform 460ms var(--rc-out),
-    background-color 300ms ease;
+    transform var(--kit-arrive) var(--rc-out),
+    background-color var(--kit-change) ease;
 }
 .rc-cell[data-state='seen'] i,
 .rc-cell[data-state='flagged'] i,
@@ -183,8 +183,8 @@
   pointer-events: none;
   transform: translate(var(--rc-x), 3px);
   transition:
-    opacity 110ms ease,
-    transform 110ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .rc-cell[data-edge='start'] .rc-tip {
   --rc-x: 0px;
@@ -213,8 +213,8 @@
     opacity: 1;
     transform: translate(var(--rc-x), 0);
     transition:
-      opacity 180ms var(--rc-out) 120ms,
-      transform 220ms var(--rc-out) 120ms;
+      opacity var(--kit-fade) var(--rc-out) 120ms,
+      transform var(--kit-quick) var(--rc-out) 120ms;
   }
 }
 .rc-legend {
@@ -223,7 +223,7 @@
   font-variant-numeric: tabular-nums;
   line-height: var(--kit-line-row);
   white-space: nowrap;
-  animation: rc-in 420ms var(--rc-out) 90ms backwards;
+  animation: rc-in var(--kit-arrive) var(--rc-out) 90ms backwards;
 }
 
 /* The list ------------------------------------------------------------------------ */
@@ -262,7 +262,7 @@
   transition:
     background-color var(--kit-hover) ease,
     margin-top var(--kit-change) var(--rc-drawer);
-  animation: rc-in 420ms var(--rc-out) backwards;
+  animation: rc-in var(--kit-arrive) var(--rc-out) backwards;
   animation-delay: calc(var(--rc-i) * var(--kit-stagger) + 120ms);
 }
 .rc-item[data-open='true'] {
@@ -308,8 +308,8 @@
   border-radius: 50%;
   box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.24);
   transition:
-    background-color 300ms ease,
-    box-shadow 300ms ease;
+    background-color var(--kit-change) ease,
+    box-shadow var(--kit-change) ease;
 }
 .rc-dot[data-state='seen'] {
   background-color: rgba(255, 255, 255, 0.88);
@@ -342,7 +342,7 @@
   height: 14px;
   margin-left: -5px;
   color: var(--rc-faint);
-  transition: transform 260ms var(--rc-out);
+  transition: transform var(--kit-change) var(--rc-out);
 }
 .rc-chev[data-open='true'] {
   transform: rotate(180deg);
@@ -353,7 +353,7 @@
   margin-left: auto;
   color: var(--rc-soft);
   font-variant-numeric: tabular-nums;
-  transition: color 240ms ease;
+  transition: color var(--kit-quick) ease;
 }
 /* Held: a line is drawn through the amount from its first digit to its last, and pulls back the same way. */
 .rc-amount::after {
@@ -367,7 +367,7 @@
   background: color-mix(in srgb, var(--rc-red) 70%, transparent);
   transform: scaleX(0);
   transform-origin: 0 50%;
-  transition: transform 360ms var(--rc-out);
+  transition: transform var(--kit-change) var(--rc-out);
 }
 .rc-amount[data-held='true'] {
   color: var(--rc-faint);
@@ -445,9 +445,9 @@
   background: linear-gradient(180deg, #343434, #2d2d2d);
   box-shadow: var(--kit-shadow-thumb);
   transition:
-    transform 340ms var(--rc-out),
+    transform var(--kit-change) var(--rc-out),
     opacity var(--kit-quick) ease,
-    background 240ms ease;
+    background var(--kit-quick) ease;
 }
 .rc-switch button {
   position: relative;
@@ -518,8 +518,8 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity var(--kit-change) var(--rc-out) 70ms,
-    transform var(--kit-arrive) var(--rc-out) 70ms;
+    opacity var(--kit-change) var(--rc-out) var(--kit-room-wait),
+    transform var(--kit-arrive) var(--rc-out) var(--kit-room-wait);
 }
 
 /* The keys ------------------------------------------------------------------------ */
@@ -528,7 +528,7 @@
   display: flex;
   margin: 0 -4px;
   padding-top: 14px;
-  animation: rc-in 420ms var(--rc-out) 360ms backwards;
+  animation: rc-in var(--kit-arrive) var(--rc-out) 360ms backwards;
 }
 .rc-key {
   display: inline-flex;
@@ -550,11 +550,11 @@
   transition:
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
-    opacity 160ms ease,
+    opacity var(--kit-fade) ease,
     transform var(--kit-press-time) ease-out,
-    flex-grow 460ms var(--rc-out),
-    margin 460ms var(--rc-out),
-    padding 460ms var(--rc-out);
+    flex-grow var(--kit-arrive) var(--rc-out),
+    margin var(--kit-arrive) var(--rc-out),
+    padding var(--kit-arrive) var(--rc-out);
 }
 /* A raised grey key: lit from above, a fine edge, and a soft shadow under it. */
 .rc-key-quiet {
@@ -622,7 +622,7 @@
     color-mix(in srgb, var(--rc-green) 7%, transparent)
   );
   color: var(--rc-green);
-  animation: rc-blur-reveal 400ms var(--kit-select) backwards;
+  animation: rc-blur-reveal var(--kit-arrive) var(--kit-select) backwards;
 }
 .rc-done-icon svg {
   width: 24px;
@@ -630,7 +630,7 @@
 }
 .rc-done-text {
   max-width: 320px;
-  animation: rc-in 300ms var(--rc-drawer) 60ms backwards;
+  animation: rc-in var(--kit-change) var(--rc-drawer) 60ms backwards;
 }
 .rc-done-title {
   margin: 0;

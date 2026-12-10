@@ -91,19 +91,19 @@
   transition:
     background-color var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    opacity 260ms ease;
+    opacity var(--kit-change) ease;
 }
 .sa-chip[data-shown='false'] {
   opacity: 0;
   pointer-events: none;
 }
 .sa-chip[aria-expanded='true'] {
-  background: #f2f2f2;
+  background: var(--kit-main);
   color: var(--kit-on-main);
 }
 @media (hover: hover) {
   .sa-claim[data-ready='true']:hover .sa-chip {
-    background: #f2f2f2;
+    background: var(--kit-main);
     color: var(--kit-on-main);
   }
 }
@@ -136,7 +136,7 @@
   color: var(--sa-soft);
   font-size: var(--kit-type-detail);
   line-height: var(--kit-line-row);
-  animation: sa-rise 380ms var(--sa-ease) both;
+  animation: sa-rise var(--kit-arrive) var(--sa-ease) both;
 }
 .sa-foot-guess {
   margin: 0;
@@ -171,7 +171,7 @@
   background: var(--kit-raised);
   box-shadow: var(--kit-shadow-raised);
   font-size: var(--kit-type-detail);
-  animation: sa-drop 240ms var(--sa-ease) both;
+  animation: sa-drop var(--kit-quick) var(--sa-ease) both;
 }
 .sa-card[data-instant='true'] {
   animation: none;

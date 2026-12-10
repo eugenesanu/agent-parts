@@ -129,8 +129,8 @@
   transform: translateX(calc(var(--pb-hint-x) + 40px)) scale(0.5);
   transform-origin: right center;
   transition:
-    opacity 120ms ease,
-    transform 180ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .pb-hint[data-free='true'] {
   --pb-hint-x: 38px;
@@ -140,7 +140,7 @@
   transform: translateX(var(--pb-hint-x));
   transition:
     opacity var(--kit-quick) ease 40ms,
-    transform 460ms var(--pb-out);
+    transform var(--kit-arrive) var(--pb-out);
 }
 /* The sign printed on the key, drawn as an icon so it sits on the line of the word. No box round it. */
 .pb-hint svg {
@@ -178,7 +178,7 @@
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    opacity 160ms ease,
+    opacity var(--kit-fade) ease,
     transform var(--kit-press-time) ease-out;
 }
 .pb-round svg {
@@ -207,8 +207,8 @@
   opacity: 0;
   transform: translate(var(--pb-tip-x, -50%), 3px);
   transition:
-    opacity 120ms ease,
-    transform 120ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 @media (hover: hover) and (pointer: fine) {
   .pb-round:hover::after {
@@ -255,8 +255,8 @@
 .pb-send > * {
   grid-area: 1 / 1;
   transition:
-    opacity 180ms ease,
-    transform 280ms var(--pb-out);
+    opacity var(--kit-fade) ease,
+    transform var(--kit-change) var(--pb-out);
 }
 .pb-send i {
   width: 10px;
@@ -307,7 +307,7 @@
   transition:
     background-color var(--kit-hover) ease,
     transform 640ms var(--pb-drop),
-    opacity 120ms ease,
+    opacity var(--kit-fade) ease,
     visibility 0s;
 }
 .pb-stop[data-on='false'] {
@@ -322,7 +322,7 @@
     visibility 0s linear 480ms;
 }
 .pb-stop[data-on='true']:active {
-  transition-duration: 160ms;
+  transition-duration: var(--kit-fade);
 }
 .pb-stop i {
   width: 10px;
@@ -396,11 +396,11 @@
   display: grid;
   grid-template-columns: 1fr;
   min-width: 0;
-  animation: pb-in 340ms var(--pb-out) backwards;
+  animation: pb-in var(--kit-change) var(--pb-out) backwards;
   transition:
     grid-template-columns var(--kit-quick) var(--pb-out),
     margin-right var(--kit-quick) var(--pb-out),
-    opacity 120ms ease;
+    opacity var(--kit-fade) ease;
 }
 .pb-file[data-leaving='true'] {
   grid-template-columns: 0fr;
@@ -494,8 +494,8 @@
   opacity: 0;
   transform: translate(3px, -50%);
   transition:
-    opacity 120ms ease,
-    transform 120ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 @media (hover: hover) and (pointer: fine) {
   .pb-x:hover::after {
@@ -524,7 +524,7 @@
   height: 30px;
   color: var(--pb-soft);
   font-size: var(--kit-type-detail);
-  animation: pb-in 340ms var(--pb-out) backwards;
+  animation: pb-in var(--kit-change) var(--pb-out) backwards;
 }
 .pb-queued-label {
   flex-shrink: 0;

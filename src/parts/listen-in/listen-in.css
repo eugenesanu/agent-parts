@@ -25,7 +25,7 @@
   text-align: left;
   /* The layout answers the card's own width, not the window's. */
   container-type: inline-size;
-  animation: li-in 460ms var(--li-out) backwards;
+  animation: li-in var(--kit-arrive) var(--li-out) backwards;
 }
 
 /* Head: who is on the line, what about, how long, and who speaks for your side -------------------------------- */
@@ -90,7 +90,7 @@
   left: 0;
   pointer-events: none;
   user-select: none;
-  animation: li-roll-out 180ms var(--li-leave) forwards;
+  animation: li-roll-out var(--kit-fade) var(--li-leave) forwards;
 }
 
 /* The pill keeps the width of its longest words, so it never jumps as they swap. */
@@ -128,8 +128,8 @@
   opacity: 0;
   transform: translateY(5px);
   transition:
-    opacity 170ms var(--li-leave),
-    transform 0s 170ms;
+    opacity var(--kit-fade) var(--li-leave),
+    transform 0s var(--kit-fade);
 }
 
 /* The live meter: three short bars, up while anyone talks, easing down to rest while nobody does. */
@@ -145,7 +145,7 @@
   border-radius: 1px;
   background: currentColor;
   transform: scaleY(0.3);
-  transition: transform 240ms var(--li-out);
+  transition: transform var(--kit-quick) var(--li-out);
 }
 /* With a level from the app, a frame loop moves the bars from here; with none, they rise to stand here. */
 .li-live[data-live='true'][data-follow='true'] > i {
@@ -232,7 +232,7 @@
   grid-template-columns: 44px minmax(0, 1fr);
   column-gap: 10px;
   align-items: start;
-  animation: li-in 340ms var(--li-out) backwards;
+  animation: li-in var(--kit-change) var(--li-out) backwards;
 }
 .li-label {
   overflow: hidden;
@@ -253,7 +253,7 @@
 /* A person's words land one at a time; those still to come hold their room, so the transcript never jumps. */
 .li-word {
   display: inline-block;
-  animation: li-word 260ms var(--li-out) backwards;
+  animation: li-word var(--kit-change) var(--li-out) backwards;
 }
 .li-untyped {
   opacity: 0;
@@ -276,11 +276,11 @@
   stroke-dasharray: 38;
   transform: rotate(-90deg);
   transform-origin: center;
-  animation: li-draw 420ms var(--li-out) 80ms backwards;
+  animation: li-draw var(--kit-arrive) var(--li-out) 80ms backwards;
 }
 .li-point {
   fill: var(--li-amber);
-  animation: li-fade 240ms ease 300ms backwards;
+  animation: li-fade var(--kit-quick) ease 300ms backwards;
 }
 
 /* A moment in the call: a faint line with the words in its middle. The two halves draw out from the words. */
@@ -302,7 +302,7 @@
   flex: 1;
   height: 1px;
   background: var(--li-hair);
-  animation: li-line 460ms var(--li-out) 60ms backwards;
+  animation: li-line var(--kit-arrive) var(--li-out) 60ms backwards;
 }
 .li-mark::before {
   transform-origin: right center;
@@ -328,7 +328,7 @@
   margin: 0 -6px -6px;
   padding: 0 6px 6px;
   overflow: hidden;
-  transition: opacity var(--kit-change) var(--li-out) 70ms;
+  transition: opacity var(--kit-change) var(--li-out) var(--kit-room-wait);
 }
 .li-fold[data-open='false'] > .li-fold-in {
   opacity: 0;
@@ -358,10 +358,10 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
-    background-color 300ms ease,
-    background-image 300ms ease,
-    box-shadow 300ms ease,
-    color 300ms ease,
+    background-color var(--kit-change) ease,
+    background-image var(--kit-change) ease,
+    box-shadow var(--kit-change) ease,
+    color var(--kit-change) ease,
     transform var(--kit-press-time) ease-out;
 }
 /* While a flag waits, and while the call is yours, it is the one main action: a white key. */
@@ -407,8 +407,8 @@
   font-weight: 600;
   line-height: 20px;
   transition:
-    background-color 300ms ease,
-    color 300ms ease;
+    background-color var(--kit-change) ease,
+    color var(--kit-change) ease;
 }
 .li-key[data-main='true'] .li-kbd {
   background: rgba(0, 0, 0, 0.09);

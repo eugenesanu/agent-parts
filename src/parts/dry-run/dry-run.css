@@ -23,7 +23,7 @@
   color: var(--dr-text);
   font-size: var(--kit-type-row);
   text-align: left;
-  animation: dr-in 460ms var(--dr-out) backwards;
+  animation: dr-in var(--kit-arrive) var(--dr-out) backwards;
 }
 
 .dr-head {
@@ -52,8 +52,8 @@
   white-space: nowrap;
   outline: none;
   transition:
-    background-color 300ms ease,
-    color 300ms ease;
+    background-color var(--kit-change) ease,
+    color var(--kit-change) ease;
 }
 .dr[data-phase='running'] .dr-pill {
   color: var(--dr-text);
@@ -75,13 +75,13 @@
   display: inline-block;
   vertical-align: top;
   white-space: nowrap;
-  transition: width 340ms var(--dr-out);
+  transition: width var(--kit-change) var(--dr-out);
 }
 .dr-swap-now {
   display: inline-block;
 }
 .dr-swap-now[data-fresh='true'] {
-  animation: dr-in 340ms var(--dr-out) 60ms backwards;
+  animation: dr-in var(--kit-change) var(--dr-out) 60ms backwards;
 }
 .dr-swap-gone {
   position: absolute;
@@ -89,7 +89,7 @@
   left: 0;
   pointer-events: none;
   user-select: none;
-  animation: dr-out 170ms var(--dr-leave) forwards;
+  animation: dr-out var(--kit-fade) var(--dr-leave) forwards;
 }
 /* While it rehearses, a soft band of light crosses the words, then rests. */
 .dr-swap [data-shine='true'] {
@@ -147,8 +147,8 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity var(--kit-change) var(--dr-out) 70ms,
-    transform var(--kit-arrive) var(--dr-out) 70ms;
+    opacity var(--kit-change) var(--dr-out) var(--kit-room-wait),
+    transform var(--kit-arrive) var(--dr-out) var(--kit-room-wait);
 }
 
 /* The number --------------------------------------------------------------- */
@@ -183,7 +183,7 @@
   background: var(--dr-text);
   transform-origin: left center;
   /* Even speed between two reports of progress, so the bar glides instead of stepping. */
-  transition: transform 240ms linear;
+  transition: transform var(--kit-quick) linear;
 }
 
 /* The samples -------------------------------------------------------------- */
@@ -216,9 +216,9 @@
   visibility: hidden;
   pointer-events: none;
   transition:
-    opacity 250ms ease-in-out,
-    filter 250ms ease-in-out,
-    visibility 0s linear 250ms;
+    opacity var(--kit-quick) ease-in-out,
+    filter var(--kit-quick) ease-in-out,
+    visibility 0s linear var(--kit-quick);
 }
 .dr-skel,
 .dr-sample[data-state='ready'] .dr-list {
@@ -227,8 +227,8 @@
   visibility: visible;
   pointer-events: auto;
   transition:
-    opacity 250ms ease-in-out,
-    filter 250ms ease-in-out,
+    opacity var(--kit-quick) ease-in-out,
+    filter var(--kit-quick) ease-in-out,
     visibility 0s;
 }
 .dr-skel-row {
@@ -319,8 +319,8 @@
   font-size: var(--kit-type-detail);
   line-height: var(--kit-line-detail);
   transition:
-    background-color 300ms ease,
-    color 300ms ease;
+    background-color var(--kit-change) ease,
+    color var(--kit-change) ease;
 }
 .dr-note[data-tone='quiet'] {
   background: rgba(255, 255, 255, 0.05);
@@ -328,7 +328,7 @@
 }
 .dr-note-text {
   display: block;
-  animation: dr-in 340ms var(--dr-out) backwards;
+  animation: dr-in var(--kit-change) var(--dr-out) backwards;
 }
 .dr[data-phase='done'] .dr-note {
   margin-top: 16px;

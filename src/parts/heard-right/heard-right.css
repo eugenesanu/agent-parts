@@ -27,7 +27,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  animation: hr-in 420ms var(--hr-out) backwards;
+  animation: hr-in var(--kit-arrive) var(--hr-out) backwards;
 }
 .hr-bubble {
   max-width: 82%;
@@ -77,7 +77,7 @@
   background-position: left center;
   background-repeat: space no-repeat;
   background-size: 4px 2px;
-  animation: hr-fade 420ms ease 120ms backwards;
+  animation: hr-fade var(--kit-arrive) ease 120ms backwards;
   transition: opacity var(--kit-quick) ease;
 }
 .hr-word[data-mark='settled']::after {
@@ -113,7 +113,7 @@
   display: inline-block;
 }
 .hr-turn-now[data-fresh='true'] {
-  animation: hr-turn-in 340ms var(--hr-out) 60ms backwards;
+  animation: hr-turn-in var(--kit-change) var(--hr-out) 60ms backwards;
 }
 .hr-turn[data-roll='true'] > .hr-turn-now[data-fresh='true'] {
   animation-duration: var(--kit-change);
@@ -125,10 +125,10 @@
   left: 0;
   pointer-events: none;
   user-select: none;
-  animation: hr-turn-out 170ms var(--hr-leave) forwards;
+  animation: hr-turn-out var(--kit-fade) var(--hr-leave) forwards;
 }
 .hr-turn[data-roll='true'] > .hr-turn-gone {
-  animation-duration: 180ms;
+  animation-duration: var(--kit-fade);
 }
 
 /* Under the bubble: the wave while it hears, then the word "Spoken" in its place. They share one cell and cross-fade;
@@ -155,11 +155,11 @@
   align-items: center;
   white-space: nowrap;
   opacity: 0;
-  transition: opacity 170ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .hr-face[data-on='true'] {
   opacity: 1;
-  transition: opacity var(--kit-change) var(--hr-out) 80ms;
+  transition: opacity var(--kit-change) var(--hr-out) var(--kit-room-wait);
 }
 .hr-wave {
   display: flex;
@@ -213,8 +213,8 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity var(--kit-change) var(--hr-out) 70ms,
-    transform var(--kit-arrive) var(--hr-out) 70ms;
+    opacity var(--kit-change) var(--hr-out) var(--kit-room-wait),
+    transform var(--kit-arrive) var(--hr-out) var(--kit-room-wait);
 }
 .hr-row {
   display: flex;
@@ -259,9 +259,9 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
-    background-color 300ms ease,
-    box-shadow 300ms ease,
-    color 300ms ease,
+    background-color var(--kit-change) ease,
+    box-shadow var(--kit-change) ease,
+    color var(--kit-change) ease,
     transform var(--kit-press-time) ease-out;
 }
 .hr-key[data-main='true'] {
@@ -328,7 +328,7 @@
   min-width: 0;
   transition:
     opacity var(--kit-fade) ease,
-    visibility 0s linear 140ms;
+    visibility 0s linear var(--kit-fade);
 }
 .hr-faces[data-mode='keys'] > .hr-edit,
 .hr-faces[data-mode='edit'] > .hr-keys {
@@ -339,7 +339,7 @@
 .hr-faces[data-mode='keys'] > .hr-keys,
 .hr-faces[data-mode='edit'] > .hr-edit {
   transition:
-    opacity 340ms var(--hr-out) 60ms,
+    opacity var(--kit-change) var(--hr-out) 60ms,
     visibility 0s;
 }
 
@@ -492,8 +492,8 @@
   opacity: 0;
   transform: translate(-50%, 3px);
   transition:
-    opacity 120ms ease,
-    transform 120ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 /* The play key sits at the card's left edge: its name reaches right, not past the card. */
 .hr-play::after {

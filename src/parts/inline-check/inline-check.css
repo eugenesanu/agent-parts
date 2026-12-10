@@ -77,7 +77,7 @@
   border-radius: 50%;
   color: var(--ic-soft);
   transition:
-    background-color 220ms ease,
+    background-color var(--kit-quick) ease,
     transform var(--kit-quick) var(--ic-out);
 }
 .ic-mark svg {
@@ -108,7 +108,7 @@
 
 /* A verdict that has just come back: the disc fades in and its drawing draws itself; a warning gives one small shake. */
 .ic-mark[data-fresh='true'] {
-  animation: ic-fade 220ms ease-out backwards;
+  animation: ic-fade var(--kit-quick) ease-out backwards;
 }
 .ic-mark[data-fresh='true'] path {
   animation: ic-draw var(--kit-change) var(--ic-out) 90ms backwards;
@@ -117,7 +117,7 @@
   animation-delay: 220ms;
 }
 .ic-mark[data-fresh='true'][data-status='bad'] svg {
-  animation: ic-shake 380ms ease-in-out 180ms;
+  animation: ic-shake var(--kit-arrive) ease-in-out 180ms;
 }
 
 /* The address, and "Copied" over it after a press. The chip keeps the address's width, so nothing in the line moves. */
@@ -128,7 +128,7 @@
 .ic-address,
 .ic-copied {
   grid-area: 1 / 1;
-  transition: opacity 160ms ease-out;
+  transition: opacity var(--kit-fade) ease-out;
 }
 .ic-address {
   overflow: hidden;

@@ -26,7 +26,7 @@
   text-align: left;
   /* The layout answers the card's own width, not the window's. */
   container-type: inline-size;
-  animation: rb-in 460ms var(--rb-out) backwards;
+  animation: rb-in var(--kit-arrive) var(--rb-out) backwards;
 }
 
 /* What the agent says, typed in step with its voice ----------------------------------------------------- */
@@ -81,7 +81,7 @@
   white-space: nowrap;
   transition:
     opacity var(--kit-change) var(--rb-out),
-    transform 340ms var(--rb-out);
+    transform var(--kit-change) var(--rb-out);
 }
 /* Only the landing moves: a value not said yet, such as one in a corrected line, is hidden at once. */
 .rb-fact dd[data-said='false'] {
@@ -112,7 +112,7 @@
   border-radius: 1.5px;
   background: var(--rb-text);
   transform: scaleY(0.1875);
-  transition: background-color 300ms ease;
+  transition: background-color var(--kit-change) ease;
 }
 /* The agent's voice is grey, the person's white. */
 .rb-wave[data-voice='agent'] > span {
@@ -169,7 +169,7 @@
   transition:
     background-color var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    opacity 170ms ease,
+    opacity var(--kit-fade) ease,
     transform var(--kit-press-time) ease-out;
 }
 .rb-icon svg {
@@ -202,8 +202,8 @@
   opacity: 0;
   transform: translateY(3px);
   transition:
-    opacity 120ms ease,
-    transform 120ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 @media (hover: hover) and (pointer: fine) {
   .rb-icon:hover {
@@ -259,8 +259,8 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity var(--kit-change) var(--rb-out) 70ms,
-    transform var(--kit-arrive) var(--rb-out) 70ms;
+    opacity var(--kit-change) var(--rb-out) var(--kit-room-wait),
+    transform var(--kit-arrive) var(--rb-out) var(--kit-room-wait);
 }
 .rb-fold .rb-fold {
   margin-bottom: -6px;
@@ -294,11 +294,11 @@
   margin: -6px;
   padding: 6px;
   overflow: hidden;
-  transition: opacity var(--kit-change) var(--rb-out) 70ms;
+  transition: opacity var(--kit-change) var(--rb-out) var(--kit-room-wait);
 }
 .rb-keys-fold[data-open='false'] > .rb-keys {
   opacity: 0;
-  transition: opacity 170ms var(--rb-leave);
+  transition: opacity var(--kit-fade) var(--rb-leave);
 }
 
 /* Two raised keys at the same weight: the layout never pushes toward yes. */
@@ -376,15 +376,15 @@
   opacity: 0;
   transform: translateY(5px);
   transition:
-    opacity 170ms var(--rb-leave),
-    transform 0s 170ms;
+    opacity var(--kit-fade) var(--rb-leave),
+    transform 0s var(--kit-fade);
 }
 .rb-swap[data-on='true'] {
   opacity: 1;
   transform: none;
   transition:
-    opacity var(--kit-change) var(--rb-out) 170ms,
-    transform 340ms var(--rb-out) 170ms;
+    opacity var(--kit-change) var(--rb-out) var(--kit-fade),
+    transform var(--kit-change) var(--rb-out) var(--kit-fade);
 }
 /* Held back, so a quick answer from the app never flashes it (HOLD_BACK in the script). */
 .rb-swap[data-tone='sending'][data-on='true'] {
@@ -406,7 +406,7 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-dasharray: 14;
-  animation: rb-draw 380ms var(--rb-out) 300ms both;
+  animation: rb-draw var(--kit-arrive) var(--rb-out) 300ms both;
 }
 /* Working words: a band of light passes for as long as the app works, and stops once they fade. */
 .rb-working {

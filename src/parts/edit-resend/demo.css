@@ -3,7 +3,7 @@
   width: 100%;
   max-width: 456px;
   text-align: left;
-  animation: erd-rise 420ms var(--kit-quint) backwards;
+  animation: erd-rise var(--kit-arrive) var(--kit-quint) backwards;
 }
 
 /* The pointer resting on the message in a recording or a picture: its actions show. */

@@ -29,7 +29,7 @@
   color: var(--cf-text);
   font-size: var(--kit-type-row);
   text-align: left;
-  animation: cf-in 460ms var(--cf-out) backwards;
+  animation: cf-in var(--kit-arrive) var(--cf-out) backwards;
 }
 
 .cf-head {
@@ -72,12 +72,12 @@
   border-radius: 50%;
   background-color: var(--cf-white);
   /* On arrival every column grows from the bottom, one dot on top of the other, all columns at the same pace. */
-  animation: cf-dot 260ms var(--cf-out) backwards;
-  animation-delay: calc(160ms + var(--cf-row) * 42ms);
+  animation: cf-dot var(--kit-change) var(--cf-out) backwards;
+  animation-delay: calc(160ms + var(--cf-row) * var(--kit-stagger));
   /* A dot that changes side turns in a ripple that climbs its column. */
   transition:
-    background-color 260ms ease,
-    box-shadow 260ms ease;
+    background-color var(--kit-change) ease,
+    box-shadow var(--kit-change) ease;
   transition-delay: calc(var(--cf-row) * 12ms);
 }
 .cf-dot[data-side='you'] {
@@ -94,7 +94,7 @@
 }
 /* Under a drag, the dots answer at once. */
 .cf[data-live='true'] .cf-dot {
-  transition-duration: 120ms;
+  transition-duration: var(--kit-fade);
   transition-delay: 0ms;
 }
 
@@ -197,7 +197,7 @@
   width: 1px;
   height: 5px;
   background: rgba(255, 255, 255, 0.14);
-  transition: background-color 240ms ease;
+  transition: background-color var(--kit-quick) ease;
 }
 .cf-ticks i[data-major='true'] {
   width: 1.5px;
@@ -205,7 +205,7 @@
   background: rgba(255, 255, 255, 0.24);
 }
 .cf-ticks i[data-lit='true'] {
-  background: rgba(255, 255, 255, 0.5);
+  background: var(--kit-faint);
 }
 .cf-ticks i[data-major='true'][data-lit='true'] {
   background: rgba(255, 255, 255, 0.85);
@@ -245,8 +245,8 @@
     0 2px 4px rgba(0, 0, 0, 0.35);
   transition:
     box-shadow var(--kit-hover) ease,
-    filter 180ms ease,
-    transform 160ms var(--cf-out);
+    filter var(--kit-fade) ease,
+    transform var(--kit-fade) var(--cf-out);
 }
 .cf-index {
   position: absolute;
@@ -258,7 +258,7 @@
   border-radius: 1px;
   background: #fff;
   box-shadow: 0 0 6px rgba(255, 255, 255, 0.35);
-  transition: transform 160ms var(--cf-out);
+  transition: transform var(--kit-fade) var(--cf-out);
 }
 @media (hover: hover) {
   .cf-fader:hover .cf-cap {
@@ -321,8 +321,8 @@
   border-radius: 50%;
   background: var(--cf-white);
   transition:
-    background-color 300ms ease,
-    box-shadow 300ms ease;
+    background-color var(--kit-change) ease,
+    box-shadow var(--kit-change) ease;
 }
 .cf-stat[data-kind='you'] .cf-label i {
   background: var(--cf-amber);
@@ -340,7 +340,7 @@
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 28px;
-  transition: color 300ms ease;
+  transition: color var(--kit-change) ease;
 }
 .cf-stat[data-kind='wrong'] .cf-count {
   color: var(--cf-red);
@@ -357,7 +357,7 @@
   height: 28px;
   overflow: hidden;
   font-variant-numeric: tabular-nums;
-  animation: cf-in 300ms var(--cf-out) backwards;
+  animation: cf-in var(--kit-change) var(--cf-out) backwards;
 }
 .cf-strip {
   display: flex;
@@ -366,7 +366,7 @@
   transition: transform 520ms var(--cf-out);
 }
 .cf[data-live='true'] .cf-strip {
-  transition-duration: 220ms;
+  transition-duration: var(--kit-quick);
 }
 
 .cf-sr {

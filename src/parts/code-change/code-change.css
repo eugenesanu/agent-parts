@@ -32,12 +32,12 @@
   text-align: left;
   /* The layout answers the card's own width, not the window's. */
   container-type: inline-size;
-  animation: cd-in 460ms var(--cd-out) backwards;
+  animation: cd-in var(--kit-arrive) var(--cd-out) backwards;
 }
 
 /* The card fills top-down, its keys last. */
 .cd-fill {
-  animation: cd-in 380ms var(--cd-out) calc(var(--cd-i, 0) * 70ms + 80ms) backwards;
+  animation: cd-in var(--kit-arrive) var(--cd-out) calc(var(--cd-i, 0) * 2 * var(--kit-stagger) + 80ms) backwards;
 }
 
 /* Head: what the change does, and where it would be written ---------------------------------------------------- */
@@ -91,8 +91,8 @@
   background: var(--cd-text);
   transform: translateX(calc(var(--cd-x, 0px) + 10px));
   transition:
-    transform 340ms var(--cd-out),
-    width 340ms var(--cd-out);
+    transform var(--kit-change) var(--cd-out),
+    width var(--kit-change) var(--cd-out);
 }
 .cd-tabs[data-measured='false']::before {
   opacity: 0;
@@ -174,7 +174,7 @@
   padding: 6px 0 2px;
   overflow: hidden;
   border-radius: 0 0 var(--kit-radius-pill) var(--kit-radius-pill);
-  animation: cd-soften 280ms var(--cd-out) backwards;
+  animation: cd-soften var(--kit-change) var(--cd-out) backwards;
 }
 
 .cd-row {
@@ -302,7 +302,7 @@
 }
 .cd-lines[data-open='true'] > .cd-lines-in {
   opacity: 1;
-  transition: opacity var(--kit-change) var(--cd-out) 70ms;
+  transition: opacity var(--kit-change) var(--cd-out) var(--kit-room-wait);
 }
 
 /* Room that opens or closes: the grid row goes from 0fr to 1fr ------------------------------------------------------ */
@@ -335,8 +335,8 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity var(--kit-change) var(--cd-out) 70ms,
-    transform var(--kit-arrive) var(--cd-out) 70ms;
+    opacity var(--kit-change) var(--cd-out) var(--kit-room-wait),
+    transform var(--kit-arrive) var(--cd-out) var(--kit-room-wait);
 }
 
 /* Keys ------------------------------------------------------------------------------------------------------------ */
@@ -445,7 +445,7 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-dasharray: 14;
-  animation: cd-draw 360ms var(--cd-out) 120ms both;
+  animation: cd-draw var(--kit-change) var(--cd-out) 120ms both;
 }
 
 /* Written: the keys give way to one line that says so, with Undo at its end. */

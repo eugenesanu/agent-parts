@@ -29,7 +29,7 @@
   color: var(--al-text);
   font-size: var(--kit-type-row);
   text-align: left;
-  animation: al-in 460ms var(--al-out) backwards;
+  animation: al-in var(--kit-arrive) var(--al-out) backwards;
 }
 /* While nobody has it, the card keeps a fine red edge and a little red light behind its mark.
    One layer that only fades, so nothing is painted again when it goes. */
@@ -70,7 +70,7 @@
   height: var(--al-marks);
   border-radius: 50%;
   background-color: var(--al-red);
-  transition: background-color 400ms ease;
+  transition: background-color var(--kit-arrive) ease;
 }
 .al-mark svg {
   grid-area: 1 / 1;
@@ -80,8 +80,8 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   transition:
-    opacity 240ms ease,
-    transform 360ms var(--al-out);
+    opacity var(--kit-quick) ease,
+    transform var(--kit-change) var(--al-out);
 }
 /* A dark "!" on the red: 8 to 1. */
 .al-bang {
@@ -107,7 +107,7 @@
 .al-mark {
   transform: translateY(calc(var(--al-lines, 0) * 11px));
   transition:
-    background-color 400ms ease,
+    background-color var(--kit-arrive) ease,
     transform var(--kit-arrive) var(--al-drawer);
 }
 .al-mark[data-kind='done'] .al-bang {
@@ -119,7 +119,7 @@
   opacity: 1;
   transition:
     opacity var(--kit-quick) ease 160ms,
-    stroke-dashoffset 380ms var(--al-out) 200ms;
+    stroke-dashoffset var(--kit-arrive) var(--al-out) 200ms;
 }
 /* A ring leaves the mark and fades, again and again, until someone has it. It only moves and fades. */
 .al-halo {
@@ -164,7 +164,7 @@
 }
 .al-swap-now[data-fresh='true'],
 .al-rise {
-  animation: al-in 340ms var(--al-out) 60ms backwards;
+  animation: al-in var(--kit-change) var(--al-out) 60ms backwards;
 }
 .al-rise {
   display: inline-block;
@@ -175,7 +175,7 @@
   left: 0;
   pointer-events: none;
   user-select: none;
-  animation: al-out 170ms var(--al-leave) forwards;
+  animation: al-out var(--kit-fade) var(--al-leave) forwards;
 }
 
 /* Blocks that come and go --------------------------------------------------
@@ -203,8 +203,8 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity var(--kit-change) var(--al-out) 70ms,
-    transform var(--kit-arrive) var(--al-out) 70ms;
+    opacity var(--kit-change) var(--al-out) var(--kit-room-wait),
+    transform var(--kit-arrive) var(--al-out) var(--kit-room-wait);
 }
 /* Room at the sides for the keys' focus ring and shadow, which the fold would cut off. */
 .al-fold[data-wide='true'] {
@@ -229,8 +229,8 @@
   padding-left: calc(var(--al-marks) + var(--al-gap));
   line-height: var(--kit-line-row);
   font-variant-numeric: tabular-nums;
-  animation: al-in 420ms var(--al-out) backwards;
-  animation-delay: calc(90ms + var(--al-k) * 45ms);
+  animation: al-in var(--kit-arrive) var(--al-out) backwards;
+  animation-delay: calc(90ms + var(--al-k) * var(--kit-stagger));
 }
 
 /* How it ended, and who has it when that is someone else: one line in the words' column. */
@@ -260,7 +260,7 @@
   align-items: center;
   gap: var(--al-gap);
   padding: 14px 0 0;
-  animation: al-in 420ms var(--al-out) 240ms backwards;
+  animation: al-in var(--kit-arrive) var(--al-out) 240ms backwards;
 }
 .al-dial {
   position: relative;
@@ -273,7 +273,7 @@
 .al-dial > * {
   grid-area: 1 / 1;
   transition:
-    opacity 220ms ease,
+    opacity var(--kit-quick) ease,
     transform var(--kit-change) var(--al-out);
 }
 .al-ring {
@@ -289,7 +289,7 @@
 .al-arc {
   stroke: var(--al-text);
   stroke-linecap: round;
-  transition: stroke-dashoffset 120ms linear;
+  transition: stroke-dashoffset var(--kit-fade) linear;
 }
 /* Once the next person is paged the clock becomes a bell, in amber: now the card waits on them. */
 .al-bell {
@@ -330,7 +330,7 @@
   /* Room for the keys' shadow inside the fold. */
   margin-bottom: -6px;
   padding: 18px 0 6px;
-  animation: al-in 420ms var(--al-out) 300ms backwards;
+  animation: al-in var(--kit-arrive) var(--al-out) 300ms backwards;
 }
 .al-set {
   display: flex;
@@ -409,7 +409,7 @@
   box-shadow: inset -2px 0 0 var(--al-red);
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 260ms var(--al-leave);
+  transition: transform var(--kit-change) var(--al-leave);
 }
 .al-hold[data-phase='holding'],
 .al-hold[data-phase='done'] {

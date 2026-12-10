@@ -67,7 +67,7 @@ const WORDS = {
 };
 
 /** How long the card takes to leave before onDismiss is called. */
-const LEAVE_MS = 220;
+const LEAVE_MS = 200;
 /** A press on any key of the card this soon after the last one it took, in ms, is ignored. */
 const REPEAT = 400;
 

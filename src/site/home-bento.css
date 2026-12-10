@@ -8,15 +8,15 @@
 
 .hb-light {
   transition:
-    stroke-opacity 180ms ease,
-    fill-opacity 180ms ease;
+    stroke-opacity var(--kit-fade) ease,
+    fill-opacity var(--kit-fade) ease;
 }
 
 .hb-label {
   fill: rgba(255, 255, 255, 0.36);
   font-size: var(--kit-type-row);
   font-weight: 500;
-  transition: fill 250ms ease;
+  transition: fill var(--kit-quick) ease;
 }
 .hb-label[data-on='true'] {
   fill: #fff;
@@ -26,7 +26,7 @@
   fill: rgba(255, 255, 255, 0.62);
   font-size: 18px;
   font-weight: 500;
-  transition: fill 250ms ease;
+  transition: fill var(--kit-quick) ease;
 }
 .hb-key[data-on='true'] {
   fill: #fff;
@@ -36,7 +36,7 @@
   transition: transform 900ms var(--kit-quint);
 }
 .hb-press {
-  transition: transform 160ms ease;
+  transition: transform var(--kit-fade) ease;
 }
 
 /* The next action comes in from the left to wait at the keys. */

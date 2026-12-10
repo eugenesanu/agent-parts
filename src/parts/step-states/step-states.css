@@ -22,7 +22,7 @@
   color: var(--sp-text);
   font-size: var(--kit-type-row);
   text-align: left;
-  animation: sp-in 460ms var(--sp-out) backwards;
+  animation: sp-in var(--kit-arrive) var(--sp-out) backwards;
 }
 
 .sp-head {
@@ -50,8 +50,8 @@
   line-height: 24px;
   white-space: nowrap;
   transition:
-    background-color 300ms ease,
-    color 300ms ease;
+    background-color var(--kit-change) ease,
+    color var(--kit-change) ease;
 }
 .sp-pill[data-kind='failed'] {
   background: color-mix(in srgb, var(--sp-red) 13%, transparent);
@@ -67,7 +67,7 @@
 }
 .sp-pill-words {
   display: inline-block;
-  animation: sp-in 340ms var(--sp-out) 60ms backwards;
+  animation: sp-in var(--kit-change) var(--sp-out) 60ms backwards;
 }
 .sp-sub {
   margin-top: 2px;
@@ -92,7 +92,7 @@
   column-gap: 16px;
   row-gap: 2px;
   padding: 12px 0;
-  animation: sp-in 460ms var(--sp-out) backwards;
+  animation: sp-in var(--kit-arrive) var(--sp-out) backwards;
   animation-delay: calc(80ms + var(--sp-i) * var(--kit-stagger));
 }
 .sp-run + .sp-run {
@@ -128,7 +128,7 @@
   height: 1.5px;
   border-radius: 1px;
   background: rgba(255, 255, 255, 0.12);
-  transition: background-color 300ms ease;
+  transition: background-color var(--kit-change) ease;
 }
 .sp-link[data-lit='true'] {
   background: rgba(255, 255, 255, 0.42);
@@ -165,8 +165,8 @@
   --sp-x: max(calc(var(--sp-room-l, 999px) * -1), min(-50%, calc(var(--sp-room-r, 999px) - 100%)));
   transform: translate(var(--sp-x), 3px);
   transition:
-    opacity 120ms ease,
-    transform 120ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 @media (hover: hover) and (pointer: fine) {
   .sp-dot:hover::after {
@@ -277,8 +277,8 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity var(--kit-change) var(--sp-out) 70ms,
-    transform var(--kit-arrive) var(--sp-out) 70ms;
+    opacity var(--kit-change) var(--sp-out) var(--kit-room-wait),
+    transform var(--kit-arrive) var(--sp-out) var(--kit-room-wait);
 }
 
 /* Approve and Decline, side by side at the same weight; on a narrow card one over the other, full width. */
@@ -365,7 +365,7 @@
   animation: sp-spin 800ms linear infinite;
 }
 .sp-mark .sp-disc {
-  fill: rgba(255, 255, 255, 0.13);
+  fill: var(--kit-key-hover);
 }
 .sp-draw {
   stroke: #fff;
@@ -391,7 +391,7 @@
 }
 
 .sp-mark[data-fresh='true'] {
-  animation: sp-pop 300ms var(--sp-out) backwards;
+  animation: sp-pop var(--kit-change) var(--sp-out) backwards;
 }
 .sp-mark[data-fresh='true'] .sp-draw {
   animation: sp-draw var(--kit-change) var(--sp-out) 120ms backwards;
@@ -405,8 +405,8 @@
 }
 .sp-mark[data-fresh='true'][data-state='failed'] {
   animation:
-    sp-pop 300ms var(--sp-out) backwards,
-    sp-shake 400ms ease-in-out 120ms;
+    sp-pop var(--kit-change) var(--sp-out) backwards,
+    sp-shake var(--kit-arrive) ease-in-out 120ms;
 }
 
 .sp-sr {

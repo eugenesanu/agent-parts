@@ -20,7 +20,7 @@
   color: var(--tp-text);
   font-size: var(--kit-type-row);
   text-align: left;
-  animation: tp-in 460ms var(--tp-out) backwards;
+  animation: tp-in var(--kit-arrive) var(--tp-out) backwards;
   container-type: inline-size;
 }
 
@@ -49,8 +49,8 @@
   line-height: 24px;
   white-space: nowrap;
   transition:
-    background-color 300ms ease,
-    color 300ms ease;
+    background-color var(--kit-change) ease,
+    color var(--kit-change) ease;
 }
 .tp-pill[data-asking='true'] {
   background: color-mix(in srgb, var(--tp-amber) 13%, transparent);
@@ -58,7 +58,7 @@
 }
 .tp-pill-words {
   display: inline-block;
-  animation: tp-in 340ms var(--tp-out) 60ms backwards;
+  animation: tp-in var(--kit-change) var(--tp-out) 60ms backwards;
 }
 
 /* The request ---------------------------------------------------------------------
@@ -87,8 +87,8 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity var(--kit-change) var(--tp-out) 70ms,
-    transform var(--kit-arrive) var(--tp-out) 70ms;
+    opacity var(--kit-change) var(--tp-out) var(--kit-room-wait),
+    transform var(--kit-arrive) var(--tp-out) var(--kit-room-wait);
 }
 .tp-ask {
   margin-top: 16px;
@@ -254,8 +254,8 @@
   background: var(--kit-tint);
   color: var(--tp-text);
   transition:
-    color 300ms ease,
-    background-color 300ms ease;
+    color var(--kit-change) ease,
+    background-color var(--kit-change) ease;
 }
 .tp-icon svg {
   width: 15px;
@@ -311,7 +311,7 @@
   border-radius: var(--kit-radius-pill);
   background: linear-gradient(180deg, #343434, #2d2d2d);
   box-shadow: var(--kit-shadow-thumb);
-  transition: transform 340ms var(--tp-out);
+  transition: transform var(--kit-change) var(--tp-out);
 }
 .tp-switch[data-at='ask']::before {
   transform: translateX(calc(100% + 4px));

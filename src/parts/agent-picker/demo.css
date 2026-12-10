@@ -36,7 +36,7 @@
   font-size: var(--kit-type-title);
   line-height: var(--kit-line-read);
   white-space: pre-wrap;
-  animation: agd-rise 420ms var(--kit-quint) backwards;
+  animation: agd-rise var(--kit-arrive) var(--kit-quint) backwards;
 }
 /* The agent that answered, over its words, once it is not the general one. A name, not a face. */
 .agd-who {
@@ -54,7 +54,7 @@
   color: var(--kit-text);
   font-size: var(--kit-type-title);
   line-height: var(--kit-line-title);
-  animation: agd-rise 420ms var(--kit-quint) backwards;
+  animation: agd-rise var(--kit-arrive) var(--kit-quint) backwards;
 }
 .agd-working {
   background: linear-gradient(100deg, rgba(214, 214, 214, 0.62) 36%, #fff 50%, rgba(214, 214, 214, 0.62) 64%) 0 0 / 200%

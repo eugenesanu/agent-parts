@@ -22,7 +22,7 @@
   font-size: var(--kit-type-row);
   text-align: left;
   container-type: inline-size;
-  animation: sl-in 460ms var(--sl-out) backwards;
+  animation: sl-in var(--kit-arrive) var(--sl-out) backwards;
 }
 
 .sl-head {
@@ -50,8 +50,8 @@
   line-height: 24px;
   white-space: nowrap;
   transition:
-    background-color 300ms ease,
-    color 300ms ease;
+    background-color var(--kit-change) ease,
+    color var(--kit-change) ease;
 }
 .sl-pill[data-tone='done'] {
   background: color-mix(in srgb, var(--sl-green) 13%, transparent);
@@ -120,7 +120,7 @@
   opacity: 0;
   transition:
     clip-path var(--kit-arrive) var(--sl-out),
-    opacity 170ms var(--sl-leave);
+    opacity var(--kit-fade) var(--sl-leave);
 }
 .sl-next[data-shown='true'] {
   opacity: 1;
@@ -157,7 +157,7 @@
   color: var(--sl-soft);
   font-size: var(--kit-type-detail);
   line-height: var(--kit-line-detail);
-  transition: background-color 300ms ease;
+  transition: background-color var(--kit-change) ease;
 }
 /* The step that would go over: a warning under the meter it is about. */
 .sl-line[data-tone='ask'] {
@@ -199,7 +199,7 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-dasharray: 14;
-  animation: sl-draw 360ms var(--sl-out) 120ms both;
+  animation: sl-draw var(--kit-change) var(--sl-out) 120ms both;
 }
 .sl-swap {
   display: block;
@@ -235,8 +235,8 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity var(--kit-change) var(--sl-out) 70ms,
-    transform var(--kit-arrive) var(--sl-out) 70ms;
+    opacity var(--kit-change) var(--sl-out) var(--kit-room-wait),
+    transform var(--kit-arrive) var(--sl-out) var(--kit-room-wait);
 }
 
 /* The limit to carry on with: a label and a sunk track with a raised thumb under the picked one. */
@@ -276,7 +276,7 @@
   background: linear-gradient(180deg, #343434, #2d2d2d);
   box-shadow: var(--kit-shadow-thumb);
   transform: translateX(calc(var(--sl-at, 0) * (100% + 4px)));
-  transition: transform 340ms var(--sl-out);
+  transition: transform var(--kit-change) var(--sl-out);
 }
 .sl-switch button {
   position: relative;

@@ -51,8 +51,8 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   transition:
-    background-color 300ms ease,
-    color 300ms ease;
+    background-color var(--kit-change) ease,
+    color var(--kit-change) ease;
 }
 /* "Needs you" and "Stopped" keep the plain pill: the failed step's own mark is the one accent. */
 .rs-pill[data-status='failed'] {
@@ -80,7 +80,7 @@
   grid-template-columns: 18px minmax(0, 1fr);
   column-gap: 12px;
   padding-bottom: 18px;
-  animation: rs-rise 420ms var(--rs-ease) both;
+  animation: rs-rise var(--kit-arrive) var(--rs-ease) both;
   animation-delay: calc(var(--rs-i, 0) * 50ms + 60ms);
 }
 .rs-step:last-child {
@@ -116,7 +116,7 @@
   background: var(--rs-line-on);
   transform: scaleY(0);
   transform-origin: top;
-  transition: transform 460ms var(--rs-ease);
+  transition: transform var(--kit-arrive) var(--rs-ease);
 }
 .rs-step[data-status='done'] .rs-line::after,
 .rs-step[data-status='skipped'] .rs-line::after {
@@ -136,7 +136,7 @@
 .rs-label {
   font-weight: 500;
   color: var(--rs-text);
-  transition: color 300ms ease;
+  transition: color var(--kit-change) ease;
 }
 .rs-step[data-status='queued'] .rs-label,
 .rs-step[data-status='skipped'] .rs-label {
@@ -163,7 +163,7 @@
   color: var(--rs-faint);
   font-size: var(--kit-type-small);
   font-variant-numeric: tabular-nums;
-  animation: rs-fade 400ms ease both;
+  animation: rs-fade var(--kit-arrive) ease both;
 }
 
 .rs-detail {
@@ -180,7 +180,7 @@
 }
 .rs-detail-text {
   display: block;
-  animation: rs-rise 300ms var(--rs-ease) both;
+  animation: rs-rise var(--kit-change) var(--rs-ease) both;
 }
 
 .rs-fold {
@@ -272,7 +272,7 @@
   transition:
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
-    transform var(--kit-quick) ease-out;
+    transform var(--kit-press-time) ease-out;
 }
 .rs-key svg {
   flex-shrink: 0;
@@ -295,6 +295,7 @@
 }
 /* A press is answered at once: the key gives a little and its shadow closes up. */
 .rs-key:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-key);
   box-shadow: var(--kit-shadow-key-down);
   transition-duration: var(--kit-hover), var(--kit-hover), 75ms;
@@ -321,7 +322,7 @@
   transform: translateY(6px);
   transition:
     opacity var(--kit-change) ease,
-    transform 420ms var(--rs-ease);
+    transform var(--kit-arrive) var(--rs-ease);
 }
 .rs-issue[data-ready='true'] .rs-note,
 .rs-issue[data-ready='true'] .rs-actions {
@@ -355,8 +356,8 @@
   animation: rs-spin 800ms linear infinite;
 }
 .rs-icon .rs-i-disc {
-  fill: rgba(255, 255, 255, 0.13);
-  animation: rs-fade 260ms ease 140ms both;
+  fill: var(--kit-key-hover);
+  animation: rs-fade var(--kit-change) ease 140ms both;
 }
 .rs-i-close {
   stroke: rgba(255, 255, 255, 0.6);
@@ -364,7 +365,7 @@
   stroke-dasharray: 45.55;
   transform-origin: 9px 9px;
   transform: rotate(-90deg);
-  animation: rs-close 460ms ease-out both;
+  animation: rs-close var(--kit-arrive) ease-out both;
 }
 .rs-i-mark {
   stroke: #fff;
@@ -391,7 +392,7 @@
 }
 .rs-icon[data-status='failed'],
 .rs-step[data-status='failed'] .rs-label {
-  animation: rs-shake 400ms ease-in-out both;
+  animation: rs-shake var(--kit-arrive) ease-in-out both;
 }
 .rs-step[data-status='failed'] .rs-label {
   display: inline-block;

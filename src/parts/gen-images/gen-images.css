@@ -41,7 +41,7 @@
   text-align: left;
   /* The layout answers the card's own width, not the window's. */
   container-type: inline-size;
-  animation: gi-in 460ms var(--gi-out) backwards;
+  animation: gi-in var(--kit-arrive) var(--gi-out) backwards;
 }
 
 /* Head: what was made, one line under it, and a corner that holds one key or the Used pill -------------------- */
@@ -103,7 +103,7 @@
   font-weight: 500;
   line-height: 24px;
   white-space: nowrap;
-  animation: gi-in 340ms var(--gi-out) 120ms backwards;
+  animation: gi-in var(--kit-change) var(--gi-out) 120ms backwards;
 }
 .gi-draw {
   width: 14px;
@@ -114,7 +114,7 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-dasharray: 14;
-  animation: gi-draw 360ms var(--gi-out) 240ms both;
+  animation: gi-draw var(--kit-change) var(--gi-out) 240ms both;
 }
 
 /* The square the images live in: the grid, a closer look, the large image or the two compared ----------------- */
@@ -131,7 +131,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-template-rows: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  transition: opacity 240ms ease;
+  transition: opacity var(--kit-quick) ease;
 }
 .gi-grid[data-on='false'] {
   opacity: 0;
@@ -142,7 +142,7 @@
   position: relative;
   min-width: 0;
   min-height: 0;
-  animation: gi-in 380ms var(--gi-out) calc(var(--gi-i, 0) * 50ms + 80ms) backwards;
+  animation: gi-in var(--kit-arrive) var(--gi-out) calc(var(--gi-i, 0) * 50ms + 80ms) backwards;
 }
 /* Made: the image fades in where it was being made, unless it arrives with its reveal (below). */
 .gi-tile[data-ready='true'] {
@@ -231,7 +231,7 @@ button.gi-face {
   transform: scale(var(--gi-sink, 0.94));
 }
 button.gi-face:active {
-  transform: scale(0.97);
+  transform: var(--kit-press-key);
   transition-duration: 75ms;
 }
 .gi-face:focus-visible {
@@ -255,7 +255,7 @@ button.gi-face:active {
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 120ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .gi-tick svg {
   width: 12px;
@@ -272,7 +272,7 @@ button.gi-face:active {
   transition: none;
 }
 .gi-face[aria-pressed='true'] > .gi-tick path {
-  animation: gi-tick 280ms var(--gi-pick) both;
+  animation: gi-tick var(--kit-change) var(--gi-pick) both;
 }
 
 /* A number on the image: which one it is. Floating, so it reads on any picture. In the bottom corner, where
@@ -422,8 +422,8 @@ button.gi-face:active {
   pointer-events: none;
   opacity: 0;
   transition:
-    opacity 120ms ease,
-    transform 120ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .gi-closer::after {
   top: calc(100% + 6px);
@@ -486,13 +486,13 @@ button.gi-face:active {
   pointer-events: none;
 }
 .gi-look[data-leaving='true'] :is(.gi-tag, .gi-acts, .gi-closer) {
-  animation: gi-leave 120ms ease both;
+  animation: gi-leave var(--kit-fade) ease both;
 }
 .gi-look .gi-tag,
 .gi-look .gi-acts,
 .gi-look .gi-closer,
 .gi-big[data-enter='grow'] .gi-tag {
-  animation: gi-appear 220ms ease 300ms backwards;
+  animation: gi-appear var(--kit-quick) ease 300ms backwards;
 }
 .gi-big .gi-now,
 .gi-big .gi-under {
@@ -543,7 +543,7 @@ button.gi-face:active {
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.16);
 }
 .gi-compare[data-glide='true'] :is(.gi-cut, .gi-cut-in, .gi-line) {
-  transition: transform 360ms var(--gi-out);
+  transition: transform var(--kit-change) var(--gi-out);
 }
 .gi-handle {
   position: absolute;
@@ -599,8 +599,8 @@ button.gi-face:active {
   opacity: 1;
   transform: none;
   transition:
-    opacity var(--kit-change) var(--gi-out) 70ms,
-    transform var(--kit-arrive) var(--gi-out) 70ms;
+    opacity var(--kit-change) var(--gi-out) var(--kit-room-wait),
+    transform var(--kit-arrive) var(--gi-out) var(--kit-room-wait);
 }
 
 /* Variations ---------------------------------------------------------------------------------------------- */
@@ -680,7 +680,7 @@ button.gi-face:active {
   background: linear-gradient(180deg, #343434, #2d2d2d);
   box-shadow: var(--kit-shadow-thumb);
   transform: translateX(calc(var(--gi-at, 0) * (100% + 4px)));
-  transition: transform 340ms var(--gi-out);
+  transition: transform var(--kit-change) var(--gi-out);
 }
 .gi-switch button {
   position: relative;
@@ -789,7 +789,7 @@ button.gi-face:active {
   display: grid;
   width: 16px;
   height: 16px;
-  animation: gi-icon 240ms var(--gi-out) backwards;
+  animation: gi-icon var(--kit-quick) var(--gi-out) backwards;
 }
 .gi-key-icon svg {
   width: 16px;
@@ -985,7 +985,7 @@ button.gi-face:active {
   animation-delay: calc(var(--gi-i, 0) * -650ms);
 }
 .gi[data-making='steps'] .gi-tile[data-fresh='true'] .gi-pic > * {
-  animation: gi-made-steps 1500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: gi-made-steps 1500ms var(--kit-quint) both;
 }
 .gi[data-making='steps'] .gi-first {
   display: none;
@@ -1004,7 +1004,7 @@ button.gi-face:active {
     transparent
   );
   transform: none;
-  animation: gi-scan 1800ms cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  animation: gi-scan 1800ms ease-in-out infinite;
   animation-delay: calc(var(--gi-i, 0) * -450ms);
 }
 .gi[data-making='top'] .gi-tile[data-fresh='true'] .gi-pic {
@@ -1030,10 +1030,10 @@ button.gi-face:active {
 }
 /* The square fades; the blur sits on the picture inside it, so the square clips it. */
 .gi[data-making='glow'] .gi-tile[data-fresh='true'] .gi-pic {
-  animation: gi-made-glow 1400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: gi-made-glow 1400ms var(--kit-quint) both;
 }
 .gi[data-making='glow'] .gi-tile[data-fresh='true'] .gi-pic > * {
-  animation: gi-glow-focus 1400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: gi-glow-focus 1400ms var(--kit-quint) both;
 }
 .gi[data-making='glow'] .gi-first {
   --gi-blur: blur(22px) saturate(1.3);

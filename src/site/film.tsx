@@ -8,7 +8,7 @@ import { buttonLook } from '@/parts/kit/ui';
 
 /** The film as the site serves it. A new cut replaces the file under the same name. */
 const FILM = '/film/agent-parts.mp4';
-const LEAVE_MS = 180;
+const LEAVE_MS = 140;
 
 /**
  * The key that plays the film, and the room it plays in: the page goes dark and the film takes the middle of the

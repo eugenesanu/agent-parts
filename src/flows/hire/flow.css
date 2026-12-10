@@ -174,7 +174,7 @@
 .hi-plan .pl-step-row {
   padding: 6px 8px;
   border-radius: var(--kit-radius-field);
-  transition: background-color 300ms ease;
+  transition: background-color var(--kit-change) ease;
 }
 .hi-plan .pl-step > .pl-fold {
   margin-top: -6px;
@@ -212,8 +212,8 @@
   width: 100%;
   max-width: 420px;
   transition:
-    opacity 180ms var(--kit-exit),
-    transform 180ms var(--kit-exit);
+    opacity var(--kit-fade) var(--kit-exit),
+    transform var(--kit-fade) var(--kit-exit);
 }
 .hi-scene[data-leaving='true'] {
   opacity: 0;
@@ -288,7 +288,7 @@
   font-weight: 500;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  animation: hi-rise 420ms var(--kit-quint) 200ms backwards;
+  animation: hi-rise var(--kit-arrive) var(--kit-quint) 200ms backwards;
   transition:
     background-color var(--kit-hover) ease,
     opacity var(--kit-quick) ease,
@@ -336,7 +336,7 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  animation: hi-rise 420ms var(--kit-quint) backwards;
+  animation: hi-rise var(--kit-arrive) var(--kit-quint) backwards;
 }
 .hi-job-head {
   display: flex;
@@ -391,7 +391,7 @@
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
   align-items: start;
-  animation: hi-rise 380ms var(--kit-quint) calc(140ms + var(--hi-i) * 60ms) backwards;
+  animation: hi-rise var(--kit-arrive) var(--kit-quint) calc(140ms + var(--hi-i) * 2 * var(--kit-stagger)) backwards;
 }
 .hi-job-row dt {
   color: var(--kit-soft);
@@ -407,7 +407,7 @@
   text-wrap: pretty;
 }
 .hi-job-keys {
-  animation: hi-rise 380ms var(--kit-quint) calc(180ms + var(--hi-i) * 60ms) backwards;
+  animation: hi-rise var(--kit-arrive) var(--kit-quint) calc(180ms + var(--hi-i) * 2 * var(--kit-stagger)) backwards;
 }
 
 /* Two keys of the same width. Once the job is confirmed they have nothing left to do and fade away. */
@@ -424,7 +424,7 @@
 /* Words that take the place of other words: the pill, a value, the key's own. */
 .hi-swap {
   display: inline-block;
-  animation: hi-swap 260ms var(--kit-quint) backwards;
+  animation: hi-swap var(--kit-change) var(--kit-quint) backwards;
 }
 @keyframes hi-swap {
   from {

@@ -22,7 +22,7 @@
   font-size: var(--kit-type-row);
   text-align: left;
   container-type: inline-size;
-  animation: rt-in 460ms var(--rt-out) backwards;
+  animation: rt-in var(--kit-arrive) var(--rt-out) backwards;
 }
 
 .rt-head {
@@ -65,8 +65,8 @@
   white-space: nowrap;
   overflow: hidden;
   transition:
-    background-color 300ms ease,
-    color 300ms ease;
+    background-color var(--kit-change) ease,
+    color var(--kit-change) ease;
 }
 .rt[data-status='done'] .rt-pill {
   background: color-mix(in srgb, var(--rt-green) 13%, transparent);
@@ -141,8 +141,8 @@
   transform: translateX(-50%);
   transition:
     left 500ms var(--rt-out),
-    opacity 160ms ease;
-  animation: rt-fade 300ms ease backwards;
+    opacity var(--kit-fade) ease;
+  animation: rt-fade var(--kit-change) ease backwards;
 }
 .rt-mark[data-edge='start'] {
   transform: none;
@@ -177,7 +177,7 @@
   opacity: 0;
   pointer-events: none;
   transform: translateX(calc(var(--rt-lean) * -100%));
-  transition: opacity 120ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .rt-body[data-scrub='true'] .rt-at {
   opacity: 1;
@@ -192,7 +192,7 @@
   list-style: none;
 }
 .rt-step {
-  animation: rt-rise 420ms var(--rt-out) calc(80ms + var(--rt-i) * 45ms) backwards;
+  animation: rt-rise var(--kit-arrive) var(--rt-out) calc(80ms + var(--rt-i) * var(--kit-stagger)) backwards;
 }
 /* A row: the name, how long it took, and under them the lane. A row that opens is a button; its tint reaches past the lane. */
 .rt-row {
@@ -232,7 +232,7 @@
   line-height: var(--kit-line-row);
   text-overflow: ellipsis;
   white-space: nowrap;
-  transition: color 300ms ease;
+  transition: color var(--kit-change) ease;
 }
 .rt-step[data-began='false'] .rt-name {
   color: var(--rt-faint);
@@ -251,7 +251,7 @@
   color: var(--rt-faint);
   opacity: 0;
   transition:
-    transform 260ms var(--rt-out),
+    transform var(--kit-change) var(--rt-out),
     color var(--kit-hover) ease,
     opacity var(--kit-quick) ease;
 }
@@ -294,9 +294,9 @@
 }
 .rt-lane::before {
   left: var(--rt-at);
-  background: rgba(255, 255, 255, 0.5);
+  background: var(--kit-faint);
   opacity: 0;
-  transition: opacity 120ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .rt-body[data-scrub='true'] .rt-lane::before {
   opacity: 1;
@@ -306,7 +306,7 @@
   background: rgba(255, 255, 255, 0.34);
   transition:
     left var(--kit-fade) linear,
-    opacity 400ms ease;
+    opacity var(--kit-arrive) ease;
 }
 .rt[data-over='true'] .rt-lane::after {
   opacity: 0;
@@ -370,7 +370,7 @@
 }
 .rt-fold[data-open='true'] .rt-detail {
   opacity: 1;
-  transition: opacity var(--kit-change) var(--rt-out) 70ms;
+  transition: opacity var(--kit-change) var(--rt-out) var(--kit-room-wait);
 }
 .rt-detail p {
   margin: 0;

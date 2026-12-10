@@ -18,7 +18,7 @@
   color: var(--kit-text);
   font-size: var(--kit-type-title);
   line-height: var(--kit-line-read);
-  animation: tld-rise 420ms var(--kit-quint) backwards;
+  animation: tld-rise var(--kit-arrive) var(--kit-quint) backwards;
 }
 
 .tld-body {
@@ -30,7 +30,7 @@
   color: var(--kit-text);
   font-size: var(--kit-type-title);
   line-height: 26px;
-  animation: tld-rise 420ms var(--kit-quint) backwards;
+  animation: tld-rise var(--kit-arrive) var(--kit-quint) backwards;
 }
 .tld-untyped {
   opacity: 0;

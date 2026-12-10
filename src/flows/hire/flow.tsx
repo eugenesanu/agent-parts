@@ -156,7 +156,7 @@ const COUNT_MS = 700;
 const SAMPLE_MS = 520;
 const SURE_STEP_MS = 34;
 const SURE_REST_MS = 520;
-const LEAVE_MS = 180;
+const LEAVE_MS = 140;
 /** A key that has just turned into another one takes no press for this long: the second press of a double-click. */
 const SWAP_GUARD_MS = 400;
 

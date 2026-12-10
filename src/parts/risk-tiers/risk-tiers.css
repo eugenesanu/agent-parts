@@ -18,7 +18,7 @@
   color: var(--ra-text);
   font-size: var(--kit-type-row);
   text-align: left;
-  animation: ra-rise 460ms var(--ra-ease) both;
+  animation: ra-rise var(--kit-arrive) var(--ra-ease) both;
 }
 
 .ra-head {
@@ -47,10 +47,10 @@
   line-height: 24px;
   white-space: nowrap;
   transition:
-    background-color 300ms ease,
-    color 300ms ease,
-    opacity 170ms var(--kit-exit),
-    transform 340ms var(--ra-ease);
+    background-color var(--kit-change) ease,
+    color var(--kit-change) ease,
+    opacity var(--kit-fade) var(--kit-exit),
+    transform var(--kit-change) var(--ra-ease);
 }
 .ra-pill[data-status='waiting'] {
   opacity: 0;
@@ -80,7 +80,7 @@
   left: 0;
   pointer-events: none;
   user-select: none;
-  animation: ra-roll-out 180ms var(--kit-exit) forwards;
+  animation: ra-roll-out var(--kit-fade) var(--kit-exit) forwards;
 }
 /* Words that change in place: the two fade across each other. Nothing moves. */
 .ra-swap {
@@ -95,7 +95,7 @@
   white-space: nowrap;
 }
 .ra-swap-now[data-fresh='true'] {
-  animation: ra-fade-in 260ms ease-in-out backwards;
+  animation: ra-fade-in var(--kit-change) ease-in-out backwards;
 }
 .ra-swap-gone {
   position: absolute;
@@ -104,7 +104,7 @@
   left: 0;
   pointer-events: none;
   user-select: none;
-  animation: ra-fade-out 260ms ease-in-out forwards;
+  animation: ra-fade-out var(--kit-change) ease-in-out forwards;
 }
 
 .ra-row {
@@ -221,10 +221,10 @@
   font-weight: 500;
   line-height: var(--kit-line-detail);
   text-align: center;
-  animation: ra-tick 380ms var(--ra-ease) 260ms both;
+  animation: ra-tick var(--kit-arrive) var(--ra-ease) 260ms both;
 }
 .ra-ask > * {
-  animation: ra-tick 380ms var(--ra-ease) both;
+  animation: ra-tick var(--kit-arrive) var(--ra-ease) both;
 }
 .ra-ask > :nth-child(2) {
   animation-delay: 60ms;

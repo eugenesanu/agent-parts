@@ -29,7 +29,7 @@
   color: var(--ev-text);
   font-size: var(--kit-type-row);
   text-align: left;
-  animation: ev-in 460ms var(--ev-out) backwards;
+  animation: ev-in var(--kit-arrive) var(--ev-out) backwards;
 }
 
 /* The list of rules on the left, the document on the right. */
@@ -76,7 +76,7 @@
   font-variant-numeric: tabular-nums;
   line-height: 22px;
   white-space: nowrap;
-  transition: color 300ms ease;
+  transition: color var(--kit-change) ease;
 }
 .ev-pill[data-clear='true'] {
   color: var(--ev-soft);
@@ -101,7 +101,7 @@
 .ev-item {
   border-radius: var(--kit-radius-key);
   transition: background-color var(--kit-hover) ease;
-  animation: ev-in 420ms var(--ev-out) backwards;
+  animation: ev-in var(--kit-arrive) var(--ev-out) backwards;
   animation-delay: calc(var(--ev-i) * var(--kit-stagger) + 100ms);
 }
 .ev-item[data-at='true'] {
@@ -165,14 +165,14 @@
   box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.24);
   color: rgba(255, 255, 255, 0.78);
   transition:
-    background-color 220ms ease,
-    box-shadow 220ms ease,
-    color 220ms ease;
+    background-color var(--kit-quick) ease,
+    box-shadow var(--kit-quick) ease,
+    color var(--kit-quick) ease;
 }
 .ev-ring svg {
   width: 12px;
   height: 12px;
-  animation: ev-mark-in 260ms var(--ev-out) backwards;
+  animation: ev-mark-in var(--kit-change) var(--ev-out) backwards;
 }
 .ev-ring path,
 .ev-choice path,
@@ -216,7 +216,7 @@
 .ev-foot {
   display: flex;
   padding-top: 12px;
-  animation: ev-in 420ms var(--ev-out) 300ms backwards;
+  animation: ev-in var(--kit-arrive) var(--ev-out) 300ms backwards;
 }
 /* A lit white key. Sent, the done card takes its place. */
 .ev-key {
@@ -281,7 +281,7 @@
     color-mix(in srgb, var(--ev-green) 7%, transparent)
   );
   color: var(--ev-green);
-  animation: ev-blur-reveal 400ms var(--kit-select) backwards;
+  animation: ev-blur-reveal var(--kit-arrive) var(--kit-select) backwards;
 }
 .ev-done-icon svg {
   width: 16px;
@@ -290,7 +290,7 @@
 .ev-done-title,
 .ev-done-body {
   margin: 0;
-  animation: ev-in 300ms var(--ev-drawer) 60ms backwards;
+  animation: ev-in var(--kit-change) var(--ev-drawer) 60ms backwards;
 }
 .ev-done-title {
   font-size: var(--kit-type-row);
@@ -307,7 +307,7 @@
 .ev[data-sent='true'] .ev-list,
 .ev[data-sent='true'] .ev-doc {
   opacity: 0.6;
-  transition: opacity 420ms ease;
+  transition: opacity var(--kit-arrive) ease;
 }
 
 /* The document ---------------------------------------------------------------- */
@@ -320,7 +320,7 @@
   border-radius: var(--kit-radius-panel);
   background: #131313;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
-  animation: ev-in 460ms var(--ev-out) 80ms backwards;
+  animation: ev-in var(--kit-arrive) var(--ev-out) 80ms backwards;
 }
 .ev-doc {
   position: absolute;
@@ -328,7 +328,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
-  transition: opacity 300ms ease;
+  transition: opacity var(--kit-change) ease;
 }
 .ev-doc::-webkit-scrollbar {
   display: none;
@@ -439,7 +439,7 @@
   text-underline-offset: 4px;
   cursor: pointer;
   transition:
-    background-size 160ms ease,
+    background-size var(--kit-fade) ease,
     background-color var(--kit-hover) ease,
     color var(--kit-quick) ease,
     text-decoration-color var(--kit-quick) ease;
@@ -457,7 +457,7 @@
   cursor: default;
   transition:
     background-size 560ms var(--ev-out) 180ms,
-    color 300ms ease 180ms,
+    color var(--kit-change) ease 180ms,
     text-decoration-color var(--kit-quick) ease;
 }
 .ev-hl[data-verdict='fail'] {
@@ -493,7 +493,7 @@
   color: var(--ev-faint);
   font-size: var(--kit-type-small);
   line-height: var(--kit-line-row);
-  animation: ev-in 300ms var(--ev-out) backwards;
+  animation: ev-in var(--kit-change) var(--ev-out) backwards;
 }
 .ev-find-why {
   margin: 2px 0 0;
@@ -547,9 +547,9 @@
   box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.24);
   color: rgba(255, 255, 255, 0.78);
   transition:
-    background-color 220ms ease,
-    box-shadow 220ms ease,
-    color 220ms ease;
+    background-color var(--kit-quick) ease,
+    box-shadow var(--kit-quick) ease,
+    color var(--kit-quick) ease;
 }
 .ev-choice-mark svg {
   width: 12px;
@@ -640,7 +640,7 @@
   box-shadow:
     0 0 0 1px var(--ev-float-edge),
     0 18px 36px -14px rgba(0, 0, 0, 0.9);
-  animation: ev-pop-in 380ms var(--ev-out) 120ms backwards;
+  animation: ev-pop-in var(--kit-arrive) var(--ev-out) 120ms backwards;
 }
 /* With nothing to stand under, the note stands over the pages, above the bar. */
 .ev-pop-free {
@@ -691,7 +691,7 @@
 }
 .ev-where > span {
   display: inline-block;
-  animation: ev-in 280ms var(--ev-out) backwards;
+  animation: ev-in var(--kit-change) var(--ev-out) backwards;
 }
 .ev-step {
   position: relative;
@@ -742,8 +742,8 @@
   opacity: 0;
   transform: translate(-50%, 3px);
   transition:
-    opacity 120ms ease,
-    transform 120ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 @media (hover: hover) and (pointer: fine) {
   .ev-step:hover::after {
@@ -787,8 +787,8 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity var(--kit-change) var(--ev-out) 70ms,
-    transform var(--kit-arrive) var(--ev-out) 70ms;
+    opacity var(--kit-change) var(--ev-out) var(--kit-room-wait),
+    transform var(--kit-arrive) var(--ev-out) var(--kit-room-wait);
 }
 
 /* A narrow card ------------------------------------------------------------------

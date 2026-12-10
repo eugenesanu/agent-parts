@@ -2,8 +2,8 @@
   --dt-surface: var(--kit-surface);
   --dt-text: var(--kit-text);
   --dt-soft: var(--kit-soft);
-  /* Small words: header labels, counts, group names. Faint is for icons, which need only 3:1. */
-  --dt-label: rgba(255, 255, 255, 0.5);
+  /* Small words: header labels, counts, group names. */
+  --dt-label: var(--kit-faint);
   --dt-faint: var(--kit-faint);
   --dt-hair: var(--kit-tint);
   --dt-hair-cross: rgba(255, 255, 255, 0.035);
@@ -15,7 +15,7 @@
   --dt-drawer: var(--kit-drawer);
   --dt-leave: var(--kit-exit);
   /* Rows that make way for a dragged one, or glide to a new place: quick to start, no overshoot. */
-  --dt-glide: cubic-bezier(0.22, 1, 0.36, 1);
+  --dt-glide: var(--kit-quint);
   /* A row lifted by its grip lands a touch past its size and settles back. */
   --dt-spring: var(--kit-spring);
 
@@ -25,7 +25,7 @@
   font-size: var(--kit-type-row);
   line-height: var(--kit-line-row);
   text-align: left;
-  animation: dt-in 460ms var(--dt-out) backwards;
+  animation: dt-in var(--kit-arrive) var(--dt-out) backwards;
 }
 .dt[data-dragging='true'] {
   user-select: none;
@@ -70,8 +70,8 @@
 }
 .dt-tabs[data-ready='true'] .dt-tabs-pill {
   transition:
-    translate 340ms var(--dt-out),
-    width 340ms var(--dt-out);
+    translate var(--kit-change) var(--dt-out),
+    width var(--kit-change) var(--dt-out);
 }
 .dt-tab {
   position: relative;
@@ -328,7 +328,7 @@
   width: 14px;
   height: 14px;
   opacity: 0.6;
-  animation: dt-pop 220ms var(--dt-out);
+  animation: dt-pop var(--kit-quick) var(--dt-out);
 }
 .dt-sort-icon svg {
   width: 14px;
@@ -414,8 +414,8 @@
 /* Rows come in one after the other. They move by translate, so a glide to a new place, which moves them by
    transform, never meets it. */
 .dt-body > .dt-row {
-  animation: dt-row-in 380ms var(--dt-out) calc(min(var(--dt-i, 0), 10) * var(--kit-stagger)) backwards;
-  transition: scale 220ms var(--dt-out);
+  animation: dt-row-in var(--kit-arrive) var(--dt-out) calc(min(var(--dt-i, 0), 10) * var(--kit-stagger)) backwards;
+  transition: scale var(--kit-quick) var(--dt-out);
 }
 /* A row that went folds shut where it stood, and the rows under it close the gap. */
 .dt-row[data-leaving] .dt-td {
@@ -481,7 +481,7 @@
   width: 0;
   height: 16px;
   overflow: hidden;
-  transition: width 220ms var(--dt-out);
+  transition: width var(--kit-quick) var(--dt-out);
 }
 .dt-arrow {
   width: 14px;
@@ -491,7 +491,7 @@
   transform: translate(-3px, 3px);
   transition:
     opacity var(--kit-hover) ease,
-    transform 220ms var(--dt-out);
+    transform var(--kit-quick) var(--dt-out);
 }
 .dt-title:focus-visible .dt-arrow-slot {
   width: 18px;
@@ -616,7 +616,7 @@
 .dt-tick-mark {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  transition: stroke-dashoffset 220ms var(--dt-out);
+  transition: stroke-dashoffset var(--kit-quick) var(--dt-out);
 }
 .dt-tick[data-state='on'] .dt-tick-mark {
   stroke-dashoffset: 0;
@@ -628,7 +628,7 @@
   transform-box: fill-box;
   transition:
     opacity var(--kit-hover) ease,
-    transform 220ms var(--dt-out);
+    transform var(--kit-quick) var(--dt-out);
 }
 .dt-tick[data-state='mixed'] .dt-tick-dash {
   opacity: 1;
@@ -756,7 +756,7 @@
 }
 .dt-swap {
   display: grid;
-  animation: dt-pop 220ms var(--dt-out);
+  animation: dt-pop var(--kit-quick) var(--dt-out);
 }
 
 /* Loading and empty ----------------------------------------------------------------------------- */
@@ -799,7 +799,7 @@
 }
 .dt-empty {
   text-align: center;
-  animation: dt-in 420ms var(--dt-out) 120ms backwards;
+  animation: dt-in var(--kit-arrive) var(--dt-out) 120ms backwards;
 }
 .dt-empty-title {
   margin: 0;
@@ -821,7 +821,7 @@
 
 .dt-room {
   height: 0;
-  transition: height 250ms var(--dt-drawer);
+  transition: height var(--kit-quick) var(--dt-drawer);
 }
 .dt-room[data-open='true'] {
   height: 76px;
@@ -850,7 +850,7 @@
 }
 /* The blur itself eases in and out. Fading the band instead would cut it off from the rows behind it while it fades. */
 .dt-band[data-state='open'] > span {
-  animation: dt-blur-in 300ms ease;
+  animation: dt-blur-in var(--kit-change) ease;
 }
 .dt-band[data-state='closed'] > span {
   animation: dt-blur-out var(--kit-quick) ease forwards;
@@ -875,7 +875,7 @@
   white-space: nowrap;
 }
 .dt-bar[data-state='open'] {
-  animation: dt-bar-in 250ms var(--dt-drawer) both;
+  animation: dt-bar-in var(--kit-quick) var(--dt-drawer) both;
 }
 .dt-bar[data-state='closed'] {
   pointer-events: none;
@@ -892,14 +892,14 @@
   margin: -4px;
   padding: 4px;
   overflow: hidden;
-  transition: width 300ms var(--dt-out);
+  transition: width var(--kit-change) var(--dt-out);
 }
 .dt-face {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
   gap: 16px;
-  animation: dt-face-in 260ms var(--dt-out) backwards;
+  animation: dt-face-in var(--kit-change) var(--dt-out) backwards;
 }
 .dt-count {
   color: var(--dt-text);
@@ -1041,10 +1041,10 @@
   position: absolute;
   inset: 0;
   background: rgba(10, 10, 10, 0.6);
-  animation: dt-fade-in 240ms ease both;
+  animation: dt-fade-in var(--kit-quick) ease both;
 }
 .dt-sheet[data-state='closed'] .dt-dim {
-  animation: dt-fade-out 220ms ease forwards;
+  animation: dt-fade-out var(--kit-quick) ease forwards;
 }
 .dt-panel {
   position: absolute;
@@ -1063,7 +1063,7 @@
   animation: dt-panel-in var(--kit-change) var(--dt-drawer) both;
 }
 .dt-sheet[data-state='closed'] .dt-panel {
-  animation: dt-panel-out 220ms var(--dt-leave) forwards;
+  animation: dt-panel-out var(--kit-quick) var(--dt-leave) forwards;
 }
 .dt-sheet[data-phone='true'] {
   position: fixed;
@@ -1136,7 +1136,7 @@
   padding: 10px 0;
   border-top: 1px solid var(--dt-hair);
   font-size: var(--kit-type-control);
-  animation: dt-in 360ms var(--dt-out) 80ms backwards;
+  animation: dt-in var(--kit-change) var(--dt-out) 80ms backwards;
 }
 .dt-fact dt {
   color: var(--dt-label);
@@ -1188,8 +1188,8 @@
   position: relative;
   display: grid;
   grid-template-rows: 1fr;
-  animation: dt-row-in 380ms var(--dt-out) calc(min(var(--dt-i, 0), 10) * var(--kit-stagger)) backwards;
-  transition: scale 220ms var(--dt-out);
+  animation: dt-row-in var(--kit-arrive) var(--dt-out) calc(min(var(--dt-i, 0), 10) * var(--kit-stagger)) backwards;
+  transition: scale var(--kit-quick) var(--dt-out);
 }
 /* Separators start where the words do. */
 .dt-li + .dt-li::before {
@@ -1376,7 +1376,7 @@
   white-space: nowrap;
   translate: -50% 0;
   pointer-events: none;
-  animation: dt-bar-in 260ms var(--dt-drawer) both;
+  animation: dt-bar-in var(--kit-change) var(--dt-drawer) both;
 }
 .dt-toast[data-state='closed'] {
   animation: dt-bar-out var(--kit-quick) ease-in forwards;
@@ -1415,7 +1415,7 @@
   left: 0;
   pointer-events: none;
   user-select: none;
-  animation: dt-roll-out 180ms var(--dt-leave) forwards;
+  animation: dt-roll-out var(--kit-fade) var(--dt-leave) forwards;
 }
 
 @media (pointer: coarse) {

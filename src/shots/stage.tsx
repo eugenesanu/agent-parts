@@ -6,7 +6,7 @@ import { PARTS } from '@/site/parts';
 
 import { Backdrop, type BackdropKind } from './backdrop';
 
-const FADE_MS = 280;
+const FADE_MS = 320;
 
 interface Setup {
   slug: string;
@@ -99,7 +99,7 @@ export function ShotStage() {
             // The same time and curve as the card's change of height, so top and bottom close in together.
             transition: [
               hidden ? `opacity ${FADE_MS}ms var(--kit-exit)` : null,
-              shift !== null ? 'transform 420ms var(--kit-drawer)' : null,
+              shift !== null ? 'transform var(--kit-arrive) var(--kit-drawer)' : null,
             ]
               .filter(Boolean)
               .join(', ') || 'none',

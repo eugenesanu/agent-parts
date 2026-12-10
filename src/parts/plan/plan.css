@@ -23,7 +23,7 @@
   color: var(--pl-text);
   font-size: var(--kit-type-row);
   text-align: left;
-  animation: pl-in 460ms var(--pl-out) backwards;
+  animation: pl-in var(--kit-arrive) var(--pl-out) backwards;
 }
 
 .pl-head {
@@ -54,8 +54,8 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   transition:
-    background-color 300ms ease,
-    color 300ms ease;
+    background-color var(--kit-change) ease,
+    color var(--kit-change) ease;
 }
 .pl-pill[data-tone='wait'] {
   color: var(--pl-text);
@@ -74,13 +74,13 @@
   display: inline-block;
   vertical-align: top;
   white-space: nowrap;
-  transition: width 340ms var(--pl-out);
+  transition: width var(--kit-change) var(--pl-out);
 }
 .pl-swap-now {
   display: inline-block;
 }
 .pl-swap-now[data-fresh='true'] {
-  animation: pl-in 340ms var(--pl-out) 60ms backwards;
+  animation: pl-in var(--kit-change) var(--pl-out) 60ms backwards;
 }
 .pl-swap-gone {
   position: absolute;
@@ -88,7 +88,7 @@
   left: 0;
   pointer-events: none;
   user-select: none;
-  animation: pl-out 170ms var(--pl-leave) forwards;
+  animation: pl-out var(--kit-fade) var(--pl-leave) forwards;
 }
 
 /* The steps ---------------------------------------------------------------- */
@@ -109,7 +109,7 @@
   min-width: 0;
   color: var(--pl-faint);
   line-height: var(--kit-line-row);
-  transition: color 300ms ease;
+  transition: color var(--kit-change) ease;
 }
 .pl-step[data-state='done'] .pl-step-text {
   color: var(--pl-soft);
@@ -142,8 +142,8 @@
   transform: scale(0.6);
   transition:
     opacity var(--kit-quick) ease,
-    transform 340ms var(--pl-out),
-    border-color 300ms ease;
+    transform var(--kit-change) var(--pl-out),
+    border-color var(--kit-change) ease;
 }
 .pl-mark-ring {
   box-sizing: border-box;
@@ -196,7 +196,7 @@
 }
 .pl-step[data-state='done'] .pl-mark-check path {
   stroke-dashoffset: 0;
-  transition: stroke-dashoffset 420ms var(--pl-out) 120ms;
+  transition: stroke-dashoffset var(--kit-arrive) var(--pl-out) 120ms;
 }
 
 /* Blocks that come and go: the room moves on a drawer curve, the words fade. */
@@ -220,7 +220,7 @@
 }
 .pl-fold[data-open='true'] > .pl-fold-in {
   opacity: 1;
-  transition: opacity var(--kit-change) var(--pl-out) 70ms;
+  transition: opacity var(--kit-change) var(--pl-out) var(--kit-room-wait);
 }
 /* What the person answered stays under its step. */
 .pl-note {
@@ -288,7 +288,7 @@
 /* A press is answered at once. */
 .pl-choice:active {
   --kit-press-time: 75ms;
-  transform: scale(0.985);
+  transform: var(--kit-press-row);
 }
 .pl-choice[data-on='true'] {
   background-color: var(--kit-sunk);
@@ -352,7 +352,7 @@
 }
 .pl-count[data-on='true'] {
   opacity: 1;
-  transition: opacity var(--kit-change) var(--pl-out) 70ms;
+  transition: opacity var(--kit-change) var(--pl-out) var(--kit-room-wait);
 }
 .pl-choice-check {
   position: absolute;
@@ -363,7 +363,7 @@
   height: 14px;
   color: var(--pl-text);
   opacity: 0;
-  transition: opacity 120ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .pl-choice .pl-choice-check path {
   stroke-width: 2.75;
@@ -373,7 +373,7 @@
 }
 .pl-choice[data-on='true'] .pl-choice-check path {
   stroke-dashoffset: 0;
-  transition: stroke-dashoffset 280ms var(--pl-drawer);
+  transition: stroke-dashoffset var(--kit-change) var(--pl-drawer);
 }
 
 /* Typing an answer of one's own. */
@@ -450,8 +450,8 @@
   opacity: 0;
   transform: translate(-50%, 3px);
   transition:
-    opacity 120ms ease,
-    transform 120ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 @media (hover: hover) and (pointer: fine) {
   .pl-send:hover::after {

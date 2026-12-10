@@ -30,7 +30,7 @@
   font-size: var(--kit-type-title);
   line-height: var(--kit-line-read);
   overflow-wrap: anywhere;
-  animation: std-rise 420ms var(--kit-quint) backwards;
+  animation: std-rise var(--kit-arrive) var(--kit-quint) backwards;
 }
 
 @keyframes std-rise {

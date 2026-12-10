@@ -2656,7 +2656,7 @@ export function Toaster({ label = 'Notifications', closeLabel = 'Close' }: Toast
 }
 
 /** How neighbours glide out of the way, and into a new order. */
-const SORT_GLIDE = { duration: 250, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' };
+const SORT_GLIDE = { duration: 200, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' };
 /** How far a press on a grip moves before it becomes a drag. */
 const SORT_FROM = 4;
 /** How near the edge of what it scrolls in a drag starts to scroll it, and how fast at most, a frame. */

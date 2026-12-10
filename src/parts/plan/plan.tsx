@@ -63,7 +63,7 @@ const WORDS = {
 };
 
 /** How long a picked row shows its check before the next question comes, and how long the old one takes to fade, in ms. */
-const DWELL = 300;
+const DWELL = 320;
 const FADE = 150;
 
 /** Swaps one piece of text for the next, and eases its box to the new width. */

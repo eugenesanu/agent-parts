@@ -29,7 +29,7 @@
   color: var(--cs-text);
   font-size: var(--kit-type-row);
   text-align: left;
-  animation: cs-in 460ms var(--cs-out) backwards;
+  animation: cs-in var(--kit-arrive) var(--cs-out) backwards;
   container-type: inline-size;
 }
 
@@ -68,7 +68,7 @@
   margin-top: 10px;
 }
 .cs-item {
-  animation: cs-in 420ms var(--cs-out) backwards;
+  animation: cs-in var(--kit-arrive) var(--cs-out) backwards;
 }
 .cs-item:nth-child(2) {
   animation-delay: 36ms;
@@ -111,7 +111,7 @@
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
   opacity: 0;
   pointer-events: none;
-  animation: cs-nudge 760ms ease calc(var(--cs-i) * 70ms) backwards;
+  animation: cs-nudge 760ms ease calc(var(--cs-i) * 2 * var(--kit-stagger)) backwards;
 }
 
 /* The tile: the tool's icon on a soft square. Grey until connected; white once it is. */
@@ -126,8 +126,8 @@
   background: var(--kit-tint);
   color: var(--cs-soft);
   transition:
-    color 300ms ease,
-    background-color 300ms ease;
+    color var(--kit-change) ease,
+    background-color var(--kit-change) ease;
 }
 .cs-tile svg {
   width: 18px;
@@ -213,7 +213,7 @@
   height: 14px;
   color: var(--cs-faint);
   transition:
-    transform 340ms var(--cs-out),
+    transform var(--kit-change) var(--cs-out),
     color var(--kit-hover) ease;
 }
 .cs-item[data-open='true'] .cs-chev {
@@ -250,7 +250,7 @@
   text-overflow: ellipsis;
 }
 .cs-line-now[data-fresh='true'] {
-  animation: cs-reveal 250ms ease-in-out backwards;
+  animation: cs-reveal var(--kit-quick) ease-in-out backwards;
 }
 .cs-line-gone {
   position: absolute;
@@ -259,7 +259,7 @@
   left: 0;
   pointer-events: none;
   user-select: none;
-  animation: cs-conceal 250ms ease-in-out forwards;
+  animation: cs-conceal var(--kit-quick) ease-in-out forwards;
 }
 .cs-row[data-status='connected'] .cs-line,
 .cs-row[data-status='failed'] .cs-line {
@@ -345,10 +345,10 @@
   transition:
     background-color var(--kit-hover) ease,
     background-image var(--kit-hover) ease,
-    box-shadow 260ms ease,
+    box-shadow var(--kit-change) ease,
     color var(--kit-hover) ease,
-    opacity 160ms ease,
-    padding 340ms var(--cs-out),
+    opacity var(--kit-fade) ease,
+    padding var(--kit-change) var(--cs-out),
     transform var(--kit-press-time) ease-out;
 }
 @media (hover: hover) {
@@ -388,13 +388,13 @@
 }
 .cs-words {
   display: inline-block;
-  transition: width 340ms var(--cs-out);
+  transition: width var(--kit-change) var(--cs-out);
 }
 .cs-words-now {
   display: inline-block;
 }
 .cs-words-now[data-fresh='true'] {
-  animation: cs-in 340ms var(--cs-out) 60ms backwards;
+  animation: cs-in var(--kit-change) var(--cs-out) 60ms backwards;
 }
 .cs-done {
   display: grid;
@@ -406,8 +406,8 @@
   opacity: 0;
   transform: scale(0.6);
   transition:
-    opacity 160ms ease,
-    transform 160ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
   pointer-events: none;
 }
 .cs-done svg,
@@ -429,17 +429,17 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity 300ms var(--cs-out) 140ms,
-    transform 360ms var(--cs-out) 140ms;
+    opacity var(--kit-change) var(--cs-out) 140ms,
+    transform var(--kit-change) var(--cs-out) 140ms;
 }
 .cs-done[data-on='true'] path,
 .cs-started-check path {
   stroke-dashoffset: 0;
-  transition: stroke-dashoffset 360ms var(--cs-out) 320ms;
+  transition: stroke-dashoffset var(--kit-change) var(--cs-out) 320ms;
 }
 .cs-started-check path {
   transition: none;
-  animation: cs-draw 360ms var(--cs-out) 200ms backwards;
+  animation: cs-draw var(--kit-change) var(--cs-out) 200ms backwards;
 }
 .cs-key:focus-visible,
 .cs-quiet:focus-visible,
@@ -477,8 +477,8 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity var(--kit-change) var(--cs-out) 70ms,
-    transform var(--kit-arrive) var(--cs-out) 70ms;
+    opacity var(--kit-change) var(--cs-out) var(--kit-room-wait),
+    transform var(--kit-arrive) var(--cs-out) var(--kit-room-wait);
 }
 .cs-main .cs-fold {
   width: 100%;
@@ -727,7 +727,7 @@
   pointer-events: none;
 }
 .cs-foot[data-continued='true'] .cs-started {
-  animation: cs-in 340ms var(--cs-out) 120ms backwards;
+  animation: cs-in var(--kit-change) var(--cs-out) 120ms backwards;
 }
 .cs-started-check {
   display: grid;
@@ -762,7 +762,7 @@
   left: 0;
   pointer-events: none;
   user-select: none;
-  animation: cs-roll-out 180ms var(--cs-leave) forwards;
+  animation: cs-roll-out var(--kit-fade) var(--cs-leave) forwards;
 }
 
 /* A phone, or any narrow card: a smaller tile, and a long line breaks rather than being cut. */

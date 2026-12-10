@@ -4,7 +4,7 @@
 .fc {
   max-width: 440px;
   line-height: var(--kit-line-row);
-  animation: fc-in 460ms var(--kit-quint) backwards;
+  animation: fc-in var(--kit-arrive) var(--kit-quint) backwards;
 }
 
 /* Head ------------------------------------------------------------------------- */
@@ -46,7 +46,7 @@
   margin-top: 2px;
   stroke: var(--kit-green);
   stroke-dasharray: 14;
-  animation: fc-draw 380ms var(--kit-quint) 160ms backwards;
+  animation: fc-draw var(--kit-arrive) var(--kit-quint) 160ms backwards;
 }
 .fc-swap {
   animation: fc-tick var(--kit-change) var(--kit-quint) both;
@@ -84,7 +84,8 @@
 .fc-field,
 .fc-actions {
   min-width: 0;
-  animation: fc-in 380ms var(--kit-quint) calc(140ms + min(var(--fc-i, 0), 10) * 60ms) backwards;
+  animation: fc-in var(--kit-arrive) var(--kit-quint) calc(140ms + min(var(--fc-i, 0), 10) * 2 * var(--kit-stagger))
+    backwards;
 }
 .fc-field[data-wide='true'] {
   grid-column: 1 / -1;
@@ -149,7 +150,7 @@
   left: 0;
   pointer-events: none;
   user-select: none;
-  animation: fc-roll-out 180ms var(--kit-exit) forwards;
+  animation: fc-roll-out var(--kit-fade) var(--kit-exit) forwards;
 }
 
 /* Options to pick any of. */
@@ -231,8 +232,8 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity var(--kit-change) var(--kit-quint) 70ms,
-    transform var(--kit-arrive) var(--kit-quint) 70ms;
+    opacity var(--kit-change) var(--kit-quint) var(--kit-room-wait),
+    transform var(--kit-arrive) var(--kit-quint) var(--kit-room-wait);
 }
 /* The form and the answers trade places at one pace, so the card's height only ever moves one way. The keys' and
    fields' shadows and focus rings get room inside the clip. */

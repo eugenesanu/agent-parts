@@ -21,7 +21,7 @@
   font-size: var(--kit-type-row);
   text-align: left;
   container-type: inline-size;
-  animation: nr-in 460ms var(--nr-out) backwards;
+  animation: nr-in var(--kit-arrive) var(--nr-out) backwards;
 }
 
 .nr-head {
@@ -56,8 +56,8 @@
   line-height: 24px;
   white-space: nowrap;
   transition:
-    background-color 300ms ease,
-    color 300ms ease;
+    background-color var(--kit-change) ease,
+    color var(--kit-change) ease;
 }
 .nr-pill[data-tone='done'] {
   background: color-mix(in srgb, var(--nr-green) 13%, transparent);
@@ -149,7 +149,7 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-dasharray: 14;
-  animation: nr-draw 360ms var(--nr-out) 120ms both;
+  animation: nr-draw var(--kit-change) var(--nr-out) 120ms both;
 }
 .nr-swap {
   display: block;
@@ -186,8 +186,8 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity var(--kit-change) var(--nr-out) 70ms,
-    transform var(--kit-arrive) var(--nr-out) 70ms;
+    opacity var(--kit-change) var(--nr-out) var(--kit-room-wait),
+    transform var(--kit-arrive) var(--nr-out) var(--kit-room-wait);
 }
 
 .nr-line {

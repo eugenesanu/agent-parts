@@ -258,13 +258,13 @@ type Words = typeof WORDS;
 const PHONE_BELOW = 600;
 const LEAVE_MS = 320;
 const BAR_EXIT_MS = 200;
-const PANEL_EXIT_MS = 220;
+const PANEL_EXIT_MS = 200;
 const MENU_EXIT_MS = 150;
 const TOAST_MS = 1800;
 const DRAG_FROM = 4;
 const EDGE = 48;
 const MIN_COUNTED = 4;
-const GLIDE = { duration: 250, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' };
+const GLIDE = { duration: 200, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' };
 
 /* Three blurs stacked under the bar, each stronger and each fading out lower, so the blur builds up evenly from
    the top of the band to its foot. One blur behind a fading mask leaves a hard line where it reaches full strength. */

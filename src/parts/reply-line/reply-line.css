@@ -83,7 +83,7 @@
   gap: 16px;
 }
 .rl-turn[data-arrive='true'] {
-  animation: rl-rise 420ms var(--rl-out) backwards;
+  animation: rl-rise var(--kit-arrive) var(--rl-out) backwards;
 }
 
 .rl-bubble {
@@ -182,11 +182,11 @@
 /* Replied to: the picked grey settles to the quieter wash, and stays while the quote is in the box. */
 .rl-mark[data-kind='wash'] {
   background-color: var(--rl-wash);
-  animation: rl-settle 420ms ease backwards;
+  animation: rl-settle var(--kit-arrive) ease backwards;
 }
 /* The quote was sent or taken out: the wash goes. */
 .rl-mark[data-kind='fade'] {
-  animation: rl-unwash 360ms ease forwards;
+  animation: rl-unwash var(--kit-change) ease forwards;
 }
 /* Shown again from the message: the wash comes up, holds 600ms, and goes. */
 .rl-mark[data-kind='flash'] {
@@ -226,7 +226,7 @@
   z-index: 6;
 }
 .rl-spot[data-glide='true'] {
-  transition: transform 260ms var(--rl-out);
+  transition: transform var(--kit-change) var(--rl-out);
 }
 
 .rl-key {
@@ -332,8 +332,8 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity var(--kit-change) var(--rl-out) 70ms,
-    transform var(--kit-arrive) var(--rl-out) 70ms;
+    opacity var(--kit-change) var(--rl-out) var(--kit-room-wait),
+    transform var(--kit-arrive) var(--rl-out) var(--kit-room-wait);
 }
 
 .rl-chip {
@@ -499,8 +499,8 @@
   opacity: 0;
   transform: translateY(3px);
   transition:
-    opacity 120ms ease,
-    transform 120ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .rl-x::after {
   top: 50%;

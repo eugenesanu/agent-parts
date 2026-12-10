@@ -110,7 +110,7 @@ interface Spot {
 }
 
 /** How long the box of a swapped text holds a set width, in ms: the time it takes to ease to the new one. */
-const FIT_MS = 420;
+const FIT_MS = 320;
 /**
  * A row lights once the pointer slows down on it: checked every CHECK_MS, it has moved less than SLOW_PX.
  * Rows crossed on the way somewhere else neither blink nor move the light.
@@ -120,8 +120,8 @@ const SLOW_PX = 6;
 /** How long the pointer may be off the grid before the light goes out, in ms. A pointer that is back sooner keeps it. */
 const GONE_MS = 140;
 /** Sent: how long the grid takes to fade, and how long the card takes to ease to its new height, in ms. */
-const LEAVE_MS = 180;
-const SETTLE_MS = 460;
+const LEAVE_MS = 140;
+const SETTLE_MS = 440;
 
 /**
  * Swaps one text for another kind of text: the old one leaves upward as the new one rises in,

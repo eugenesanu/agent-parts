@@ -32,7 +32,7 @@
   font-size: var(--kit-type-title);
   line-height: var(--kit-line-read);
   white-space: pre-wrap;
-  animation: ttd-rise 420ms var(--kit-quint) backwards;
+  animation: ttd-rise var(--kit-arrive) var(--kit-quint) backwards;
 }
 
 /* The agent's words are typed, with no caret. The words still to come are there unseen and hold their room. */

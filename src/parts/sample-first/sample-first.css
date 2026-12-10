@@ -26,7 +26,7 @@
   font-size: var(--kit-type-row);
   text-align: left;
   container-type: inline-size;
-  animation: sb-in 460ms var(--sb-out) backwards;
+  animation: sb-in var(--kit-arrive) var(--sb-out) backwards;
 }
 
 .sb-head {
@@ -54,8 +54,8 @@
   line-height: 24px;
   white-space: nowrap;
   transition:
-    background-color 300ms ease,
-    color 300ms ease;
+    background-color var(--kit-change) ease,
+    color var(--kit-change) ease;
 }
 .sb-pill[data-tone='done'] {
   background: color-mix(in srgb, var(--sb-green) 13%, transparent);
@@ -104,7 +104,7 @@
   height: 8px;
   border-radius: 2.5px;
   background: rgba(255, 255, 255, 0.1);
-  transition: background-color 300ms ease;
+  transition: background-color var(--kit-change) ease;
 }
 .sb-cell[data-done='true'] {
   background: var(--sb-text);
@@ -127,7 +127,7 @@
   background: var(--sb-text);
   transform: scaleX(var(--sb-share, 0));
   transform-origin: left center;
-  transition: transform 240ms linear;
+  transition: transform var(--kit-quick) linear;
 }
 
 /* The sample, one row each: a press marks it wrong, another press takes that back ---------------------------- */
@@ -160,7 +160,7 @@
   transition:
     background-color var(--kit-hover) ease,
     transform var(--kit-press-time) ease-out;
-  animation: sb-in 380ms var(--sb-out) calc(min(var(--sb-i, 0), 10) * var(--kit-stagger)) backwards;
+  animation: sb-in var(--kit-arrive) var(--sb-out) calc(min(var(--sb-i, 0), 10) * var(--kit-stagger)) backwards;
 }
 .sb-row:disabled {
   cursor: default;
@@ -211,7 +211,7 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-dasharray: 14;
-  animation: sb-draw 360ms var(--sb-out) both;
+  animation: sb-draw var(--kit-change) var(--sb-out) both;
 }
 .sb-check-done {
   stroke: var(--sb-green);
@@ -268,8 +268,8 @@
   opacity: 0;
   transform: translateY(3px);
   transition:
-    opacity 120ms ease,
-    transform 120ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 @media (hover: hover) and (pointer: fine) {
   .sb-row:not(:disabled):hover::after {
@@ -297,7 +297,7 @@
   color: var(--sb-soft);
   font-size: var(--kit-type-detail);
   line-height: var(--kit-line-detail);
-  transition: background-color 300ms ease;
+  transition: background-color var(--kit-change) ease;
 }
 /* Something was marked wrong: the rest must not run as it is. */
 .sb-line[data-tone='ask'] {
@@ -361,8 +361,8 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity var(--kit-change) var(--sb-out) 70ms,
-    transform var(--kit-arrive) var(--sb-out) 70ms;
+    opacity var(--kit-change) var(--sb-out) var(--kit-room-wait),
+    transform var(--kit-arrive) var(--sb-out) var(--kit-room-wait);
 }
 /* The tip of the first row stands over the list, so the list's fold keeps that much room clear above it. */
 .sb-fold-rows {

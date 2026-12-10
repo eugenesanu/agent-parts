@@ -32,12 +32,12 @@
   text-align: left;
   /* The layout answers the card's own width, not the window's. */
   container-type: inline-size;
-  animation: fl-in 460ms var(--fl-out) backwards;
+  animation: fl-in var(--kit-arrive) var(--fl-out) backwards;
 }
 
 /* The card fills top-down, its keys last. */
 .fl-fill {
-  animation: fl-in 380ms var(--fl-out) calc(var(--fl-i, 0) * 70ms + 80ms) backwards;
+  animation: fl-in var(--kit-arrive) var(--fl-out) calc(var(--fl-i, 0) * 2 * var(--kit-stagger) + 80ms) backwards;
 }
 
 /* Head: the file's mark, its name, and what it is ------------------------------------------------------------------ */
@@ -124,12 +124,12 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity var(--kit-change) var(--fl-out) 70ms,
-    transform var(--kit-arrive) var(--fl-out) 70ms;
+    opacity var(--kit-change) var(--fl-out) var(--kit-room-wait),
+    transform var(--kit-arrive) var(--fl-out) var(--kit-room-wait);
 }
 /* Once the file is made, the keys rise in after the preview. */
 .fl-fold[data-open='true'] .fl-keys {
-  animation: fl-tick 340ms var(--fl-out) 180ms backwards;
+  animation: fl-tick var(--kit-change) var(--fl-out) 180ms backwards;
 }
 
 /* The preview ------------------------------------------------------------------------------------------------------- */
@@ -178,8 +178,8 @@
     0 2px 6px -3px rgba(0, 0, 0, 0.45);
   transform: translateX(var(--fl-x, 0));
   transition:
-    transform 340ms var(--fl-out),
-    width 340ms var(--fl-out);
+    transform var(--kit-change) var(--fl-out),
+    width var(--kit-change) var(--fl-out);
 }
 .fl-tabs[data-measured='false']::before {
   opacity: 0;
@@ -268,16 +268,16 @@
   transform: scale(0.8);
   pointer-events: none;
   transition:
-    opacity 160ms ease,
-    transform 160ms ease,
-    visibility 0s 160ms;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease,
+    visibility 0s var(--kit-fade);
 }
 .fl-icon[data-gone='false'] {
   transition:
     background-color var(--kit-hover) ease,
     color var(--kit-hover) ease,
     opacity var(--kit-quick) ease,
-    transform 240ms var(--fl-out),
+    transform var(--kit-quick) var(--fl-out),
     visibility 0s;
 }
 .fl-icon:focus-visible {
@@ -307,8 +307,8 @@
   opacity: 0;
   transform: translate(3px, -50%);
   transition:
-    opacity 120ms ease,
-    transform 120ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 @media (hover: hover) and (pointer: fine) {
   .fl-icon:hover {
@@ -419,7 +419,7 @@
 }
 .fl-more-rows[data-open='true'] {
   opacity: 1;
-  transition: opacity var(--kit-change) var(--fl-out) 70ms;
+  transition: opacity var(--kit-change) var(--fl-out) var(--kit-room-wait);
 }
 
 /* Stopped -------------------------------------------------------------------------------------------------------- */
@@ -542,7 +542,7 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-dasharray: 14;
-  animation: fl-draw 360ms var(--fl-out) 80ms both;
+  animation: fl-draw var(--kit-change) var(--fl-out) 80ms both;
 }
 
 /* A count inside words: only the digit that changes rolls. */
@@ -568,7 +568,7 @@
   left: 0;
   pointer-events: none;
   user-select: none;
-  animation: fl-roll-out 180ms var(--fl-leave) forwards;
+  animation: fl-roll-out var(--kit-fade) var(--fl-leave) forwards;
 }
 
 .fl-sr {

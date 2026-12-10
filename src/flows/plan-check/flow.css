@@ -70,7 +70,7 @@
   --pc-ground: #141414;
   --pc-red: var(--kit-red);
   --pc-amber: var(--kit-amber);
-  --pc-mono: var(--font-mono), ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace;
+  --pc-mono: var(--font-mono), var(--kit-mono);
 
   container-type: inline-size;
   display: flex;
@@ -318,8 +318,8 @@
   padding: 18px 16px 16px;
   background: linear-gradient(180deg, rgba(20, 20, 20, 0), var(--pc-ground) 18px);
   transition:
-    opacity 360ms var(--kit-quint),
-    transform 420ms var(--kit-quint);
+    opacity var(--kit-change) var(--kit-quint),
+    transform var(--kit-arrive) var(--kit-quint);
 }
 /* While the agent still checks, there is nothing to send yet. */
 .pc-side[data-checking] .pc-list .cr-keys {
@@ -347,7 +347,7 @@
   border-radius: 50%;
   background: var(--kit-tint);
   color: var(--pc-soft);
-  animation: pc-rise 360ms var(--kit-quint) both;
+  animation: pc-rise var(--kit-change) var(--kit-quint) both;
 }
 .pc-empty-icon svg {
   width: 20px;
@@ -361,7 +361,7 @@
   line-height: var(--kit-line-row);
   text-overflow: ellipsis;
   white-space: nowrap;
-  animation: pc-rise 360ms var(--kit-quint) 60ms both;
+  animation: pc-rise var(--kit-change) var(--kit-quint) 60ms both;
 }
 .pc-empty-link {
   margin: 4px 0 0;
@@ -379,7 +379,7 @@
   transition:
     color var(--kit-hover) ease,
     text-decoration-color var(--kit-hover) ease;
-  animation: pc-rise 360ms var(--kit-quint) 120ms both;
+  animation: pc-rise var(--kit-change) var(--kit-quint) 120ms both;
 }
 @media (hover: hover) {
   .pc-empty-link:hover {
@@ -399,7 +399,7 @@
   padding: 6px 14px;
   border-radius: var(--kit-radius-key);
   background: rgba(255, 255, 255, 0.04);
-  animation: pc-rise 360ms var(--kit-quint) both;
+  animation: pc-rise var(--kit-change) var(--kit-quint) both;
 }
 .pc-fact {
   display: grid;
@@ -443,7 +443,7 @@
   transition:
     background-color var(--kit-hover) ease,
     transform var(--kit-press-time) ease-out;
-  animation: pc-rise 360ms var(--kit-quint) both;
+  animation: pc-rise var(--kit-change) var(--kit-quint) both;
 }
 .pc-sheets li:nth-child(2) .pc-sheet-row {
   animation-delay: 36ms;
@@ -542,7 +542,7 @@
   transition:
     transform 720ms var(--kit-drawer),
     --pc-s 720ms var(--kit-drawer);
-  animation: pc-fade 420ms var(--kit-quint) both;
+  animation: pc-fade var(--kit-arrive) var(--kit-quint) both;
 }
 .pc-room[data-instant] .pc-sheet {
   transition: none;
@@ -555,7 +555,7 @@
 
 /* The drawing's own lines and words. */
 .pc-paper {
-  fill: #1b1b1b;
+  fill: var(--kit-surface);
 }
 .pc-frame {
   fill: none;
@@ -563,7 +563,7 @@
   stroke-width: 1;
 }
 .pc-art {
-  animation: pc-fade 380ms var(--kit-quint) both;
+  animation: pc-fade var(--kit-arrive) var(--kit-quint) both;
 }
 .pc-art text {
   font-family: var(--pc-mono, ui-monospace, monospace);
@@ -733,15 +733,15 @@
     0 0 0 calc(1.5px / var(--pc-s)) var(--pc-tone),
     0 0 0 4000px rgba(10, 10, 10, var(--pc-dim));
   opacity: 0;
-  animation: pc-fade 260ms ease backwards;
+  animation: pc-fade var(--kit-change) ease backwards;
   transition:
-    left 460ms var(--kit-drawer),
-    top 460ms var(--kit-drawer),
-    width 460ms var(--kit-drawer),
-    height 460ms var(--kit-drawer),
-    opacity 240ms ease,
-    box-shadow 260ms ease,
-    background-color 260ms ease;
+    left var(--kit-arrive) var(--kit-drawer),
+    top var(--kit-arrive) var(--kit-drawer),
+    width var(--kit-arrive) var(--kit-drawer),
+    height var(--kit-arrive) var(--kit-drawer),
+    opacity var(--kit-quick) ease,
+    box-shadow var(--kit-change) ease,
+    background-color var(--kit-change) ease;
 }
 .pc-spot[data-on='true'] {
   opacity: 1;
@@ -784,11 +784,11 @@
   transform: scale(calc(1 / var(--pc-s)));
   -webkit-tap-highlight-color: transparent;
   transition:
-    box-shadow 220ms ease,
-    color 220ms ease,
-    background-color 220ms ease,
-    scale 160ms var(--kit-quint);
-  animation: pc-pin-in 420ms var(--kit-quint) both;
+    box-shadow var(--kit-quick) ease,
+    color var(--kit-quick) ease,
+    background-color var(--kit-quick) ease,
+    scale var(--kit-fade) var(--kit-quint);
+  animation: pc-pin-in var(--kit-arrive) var(--kit-quint) both;
 }
 .pc-pin svg {
   width: 15px;
@@ -859,8 +859,8 @@
   opacity: 0;
   transform: translate(-50%, 3px);
   transition:
-    opacity 120ms ease,
-    transform 120ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 @media (hover: hover) and (pointer: fine) {
   .pc-pin:hover::after,
@@ -906,13 +906,13 @@
 .pc-measure .pc-measure-end {
   stroke-dasharray: none;
   stroke-dashoffset: 0;
-  animation: pc-fade 300ms ease 320ms both;
+  animation: pc-fade var(--kit-change) ease 320ms both;
 }
 /* A size the agent looked for and did not find: the line is dashed and simply fades in. */
 .pc-measure[data-missing] path:first-child {
   stroke-dasharray: 0.07 0.06;
   stroke-dashoffset: 0;
-  animation: pc-fade 360ms ease 320ms both;
+  animation: pc-fade var(--kit-change) ease 320ms both;
 }
 .pc-measure-label {
   --pc-tone: rgba(255, 255, 255, 0.82);
@@ -931,7 +931,7 @@
   pointer-events: none;
   transform: scale(calc(1 / var(--pc-s))) translate(14px, -50%);
   transform-origin: 0 0;
-  animation: pc-label-in 380ms var(--kit-quint) 520ms both;
+  animation: pc-label-in var(--kit-arrive) var(--kit-quint) 520ms both;
 }
 .pc-measure-label[data-side='below'] {
   transform: scale(calc(1 / var(--pc-s))) translate(-50%, 12px);
@@ -973,7 +973,7 @@
 }
 .pc-where > span {
   display: inline-block;
-  animation: pc-rise 280ms var(--kit-quint) backwards;
+  animation: pc-rise var(--kit-change) var(--kit-quint) backwards;
 }
 .pc-where b {
   margin-right: 7px;

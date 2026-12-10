@@ -171,7 +171,7 @@ const SKIP_MS = 520;
 const PICK_MS = 820;
 const READ_MS = 900;
 /** How long the old step takes to leave the right side. */
-const LEAVE_MS = 180;
+const LEAVE_MS = 140;
 /** The hand-over: finding who is online, working meanwhile, the person joining and writing, and the line after. */
 const FIND_MS = 900;
 const WORK_MS = 1700;

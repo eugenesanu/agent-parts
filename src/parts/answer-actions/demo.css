@@ -17,7 +17,7 @@
   color: var(--kit-text);
   font-size: var(--kit-type-title);
   line-height: var(--kit-line-read);
-  animation: aad-rise 420ms var(--kit-quint) backwards;
+  animation: aad-rise var(--kit-arrive) var(--kit-quint) backwards;
 }
 
 .aad-body {

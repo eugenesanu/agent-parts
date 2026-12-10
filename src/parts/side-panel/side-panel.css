@@ -70,7 +70,7 @@
   visibility: hidden;
   transition:
     transform var(--kit-change) var(--pn-drawer),
-    visibility 0s 320ms;
+    visibility 0s var(--kit-change);
 }
 .pn[data-open='true'] .pn-panel {
   transform: none;
@@ -165,8 +165,8 @@
   opacity: 0;
   transform: translate(var(--pn-tip-x, -50%), -3px);
   transition:
-    opacity 120ms ease,
-    transform 120ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 /* The last button's name hangs from its right edge, a back arrow's from its left, so neither runs past the panel. */
 .pn-icon[data-act='close']::after {
@@ -213,7 +213,7 @@
   grid-area: 1 / 1;
   transition:
     opacity var(--kit-quick) var(--pn-drawer),
-    transform 250ms var(--pn-drawer);
+    transform var(--kit-quick) var(--pn-drawer);
 }
 .pn-glyph[data-on='false'] {
   opacity: 0;
@@ -254,7 +254,7 @@
   left: 0;
   pointer-events: none;
   user-select: none;
-  animation: pn-roll-out 180ms var(--pn-leave) forwards;
+  animation: pn-roll-out var(--kit-fade) var(--pn-leave) forwards;
 }
 
 /* The text -------------------------------------------------------------------- */
@@ -434,7 +434,7 @@
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
     transform var(--kit-press-time) ease-out;
-  animation: pn-in 380ms var(--pn-out) backwards;
+  animation: pn-in var(--kit-arrive) var(--pn-out) backwards;
 }
 /* The card whose version the panel shows: picked, so the chat and the panel point at the same version. */
 .pn-card[data-open='true'] {
@@ -521,8 +521,8 @@
   opacity: 0;
   transform: translateY(3px);
   transition:
-    opacity 120ms ease,
-    transform 120ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .pn-card[data-tip]:focus-visible::after {
   opacity: 1;

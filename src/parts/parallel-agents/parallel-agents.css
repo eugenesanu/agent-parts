@@ -27,8 +27,8 @@
   font-size: var(--kit-type-row);
   text-align: left;
   container-type: inline-size;
-  animation: pa-in 460ms var(--pa-out) backwards;
-  transition: box-shadow 300ms ease;
+  animation: pa-in var(--kit-arrive) var(--pa-out) backwards;
+  transition: box-shadow var(--kit-change) ease;
 }
 .pa[data-under='true'] {
   box-shadow:
@@ -44,7 +44,7 @@
     0 0 0 1px rgba(255, 255, 255, 0.06),
     inset 0 1px 0 rgba(255, 255, 255, 0.04),
     0 10px 20px -16px rgba(0, 0, 0, 0);
-  transition: box-shadow 300ms ease;
+  transition: box-shadow var(--kit-change) ease;
 }
 .pa[data-under='true'] > .pa-card {
   box-shadow:
@@ -80,8 +80,8 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   transition:
-    background-color 300ms ease,
-    color 300ms ease;
+    background-color var(--kit-change) ease,
+    color var(--kit-change) ease;
 }
 .pa-pill[data-tone='done'] {
   background: color-mix(in srgb, var(--pa-green) 13%, transparent);
@@ -124,7 +124,7 @@
 }
 .pa-tree[data-open='false'] + .pa-join::before {
   opacity: 0;
-  transition-duration: 100ms;
+  transition-duration: var(--kit-fade);
 }
 .pa-join[data-tone='done'] {
   color: var(--pa-text);
@@ -168,7 +168,7 @@ button.pa-join:focus-visible {
   stroke-width: 1.7;
   stroke-linecap: round;
   stroke-linejoin: round;
-  transition: transform 240ms var(--pa-out);
+  transition: transform var(--kit-change) var(--pa-out);
 }
 [aria-expanded='true'] > .pa-chevron,
 [aria-expanded='true'] > .pa-more > .pa-chevron {
@@ -226,7 +226,7 @@ button.pa-join:focus-visible {
   margin: 0 -6px;
   padding: 0 6px;
   overflow: hidden;
-  transition: opacity var(--kit-change) var(--pa-out) 70ms;
+  transition: opacity var(--kit-change) var(--pa-out) var(--kit-room-wait);
 }
 .pa-tree[data-open='false'] > .pa-tree-in {
   opacity: 0;
@@ -258,7 +258,7 @@ button.pa-join:focus-visible {
 .pa-worker {
   position: relative;
   padding-left: 24px;
-  animation: pa-in 420ms var(--pa-out) calc(60ms + var(--pa-i, 0) * 40ms) backwards;
+  animation: pa-in var(--kit-arrive) var(--pa-out) calc(60ms + var(--pa-i, 0) * var(--kit-stagger)) backwards;
 }
 /* The branch: down the trunk, then round a corner into the agent's mark. */
 .pa-worker::before {
@@ -364,7 +364,7 @@ button.pa-join:focus-visible {
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-dasharray: 14;
-  animation: pa-draw 360ms var(--pa-out) 80ms both;
+  animation: pa-draw var(--kit-change) var(--pa-out) 80ms both;
 }
 .pa-check-done {
   stroke: var(--pa-green);
@@ -412,8 +412,8 @@ button.pa-join:focus-visible {
   opacity: 1;
   transform: none;
   transition:
-    opacity var(--kit-change) var(--pa-out) 70ms,
-    transform var(--kit-arrive) var(--pa-out) 70ms;
+    opacity var(--kit-change) var(--pa-out) var(--kit-room-wait),
+    transform var(--kit-arrive) var(--pa-out) var(--kit-room-wait);
 }
 .pa-ask {
   margin: 2px 0 10px;
@@ -572,7 +572,7 @@ button.pa-join:focus-visible {
 }
 .pa-left-fold[data-open='true'] > .pa-left {
   opacity: 1;
-  transition: opacity var(--kit-change) var(--pa-out) 70ms;
+  transition: opacity var(--kit-change) var(--pa-out) var(--kit-room-wait);
 }
 .pa-left-row {
   display: flex;

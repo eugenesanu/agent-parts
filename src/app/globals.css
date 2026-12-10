@@ -121,21 +121,22 @@ body {
 }
 .site-seg[data-ready='true'] .site-seg-pill {
   transition:
-    transform 340ms var(--kit-quint),
-    width 340ms var(--kit-quint);
+    transform var(--kit-change) var(--kit-quint),
+    width var(--kit-change) var(--kit-quint);
 }
 .site-seg-item:focus-visible {
   outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 .site-seg-item:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-chip);
 }
 .site-seg-item {
   transition:
     color var(--kit-hover) ease,
     background-color var(--kit-hover) ease,
-    transform 160ms var(--kit-quint);
+    transform var(--kit-press-time) ease-out;
 }
 /* A tab that is not on lights up a little under the pointer, so it reads as something to press. */
 @media (hover: hover) {
@@ -322,7 +323,7 @@ body {
   height: 20px;
   margin-right: -2px;
   padding: 0 5px;
-  border-radius: 5px;
+  border-radius: var(--kit-radius-tag);
   background: var(--kit-tint);
   color: rgba(255, 255, 255, 0.7);
   font: inherit;
@@ -552,8 +553,8 @@ body {
   background: var(--kit-key);
   pointer-events: none;
   transition:
-    transform 180ms var(--kit-select),
-    height 180ms var(--kit-select);
+    transform var(--kit-fade) var(--kit-select),
+    height var(--kit-fade) var(--kit-select);
 }
 .site-find-glow[data-jump='true'] {
   transition: none;
@@ -606,7 +607,7 @@ body {
   place-items: center;
   width: 24px;
   height: 24px;
-  border-radius: 7px;
+  border-radius: var(--kit-radius-pill);
   background-color: var(--kit-chip);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0));
   box-shadow:
@@ -673,7 +674,7 @@ body {
   align-items: center;
   gap: 8px;
   padding: 16px 0 0 4px;
-  animation: site-find-rise 220ms var(--kit-quint);
+  animation: site-find-rise var(--kit-quick) var(--kit-quint);
 }
 @keyframes site-find-fade {
   from {
@@ -730,7 +731,7 @@ body {
   height: 20px;
   margin-right: 6px;
   padding: 0 5px;
-  border-radius: 5px;
+  border-radius: var(--kit-radius-tag);
   background: var(--kit-key);
   color: rgba(255, 255, 255, 0.78);
   font: inherit;
@@ -783,16 +784,16 @@ body {
     inset 0 1px 0 rgba(255, 255, 255, 0.04),
     0 25px 50px -12px rgba(0, 0, 0, 0.7);
   animation:
-    site-panel-show 400ms var(--kit-drawer),
-    site-panel-fade 360ms ease-out;
+    site-panel-show var(--kit-arrive) var(--kit-drawer),
+    site-panel-fade var(--kit-change) ease-out;
 }
 .site-panel[data-leaving='true'] .site-panel-box {
-  animation: site-panel-hide 250ms ease-in forwards;
+  animation: site-panel-hide var(--kit-quick) ease-in forwards;
 }
 .site-panel-head {
   flex-shrink: 0;
   padding: 16px 56px 16px 24px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid var(--kit-hair);
 }
 .site-panel-body {
   flex: 1;
@@ -815,7 +816,7 @@ body {
   transition:
     background-color var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    transform 160ms var(--kit-quint);
+    transform var(--kit-press-time) ease-out;
 }
 .site-panel-close svg {
   width: 16px;
@@ -828,6 +829,7 @@ body {
   }
 }
 .site-panel-close:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-icon);
 }
 .site-panel-close:focus-visible {
@@ -904,7 +906,7 @@ body {
   animation: site-dim-show var(--kit-quick) ease;
 }
 .site-film[data-leaving='true']::backdrop {
-  animation: site-dim-hide 180ms ease forwards;
+  animation: site-dim-hide var(--kit-fade) ease forwards;
 }
 /* The page behind stands still while the film is open. Its scrollbar keeps its room, so nothing shifts. */
 html:has(.site-film[open]) {
@@ -920,13 +922,13 @@ html:has(.site-film[open]) {
   animation: site-film-show var(--kit-change) var(--kit-quint);
 }
 .site-film[data-leaving='true'] .site-film-box {
-  animation: site-film-hide 180ms ease-in forwards;
+  animation: site-film-hide var(--kit-fade) ease-in forwards;
 }
 .site-film-video {
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: 16px;
+  border-radius: var(--kit-radius-panel);
   background: #0d0d0d;
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.07),
@@ -978,7 +980,7 @@ html:has(.site-film[open]) {
 }
 
 .code-block {
-  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono), var(--kit-mono);
   font-size: var(--kit-type-note);
   line-height: 1.65;
   color: rgba(227, 227, 227, 0.86);

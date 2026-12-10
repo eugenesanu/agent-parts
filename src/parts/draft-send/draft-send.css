@@ -28,12 +28,12 @@
   text-align: left;
   /* The layout answers the card's own width, not the window's. */
   container-type: inline-size;
-  animation: ds-in 460ms var(--ds-out) backwards;
+  animation: ds-in var(--kit-arrive) var(--ds-out) backwards;
 }
 
 /* The card fills top-down, its keys last. */
 .ds-fill {
-  animation: ds-in 380ms var(--ds-out) calc(var(--ds-i, 0) * 70ms + 80ms) backwards;
+  animation: ds-in var(--kit-arrive) var(--ds-out) calc(var(--ds-i, 0) * 2 * var(--kit-stagger) + 80ms) backwards;
 }
 
 /* To and Subject ------------------------------------------------------------------- */
@@ -160,7 +160,7 @@
 .ds-ghost {
   pointer-events: none;
   user-select: none;
-  animation: ds-fade 170ms var(--ds-leave) forwards;
+  animation: ds-fade var(--kit-fade) var(--ds-leave) forwards;
 }
 .ds-field {
   display: block;
@@ -283,7 +283,7 @@
   align-items: center;
   margin-right: -6px;
   margin-left: auto;
-  animation: ds-in 380ms var(--ds-out) backwards;
+  animation: ds-in var(--kit-arrive) var(--ds-out) backwards;
 }
 .ds-count {
   padding: 0 4px;
@@ -308,7 +308,7 @@
   left: 0;
   pointer-events: none;
   user-select: none;
-  animation: ds-roll-out 180ms var(--ds-leave) forwards;
+  animation: ds-roll-out var(--kit-fade) var(--ds-leave) forwards;
 }
 
 /* An icon button and its name: after a 400ms rest under a mouse, at once from the keyboard, never under a finger. */
@@ -357,8 +357,8 @@
   opacity: 0;
   transform: translate(var(--ds-tip-x, -50%), 3px);
   transition:
-    opacity 120ms ease,
-    transform 120ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 /* The last button's name hangs from its right edge, so it never runs past the card. */
 .ds-icon[data-step='1']::after {
@@ -405,7 +405,7 @@
   border-radius: 1px;
   background: var(--kit-key);
   opacity: 0;
-  transition: opacity 300ms ease;
+  transition: opacity var(--kit-change) ease;
 }
 .ds-clock[data-on='true'] {
   opacity: 1;
@@ -417,7 +417,7 @@
   background: rgba(255, 255, 255, 0.55);
   transform: scaleX(var(--ds-left, 1));
   transform-origin: left center;
-  transition: transform 120ms linear;
+  transition: transform var(--kit-fade) linear;
 }
 
 .ds-foot {
@@ -471,7 +471,7 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-dasharray: 14;
-  animation: ds-draw 360ms var(--ds-out) 120ms both;
+  animation: ds-draw var(--kit-change) var(--ds-out) 120ms both;
 }
 
 /* A raised key: a hint of depth, never a heavy shadow. */
@@ -574,8 +574,8 @@
 }
 .ds-face svg {
   transition:
-    opacity 250ms var(--ds-drawer),
-    transform 250ms var(--ds-drawer);
+    opacity var(--kit-quick) var(--ds-drawer),
+    transform var(--kit-quick) var(--ds-drawer);
 }
 .ds-face[data-on='false'] {
   opacity: 0;
@@ -632,8 +632,8 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity var(--kit-change) var(--ds-out) 70ms,
-    transform var(--kit-arrive) var(--ds-out) 70ms;
+    opacity var(--kit-change) var(--ds-out) var(--kit-room-wait),
+    transform var(--kit-arrive) var(--ds-out) var(--kit-room-wait);
 }
 /* The words' box hangs 12px past the column: a fold that holds it keeps that room inside its clip too. */
 .ds-fold-in[data-wide='true'] {

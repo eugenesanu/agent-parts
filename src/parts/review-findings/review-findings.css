@@ -24,7 +24,7 @@
   color: var(--rf-text);
   font-size: var(--kit-type-row);
   text-align: left;
-  animation: rf-in 460ms var(--rf-out) backwards;
+  animation: rf-in var(--kit-arrive) var(--rf-out) backwards;
 }
 
 .rf-head {
@@ -61,7 +61,7 @@
   text-align: center;
   transition:
     opacity var(--kit-quick) ease,
-    transform 340ms var(--rf-out);
+    transform var(--kit-change) var(--rf-out);
 }
 .rf-count[data-on='false'] {
   opacity: 0;
@@ -81,10 +81,10 @@
   line-height: 24px;
   white-space: nowrap;
   transition:
-    background-color 300ms ease,
-    color 300ms ease,
+    background-color var(--kit-change) ease,
+    color var(--kit-change) ease,
     opacity var(--kit-change) var(--rf-out),
-    transform 340ms var(--rf-out);
+    transform var(--kit-change) var(--rf-out);
 }
 .rf-pill[data-on='false'] {
   opacity: 0;
@@ -113,13 +113,13 @@
   display: inline-block;
   vertical-align: top;
   white-space: nowrap;
-  transition: width 340ms var(--rf-out);
+  transition: width var(--kit-change) var(--rf-out);
 }
 .rf-swap-now {
   display: inline-block;
 }
 .rf-swap-now[data-fresh='true'] {
-  animation: rf-in 340ms var(--rf-out) 60ms backwards;
+  animation: rf-in var(--kit-change) var(--rf-out) 60ms backwards;
 }
 .rf-swap-gone {
   position: absolute;
@@ -127,7 +127,7 @@
   left: 0;
   pointer-events: none;
   user-select: none;
-  animation: rf-out 170ms var(--rf-leave) forwards;
+  animation: rf-out var(--kit-fade) var(--rf-leave) forwards;
 }
 
 /* As wide as the list of findings, so what is in it lines up with the rows and its hover is not cut off. */
@@ -155,7 +155,7 @@
   left: 0;
   pointer-events: none;
   user-select: none;
-  animation: rf-roll-out 180ms var(--rf-leave) forwards;
+  animation: rf-roll-out var(--kit-fade) var(--rf-leave) forwards;
 }
 /* A word that comes and goes inside a text ("all") opens and closes its own width, so its neighbours glide. */
 .rf-word {
@@ -165,14 +165,14 @@
   opacity: 0;
   transition:
     grid-template-columns var(--kit-change) var(--rf-out),
-    opacity 170ms var(--rf-leave);
+    opacity var(--kit-fade) var(--rf-leave);
 }
 .rf-word[data-on='true'] {
   grid-template-columns: 1fr;
   opacity: 1;
   transition:
     grid-template-columns var(--kit-change) var(--rf-out),
-    opacity 340ms var(--rf-out) 60ms;
+    opacity var(--kit-change) var(--rf-out) 60ms;
 }
 .rf-word > span {
   min-width: 0;
@@ -203,8 +203,8 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity var(--kit-change) var(--rf-out) 70ms,
-    transform var(--kit-arrive) var(--rf-out) 70ms;
+    opacity var(--kit-change) var(--rf-out) var(--kit-room-wait),
+    transform var(--kit-arrive) var(--rf-out) var(--kit-room-wait);
 }
 
 /* The findings ---------------------------------------------------------------
@@ -221,8 +221,8 @@
   transition:
     grid-template-rows var(--kit-change) var(--rf-drawer),
     opacity var(--kit-quick) ease;
-  animation: rf-in 420ms var(--rf-out) backwards;
-  animation-delay: calc(var(--rf-i) * 40ms + 100ms);
+  animation: rf-in var(--kit-arrive) var(--rf-out) backwards;
+  animation-delay: calc(var(--rf-i) * var(--kit-stagger) + 100ms);
 }
 .rf-item[data-gone='true'] {
   grid-template-rows: 0fr;
@@ -232,7 +232,7 @@
   min-height: 0;
   overflow: hidden;
   border-radius: var(--kit-radius-key);
-  transition: background-color 300ms ease;
+  transition: background-color var(--kit-change) ease;
 }
 /* The fix in hand: its row is lit a little, and the light moves down the list as the fixes go. */
 .rf-item[data-mark='fixing'] > .rf-item-in {
@@ -288,14 +288,14 @@
   background-color: rgba(255, 255, 255, 0);
   box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.2);
   transition:
-    border-radius 340ms var(--rf-out),
+    border-radius var(--kit-change) var(--rf-out),
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
-    transform 340ms var(--rf-out);
+    transform var(--kit-change) var(--rf-out);
 }
 .rf-pick:active .rf-mark {
   transform: scale(0.9);
-  transition-duration: 120ms;
+  transition-duration: var(--kit-fade);
 }
 .rf-tick,
 .rf-spin {
@@ -336,7 +336,7 @@
 }
 .rf-item[data-mark='on'] .rf-tick path {
   stroke-dashoffset: 0;
-  transition: stroke-dashoffset 260ms var(--rf-out);
+  transition: stroke-dashoffset var(--kit-change) var(--rf-out);
 }
 .rf-item[data-mark='waiting'] .rf-mark,
 .rf-item[data-mark='fixing'] .rf-mark,
@@ -362,7 +362,7 @@
 }
 .rf-item[data-mark='fixed'] .rf-tick path {
   stroke-dashoffset: 0;
-  transition: stroke-dashoffset 420ms var(--rf-out) 100ms;
+  transition: stroke-dashoffset var(--kit-arrive) var(--rf-out) 100ms;
 }
 
 .rf-text {
@@ -373,7 +373,7 @@
 }
 .rf-name {
   line-height: var(--kit-line-row);
-  transition: color 300ms ease;
+  transition: color var(--kit-change) ease;
 }
 .rf-file {
   align-self: flex-start;
@@ -432,7 +432,7 @@
   white-space: nowrap;
   transition:
     opacity var(--kit-change) var(--rf-out),
-    transform 340ms var(--rf-out);
+    transform var(--kit-change) var(--rf-out);
 }
 .rf-level[data-tone='red'] {
   color: var(--rf-red);
@@ -464,8 +464,8 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity 340ms var(--rf-out) 160ms,
-    transform 340ms var(--rf-out) 160ms;
+    opacity var(--kit-change) var(--rf-out) 160ms,
+    transform var(--kit-change) var(--rf-out) 160ms;
 }
 .rf-result:empty {
   display: none;
@@ -498,7 +498,7 @@
 .rf-more svg {
   width: 14px;
   height: 14px;
-  transition: transform 260ms var(--rf-out);
+  transition: transform var(--kit-change) var(--rf-out);
 }
 .rf-more svg[data-open='true'] {
   transform: rotate(180deg);
@@ -524,8 +524,8 @@
   opacity: 0;
   transform: translate(3px, -50%);
   transition:
-    opacity 120ms ease,
-    transform 120ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 @media (hover: hover) and (pointer: fine) {
   .rf-more:hover::after {
@@ -588,7 +588,7 @@
 .rf-left-chev svg {
   width: 14px;
   height: 14px;
-  transition: transform 260ms var(--rf-out);
+  transition: transform var(--kit-change) var(--rf-out);
 }
 .rf-left-chev svg[data-open='true'] {
   transform: rotate(180deg);
@@ -624,8 +624,8 @@
   display: flex;
   margin: 14px -4px 0;
   /* They come in after the last row, so the card fills from the top down. */
-  animation: rf-in 420ms var(--rf-out) backwards;
-  animation-delay: calc(var(--rf-n, 0) * 40ms + 160ms);
+  animation: rf-in var(--kit-arrive) var(--rf-out) backwards;
+  animation-delay: calc(var(--rf-n, 0) * var(--kit-stagger) + 160ms);
 }
 .rf-key {
   display: inline-flex;
@@ -650,14 +650,14 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
-    background-color 220ms ease,
-    box-shadow 220ms ease,
-    color 220ms ease,
-    opacity 160ms ease,
+    background-color var(--kit-quick) ease,
+    box-shadow var(--kit-quick) ease,
+    color var(--kit-quick) ease,
+    opacity var(--kit-fade) ease,
     transform var(--kit-press-time) ease-out,
-    flex-grow 460ms var(--rf-out),
-    margin 460ms var(--rf-out),
-    padding 460ms var(--rf-out);
+    flex-grow var(--kit-arrive) var(--rf-out),
+    margin var(--kit-arrive) var(--rf-out),
+    padding var(--kit-arrive) var(--rf-out);
 }
 /* The one that starts the work is a lit white key. */
 .rf-key[data-lit='true'] {
@@ -705,10 +705,10 @@
   opacity: 0;
   transform: scale(0.5);
   transition:
-    width 340ms var(--rf-out),
-    margin-right 340ms var(--rf-out),
+    width var(--kit-change) var(--rf-out),
+    margin-right var(--kit-change) var(--rf-out),
     opacity var(--kit-quick) ease,
-    transform 300ms var(--rf-out);
+    transform var(--kit-change) var(--rf-out);
 }
 .rf-key-icon[data-on='true'] {
   width: 9px;

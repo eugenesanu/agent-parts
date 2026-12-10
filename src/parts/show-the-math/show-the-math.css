@@ -21,7 +21,7 @@
   color: var(--sm-text);
   font-size: var(--kit-type-row);
   text-align: left;
-  animation: sm-in 460ms var(--sm-out) backwards;
+  animation: sm-in var(--kit-arrive) var(--sm-out) backwards;
 }
 
 .sm-title {
@@ -46,7 +46,7 @@
   line-height: 40px;
   white-space: nowrap;
   outline: none;
-  animation: sm-in 420ms var(--sm-out) 60ms backwards;
+  animation: sm-in var(--kit-arrive) var(--sm-out) 60ms backwards;
 }
 .sm-roll {
   position: relative;
@@ -66,7 +66,7 @@
   left: 0;
   pointer-events: none;
   user-select: none;
-  animation: sm-roll-out 180ms var(--sm-leave) forwards;
+  animation: sm-roll-out var(--kit-fade) var(--sm-leave) forwards;
 }
 /* Once a person has changed the working: what the agent's figure was, and a way back to it. */
 .sm-was {
@@ -151,7 +151,7 @@
 .sm-item {
   border-radius: var(--kit-radius-key);
   transition: background-color var(--kit-hover) ease;
-  animation: sm-in 420ms var(--sm-out) backwards;
+  animation: sm-in var(--kit-arrive) var(--sm-out) backwards;
   animation-delay: calc(var(--sm-i) * var(--kit-stagger) + 100ms);
 }
 .sm-item[data-open='true'] {
@@ -232,7 +232,7 @@
   width: 14px;
   height: 14px;
   color: var(--sm-faint);
-  transition: transform 260ms var(--sm-out);
+  transition: transform var(--kit-change) var(--sm-out);
 }
 .sm-chev[data-open='true'] {
   transform: rotate(180deg);
@@ -333,7 +333,7 @@
     background-color var(--kit-hover) ease,
     color var(--kit-hover) ease,
     transform var(--kit-press-time) ease-out;
-  animation: sm-in 420ms var(--sm-out) 260ms backwards;
+  animation: sm-in var(--kit-arrive) var(--sm-out) 260ms backwards;
 }
 .sm-ruled:active {
   --kit-press-time: 75ms;
@@ -349,7 +349,7 @@
   height: 14px;
   color: var(--sm-faint);
   transition:
-    transform 260ms var(--sm-out),
+    transform var(--kit-change) var(--sm-out),
     color var(--kit-hover) ease;
 }
 .sm-ruled-chev[data-open='true'] {
@@ -387,8 +387,8 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity var(--kit-change) var(--sm-out) 70ms,
-    transform var(--kit-arrive) var(--sm-out) 70ms;
+    opacity var(--kit-change) var(--sm-out) var(--kit-room-wait),
+    transform var(--kit-arrive) var(--sm-out) var(--kit-room-wait);
 }
 
 /* A narrow card: the figure gives up a little size, and the working wraps under its line. */

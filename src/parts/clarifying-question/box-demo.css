@@ -31,12 +31,12 @@
   border-radius: 18px 18px 6px 18px;
   background: rgba(255, 255, 255, 0.09);
   overflow-wrap: anywhere;
-  animation: cqb-rise 420ms var(--kit-quint) backwards;
+  animation: cqb-rise var(--kit-arrive) var(--kit-quint) backwards;
 }
 .cqb-say {
   margin: 10px 0 0;
   overflow-wrap: anywhere;
-  animation: cqb-rise 420ms var(--kit-quint) backwards;
+  animation: cqb-rise var(--kit-arrive) var(--kit-quint) backwards;
 }
 .cqb-say:first-child {
   margin-top: 0;
@@ -87,7 +87,7 @@
   animation: cqb-shimmer 2200ms linear infinite;
 }
 .cqb-swap {
-  animation: cqb-rise 340ms var(--kit-quint) backwards;
+  animation: cqb-rise var(--kit-change) var(--kit-quint) backwards;
 }
 
 .cqb-fold {
@@ -107,7 +107,7 @@
 }
 .cqb-fold[data-open='true'] > .cqb-fold-in {
   opacity: 1;
-  transition: opacity var(--kit-change) var(--kit-quint) 70ms;
+  transition: opacity var(--kit-change) var(--kit-quint) var(--kit-room-wait);
 }
 .cqb-steps {
   margin: 0;
@@ -120,7 +120,7 @@
   gap: 10px;
   padding: 4px 0;
   line-height: var(--kit-line-row);
-  animation: cqb-rise 340ms var(--kit-quint) backwards;
+  animation: cqb-rise var(--kit-change) var(--kit-quint) backwards;
 }
 .cqb-step[data-done='true'] {
   color: var(--kit-soft);
@@ -154,7 +154,7 @@
   stroke-linejoin: round;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  transition: stroke-dashoffset 420ms var(--kit-quint) 60ms;
+  transition: stroke-dashoffset var(--kit-arrive) var(--kit-quint) 60ms;
 }
 .cqb-step[data-done='true'] .cqb-mark i {
   opacity: 0;

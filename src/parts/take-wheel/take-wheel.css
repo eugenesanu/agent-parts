@@ -26,7 +26,7 @@
   font-size: var(--kit-type-row);
   text-align: left;
   container-type: inline-size;
-  animation: tw-in 460ms var(--tw-out) backwards;
+  animation: tw-in var(--kit-arrive) var(--tw-out) backwards;
 }
 
 .tw-head {
@@ -54,8 +54,8 @@
   line-height: 24px;
   white-space: nowrap;
   transition:
-    background-color 300ms ease,
-    color 300ms ease;
+    background-color var(--kit-change) ease,
+    color var(--kit-change) ease;
 }
 .tw-pill[data-tone='done'] {
   background: color-mix(in srgb, var(--tw-green) 13%, transparent);
@@ -77,11 +77,11 @@
   content: '';
   position: absolute;
   inset: -4px;
-  border: 2px solid rgba(255, 255, 255, 0.5);
+  border: 2px solid var(--kit-focus);
   border-radius: calc(var(--kit-radius-key) + 4px);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 170ms var(--tw-leave);
+  transition: opacity var(--kit-fade) var(--tw-leave);
 }
 .tw[data-state='yours'] .tw-frame::after {
   opacity: 1;
@@ -136,7 +136,7 @@
   transform: translate(calc(var(--tw-x, 0.5) * 100cqw), calc(var(--tw-y, 0.5) * 100cqh));
   transition:
     transform 720ms var(--tw-out),
-    opacity 170ms var(--tw-leave);
+    opacity var(--kit-fade) var(--tw-leave);
 }
 .tw-pointer[data-shown='true'] {
   opacity: 1;
@@ -189,10 +189,10 @@
   left: -9px;
   width: 18px;
   height: 18px;
-  border: 1.5px solid #121212;
+  border: 1.5px solid var(--kit-page);
   border-radius: 50%;
   outline: 1px solid rgba(255, 255, 255, 0.7);
-  animation: tw-click 460ms var(--tw-out) forwards;
+  animation: tw-click var(--kit-arrive) var(--tw-out) forwards;
 }
 
 /* The line under the screen ------------------------------------------------- */
@@ -207,7 +207,7 @@
   color: var(--tw-soft);
   font-size: var(--kit-type-detail);
   line-height: var(--kit-line-detail);
-  transition: background-color 300ms ease;
+  transition: background-color var(--kit-change) ease;
 }
 /* A stop that needs the person: a warning about what the agent will not do, under the screen it is about. */
 .tw-line[data-tone='ask'] {
@@ -244,7 +244,7 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-dasharray: 14;
-  animation: tw-draw 360ms var(--tw-out) 120ms both;
+  animation: tw-draw var(--kit-change) var(--tw-out) 120ms both;
 }
 .tw-swap {
   display: block;
@@ -280,8 +280,8 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity var(--kit-change) var(--tw-out) 70ms,
-    transform var(--kit-arrive) var(--tw-out) 70ms;
+    opacity var(--kit-change) var(--tw-out) var(--kit-room-wait),
+    transform var(--kit-arrive) var(--tw-out) var(--kit-room-wait);
 }
 .tw-actions {
   display: grid;
@@ -308,8 +308,8 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
-    background-color 300ms ease,
-    color 300ms ease,
+    background-color var(--kit-change) ease,
+    color var(--kit-change) ease,
     box-shadow var(--kit-hover) ease,
     transform var(--kit-press-time) ease-out;
 }
@@ -323,7 +323,7 @@
 @media (hover: hover) {
   .tw-key:hover {
     background-color: var(--kit-key-hover);
-    transition-duration: var(--kit-hover), var(--kit-hover), var(--kit-hover), 160ms;
+    transition-duration: var(--kit-hover), var(--kit-hover), var(--kit-hover), var(--kit-fade);
   }
   .tw-key[data-main='true']:hover {
     background-color: var(--kit-main-hover);

@@ -32,7 +32,7 @@
   text-align: left;
   /* The layout answers the card's own width, not the window's. */
   container-type: inline-size;
-  animation: fe-in 460ms var(--fe-out) backwards;
+  animation: fe-in var(--kit-arrive) var(--fe-out) backwards;
 }
 
 /* Head: how many files, what they gained and lost, and the one key ------------------------------------------------ */
@@ -152,7 +152,7 @@
   display: grid;
   grid-template-rows: 1fr;
   transition: grid-template-rows var(--kit-arrive) var(--fe-drawer);
-  animation: fe-in 380ms var(--fe-out) calc(var(--fe-i, 0) * 50ms + 90ms) backwards;
+  animation: fe-in var(--kit-arrive) var(--fe-out) calc(var(--fe-i, 0) * 50ms + 90ms) backwards;
 }
 .fe-item[data-back='true'] {
   grid-template-rows: 0fr;
@@ -163,7 +163,7 @@
   margin: 0 -6px;
   padding: 0 6px;
   overflow: hidden;
-  transition: opacity var(--kit-change) var(--fe-out) 70ms;
+  transition: opacity var(--kit-change) var(--fe-out) var(--kit-room-wait);
 }
 .fe-item[data-back='true'] > .fe-item-in {
   opacity: 0;
@@ -213,8 +213,8 @@
   color: var(--fe-soft);
   transition:
     color var(--kit-hover) ease,
-    opacity 250ms ease,
-    transform 250ms var(--fe-drawer);
+    opacity var(--kit-quick) ease,
+    transform var(--kit-quick) var(--fe-drawer);
 }
 .fe-mark svg {
   width: 18px;
@@ -330,7 +330,7 @@
 }
 .fe-open[data-open='true'] > .fe-open-in {
   opacity: 1;
-  transition: opacity var(--kit-change) var(--fe-out) 70ms;
+  transition: opacity var(--kit-change) var(--fe-out) var(--kit-room-wait);
 }
 
 /* The box sits under the row's words, from the mark's column to the chevron's. */
@@ -500,7 +500,7 @@
 }
 .fe-lines[data-open='true'] > .fe-lines-in {
   opacity: 1;
-  transition: opacity var(--kit-change) var(--fe-out) 70ms;
+  transition: opacity var(--kit-change) var(--fe-out) var(--kit-room-wait);
 }
 
 /* One key under the lines puts this file back. The room under it keeps its shadow and focus ring inside the fold. */
@@ -538,8 +538,8 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity var(--kit-change) var(--fe-out) 70ms,
-    transform var(--kit-arrive) var(--fe-out) 70ms;
+    opacity var(--kit-change) var(--fe-out) var(--kit-room-wait),
+    transform var(--kit-arrive) var(--fe-out) var(--kit-room-wait);
 }
 
 /* One line under the list, with Redo at its end. A hairline sets it apart from the files. */

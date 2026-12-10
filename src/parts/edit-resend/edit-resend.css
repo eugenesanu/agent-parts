@@ -42,7 +42,7 @@
   background-color: rgba(255, 255, 255, 0.09);
   white-space: pre-wrap;
   overflow-wrap: break-word;
-  transition: background-color 220ms ease;
+  transition: background-color var(--kit-quick) ease;
 }
 /* The edge only the box shows. It sits over the padding, so the words never shift when it comes. */
 .er-bubble::before {
@@ -173,8 +173,8 @@
   opacity: 0;
   transform: translate(var(--er-tip-x, -50%), 3px);
   transition:
-    opacity 120ms ease,
-    transform 120ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 /* The last button's name hangs from its right edge, so it never runs past the thread. */
 .er-icon[data-step='1']::after {
@@ -216,7 +216,7 @@
   grid-area: 1 / 1;
   transition:
     opacity var(--kit-quick) var(--er-drawer),
-    transform 250ms var(--er-drawer);
+    transform var(--kit-quick) var(--er-drawer);
 }
 .er-glyph[data-on='false'] {
   opacity: 0;
@@ -234,7 +234,7 @@
 }
 /* After a send the switch comes back with the new count. */
 .er-tools[data-arrival='settle'] .er-switch {
-  animation: er-rise 380ms var(--er-out) backwards;
+  animation: er-rise var(--kit-arrive) var(--er-out) backwards;
 }
 .er-count {
   padding: 0 4px;
@@ -261,7 +261,7 @@
   left: 0;
   pointer-events: none;
   user-select: none;
-  animation: er-roll-out 180ms var(--er-leave) forwards;
+  animation: er-roll-out var(--kit-fade) var(--er-leave) forwards;
 }
 
 /* The box's keys ---------------------------------------------------------------- */
@@ -339,7 +339,7 @@
 .er-leaving-in {
   min-height: 0;
   overflow: hidden;
-  animation: er-fade 170ms var(--er-leave) forwards;
+  animation: er-fade var(--kit-fade) var(--er-leave) forwards;
 }
 
 /* A step to another version: the message and its answer rise in together, 5px, with no slide. */
@@ -349,10 +349,10 @@
 }
 /* After a send the box settles back into a bubble where it stands. */
 .er-bubble[data-arrival='settle'] {
-  animation: er-settle 360ms var(--er-out) backwards;
+  animation: er-settle var(--kit-change) var(--er-out) backwards;
 }
 .er-bubble[data-arrival='settle']::before {
-  animation: er-settle-edge 300ms ease backwards;
+  animation: er-settle-edge var(--kit-change) ease backwards;
 }
 
 .er-sr {

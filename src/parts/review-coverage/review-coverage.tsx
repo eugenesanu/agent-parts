@@ -81,10 +81,10 @@ function shuffle<T>(list: T[]) {
 const randomPick = (unseen: string[], count: number) => shuffle(unseen).slice(0, count);
 
 /** How long the box of a swapped text holds a set width, in ms: the time it takes to ease to the new one. */
-const FIT_MS = 420;
+const FIT_MS = 320;
 /** Paid: how long the card's contents take to fade, and how long the card takes to ease to its new height, in ms. */
-const LEAVE_MS = 180;
-const SETTLE_MS = 460;
+const LEAVE_MS = 140;
+const SETTLE_MS = 440;
 
 /**
  * Swaps one text for another kind of text: the old one leaves upward as the new one rises in,

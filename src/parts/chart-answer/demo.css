@@ -24,7 +24,7 @@
   font-size: var(--kit-type-title);
   line-height: var(--kit-line-read);
   overflow-wrap: anywhere;
-  animation: cad-rise 420ms var(--kit-quint) backwards;
+  animation: cad-rise var(--kit-arrive) var(--kit-quint) backwards;
 }
 
 @keyframes cad-rise {

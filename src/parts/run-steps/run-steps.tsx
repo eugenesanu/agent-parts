@@ -70,7 +70,7 @@ const WORDS = {
   failed: (step: string) => `${step} failed.`,
 };
 
-const FOLD_MS = 460;
+const FOLD_MS = 320;
 const TYPE_MS = 15;
 /** A second press this soon after the first is the same press: a double-click, Enter twice, a held key. */
 const REPEAT = 400;

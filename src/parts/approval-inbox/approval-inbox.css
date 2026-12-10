@@ -23,7 +23,7 @@
   color: var(--ap-text);
   font-size: var(--kit-type-row);
   text-align: left;
-  animation: ap-in 460ms var(--ap-out) backwards;
+  animation: ap-in var(--kit-arrive) var(--ap-out) backwards;
 }
 
 .ap-sr {
@@ -73,7 +73,7 @@
   text-align: center;
   transition:
     opacity var(--kit-quick) ease,
-    transform 340ms var(--ap-out);
+    transform var(--kit-change) var(--ap-out);
 }
 .ap-count[data-on='false'] {
   opacity: 0;
@@ -98,7 +98,7 @@
   position: absolute;
   top: 0;
   left: 0;
-  animation: ap-roll-out 180ms var(--ap-leave) forwards;
+  animation: ap-roll-out var(--kit-fade) var(--ap-leave) forwards;
 }
 
 .ap-toggle {
@@ -128,7 +128,7 @@
   display: block;
   width: 14px;
   height: 14px;
-  transition: transform 260ms var(--ap-out);
+  transition: transform var(--kit-change) var(--ap-out);
 }
 .ap-toggle[aria-expanded='true'] svg {
   transform: rotate(180deg);
@@ -148,7 +148,7 @@
 .ap-area {
   position: relative;
   height: calc(var(--ap-h) + min(max(var(--ap-n) - 1, 0), 2) * var(--ap-peek));
-  transition: height 460ms var(--ap-drawer);
+  transition: height var(--kit-arrive) var(--ap-drawer);
 }
 .ap[data-open='true'] .ap-area {
   height: calc(max(var(--ap-n), 1) * var(--ap-h) + max(var(--ap-n) - 1, 0) * var(--ap-gap));
@@ -181,10 +181,10 @@
   transform: translateY(calc(min(var(--ap-i), 2) * var(--ap-peek))) scale(calc(1 - min(var(--ap-i), 2) * 0.05));
   transform-origin: center bottom;
   transition:
-    transform 460ms var(--ap-out),
-    translate 460ms var(--ap-out),
-    scale 460ms var(--ap-out),
-    opacity 300ms ease,
+    transform var(--kit-arrive) var(--ap-out),
+    translate var(--kit-arrive) var(--ap-out),
+    scale var(--kit-arrive) var(--ap-out),
+    opacity var(--kit-change) ease,
     visibility 0s;
 }
 .ap[data-open='true'] .ap-card {
@@ -203,7 +203,7 @@
   background: var(--kit-page);
   opacity: calc(min(var(--ap-i), 2) * 0.16);
   pointer-events: none;
-  transition: opacity 460ms var(--ap-out);
+  transition: opacity var(--kit-arrive) var(--ap-out);
 }
 .ap[data-open='true'] .ap-card::after {
   opacity: 0;
@@ -219,11 +219,11 @@
   translate: 0 -24px;
   scale: 0.97;
   transition:
-    transform 460ms var(--ap-out),
-    translate 300ms var(--ap-leave),
-    scale 300ms var(--ap-leave),
-    opacity 220ms ease,
-    visibility 0s linear 300ms;
+    transform var(--kit-arrive) var(--ap-out),
+    translate var(--kit-change) var(--ap-leave),
+    scale var(--kit-change) var(--ap-leave),
+    opacity var(--kit-quick) ease,
+    visibility 0s linear var(--kit-change);
 }
 
 /* Only the card in front shows its words. The one behind gets them as it moves up. */
@@ -242,7 +242,7 @@
 .ap-card[data-top='true'] .ap-in,
 .ap[data-open='true'] .ap-card .ap-in {
   opacity: 1;
-  transition: opacity 300ms ease 90ms;
+  transition: opacity var(--kit-change) ease 90ms;
 }
 
 .ap-what {
@@ -344,15 +344,15 @@
   transform: translateY(6px);
   pointer-events: none;
   transition:
-    opacity 160ms ease,
-    transform 160ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .ap[data-empty='true'] .ap-empty {
   opacity: 1;
   transform: none;
   transition:
-    opacity 340ms var(--ap-out) 200ms,
-    transform 460ms var(--ap-out) 200ms;
+    opacity var(--kit-change) var(--ap-out) 200ms,
+    transform var(--kit-arrive) var(--ap-out) 200ms;
 }
 .ap-empty:focus {
   outline: none;
@@ -384,7 +384,7 @@
 }
 .ap[data-empty='true'] .ap-empty-disc path {
   stroke-dashoffset: 0;
-  transition: stroke-dashoffset 460ms var(--ap-out) 380ms;
+  transition: stroke-dashoffset var(--kit-arrive) var(--ap-out) 380ms;
 }
 .ap-empty-title {
   font-weight: 500;
@@ -425,14 +425,14 @@
 }
 .ap-foot[data-on='true'] .ap-last {
   opacity: 1;
-  transition: opacity var(--kit-change) var(--ap-out) 70ms;
+  transition: opacity var(--kit-change) var(--ap-out) var(--kit-room-wait);
 }
 .ap-last-text {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  animation: ap-in 340ms var(--ap-out) backwards;
+  animation: ap-in var(--kit-change) var(--ap-out) backwards;
 }
 .ap-last-text b {
   color: var(--ap-text);

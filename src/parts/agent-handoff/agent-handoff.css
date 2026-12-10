@@ -20,8 +20,8 @@
   padding: 20px 20px 14px;
   transition:
     padding-bottom var(--kit-arrive) var(--ah-drawer),
-    opacity 220ms var(--kit-exit),
-    transform 220ms var(--kit-exit);
+    opacity var(--kit-quick) var(--kit-exit),
+    transform var(--kit-quick) var(--kit-exit);
   box-sizing: border-box;
   border-radius: var(--kit-radius-card);
   background: var(--ah-surface);
@@ -30,7 +30,7 @@
   font-size: var(--kit-type-row);
   text-align: left;
   container: ah / inline-size;
-  animation: ah-in 460ms var(--ah-out) backwards;
+  animation: ah-in var(--kit-arrive) var(--ah-out) backwards;
 }
 
 .ah-head {
@@ -66,7 +66,7 @@
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
-  animation: ah-in 340ms var(--ah-out) 60ms backwards;
+  animation: ah-in var(--kit-change) var(--ah-out) 60ms backwards;
 }
 .ah-reason {
   margin-top: 2px;
@@ -91,7 +91,7 @@
   align-items: center;
   gap: 8px;
   opacity: 0.5;
-  transition: opacity 300ms ease;
+  transition: opacity var(--kit-change) ease;
 }
 /* The agent's name gives way first, down to one letter and its "…": the person's is the one to read, up to 60% of
    the row. 104px is the agent's least (badge, gap, 20px of name), the track's least and the two gaps. */
@@ -178,7 +178,7 @@
   height: 6px;
   border-radius: 50%;
   background: #fff;
-  transition: background-color 300ms ease;
+  transition: background-color var(--kit-change) ease;
 }
 /* Handed over: the dot sets off from the agent on arrival, and waits at the person's end in amber. */
 .ah[data-phase='waiting'] .ah-rail {
@@ -277,10 +277,10 @@
 }
 /* As the card folds, the disc grows in and its tick draws itself. */
 .ah[data-done='true'] .ah-end-icon {
-  animation: ah-pop 360ms var(--ah-out) 140ms backwards;
+  animation: ah-pop var(--kit-change) var(--ah-out) 140ms backwards;
 }
 .ah[data-done='true'] .ah-end-icon path {
-  animation: ah-draw 360ms var(--ah-out) 320ms backwards;
+  animation: ah-draw var(--kit-change) var(--ah-out) 320ms backwards;
 }
 .ah[data-done='true'] .ah-end-icon path + path {
   animation-delay: 420ms;
@@ -336,7 +336,7 @@
 .ah-icon svg {
   width: 16px;
   height: 16px;
-  transition: transform 340ms var(--ah-out);
+  transition: transform var(--kit-change) var(--ah-out);
 }
 .ah-icon[data-turned='true'] svg {
   transform: rotate(180deg);
@@ -377,8 +377,8 @@
   opacity: 0;
   transform: translate(3px, -50%);
   transition:
-    opacity 120ms ease,
-    transform 120ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 @media (hover: hover) and (pointer: fine) {
   .ah-icon:hover::after {
@@ -422,8 +422,8 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity var(--kit-change) var(--ah-out) 70ms,
-    transform var(--kit-arrive) var(--ah-out) 70ms;
+    opacity var(--kit-change) var(--ah-out) var(--kit-room-wait),
+    transform var(--kit-arrive) var(--ah-out) var(--kit-room-wait);
 }
 
 /* The keys ------------------------------------------------------------------------
@@ -466,12 +466,12 @@
   transition:
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
-    opacity 160ms ease,
+    opacity var(--kit-fade) ease,
     transform var(--kit-press-time) ease-out,
-    flex-grow 460ms var(--ah-out),
-    margin 460ms var(--ah-out),
-    padding 460ms var(--ah-out),
-    max-height 460ms linear 460ms;
+    flex-grow var(--kit-arrive) var(--ah-out),
+    margin var(--kit-arrive) var(--ah-out),
+    padding var(--kit-arrive) var(--ah-out),
+    max-height var(--kit-arrive) linear var(--kit-arrive);
 }
 .ah-key[data-lit='true'] {
   background-color: var(--kit-main);
@@ -482,9 +482,9 @@
   transition:
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
-    transform 160ms var(--ah-out),
-    flex-grow 460ms var(--ah-out),
-    max-height 460ms linear;
+    transform var(--kit-press-time) ease-out,
+    flex-grow var(--kit-arrive) var(--ah-out),
+    max-height var(--kit-arrive) linear;
 }
 .ah[data-phase='waiting'] .ah-key[data-lit='true'] {
   max-height: 40px;
@@ -529,12 +529,12 @@
     transition:
       background-color var(--kit-hover) ease,
       box-shadow var(--kit-hover) ease,
-      opacity 160ms ease,
+      opacity var(--kit-fade) ease,
       transform var(--kit-press-time) ease-out,
-      min-height 460ms var(--ah-out),
-      max-height 460ms var(--ah-out),
-      margin 460ms var(--ah-out),
-      padding 460ms var(--ah-out);
+      min-height var(--kit-arrive) var(--ah-out),
+      max-height var(--kit-arrive) var(--ah-out),
+      margin var(--kit-arrive) var(--ah-out),
+      padding var(--kit-arrive) var(--ah-out);
   }
   .ah-key:last-child {
     margin-bottom: 0;
@@ -546,7 +546,7 @@
   }
 }
 .ah-label[data-fresh='true'] {
-  animation: ah-in 340ms var(--ah-out) 60ms backwards;
+  animation: ah-in var(--kit-change) var(--ah-out) 60ms backwards;
 }
 
 /* Back with the agent: one line, typed in and shimmering while it works. */

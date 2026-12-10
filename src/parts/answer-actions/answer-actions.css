@@ -13,7 +13,7 @@
   font-size: var(--kit-type-detail);
   line-height: var(--kit-line-row);
   text-align: left;
-  animation: aa-in 380ms var(--aa-out) backwards;
+  animation: aa-in var(--kit-arrive) var(--aa-out) backwards;
 }
 
 /* The row ---------------------------------------------------------------- */
@@ -83,9 +83,9 @@
   height: 16px;
   stroke-width: 1.8;
   transition:
-    opacity 160ms ease,
-    transform 300ms var(--aa-out),
-    fill-opacity 160ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-change) var(--aa-out),
+    fill-opacity var(--kit-fade) ease;
 }
 /* A verdict that was given is a filled thumb. */
 .aa-btn[aria-pressed] .aa-icon svg {
@@ -113,7 +113,7 @@
   justify-content: center;
 }
 .aa-swap-in {
-  animation: aa-swap-in 250ms var(--aa-drawer) both;
+  animation: aa-swap-in var(--kit-quick) var(--aa-drawer) both;
 }
 .aa-swap-out {
   pointer-events: none;
@@ -137,15 +137,15 @@
   grid-template-columns: 0fr;
   opacity: 0;
   transition:
-    grid-template-columns 300ms var(--aa-drawer),
-    opacity 170ms var(--kit-exit);
+    grid-template-columns var(--kit-change) var(--aa-drawer),
+    opacity var(--kit-fade) var(--kit-exit);
 }
 .aa-say[data-on='true'] {
   grid-template-columns: 1fr;
   opacity: 1;
   transition:
-    grid-template-columns 380ms var(--aa-drawer),
-    opacity 340ms var(--aa-out) 60ms;
+    grid-template-columns var(--kit-arrive) var(--aa-drawer),
+    opacity var(--kit-change) var(--aa-out) 60ms;
 }
 .aa-say-in {
   min-width: 0;
@@ -186,7 +186,7 @@
   display: inline-flex;
   align-items: center;
   margin-left: auto;
-  animation: aa-in 380ms var(--aa-out) backwards;
+  animation: aa-in var(--kit-arrive) var(--aa-out) backwards;
 }
 .aa-count {
   padding: 0 2px;
@@ -245,7 +245,7 @@
 }
 .aa-fold[data-open='true'] > .aa-fold-in > * {
   opacity: 1;
-  transition: opacity var(--kit-change) var(--aa-out) 70ms;
+  transition: opacity var(--kit-change) var(--aa-out) var(--kit-room-wait);
 }
 
 /* One quiet box, no border. */
@@ -310,8 +310,8 @@
   opacity: 0;
   transform: translate(3px, -50%);
   transition:
-    opacity 120ms ease,
-    transform 120ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 @media (hover: hover) and (pointer: fine) {
   .aa-x:hover::after {
@@ -440,8 +440,8 @@
   opacity: 0;
   transform: translate(-50%, 3px);
   transition:
-    opacity 120ms ease,
-    transform 120ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 @media (hover: hover) and (pointer: fine) {
   .aa-send:hover::after {

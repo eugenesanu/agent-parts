@@ -20,7 +20,7 @@
   color: var(--wa-text);
   font-size: var(--kit-type-row);
   text-align: left;
-  animation: wa-in 460ms var(--wa-out) backwards;
+  animation: wa-in var(--kit-arrive) var(--wa-out) backwards;
   container-type: inline-size;
 }
 
@@ -49,15 +49,15 @@
   line-height: 24px;
   white-space: nowrap;
   transition:
-    opacity 300ms ease 80ms,
-    transform 340ms var(--wa-out) 80ms;
+    opacity var(--kit-change) ease var(--kit-room-wait),
+    transform var(--kit-change) var(--wa-out) var(--kit-room-wait);
 }
 .wa-pill[data-gone='true'] {
   opacity: 0;
   transform: translateY(-4px);
   transition:
-    opacity 170ms var(--wa-leave),
-    transform 340ms var(--wa-out);
+    opacity var(--kit-fade) var(--wa-leave),
+    transform var(--kit-change) var(--wa-out);
 }
 
 /* The agent's sentence on what matters: the first thing to read. */
@@ -150,8 +150,8 @@
   background: var(--kit-chip);
   color: var(--wa-soft);
   transition:
-    background-color 300ms ease,
-    color 300ms ease;
+    background-color var(--kit-change) ease,
+    color var(--kit-change) ease;
 }
 .wa-disc .wa-line,
 .wa-disc .wa-line-now,
@@ -198,7 +198,7 @@
   line-height: var(--kit-line-row);
   font-variant-numeric: tabular-nums;
   text-align: right;
-  transition: color 300ms ease;
+  transition: color var(--kit-change) ease;
 }
 .wa-count .wa-bone {
   display: inline-block;
@@ -215,7 +215,7 @@
   margin-left: -4px;
   color: var(--wa-faint);
   transition:
-    transform 340ms var(--wa-out),
+    transform var(--kit-change) var(--wa-out),
     color var(--kit-hover) ease;
 }
 .wa-tier[data-open='true'] > .wa-row .wa-chev,
@@ -259,7 +259,7 @@
   font-weight: 500;
   line-height: var(--kit-line-row);
   text-wrap: pretty;
-  transition: color 300ms ease;
+  transition: color var(--kit-change) ease;
 }
 .wa-cause {
   padding-top: 2px;
@@ -300,7 +300,7 @@
   flex-shrink: 0;
   width: 14px;
   height: 14px;
-  transition: transform 340ms var(--wa-out);
+  transition: transform var(--kit-change) var(--wa-out);
 }
 .wa-undo[data-undone='true'] svg {
   transform: scaleX(-1);
@@ -379,8 +379,8 @@
   column-gap: 8px;
   padding-top: 12px;
   transition:
-    grid-template-columns 420ms var(--wa-out),
-    column-gap 420ms var(--wa-out);
+    grid-template-columns var(--kit-arrive) var(--wa-out),
+    column-gap var(--kit-arrive) var(--wa-out);
 }
 .wa-keys[data-pick='approved'] {
   grid-template-columns: 1fr 0fr;
@@ -392,7 +392,7 @@
 }
 .wa-slot {
   min-width: 0;
-  transition: opacity 160ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .wa-keys[data-pick='approved'] > .wa-slot:nth-child(2),
 .wa-keys[data-pick='declined'] > .wa-slot:nth-child(1) {
@@ -505,7 +505,7 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-dasharray: 1;
-  animation: wa-draw 360ms var(--wa-out) 260ms backwards;
+  animation: wa-draw var(--kit-change) var(--wa-out) 260ms backwards;
 }
 
 /* Lines that hand over in place, like the house skeleton: both layers fade across each other. Nothing slides. */
@@ -523,7 +523,7 @@
   text-overflow: ellipsis;
 }
 .wa-line-now[data-fresh='true'] {
-  animation: wa-reveal 250ms ease-in-out backwards;
+  animation: wa-reveal var(--kit-quick) ease-in-out backwards;
 }
 .wa-line-gone {
   position: absolute;
@@ -532,7 +532,7 @@
   left: 0;
   pointer-events: none;
   user-select: none;
-  animation: wa-conceal 250ms ease-in-out forwards;
+  animation: wa-conceal var(--kit-quick) ease-in-out forwards;
 }
 .wa-cause .wa-line-now,
 .wa-cause .wa-line-gone,
@@ -586,8 +586,8 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity var(--kit-change) var(--wa-out) 70ms,
-    transform var(--kit-arrive) var(--wa-out) 70ms;
+    opacity var(--kit-change) var(--wa-out) var(--kit-room-wait),
+    transform var(--kit-arrive) var(--wa-out) var(--kit-room-wait);
 }
 /* Inside a row or a list the fold keeps to its own width. */
 .wa-words .wa-fold-in,
@@ -645,7 +645,7 @@
   left: 0;
   pointer-events: none;
   user-select: none;
-  animation: wa-roll-out 180ms var(--wa-leave) forwards;
+  animation: wa-roll-out var(--kit-fade) var(--wa-leave) forwards;
 }
 
 /* A phone, or any narrow card: a smaller disc, and the latest change breaks onto a second line rather than being cut. */

@@ -81,7 +81,7 @@
 }
 .fa-fold[data-open='true'] > .fa-fold-in {
   opacity: 1;
-  transition: opacity var(--kit-change) var(--fa-out) 70ms;
+  transition: opacity var(--kit-change) var(--fa-out) var(--kit-room-wait);
 }
 
 /* Mark, words, keys. The keys stand at the far end, so they never move when the words beside them change. */
@@ -113,7 +113,7 @@
   margin-top: 5px;
 }
 .fa-disc {
-  fill: rgba(255, 255, 255, 0.08);
+  fill: var(--kit-key);
 }
 .fa-ink {
   fill: none;
@@ -205,7 +205,7 @@
   align-items: center;
   justify-content: center;
   gap: 5px;
-  transition: opacity 160ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .fa-stack > span[data-on='false'] {
   opacity: 0;
@@ -221,7 +221,7 @@
   stroke-dasharray: 14;
 }
 .fa-stack > span[data-on='true'] .fa-check {
-  animation: fa-draw 360ms var(--fa-out) 60ms both;
+  animation: fa-draw var(--kit-change) var(--fa-out) 60ms both;
 }
 
 /* While it tries again: a band of light crosses the word for as long as it works. */
@@ -254,7 +254,7 @@
   left: 0;
   pointer-events: none;
   user-select: none;
-  animation: fa-roll-out 180ms var(--fa-leave) forwards;
+  animation: fa-roll-out var(--kit-fade) var(--fa-leave) forwards;
 }
 
 /* Versions: the old answer is kept, one step away ----------------------------------------------------------- */
@@ -320,8 +320,8 @@
   opacity: 0;
   transform: translate(var(--fa-tip-x, -50%), 3px);
   transition:
-    opacity 120ms ease,
-    transform 120ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 /* The first name hangs to the right of its chevron, so it stays over the answer. */
 .fa-versions > .fa-icon:first-child {

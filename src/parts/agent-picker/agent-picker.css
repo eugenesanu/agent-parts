@@ -8,7 +8,7 @@
   --ag-select: var(--kit-select);
   --ag-leave: var(--kit-exit);
   /* A row under the pointer or the keyboard. */
-  --ag-lit: rgba(255, 255, 255, 0.07);
+  --ag-lit: var(--kit-chip);
 
   position: relative;
   display: inline-flex;
@@ -85,7 +85,7 @@
   height: 14px;
   color: var(--ag-soft);
   stroke-width: 2.25;
-  transition: transform 240ms var(--ag-out);
+  transition: transform var(--kit-change) var(--ag-out);
 }
 .ag-key[aria-expanded='true'] .ag-chevron {
   transform: rotate(180deg);
@@ -112,9 +112,9 @@
   transform: scale(0.95);
   transform-origin: left bottom;
   transition:
-    opacity 120ms ease,
-    transform 120ms var(--ag-leave),
-    visibility 0s linear 120ms;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) var(--ag-leave),
+    visibility 0s linear var(--kit-fade);
 }
 .ag[data-side='bottom'] .ag-float {
   top: calc(100% + 10px);
@@ -208,7 +208,7 @@
   color: var(--ag-soft);
   transition:
     color var(--kit-quick) ease,
-    transform 240ms var(--ag-out);
+    transform var(--kit-quick) var(--ag-out);
 }
 .ag-disc svg {
   display: block;
@@ -222,7 +222,7 @@
 }
 .ag-meter rect {
   fill: rgba(255, 255, 255, 0.2);
-  transition: fill 220ms ease;
+  transition: fill var(--kit-quick) ease;
 }
 .ag-meter rect[data-on='true'] {
   fill: var(--ag-text);
@@ -272,7 +272,7 @@
   color: var(--ag-faint);
   font-size: var(--kit-type-note);
   font-variant-numeric: tabular-nums;
-  transition: opacity 120ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .ag-row[aria-checked='true'] .ag-num {
   opacity: 0;
@@ -292,15 +292,15 @@
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
   transition:
-    opacity 120ms ease,
-    stroke-dashoffset 0s linear 120ms;
+    opacity var(--kit-fade) ease,
+    stroke-dashoffset 0s linear var(--kit-fade);
 }
 .ag-row[aria-checked='true'] .ag-tick path {
   opacity: 1;
   stroke-dashoffset: 0;
   transition:
     opacity 80ms ease,
-    stroke-dashoffset 380ms var(--ag-out);
+    stroke-dashoffset var(--kit-arrive) var(--ag-out);
 }
 
 .ag-line {
@@ -326,7 +326,7 @@
   margin-right: 1px;
   color: var(--ag-soft);
   stroke-width: 2.25;
-  transition: transform 240ms var(--ag-out);
+  transition: transform var(--kit-quick) var(--ag-out);
 }
 /* The chevron leans out under the pointer only: once its list is open it sits back in the column. */
 .ag-opener[data-lit='true'] .ag-go {
@@ -355,9 +355,9 @@
   transform: scale(0.95);
   transform-origin: left bottom;
   transition:
-    opacity 120ms ease,
-    transform 120ms var(--ag-leave),
-    visibility 0s linear 120ms;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) var(--ag-leave),
+    visibility 0s linear var(--kit-fade);
 }
 .ag-sub[data-flip='left'] {
   transform-origin: right bottom;

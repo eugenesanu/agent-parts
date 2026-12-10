@@ -20,7 +20,7 @@
   color: var(--ff-text);
   font-size: var(--kit-type-row);
   text-align: left;
-  animation: ff-in 460ms var(--ff-out) backwards;
+  animation: ff-in var(--kit-arrive) var(--ff-out) backwards;
   container-type: inline-size;
 }
 
@@ -58,7 +58,7 @@
 /* The next finding rises in under the ones already settled. */
 .ff-item,
 .ff-body {
-  animation: ff-in 460ms var(--ff-out) backwards;
+  animation: ff-in var(--kit-arrive) var(--ff-out) backwards;
 }
 .ff-body {
   padding: 6px 0 2px;
@@ -248,7 +248,7 @@ button.ff-source::before {
   height: 14px;
   color: var(--ff-faint);
   transition:
-    transform 340ms var(--ff-out),
+    transform var(--kit-change) var(--ff-out),
     color var(--kit-hover) ease;
 }
 .ff-source[aria-expanded='true'] .ff-chev {
@@ -271,8 +271,8 @@ button.ff-source::before {
   column-gap: 8px;
   margin-top: 14px;
   transition:
-    grid-template-columns 420ms var(--ff-out),
-    column-gap 420ms var(--ff-out);
+    grid-template-columns var(--kit-arrive) var(--ff-out),
+    column-gap var(--kit-arrive) var(--ff-out);
 }
 .ff-keys[data-pick='first'] {
   grid-template-columns: 1fr 0fr;
@@ -284,7 +284,7 @@ button.ff-source::before {
 }
 .ff-slot {
   min-width: 0;
-  transition: opacity 160ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .ff-keys[data-pick='first'] > .ff-slot:nth-child(2),
 .ff-keys[data-pick='second'] > .ff-slot:nth-child(1) {
@@ -301,8 +301,8 @@ button.ff-source::before {
   box-shadow: var(--kit-shadow-key);
   transition:
     background-color var(--kit-hover) ease,
-    box-shadow 260ms ease,
-    border-radius 300ms var(--ff-out),
+    box-shadow var(--kit-change) ease,
+    border-radius var(--kit-change) var(--ff-out),
     transform var(--kit-press-time) ease-out;
 }
 .ff-key {
@@ -361,9 +361,9 @@ button.ff-source::before {
     0 0 0 rgba(0, 0, 0, 0),
     0 0 0 0 rgba(0, 0, 0, 0);
   transition:
-    background-color 300ms ease 120ms,
-    box-shadow 300ms ease 120ms,
-    border-radius 300ms var(--ff-out) 120ms;
+    background-color var(--kit-change) ease 120ms,
+    box-shadow var(--kit-change) ease 120ms,
+    border-radius var(--kit-change) var(--ff-out) 120ms;
 }
 .ff-slab-head {
   display: flex;
@@ -439,8 +439,8 @@ button.ff-source::before {
   opacity: 0;
   transform: scale(0.6);
   transition:
-    opacity 160ms ease,
-    transform 160ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .ff-check svg {
   width: 16px;
@@ -459,12 +459,12 @@ button.ff-source::before {
   opacity: 1;
   transform: none;
   transition:
-    opacity 260ms var(--ff-out),
+    opacity var(--kit-change) var(--ff-out),
     transform var(--kit-change) var(--ff-out);
 }
 .ff-check[data-on='true'] path {
   stroke-dashoffset: 0;
-  transition: stroke-dashoffset 360ms var(--ff-out) 120ms;
+  transition: stroke-dashoffset var(--kit-change) var(--ff-out) 120ms;
 }
 
 /* Two docs disagree ---------------------------------------------------------------------
@@ -493,7 +493,7 @@ button.ff-source::before {
   transition:
     background-color var(--kit-quick) ease-out,
     box-shadow var(--kit-quick) ease-out,
-    transform var(--kit-quick) ease-out;
+    transform var(--kit-press-time) ease-out;
 }
 .ff-pick .ff-quote,
 .ff-pick .ff-quote mark,
@@ -510,6 +510,7 @@ button.ff-source::before {
   }
 }
 .ff-pick:active {
+  --kit-press-time: 75ms;
   transform: var(--kit-press-row);
   transition-duration: 75ms;
 }
@@ -564,14 +565,14 @@ button.ff-source::before {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
   opacity: 0;
-  transition: opacity 120ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .ff-pick[data-on='true'] .ff-pick-check {
   opacity: 1;
 }
 .ff-pick[data-on='true'] .ff-pick-check path {
   stroke-dashoffset: 0;
-  transition: stroke-dashoffset 280ms var(--ff-drawer);
+  transition: stroke-dashoffset var(--kit-change) var(--ff-drawer);
 }
 
 /* Nothing found ---------------------------------------------------------------------------- */
@@ -808,7 +809,7 @@ button.ff-source::before {
   text-overflow: ellipsis;
 }
 .ff-line-now[data-fresh='true'] {
-  animation: ff-reveal 250ms ease-in-out backwards;
+  animation: ff-reveal var(--kit-quick) ease-in-out backwards;
 }
 .ff-line-gone {
   position: absolute;
@@ -817,7 +818,7 @@ button.ff-source::before {
   left: 0;
   pointer-events: none;
   user-select: none;
-  animation: ff-conceal 250ms ease-in-out forwards;
+  animation: ff-conceal var(--kit-quick) ease-in-out forwards;
 }
 /* The house skeleton: a round bar with a slow light through it, where the words will be. */
 .ff-bone {
@@ -864,8 +865,8 @@ button.ff-source::before {
   opacity: 1;
   transform: none;
   transition:
-    opacity var(--kit-change) var(--ff-out) 70ms,
-    transform var(--kit-arrive) var(--ff-out) 70ms;
+    opacity var(--kit-change) var(--ff-out) var(--kit-room-wait),
+    transform var(--kit-arrive) var(--ff-out) var(--kit-room-wait);
 }
 /* Inside the key's box the fold waits for the key to take the row first. */
 .ff-slab .ff-fold-in {
@@ -921,7 +922,7 @@ button.ff-source::before {
   left: 0;
   pointer-events: none;
   user-select: none;
-  animation: ff-roll-out 180ms var(--ff-leave) forwards;
+  animation: ff-roll-out var(--kit-fade) var(--ff-leave) forwards;
 }
 
 /* A phone, or any narrow card: smaller tiles, and long lines break rather than being cut. */

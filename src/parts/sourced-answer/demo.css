@@ -17,7 +17,7 @@
   color: var(--kit-text);
   font-size: var(--kit-type-title);
   line-height: var(--kit-line-read);
-  animation: sad-rise 420ms var(--kit-quint) both;
+  animation: sad-rise var(--kit-arrive) var(--kit-quint) both;
 }
 
 .sad-agent {
@@ -29,7 +29,7 @@
   color: var(--kit-text);
   font-size: var(--kit-type-title);
   line-height: 26px;
-  animation: sad-rise 360ms var(--kit-quint) both;
+  animation: sad-rise var(--kit-change) var(--kit-quint) both;
 }
 
 .sad-think {
@@ -49,7 +49,7 @@
   font-size: var(--kit-type-title);
   line-height: 26px;
   animation:
-    sad-rise 360ms var(--kit-quint) both,
+    sad-rise var(--kit-change) var(--kit-quint) both,
     sad-shimmer 2200ms linear infinite;
 }
 

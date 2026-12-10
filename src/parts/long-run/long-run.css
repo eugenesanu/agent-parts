@@ -24,7 +24,7 @@
   color: var(--lr-text);
   font-size: var(--kit-type-row);
   text-align: left;
-  animation: lr-in 460ms var(--lr-out) backwards;
+  animation: lr-in var(--kit-arrive) var(--lr-out) backwards;
 }
 /* The card itself sits on the shell, a shade lighter, with its own fine edge. */
 .lr-card {
@@ -63,8 +63,8 @@
   line-height: 24px;
   white-space: nowrap;
   transition:
-    background-color 300ms ease,
-    color 300ms ease;
+    background-color var(--kit-change) ease,
+    color var(--kit-change) ease;
 }
 .lr[data-status='done'] .lr-pill {
   background: color-mix(in srgb, var(--lr-green) 13%, transparent);
@@ -89,15 +89,15 @@
   opacity: 0;
   transform: translateY(5px);
   transition:
-    opacity 120ms ease,
-    transform 120ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .lr-total[data-on='true'] {
   opacity: 1;
   transform: none;
   transition:
-    opacity 260ms ease 120ms,
-    transform 380ms var(--lr-out) 120ms;
+    opacity var(--kit-change) ease 120ms,
+    transform var(--kit-arrive) var(--lr-out) 120ms;
 }
 /* The line is a button: its tint reaches past the words, the words stay on the edge of the card's text. */
 .lr-now {
@@ -138,7 +138,7 @@
   overflow: hidden;
   color: var(--lr-soft);
   white-space: nowrap;
-  transition: color 300ms ease;
+  transition: color var(--kit-change) ease;
 }
 /* Done, the line is a step brighter than while it ran, and still a step under the title. */
 .lr[data-status='done'] .lr-now-text {
@@ -151,7 +151,7 @@
   height: 14px;
   color: var(--lr-faint);
   transition:
-    transform 260ms var(--lr-out),
+    transform var(--kit-change) var(--lr-out),
     color var(--kit-hover) ease;
 }
 .lr-chev[data-open='true'] {
@@ -182,13 +182,13 @@
   white-space: nowrap;
 }
 .lr-swap[data-fit='true'] {
-  transition: width 340ms var(--lr-out);
+  transition: width var(--kit-change) var(--lr-out);
 }
 .lr-swap-now {
   display: inline-block;
 }
 .lr-swap-now[data-fresh='true'] {
-  animation: lr-in 340ms var(--lr-out) 60ms backwards;
+  animation: lr-in var(--kit-change) var(--lr-out) 60ms backwards;
 }
 .lr-swap-gone {
   position: absolute;
@@ -196,7 +196,7 @@
   left: 0;
   pointer-events: none;
   user-select: none;
-  animation: lr-out 170ms var(--lr-leave) forwards;
+  animation: lr-out var(--kit-fade) var(--lr-leave) forwards;
 }
 /* While the agent works, a soft band of light crosses the words of the phase in hand. */
 .lr-shine {
@@ -211,7 +211,7 @@
 }
 .lr-swap-now[data-shine='true'][data-fresh='true'] {
   animation:
-    lr-in 340ms var(--lr-out) 60ms backwards,
+    lr-in var(--kit-change) var(--lr-out) 60ms backwards,
     lr-shimmer 2200ms linear infinite;
 }
 .lr-sr {
@@ -224,7 +224,7 @@
 }
 .lr-swap-gone[data-shine='true'] {
   animation:
-    lr-out 170ms var(--lr-leave) forwards,
+    lr-out var(--kit-fade) var(--lr-leave) forwards,
     lr-shimmer 2200ms linear infinite;
 }
 /* A status line types its new words in, one letter after the other, and the old ones go at once. */
@@ -265,7 +265,7 @@
   /* The piece in hand is dimmer than a finished one, and lights up when it is whole.
      Its width is eased by the part itself, from one number for the whole bar, so no piece starts before the last is whole. */
   opacity: 0.55;
-  transition: opacity 400ms ease;
+  transition: opacity var(--kit-arrive) ease;
 }
 .lr-seg[data-full='true'] i {
   opacity: 1;
@@ -294,7 +294,7 @@
 }
 .lr-ahead {
   flex-shrink: 0;
-  transition: color 300ms ease;
+  transition: color var(--kit-change) ease;
 }
 .lr[data-status='slow'] .lr-ahead {
   color: var(--lr-amber);
@@ -321,7 +321,7 @@
 }
 .lr-fold[data-open='true'] > .lr-fold-in > * {
   opacity: 1;
-  transition: opacity var(--kit-change) var(--lr-out) 70ms;
+  transition: opacity var(--kit-change) var(--lr-out) var(--kit-room-wait);
 }
 
 /* The phases: what is done, what is in hand, what is still to come. */
@@ -340,7 +340,7 @@
   gap: 4px;
   padding: 3px 0;
   color: var(--lr-faint);
-  transition: color 300ms ease;
+  transition: color var(--kit-change) ease;
 }
 .lr-phase[data-status='running'] {
   color: var(--lr-text);
@@ -356,7 +356,7 @@
   flex-shrink: 0;
   color: var(--lr-faint);
   font-variant-numeric: tabular-nums;
-  animation: lr-in 340ms var(--lr-out) 120ms backwards;
+  animation: lr-in var(--kit-change) var(--lr-out) 120ms backwards;
 }
 
 .lr-mark {
@@ -373,7 +373,7 @@
   transform: scale(0.5);
   transition:
     opacity var(--kit-quick) ease,
-    transform 340ms var(--lr-out);
+    transform var(--kit-change) var(--lr-out);
 }
 .lr-mark-wait {
   box-sizing: border-box;
@@ -411,7 +411,7 @@
   stroke-linejoin: round;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  transition: stroke-dashoffset 420ms var(--lr-out) 140ms;
+  transition: stroke-dashoffset var(--kit-arrive) var(--lr-out) 140ms;
 }
 .lr-phase[data-status='waiting'] .lr-mark-wait,
 .lr-phase[data-status='running'] .lr-mark-live,
@@ -478,8 +478,8 @@
   width: 15px;
   overflow: hidden;
   transition:
-    width 420ms var(--lr-out),
-    margin 420ms var(--lr-out),
+    width var(--kit-arrive) var(--lr-out),
+    margin var(--kit-arrive) var(--lr-out),
     opacity var(--kit-quick) ease;
 }
 .lr-key-icon[data-on='false'] {
@@ -517,7 +517,7 @@
     background-color 520ms ease,
     box-shadow 520ms ease,
     color var(--kit-change) ease 120ms,
-    transform 160ms var(--lr-out);
+    transform var(--kit-press-time) ease-out;
 }
 
 @keyframes lr-in {

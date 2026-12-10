@@ -17,7 +17,7 @@
   color: var(--kit-text);
   font-size: var(--kit-type-title);
   line-height: var(--kit-line-read);
-  animation: tcd-rise 420ms var(--kit-quint) backwards;
+  animation: tcd-rise var(--kit-arrive) var(--kit-quint) backwards;
 }
 
 .tcd-body {
@@ -36,7 +36,7 @@
   color: var(--kit-text);
   font-size: var(--kit-type-title);
   line-height: 26px;
-  animation: tcd-rise 420ms var(--kit-quint) backwards;
+  animation: tcd-rise var(--kit-arrive) var(--kit-quint) backwards;
 }
 .tcd-untyped {
   opacity: 0;

@@ -117,7 +117,7 @@
 .tt-word {
   display: inline-block;
   animation: tt-word var(--kit-change) ease-out backwards;
-  transition: color 300ms ease;
+  transition: color var(--kit-change) ease;
 }
 .tt-word[data-old='true'] {
   animation: none;
@@ -149,7 +149,7 @@
   opacity: 0;
   clip-path: inset(-6px -6px -6px 100%);
   transition:
-    clip-path 260ms var(--tt-leave),
+    clip-path var(--kit-change) var(--tt-leave),
     opacity var(--kit-quick) ease;
 }
 .tt-listen[data-on='true'] {
@@ -157,7 +157,7 @@
   clip-path: inset(-6px -6px -6px 0);
   transition:
     clip-path 520ms var(--tt-drawer),
-    opacity 240ms ease;
+    opacity var(--kit-quick) ease;
 }
 .tt-time {
   flex-shrink: 0;
@@ -200,7 +200,7 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity 240ms var(--tt-out) 120ms,
+    opacity var(--kit-quick) var(--tt-out) 120ms,
     transform var(--kit-change) var(--tt-out) 120ms;
 }
 .tt-end-hint[data-on='true'] > .tt-end-in {
@@ -233,11 +233,11 @@
   white-space: nowrap;
   user-select: none;
   transition:
-    transform 280ms var(--tt-out),
-    color 160ms ease;
+    transform var(--kit-change) var(--tt-out),
+    color var(--kit-fade) ease;
 }
 .tt[data-pulling='true'] .tt-slide {
-  transition: color 160ms ease;
+  transition: color var(--kit-fade) ease;
 }
 .tt[data-discarding='true'] .tt-slide {
   color: var(--tt-text);
@@ -253,7 +253,7 @@
 }
 /* The hint slides as far as the row's start: the clock steps out of its way. */
 .tt-time {
-  transition: opacity 160ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .tt[data-sliding='true'] .tt-time {
   opacity: 0;
@@ -270,8 +270,8 @@
   width: 14px;
   height: 14px;
   transition:
-    opacity 160ms ease,
-    transform 240ms var(--tt-out);
+    opacity var(--kit-fade) ease,
+    transform var(--kit-quick) var(--tt-out);
 }
 .tt-slide-icon svg[data-on='false'] {
   opacity: 0;
@@ -364,8 +364,8 @@
   opacity: 0;
   transform: translate(var(--tt-tip-x, -50%), 3px);
   transition:
-    opacity 120ms ease,
-    transform 120ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 @media (hover: hover) and (pointer: fine) {
   .tt-round:hover::after {
@@ -430,20 +430,20 @@
   transition:
     opacity var(--kit-fade) ease,
     transform var(--kit-quick) var(--tt-out),
-    color 160ms ease;
+    color var(--kit-fade) ease;
 }
 .tt-lock[data-on='true'] {
   opacity: 1;
   transform: translate(-50%, 0);
   transition:
-    opacity 240ms var(--tt-out) 280ms,
+    opacity var(--kit-quick) var(--tt-out) 280ms,
     transform var(--kit-change) var(--tt-out) 280ms,
-    color 160ms ease;
+    color var(--kit-fade) ease;
 }
 .tt[data-pulling='true'] .tt-lock {
   transition:
-    opacity 120ms ease,
-    color 160ms ease;
+    opacity var(--kit-fade) ease,
+    color var(--kit-fade) ease;
 }
 .tt-lock[data-full='true'] {
   color: var(--tt-text);
@@ -470,8 +470,8 @@
 .tt-mic > * {
   grid-area: 1 / 1;
   transition:
-    opacity 180ms ease,
-    transform 280ms var(--tt-out);
+    opacity var(--kit-fade) ease,
+    transform var(--kit-change) var(--tt-out);
 }
 .tt-mic i {
   width: 10px;

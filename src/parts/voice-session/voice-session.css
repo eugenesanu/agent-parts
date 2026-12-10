@@ -23,7 +23,7 @@
   font-size: var(--kit-type-row);
   text-align: left;
   container-type: inline-size;
-  animation: vs-in 460ms var(--vs-out) backwards;
+  animation: vs-in var(--kit-arrive) var(--vs-out) backwards;
 }
 
 /* Head: who the person talks to, and how long ----------------------------------------------------------------- */
@@ -141,14 +141,14 @@
   translate: -50% 0;
   pointer-events: none;
   user-select: none;
-  animation: vs-leave 170ms var(--vs-leave) forwards;
+  animation: vs-leave var(--kit-fade) var(--vs-leave) forwards;
 }
 /* A digit of the clock rolls like a counter: only the digit moves. */
 .vs-swap[data-roll='true'] .vs-swap-now[data-fresh='true'] {
   animation: vs-roll-in var(--kit-change) var(--vs-out) backwards;
 }
 .vs-swap[data-roll='true'] .vs-swap-gone {
-  animation: vs-roll-out 180ms var(--vs-leave) forwards;
+  animation: vs-roll-out var(--kit-fade) var(--vs-leave) forwards;
 }
 /* Thinking: a band of light crosses the word for as long as it lasts. */
 .vs-swap > [data-shine='true'] {
@@ -166,7 +166,7 @@
 }
 .vs-swap > .vs-swap-gone[data-shine='true'] {
   animation:
-    vs-leave 170ms var(--vs-leave) forwards,
+    vs-leave var(--kit-fade) var(--vs-leave) forwards,
     vs-shimmer 2200ms linear infinite;
 }
 
@@ -204,7 +204,7 @@
   line-height: var(--kit-line-detail);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  animation: vs-back 380ms var(--vs-out) backwards;
+  animation: vs-back var(--kit-arrive) var(--vs-out) backwards;
 }
 .vs-now {
   min-height: 22px;
@@ -217,7 +217,7 @@
 }
 .vs-word {
   display: inline-block;
-  animation: vs-word 260ms var(--vs-out) backwards;
+  animation: vs-word var(--kit-change) var(--vs-out) backwards;
 }
 .vs-cut {
   color: var(--vs-faint);
@@ -247,8 +247,8 @@
   padding: 0 6px;
   overflow: hidden;
   transition:
-    grid-template-columns 460ms var(--vs-out),
-    column-gap 460ms var(--vs-out);
+    grid-template-columns var(--kit-arrive) var(--vs-out),
+    column-gap var(--kit-arrive) var(--vs-out);
 }
 .vs-keys[data-ended='true'][data-again='true'] {
   grid-template-columns: 0fr 1fr;
@@ -256,7 +256,7 @@
 }
 .vs-foot[data-gone='true'] .vs-keys {
   opacity: 0;
-  transition: opacity 170ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .vs-slot {
   min-width: 0;
@@ -324,7 +324,7 @@
 }
 /* A new icon softens in, the one place a blur is allowed on a key. */
 .vs-key .vs-icon {
-  animation: vs-icon 220ms var(--vs-out) backwards;
+  animation: vs-icon var(--kit-quick) var(--vs-out) backwards;
 }
 .vs-icon svg {
   width: 16px;

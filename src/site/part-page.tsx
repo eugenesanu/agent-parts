@@ -126,7 +126,7 @@ export function PartPage({
 
   return (
     <div className="mx-auto max-w-[880px]">
-      <h1 className="text-[36px] font-medium leading-[44px] tracking-[-0.025em]">{part.name}</h1>
+      <h1 className="text-display font-medium leading-display tracking-display">{part.name}</h1>
       <p className="mt-2 text-base text-soft">{copy.blurb}</p>
       {copy.note && <p className="mt-3 text-base text-soft">{copy.note}</p>}
 
@@ -229,7 +229,7 @@ export function PartPage({
           id={panel}
           role="tabpanel"
           aria-labelledby={tabId(panel, tab)}
-          className="relative mt-4 rounded-card bg-stage shadow-[inset_0_0_0_1px_rgba(255,255,255,0.03)] has-[pre:focus-visible]:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.03),0_0_0_2px_rgba(255,255,255,0.5)]"
+          className="relative mt-4 rounded-card bg-stage shadow-[inset_0_0_0_1px_rgba(255,255,255,0.03)] has-[pre:focus-visible]:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.03),0_0_0_2px_var(--kit-focus)]"
         >
           <div className="absolute right-4 top-4">
             <CopyButton text={code} label="Copy" />

@@ -6,8 +6,8 @@ import { SHELVES } from './shelves';
 import { INSTALL_FOLDER, installLine, partImport, registryUrl } from './site';
 import { readPart } from './sources';
 
-const TEXT = 'max-w-[640px] text-pretty text-base leading-[26px] text-soft';
-const HEADING = 'mt-14 text-[22px] font-medium leading-[30px] tracking-[-0.015em] text-ink';
+const TEXT = 'max-w-[640px] text-pretty text-base leading-body text-soft';
+const HEADING = 'mt-14 text-heading font-medium leading-heading tracking-title text-ink';
 
 /** The part every example on the page uses. */
 const EXAMPLE = 'undo-window';
@@ -53,8 +53,8 @@ export async function InstallPage() {
 
   return (
     <div className="mx-auto max-w-[880px]">
-      <h1 className="text-[36px] font-medium leading-[44px] tracking-[-0.025em]">Installation</h1>
-      <p className="mt-4 max-w-[640px] text-pretty text-[17px] leading-[28px] text-ink">
+      <h1 className="text-display font-medium leading-display tracking-display">Installation</h1>
+      <p className="mt-4 max-w-[640px] text-pretty text-lead leading-lead text-ink">
         There are three ways to put a part in your project: one line, a prompt, or the files copied by hand. Every
         part’s page has all three.
       </p>

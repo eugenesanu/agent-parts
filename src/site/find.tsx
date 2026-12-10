@@ -237,7 +237,7 @@ function Preview({ entry, playing, onPlay }: { entry: Entry; playing: boolean; o
         )}
       </div>
       <div className="site-find-words">
-        <h3 className="min-w-0 flex-1 truncate text-title font-medium leading-6 tracking-[-0.005em] text-[var(--kit-text)]">
+        <h3 className="min-w-0 flex-1 truncate text-title font-medium leading-6 tracking-title text-ink">
           {entry.name}
         </h3>
         {entry.kind === 'part' && <CopyButton text={installLine(entry.slug)} label="Copy install" />}
@@ -455,8 +455,8 @@ export function Find({ open, onOpenChange }: { open: boolean; onOpenChange: (ope
             <span className="site-empty-mark" aria-hidden>
               <SearchNoneIcon />
             </span>
-            <h2 className="mt-5 text-[16px] font-medium leading-6 text-[var(--kit-text)]">Nothing matches “{typed}”</h2>
-            <p className="mt-1.5 max-w-[340px] text-row leading-5 text-[var(--kit-soft)]">
+            <h2 className="mt-5 text-base font-medium leading-6 text-ink">Nothing matches “{typed}”</h2>
+            <p className="mt-1.5 max-w-[340px] text-row leading-5 text-soft">
               Try one word, or start from one of these.
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-2">

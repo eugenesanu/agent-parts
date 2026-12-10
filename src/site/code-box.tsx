@@ -6,7 +6,7 @@ import type { Run } from './highlight';
 // The same box as a part's code tabs: a stop for the keyboard, so the arrow keys can scroll what does not fit,
 // with its ring drawn round the whole box.
 const BOX =
-  'relative rounded-card bg-stage shadow-[inset_0_0_0_1px_rgba(255,255,255,0.03)] has-[pre:focus-visible]:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.03),0_0_0_2px_rgba(255,255,255,0.5)]';
+  'relative rounded-card bg-stage shadow-[inset_0_0_0_1px_rgba(255,255,255,0.03)] has-[pre:focus-visible]:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.03),0_0_0_2px_var(--kit-focus)]';
 
 function Runs({ runs }: { runs: Run[] }) {
   return (

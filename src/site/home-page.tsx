@@ -22,12 +22,12 @@ export function HomePage() {
       <div className="site-art relative isolate -mx-5 -mt-16 overflow-hidden px-5 pt-16 sm:-mx-7 sm:px-7">
         <HeroBackdrop />
         <section className="mx-auto flex max-w-[720px] flex-col items-center pb-24 pt-20 text-center sm:pb-32 sm:pt-28">
-          <h1 className="text-[clamp(24px,calc((100vw_-_44px)/9.8),44px)] font-medium leading-[1.04] tracking-[-0.035em] sm:text-[clamp(44px,6.2vw,64px)]">
+          <h1 className="text-hero font-medium leading-hero tracking-display">
             UI components for
             <br />
             <span className="whitespace-nowrap">human-in-the-loop</span> AI
           </h1>
-          <p className="mt-5 max-w-[580px] text-balance text-[17px] leading-[26px] text-soft">
+          <p className="mt-5 max-w-[580px] text-balance text-lead leading-body text-soft">
             Small, finished pieces for the moments an agent asks, acts, fails and answers. Each one comes with its
             states, its code and a prompt.
           </p>

@@ -184,7 +184,7 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
 
 function Mark({ icon: Icon }: { icon: LucideIcon }) {
   return (
-    <span className="grid size-7 shrink-0 place-items-center rounded-pill bg-white/[0.06] text-soft">
+    <span className="grid size-7 shrink-0 place-items-center rounded-pill bg-tint text-soft">
       <Icon aria-hidden className="size-3.5" strokeWidth={2} />
     </span>
   );

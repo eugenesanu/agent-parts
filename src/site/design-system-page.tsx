@@ -53,8 +53,8 @@ import {
 import { Mono } from './prose';
 import { SITE_URL } from './site';
 
-const TEXT = 'max-w-[640px] text-pretty text-base leading-[26px] text-soft';
-const HEADING = 'mt-14 text-[22px] font-medium leading-[30px] tracking-[-0.015em] text-ink';
+const TEXT = 'max-w-[640px] text-pretty text-base leading-body text-soft';
+const HEADING = 'mt-14 text-heading font-medium leading-heading tracking-title text-ink';
 
 /** The values in kit.css's first `:root`, by their whole names. */
 export type KitValues = Record<string, string>;
@@ -142,9 +142,9 @@ interface TypeRow {
 const TYPE: TypeRow[] = [
   {
     role: 'Big figure',
-    size: '32 / 40',
+    size: '30 / 40',
     weight: 600,
-    className: 'text-[32px] font-semibold leading-10 tracking-[-0.03em]',
+    className: 'text-big font-semibold leading-10 tracking-display',
   },
   {
     role: 'Card title',
@@ -159,18 +159,18 @@ const TYPE: TypeRow[] = [
     role: 'Detail',
     step: ['detail', 'detail'],
     weight: 400,
-    className: 'text-detail leading-detail text-[color:var(--kit-soft)]',
+    className: 'text-detail leading-detail text-soft',
   },
   {
     role: 'Time, count, note',
     step: ['note', 'detail'],
-    className: 'text-note leading-detail text-[color:var(--kit-faint)]',
+    className: 'text-note leading-detail text-faint',
   },
   { role: 'Tip, pill', step: ['small', 'detail'], weight: 500, className: 'text-small font-medium leading-detail' },
   {
     role: 'Badge, axis label',
     step: ['tiny', 'tiny'],
-    className: 'text-tiny leading-tiny text-[color:var(--kit-faint)]',
+    className: 'text-tiny leading-tiny text-faint',
   },
 ];
 
@@ -268,9 +268,7 @@ function TokenGrid({
                 {swatch?.(item, `var(${name(item.token)})`)}
                 <span className="min-w-0">
                   <span className="block text-detail font-medium text-ink">{item.token}</span>
-                  <span className="block truncate font-mono text-[11.5px] text-faint">
-                    {shown(kit[name(item.token)])}
-                  </span>
+                  <span className="block truncate font-mono text-small text-faint">{shown(kit[name(item.token)])}</span>
                   <span className="block text-note text-soft">{item.use}</span>
                 </span>
               </div>
@@ -299,8 +297,8 @@ export function DesignSystemPage({ kit }: { kit: KitValues }) {
 
   return (
     <div className="mx-auto max-w-[880px]">
-      <h1 className="text-[36px] font-medium leading-[44px] tracking-[-0.025em]">Design system</h1>
-      <p className="mt-4 max-w-[640px] text-pretty text-[17px] leading-[28px] text-ink">
+      <h1 className="text-display font-medium leading-display tracking-display">Design system</h1>
+      <p className="mt-4 max-w-[640px] text-pretty text-lead leading-lead text-ink">
         Every part is built from the same colours and the same pieces: keys, links, chips, tabs, fields, tick boxes,
         switches, menus, popovers, windows and notes, and the same motion for loading, waiting and sorting. They live in
         one kit, so a change there changes every part.
@@ -333,17 +331,14 @@ export function DesignSystemPage({ kit }: { kit: KitValues }) {
       </p>
       <div className="kit-card mt-5 !max-w-none !p-6 sm:!p-8">
         {TYPE.map(({ role, weight, step, size, className }) => (
-          <div
-            key={role}
-            className="flex items-baseline gap-4 border-t border-white/[0.07] py-3 first:border-0 first:pt-0"
-          >
-            <span className="w-32 flex-shrink-0 text-note text-[color:var(--kit-faint)]">
+          <div key={role} className="flex items-baseline gap-4 border-t border-hair py-3 first:border-0 first:pt-0">
+            <span className="w-32 flex-shrink-0 text-note text-faint">
               {step ? `${px(kit[`--kit-type-${step[0]}`])} / ${px(kit[`--kit-line-${step[1]}`])}` : size}
               {weight ? `, ${weight}` : null}
             </span>
             <span className={className}>{role}</span>
             {step && (
-              <span className="ml-auto hidden flex-shrink-0 font-mono text-[11.5px] text-faint sm:block">
+              <span className="ml-auto hidden flex-shrink-0 font-mono text-small text-faint sm:block">
                 {step[0]} / {step[1]}
               </span>
             )}
@@ -446,9 +441,9 @@ export function DesignSystemPage({ kit }: { kit: KitValues }) {
         name="<TextLink> or <LinkButton>"
       >
         <Stage>
-          <p className="max-w-[420px] text-row leading-read text-[color:var(--kit-text)]">
+          <p className="max-w-[420px] text-row leading-read text-ink">
             Read from <TextLink href="#links">invoice-0412.pdf</TextLink>, page 2.{' '}
-            <span className="text-[color:var(--kit-soft)]">
+            <span className="text-soft">
               Nothing matched your search. <LinkButton tone="soft">Clear the filters</LinkButton>
             </span>
           </p>
@@ -641,7 +636,7 @@ export function DesignSystemPage({ kit }: { kit: KitValues }) {
               { id: 'report', label: 'Report a problem', disabled: true },
             ]}
           />
-          <span className="text-note text-[color:var(--kit-faint)]" role="status">
+          <span className="text-note text-faint" role="status">
             Last picked: {did}
           </span>
         </Stage>
@@ -694,7 +689,7 @@ export function DesignSystemPage({ kit }: { kit: KitValues }) {
           <Segmented label="View" options={VIEWS} value={view} onChange={setView} />
           <div className="grid gap-2">
             <Meter label="Spent of the limit" value={share} />
-            <div className="flex items-center justify-between text-note text-[color:var(--kit-faint)]">
+            <div className="flex items-center justify-between text-note text-faint">
               <span className="tabular-nums">{Math.round(share * 100)}% of €10.00</span>
               <LinkButton tone="soft" onClick={() => setShare((now) => (now >= 0.8 ? 0.12 : now + 0.2))}>
                 Spend more
@@ -793,7 +788,7 @@ export function DesignSystemPage({ kit }: { kit: KitValues }) {
       <div className="mt-5 grid grid-cols-3 gap-2 rounded-card bg-stage p-6 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.03)] sm:grid-cols-5 sm:p-8 lg:grid-cols-7">
         {ICONS.map(([name, Icon]) => (
           <div key={name} className="flex flex-col items-center gap-2 rounded-key px-1 py-3">
-            <span className="grid h-10 w-10 place-items-center rounded-[11px] bg-chip text-ink">
+            <span className="grid h-10 w-10 place-items-center rounded-field bg-chip text-ink">
               <Icon width={20} height={20} />
             </span>
             <span className="max-w-full truncate font-mono text-tiny text-faint">{name.replace(/Icon$/, '')}</span>
@@ -820,9 +815,7 @@ export function DesignSystemPage({ kit }: { kit: KitValues }) {
               <div className="text-title font-semibold leading-6 tracking-title">Refund request</div>
               <Pill tone="waiting">Needs you</Pill>
             </div>
-            <p className="mt-0.5 text-detail leading-detail text-[color:var(--kit-soft)]">
-              Anna Keller, €48.00, bought 41 days ago
-            </p>
+            <p className="mt-0.5 text-detail leading-detail text-soft">Anna Keller, €48.00, bought 41 days ago</p>
             <div className="mt-4 flex flex-wrap gap-2">
               <Chip picked={false}>Note the reason</Chip>
               <Chip picked>Email her</Chip>

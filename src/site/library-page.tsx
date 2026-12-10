@@ -94,7 +94,7 @@ export function LibraryPage() {
 
   return (
     <div className="mx-auto max-w-[980px]">
-      <h1 className="text-[36px] font-medium leading-[44px] tracking-[-0.025em]">Interface parts for AI agents</h1>
+      <h1 className="text-display font-medium leading-display tracking-display">Interface parts for AI agents</h1>
       <p className="mt-2 max-w-[560px] text-base text-soft">
         Small, finished pieces for the moments an agent asks, acts, fails and answers. Each one comes with its states,
         its code and a prompt.
@@ -195,7 +195,7 @@ export function LibraryPage() {
           <span className="site-empty-mark" aria-hidden>
             <SearchIcon />
           </span>
-          <h2 className="mt-5 text-[17px] font-medium leading-6 text-ink">
+          <h2 className="mt-5 text-lead font-medium leading-6 text-ink">
             {elsewhere > 0 ? `No “${typed}” in ${shelf}` : `Nothing matches “${typed}”`}
           </h2>
           <p className="mt-1.5 max-w-[380px] text-row leading-5 text-soft">

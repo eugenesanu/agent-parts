@@ -17,6 +17,7 @@ import { buttonLook, type ButtonLook } from '@/parts/kit/ui';
 import { FLOWS, flowHref } from './flows';
 import { SearchIcon } from './glyphs';
 import { preloadPart } from './preload';
+import { TEXT_LINK } from './prose';
 import { shelfHref, SHELVES, type Shelf } from './shelves';
 import { AUTHOR } from './site';
 
@@ -93,7 +94,7 @@ function Wordmark() {
   return (
     <SiteLink
       href="/"
-      className="flex items-center gap-[10px] text-ink transition-transform duration-[160ms] ease-quint active:scale-[0.97]"
+      className="flex items-center gap-[10px] text-ink transition-transform duration-press ease-press active:[--kit-press-time:75ms] active:[transform:var(--kit-press-key)]"
     >
       <svg width="22" height="22" viewBox="0 0 40 40" fill="currentColor" aria-hidden>
         <path
@@ -102,7 +103,7 @@ function Wordmark() {
         />
       </svg>
       {/* One pixel up: Funnel Display sits low in its line, so the letters centre on the mark. */}
-      <span className="site-bar-word relative -top-px whitespace-nowrap font-[family-name:var(--font-brand)] text-[16px] font-semibold leading-none">
+      <span className="site-bar-word relative -top-px whitespace-nowrap font-[family-name:var(--font-brand)] text-base font-semibold leading-none">
         Agent Parts
       </span>
     </SiteLink>
@@ -117,7 +118,7 @@ function ShelfMark({ icon: Icon }: { icon: Shelf['icon'] }) {
   return (
     <span
       aria-hidden
-      className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-[7px] bg-chip bg-gradient-to-b from-white/[0.06] to-white/0 text-soft shadow-[inset_0_1px_0_rgba(255,255,255,0.08),inset_0_0_0_1px_rgba(255,255,255,0.04),0_1px_2px_rgba(0,0,0,0.3)]"
+      className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-pill bg-chip bg-gradient-to-b from-white/[0.06] to-white/0 text-soft shadow-[inset_0_1px_0_rgba(255,255,255,0.08),inset_0_0_0_1px_rgba(255,255,255,0.04),0_1px_2px_rgba(0,0,0,0.3)]"
     >
       <Icon width={14} height={14} />
     </span>
@@ -127,7 +128,7 @@ function ShelfMark({ icon: Icon }: { icon: Shelf['icon'] }) {
 /** A group's name: a label, not a link, in small capitals beside a raised tile. */
 function GroupLabel({ icon, children }: { icon: Shelf['icon']; children: ReactNode }) {
   return (
-    <div className="mb-1 flex items-center gap-3 px-3 py-[5px] text-tiny font-semibold uppercase tracking-[0.09em] text-faint">
+    <div className="mb-1 flex items-center gap-3 px-3 py-[5px] text-tiny font-semibold uppercase tracking-caps text-faint">
       <ShelfMark icon={icon} />
       {children}
     </div>
@@ -142,7 +143,7 @@ function ShelfLink({ shelf, path }: { shelf: Shelf; path: string }) {
     <SiteLink
       href={href}
       aria-current={current ? 'page' : undefined}
-      className={`mb-1 flex items-center gap-3 rounded-field px-3 py-[5px] text-tiny font-semibold uppercase tracking-[0.09em] transition-colors ${
+      className={`mb-1 flex items-center gap-3 rounded-field px-3 py-[5px] text-tiny font-semibold uppercase tracking-caps transition-colors ${
         current ? 'bg-chip text-ink' : 'text-faint hover:bg-chip hover:text-ink'
       }`}
     >
@@ -305,7 +306,8 @@ function Footer() {
     <footer className="mx-auto flex w-full max-w-[1296px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 pb-10 pt-8 text-detail text-faint sm:px-7">
       <span>
         Designed and built by{' '}
-        <a href={AUTHOR.url} target="_blank" rel="noreferrer" className="text-soft transition-colors hover:text-ink">
+        {/* Inside a sentence the link carries its underline: soft beside faint is too close to tell by colour. */}
+        <a href={AUTHOR.url} target="_blank" rel="noreferrer" className={TEXT_LINK} data-tone="soft">
           {AUTHOR.name}
         </a>
       </span>

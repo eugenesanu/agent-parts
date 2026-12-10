@@ -68,10 +68,10 @@ export function FlowCard({ slug }: { slug: string }) {
       </div>
 
       <div className="mt-3.5 flex items-baseline justify-between gap-3 px-1">
-        <h2 className="text-title font-medium tracking-[-0.005em] text-ink">
+        <h2 className="text-title font-medium tracking-title text-ink">
           <SiteLink
             href={flowHref(slug)}
-            className="outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:shadow-[0_0_0_2px_rgba(255,255,255,0.5)]"
+            className="outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:shadow-focus"
           >
             {flow.name}
           </SiteLink>

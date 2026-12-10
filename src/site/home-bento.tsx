@@ -393,11 +393,11 @@ function Card({
 }) {
   return (
     <article
-      className={`flex flex-col overflow-hidden rounded-[28px] bg-stage shadow-[inset_0_0_0_1px_rgba(255,255,255,0.04)] ${big ? 'lg:row-span-2' : ''}`}
+      className={`flex flex-col overflow-hidden rounded-tile bg-stage shadow-[inset_0_0_0_1px_rgba(255,255,255,0.04)] ${big ? 'lg:row-span-2' : ''}`}
     >
       <div className="px-7 pt-8 sm:px-9 sm:pt-10">
-        <h3 className="text-[22px] font-medium leading-[1.2] tracking-[-0.02em] text-ink sm:text-[24px]">{title}</h3>
-        <p className="mt-3 max-w-[460px] text-pretty text-[16px] leading-[25px] text-soft">
+        <h3 className="text-heading font-medium leading-heading tracking-title text-ink">{title}</h3>
+        <p className="mt-3 max-w-[460px] text-pretty text-base leading-body text-soft">
           {lead} {rest}
         </p>
       </div>
@@ -410,7 +410,7 @@ function Card({
 export function HomeBento() {
   return (
     <section className="mx-auto mt-28 max-w-[1240px] sm:mt-36">
-      <h2 className="max-w-[600px] text-balance text-[28px] font-medium leading-[1.2] tracking-[-0.025em] sm:text-[34px]">
+      <h2 className="max-w-[600px] text-balance text-big font-medium leading-big tracking-display sm:text-display sm:leading-display">
         <span className="text-ink">Agent Parts</span>{' '}
         <span className="text-soft">is the screen around an agent, in parts you drop into your own product.</span>
       </h2>

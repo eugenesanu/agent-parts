@@ -10,8 +10,8 @@ import { KeyLink, SiteLink } from './shell';
 import { SHELVES } from './shelves';
 import { AUTHOR } from './site';
 
-const TEXT = 'text-pretty text-base leading-[26px] text-soft';
-const HEADING = 'mt-14 text-[22px] font-medium leading-[30px] tracking-[-0.015em] text-ink';
+const TEXT = 'text-pretty text-base leading-body text-soft';
+const HEADING = 'mt-14 text-heading font-medium leading-heading tracking-title text-ink';
 
 /** What sits on each shelf, in one sentence. */
 const ON_SHELF: Record<string, string> = {
@@ -83,14 +83,14 @@ export function IntroPage() {
   return (
     <div className="mx-auto max-w-[960px]">
       <div className="max-w-[640px]">
-        <h1 className="text-[36px] font-medium leading-[44px] tracking-[-0.025em]">Introduction</h1>
+        <h1 className="text-display font-medium leading-display tracking-display">Introduction</h1>
         <p className="mt-2 text-title leading-6 text-soft">
           Designed and built by{' '}
           <a href={AUTHOR.url} target="_blank" rel="noreferrer" className={TEXT_LINK}>
             {AUTHOR.name}
           </a>
         </p>
-        <p className="mt-5 text-pretty text-[17px] leading-[28px] text-ink">
+        <p className="mt-5 text-pretty text-lead leading-lead text-ink">
           Agent Parts is a free set of interface parts for AI agents. Each part is one small moment between a person and
           an agent. For example, the agent asks a question, shows what it is doing, or waits for a yes before it sends a
           refund.
@@ -141,7 +141,7 @@ export function IntroPage() {
               <dt className="flex items-center gap-3 self-start">
                 <span
                   aria-hidden
-                  className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-[7px] bg-chip bg-gradient-to-b from-white/[0.06] to-white/0 text-soft shadow-[inset_0_1px_0_rgba(255,255,255,0.08),inset_0_0_0_1px_rgba(255,255,255,0.04),0_1px_2px_rgba(0,0,0,0.3)]"
+                  className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-pill bg-chip bg-gradient-to-b from-white/[0.06] to-white/0 text-soft shadow-[inset_0_1px_0_rgba(255,255,255,0.08),inset_0_0_0_1px_rgba(255,255,255,0.04),0_1px_2px_rgba(0,0,0,0.3)]"
                 >
                   <Icon width={14} height={14} />
                 </span>

@@ -67,7 +67,7 @@ export function SpinnerDemo() {
   return (
     <>
       <Spinner label="Loading runs" />
-      <span className="inline-flex items-center gap-2 text-detail leading-detail text-[color:var(--kit-soft)]">
+      <span className="inline-flex items-center gap-2 text-detail leading-detail text-soft">
         <Spinner size={14} />
         Reading Billing
       </span>
@@ -127,9 +127,9 @@ export function RevealDemo() {
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="text-row font-medium leading-5">{run.name}</div>
-                  <div className="text-detail leading-detail text-[color:var(--kit-soft)]">{run.detail}</div>
+                  <div className="text-detail leading-detail text-soft">{run.detail}</div>
                 </div>
-                <span className="text-note leading-detail text-[color:var(--kit-faint)]">{run.time}</span>
+                <span className="text-note leading-detail text-faint">{run.time}</span>
               </div>
             ))}
           </div>
@@ -142,7 +142,7 @@ export function RevealDemo() {
         <Button size="small" onClick={() => load(90)}>
           Reload, quick
         </Button>
-        <span className="w-full text-note leading-detail text-[color:var(--kit-faint)]" role="status">
+        <span className="w-full text-note leading-detail text-faint" role="status">
           {took}
         </span>
       </div>
@@ -164,8 +164,8 @@ export function RollDemo() {
   return (
     <div className="grid gap-4">
       <div>
-        <div className="text-detail leading-detail text-[color:var(--kit-soft)]">Refunded this month</div>
-        <div className="mt-1 text-[32px] font-semibold leading-10 tracking-[-0.03em]">
+        <div className="text-detail leading-detail text-soft">Refunded this month</div>
+        <div className="mt-1 text-big font-semibold leading-10 tracking-display">
           <RollingNumber value={euros(cents)} />
         </div>
       </div>
@@ -244,11 +244,8 @@ export function DialogDemo() {
         <p className="m-0">The agent read 14 invoices from Billing and paid each one back to the card it came from.</p>
         <div className="mt-4 grid gap-2">
           {['0412', '0413', '0417'].map((number) => (
-            <div
-              key={number}
-              className="flex items-center justify-between gap-3 rounded-key bg-[color:var(--kit-tint)] px-3 py-2"
-            >
-              <span className="text-row font-medium leading-5 text-[color:var(--kit-text)]">Invoice {number}</span>
+            <div key={number} className="flex items-center justify-between gap-3 rounded-key bg-tint px-3 py-2">
+              <span className="text-row font-medium leading-5 text-ink">Invoice {number}</span>
               <Button size="small" variant="tertiary" onClick={() => setInvoice(true)}>
                 Open
               </Button>
@@ -327,9 +324,7 @@ export function SortDemo() {
         {(step) => (
           <span className="flex items-center justify-between gap-3">
             <span className="text-row font-medium leading-5">{step.label}</span>
-            <span className="text-note leading-detail text-[color:var(--kit-faint)] tabular-nums">
-              {steps.indexOf(step) + 1}
-            </span>
+            <span className="text-note leading-detail text-faint tabular-nums">{steps.indexOf(step) + 1}</span>
           </span>
         )}
       </SortableList>
@@ -362,7 +357,7 @@ export function PickedDemo() {
     });
   };
   return (
-    <div className="relative h-[300px] w-full max-w-[420px] overflow-y-auto overscroll-contain rounded-card bg-[color:var(--kit-surface)] shadow-[var(--kit-shadow-card)]">
+    <div className="relative h-[300px] w-full max-w-[420px] overflow-y-auto overscroll-contain rounded-card bg-surface shadow-[var(--kit-shadow-card)]">
       <div className="grid gap-3 px-5 pb-24 pt-5">
         {mails.map((mail) => (
           <Checkbox
@@ -373,9 +368,7 @@ export function PickedDemo() {
             onCheckedChange={(on) => setPicked((now) => (on ? [...now, mail.id] : now.filter((id) => id !== mail.id)))}
           />
         ))}
-        {mails.length === 0 && (
-          <p className="m-0 text-detail leading-detail text-[color:var(--kit-soft)]">Nothing left to sort.</p>
-        )}
+        {mails.length === 0 && <p className="m-0 text-detail leading-detail text-soft">Nothing left to sort.</p>}
       </div>
       <PickedBar count={picked.length} onClear={() => setPicked([])}>
         <Button size="small" onClick={archive}>

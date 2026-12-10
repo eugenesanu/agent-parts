@@ -42,7 +42,7 @@ export function ShelfPage({ slug }: { slug: string }) {
     <div className="mx-auto max-w-[980px]">
       <div className="flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
         <div className="max-w-[460px] sm:pb-6">
-          <h1 className="text-[36px] font-medium leading-[44px] tracking-[-0.025em]">{shelf.name}</h1>
+          <h1 className="text-display font-medium leading-display tracking-display">{shelf.name}</h1>
           <p className="mt-2 text-pretty text-base text-soft">{shelf.blurb}</p>
           <p className="mt-4 text-row leading-5 text-soft">
             {parts.length} {parts.length === 1 ? 'part' : 'parts'}
@@ -53,7 +53,7 @@ export function ShelfPage({ slug }: { slug: string }) {
           <div
             ref={ref}
             {...handlers}
-            className="relative hidden flex-shrink-0 overflow-hidden rounded-[28px] bg-stage shadow-[inset_0_0_0_1px_rgba(255,255,255,0.04)] sm:block [&_svg]:overflow-visible"
+            className="relative hidden flex-shrink-0 overflow-hidden rounded-tile bg-stage shadow-[inset_0_0_0_1px_rgba(255,255,255,0.04)] sm:block [&_svg]:overflow-visible"
             style={{ width: CARD_WIDE, height: CARD_TALL }}
           >
             <div className="absolute w-full" style={{ top, left }}>

@@ -9,10 +9,10 @@ export function AboutPage() {
     <div className="site-art relative isolate -mx-5 -mt-16 overflow-hidden px-5 pt-16 sm:-mx-7 sm:px-7">
       <AboutBackdrop />
       <section className="mx-auto max-w-[640px] pb-20 pt-10 sm:pb-28 sm:pt-16">
-        <h1 className="text-[34px] font-medium leading-[1.1] tracking-[-0.03em] sm:text-[40px]">{AUTHOR.name}</h1>
-        <p className="mt-3 text-[17px] leading-[26px] text-soft">Product designer and design engineer</p>
+        <h1 className="text-display font-medium leading-display tracking-display">{AUTHOR.name}</h1>
+        <p className="mt-3 text-lead leading-body text-soft">Product designer and design engineer</p>
 
-        <div className="mt-10 space-y-5 text-pretty text-[17px] leading-[28px] text-soft">
+        <div className="mt-10 space-y-5 text-pretty text-lead leading-lead text-soft">
           <p className="text-ink">I lead concepts from 0 to 1. I design products and I ship them in code.</p>
           <p>
             I’ve done this for more than 12 years because I love technology. These days that means AI agents. I build

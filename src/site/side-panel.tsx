@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 
-const LEAVE_MS = 250;
+const LEAVE_MS = 200;
 
 /**
  * A panel that slides in from the right over a dimmed page, for reading beside what is on screen.
@@ -60,7 +60,7 @@ export function SidePanel({
           <X aria-hidden />
         </button>
         <div className="site-panel-head">
-          <h2 className="text-[18px] font-bold leading-7 tracking-title text-ink">{title}</h2>
+          <h2 className="text-lead font-bold leading-7 tracking-title text-ink">{title}</h2>
           {sub && <p className="mt-1 text-sm leading-6 text-soft">{sub}</p>}
         </div>
         <div className="site-panel-body site-scroll">{children}</div>

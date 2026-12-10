@@ -997,7 +997,8 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: var(--kit-radius-pill);
+  /* The bar's corner less the 3px around a step, so the two corners share a centre. */
+  border-radius: calc(var(--kit-radius-key) - 3px);
   background: none;
   color: var(--pc-soft);
   font: inherit;

@@ -25,6 +25,9 @@ const STEP = 6;
 /** The voice's strip along the foot of the box, and its tallest bar, in px. */
 const TALL = 14;
 const MOST = 12;
+/** The words' room, in px: past six lines the box scrolls. A new line opens its room in GROW_MS. */
+const ROOM = 144;
+const GROW_MS = 360;
 /** Where the swell starts, in seconds: a still picture shows this moment, and a live voice goes on from it. */
 const SWELL_AT = 3.2;
 /** While held: how far a finger moves before the drag picks a way, how far left discards, how far up locks, in px. */
@@ -360,6 +363,7 @@ export function TalkToType({
   const root = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
+  const mirror = useRef<HTMLDivElement>(null);
   const mic = useRef<HTMLButtonElement>(null);
   const row = useRef<HTMLDivElement>(null);
   const slider = useRef<HTMLSpanElement>(null);
@@ -428,10 +432,36 @@ export function TalkToType({
     if (scroller.current) scroller.current.scrollTop = scroller.current.scrollHeight;
   }, [drawing]);
 
-  // Past six lines the box scrolls: while it listens, the newest words stay in view.
+  // Past six lines the box scrolls: while it listens, the newest words stay in view. Short of that it never scrolls,
+  // so a line whose room is still opening does not push the ones above it up.
   useLayoutEffect(() => {
-    if (drawing && scroller.current) scroller.current.scrollTop = scroller.current.scrollHeight;
+    if (!drawing || !scroller.current || !mirror.current) return;
+    if (mirror.current.offsetHeight > ROOM) scroller.current.scrollTop = scroller.current.scrollHeight;
   }, [drawing, shown]);
+
+  // Spoken words come in on their own, so a new line opens its room softly, and the keys and the voice under it glide
+  // down rather than jump. Typing is never animated.
+  useLayoutEffect(() => {
+    const node = scroller.current;
+    const copy = mirror.current;
+    if (!drawing || still || !node || !copy) return;
+    let last = Math.min(copy.offsetHeight, ROOM);
+    let opening: Animation | null = null;
+    const watch = new ResizeObserver(() => {
+      const next = Math.min(copy.offsetHeight, ROOM);
+      if (next === last) return;
+      const from = opening?.playState === 'running' ? node.offsetHeight : last;
+      last = next;
+      opening?.cancel();
+      if (reducedMotion()) return;
+      opening = node.animate([{ height: `${from}px` }, { height: `${next}px` }], {
+        duration: GROW_MS,
+        easing: 'cubic-bezier(0.32, 0.72, 0, 1)',
+      });
+    });
+    watch.observe(copy);
+    return () => watch.disconnect();
+  }, [drawing, still]);
 
   // The mic can go while it has the keyboard, when the app finds it can't listen: then the caret takes the keyboard.
   // React lets go of a ref before it takes the node out of the page, so the focus is read there, while it still holds.
@@ -605,7 +635,7 @@ export function TalkToType({
     if (!live && !(event.target as HTMLElement).closest('button, textarea')) field.current?.focus();
   };
 
-  // While the words are drawn they land one by one; the field under them holds their place. A word keeps its place
+  // While the words are drawn they appear one by one; the field under them holds their place. A word keeps its place
   // in the line as its key, so a guess that changes ("Paul" to "call") changes in place.
   let word = -1;
   const drawn = drawing
@@ -643,7 +673,7 @@ export function TalkToType({
 
         {/* The box grows with the words. The drawn copy sits in the field's cell and gives the height. */}
         <div ref={scroller} className="tt-field">
-          <div className="tt-mirror" aria-hidden>
+          <div ref={mirror} className="tt-mirror" aria-hidden>
             {drawn}
             {'​'}
           </div>

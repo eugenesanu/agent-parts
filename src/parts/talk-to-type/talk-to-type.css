@@ -54,6 +54,7 @@
 /* The words. Typing is never animated: the box takes the height of its text at once. Past six lines it scrolls. */
 .tt-field {
   display: grid;
+  align-content: start;
   max-height: 144px;
   margin: 0 4px;
   overflow-y: auto;
@@ -81,7 +82,7 @@
   overflow-wrap: anywhere;
 }
 /* An unseen copy that gives the box its height. While it listens, and until the last words settle, it is the one you
-   see: its words land one by one. */
+   see: its words appear one by one. */
 .tt-mirror {
   visibility: hidden;
   pointer-events: none;
@@ -111,10 +112,11 @@
   color: #fff;
 }
 
-/* A word lands with a small rise. The words still being guessed are grey, and turn white as they settle. */
+/* A word fades in where it stands. It never moves: with a word every few hundred milliseconds, a rise on each one
+   makes the whole text look as if it hops. The words still being guessed are grey, and turn white as they settle. */
 .tt-word {
   display: inline-block;
-  animation: tt-word 280ms var(--tt-out) backwards;
+  animation: tt-word 320ms ease-out backwards;
   transition: color 300ms ease;
 }
 .tt-word[data-old='true'] {
@@ -647,7 +649,6 @@
 @keyframes tt-word {
   from {
     opacity: 0;
-    transform: translateY(4px);
   }
 }
 

@@ -100,7 +100,7 @@
   margin: 0 -10px;
   padding: 0 10px;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--kit-radius-field);
   outline: none;
   background: transparent;
   box-shadow: inset 0 0 0 1px transparent;
@@ -231,7 +231,7 @@
   margin: 0;
   padding: 0 10px;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--kit-radius-pill);
   background: var(--kit-tint);
   /* Words on a fill read at 7:1, so a chip's grey is lighter than the labels'. */
   color: #c4c4c4;
@@ -507,7 +507,7 @@
   flex-shrink: 0;
   height: 28px;
   padding: 0 11px;
-  border-radius: 9px;
+  border-radius: var(--kit-radius-pill);
   font-size: var(--kit-type-detail);
   line-height: var(--kit-line-detail);
 }

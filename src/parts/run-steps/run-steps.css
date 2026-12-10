@@ -233,7 +233,7 @@
   margin: 4px 0 0;
   color: var(--rs-soft);
   font-size: var(--kit-type-detail);
-  line-height: 19px;
+  line-height: var(--kit-line-detail);
 }
 .rs-actions {
   display: flex;

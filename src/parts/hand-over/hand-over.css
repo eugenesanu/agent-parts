@@ -66,13 +66,13 @@
   border-radius: 16px 16px 6px 16px;
   background: rgba(255, 255, 255, 0.09);
   font-size: var(--kit-type-row);
-  line-height: 21px;
+  line-height: var(--kit-line-row);
 }
 .ho-agent {
   margin: 14px 0 0;
   color: var(--ho-text);
   font-size: var(--kit-type-row);
-  line-height: 21px;
+  line-height: var(--kit-line-row);
   text-wrap: pretty;
 }
 .ho-ask {
@@ -80,7 +80,7 @@
   outline: none;
   color: var(--ho-soft);
   font-size: var(--kit-type-row);
-  line-height: 21px;
+  line-height: var(--kit-line-row);
 }
 
 /* The keys ------------------------------------------------------------------------------
@@ -208,7 +208,7 @@
 .ho-who-name {
   min-width: 0;
   font-weight: 500;
-  line-height: 19px;
+  line-height: var(--kit-line-detail);
 }
 .ho-who-note {
   color: var(--ho-faint);
@@ -350,7 +350,7 @@
   padding: 7px 0 0 2px;
   color: var(--ho-faint);
   font-size: var(--kit-type-note);
-  line-height: 19px;
+  line-height: var(--kit-line-detail);
 }
 /* Each line is a field that looks like text until the pointer finds it. */
 .ho-brief-text {
@@ -368,7 +368,7 @@
   color: var(--ho-text);
   font: inherit;
   font-size: var(--kit-type-control);
-  line-height: 21px;
+  line-height: var(--kit-line-row);
   resize: none;
   transition:
     background-color var(--kit-hover) ease,
@@ -544,7 +544,7 @@
   border-radius: 6px 16px 16px 16px;
   background: var(--kit-tint);
   font-size: var(--kit-type-row);
-  line-height: 21px;
+  line-height: var(--kit-line-row);
   animation: ho-in 420ms var(--ho-out) backwards;
 }
 .ho-bubble + .ho-bubble {
@@ -559,7 +559,7 @@
 .ho-bubble-bones {
   display: flex;
   align-items: center;
-  height: 21px;
+  height: 20px;
 }
 
 /* The agent's strip ------------------------------------------------------------------------

@@ -164,7 +164,7 @@
   left: var(--rt-at);
   z-index: 2;
   padding: 3px 7px;
-  border-radius: 7px;
+  border-radius: var(--kit-radius-pill);
   background: #2c2c2c;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.06),

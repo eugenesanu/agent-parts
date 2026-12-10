@@ -24,7 +24,7 @@
 /* The box: lit a little from above, with a fine edge that brightens while the caret is in it. No glow. */
 .pb-box {
   padding: 14px 12px 10px;
-  border-radius: 22px;
+  border-radius: var(--kit-radius-card);
   background-color: #1c1c1c;
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0) 60%);
   box-shadow:
@@ -454,7 +454,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 7px;
+  border-radius: var(--kit-radius-pill);
   background: none;
   color: var(--pb-faint);
   cursor: pointer;

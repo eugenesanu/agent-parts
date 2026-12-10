@@ -245,14 +245,14 @@
   margin-top: 2px;
   font-size: var(--kit-type-title);
   font-weight: 600;
-  letter-spacing: -0.005em;
+  letter-spacing: var(--kit-track-title);
   line-height: var(--kit-line-read);
 }
 .ra-ask-why {
   margin-top: 2px;
   color: var(--ra-soft);
   font-size: var(--kit-type-detail);
-  line-height: 19px;
+  line-height: var(--kit-line-detail);
 }
 .ra-ask-actions {
   display: grid;

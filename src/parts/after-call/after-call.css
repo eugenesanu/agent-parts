@@ -532,7 +532,7 @@
   margin: 0 -6px 0 0;
   padding: 0 6px;
   border: 0;
-  border-radius: 7px;
+  border-radius: var(--kit-radius-pill);
   background: none;
   color: var(--ac-faint);
   font-size: var(--kit-type-note);
@@ -698,7 +698,7 @@
   width: auto;
   height: 28px;
   padding: 0 10px;
-  border-radius: 9px;
+  border-radius: var(--kit-radius-pill);
   font-size: var(--kit-type-detail);
 }
 /* A key beside a record: words only, so the two answers above stay the only raised keys on the card. */

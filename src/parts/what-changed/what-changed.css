@@ -79,7 +79,7 @@
 .wc-title {
   margin: 0;
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: var(--kit-track-title);
   line-height: 28px;
 }
@@ -253,7 +253,7 @@ button.wc-pick {
   width: 16px;
   height: 16px;
   margin-top: 2px;
-  border-radius: 5px;
+  border-radius: var(--kit-radius-tag);
   background-color: var(--kit-key-hover);
   box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0);
   transition:
@@ -306,7 +306,7 @@ button.wc-pick {
   margin: 0;
   padding: 0 11px;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--kit-radius-pill);
   background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
   box-shadow: var(--kit-shadow-key);
@@ -412,7 +412,7 @@ button.wc-pick {
   margin: 4px 0 0;
   padding: 0 8px;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--kit-radius-pill);
   background: none;
   color: var(--wc-soft);
   font: inherit;

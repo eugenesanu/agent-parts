@@ -5,7 +5,7 @@
   width: 100%;
   max-width: 440px;
   padding: 12px 12px 12px 14px;
-  border-radius: 18px;
+  border-radius: var(--kit-radius-card);
   background: var(--kit-surface);
   box-shadow: var(--kit-shadow-card);
   color: var(--kit-text);

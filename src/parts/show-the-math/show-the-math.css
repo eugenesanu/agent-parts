@@ -89,7 +89,7 @@
   height: 28px;
   padding: 0 11px;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--kit-radius-pill);
   background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
   box-shadow: var(--kit-shadow-key);
@@ -201,13 +201,13 @@
   color: var(--sm-soft);
   font-size: var(--kit-type-detail);
   font-variant-numeric: tabular-nums;
-  line-height: 19px;
+  line-height: var(--kit-line-detail);
 }
 .sm-rule {
   margin-left: 7px;
   color: var(--sm-faint);
   font-family: var(--sm-mono);
-  font-size: 11.5px;
+  font-size: var(--kit-type-tiny);
   white-space: nowrap;
 }
 .sm-yours {
@@ -257,7 +257,7 @@
   margin-right: 7px;
   color: var(--sm-faint);
   font-family: var(--sm-mono);
-  font-size: 10.5px;
+  font-size: var(--kit-type-tiny);
 }
 .sm-box-foot {
   display: flex;
@@ -272,7 +272,7 @@
   color: var(--sm-soft);
   font-size: var(--kit-type-detail);
   font-variant-numeric: tabular-nums;
-  line-height: 19px;
+  line-height: var(--kit-line-detail);
 }
 /* A small raised grey key. */
 .sm-key {
@@ -281,7 +281,7 @@
   margin: 0 0 0 auto;
   padding: 0 12px;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--kit-radius-pill);
   background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
   box-shadow: var(--kit-shadow-key);
@@ -319,7 +319,7 @@
   margin: 10px -8px 0 -8px;
   padding: 0 6px 0 8px;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--kit-radius-pill);
   background: none;
   color: var(--sm-soft);
   font: inherit;

@@ -252,7 +252,7 @@
 .df-answer-why {
   margin: 0;
   color: var(--df-soft);
-  line-height: 21px;
+  line-height: var(--kit-line-row);
 }
 
 .df-fold {

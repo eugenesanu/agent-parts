@@ -571,7 +571,7 @@
   flex-shrink: 0;
   height: 28px;
   padding: 0 11px;
-  border-radius: 9px;
+  border-radius: var(--kit-radius-pill);
   font-size: var(--kit-type-detail);
   line-height: var(--kit-line-detail);
 }

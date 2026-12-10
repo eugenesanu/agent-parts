@@ -236,7 +236,7 @@
 .dt-box {
   position: relative;
   overflow: hidden;
-  border-radius: 16px;
+  border-radius: var(--kit-radius-panel);
   background: var(--dt-surface);
   box-shadow: var(--kit-shadow-card);
 }
@@ -300,7 +300,7 @@
   margin: 0 -6px;
   padding: 0 6px;
   border: 0;
-  border-radius: 7px;
+  border-radius: var(--kit-radius-pill);
   background: transparent;
   color: inherit;
   font: inherit;
@@ -391,7 +391,7 @@
   font-variant-numeric: tabular-nums;
 }
 .dt-td[data-mono] {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--kit-mono);
   font-size: var(--kit-type-note);
 }
 .dt-td-tick,
@@ -520,7 +520,7 @@
   place-items: center;
   width: 32px;
   height: 32px;
-  border-radius: 9px;
+  border-radius: var(--kit-radius-field);
   background: color-mix(in srgb, var(--dt-tint, #fff) 13%, transparent);
   color: color-mix(in srgb, var(--dt-tint, #fff) 60%, #fff);
   font-size: var(--kit-type-detail);
@@ -565,7 +565,7 @@
   height: 18px;
   padding: 0;
   border: 0;
-  border-radius: 5px;
+  border-radius: var(--kit-radius-tag);
   background: transparent;
   box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.3);
   cursor: pointer;
@@ -778,12 +778,12 @@
   width: 32px;
   height: 32px;
   margin-right: 12px;
-  border-radius: 9px;
+  border-radius: var(--kit-radius-field);
 }
 .dt-bone-tick {
   width: 18px;
   height: 18px;
-  border-radius: 5px;
+  border-radius: var(--kit-radius-tag);
 }
 .dt-emptyrow .dt-td-empty {
   grid-column: 1 / -1;
@@ -861,7 +861,7 @@
   height: 52px;
   padding: 0 8px 0 16px;
   box-sizing: border-box;
-  border-radius: 16px;
+  border-radius: var(--kit-radius-panel);
   background: #252525;
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.08),
@@ -1113,7 +1113,7 @@
   width: 32px;
   height: 32px;
   margin-top: -4px;
-  border-radius: 9px;
+  border-radius: var(--kit-radius-field);
   color: var(--dt-soft);
 }
 .dt-close svg {
@@ -1144,7 +1144,7 @@
   color: var(--dt-text);
 }
 .dt-fact dd[data-mono] {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--kit-mono);
   font-size: var(--kit-type-note);
 }
 .dt-fact dd[data-end] {
@@ -1174,7 +1174,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border-radius: 16px;
+  border-radius: var(--kit-radius-panel);
   background: var(--dt-surface);
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.06),
@@ -1210,13 +1210,13 @@
   transition: background-color var(--kit-hover) ease;
 }
 .dt-li:first-child .dt-li-row {
-  border-radius: 16px 16px 0 0;
+  border-radius: var(--kit-radius-panel) var(--kit-radius-panel) 0 0;
 }
 .dt-li:last-child .dt-li-row {
-  border-radius: 0 0 16px 16px;
+  border-radius: 0 0 var(--kit-radius-panel) var(--kit-radius-panel);
 }
 .dt-li:only-child .dt-li-row {
-  border-radius: 16px;
+  border-radius: var(--kit-radius-panel);
 }
 @media (hover: hover) {
   .dt-li-row:has(.dt-li-title:hover) {

@@ -343,7 +343,7 @@
   border-radius: var(--kit-radius-tag);
   background: var(--kit-chip);
   color: var(--pl-text);
-  font-size: 11.5px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
   line-height: 20px;
   font-variant-numeric: tabular-nums;
@@ -492,7 +492,7 @@
 .pl-skip {
   margin: 0;
   border: 0;
-  border-radius: 7px;
+  border-radius: var(--kit-radius-pill);
   background: none;
   color: var(--pl-faint);
   font: inherit;
@@ -509,7 +509,7 @@
 .pl-skip {
   height: 26px;
   padding: 0 6px;
-  border-radius: 9px;
+  border-radius: var(--kit-radius-pill);
   color: var(--pl-soft);
   line-height: var(--kit-line-row);
 }

@@ -516,7 +516,7 @@
   margin: 0;
   color: var(--ad-soft);
   font-size: var(--kit-type-row);
-  line-height: 21px;
+  line-height: var(--kit-line-row);
   text-align: center;
   text-wrap: balance;
   animation: au-tick 360ms var(--ad-ease) both;

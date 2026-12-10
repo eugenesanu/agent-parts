@@ -260,7 +260,7 @@
   margin-right: 7px;
   color: var(--kit-faint);
   font-family: var(--dn-mono);
-  font-size: 10.5px;
+  font-size: var(--kit-type-tiny);
 }
 
 /* The words a note is about: painted the way a highlighter goes over a line, left to right, one line after the other.
@@ -446,7 +446,7 @@
   margin: 0 4px 0 0;
   color: var(--dn-soft);
   font-size: var(--kit-type-detail);
-  line-height: 19px;
+  line-height: var(--kit-line-detail);
   text-wrap: pretty;
 }
 .dn-note-row + .dn-note-body > .dn-note-text:first-child {
@@ -723,7 +723,7 @@
   margin: 0;
   padding: 0 11px 0 9px;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--kit-radius-pill);
   background: none;
   color: var(--dn-text);
   font: inherit;

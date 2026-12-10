@@ -271,7 +271,7 @@ button.pa-join:focus-visible {
   box-sizing: border-box;
   border-bottom: 1.5px solid var(--pa-rail);
   border-left: 1.5px solid var(--pa-rail);
-  border-bottom-left-radius: 9px;
+  border-bottom-left-radius: var(--kit-radius-pill);
 }
 .pa-row {
   display: flex;
@@ -496,7 +496,7 @@ button.pa-join:focus-visible {
   height: 28px;
   padding: 0 11px;
   white-space: nowrap;
-  border-radius: 9px;
+  border-radius: var(--kit-radius-pill);
   font-size: var(--kit-type-detail);
   line-height: 1.5;
 }

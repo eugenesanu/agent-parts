@@ -396,7 +396,7 @@
   margin: 0 0 6px;
   color: var(--rc-amber);
   font-size: var(--kit-type-detail);
-  line-height: 19px;
+  line-height: var(--kit-line-detail);
   text-wrap: pretty;
 }
 .rc-detail {
@@ -405,7 +405,7 @@
   gap: 2px 20px;
   margin: 0;
   font-size: var(--kit-type-detail);
-  line-height: 19px;
+  line-height: var(--kit-line-detail);
 }
 .rc-field {
   display: contents;
@@ -633,7 +633,7 @@
 .rc-done-title {
   margin: 0;
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: var(--kit-line-title);
 }
 .rc-done-body {

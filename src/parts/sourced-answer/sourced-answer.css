@@ -42,7 +42,7 @@
    The extra pixel at its foot gives the source key as much air under it as over it. */
 .sa-claim {
   padding-bottom: 1px;
-  border-radius: 5px;
+  border-radius: var(--kit-radius-tag);
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
   transition:
@@ -167,7 +167,7 @@
   z-index: 5;
   width: min(100%, 320px);
   padding: 12px;
-  border-radius: 16px;
+  border-radius: var(--kit-radius-panel);
   background: var(--kit-raised);
   box-shadow: var(--kit-shadow-raised);
   font-size: var(--kit-type-detail);
@@ -187,7 +187,7 @@
   place-items: center;
   width: 32px;
   height: 32px;
-  border-radius: 9px;
+  border-radius: var(--kit-radius-field);
   background: color-mix(in srgb, var(--sa-tint, #ffffff) 15%, transparent);
   color: var(--sa-tint, #e3e3e3);
 }
@@ -212,7 +212,7 @@
   overflow: hidden;
   color: var(--sa-soft);
   font-size: var(--kit-type-note);
-  line-height: 17px;
+  line-height: var(--kit-line-detail);
   text-overflow: ellipsis;
   white-space: nowrap;
 }

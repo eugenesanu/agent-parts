@@ -68,7 +68,7 @@
   min-height: 0;
   margin: 0 12px;
   overflow: hidden;
-  border-radius: 16px;
+  border-radius: var(--kit-radius-panel);
   background: var(--hi-ground);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07);
   color: var(--hi-text);
@@ -129,7 +129,7 @@
   justify-content: center;
   width: 24px;
   height: 24px;
-  border-radius: 7px;
+  border-radius: var(--kit-radius-pill);
   background-color: rgba(255, 255, 255, 0.09);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0));
   box-shadow:
@@ -349,7 +349,7 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: 11px;
+  border-radius: var(--kit-radius-field);
   background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0));
   box-shadow: var(--kit-shadow-chip);
@@ -367,7 +367,7 @@
   font-size: var(--kit-type-title);
   font-weight: 600;
   line-height: var(--kit-line-row);
-  letter-spacing: -0.005em;
+  letter-spacing: var(--kit-track-title);
 }
 .hi-job-detail {
   color: var(--kit-soft);

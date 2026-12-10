@@ -201,7 +201,7 @@
 .kit-button:where([data-size='small']) {
   height: 28px;
   padding: 0 11px;
-  border-radius: 9px;
+  border-radius: var(--kit-radius-pill);
   font-size: var(--kit-type-detail);
   line-height: var(--kit-line-detail);
 }
@@ -213,7 +213,7 @@
   gap: 9px;
   height: 44px;
   padding: 0 18px;
-  border-radius: 13px;
+  border-radius: var(--kit-radius-key);
   font-size: var(--kit-type-title);
 }
 .kit-button:where([data-variant='primary']) {
@@ -420,7 +420,7 @@
 .kit-icon-button:where([data-size='small']) {
   width: 24px;
   height: 24px;
-  border-radius: 7px;
+  border-radius: var(--kit-radius-pill);
 }
 .kit-icon-button:where([data-size='small']) svg {
   width: 14px;
@@ -1380,7 +1380,7 @@
   box-sizing: border-box;
   width: 18px;
   height: 18px;
-  border-radius: 5px;
+  border-radius: var(--kit-radius-tag);
   background: var(--kit-sunk);
   box-shadow:
     inset 0 1px 1px rgba(0, 0, 0, 0.35),
@@ -1715,7 +1715,7 @@
   margin: 0;
   padding: 0 10px;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--kit-radius-pill);
   background: none;
   color: var(--kit-text);
   font: inherit;
@@ -1810,7 +1810,7 @@
   box-shadow: var(--kit-shadow-raised);
   color: var(--kit-soft);
   font-size: var(--kit-type-detail);
-  line-height: 19px;
+  line-height: var(--kit-line-detail);
   text-align: left;
   transform-origin: left top;
   animation: kit-pop-in var(--kit-hover) var(--kit-select) both;
@@ -2445,7 +2445,7 @@ html:has(.kit-dialog[open])[data-kit-gutter] {
   width: 90%;
   max-width: 480px;
   height: 100%;
-  border-radius: 16px;
+  border-radius: var(--kit-radius-panel);
   animation: kit-panel-in 400ms var(--kit-drawer);
 }
 .kit-dialog:where([data-kind='panel'][data-state='closed']) .kit-dialog-box {
@@ -2598,7 +2598,7 @@ html:has(.kit-dialog[open])[data-kit-gutter] {
   left: 0;
   box-sizing: border-box;
   overflow: hidden;
-  border-radius: 18px;
+  border-radius: var(--kit-radius-card);
   background: var(--kit-raised);
   box-shadow: var(--kit-shadow-raised);
   pointer-events: auto;
@@ -2860,7 +2860,7 @@ html:has(.kit-dialog[open])[data-kit-gutter] {
   max-width: calc(100% - 24px);
   height: 52px;
   padding: 0 8px 0 16px;
-  border-radius: 16px;
+  border-radius: var(--kit-radius-panel);
   background: var(--kit-raised);
   box-shadow: var(--kit-shadow-raised);
   translate: -50% 0;

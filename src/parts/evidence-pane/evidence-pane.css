@@ -69,7 +69,7 @@
   flex-shrink: 0;
   height: 22px;
   padding: 0 8px;
-  border-radius: 7px;
+  border-radius: var(--kit-radius-pill);
   background: var(--kit-chip);
   font-size: var(--kit-type-small);
   font-weight: 500;
@@ -146,7 +146,7 @@
   flex-shrink: 0;
   color: var(--ev-faint);
   font-family: var(--ev-mono);
-  font-size: 11.5px;
+  font-size: var(--kit-type-tiny);
   transition: color var(--kit-hover) ease;
 }
 .ev-item[data-at='true'] .ev-ref {
@@ -414,7 +414,7 @@
   margin-right: 7px;
   color: var(--ev-faint);
   font-family: var(--ev-mono);
-  font-size: 10.5px;
+  font-size: var(--kit-type-tiny);
 }
 
 /* The words a rule rests on. At rest a faint dotted line under them says the agent read them.
@@ -498,7 +498,7 @@
   margin: 2px 0 0;
   color: var(--ev-soft);
   font-size: var(--kit-type-detail);
-  line-height: 19px;
+  line-height: var(--kit-line-detail);
   text-wrap: pretty;
 }
 .ev-keys-row {

@@ -401,7 +401,7 @@
 }
 @container (max-width: 320px) {
   .pt-weekday {
-    font-size: 11.5px;
+    font-size: var(--kit-type-tiny);
   }
 }
 /* Too narrow for one line: the time zone takes its own line rather than breaking after the dot. */

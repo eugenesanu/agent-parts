@@ -172,7 +172,7 @@
   margin: 0 0 0 -8px;
   padding: 0 8px;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--kit-radius-field);
   background: none;
   color: inherit;
   font: inherit;
@@ -348,7 +348,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 7px;
+  border-radius: var(--kit-radius-pill);
   background: none;
   color: var(--lc-soft);
   font: inherit;

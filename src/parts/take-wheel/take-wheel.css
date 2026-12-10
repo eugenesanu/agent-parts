@@ -78,7 +78,7 @@
   position: absolute;
   inset: -4px;
   border: 2px solid rgba(255, 255, 255, 0.5);
-  border-radius: 16px;
+  border-radius: calc(var(--kit-radius-key) + 4px);
   opacity: 0;
   pointer-events: none;
   transition: opacity 170ms var(--tw-leave);
@@ -114,7 +114,7 @@
   aspect-ratio: var(--tw-ratio, 1.6);
   margin: 0 4px 4px;
   overflow: hidden;
-  border-radius: 9px;
+  border-radius: var(--kit-radius-pill);
   background: var(--kit-float);
   container-type: size;
 }
@@ -165,7 +165,7 @@
   left: 10px;
   height: 20px;
   padding: 0 7px;
-  border-radius: 3px 7px 7px 7px;
+  border-radius: 3px var(--kit-radius-pill) var(--kit-radius-pill) var(--kit-radius-pill);
   background: var(--kit-page);
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.16),
@@ -181,7 +181,7 @@
   top: 17px;
   right: 6px;
   left: auto;
-  border-radius: 7px 3px 7px 7px;
+  border-radius: var(--kit-radius-pill) 3px var(--kit-radius-pill) var(--kit-radius-pill);
 }
 .tw-click {
   position: absolute;

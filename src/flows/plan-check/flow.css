@@ -79,7 +79,7 @@
   min-height: 0;
   margin: 0 12px;
   overflow: hidden;
-  border-radius: 16px;
+  border-radius: var(--kit-radius-panel);
   background: var(--pc-ground);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07);
   color: var(--pc-text);
@@ -119,7 +119,7 @@
   justify-content: center;
   width: 24px;
   height: 24px;
-  border-radius: 7px;
+  border-radius: var(--kit-radius-pill);
   background-color: rgba(255, 255, 255, 0.09);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0));
   box-shadow:
@@ -256,7 +256,7 @@
   height: 26px;
   padding: 0;
   border: 0;
-  border-radius: 7px;
+  border-radius: var(--kit-radius-pill);
   background: none;
   color: var(--pc-faint);
   cursor: pointer;
@@ -406,7 +406,7 @@
   gap: 12px;
   padding: 8px 0;
   font-size: var(--kit-type-detail);
-  line-height: 19px;
+  line-height: var(--kit-line-detail);
 }
 .pc-fact dt {
   color: var(--pc-faint);
@@ -487,7 +487,7 @@
 .pc-sheet-number {
   color: var(--pc-faint);
   font-family: var(--pc-mono);
-  font-size: 11.5px;
+  font-size: var(--kit-type-tiny);
   line-height: var(--kit-line-tiny);
 }
 .pc-sheet-name {
@@ -995,7 +995,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--kit-radius-pill);
   background: none;
   color: var(--pc-soft);
   font: inherit;

@@ -56,7 +56,7 @@
   margin: 12px 0 0;
   padding: 6px;
   list-style: none;
-  border-radius: 18px;
+  border-radius: var(--kit-radius-card);
   background: var(--cq-surface);
   box-shadow: var(--kit-shadow-card);
   animation: cq-rise 460ms var(--cq-ease) both;
@@ -102,7 +102,7 @@
   margin: 0;
   padding: 10px;
   border: 0;
-  border-radius: var(--kit-radius-key);
+  border-radius: var(--kit-radius-panel);
   background: transparent;
   color: inherit;
   font: inherit;
@@ -176,7 +176,7 @@
   place-items: center;
   width: 22px;
   height: 22px;
-  border-radius: 7px;
+  border-radius: var(--kit-radius-pill);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
   color: var(--cq-faint);
   font-family: inherit;
@@ -267,7 +267,7 @@
   left: 0;
   z-index: 5;
   padding: 6px;
-  border-radius: 16px;
+  border-radius: var(--kit-radius-panel);
   background: var(--kit-raised);
   box-shadow: var(--kit-shadow-raised);
   /* Opens and leaves like the house Select: it grows from its top corner in 150ms and goes the same way. */
@@ -288,7 +288,7 @@
   align-items: center;
   gap: 10px;
   padding: 8px 10px;
-  border-radius: var(--kit-radius-field);
+  border-radius: var(--kit-radius-pill);
   cursor: pointer;
   transition: background-color var(--kit-hover) ease;
 }
@@ -399,7 +399,7 @@
   padding: 9px 0 5px;
   border-top: 1px solid var(--cq-hair);
   color: var(--cq-faint);
-  font-size: 11.5px;
+  font-size: var(--kit-type-tiny);
 }
 .cq-drop-foot span {
   display: inline-flex;
@@ -412,10 +412,10 @@
   min-width: 18px;
   height: 18px;
   padding: 0 4px;
-  border-radius: 5px;
+  border-radius: var(--kit-radius-tag);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
   font-family: inherit;
-  font-size: 10.5px;
+  font-size: var(--kit-type-tiny);
   line-height: 1;
 }
 /* Keys are drawn, not typed: an arrow glyph sits wherever its font puts it. */
@@ -468,7 +468,7 @@
   position: relative;
   width: 100%;
   max-width: 456px;
-  border-radius: 22px;
+  border-radius: var(--kit-radius-card);
   background-color: #1c1c1c;
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0) 60px);
   box-shadow:

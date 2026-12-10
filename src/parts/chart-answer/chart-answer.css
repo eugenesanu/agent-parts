@@ -168,7 +168,7 @@
   content: '';
   position: absolute;
   inset: -6px 0 0;
-  border-radius: 7px 7px 0 0;
+  border-radius: var(--kit-radius-pill) var(--kit-radius-pill) 0 0;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.07));
   opacity: 0;
   transition: opacity 160ms ease;
@@ -184,7 +184,7 @@
   max-width: 20px;
   height: calc(var(--ca-tall) * 100%);
   min-height: 2px;
-  border-radius: 5px 5px 0 0;
+  border-radius: var(--kit-radius-tag) var(--kit-radius-tag) 0 0;
   background: currentColor;
   color: color-mix(in srgb, #fff 20%, var(--ca-surface));
   transform-origin: center bottom;
@@ -369,7 +369,7 @@
   margin: 0 -8px 0 0;
   padding: 3px 6px 3px 8px;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--kit-radius-pill);
   background: none;
   color: var(--ca-soft);
   font: inherit;

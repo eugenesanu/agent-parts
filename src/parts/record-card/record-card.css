@@ -2,13 +2,13 @@
    each say where they land. */
 
 .rd {
-  --rd-surface: #1b1b1b;
-  --rd-text: #f2f2f2;
-  --rd-soft: rgba(214, 214, 214, 0.62);
-  --rd-faint: rgba(255, 255, 255, 0.5);
-  --rd-hair: rgba(255, 255, 255, 0.07);
-  --rd-green: #6ee7a0;
-  --rd-amber: #f5b544;
+  --rd-surface: var(--kit-surface);
+  --rd-text: var(--kit-text);
+  --rd-soft: var(--kit-soft);
+  --rd-faint: var(--kit-faint);
+  --rd-hair: var(--kit-hair);
+  --rd-green: var(--kit-green);
+  --rd-amber: var(--kit-amber);
   --rd-out: var(--kit-quint);
   --rd-drawer: var(--kit-drawer);
   --rd-leave: var(--kit-exit);
@@ -17,15 +17,12 @@
   max-width: 440px;
   padding: 20px;
   box-sizing: border-box;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: var(--rd-surface);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--kit-shadow-card);
   color: var(--rd-text);
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--kit-type-row);
+  line-height: var(--kit-line-row);
   text-align: left;
   container-type: inline-size;
   animation: rd-in 460ms var(--rd-out) backwards;
@@ -49,8 +46,8 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.08);
+  border-radius: var(--kit-radius-field);
+  background: var(--kit-key);
   color: var(--rd-text);
 }
 .rd-tile svg {
@@ -63,17 +60,17 @@
 }
 .rd-title {
   overflow: hidden;
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 24px;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-title);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .rd-detail {
   color: var(--rd-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
 }
 
 /* The facts: label and value rows ------------------------------------------- */
@@ -88,7 +85,7 @@
   box-sizing: border-box;
   min-height: 40px;
   padding: 10px 0;
-  font-size: 13.5px;
+  font-size: var(--kit-type-control);
 }
 .rd-fact + .rd-fact {
   border-top: 1px solid var(--rd-hair);
@@ -124,10 +121,10 @@
   flex-shrink: 0;
   height: 20px;
   padding: 0 7px;
-  border-radius: 6px;
+  border-radius: var(--kit-radius-tag);
   background: color-mix(in srgb, var(--rd-amber) 13%, transparent);
   color: var(--rd-amber);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
   line-height: 20px;
   white-space: nowrap;
@@ -174,8 +171,8 @@
 .rd-from {
   min-width: 0;
   color: var(--rd-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
 }
 .rd-from > span:last-child {
   display: inline-block;
@@ -203,14 +200,14 @@
   margin: 0;
   padding: 0 6px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background-color: transparent;
   color: var(--rd-soft);
   font: inherit;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
-    grid-template-columns 320ms var(--rd-drawer),
+    grid-template-columns var(--kit-change) var(--rd-drawer),
     background-color 300ms ease,
     color 300ms ease,
     box-shadow 300ms ease,
@@ -218,14 +215,14 @@
 }
 .rd-refresh[data-suggest='true'] {
   grid-template-columns: 16px 1fr;
-  background-color: #ececec;
+  background-color: var(--kit-main);
   box-shadow:
     inset 0 1px 0 #ffffff,
     inset 0 -1px 0 rgba(0, 0, 0, 0.05),
     0 1px 2px rgba(0, 0, 0, 0.3),
     0 3px 8px -5px rgba(0, 0, 0, 0.5);
-  color: #121212;
-  transition-duration: 440ms, 300ms, 300ms, 300ms, 160ms;
+  color: var(--kit-on-main);
+  transition-duration: var(--kit-arrive), 300ms, 300ms, 300ms, 160ms;
 }
 .rd-turn {
   width: 16px;
@@ -241,24 +238,24 @@
 .rd-refresh-word {
   display: block;
   padding: 0 2px 0 6px;
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-weight: 500;
   line-height: 28px;
   white-space: nowrap;
   opacity: 0;
-  transition: opacity 140ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .rd-refresh[data-suggest='true'] .rd-refresh-word {
   opacity: 1;
-  transition: opacity 320ms var(--rd-out) 120ms;
+  transition: opacity var(--kit-change) var(--rd-out) 120ms;
 }
 @media (hover: hover) {
   .rd-refresh[data-suggest='false']:hover {
-    background-color: rgba(255, 255, 255, 0.07);
+    background-color: var(--kit-chip);
     color: var(--rd-text);
   }
   .rd-refresh[data-suggest='true']:hover {
-    background-color: #d2d2d2;
+    background-color: var(--kit-main-hover);
   }
 }
 .rd-refresh:active {
@@ -271,7 +268,7 @@
   cursor: default;
 }
 .rd-refresh:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 .rd-refresh[data-tip]::after {
@@ -281,15 +278,13 @@
   bottom: calc(100% + 6px);
   z-index: 5;
   padding: 4px 9px;
-  border-radius: 8px;
-  background: #0c0c0c;
-  box-shadow:
-    0 0 0 1px #3a3a3a,
-    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-float);
+  box-shadow: var(--kit-shadow-float);
   color: var(--rd-text);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
@@ -303,8 +298,8 @@
     opacity: 1;
     transform: none;
     transition:
-      opacity 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
-      transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms);
+      opacity var(--kit-quick) var(--kit-quint) var(--kit-tip-wait, 400ms),
+      transform var(--kit-quick) var(--kit-quint) var(--kit-tip-wait, 400ms);
   }
 }
 .rd-refresh[data-tip]:focus-visible::after {
@@ -331,14 +326,10 @@
   margin: 0;
   padding: 0 12px;
   border: 0;
-  border-radius: 12px;
-  background-color: rgba(255, 255, 255, 0.08);
+  border-radius: var(--kit-radius-key);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--kit-shadow-key);
   color: var(--rd-text);
   font: inherit;
   font-weight: 500;
@@ -356,36 +347,28 @@
   background-color: rgba(255, 255, 255, 0.14);
 }
 .rd-key[data-main='true'] {
-  background-color: #ececec;
+  background-color: var(--kit-main);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 4px 10px -6px rgba(0, 0, 0, 0.5);
-  color: #121212;
+  box-shadow: var(--kit-shadow-main);
+  color: var(--kit-on-main);
 }
 @media (hover: hover) {
   .rd-key:hover {
-    background-color: rgba(255, 255, 255, 0.13);
+    background-color: var(--kit-key-hover);
   }
   .rd-key[aria-expanded='true']:hover {
     background-color: rgba(255, 255, 255, 0.17);
   }
   .rd-key[data-main='true']:hover {
-    background-color: #d2d2d2;
+    background-color: var(--kit-main-hover);
   }
 }
 .rd-key:active {
   transform: var(--kit-press-key);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 1px rgba(0, 0, 0, 0.25),
-    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--kit-shadow-key-down);
 }
 .rd-key:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 .rd-key[aria-busy='true'] {
@@ -401,11 +384,11 @@
   margin: 0 -8px 0 0;
   padding: 0 8px 0 10px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--kit-radius-field);
   background: none;
   color: var(--rd-soft);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
@@ -420,7 +403,7 @@
   transform: var(--kit-press-chip);
 }
 .rd-open:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 .rd-out {
@@ -437,7 +420,7 @@
 /* Under the pointer the key lights and its arrow goes a little the way it points, as every out arrow in the kit. */
 @media (hover: hover) and (pointer: fine) {
   .rd-open:hover {
-    background-color: rgba(255, 255, 255, 0.06);
+    background-color: var(--kit-tint);
     color: var(--rd-text);
   }
   .rd-open:hover .rd-out {
@@ -451,11 +434,11 @@
 .rd-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--rd-drawer);
+  transition: grid-template-rows var(--kit-change) var(--rd-drawer);
 }
 .rd-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 /* Leaving, the content fades in 140ms while the room closes in 320ms. The 6px at the sides and foot keep the keys'
    focus ring and shadow inside the clip. */
@@ -467,15 +450,15 @@
   opacity: 0;
   transform: translateY(6px);
   transition:
-    opacity 140ms ease,
-    transform 140ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .rd-fold[data-open='true'] > .rd-fold-in {
   opacity: 1;
   transform: none;
   transition:
-    opacity 320ms var(--rd-out) 70ms,
-    transform 440ms var(--rd-out) 70ms;
+    opacity var(--kit-change) var(--rd-out) 70ms,
+    transform var(--kit-arrive) var(--rd-out) 70ms;
 }
 
 .rd-log {
@@ -504,7 +487,7 @@
   flex: 1;
   min-width: 0;
   height: 40px;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: rgba(0, 0, 0, 0.24);
 }
 .rd-field::before {
@@ -514,7 +497,7 @@
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: inherit;
   pointer-events: none;
-  transition: border-color 200ms ease;
+  transition: border-color var(--kit-quick) ease;
 }
 @media (hover: hover) {
   .rd-field:hover::before {
@@ -537,7 +520,7 @@
   background: transparent;
   color: var(--rd-text);
   font: inherit;
-  font-size: 13.5px;
+  font-size: var(--kit-type-control);
   line-height: 38px;
   text-overflow: ellipsis;
 }
@@ -547,7 +530,7 @@
 
 /* Words that change: a new React key replays this. */
 .rd-swap {
-  animation: rd-tick 320ms var(--rd-out) both;
+  animation: rd-tick var(--kit-change) var(--rd-out) both;
 }
 
 .rd-sr {

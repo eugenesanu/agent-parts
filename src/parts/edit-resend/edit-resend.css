@@ -1,10 +1,10 @@
 /* The person's message, the row under it, and the answer it got. */
 
 .er {
-  --er-text: #f2f2f2;
-  --er-soft: rgba(214, 214, 214, 0.62);
-  --er-hair: rgba(255, 255, 255, 0.07);
-  --er-amber: #f5b544;
+  --er-text: var(--kit-text);
+  --er-soft: var(--kit-soft);
+  --er-hair: var(--kit-hair);
+  --er-amber: var(--kit-amber);
   /* What arrives or settles: fast off the mark, then a long soft landing. */
   --er-out: var(--kit-quint);
   /* Room that opens or closes. */
@@ -17,8 +17,8 @@
   gap: 12px;
   width: 100%;
   color: var(--er-text);
-  font-size: 15px;
-  line-height: 22px;
+  font-size: var(--kit-type-title);
+  line-height: var(--kit-line-read);
   text-align: left;
   container-type: inline-size;
 }
@@ -52,7 +52,7 @@
   border: 1px solid transparent;
   border-radius: inherit;
   pointer-events: none;
-  transition: border-color 200ms ease;
+  transition: border-color var(--kit-quick) ease;
 }
 
 /* Editing: the same place, width and shape, sunk into the page. */
@@ -138,7 +138,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background: transparent;
   color: var(--er-soft);
   cursor: pointer;
@@ -160,16 +160,14 @@
   left: 50%;
   z-index: 5;
   padding: 4px 9px;
-  border-radius: 8px;
-  background: #0c0c0c;
-  box-shadow:
-    0 0 0 1px #3a3a3a,
-    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-float);
+  box-shadow: var(--kit-shadow-float);
   color: var(--er-text);
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
@@ -185,7 +183,7 @@
   --er-tip-x: 0;
 }
 .er-icon:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 /* The ring hugs a chevron, so it never runs over the count beside it. */
@@ -216,7 +214,7 @@
 .er-glyph {
   grid-area: 1 / 1;
   transition:
-    opacity 200ms var(--er-drawer),
+    opacity var(--kit-quick) var(--er-drawer),
     transform 250ms var(--er-drawer);
 }
 .er-glyph[data-on='false'] {
@@ -224,7 +222,7 @@
   transform: scale(0.5);
 }
 .er-done {
-  color: #6ee7a0;
+  color: var(--kit-green);
 }
 
 /* The versions: which one is shown, and a step to either side. */
@@ -240,8 +238,8 @@
 .er-count {
   padding: 0 4px;
   color: var(--er-soft);
-  font-size: 13px;
-  line-height: 20px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-row);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -254,7 +252,7 @@
 }
 .er-roll-now {
   display: inline-block;
-  animation: er-roll-in 320ms var(--er-out) backwards;
+  animation: er-roll-in var(--kit-change) var(--er-out) backwards;
 }
 .er-roll-gone {
   position: absolute;
@@ -275,9 +273,9 @@
 .er-missing {
   margin-right: 4px;
   color: var(--er-amber);
-  font-size: 13px;
-  line-height: 18px;
-  animation: er-rise 320ms var(--er-out) backwards;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
+  animation: er-rise var(--kit-change) var(--er-out) backwards;
 }
 
 /* A small raised key: a hint of depth, never a heavy shadow. */
@@ -290,18 +288,14 @@
   padding: 0 11px;
   border: 0;
   border-radius: 9px;
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--kit-shadow-key);
   color: var(--er-text);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -312,25 +306,17 @@
 }
 /* The one main action: a white key. */
 .er-key[data-main='true'] {
-  background-color: #ececec;
+  background-color: var(--kit-main);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 4px 10px -6px rgba(0, 0, 0, 0.5);
-  color: #121212;
+  box-shadow: var(--kit-shadow-main);
+  color: var(--kit-on-main);
 }
 .er-key:active {
   transform: var(--kit-press-key);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 1px rgba(0, 0, 0, 0.25),
-    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--kit-shadow-key-down);
 }
 .er-key:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 
@@ -338,7 +324,7 @@
 
 .er-slot {
   min-width: 0;
-  line-height: 24px;
+  line-height: var(--kit-line-title);
 }
 
 /* The answer a send replaced: its words fade at once, then its room closes on the drawer curve. The drawer curve does
@@ -346,7 +332,7 @@
 .er-leaving {
   display: grid;
   grid-template-rows: 1fr;
-  animation: er-close 320ms var(--er-drawer) 150ms forwards;
+  animation: er-close var(--kit-change) var(--er-drawer) 150ms forwards;
 }
 .er-leaving-in {
   min-height: 0;
@@ -357,7 +343,7 @@
 /* A step to another version: the message and its answer rise in together, 5px, with no slide. */
 .er-bubble[data-arrival='swap'],
 .er-answer[data-arrival='swap'] {
-  animation: er-swap 320ms var(--er-out) backwards;
+  animation: er-swap var(--kit-change) var(--er-out) backwards;
 }
 /* After a send the box settles back into a bubble where it stands. */
 .er-bubble[data-arrival='settle'] {
@@ -381,23 +367,23 @@
     opacity: 1;
   }
   .er-key:hover {
-    background-color: rgba(255, 255, 255, 0.13);
+    background-color: var(--kit-key-hover);
   }
   .er-key[data-main='true']:hover {
-    background-color: #d2d2d2;
+    background-color: var(--kit-main-hover);
   }
 }
 @media (hover: hover) and (pointer: fine) {
   .er-icon:not([aria-disabled='true']):hover {
-    background-color: rgba(255, 255, 255, 0.07);
+    background-color: var(--kit-chip);
     color: var(--er-text);
   }
   .er-icon:hover::after {
     opacity: 1;
     transform: translate(var(--er-tip-x, -50%), 0);
     transition:
-      opacity 200ms var(--er-out) var(--kit-tip-wait, 400ms),
-      transform 200ms var(--er-out) var(--kit-tip-wait, 400ms);
+      opacity var(--kit-quick) var(--er-out) var(--kit-tip-wait, 400ms),
+      transform var(--kit-quick) var(--er-out) var(--kit-tip-wait, 400ms);
   }
   /* Once one name in this row has shown, the next shows at once, until the pointer has been away for 300ms. */
   .er-tools:hover {

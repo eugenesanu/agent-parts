@@ -1,13 +1,13 @@
 /* The card ---------------------------------------------------------------------------------------------------- */
 
 .ac {
-  --ac-surface: #1b1b1b;
-  --ac-text: #f2f2f2;
-  --ac-soft: rgba(214, 214, 214, 0.62);
-  --ac-faint: rgba(255, 255, 255, 0.5);
-  --ac-hair: rgba(255, 255, 255, 0.07);
-  --ac-green: #6ee7a0;
-  --ac-amber: #f5b544;
+  --ac-surface: var(--kit-surface);
+  --ac-text: var(--kit-text);
+  --ac-soft: var(--kit-soft);
+  --ac-faint: var(--kit-faint);
+  --ac-hair: var(--kit-hair);
+  --ac-green: var(--kit-green);
+  --ac-amber: var(--kit-amber);
   /* The agent's voice: grey, a step behind the caller's white. 5.3 to 1 on the card. */
   --ac-agent: #8f8f8f;
   --ac-out: var(--kit-quint);
@@ -19,14 +19,11 @@
   max-width: 460px;
   padding: 20px;
   box-sizing: border-box;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: var(--ac-surface);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--kit-shadow-card);
   color: var(--ac-text);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   text-align: left;
   container-type: inline-size;
   animation: ac-in 460ms var(--ac-out) backwards;
@@ -37,16 +34,16 @@
 }
 
 .ac-title {
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 24px;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-title);
 }
 .ac-sub {
   margin-top: 2px;
   color: var(--ac-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
 }
 
 /* The call: one strip of both voices, the marks of what happened above it ------------------------------------ */
@@ -101,7 +98,7 @@
   border-radius: 50%;
   background: currentColor;
   transition:
-    background-color 200ms ease,
+    background-color var(--kit-quick) ease,
     transform 300ms var(--ac-out);
 }
 .ac-pin .ac-flag {
@@ -155,14 +152,14 @@
 }
 @media (hover: hover) {
   .ac-play:hover {
-    background-color: #d2d2d2;
+    background-color: var(--kit-main-hover);
   }
 }
 .ac-play:active {
   transform: var(--kit-press-icon);
 }
 .ac-play:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 .ac-play-in {
@@ -186,7 +183,7 @@
   touch-action: manipulation;
 }
 .ac-strip:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 4px;
 }
 .ac-bar {
@@ -224,7 +221,7 @@
   left: calc(var(--ac-a) * 100% - 4px);
   width: calc((var(--ac-b) - var(--ac-a)) * 100% + 8px);
   min-width: 14px;
-  border-radius: 6px;
+  border-radius: var(--kit-radius-tag);
   background: rgba(255, 255, 255, 0.12);
   opacity: 0;
   pointer-events: none;
@@ -287,9 +284,9 @@
   grid-area: now;
   overflow: hidden;
   color: var(--ac-faint);
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   font-variant-numeric: tabular-nums;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   text-align: right;
   white-space: nowrap;
 }
@@ -302,10 +299,10 @@
 .ac-label {
   margin-bottom: 2px;
   color: var(--ac-text);
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-weight: 600;
-  line-height: 18px;
-  transition: color 320ms ease;
+  line-height: var(--kit-line-detail);
+  transition: color var(--kit-change) ease;
 }
 /* Only what waits for a person is said in white. What is done, and what was said, step back to grey. */
 .ac-label[data-quiet='true'] {
@@ -319,7 +316,7 @@
   margin: -3px -8px -1px;
   padding: 3px 8px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background: none;
   cursor: pointer;
   transition:
@@ -341,7 +338,7 @@
   }
 }
 .ac-more:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 0;
 }
 /* As wide as the rows' own tint, so no hover is cut off by the fold. */
@@ -349,35 +346,35 @@
   display: grid;
   grid-template-rows: 0fr;
   margin: 0 -10px;
-  transition: grid-template-rows 320ms var(--ac-drawer);
+  transition: grid-template-rows var(--kit-change) var(--ac-drawer);
 }
 .ac-open[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 .ac-open-in {
   min-height: 0;
   padding: 0 10px;
   overflow: hidden;
   opacity: 0;
-  transition: opacity 140ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .ac-open[data-open='true'] > .ac-open-in {
   opacity: 1;
-  transition: opacity 320ms var(--ac-out) 70ms;
+  transition: opacity var(--kit-change) var(--ac-out) 70ms;
 }
 
 /* What waits stands in the card's one box: the question and its two answers together. Answered, the box lets go and
    the row is a record like the others. */
 .ac-ask {
   margin: 6px -10px 0;
-  border-radius: 14px;
+  border-radius: var(--kit-radius-panel);
   background-color: rgba(255, 255, 255, 0.05);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
   transition:
-    margin 320ms var(--ac-drawer) 380ms,
-    background-color 320ms ease 380ms,
-    box-shadow 320ms ease 380ms;
+    margin var(--kit-change) var(--ac-drawer) 380ms,
+    background-color var(--kit-change) ease 380ms,
+    box-shadow var(--kit-change) ease 380ms;
 }
 .ac-ask[data-open='false'] {
   margin-top: 0;
@@ -387,7 +384,7 @@
 }
 .ac-ask > .ac-row {
   margin: 0;
-  border-radius: 14px;
+  border-radius: var(--kit-radius-panel);
 }
 
 .ac-row {
@@ -401,7 +398,7 @@
   margin: 0 -10px;
   padding: 10px;
   box-sizing: border-box;
-  border-radius: 10px;
+  border-radius: var(--kit-radius-field);
   cursor: pointer;
   transition: background-color var(--kit-hover) ease;
 }
@@ -424,11 +421,11 @@
 }
 .ac-ask[data-open='true']:has(> .ac-row[data-lit='true']),
 .ac-ask[data-open='true']:has(> .ac-row[data-near='true']) {
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: var(--kit-key);
 }
 @media (hover: hover) {
   .ac-ask[data-open='true']:has(> .ac-row:hover) {
-    background-color: rgba(255, 255, 255, 0.08);
+    background-color: var(--kit-key);
   }
 }
 
@@ -486,9 +483,9 @@
 }
 /* A summary line is never cut short: it wraps. */
 .ac-what {
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   font-weight: 500;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   outline: none;
 }
 /* What the agent did is a record, not a question: grey and plain, white again while it is the row in question. */
@@ -520,8 +517,8 @@
 }
 .ac-detail {
   color: var(--ac-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
 }
 .ac-detail[data-faint='true'] {
   color: var(--ac-faint);
@@ -538,7 +535,7 @@
   border-radius: 7px;
   background: none;
   color: var(--ac-faint);
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   font-variant-numeric: tabular-nums;
   cursor: pointer;
   transition:
@@ -547,7 +544,7 @@
 }
 @media (hover: hover) {
   .ac-time:hover {
-    background-color: rgba(255, 255, 255, 0.07);
+    background-color: var(--kit-chip);
     color: var(--ac-text);
   }
   .ac-pin:hover {
@@ -564,7 +561,7 @@
   color: inherit;
 }
 .ac-time:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 1px;
 }
 
@@ -576,16 +573,14 @@
   left: 50%;
   z-index: 6;
   padding: 4px 9px;
-  border-radius: 8px;
-  background: #0c0c0c;
-  box-shadow:
-    0 0 0 1px #3a3a3a,
-    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-float);
+  box-shadow: var(--kit-shadow-float);
   color: var(--ac-text);
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
@@ -609,8 +604,8 @@
     opacity: 1;
     transform: translate(-50%, 0);
     transition:
-      opacity 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
-      transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms);
+      opacity var(--kit-quick) var(--kit-quint) var(--kit-tip-wait, 400ms),
+      transform var(--kit-quick) var(--kit-quint) var(--kit-tip-wait, 400ms);
   }
   .ac-play:hover::after,
   .ac-time:hover::after {
@@ -630,22 +625,22 @@
 .ac-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--ac-drawer) 380ms;
+  transition: grid-template-rows var(--kit-change) var(--ac-drawer) 380ms;
 }
 .ac-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition: grid-template-rows 440ms var(--ac-drawer);
+  transition: grid-template-rows var(--kit-arrive) var(--ac-drawer);
 }
 .ac-fold-in {
   min-height: 0;
   padding: 0 10px;
   overflow: hidden;
   opacity: 0;
-  transition: opacity 140ms ease 380ms;
+  transition: opacity var(--kit-fade) ease 380ms;
 }
 .ac-fold[data-open='true'] > .ac-fold-in {
   opacity: 1;
-  transition: opacity 320ms var(--ac-out) 70ms;
+  transition: opacity var(--kit-change) var(--ac-out) 70ms;
 }
 .ac-keys {
   display: grid;
@@ -686,14 +681,10 @@
   margin: 0;
   padding: 0 12px;
   border: 0;
-  border-radius: 12px;
-  background-color: rgba(255, 255, 255, 0.08);
+  border-radius: var(--kit-radius-key);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--kit-shadow-key);
   color: var(--ac-text);
   font-weight: 500;
   white-space: nowrap;
@@ -708,7 +699,7 @@
   height: 28px;
   padding: 0 10px;
   border-radius: 9px;
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
 }
 /* A key beside a record: words only, so the two answers above stay the only raised keys on the card. */
 .ac-key[data-quiet='true'] {
@@ -719,23 +710,19 @@
 }
 @media (hover: hover) {
   .ac-key:hover {
-    background-color: rgba(255, 255, 255, 0.13);
+    background-color: var(--kit-key-hover);
   }
   .ac-key[data-quiet='true']:hover {
-    background-color: rgba(255, 255, 255, 0.08);
+    background-color: var(--kit-key);
     color: var(--ac-text);
   }
 }
 .ac-key:active {
   transform: var(--kit-press-key);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 1px rgba(0, 0, 0, 0.25),
-    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--kit-shadow-key-down);
 }
 .ac-key:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 
@@ -745,7 +732,7 @@
   grid-column: 3;
   grid-template-columns: 0fr;
   margin: -6px;
-  transition: grid-template-columns 320ms var(--ac-drawer);
+  transition: grid-template-columns var(--kit-change) var(--ac-drawer);
 }
 .ac-undo[data-open='true'] {
   grid-template-columns: 1fr;
@@ -755,7 +742,7 @@
   padding: 6px;
   overflow: hidden;
   opacity: 0;
-  transition: opacity 140ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .ac-undo[data-open='true'] > .ac-undo-in {
   opacity: 1;
@@ -773,7 +760,7 @@
   margin: 0 -10px;
   padding: 9px 10px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--kit-radius-field);
   background: none;
   color: inherit;
   text-align: left;
@@ -814,25 +801,25 @@
   background-color: rgba(255, 255, 255, 0.05);
 }
 .ac-quote:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 0;
 }
 .ac-name {
   overflow: hidden;
   color: var(--ac-faint);
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   font-weight: 500;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .ac-said {
   color: var(--ac-soft);
-  font-size: 13.5px;
-  line-height: 20px;
+  font-size: var(--kit-type-control);
+  line-height: var(--kit-line-row);
 }
 .ac-said > span {
-  transition: color 200ms ease;
+  transition: color var(--kit-quick) ease;
 }
 .ac-said > span[data-heard='true'] {
   color: var(--ac-text);
@@ -851,9 +838,9 @@
 }
 .ac-end-time {
   color: var(--ac-faint);
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   font-variant-numeric: tabular-nums;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 .ac-end > [data-shown='false'] {
   opacity: 0;
@@ -916,7 +903,7 @@
 }
 .ac-swap-now[data-fresh='true'] {
   display: inline-block;
-  animation: ac-rise 320ms var(--ac-out) 40ms backwards;
+  animation: ac-rise var(--kit-change) var(--ac-out) 40ms backwards;
 }
 .ac-swap-gone {
   position: absolute;
@@ -935,7 +922,7 @@
   animation: ac-roll-out 180ms var(--ac-leave) forwards;
 }
 .ac-swap[data-roll='true'] .ac-swap-now[data-fresh='true'] {
-  animation: ac-roll-in 320ms var(--ac-out) backwards;
+  animation: ac-roll-in var(--kit-change) var(--ac-out) backwards;
 }
 
 @keyframes ac-in {

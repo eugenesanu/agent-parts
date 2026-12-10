@@ -1,11 +1,11 @@
 .pl {
-  --pl-surface: #1b1b1b;
-  --pl-text: #f2f2f2;
-  --pl-soft: rgba(214, 214, 214, 0.62);
-  --pl-faint: rgba(255, 255, 255, 0.5);
-  --pl-hair: rgba(255, 255, 255, 0.07);
-  --pl-amber: #f5b544;
-  --pl-green: #6ee7a0;
+  --pl-surface: var(--kit-surface);
+  --pl-text: var(--kit-text);
+  --pl-soft: var(--kit-soft);
+  --pl-faint: var(--kit-faint);
+  --pl-hair: var(--kit-hair);
+  --pl-amber: var(--kit-amber);
+  --pl-green: var(--kit-green);
   /* What arrives or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
   --pl-out: var(--kit-quint);
   /* Height: the curve of a drawer. */
@@ -17,14 +17,11 @@
   max-width: 420px;
   padding: 20px 20px 14px;
   box-sizing: border-box;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: var(--pl-surface);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--kit-shadow-card);
   color: var(--pl-text);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   text-align: left;
   animation: pl-in 460ms var(--pl-out) backwards;
 }
@@ -37,10 +34,10 @@
   margin-bottom: 10px;
 }
 .pl-title {
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 24px;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-title);
 }
 /* The corner says where things stand, in plain grey. Waiting for the person is said in white, not shouted in colour:
    the one amber thing on the card is the small ring on the step that waits. */
@@ -48,10 +45,10 @@
   flex-shrink: 0;
   height: 24px;
   padding: 0 9px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.07);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-chip);
   color: var(--pl-text);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
   line-height: 24px;
   font-variant-numeric: tabular-nums;
@@ -111,7 +108,7 @@
   flex: 1;
   min-width: 0;
   color: var(--pl-faint);
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   transition: color 300ms ease;
 }
 .pl-step[data-state='done'] .pl-step-text {
@@ -144,7 +141,7 @@
   opacity: 0;
   transform: scale(0.6);
   transition:
-    opacity 200ms ease,
+    opacity var(--kit-quick) ease,
     transform 340ms var(--pl-out),
     border-color 300ms ease;
 }
@@ -206,11 +203,11 @@
 .pl-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--pl-drawer);
+  transition: grid-template-rows var(--kit-change) var(--pl-drawer);
 }
 .pl-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 /* Six spare pixels each side, so a choice's shadow and focus ring are not cut by the fold. */
 .pl-fold-in {
@@ -219,18 +216,18 @@
   padding: 0 6px;
   overflow: hidden;
   opacity: 0;
-  transition: opacity 140ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .pl-fold[data-open='true'] > .pl-fold-in {
   opacity: 1;
-  transition: opacity 320ms var(--pl-out) 70ms;
+  transition: opacity var(--kit-change) var(--pl-out) 70ms;
 }
 /* What the person answered stays under its step. */
 .pl-note {
   padding: 0 0 6px 26px;
   color: var(--pl-faint);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
 }
 
 /* The question ---------------------------------------------------------------
@@ -244,20 +241,20 @@
   margin: 0 -6px -6px;
   padding: 0 6px;
   overflow: hidden;
-  transition: height 320ms var(--pl-drawer);
+  transition: height var(--kit-change) var(--pl-drawer);
 }
 /* One question gives way to the next in place: it fades out, the next fades in. Nothing slides. */
 .pl-ask-in {
   padding-bottom: 6px;
-  transition: opacity 200ms ease;
+  transition: opacity var(--kit-quick) ease;
 }
 .pl-ask-in[data-fading='true'] {
   opacity: 0;
-  transition-duration: 150ms;
+  transition-duration: var(--kit-hover);
 }
 .pl-question {
   font-weight: 500;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 .pl-choices {
   display: grid;
@@ -274,7 +271,7 @@
   margin: 0;
   padding: 11px 36px 11px 14px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
   box-shadow: var(--kit-shadow-key);
@@ -284,8 +281,8 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
-    background-color 200ms ease-out,
-    box-shadow 200ms ease-out,
+    background-color var(--kit-quick) ease-out,
+    box-shadow var(--kit-quick) ease-out,
     transform var(--kit-press-time) ease-out;
 }
 /* A press is answered at once. */
@@ -306,7 +303,7 @@
 .pl-choice-label {
   min-width: 0;
   font-weight: 500;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 /* The last way out: an outline only, in grey, so it waits behind the agent's own choices. */
 .pl-choice-quiet {
@@ -325,8 +322,8 @@
   display: block;
   margin-top: 2px;
   color: var(--pl-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
 }
 /* The agent's own pick is named in grey words beside its name, not on a chip: the card already has its pill and the
    question count. */
@@ -334,8 +331,8 @@
   flex-shrink: 0;
   /* A touch brighter than the soft grey: it sits where the key's top light is. */
   color: rgba(226, 226, 226, 0.68);
-  font-size: 12px;
-  line-height: 20px;
+  font-size: var(--kit-type-small);
+  line-height: var(--kit-line-row);
   white-space: nowrap;
 }
 /* Which question of how many, at the right end of the step that asks. */
@@ -343,7 +340,7 @@
   flex-shrink: 0;
   height: 20px;
   padding: 0 7px;
-  border-radius: 6px;
+  border-radius: var(--kit-radius-tag);
   background: var(--kit-chip);
   color: var(--pl-text);
   font-size: 11.5px;
@@ -351,11 +348,11 @@
   line-height: 20px;
   font-variant-numeric: tabular-nums;
   opacity: 0;
-  transition: opacity 140ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .pl-count[data-on='true'] {
   opacity: 1;
-  transition: opacity 320ms var(--pl-out) 70ms;
+  transition: opacity var(--kit-change) var(--pl-out) 70ms;
 }
 .pl-choice-check {
   position: absolute;
@@ -385,7 +382,7 @@
   align-items: center;
   gap: 6px;
   padding: 7px 7px 7px 14px;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: var(--kit-sunk);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
 }
@@ -416,7 +413,7 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: var(--kit-key);
   color: var(--pl-faint);
   font: inherit;
   cursor: pointer;
@@ -440,16 +437,14 @@
   left: 50%;
   z-index: 5;
   padding: 4px 9px;
-  border-radius: 8px;
-  background: #0c0c0c;
-  box-shadow:
-    0 0 0 1px #3a3a3a,
-    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-float);
+  box-shadow: var(--kit-shadow-float);
   color: var(--pl-text);
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
@@ -463,8 +458,8 @@
     opacity: 1;
     transform: translate(-50%, 0);
     transition:
-      opacity 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
-      transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms);
+      opacity var(--kit-quick) var(--kit-quint) var(--kit-tip-wait, 400ms),
+      transform var(--kit-quick) var(--kit-quint) var(--kit-tip-wait, 400ms);
   }
 }
 .pl-send:focus-visible::after {
@@ -472,12 +467,12 @@
   transform: translate(-50%, 0);
 }
 .pl-send[data-ready='true'] {
-  background-color: #ececec;
+  background-color: var(--kit-main);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
   box-shadow:
     inset 0 1px 0 #ffffff,
     0 1px 2px rgba(0, 0, 0, 0.3);
-  color: #121212;
+  color: var(--kit-on-main);
 }
 .pl-send:active {
   transform: var(--kit-press-icon);
@@ -501,13 +496,13 @@
   background: none;
   color: var(--pl-faint);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    opacity 200ms ease,
+    opacity var(--kit-quick) ease,
     transform 160ms var(--pl-out);
 }
 .pl-back,
@@ -516,7 +511,7 @@
   padding: 0 6px;
   border-radius: 9px;
   color: var(--pl-soft);
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 .pl-back:active,
 .pl-skip:active {
@@ -533,21 +528,21 @@
     background-color: var(--kit-tint);
   }
   .pl-back:hover {
-    background-color: rgba(255, 255, 255, 0.06);
+    background-color: var(--kit-tint);
     color: var(--pl-text);
   }
   .pl-skip:hover {
-    background-color: rgba(255, 255, 255, 0.06);
+    background-color: var(--kit-tint);
     color: var(--pl-text);
   }
   .pl-send[data-ready='true']:hover {
-    background-color: #d2d2d2;
+    background-color: var(--kit-main-hover);
   }
 }
 .pl-back:focus-visible,
 .pl-skip:focus-visible,
 .pl-send:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: -2px;
 }
 .pl-choice:focus-visible {

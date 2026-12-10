@@ -1,9 +1,9 @@
 .ca {
-  --ca-surface: #1b1b1b;
-  --ca-text: #f2f2f2;
-  --ca-soft: rgba(214, 214, 214, 0.62);
-  --ca-faint: rgba(255, 255, 255, 0.5);
-  --ca-hair: rgba(255, 255, 255, 0.06);
+  --ca-surface: var(--kit-surface);
+  --ca-text: var(--kit-text);
+  --ca-soft: var(--kit-soft);
+  --ca-faint: var(--kit-faint);
+  --ca-hair: var(--kit-tint);
   /* How tall the plot is, and the room at its left for the numbers of the scale. */
   --ca-plot: 148px;
   --ca-gutter: 30px;
@@ -17,14 +17,11 @@
   width: 100%;
   max-width: 440px;
   padding: 20px;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: var(--ca-surface);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--kit-shadow-card);
   color: var(--ca-text);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   text-align: left;
   animation: ca-in 460ms var(--ca-out) backwards;
 }
@@ -37,10 +34,10 @@
 }
 .ca-title {
   min-width: 0;
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 24px;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-title);
 }
 
 /* The figure ---------------------------------------------------------------- */
@@ -67,7 +64,7 @@
   transform: none;
   transition:
     opacity 240ms var(--ca-out) 40ms,
-    transform 320ms var(--ca-out) 40ms;
+    transform var(--kit-change) var(--ca-out) 40ms;
 }
 .ca-figure {
   font-size: 28px;
@@ -80,8 +77,8 @@
   min-width: 0;
   overflow: hidden;
   color: var(--ca-soft);
-  font-size: 13px;
-  line-height: 20px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-row);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -117,11 +114,11 @@
   /* Room over the bars for the words of the mark. */
   margin-top: 24px;
   padding-left: var(--ca-gutter);
-  border-radius: 6px;
+  border-radius: var(--kit-radius-tag);
   outline: none;
 }
 .ca-plot:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 6px;
 }
 .ca-lines {
@@ -145,9 +142,9 @@
   top: -8px;
   right: calc(100% + 8px);
   color: var(--ca-faint);
-  font-size: 11px;
+  font-size: var(--kit-type-tiny);
   font-style: normal;
-  line-height: 16px;
+  line-height: var(--kit-line-tiny);
   font-variant-numeric: tabular-nums;
 }
 
@@ -228,8 +225,8 @@
   left: -1px;
   padding-bottom: 2px;
   color: var(--ca-soft);
-  font-size: 12px;
-  line-height: 16px;
+  font-size: var(--kit-type-small);
+  line-height: var(--kit-line-tiny);
   white-space: nowrap;
 }
 .ca-note[data-side='left'] span {
@@ -242,8 +239,8 @@
   height: 22px;
   padding: 6px 0 0 var(--ca-gutter);
   color: var(--ca-faint);
-  font-size: 11px;
-  line-height: 16px;
+  font-size: var(--kit-type-tiny);
+  line-height: var(--kit-line-tiny);
 }
 /* A label starts at the left of its bar and may run under the next ones. */
 .ca-axis span {
@@ -265,8 +262,8 @@
   padding-top: 2px;
   overflow-y: auto;
   scrollbar-width: none;
-  font-size: 13px;
-  line-height: 20px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-row);
 }
 .ca-row {
   display: flex;
@@ -300,8 +297,8 @@
   min-width: 0;
   overflow: hidden;
   color: var(--ca-soft);
-  font-size: 13px;
-  line-height: 20px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-row);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -314,12 +311,9 @@
   grid-template-columns: 1fr 1fr;
   padding: 4px;
   gap: 4px;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: rgba(0, 0, 0, 0.18);
-  box-shadow:
-    inset 0 1px 1px rgba(0, 0, 0, 0.4),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 0 rgba(255, 255, 255, 0.025);
+  box-shadow: var(--kit-shadow-track);
 }
 /* Two equal halves, so the pill is half the track less the padding and the gap, and moves its own width and the gap. */
 .ca-switch::before {
@@ -329,13 +323,9 @@
   bottom: 4px;
   left: 4px;
   width: calc(50% - 6px);
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background: linear-gradient(180deg, #343434, #2d2d2d);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.09),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.35),
-    0 2px 6px -3px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--kit-shadow-thumb);
   transition: transform 340ms var(--ca-out);
 }
 .ca-switch button {
@@ -343,11 +333,11 @@
   height: 28px;
   padding: 0 10px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background: none;
   color: var(--ca-soft);
   font: inherit;
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   font-weight: 500;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -367,7 +357,7 @@
 }
 .ca-switch button:focus-visible,
 .ca-how:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 
@@ -383,8 +373,8 @@
   background: none;
   color: var(--ca-soft);
   font: inherit;
-  font-size: 13px;
-  line-height: 20px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-row);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
@@ -410,11 +400,11 @@
 }
 @media (hover: hover) {
   .ca-switch button[aria-pressed='false']:hover {
-    background-color: rgba(255, 255, 255, 0.06);
+    background-color: var(--kit-tint);
     color: var(--ca-text);
   }
   .ca-how:hover {
-    background: rgba(255, 255, 255, 0.06);
+    background: var(--kit-tint);
     color: var(--ca-text);
   }
   .ca-how:hover .ca-chev {
@@ -425,11 +415,11 @@
 .ca-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--ca-drawer);
+  transition: grid-template-rows var(--kit-change) var(--ca-drawer);
 }
 .ca-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 .ca-fold-in {
   min-height: 0;
@@ -442,16 +432,16 @@
   gap: 3px 32px;
   margin: 12px 0 0;
   padding: 12px 14px 13px;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: rgba(255, 255, 255, 0.045);
-  font-size: 13px;
-  line-height: 20px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-row);
   opacity: 0;
-  transition: opacity 140ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .ca-fold[data-open='true'] .ca-method {
   opacity: 1;
-  transition: opacity 320ms var(--ca-out) 70ms;
+  transition: opacity var(--kit-change) var(--ca-out) 70ms;
 }
 .ca-field {
   display: contents;

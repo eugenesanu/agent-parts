@@ -1,8 +1,8 @@
 .vs {
-  --vs-surface: #1b1b1b;
-  --vs-text: #f2f2f2;
-  --vs-soft: rgba(214, 214, 214, 0.62);
-  --vs-faint: rgba(255, 255, 255, 0.5);
+  --vs-surface: var(--kit-surface);
+  --vs-text: var(--kit-text);
+  --vs-soft: var(--kit-soft);
+  --vs-faint: var(--kit-faint);
   /* The agent's voice: the soft grey made solid, so a bar's round ends and its middle do not show where they meet. */
   --vs-agent: #8f8f8f;
   /* What arrives or settles: fast off the mark, then a long soft landing. */
@@ -16,14 +16,11 @@
   max-width: 420px;
   padding: 20px;
   box-sizing: border-box;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: var(--vs-surface);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--kit-shadow-card);
   color: var(--vs-text);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   text-align: left;
   container-type: inline-size;
   animation: vs-in 460ms var(--vs-out) backwards;
@@ -38,10 +35,10 @@
   gap: 12px;
 }
 .vs-title {
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 24px;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-title);
 }
 .vs-time {
   display: inline-flex;
@@ -49,8 +46,8 @@
   /* A digit rolls in from below the line and out above it, like a counter's wheel. */
   overflow: hidden;
   color: var(--vs-faint);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
   font-variant-numeric: tabular-nums;
 }
 
@@ -68,7 +65,7 @@
   color: var(--vs-text);
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
-  transition: opacity 320ms ease;
+  transition: opacity var(--kit-change) ease;
 }
 .vs-bar[data-agent='true'] {
   color: var(--vs-agent);
@@ -116,9 +113,9 @@
   display: flex;
   justify-content: center;
   margin-top: 18px;
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 500;
-  line-height: 22px;
+  line-height: var(--kit-line-read);
 }
 .vs-status-in {
   outline: none;
@@ -135,7 +132,7 @@
   display: inline-block;
 }
 .vs-swap-now[data-fresh='true'] {
-  animation: vs-rise 320ms var(--vs-out) 40ms backwards;
+  animation: vs-rise var(--kit-change) var(--vs-out) 40ms backwards;
 }
 .vs-swap-gone {
   position: absolute;
@@ -148,7 +145,7 @@
 }
 /* A digit of the clock rolls like a counter: only the digit moves. */
 .vs-swap[data-roll='true'] .vs-swap-now[data-fresh='true'] {
-  animation: vs-roll-in 320ms var(--vs-out) backwards;
+  animation: vs-roll-in var(--kit-change) var(--vs-out) backwards;
 }
 .vs-swap[data-roll='true'] .vs-swap-gone {
   animation: vs-roll-out 180ms var(--vs-leave) forwards;
@@ -164,7 +161,7 @@
 }
 .vs-swap > .vs-swap-now[data-shine='true'][data-fresh='true'] {
   animation:
-    vs-rise 320ms var(--vs-out) 40ms backwards,
+    vs-rise var(--kit-change) var(--vs-out) 40ms backwards,
     vs-shimmer 2200ms linear infinite;
 }
 .vs-swap > .vs-swap-gone[data-shine='true'] {
@@ -203,15 +200,15 @@
   display: -webkit-box;
   overflow: hidden;
   color: var(--vs-faint);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   animation: vs-back 380ms var(--vs-out) backwards;
 }
 .vs-now {
   min-height: 22px;
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   line-height: 22px;
 }
 /* What the person says is soft grey, what the agent says is white: the same split as the figure. */
@@ -232,11 +229,11 @@
 .vs-foot {
   display: grid;
   grid-template-rows: 1fr;
-  transition: grid-template-rows 440ms var(--vs-drawer);
+  transition: grid-template-rows var(--kit-arrive) var(--vs-drawer);
 }
 .vs-foot[data-gone='true'] {
   grid-template-rows: 0fr;
-  transition-duration: 320ms;
+  transition-duration: var(--kit-change);
 }
 /* Two keys of the same width that never move while the call is live. Once it ends, End takes the whole row. The clip
    reaches 6px past the keys, so their shadow and focus ring show, and the 20px above them sits inside each slot, so
@@ -269,7 +266,7 @@
 }
 .vs-keys[data-ended='true'] .vs-slot:first-child {
   opacity: 0;
-  transition: opacity 140ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 
 .vs-key {
@@ -282,14 +279,10 @@
   margin: 0;
   padding: 0 12px;
   border: 0;
-  border-radius: 12px;
-  background-color: rgba(255, 255, 255, 0.08);
+  border-radius: var(--kit-radius-key);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--kit-shadow-key);
   color: var(--vs-text);
   font: inherit;
   font-weight: 500;
@@ -307,7 +300,7 @@
 }
 @media (hover: hover) {
   .vs-key:hover {
-    background-color: rgba(255, 255, 255, 0.13);
+    background-color: var(--kit-key-hover);
   }
   .vs-key[data-muted='true']:hover {
     background-color: rgba(255, 255, 255, 0.19);
@@ -315,14 +308,10 @@
 }
 .vs-key:active {
   transform: var(--kit-press-key);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 1px rgba(0, 0, 0, 0.25),
-    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--kit-shadow-key-down);
 }
 .vs-key:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 .vs-icon {

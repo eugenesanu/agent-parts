@@ -1,13 +1,13 @@
 .sb {
-  --sb-surface: #1b1b1b;
-  --sb-text: #f2f2f2;
-  --sb-soft: rgba(214, 214, 214, 0.62);
-  --sb-faint: rgba(255, 255, 255, 0.5);
-  --sb-hair: rgba(255, 255, 255, 0.07);
-  --sb-green: #6ee7a0;
-  --sb-amber: #f5b544;
-  --sb-red: #ff8a7e;
-  --sb-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  --sb-surface: var(--kit-surface);
+  --sb-text: var(--kit-text);
+  --sb-soft: var(--kit-soft);
+  --sb-faint: var(--kit-faint);
+  --sb-hair: var(--kit-hair);
+  --sb-green: var(--kit-green);
+  --sb-amber: var(--kit-amber);
+  --sb-red: var(--kit-red);
+  --sb-mono: var(--kit-mono);
   /* What arrives or settles: fast off the mark, then a long soft landing. */
   --sb-out: var(--kit-quint);
   /* Room that opens or closes. */
@@ -19,14 +19,11 @@
   max-width: 440px;
   padding: 20px;
   box-sizing: border-box;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: var(--sb-surface);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--kit-shadow-card);
   color: var(--sb-text);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   text-align: left;
   container-type: inline-size;
   animation: sb-in 460ms var(--sb-out) backwards;
@@ -39,20 +36,20 @@
   gap: 12px;
 }
 .sb-title {
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 24px;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-title);
 }
 .sb-pill {
   flex-shrink: 0;
   height: 24px;
   padding: 0 9px;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   outline: none;
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--kit-chip);
   color: var(--sb-text);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
   line-height: 24px;
   white-space: nowrap;
@@ -68,8 +65,8 @@
 .sb-detail {
   margin-top: 2px;
   color: var(--sb-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
 }
 
 /* The figure and the meter -------------------------------------------------------------------------------------- */
@@ -89,8 +86,8 @@
 }
 .sb-of {
   color: var(--sb-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
   font-variant-numeric: tabular-nums;
 }
 
@@ -121,7 +118,7 @@
   margin-left: 5px;
   overflow: hidden;
   border-radius: 4px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--kit-key);
 }
 .sb-rest span {
   display: block;
@@ -138,7 +135,7 @@
 .sb-list {
   margin-top: 14px;
   padding: 2px;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: rgba(255, 255, 255, 0.05);
 }
 .sb-row {
@@ -151,12 +148,12 @@
   margin: 0;
   padding: 4px 8px 4px 10px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--kit-radius-field);
   background: none;
   color: var(--sb-text);
   font: inherit;
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
   text-align: left;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -224,7 +221,7 @@
 .sb-flag circle {
   stroke: var(--sb-amber);
   stroke-width: 1.7;
-  animation: sb-tick 320ms var(--sb-out) both;
+  animation: sb-tick var(--kit-change) var(--sb-out) both;
 }
 .sb-flag .sb-point {
   fill: var(--sb-amber);
@@ -240,14 +237,14 @@
 }
 @media (hover: hover) {
   .sb-row:not(:disabled):hover {
-    background-color: rgba(255, 255, 255, 0.06);
+    background-color: var(--kit-tint);
   }
 }
 .sb-row:not(:disabled):active {
   transform: var(--kit-press-row);
 }
 .sb-row:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: -2px;
 }
 /* What a press does, over the row's mark: after a short rest under a mouse, at once from the keyboard. */
@@ -258,15 +255,13 @@
   bottom: calc(100% - 4px);
   z-index: 5;
   padding: 4px 9px;
-  border-radius: 8px;
-  background: #0c0c0c;
-  box-shadow:
-    0 0 0 1px #3a3a3a,
-    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-float);
+  box-shadow: var(--kit-shadow-float);
   color: var(--sb-text);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
@@ -280,8 +275,8 @@
     opacity: 1;
     transform: none;
     transition:
-      opacity 200ms var(--kit-quint) 400ms,
-      transform 200ms var(--kit-quint) 400ms;
+      opacity var(--kit-quick) var(--kit-quint) 400ms,
+      transform var(--kit-quick) var(--kit-quint) 400ms;
   }
 }
 .sb-row:not(:disabled):focus-visible::after {
@@ -297,10 +292,10 @@
   min-height: 36px;
   margin-top: 12px;
   padding: 9px 0;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   color: var(--sb-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
   transition: background-color 300ms ease;
 }
 /* Something was marked wrong: the rest must not run as it is. */
@@ -333,7 +328,7 @@
 }
 .sb-swap {
   display: block;
-  animation: sb-tick 320ms var(--sb-out) both;
+  animation: sb-tick var(--kit-change) var(--sb-out) both;
 }
 .sb-swap.sb-line-in {
   display: flex;
@@ -344,11 +339,11 @@
 .sb-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--sb-drawer);
+  transition: grid-template-rows var(--kit-change) var(--sb-drawer);
 }
 .sb-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 .sb-fold-in {
   min-height: 0;
@@ -358,15 +353,15 @@
   opacity: 0;
   transform: translateY(6px);
   transition:
-    opacity 140ms ease,
-    transform 140ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .sb-fold[data-open='true'] > .sb-fold-in {
   opacity: 1;
   transform: none;
   transition:
-    opacity 320ms var(--sb-out) 70ms,
-    transform 440ms var(--sb-out) 70ms;
+    opacity var(--kit-change) var(--sb-out) 70ms,
+    transform var(--kit-arrive) var(--sb-out) 70ms;
 }
 /* The tip of the first row stands over the list, so the list's fold keeps that much room clear above it. */
 .sb-fold-rows {
@@ -390,14 +385,10 @@
   margin: 0;
   padding: 0 12px;
   border: 0;
-  border-radius: 12px;
-  background-color: rgba(255, 255, 255, 0.08);
+  border-radius: var(--kit-radius-key);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--kit-shadow-key);
   color: var(--sb-text);
   font: inherit;
   font-weight: 500;
@@ -410,33 +401,25 @@
     transform 160ms var(--sb-out);
 }
 .sb-key[data-main='true'] {
-  background-color: #ececec;
+  background-color: var(--kit-main);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 4px 10px -6px rgba(0, 0, 0, 0.5);
-  color: #121212;
+  box-shadow: var(--kit-shadow-main);
+  color: var(--kit-on-main);
 }
 @media (hover: hover) {
   .sb-key:hover {
-    background-color: rgba(255, 255, 255, 0.13);
+    background-color: var(--kit-key-hover);
   }
   .sb-key[data-main='true']:hover {
-    background-color: #d2d2d2;
+    background-color: var(--kit-main-hover);
   }
 }
 .sb-key:active {
   transform: var(--kit-press-key);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 1px rgba(0, 0, 0, 0.25),
-    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--kit-shadow-key-down);
 }
 .sb-key:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 

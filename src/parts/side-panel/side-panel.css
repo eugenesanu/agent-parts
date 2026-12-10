@@ -1,12 +1,12 @@
 /* A chat with a document beside it: the cards in the chat, and the panel that shows one version of the document. */
 
 .pn {
-  --pn-surface: #1b1b1b;
-  --pn-text: #f2f2f2;
-  --pn-soft: rgba(214, 214, 214, 0.62);
-  --pn-faint: rgba(255, 255, 255, 0.5);
-  --pn-hair: rgba(255, 255, 255, 0.07);
-  --pn-green: #6ee7a0;
+  --pn-surface: var(--kit-surface);
+  --pn-text: var(--kit-text);
+  --pn-soft: var(--kit-soft);
+  --pn-faint: var(--kit-faint);
+  --pn-hair: var(--kit-hair);
+  --pn-green: var(--kit-green);
   /* The document's running text: a shade under the headings, so they lead. */
   --pn-body: rgba(242, 242, 242, 0.84);
   /* What arrives or settles: fast off the mark, then a long soft landing. */
@@ -23,7 +23,7 @@
   width: 100%;
   height: 100%;
   color: var(--pn-text);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   text-align: left;
   /* The layout answers its own width, not the window's. */
   container-type: inline-size;
@@ -48,11 +48,11 @@
   min-width: 0;
   min-height: 0;
   transform: translateX(calc((100cqw - var(--pn-chat)) / 2));
-  transition: transform 320ms var(--pn-drawer);
+  transition: transform var(--kit-change) var(--pn-drawer);
 }
 .pn[data-open='true'] .pn-chat {
   transform: none;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 
 /* The panel ------------------------------------------------------------------- */
@@ -63,23 +63,20 @@
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: var(--pn-surface);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--kit-shadow-card);
   transform: translateX(calc(100% + var(--pn-gap) + 24px));
   visibility: hidden;
   transition:
-    transform 320ms var(--pn-drawer),
+    transform var(--kit-change) var(--pn-drawer),
     visibility 0s 320ms;
 }
 .pn[data-open='true'] .pn-panel {
   transform: none;
   visibility: visible;
   transition:
-    transform 440ms var(--pn-drawer),
+    transform var(--kit-arrive) var(--pn-drawer),
     visibility 0s;
 }
 
@@ -104,10 +101,10 @@
   min-width: 0;
   margin: 0;
   overflow: hidden;
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 24px;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-title);
   text-overflow: ellipsis;
   white-space: nowrap;
   outline: none;
@@ -133,7 +130,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background: transparent;
   color: var(--pn-soft);
   cursor: pointer;
@@ -155,16 +152,14 @@
   left: 50%;
   z-index: 5;
   padding: 4px 9px;
-  border-radius: 8px;
-  background: #0c0c0c;
-  box-shadow:
-    0 0 0 1px #3a3a3a,
-    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-float);
+  box-shadow: var(--kit-shadow-float);
   color: var(--pn-text);
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
@@ -184,7 +179,7 @@
   left: 0;
 }
 .pn-icon:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 /* The ring hugs a chevron, so it never runs over the count beside it. */
@@ -216,7 +211,7 @@
 .pn-glyph {
   grid-area: 1 / 1;
   transition:
-    opacity 200ms var(--pn-drawer),
+    opacity var(--kit-quick) var(--pn-drawer),
     transform 250ms var(--pn-drawer);
 }
 .pn-glyph[data-on='false'] {
@@ -236,8 +231,8 @@
 .pn-count {
   padding: 0 4px;
   color: var(--pn-soft);
-  font-size: 13px;
-  line-height: 20px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-row);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -250,7 +245,7 @@
 }
 .pn-roll-now {
   display: inline-block;
-  animation: pn-roll-in 320ms var(--pn-out) backwards;
+  animation: pn-roll-in var(--kit-change) var(--pn-out) backwards;
 }
 .pn-roll-gone {
   position: absolute;
@@ -273,13 +268,13 @@
   inset: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-radius: 0 0 20px 20px;
+  border-radius: 0 0 var(--kit-radius-card) var(--kit-radius-card);
   outline: none;
   scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
   scrollbar-width: thin;
 }
 .pn-scroll:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: -2px;
 }
 /* Once the text has scrolled under the head, a fine line and a soft shade part the two. */
@@ -293,7 +288,7 @@
   background: linear-gradient(180deg, rgba(0, 0, 0, 0.26), rgba(0, 0, 0, 0));
   pointer-events: none;
   opacity: 0;
-  transition: opacity 200ms ease;
+  transition: opacity var(--kit-quick) ease;
 }
 .pn-shade[data-on='true'] {
   opacity: 1;
@@ -304,7 +299,7 @@
 }
 /* A step to another version: the text rises 5px and fades in, with no slide. */
 .pn-doc[data-arrival='swap'] {
-  animation: pn-swap 320ms var(--pn-out) backwards;
+  animation: pn-swap var(--kit-change) var(--pn-out) backwards;
 }
 
 .pn-section {
@@ -334,21 +329,21 @@
 }
 .pn-section[data-marked='true']::before {
   opacity: 1;
-  transition-duration: 200ms;
+  transition-duration: var(--kit-quick);
 }
 
 .pn-h {
   margin: 0;
   color: var(--pn-text);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   font-weight: 600;
-  line-height: 22px;
+  line-height: var(--kit-line-read);
 }
 .pn-doc p {
   margin: 0;
   color: var(--pn-body);
-  font-size: 14px;
-  line-height: 22px;
+  font-size: var(--kit-type-row);
+  line-height: var(--kit-line-read);
 }
 .pn-doc ul,
 .pn-doc ol {
@@ -360,8 +355,8 @@
   position: relative;
   padding-left: 18px;
   color: var(--pn-body);
-  font-size: 14px;
-  line-height: 22px;
+  font-size: var(--kit-type-row);
+  line-height: var(--kit-line-read);
 }
 .pn-doc li + li {
   margin-top: 4px;
@@ -392,8 +387,8 @@
 .pn-doc table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
-  line-height: 20px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-row);
   font-variant-numeric: tabular-nums;
 }
 .pn-doc th {
@@ -426,7 +421,7 @@
   margin: 0;
   padding: 8px 14px 8px 8px;
   border: 0;
-  border-radius: 14px;
+  border-radius: var(--kit-radius-panel);
   background-color: rgba(255, 255, 255, 0.05);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
   color: var(--pn-text);
@@ -449,7 +444,7 @@
   transform: var(--kit-press-row);
 }
 .pn-card:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 .pn-card-mark {
@@ -458,8 +453,8 @@
   place-items: center;
   width: 38px;
   height: 38px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.07);
+  border-radius: var(--kit-radius-field);
+  background: var(--kit-chip);
   color: var(--pn-soft);
   transition: color var(--kit-hover) ease;
 }
@@ -478,20 +473,20 @@
 }
 .pn-card-title {
   overflow: hidden;
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   font-weight: 500;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .pn-card-line {
   align-self: flex-start;
   color: var(--pn-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  animation: pn-swap 320ms var(--pn-out) backwards;
+  animation: pn-swap var(--kit-change) var(--pn-out) backwards;
 }
 /* What the agent is on right now: a band of light crosses the words for as long as it writes. */
 .pn-card-line[data-working='true'] {
@@ -501,7 +496,7 @@
   background-clip: text;
   color: transparent;
   animation:
-    pn-swap 320ms var(--pn-out) backwards,
+    pn-swap var(--kit-change) var(--pn-out) backwards,
     pn-shimmer 2200ms linear infinite;
 }
 /* The open card's name, over its right end: what pressing it again does. */
@@ -512,15 +507,13 @@
   bottom: calc(100% + 6px);
   z-index: 5;
   padding: 4px 9px;
-  border-radius: 8px;
-  background: #0c0c0c;
-  box-shadow:
-    0 0 0 1px #3a3a3a,
-    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-float);
+  box-shadow: var(--kit-shadow-float);
   color: var(--pn-text);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
@@ -545,7 +538,7 @@
 
 @media (hover: hover) {
   .pn-card:hover {
-    background-color: rgba(255, 255, 255, 0.08);
+    background-color: var(--kit-key);
   }
   .pn-card[data-open='true']:hover {
     background-color: rgba(255, 255, 255, 0.12);
@@ -553,7 +546,7 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .pn-icon:not([aria-disabled='true']):hover {
-    background-color: rgba(255, 255, 255, 0.07);
+    background-color: var(--kit-chip);
     color: var(--pn-text);
   }
   .pn-icon:hover::after,
@@ -561,8 +554,8 @@
     opacity: 1;
     transform: translate(var(--pn-tip-x, -50%), 0);
     transition:
-      opacity 200ms var(--pn-out) var(--kit-tip-wait, 400ms),
-      transform 200ms var(--pn-out) var(--kit-tip-wait, 400ms);
+      opacity var(--kit-quick) var(--pn-out) var(--kit-tip-wait, 400ms),
+      transform var(--kit-quick) var(--pn-out) var(--kit-tip-wait, 400ms);
   }
   .pn-card[data-tip]:hover::after {
     transform: none;

@@ -1,12 +1,12 @@
 .rt {
-  --rt-surface: #1b1b1b;
-  --rt-text: #f2f2f2;
-  --rt-soft: rgba(214, 214, 214, 0.62);
-  --rt-faint: rgba(255, 255, 255, 0.5);
-  --rt-green: #6ee7a0;
+  --rt-surface: var(--kit-surface);
+  --rt-text: var(--kit-text);
+  --rt-soft: var(--kit-soft);
+  --rt-faint: var(--kit-faint);
+  --rt-green: var(--kit-green);
   /* The one accent: time spent waiting for a person. */
-  --rt-amber: #f5b544;
-  --rt-red: #ff8a7e;
+  --rt-amber: var(--kit-amber);
+  --rt-red: var(--kit-red);
   /* What arrives or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
   --rt-out: var(--kit-quint);
   /* Height: the curve of a drawer. */
@@ -15,14 +15,11 @@
   width: 100%;
   max-width: 440px;
   padding: 20px 20px 14px;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: var(--rt-surface);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--kit-shadow-card);
   color: var(--rt-text);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   text-align: left;
   container-type: inline-size;
   animation: rt-in 460ms var(--rt-out) backwards;
@@ -36,10 +33,10 @@
 }
 .rt-title {
   min-width: 0;
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 24px;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-title);
 }
 /* All the pill's words stand in one cell, unseen but the one in force, so the box is as wide as the longest. */
 .rt-pill-box {
@@ -59,10 +56,10 @@
   max-width: 100%;
   height: 24px;
   padding: 0 9px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.07);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-chip);
   color: var(--rt-text);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
   line-height: 24px;
   white-space: nowrap;
@@ -84,7 +81,7 @@
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
-  animation: rt-rise 320ms var(--rt-out) backwards;
+  animation: rt-rise var(--kit-change) var(--rt-out) backwards;
 }
 
 .rt-sum {
@@ -94,15 +91,15 @@
   gap: 0 14px;
   margin-top: 2px;
   color: var(--rt-soft);
-  font-size: 13px;
-  line-height: 20px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-row);
   font-variant-numeric: tabular-nums;
 }
 .rt-sum-wait {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  animation: rt-fade 320ms ease backwards;
+  animation: rt-fade var(--kit-change) ease backwards;
 }
 .rt-sum-wait[data-empty='true'] {
   visibility: hidden;
@@ -137,8 +134,8 @@
   position: absolute;
   top: 0;
   color: var(--rt-faint);
-  font-size: 11px;
-  line-height: 16px;
+  font-size: var(--kit-type-tiny);
+  line-height: var(--kit-line-tiny);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
   transform: translateX(-50%);
@@ -172,9 +169,9 @@
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.06),
     0 2px 6px rgba(0, 0, 0, 0.35);
-  font-size: 11px;
+  font-size: var(--kit-type-tiny);
   font-weight: 500;
-  line-height: 16px;
+  line-height: var(--kit-line-tiny);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
   opacity: 0;
@@ -207,7 +204,7 @@
   margin: 0 -8px;
   padding: 7px 8px 10px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--kit-radius-field);
   background: none;
   color: inherit;
   font: inherit;
@@ -224,14 +221,14 @@
   transform: var(--kit-press-row);
 }
 .rt-row:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: -2px;
 }
 .rt-name {
   min-width: 0;
   overflow: hidden;
-  font-size: 13.5px;
-  line-height: 20px;
+  font-size: var(--kit-type-control);
+  line-height: var(--kit-line-row);
   text-overflow: ellipsis;
   white-space: nowrap;
   transition: color 300ms ease;
@@ -241,8 +238,8 @@
 }
 .rt-took {
   color: var(--rt-soft);
-  font-size: 12.5px;
-  line-height: 20px;
+  font-size: var(--kit-type-note);
+  line-height: var(--kit-line-row);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -255,7 +252,7 @@
   transition:
     transform 260ms var(--rt-out),
     color var(--kit-hover) ease,
-    opacity 200ms ease;
+    opacity var(--kit-quick) ease;
 }
 .rt-row[data-opens='true'] .rt-chev {
   opacity: 1;
@@ -278,7 +275,7 @@
   grid-column: 1 / -1;
   height: 6px;
   border-radius: 3px;
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--kit-tint);
 }
 /* Two ticks cross every lane, so they line up into a column without running through the names:
    one under the pointer, and one at now that travels with the run and leaves once it is done. */
@@ -307,7 +304,7 @@
   left: var(--rt-now);
   background: rgba(255, 255, 255, 0.34);
   transition:
-    left 140ms linear,
+    left var(--kit-fade) linear,
     opacity 400ms ease;
 }
 .rt[data-over='true'] .rt-lane::after {
@@ -335,7 +332,7 @@
 .rt-bar[data-live='true'] {
   transition:
     left 500ms var(--rt-out),
-    width 140ms linear;
+    width var(--kit-fade) linear;
 }
 .rt-bar[data-live='true'][data-kind='work'] {
   background-color: rgba(255, 255, 255, 0.62);
@@ -348,11 +345,11 @@
 .rt-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--rt-drawer);
+  transition: grid-template-rows var(--kit-change) var(--rt-drawer);
 }
 .rt-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 .rt-fold-in {
   min-height: 0;
@@ -362,17 +359,17 @@
 .rt-detail {
   margin: 2px 0 8px;
   padding: 11px 14px 12px;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: rgba(255, 255, 255, 0.045);
   color: rgba(226, 226, 226, 0.8);
-  font-size: 13px;
-  line-height: 20px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-row);
   opacity: 0;
-  transition: opacity 140ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .rt-fold[data-open='true'] .rt-detail {
   opacity: 1;
-  transition: opacity 320ms var(--rt-out) 70ms;
+  transition: opacity var(--kit-change) var(--rt-out) 70ms;
 }
 .rt-detail p {
   margin: 0;
@@ -389,8 +386,8 @@
 .rt-detail .rt-meta {
   margin-top: 4px;
   color: var(--rt-faint);
-  font-size: 12px;
-  line-height: 18px;
+  font-size: var(--kit-type-small);
+  line-height: var(--kit-line-detail);
 }
 
 @keyframes rt-in {

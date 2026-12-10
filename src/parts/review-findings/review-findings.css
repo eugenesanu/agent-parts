@@ -1,31 +1,28 @@
 .rf {
-  --rf-surface: #1b1b1b;
-  --rf-text: #f2f2f2;
-  --rf-soft: rgba(214, 214, 214, 0.62);
-  --rf-faint: rgba(255, 255, 255, 0.5);
-  --rf-green: #6ee7a0;
-  --rf-amber: #f5b544;
-  --rf-red: #ff8a7e;
+  --rf-surface: var(--kit-surface);
+  --rf-text: var(--kit-text);
+  --rf-soft: var(--kit-soft);
+  --rf-faint: var(--kit-faint);
+  --rf-green: var(--kit-green);
+  --rf-amber: var(--kit-amber);
+  --rf-red: var(--kit-red);
   /* What arrives or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
   --rf-out: var(--kit-quint);
   /* Height: the curve of a drawer. */
   --rf-drawer: var(--kit-drawer);
   /* What leaves is short and starts at once. */
   --rf-leave: var(--kit-exit);
-  --rf-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  --rf-mono: var(--kit-mono);
 
   width: 100%;
   max-width: 440px;
   padding: 18px 20px 20px;
   box-sizing: border-box;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: var(--rf-surface);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--kit-shadow-card);
   color: var(--rf-text);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   text-align: left;
   animation: rf-in 460ms var(--rf-out) backwards;
 }
@@ -41,10 +38,10 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 24px;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-title);
 }
 /* The number beside the title: the findings still open. It rolls down as the fixes land and leaves at none. */
 .rf-count {
@@ -56,14 +53,14 @@
   border-radius: 7px;
   background: rgba(255, 255, 255, 0.1);
   color: var(--rf-text);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
   line-height: 22px;
   text-align: center;
   transition:
-    opacity 200ms ease,
+    opacity var(--kit-quick) ease,
     transform 340ms var(--rf-out);
 }
 .rf-count[data-on='false'] {
@@ -75,10 +72,10 @@
   flex-shrink: 0;
   height: 24px;
   padding: 0 9px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.07);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-chip);
   color: var(--rf-text);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   line-height: 24px;
@@ -86,14 +83,14 @@
   transition:
     background-color 300ms ease,
     color 300ms ease,
-    opacity 320ms var(--rf-out),
+    opacity var(--kit-change) var(--rf-out),
     transform 340ms var(--rf-out);
 }
 .rf-pill[data-on='false'] {
   opacity: 0;
   transform: translateY(4px);
   pointer-events: none;
-  transition-duration: 140ms;
+  transition-duration: var(--kit-fade);
 }
 /* No ring: it is not a control. Focus reaches it from code, when the main key leaves and there is no review key, or from a click. */
 .rf-pill:focus {
@@ -150,7 +147,7 @@
   display: inline-block;
 }
 .rf-roll-now[data-fresh='true'] {
-  animation: rf-roll-in 320ms var(--rf-out) backwards;
+  animation: rf-roll-in var(--kit-change) var(--rf-out) backwards;
 }
 .rf-roll-gone {
   position: absolute;
@@ -167,14 +164,14 @@
   vertical-align: top;
   opacity: 0;
   transition:
-    grid-template-columns 320ms var(--rf-out),
+    grid-template-columns var(--kit-change) var(--rf-out),
     opacity 170ms var(--rf-leave);
 }
 .rf-word[data-on='true'] {
   grid-template-columns: 1fr;
   opacity: 1;
   transition:
-    grid-template-columns 320ms var(--rf-out),
+    grid-template-columns var(--kit-change) var(--rf-out),
     opacity 340ms var(--rf-out) 60ms;
 }
 .rf-word > span {
@@ -187,11 +184,11 @@
 .rf-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--rf-drawer);
+  transition: grid-template-rows var(--kit-change) var(--rf-drawer);
 }
 .rf-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 .rf-fold-in {
   min-height: 0;
@@ -199,15 +196,15 @@
   opacity: 0;
   transform: translateY(6px);
   transition:
-    opacity 140ms ease,
-    transform 140ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .rf-fold[data-open='true'] > .rf-fold-in {
   opacity: 1;
   transform: none;
   transition:
-    opacity 320ms var(--rf-out) 70ms,
-    transform 440ms var(--rf-out) 70ms;
+    opacity var(--kit-change) var(--rf-out) 70ms,
+    transform var(--kit-arrive) var(--rf-out) 70ms;
 }
 
 /* The findings ---------------------------------------------------------------
@@ -222,8 +219,8 @@
   display: grid;
   grid-template-rows: 1fr;
   transition:
-    grid-template-rows 320ms var(--rf-drawer),
-    opacity 200ms ease;
+    grid-template-rows var(--kit-change) var(--rf-drawer),
+    opacity var(--kit-quick) ease;
   animation: rf-in 420ms var(--rf-out) backwards;
   animation-delay: calc(var(--rf-i) * 40ms + 100ms);
 }
@@ -234,7 +231,7 @@
 .rf-item-in {
   min-height: 0;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   transition: background-color 300ms ease;
 }
 /* The fix in hand: its row is lit a little, and the light moves down the list as the fixes go. */
@@ -256,7 +253,7 @@
   margin: 0;
   padding: 8px 2px 8px 8px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: none;
   color: inherit;
   font: inherit;
@@ -266,7 +263,7 @@
 }
 .rf-pick:focus-visible,
 .rf-more:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: -2px;
 }
 @media (hover: hover) {
@@ -274,7 +271,7 @@
     background-color: rgba(255, 255, 255, 0.04);
   }
   .rf-more:hover {
-    background-color: rgba(255, 255, 255, 0.06);
+    background-color: var(--kit-tint);
     color: var(--rf-text);
   }
 }
@@ -330,11 +327,11 @@
   border-top-color: var(--rf-text);
   border-radius: 50%;
   opacity: 0;
-  transition: opacity 200ms ease;
+  transition: opacity var(--kit-quick) ease;
 }
 /* Ticked is a quiet grey box with a white check, so the findings stay the loudest thing in the row. */
 .rf-item[data-mark='on'] .rf-mark {
-  background-color: rgba(255, 255, 255, 0.13);
+  background-color: var(--kit-key-hover);
   box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0);
 }
 .rf-item[data-mark='on'] .rf-tick path {
@@ -375,7 +372,7 @@
   min-width: 0;
 }
 .rf-name {
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   transition: color 300ms ease;
 }
 .rf-file {
@@ -385,8 +382,8 @@
   overflow: hidden;
   color: var(--rf-faint);
   font-family: var(--rf-mono);
-  font-size: 12px;
-  line-height: 18px;
+  font-size: var(--kit-type-small);
+  line-height: var(--kit-line-detail);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -429,12 +426,12 @@
 }
 /* How bad: one word, colour coded. Red and amber are 7.5 and 9.5 to 1 on the card; the mildest level has no colour. */
 .rf-level {
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   font-weight: 600;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   transition:
-    opacity 320ms var(--rf-out),
+    opacity var(--kit-change) var(--rf-out),
     transform 340ms var(--rf-out);
 }
 .rf-level[data-tone='red'] {
@@ -447,21 +444,21 @@
   opacity: 0;
   transform: translateY(-4px);
   transition:
-    opacity 140ms ease,
-    transform 140ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 /* What the fix changed, once it is in. */
 .rf-result {
   color: var(--rf-faint);
   font-family: var(--rf-mono);
-  font-size: 12px;
-  line-height: 18px;
+  font-size: var(--kit-type-small);
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   opacity: 0;
   transform: translateY(4px);
   transition:
-    opacity 140ms ease,
-    transform 140ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .rf-result[data-on='true'] {
   opacity: 1;
@@ -513,16 +510,14 @@
   right: calc(100% + 6px);
   z-index: 5;
   padding: 4px 9px;
-  border-radius: 8px;
-  background: #0c0c0c;
-  box-shadow:
-    0 0 0 1px #3a3a3a,
-    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-float);
+  box-shadow: var(--kit-shadow-float);
   color: var(--rf-text);
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
@@ -536,8 +531,8 @@
     opacity: 1;
     transform: translate(0, -50%);
     transition:
-      opacity 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
-      transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms);
+      opacity var(--kit-quick) var(--kit-quint) var(--kit-tip-wait, 400ms),
+      transform var(--kit-quick) var(--kit-quint) var(--kit-tip-wait, 400ms);
   }
 }
 .rf-more:focus-visible::after {
@@ -547,7 +542,7 @@
 .rf-detail {
   padding: 0 36px 10px 36px;
   color: var(--rf-soft);
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   line-height: 19px;
 }
 /* What was left out: one quiet line with a chevron where the marks stand. A press opens the list of them. */
@@ -559,12 +554,12 @@
   margin: 2px 0 0;
   padding: 6px 8px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: none;
   color: var(--rf-faint);
   font: inherit;
-  font-size: 13px;
-  line-height: 20px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-row);
   text-align: left;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -573,7 +568,7 @@
     color var(--kit-hover) ease;
 }
 .rf-left:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: -2px;
 }
 @media (hover: hover) {
@@ -609,7 +604,7 @@
 }
 .rf-left-name {
   color: var(--rf-soft);
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 
 /* A press on the main button with nothing picked: the boxes light up once. */
@@ -642,15 +637,11 @@
   padding: 0 12px;
   overflow: hidden;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   /* A raised key: lit from above, a fine edge, and a soft shadow under it. */
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--kit-shadow-key);
   color: var(--rf-text);
   font: inherit;
   font-weight: 500;
@@ -669,21 +660,17 @@
 }
 /* The one that starts the work is a lit white key. */
 .rf-key[data-lit='true'] {
-  background-color: #ececec;
+  background-color: var(--kit-main);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 4px 10px -6px rgba(0, 0, 0, 0.5);
-  color: #121212;
+  box-shadow: var(--kit-shadow-main);
+  color: var(--kit-on-main);
 }
 @media (hover: hover) {
   .rf-key:hover:not([data-held='true']) {
-    background-color: rgba(255, 255, 255, 0.13);
+    background-color: var(--kit-key-hover);
   }
   .rf-key[data-lit='true']:hover {
-    background-color: #d2d2d2;
+    background-color: var(--kit-main-hover);
   }
 }
 /* A press is answered at once: the key sinks a little and its shadow closes up. */
@@ -702,7 +689,7 @@
   pointer-events: none;
 }
 .rf-key:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 /* The square that says Stop. It takes its room only while the key is Stop. */
@@ -718,7 +705,7 @@
   transition:
     width 340ms var(--rf-out),
     margin-right 340ms var(--rf-out),
-    opacity 200ms ease,
+    opacity var(--kit-quick) ease,
     transform 300ms var(--rf-out);
 }
 .rf-key-icon[data-on='true'] {

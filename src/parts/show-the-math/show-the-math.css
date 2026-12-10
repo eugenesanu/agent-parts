@@ -1,9 +1,9 @@
 .sm {
-  --sm-surface: #1b1b1b;
-  --sm-text: #f2f2f2;
-  --sm-soft: rgba(214, 214, 214, 0.62);
-  --sm-faint: rgba(255, 255, 255, 0.5);
-  --sm-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  --sm-surface: var(--kit-surface);
+  --sm-text: var(--kit-text);
+  --sm-soft: var(--kit-soft);
+  --sm-faint: var(--kit-faint);
+  --sm-mono: var(--kit-mono);
   /* What arrives or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
   --sm-out: var(--kit-quint);
   --sm-drawer: var(--kit-drawer);
@@ -15,28 +15,25 @@
   max-width: 440px;
   padding: 18px 20px 14px;
   box-sizing: border-box;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: var(--sm-surface);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--kit-shadow-card);
   color: var(--sm-text);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   text-align: left;
   animation: sm-in 460ms var(--sm-out) backwards;
 }
 
 .sm-title {
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 24px;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-title);
 }
 .sm-sub {
   margin-top: 1px;
   color: var(--sm-soft);
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 
 /* The figure: the one big number on the card. Only the digits that change roll. */
@@ -61,7 +58,7 @@
   display: inline-block;
 }
 .sm-roll-now[data-fresh='true'] {
-  animation: sm-roll-in 320ms var(--sm-out) backwards;
+  animation: sm-roll-in var(--kit-change) var(--sm-out) backwards;
 }
 .sm-roll-gone {
   position: absolute;
@@ -78,9 +75,9 @@
   gap: 10px;
   padding: 4px 0 8px;
   color: var(--sm-faint);
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-variant-numeric: tabular-nums;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 /* The way back is the library's one undo: the small raised key with its icon. */
 .sm-reset {
@@ -93,18 +90,14 @@
   padding: 0 11px;
   border: 0;
   border-radius: 9px;
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--kit-shadow-key);
   color: var(--sm-text);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -119,28 +112,24 @@
   height: 14px;
 }
 .sm-reset[data-lit='true'] {
-  background-color: #ececec;
+  background-color: var(--kit-main);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 4px 10px -6px rgba(0, 0, 0, 0.5);
-  color: #121212;
+  box-shadow: var(--kit-shadow-main);
+  color: var(--kit-on-main);
 }
 @media (hover: hover) {
   .sm-reset:hover {
-    background-color: rgba(255, 255, 255, 0.13);
+    background-color: var(--kit-key-hover);
   }
   .sm-reset[data-lit='true']:hover {
-    background-color: #d2d2d2;
+    background-color: var(--kit-main-hover);
   }
 }
 .sm-reset:active {
   transform: var(--kit-press-key);
 }
 .sm-reset:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 
@@ -159,7 +148,7 @@
   margin: 2px 0 0;
 }
 .sm-item {
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   transition: background-color var(--kit-hover) ease;
   animation: sm-in 420ms var(--sm-out) backwards;
   animation-delay: calc(var(--sm-i) * var(--kit-stagger) + 100ms);
@@ -181,18 +170,18 @@
   margin: 0;
   padding: 8px 10px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: none;
   color: inherit;
   font: inherit;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   text-align: left;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 .sm-row:focus-visible,
 .sm-ruled:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: -2px;
 }
 .sm-label {
@@ -210,7 +199,7 @@
   grid-column: 1 / -1;
   margin-top: 2px;
   color: var(--sm-soft);
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-variant-numeric: tabular-nums;
   line-height: 19px;
 }
@@ -224,7 +213,7 @@
 .sm-yours {
   margin-left: 7px;
   color: var(--sm-text);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   white-space: nowrap;
 }
 /* A ruled-out line is the same line, stepped back: its amount is what it would add. */
@@ -254,14 +243,14 @@
 }
 .sm-box {
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--kit-radius-field);
   background: rgba(0, 0, 0, 0.18);
 }
 .sm-quote {
   margin: 0;
   color: rgba(222, 222, 222, 0.66);
-  font-size: 13px;
-  line-height: 20px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-row);
   text-wrap: pretty;
 }
 .sm-num {
@@ -281,7 +270,7 @@
 .sm-would {
   min-width: 0;
   color: var(--sm-soft);
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-variant-numeric: tabular-nums;
   line-height: 19px;
 }
@@ -293,16 +282,12 @@
   padding: 0 12px;
   border: 0;
   border-radius: 9px;
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--kit-shadow-key);
   color: var(--sm-text);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
@@ -313,14 +298,14 @@
 }
 @media (hover: hover) {
   .sm-key:hover {
-    background-color: rgba(255, 255, 255, 0.13);
+    background-color: var(--kit-key-hover);
   }
 }
 .sm-key:active {
   transform: var(--kit-press-key);
 }
 .sm-key:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 
@@ -338,8 +323,8 @@
   background: none;
   color: var(--sm-soft);
   font: inherit;
-  font-size: 13px;
-  line-height: 20px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-row);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
@@ -369,7 +354,7 @@
 }
 @media (hover: hover) {
   .sm-ruled:hover {
-    background: rgba(255, 255, 255, 0.06);
+    background: var(--kit-tint);
     color: var(--sm-text);
   }
   .sm-ruled:hover .sm-ruled-chev {
@@ -380,11 +365,11 @@
 .sm-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--sm-drawer);
+  transition: grid-template-rows var(--kit-change) var(--sm-drawer);
 }
 .sm-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 .sm-fold-in {
   min-height: 0;
@@ -392,15 +377,15 @@
   opacity: 0;
   transform: translateY(6px);
   transition:
-    opacity 140ms ease,
-    transform 140ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .sm-fold[data-open='true'] > .sm-fold-in {
   opacity: 1;
   transform: none;
   transition:
-    opacity 320ms var(--sm-out) 70ms,
-    transform 440ms var(--sm-out) 70ms;
+    opacity var(--kit-change) var(--sm-out) 70ms,
+    transform var(--kit-arrive) var(--sm-out) 70ms;
 }
 
 /* A narrow card: the figure gives up a little size, and the working wraps under its line. */

@@ -1,10 +1,10 @@
 .li {
-  --li-surface: #1b1b1b;
-  --li-text: #f2f2f2;
-  --li-soft: rgba(214, 214, 214, 0.62);
-  --li-faint: rgba(255, 255, 255, 0.5);
-  --li-hair: rgba(255, 255, 255, 0.07);
-  --li-amber: #f5b544;
+  --li-surface: var(--kit-surface);
+  --li-text: var(--kit-text);
+  --li-soft: var(--kit-soft);
+  --li-faint: var(--kit-faint);
+  --li-hair: var(--kit-hair);
+  --li-amber: var(--kit-amber);
   /* What arrives or settles: fast off the mark, then a long soft landing. */
   --li-out: var(--kit-quint);
   /* Room that opens or closes. */
@@ -16,15 +16,12 @@
   max-width: 460px;
   padding: 20px;
   box-sizing: border-box;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   outline: none;
   background: var(--li-surface);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--kit-shadow-card);
   color: var(--li-text);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   text-align: left;
   /* The layout answers the card's own width, not the window's. */
   container-type: inline-size;
@@ -44,10 +41,10 @@
 }
 .li-title {
   overflow: hidden;
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 24px;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-title);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -57,8 +54,8 @@
   min-width: 0;
   margin-top: 2px;
   color: var(--li-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -85,7 +82,7 @@
   display: inline-block;
 }
 .li-digit-now[data-fresh='true'] {
-  animation: li-roll-in 320ms var(--li-out) backwards;
+  animation: li-roll-in var(--kit-change) var(--li-out) backwards;
 }
 .li-digit-gone {
   position: absolute;
@@ -104,11 +101,11 @@
   height: 24px;
   padding: 0 9px;
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   outline: none;
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--kit-chip);
   color: var(--li-text);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
   line-height: 24px;
   white-space: nowrap;
@@ -124,8 +121,8 @@
   align-items: center;
   grid-area: 1 / 1;
   transition:
-    opacity 320ms var(--li-out) 40ms,
-    transform 320ms var(--li-out) 40ms;
+    opacity var(--kit-change) var(--li-out) 40ms,
+    transform var(--kit-change) var(--li-out) 40ms;
 }
 .li-turn[data-on='false'] {
   opacity: 0;
@@ -171,12 +168,12 @@
 .li-transcript {
   margin-top: 16px;
   padding: 12px 14px;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: rgba(255, 255, 255, 0.035);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03);
 }
 .li-transcript:has(.li-window:focus-visible) {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 .li-window {
@@ -240,17 +237,17 @@
 .li-label {
   overflow: hidden;
   color: var(--li-faint);
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   font-weight: 500;
   /* The same line height as the words, so the name sits on the line of the first of them. */
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .li-text {
   margin: 0;
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--kit-type-row);
+  line-height: var(--kit-line-row);
   overflow-wrap: break-word;
 }
 /* A person's words land one at a time; those still to come hold their room, so the transcript never jumps. */
@@ -292,12 +289,12 @@
   align-items: center;
   gap: 10px;
   color: var(--li-faint);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  animation: li-fade 320ms ease backwards;
+  animation: li-fade var(--kit-change) ease backwards;
 }
 .li-mark::before,
 .li-mark::after {
@@ -319,7 +316,7 @@
 .li-fold {
   display: grid;
   grid-template-rows: 1fr;
-  transition: grid-template-rows 320ms var(--li-drawer);
+  transition: grid-template-rows var(--kit-change) var(--li-drawer);
 }
 .li-fold[data-open='false'] {
   grid-template-rows: 0fr;
@@ -331,11 +328,11 @@
   margin: 0 -6px -6px;
   padding: 0 6px 6px;
   overflow: hidden;
-  transition: opacity 320ms var(--li-out) 70ms;
+  transition: opacity var(--kit-change) var(--li-out) 70ms;
 }
 .li-fold[data-open='false'] > .li-fold-in {
   opacity: 0;
-  transition: opacity 140ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .li-foot {
   padding-top: 16px;
@@ -350,14 +347,10 @@
   margin: 0;
   padding: 0 16px;
   border: 0;
-  border-radius: 12px;
-  background-color: rgba(255, 255, 255, 0.08);
+  border-radius: var(--kit-radius-key);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--kit-shadow-key);
   color: var(--li-text);
   font: inherit;
   font-weight: 500;
@@ -373,34 +366,26 @@
 }
 /* While a flag waits, and while the call is yours, it is the one main action: a white key. */
 .li-key[data-main='true'] {
-  background-color: #ececec;
+  background-color: var(--kit-main);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 4px 10px -6px rgba(0, 0, 0, 0.5);
-  color: #121212;
+  box-shadow: var(--kit-shadow-main);
+  color: var(--kit-on-main);
 }
 @media (hover: hover) {
   .li-key:hover {
-    background-color: rgba(255, 255, 255, 0.13);
+    background-color: var(--kit-key-hover);
     transition-duration: var(--kit-hover);
   }
   .li-key[data-main='true']:hover {
-    background-color: #d2d2d2;
+    background-color: var(--kit-main-hover);
   }
 }
 .li-key:active {
   transform: var(--kit-press-key);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 1px rgba(0, 0, 0, 0.25),
-    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--kit-shadow-key-down);
 }
 .li-key:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 
@@ -413,7 +398,7 @@
   margin-left: 10px;
   padding: 0 5px;
   box-sizing: border-box;
-  border-radius: 6px;
+  border-radius: var(--kit-radius-tag);
   background: rgba(255, 255, 255, 0.1);
   color: var(--li-text);
   font: inherit;

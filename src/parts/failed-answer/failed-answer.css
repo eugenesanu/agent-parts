@@ -2,11 +2,11 @@
    happens next. Needs kit.css loaded once in the app for the --kit-* variables. */
 
 .fa {
-  --fa-text: #f2f2f2;
-  --fa-soft: rgba(214, 214, 214, 0.62);
-  --fa-faint: rgba(255, 255, 255, 0.5);
-  --fa-green: #6ee7a0;
-  --fa-red: #ff8a7e;
+  --fa-text: var(--kit-text);
+  --fa-soft: var(--kit-soft);
+  --fa-faint: var(--kit-faint);
+  --fa-green: var(--kit-green);
+  --fa-red: var(--kit-red);
   /* What arrives or settles: fast off the mark, then a long soft landing. */
   --fa-out: var(--kit-quint);
   /* Room that opens or closes. */
@@ -16,8 +16,8 @@
 
   width: 100%;
   color: var(--fa-text);
-  font-size: 15px;
-  line-height: 22px;
+  font-size: var(--kit-type-title);
+  line-height: var(--kit-line-read);
   text-align: left;
   /* The line answers the answer's own width, not the window's. */
   container-type: inline-size;
@@ -37,7 +37,7 @@
 }
 /* Another version takes the answer's place. */
 .fa-body[data-arrival='true'] {
-  animation: fa-tick 320ms var(--fa-out) both;
+  animation: fa-tick var(--kit-change) var(--fa-out) both;
 }
 /* The caret sits after the last character typed. It goes the moment the typing stops, so the end is the real end. */
 .fa-caret {
@@ -63,11 +63,11 @@
 .fa-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--fa-drawer);
+  transition: grid-template-rows var(--kit-change) var(--fa-drawer);
 }
 .fa-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 /* Leaving, the words fade in 140ms while the room closes in 320ms, so they are gone before it is.
    The 6px of room at the sides keeps a key's focus ring and shadow inside the clip. */
@@ -77,11 +77,11 @@
   padding: 0 6px;
   overflow: hidden;
   opacity: 0;
-  transition: opacity 140ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .fa-fold[data-open='true'] > .fa-fold-in {
   opacity: 1;
-  transition: opacity 320ms var(--fa-out) 70ms;
+  transition: opacity var(--kit-change) var(--fa-out) 70ms;
 }
 
 /* Mark, words, keys. The keys stand at the far end, so they never move when the words beside them change. */
@@ -92,12 +92,12 @@
   column-gap: 10px;
   /* Room for the keys' shadow inside the fold. */
   padding: 14px 0 6px;
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--kit-type-row);
+  line-height: var(--kit-line-row);
 }
 /* Mark, words and keys rise in together. The words alone rise again when they change. */
 .fa-line > * {
-  animation: fa-tick 320ms var(--fa-out) both;
+  animation: fa-tick var(--kit-change) var(--fa-out) both;
 }
 .fa-line:focus {
   outline: none;
@@ -163,18 +163,14 @@
   padding: 0 11px;
   border: 0;
   border-radius: 9px;
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--kit-shadow-key);
   color: var(--fa-text);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -185,20 +181,16 @@
 }
 @media (hover: hover) {
   .fa-key:hover {
-    background-color: rgba(255, 255, 255, 0.13);
+    background-color: var(--kit-key-hover);
   }
 }
 /* A press is answered at once: the key sinks a little and its shadow closes up. */
 .fa-key:active {
   transform: var(--kit-press-key);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 1px rgba(0, 0, 0, 0.25),
-    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--kit-shadow-key-down);
 }
 .fa-key:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 
@@ -253,7 +245,7 @@
 }
 .fa-roll-now {
   display: inline-block;
-  animation: fa-roll-in 320ms var(--fa-out) backwards;
+  animation: fa-roll-in var(--kit-change) var(--fa-out) backwards;
 }
 .fa-roll-gone {
   position: absolute;
@@ -271,14 +263,14 @@
   align-items: center;
   /* The first chevron's glyph lines up with the words above. */
   margin: 10px 0 0 -9px;
-  animation: fa-tick 320ms var(--fa-out) backwards;
+  animation: fa-tick var(--kit-change) var(--fa-out) backwards;
   transition: --kit-tip-wait 0s 300ms;
 }
 .fa-count {
   padding: 0 2px;
   color: var(--fa-soft);
-  font-size: 13px;
-  line-height: 20px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-row);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -293,7 +285,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background: transparent;
   color: var(--fa-soft);
   cursor: pointer;
@@ -314,16 +306,14 @@
   left: 50%;
   z-index: 5;
   padding: 4px 9px;
-  border-radius: 8px;
-  background: #0c0c0c;
-  box-shadow:
-    0 0 0 1px #3a3a3a,
-    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-float);
+  box-shadow: var(--kit-shadow-float);
   color: var(--fa-text);
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
@@ -342,15 +332,15 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .fa-icon:not([aria-disabled='true']):hover {
-    background-color: rgba(255, 255, 255, 0.07);
+    background-color: var(--kit-chip);
     color: var(--fa-text);
   }
   .fa-icon:hover::after {
     opacity: 1;
     transform: translate(var(--fa-tip-x, -50%), 0);
     transition:
-      opacity 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
-      transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms);
+      opacity var(--kit-quick) var(--kit-quint) var(--kit-tip-wait, 400ms),
+      transform var(--kit-quick) var(--kit-quint) var(--kit-tip-wait, 400ms);
   }
   /* Once one name in the switch has shown, the next shows at once, until the pointer has been away for 300ms. */
   .fa-versions:hover {
@@ -359,7 +349,7 @@
   }
 }
 .fa-icon:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 .fa-icon:focus-visible::after {

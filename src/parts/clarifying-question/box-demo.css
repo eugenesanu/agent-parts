@@ -5,9 +5,9 @@
   width: 100%;
   max-width: 456px;
   height: 540px;
-  color: #f2f2f2;
-  font-size: 15px;
-  line-height: 22px;
+  color: var(--kit-text);
+  font-size: var(--kit-type-title);
+  line-height: var(--kit-line-read);
   text-align: left;
 }
 .cqb-thread {
@@ -63,7 +63,7 @@
 .cqb-line svg {
   width: 16px;
   height: 16px;
-  transition: transform 320ms var(--kit-drawer);
+  transition: transform var(--kit-change) var(--kit-drawer);
 }
 .cqb-line[aria-expanded='true'] svg {
   transform: rotate(180deg);
@@ -93,33 +93,33 @@
 .cqb-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--kit-drawer);
+  transition: grid-template-rows var(--kit-change) var(--kit-drawer);
 }
 .cqb-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 .cqb-fold-in {
   min-height: 0;
   overflow: hidden;
   opacity: 0;
-  transition: opacity 140ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .cqb-fold[data-open='true'] > .cqb-fold-in {
   opacity: 1;
-  transition: opacity 320ms var(--kit-quint) 70ms;
+  transition: opacity var(--kit-change) var(--kit-quint) 70ms;
 }
 .cqb-steps {
   margin: 0;
   padding: 8px 0 2px;
   list-style: none;
-  font-size: 14px;
+  font-size: var(--kit-type-row);
 }
 .cqb-step {
   display: flex;
   gap: 10px;
   padding: 4px 0;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   animation: cqb-rise 340ms var(--kit-quint) backwards;
 }
 .cqb-step[data-done='true'] {
@@ -138,7 +138,7 @@
   box-sizing: border-box;
   width: 12px;
   height: 12px;
-  transition: opacity 200ms ease;
+  transition: opacity var(--kit-quick) ease;
 }
 .cqb-mark i {
   border: 1.5px solid rgba(255, 255, 255, 0.18);

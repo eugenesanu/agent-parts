@@ -1,17 +1,17 @@
 /* A code change the agent proposes: the diff to read, file by file, and one key that writes it. */
 
 .cd {
-  --cd-surface: #1b1b1b;
-  --cd-text: #f2f2f2;
-  --cd-soft: rgba(214, 214, 214, 0.62);
-  --cd-faint: rgba(255, 255, 255, 0.5);
-  --cd-green: #6ee7a0;
-  --cd-red: #ff8a7e;
+  --cd-surface: var(--kit-surface);
+  --cd-text: var(--kit-text);
+  --cd-soft: var(--kit-soft);
+  --cd-faint: var(--kit-faint);
+  --cd-green: var(--kit-green);
+  --cd-red: var(--kit-red);
   /* The diff's ground. Solid, so a line's wash reads the same on every row. */
   --cd-code: #161616;
   /* A line the change leaves alone: between what goes (faint) and what comes (the text colour). */
   --cd-kept: rgba(242, 242, 242, 0.66);
-  --cd-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  --cd-mono: var(--kit-mono);
   --cd-lineh: 20px;
   /* What arrives or settles: fast off the mark, then a long soft landing. */
   --cd-out: var(--kit-quint);
@@ -23,15 +23,12 @@
   max-width: 440px;
   padding: 20px;
   box-sizing: border-box;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: var(--cd-surface);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--kit-shadow-card);
   color: var(--cd-text);
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--kit-type-row);
+  line-height: var(--kit-line-row);
   text-align: left;
   /* The layout answers the card's own width, not the window's. */
   container-type: inline-size;
@@ -46,17 +43,17 @@
 /* Head: what the change does, and where it would be written ---------------------------------------------------- */
 
 .cd-title {
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 24px;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-title);
 }
 .cd-detail {
   margin-top: 2px;
   overflow: hidden;
   color: var(--cd-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -66,7 +63,7 @@
 .cd-pane {
   margin-top: 16px;
   padding: 4px;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: var(--cd-code);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
 }
@@ -113,7 +110,7 @@
   background: none;
   color: var(--cd-soft);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-weight: 500;
   line-height: 40px;
   white-space: nowrap;
@@ -126,7 +123,7 @@
 }
 /* How many lines each file gains and loses, in the diff's own green and red. The file not shown goes quieter. */
 .cd-count {
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
@@ -148,9 +145,9 @@
   }
 }
 .cd-tab:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: -6px;
-  border-radius: 10px;
+  border-radius: var(--kit-radius-field);
 }
 
 /* The lines. What comes is green: a green "+", a green edge at its left and a faint green wash, its code in the text
@@ -176,7 +173,7 @@
 
   padding: 6px 0 2px;
   overflow: hidden;
-  border-radius: 0 0 8px 8px;
+  border-radius: 0 0 var(--kit-radius-pill) var(--kit-radius-pill);
   animation: cd-soften 280ms var(--cd-out) backwards;
 }
 
@@ -187,7 +184,7 @@
   padding-right: 10px;
   color: var(--cd-kept);
   font-family: var(--cd-mono);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   line-height: var(--cd-lineh);
 }
 .cd-num {
@@ -247,17 +244,17 @@
   margin: 5px 0 5px calc(var(--cd-num) + var(--cd-sign-w));
   padding: 0 10px 0 7px;
   border: 0;
-  border-radius: 8px;
-  background-color: rgba(255, 255, 255, 0.08);
+  border-radius: var(--kit-radius-pill);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0));
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.07),
     0 1px 2px rgba(0, 0, 0, 0.3);
   color: var(--cd-text);
   font: inherit;
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -270,41 +267,41 @@
   width: 14px;
   height: 14px;
   color: var(--cd-soft);
-  transition: transform 320ms var(--cd-drawer);
+  transition: transform var(--kit-change) var(--cd-drawer);
 }
 .cd-more[aria-expanded='true'] svg {
   transform: rotate(180deg);
 }
 @media (hover: hover) {
   .cd-more:hover {
-    background-color: rgba(255, 255, 255, 0.13);
+    background-color: var(--kit-key-hover);
   }
 }
 .cd-more:active {
   transform: var(--kit-press-chip);
 }
 .cd-more:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 .cd-lines {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--cd-drawer);
+  transition: grid-template-rows var(--kit-change) var(--cd-drawer);
 }
 .cd-lines[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 .cd-lines-in {
   min-height: 0;
   overflow: hidden;
   opacity: 0;
-  transition: opacity 140ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .cd-lines[data-open='true'] > .cd-lines-in {
   opacity: 1;
-  transition: opacity 320ms var(--cd-out) 70ms;
+  transition: opacity var(--kit-change) var(--cd-out) 70ms;
 }
 
 /* Room that opens or closes: the grid row goes from 0fr to 1fr ------------------------------------------------------ */
@@ -312,11 +309,11 @@
 .cd-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--cd-drawer);
+  transition: grid-template-rows var(--kit-change) var(--cd-drawer);
 }
 .cd-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 /* Leaving, the content fades in 140ms while the room closes in 320ms, so it is gone before its room is. The 6px at the
    sides keeps the keys' shadows and focus rings inside the clip. */
@@ -328,8 +325,8 @@
   opacity: 0;
   transform: translateY(6px);
   transition:
-    opacity 140ms ease,
-    transform 140ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .cd-fold[data-open='true'] > .cd-fold-in {
   padding-bottom: 6px;
@@ -337,8 +334,8 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity 320ms var(--cd-out) 70ms,
-    transform 440ms var(--cd-out) 70ms;
+    opacity var(--kit-change) var(--cd-out) 70ms,
+    transform var(--kit-arrive) var(--cd-out) 70ms;
 }
 
 /* Keys ------------------------------------------------------------------------------------------------------------ */
@@ -365,14 +362,10 @@
   margin: 0;
   padding: 0 12px;
   border: 0;
-  border-radius: 12px;
-  background-color: rgba(255, 255, 255, 0.08);
+  border-radius: var(--kit-radius-key);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--kit-shadow-key);
   color: var(--cd-text);
   font: inherit;
   font-weight: 500;
@@ -394,8 +387,8 @@
   height: 28px;
   padding: 0 11px 0 9px;
   border-radius: 9px;
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
 }
 .cd-key[data-size='small'] svg {
   width: 14px;
@@ -403,39 +396,31 @@
 }
 /* The one main action: a white key. While the files are written it says so, and stays white: it is not switched off. */
 .cd-key[data-main='true'] {
-  background-color: #ececec;
+  background-color: var(--kit-main);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 4px 10px -6px rgba(0, 0, 0, 0.5);
-  color: #121212;
+  box-shadow: var(--kit-shadow-main);
+  color: var(--kit-on-main);
 }
 .cd-key[aria-busy='true'] {
   cursor: default;
 }
 .cd-key:active:not([aria-busy='true']) {
   transform: var(--kit-press-key);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 1px rgba(0, 0, 0, 0.25),
-    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--kit-shadow-key-down);
 }
 .cd-key:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 @media (hover: hover) {
   .cd-key:hover {
-    background-color: rgba(255, 255, 255, 0.13);
+    background-color: var(--kit-key-hover);
   }
   .cd-key[data-main='true']:hover {
-    background-color: #d2d2d2;
+    background-color: var(--kit-main-hover);
   }
   .cd-key[data-main='true'][aria-busy='true']:hover {
-    background-color: #ececec;
+    background-color: var(--kit-main);
   }
 }
 
@@ -444,7 +429,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  animation: cd-tick 320ms var(--cd-out) backwards;
+  animation: cd-tick var(--kit-change) var(--cd-out) backwards;
 }
 .cd-tick {
   flex-shrink: 0;
@@ -485,7 +470,7 @@
   min-width: 0;
   overflow: hidden;
   color: var(--cd-soft);
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -498,8 +483,8 @@
   margin: 0;
   padding-top: 14px;
   color: var(--cd-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
 }
 .cd-note-strong {
   color: var(--cd-text);

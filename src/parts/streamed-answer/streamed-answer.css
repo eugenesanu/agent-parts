@@ -12,9 +12,9 @@
 
 .st,
 .st-follow {
-  --st-text: #f2f2f2;
-  --st-soft: rgba(214, 214, 214, 0.62);
-  --st-faint: rgba(255, 255, 255, 0.5);
+  --st-text: var(--kit-text);
+  --st-soft: var(--kit-soft);
+  --st-faint: var(--kit-faint);
   /* What enters or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
   --st-out: var(--kit-quint);
   /* Height: the curve of a drawer. */
@@ -26,9 +26,9 @@
 .st {
   width: 100%;
   color: var(--st-text);
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   /* Close enough that the eye finds the next line without a search. */
-  line-height: 22px;
+  line-height: var(--kit-line-read);
   text-align: left;
 }
 .st p,
@@ -47,10 +47,10 @@
 }
 .st-code {
   padding: 1px 5px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.08);
-  font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 13px;
+  border-radius: var(--kit-radius-tag);
+  background: var(--kit-key);
+  font-family: var(--kit-mono);
+  font-size: var(--kit-type-detail);
 }
 
 /* A word that arrives fades in. It does not move: moving words make a paragraph shake. */
@@ -100,11 +100,11 @@
 .st-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--st-drawer);
+  transition: grid-template-rows var(--kit-change) var(--st-drawer);
 }
 .st-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 .st-fold-in {
   min-height: 0;
@@ -112,11 +112,11 @@
 }
 .st-fold > .st-fold-in > * {
   opacity: 0;
-  transition: opacity 140ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .st-fold[data-open='true'] > .st-fold-in > * {
   opacity: 1;
-  transition: opacity 320ms var(--st-out) 70ms;
+  transition: opacity var(--kit-change) var(--st-out) 70ms;
 }
 .st-foot {
   display: flex;
@@ -126,8 +126,8 @@
   /* Room for the shadow of the key inside the fold. */
   padding: 14px 0 6px;
   color: var(--st-soft);
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--kit-type-row);
+  line-height: var(--kit-line-row);
 }
 /* A small raised key, lit a little from above. */
 .st-key {
@@ -135,33 +135,25 @@
   padding: 0 11px;
   border: 0;
   border-radius: 9px;
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--kit-shadow-key);
   color: var(--st-text);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-weight: 500;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
-    transform 200ms var(--st-out);
+    transform var(--kit-quick) var(--st-out);
 }
 .st-key:active {
   transform: var(--kit-press-key);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 1px rgba(0, 0, 0, 0.25),
-    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--kit-shadow-key-down);
 }
 /* No ring: it is not a control. Focus reaches it from code, after Continue or Try again folds away, or from a click. */
 .st-body:focus {
@@ -170,7 +162,7 @@
 .st-key:focus-visible,
 .st-jump:focus-visible,
 .st-view:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 
@@ -188,7 +180,7 @@
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   /* No bar: the soft edges say there is more, and the text keeps the full width of the column. */
   scrollbar-width: none;
   -webkit-mask-image: linear-gradient(
@@ -227,7 +219,7 @@
   height: 28px;
   padding: 0 12px 0 9px;
   border: 0;
-  border-radius: 14px;
+  border-radius: var(--kit-radius-panel);
   background-color: #2a2a2a;
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0));
   box-shadow:
@@ -237,9 +229,9 @@
     0 10px 22px -8px rgba(0, 0, 0, 0.8);
   color: var(--st-text);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-weight: 500;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   white-space: nowrap;
   cursor: pointer;
   opacity: 0;
@@ -248,8 +240,8 @@
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--kit-hover) ease,
-    opacity 140ms ease,
-    transform 140ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .st-jump svg {
   display: block;

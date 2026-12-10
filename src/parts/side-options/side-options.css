@@ -1,11 +1,11 @@
 /* Options side by side: the same facts in the same rows, one column per option, one Pick key under each. */
 
 .op {
-  --op-surface: #1b1b1b;
-  --op-text: #f2f2f2;
-  --op-soft: rgba(214, 214, 214, 0.62);
-  --op-faint: rgba(255, 255, 255, 0.5);
-  --op-hair: rgba(255, 255, 255, 0.07);
+  --op-surface: var(--kit-surface);
+  --op-text: var(--kit-text);
+  --op-soft: var(--kit-soft);
+  --op-faint: var(--kit-faint);
+  --op-hair: var(--kit-hair);
   /* Where an option does best: the one colour on the card, so the wins read apart from the plain facts. */
   --op-best: var(--kit-green);
   /* What arrives or settles: fast off the mark, then a long soft landing. */
@@ -18,8 +18,8 @@
   width: 100%;
   max-width: 600px;
   color: var(--op-text);
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--kit-type-row);
+  line-height: var(--kit-line-row);
   text-align: left;
   /* The layout answers the card's own width, not the window's. */
   container-type: inline-size;
@@ -27,26 +27,23 @@
 
 .op-card {
   padding: 20px;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: var(--op-surface);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--kit-shadow-card);
   animation: op-in 460ms var(--op-out) backwards;
 }
 
 .op-title {
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 24px;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-title);
 }
 .op-detail {
   margin-top: 2px;
   color: var(--op-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
 }
 
 /* The table ------------------------------------------------------------------- */
@@ -57,7 +54,7 @@
   --op-label: 104px;
   display: grid;
   margin-top: 14px;
-  transition: grid-template-columns 440ms var(--op-drawer) 60ms;
+  transition: grid-template-columns var(--kit-arrive) var(--op-drawer) 60ms;
 }
 .op[data-state='compare'] .op-grid {
   transition-delay: 0ms;
@@ -76,8 +73,8 @@
   /* The card fills from the top: the names, then each row, the keys last. */
   animation: op-in 380ms var(--op-out) calc(120ms + var(--op-i) * 60ms) backwards;
   transition:
-    opacity 320ms var(--op-out) 200ms,
-    padding 440ms var(--op-drawer);
+    opacity var(--kit-change) var(--op-out) 200ms,
+    padding var(--kit-arrive) var(--op-drawer);
 }
 /* A column that folds away is gone before its room is, its padding with it, so nothing is left beside the pick. */
 .op-cell[data-gone='true'] {
@@ -87,8 +84,8 @@
   opacity: 0;
   pointer-events: none;
   transition:
-    opacity 140ms var(--op-leave),
-    padding 440ms var(--op-drawer) 60ms;
+    opacity var(--kit-fade) var(--op-leave),
+    padding var(--kit-arrive) var(--op-drawer) 60ms;
 }
 .op-corner {
   padding: 0;
@@ -99,7 +96,7 @@
 .op-lit {
   grid-column: var(--op-c);
   grid-row: 1 / span var(--op-rows);
-  border-radius: 14px;
+  border-radius: var(--kit-radius-panel);
   background: rgba(255, 255, 255, 0.035);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.035);
   opacity: 0;
@@ -119,7 +116,7 @@
 .op-tag {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--op-drawer);
+  transition: grid-template-rows var(--kit-change) var(--op-drawer);
 }
 .op[data-tags='true'] .op-tag {
   grid-template-rows: 1fr;
@@ -136,10 +133,10 @@
   display: inline-block;
   height: 24px;
   padding: 0 9px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.07);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-chip);
   color: var(--op-text);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
   line-height: 24px;
   white-space: nowrap;
@@ -179,7 +176,7 @@
   align-items: center;
   min-height: 40px;
   border-top: 1px solid var(--op-hair);
-  font-size: 13.5px;
+  font-size: var(--kit-type-control);
   white-space: nowrap;
 }
 .op-label {
@@ -191,8 +188,8 @@
   font-variant-numeric: tabular-nums;
   transition:
     color 300ms ease,
-    opacity 320ms var(--op-out) 200ms,
-    padding 440ms var(--op-drawer);
+    opacity var(--kit-change) var(--op-out) 200ms,
+    padding var(--kit-arrive) var(--op-drawer);
 }
 .op-value-words {
   min-width: 0;
@@ -229,14 +226,10 @@
   margin: 0;
   padding: 0 12px;
   border: 0;
-  border-radius: 12px;
-  background-color: rgba(255, 255, 255, 0.08);
+  border-radius: var(--kit-radius-key);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--kit-shadow-key);
   color: var(--op-text);
   font: inherit;
   font-weight: 500;
@@ -250,20 +243,16 @@
 }
 @media (hover: hover) {
   .op-key:hover {
-    background-color: rgba(255, 255, 255, 0.13);
+    background-color: var(--kit-key-hover);
   }
 }
 /* A press is answered at once: the key sinks a little and its shadow closes up. */
 .op-key:active {
   transform: var(--kit-press-key);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 1px rgba(0, 0, 0, 0.25),
-    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--kit-shadow-key-down);
 }
 .op-key:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 
@@ -275,15 +264,13 @@
   left: 50%;
   z-index: 5;
   padding: 4px 9px;
-  border-radius: 8px;
-  background: #0c0c0c;
-  box-shadow:
-    0 0 0 1px #3a3a3a,
-    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-float);
+  box-shadow: var(--kit-shadow-float);
   color: var(--op-text);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
@@ -297,8 +284,8 @@
     opacity: 1;
     transform: translate(-50%, 0);
     transition:
-      opacity 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
-      transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms);
+      opacity var(--kit-quick) var(--kit-quint) var(--kit-tip-wait, 400ms),
+      transform var(--kit-quick) var(--kit-quint) var(--kit-tip-wait, 400ms);
   }
 }
 .op-key[data-tip]:focus-visible::after {
@@ -309,7 +296,7 @@
 /* Words that change: a new React key replays this. */
 .op-swap {
   display: block;
-  animation: op-tick 320ms var(--op-out) both;
+  animation: op-tick var(--kit-change) var(--op-out) both;
 }
 
 /* Under the table ------------------------------------------------------------- */
@@ -317,11 +304,11 @@
 .op-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--op-drawer);
+  transition: grid-template-rows var(--kit-change) var(--op-drawer);
 }
 .op-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 /* Leaving, the words fade in 140ms while the room closes in 320ms, so they are gone before it is. */
 .op-fold-in {
@@ -330,15 +317,15 @@
   opacity: 0;
   transform: translateY(6px);
   transition:
-    opacity 140ms ease,
-    transform 140ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .op-fold[data-open='true'] > .op-fold-in {
   opacity: 1;
   transform: none;
   transition:
-    opacity 320ms var(--op-out) 220ms,
-    transform 440ms var(--op-out) 220ms;
+    opacity var(--kit-change) var(--op-out) 220ms,
+    transform var(--kit-arrive) var(--op-out) 220ms;
 }
 
 /* What the agent does next, once a pick is made. */
@@ -346,8 +333,8 @@
   margin: 0;
   padding-top: 12px;
   color: var(--op-soft);
-  font-size: 13.5px;
-  line-height: 20px;
+  font-size: var(--kit-type-control);
+  line-height: var(--kit-line-row);
 }
 
 /* Why the agent leans to one: a quiet sentence under the card, on the card's text edge, after the keys. */
@@ -355,8 +342,8 @@
   margin: 0;
   padding: 12px 20px 0;
   color: var(--op-soft);
-  font-size: 13px;
-  line-height: 20px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-row);
 }
 .op[data-state='compare'] .op-why-words {
   animation: op-in 380ms var(--op-out) calc(120ms + var(--op-i) * 60ms) backwards;
@@ -390,13 +377,13 @@
   }
   .op-name {
     gap: 6px;
-    font-size: 13.5px;
+    font-size: var(--kit-type-control);
   }
   .op-price {
     margin-top: 2px;
     font-size: 17px;
     letter-spacing: -0.015em;
-    line-height: 24px;
+    line-height: var(--kit-line-title);
   }
   /* The caption runs over the whole row; its hairline keeps to the card's text edges. */
   .op-label {
@@ -404,8 +391,8 @@
     min-height: 0;
     padding: 9px 6px 3px;
     border-top: 0;
-    font-size: 12px;
-    line-height: 18px;
+    font-size: var(--kit-type-small);
+    line-height: var(--kit-line-detail);
   }
   .op-label::before {
     content: '';
@@ -420,8 +407,8 @@
     min-height: 0;
     padding-bottom: 9px;
     border-top: 0;
-    font-size: 13px;
-    line-height: 18px;
+    font-size: var(--kit-type-detail);
+    line-height: var(--kit-line-detail);
   }
   .op-keys {
     padding-top: 12px;

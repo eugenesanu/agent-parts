@@ -2,12 +2,12 @@
    far it is from the person and whether it is open now. */
 
 .mp {
-  --mp-surface: #1b1b1b;
-  --mp-text: #f2f2f2;
-  --mp-soft: rgba(214, 214, 214, 0.62);
-  --mp-faint: rgba(255, 255, 255, 0.5);
-  --mp-amber: #f5b544;
-  --mp-green: #6ee7a0;
+  --mp-surface: var(--kit-surface);
+  --mp-text: var(--kit-text);
+  --mp-soft: var(--kit-soft);
+  --mp-faint: var(--kit-faint);
+  --mp-amber: var(--kit-amber);
+  --mp-green: var(--kit-green);
   /* The map's own greys: the ground sits below the card, the pins a step above the streets. */
   --mp-ground: #141414;
   --mp-pin: #4a4a4a;
@@ -20,15 +20,12 @@
   /* The foot is 10px: the last place carries 10px of its own, for its pointed-at paint, and the keys bring 10px more. */
   padding: 20px 20px 10px;
   box-sizing: border-box;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: var(--mp-surface);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--kit-shadow-card);
   color: var(--mp-text);
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--kit-type-row);
+  line-height: var(--kit-line-row);
   text-align: left;
   container-type: inline-size;
   animation: mp-in 460ms var(--mp-out) backwards;
@@ -38,18 +35,18 @@
 
 .mp-title {
   overflow: hidden;
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 24px;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-title);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .mp-detail {
   margin-top: 2px;
   color: var(--mp-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
 }
 
 /* The map ------------------------------------------------------------------- */
@@ -61,7 +58,7 @@
   margin-top: 14px;
   aspect-ratio: 2 / 1;
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: var(--kit-radius-panel);
   background: var(--mp-ground);
   animation: mp-in 380ms var(--mp-out) 60ms backwards;
 }
@@ -120,7 +117,7 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   opacity: 0;
-  transition: opacity 140ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .mp-route[data-on='true'] {
   opacity: 1;
@@ -160,11 +157,11 @@
   right: calc(100% + 8px);
   height: 18px;
   padding: 0 6px;
-  border-radius: 6px;
-  background: #0c0c0c;
+  border-radius: var(--kit-radius-tag);
+  background: var(--kit-float);
   box-shadow: 0 0 0 1px #3a3a3a;
   color: var(--mp-text);
-  font-size: 11px;
+  font-size: var(--kit-type-tiny);
   font-weight: 600;
   line-height: 18px;
   white-space: nowrap;
@@ -181,14 +178,14 @@
   z-index: 1;
   width: 0;
   height: 0;
-  transition: opacity 320ms var(--mp-out);
+  transition: opacity var(--kit-change) var(--mp-out);
 }
 .mp-pin[data-lit='true'] {
   z-index: 2;
 }
 .mp-pin[data-gone='true'] {
   opacity: 0;
-  transition: opacity 140ms var(--mp-leave);
+  transition: opacity var(--kit-fade) var(--mp-leave);
 }
 .mp-pin-shadow {
   position: absolute;
@@ -201,8 +198,8 @@
   opacity: 0.6;
   animation: mp-fade 520ms var(--mp-out) calc(var(--mp-i, 0) * 90ms + 220ms) backwards;
   transition:
-    opacity 200ms ease-out,
-    transform 200ms ease-out;
+    opacity var(--kit-quick) ease-out,
+    transform var(--kit-quick) ease-out;
 }
 .mp-pin[data-up='true'] .mp-pin-shadow {
   opacity: 1;
@@ -216,7 +213,7 @@
   height: 32px;
   cursor: pointer;
   transform-origin: 50% 100%;
-  transition: transform 200ms ease-out;
+  transition: transform var(--kit-quick) ease-out;
 }
 .mp-pin[data-up='true'] .mp-pin-lift {
   transform: translateY(-5px);
@@ -224,7 +221,7 @@
 .mp-pin[data-gone='true'] .mp-pin-lift {
   pointer-events: none;
   transform: scale(0.85);
-  transition: transform 140ms var(--mp-leave);
+  transition: transform var(--kit-fade) var(--mp-leave);
 }
 .mp-pin-drop {
   position: absolute;
@@ -242,8 +239,8 @@
   stroke: #6b6b6b;
   stroke-width: 1.5;
   transition:
-    fill 200ms ease-out,
-    stroke 200ms ease-out;
+    fill var(--kit-quick) ease-out,
+    stroke var(--kit-quick) ease-out;
 }
 .mp-pin[data-lit='true'] .mp-pin-shape {
   fill: var(--mp-text);
@@ -255,15 +252,15 @@
   left: 0;
   width: 26px;
   color: var(--mp-text);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 26px;
   text-align: center;
-  transition: color 200ms ease-out;
+  transition: color var(--kit-quick) ease-out;
 }
 .mp-pin[data-lit='true'] .mp-pin-num {
-  color: #121212;
+  color: var(--kit-on-main);
 }
 
 /* The places ---------------------------------------------------------------- */
@@ -276,11 +273,11 @@
 .mp-fold {
   display: grid;
   grid-template-rows: 1fr;
-  transition: grid-template-rows 440ms var(--mp-drawer);
+  transition: grid-template-rows var(--kit-arrive) var(--mp-drawer);
 }
 .mp-fold[data-open='false'] {
   grid-template-rows: 0fr;
-  transition-duration: 320ms;
+  transition-duration: var(--kit-change);
 }
 /* Leaving, the content fades in 140ms while the room closes in 320ms. The room at the sides and foot keeps a focus
    ring and the keys' shadow inside the clip. */
@@ -290,15 +287,15 @@
   padding: 0 14px 6px;
   overflow: hidden;
   transition:
-    opacity 320ms var(--mp-out) 70ms,
-    transform 440ms var(--mp-out) 70ms;
+    opacity var(--kit-change) var(--mp-out) 70ms,
+    transform var(--kit-arrive) var(--mp-out) 70ms;
 }
 .mp-fold[data-open='false'] > .mp-fold-in {
   opacity: 0;
   transform: translateY(6px);
   transition:
-    opacity 140ms ease,
-    transform 140ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 
 /* The list fills top-down, each place with its pin. */
@@ -319,7 +316,7 @@
   padding: 10px;
   box-sizing: border-box;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background-color: rgba(255, 255, 255, 0);
   color: inherit;
   font: inherit;
@@ -327,8 +324,8 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
-    background-color 200ms ease-out,
-    transform 200ms ease-out;
+    background-color var(--kit-quick) ease-out,
+    transform var(--kit-quick) ease-out;
 }
 .mp-place[data-lit='true'] {
   background-color: rgba(255, 255, 255, 0.05);
@@ -342,7 +339,7 @@
   transition-duration: 75ms;
 }
 .mp-place:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 0;
 }
 
@@ -356,17 +353,17 @@
   border-radius: 50%;
   background-color: var(--mp-pin);
   color: var(--mp-text);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 22px;
   transition:
-    background-color 200ms ease-out,
-    color 200ms ease-out;
+    background-color var(--kit-quick) ease-out,
+    color var(--kit-quick) ease-out;
 }
 .mp-place[data-lit='true'] .mp-num {
   background-color: var(--mp-text);
-  color: #121212;
+  color: var(--kit-on-main);
 }
 .mp-name {
   min-width: 0;
@@ -376,7 +373,7 @@
   white-space: nowrap;
 }
 .mp-walk {
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -391,7 +388,7 @@
   column-gap: 14px;
   min-height: 20px;
   color: var(--mp-soft);
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   line-height: 20px;
 }
 .mp-fact {
@@ -413,10 +410,10 @@
 .mp-mark {
   height: 20px;
   padding: 0 7px;
-  border-radius: 6px;
+  border-radius: var(--kit-radius-tag);
   background: color-mix(in srgb, var(--mp-amber) 13%, transparent);
   color: var(--mp-amber);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
   line-height: 20px;
   white-space: nowrap;
@@ -434,11 +431,11 @@
   padding: 0 10px;
   box-sizing: border-box;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--kit-radius-field);
   background-color: rgba(255, 255, 255, 0);
   color: var(--mp-soft);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-weight: 500;
   text-align: left;
   cursor: pointer;
@@ -446,7 +443,7 @@
   transition:
     background-color var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    transform 200ms ease-out;
+    transform var(--kit-quick) ease-out;
 }
 .mp-all svg {
   justify-self: center;
@@ -464,7 +461,7 @@
   transition-duration: 75ms;
 }
 .mp-all:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 0;
 }
 
@@ -486,14 +483,10 @@
   margin: 0;
   padding: 0 12px;
   border: 0;
-  border-radius: 12px;
-  background-color: rgba(255, 255, 255, 0.08);
+  border-radius: var(--kit-radius-key);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--kit-shadow-key);
   color: var(--mp-text);
   font: inherit;
   font-weight: 500;
@@ -507,36 +500,28 @@
     transform 160ms var(--mp-out);
 }
 .mp-key[data-main='true'] {
-  background-color: #ececec;
+  background-color: var(--kit-main);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 4px 10px -6px rgba(0, 0, 0, 0.5);
-  color: #121212;
+  box-shadow: var(--kit-shadow-main);
+  color: var(--kit-on-main);
 }
 @media (hover: hover) {
   .mp-place[aria-pressed='false']:hover {
     background-color: rgba(255, 255, 255, 0.05);
   }
   .mp-key:hover {
-    background-color: rgba(255, 255, 255, 0.13);
+    background-color: var(--kit-key-hover);
   }
   .mp-key[data-main='true']:hover {
-    background-color: #d2d2d2;
+    background-color: var(--kit-main-hover);
   }
 }
 .mp-key:active {
   transform: var(--kit-press-key);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 1px rgba(0, 0, 0, 0.25),
-    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--kit-shadow-key-down);
 }
 .mp-key:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 /* Directions open in the person's maps: the arrow says it leaves the card. */
@@ -568,7 +553,7 @@
 .mp-book {
   margin: 8px 0 10px;
   padding: 12px 14px 6px;
-  border-radius: 14px;
+  border-radius: var(--kit-radius-panel);
   background: rgba(255, 255, 255, 0.04);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
   outline: none;
@@ -584,25 +569,25 @@
 }
 .mp-ask {
   min-width: 0;
-  font-size: 13.5px;
+  font-size: var(--kit-type-control);
   font-weight: 500;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 .mp-ask-when {
   display: block;
   color: var(--mp-soft);
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   font-weight: 400;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
 }
 .mp-pill {
   flex-shrink: 0;
   height: 24px;
   padding: 0 9px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.07);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-chip);
   color: var(--mp-text);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
   line-height: 24px;
   white-space: nowrap;
@@ -631,8 +616,8 @@
   align-items: center;
   gap: 10px;
   min-height: 34px;
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
 }
 .mp-step + .mp-step::before {
   content: '';
@@ -718,7 +703,7 @@
   animation: mp-pop 300ms var(--mp-out) backwards;
 }
 .mp-tick[data-fresh='true'] .mp-draw {
-  animation: mp-draw 320ms var(--mp-out) 120ms backwards;
+  animation: mp-draw var(--kit-change) var(--mp-out) 120ms backwards;
 }
 
 /* Settled: the card folds down to the booking alone. A green check, what happened, then when and where. */
@@ -778,7 +763,7 @@
   right: 0;
   left: 48px;
   height: 1px;
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--kit-hair);
 }
 .mp-sum-icon {
   display: grid;
@@ -787,7 +772,7 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--kit-key);
   color: rgba(255, 255, 255, 0.86);
 }
 .mp-sum-icon svg {
@@ -798,24 +783,24 @@
 .mp-sum-words {
   flex: 1;
   min-width: 0;
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   font-weight: 500;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 .mp-sum-soft {
   display: block;
   color: var(--mp-soft);
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   font-weight: 400;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
 }
 /* The way there, small, at the end of the place's row. */
 .mp-key[data-size='small'] {
   flex-shrink: 0;
   height: 32px;
   padding: 0 10px 0 12px;
-  border-radius: 10px;
-  font-size: 13px;
+  border-radius: var(--kit-radius-field);
+  font-size: var(--kit-type-detail);
 }
 .mp-key[data-size='small'] .mp-out {
   width: 14px;
@@ -834,7 +819,7 @@
 /* A narrow card: smaller corners on the map, and the keys stand one over the other. */
 @container (max-width: 340px) {
   .mp-map {
-    border-radius: 12px;
+    border-radius: var(--kit-radius-key);
   }
   .mp-place {
     column-gap: 10px;

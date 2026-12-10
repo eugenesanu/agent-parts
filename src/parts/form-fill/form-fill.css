@@ -6,15 +6,15 @@
 }
 
 .fm {
-  --fm-surface: #1b1b1b;
-  --fm-text: #f2f2f2;
-  --fm-soft: rgba(214, 214, 214, 0.62);
+  --fm-surface: var(--kit-surface);
+  --fm-text: var(--kit-text);
+  --fm-soft: var(--kit-soft);
   /* The quietest text. Still 4.5 to 1 against the card and against a page of the file. */
-  --fm-faint: rgba(255, 255, 255, 0.5);
+  --fm-faint: var(--kit-faint);
   /* The one accent: a value to check before it is used. */
-  --fm-amber: #f5b544;
-  --fm-green: #6ee7a0;
-  --fm-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  --fm-amber: var(--kit-amber);
+  --fm-green: var(--kit-green);
+  --fm-mono: var(--kit-mono);
   /* What arrives or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
   --fm-out: var(--kit-quint);
   --fm-drawer: var(--kit-drawer);
@@ -24,14 +24,11 @@
   container-type: inline-size;
   width: 100%;
   max-width: 820px;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: var(--fm-surface);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--kit-shadow-card);
   color: var(--fm-text);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   text-align: left;
   animation: fm-in 460ms var(--fm-out) backwards;
 }
@@ -50,15 +47,15 @@
   min-width: 0;
 }
 .fm-title {
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 24px;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-title);
 }
 .fm-sub {
   margin-top: 1px;
   color: var(--fm-soft);
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 .fm-pill {
   flex-shrink: 0;
@@ -66,13 +63,13 @@
   height: 24px;
   padding: 0 9px;
   overflow: hidden;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.07);
-  font-size: 12px;
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-chip);
+  font-size: var(--kit-type-small);
   font-weight: 500;
   line-height: 24px;
   white-space: nowrap;
-  animation: fm-in 320ms var(--fm-out) backwards;
+  animation: fm-in var(--kit-change) var(--fm-out) backwards;
 }
 .fm-pill .fm-pill-file {
   display: inline-flex;
@@ -101,7 +98,7 @@
   background-clip: text;
   color: transparent;
   animation:
-    fm-in 320ms var(--fm-out) backwards,
+    fm-in var(--kit-change) var(--fm-out) backwards,
     fm-shimmer 2200ms linear infinite;
 }
 
@@ -119,7 +116,7 @@
   position: relative;
   min-height: 468px;
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: var(--kit-radius-panel);
   background: #131313;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
   animation: fm-in 460ms var(--fm-out) 80ms backwards;
@@ -152,11 +149,11 @@
   justify-content: center;
   padding: 24px;
   border: 1.5px dashed rgba(255, 255, 255, 0.2);
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   text-align: center;
   transition:
-    border-color 200ms ease,
-    background-color 200ms ease;
+    border-color var(--kit-quick) ease,
+    background-color var(--kit-quick) ease;
 }
 .fm-drop[data-over='true'] {
   border-color: rgba(255, 255, 255, 0.62);
@@ -167,10 +164,10 @@
   width: 34px;
   height: 34px;
   margin-bottom: 14px;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--kit-faint);
   transition:
-    color 200ms ease,
-    transform 320ms var(--fm-out);
+    color var(--kit-quick) ease,
+    transform var(--kit-change) var(--fm-out);
 }
 .fm-drop[data-over='true'] .fm-drop-icon {
   color: #fff;
@@ -178,16 +175,16 @@
 }
 .fm-drop-title {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   font-weight: 600;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 .fm-drop-sub {
   max-width: 230px;
   margin: 4px 0 16px;
   color: var(--fm-soft);
-  font-size: 12.5px;
-  line-height: 18px;
+  font-size: var(--kit-type-note);
+  line-height: var(--kit-line-detail);
   text-wrap: balance;
 }
 
@@ -198,14 +195,14 @@
   isolation: isolate;
   margin: 0 0 12px;
   padding: 20px 22px 18px;
-  border-radius: 6px;
+  border-radius: var(--kit-radius-tag);
   background: #1e1e1e;
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.05),
     0 14px 28px -18px rgba(0, 0, 0, 0.9);
   color: rgba(222, 222, 222, 0.64);
-  font-size: 11px;
-  line-height: 16px;
+  font-size: var(--kit-type-tiny);
+  line-height: var(--kit-line-tiny);
 }
 .fm-page:last-of-type {
   margin-bottom: 0;
@@ -307,7 +304,7 @@
 .fm-scan[data-on='false'] {
   transition:
     transform 560ms cubic-bezier(0.4, 0, 0.6, 1),
-    opacity 200ms ease 480ms;
+    opacity var(--kit-quick) ease 480ms;
 }
 
 /* A plain invoice. Bring your own page instead, with any text in it. */
@@ -324,9 +321,9 @@
 .fm-inv-from {
   margin-bottom: 2px !important;
   color: rgba(245, 245, 245, 0.92);
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-weight: 600;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
 }
 .fm-inv-meta {
   flex-shrink: 0;
@@ -335,15 +332,15 @@
 .fm-inv-kind {
   margin-bottom: 2px !important;
   color: rgba(245, 245, 245, 0.92);
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-weight: 600;
   letter-spacing: 0.04em;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   text-transform: uppercase;
 }
 .fm-inv-key {
   margin-right: 5px;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--kit-faint);
   font-family: var(--fm-mono);
   font-size: 9.5px;
   letter-spacing: 0.04em;
@@ -361,7 +358,7 @@
 .fm-inv-items th {
   padding: 0 0 5px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--kit-faint);
   font-family: var(--fm-mono);
   font-size: 9.5px;
   font-weight: 400;
@@ -427,9 +424,9 @@
 .fm-label {
   overflow: hidden;
   color: var(--fm-soft);
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -456,7 +453,7 @@
 }
 .fm-dot[data-kind='missing'] circle {
   fill: none;
-  stroke: rgba(255, 255, 255, 0.5);
+  stroke: var(--kit-faint);
   stroke-width: 1.5;
   /* Six even dashes round a ring 26.7 long. */
   stroke-dasharray: 2.45 2;
@@ -488,7 +485,7 @@
   transform: var(--kit-press-icon);
 }
 .fm-mark-key:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 1px;
 }
 .fm-mark-key::after {
@@ -504,16 +501,16 @@
     0 0 0 1px rgba(255, 255, 255, 0.08),
     0 6px 16px -6px rgba(0, 0, 0, 0.6);
   color: var(--fm-text);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
-  line-height: 16px;
+  line-height: var(--kit-line-tiny);
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
   transform: translateY(3px);
   transition:
-    opacity 140ms ease,
-    transform 140ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .fm-mark-key:focus-visible::after {
   opacity: 1;
@@ -521,7 +518,7 @@
 }
 @media (hover: hover) {
   .fm-mark-key:hover {
-    background-color: rgba(255, 255, 255, 0.07);
+    background-color: var(--kit-chip);
   }
   .fm-mark-key:hover::after {
     opacity: 1;
@@ -534,9 +531,9 @@
 .fm-box {
   position: relative;
   height: 36px;
-  border-radius: 10px;
+  border-radius: var(--kit-radius-field);
   background: rgba(0, 0, 0, 0.24);
-  transition: background-color 200ms ease;
+  transition: background-color var(--kit-quick) ease;
 }
 .fm-box::before {
   content: '';
@@ -545,7 +542,7 @@
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: inherit;
   pointer-events: none;
-  transition: border-color 200ms ease;
+  transition: border-color var(--kit-quick) ease;
 }
 .fm-field[data-status='check'] .fm-box::before {
   border-color: color-mix(in srgb, var(--fm-amber) 55%, transparent);
@@ -573,7 +570,7 @@
   height: 100%;
   padding: 0 11px;
   font: inherit;
-  font-size: 13.5px;
+  font-size: var(--kit-type-control);
   line-height: 34px;
 }
 .fm-input {
@@ -623,11 +620,11 @@
 .fm-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--fm-drawer);
+  transition: grid-template-rows var(--kit-change) var(--fm-drawer);
 }
 .fm-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 .fm-fold-in {
   min-height: 0;
@@ -635,15 +632,15 @@
   opacity: 0;
   transform: translateY(6px);
   transition:
-    opacity 140ms ease,
-    transform 140ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .fm-fold[data-open='true'] > .fm-fold-in {
   opacity: 1;
   transform: none;
   transition:
-    opacity 320ms var(--fm-out) 70ms,
-    transform 440ms var(--fm-out) 70ms;
+    opacity var(--kit-change) var(--fm-out) 70ms,
+    transform var(--kit-arrive) var(--fm-out) 70ms;
 }
 .fm-why {
   display: flex;
@@ -656,8 +653,8 @@
   min-width: 0;
   margin: 0;
   color: var(--fm-soft);
-  font-size: 12.5px;
-  line-height: 18px;
+  font-size: var(--kit-type-note);
+  line-height: var(--kit-line-detail);
 }
 .fm-field[data-status='missing'] .fm-why p {
   color: var(--fm-faint);
@@ -673,7 +670,7 @@
   height: 26px;
   padding: 0 10px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background-color: rgba(255, 255, 255, 0.09);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0));
   box-shadow:
@@ -681,7 +678,7 @@
     0 3px 8px -4px rgba(0, 0, 0, 0.4);
   color: var(--fm-text);
   font: inherit;
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
@@ -700,7 +697,7 @@
 .fm-choose {
   height: 30px;
   padding: 0 12px;
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
 }
 .fm-ok:active,
 .fm-choose:active {
@@ -709,7 +706,7 @@
 .fm-ok:focus-visible,
 .fm-choose:focus-visible,
 .fm-key:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 @media (hover: hover) {
@@ -733,8 +730,8 @@
   min-width: 0;
   margin: 0;
   color: var(--fm-faint);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
   outline: none;
 }
 .fm-hint .fm-done {
@@ -756,15 +753,11 @@
   padding: 0 16px;
   overflow: hidden;
   border: 0;
-  border-radius: 12px;
-  background-color: #ececec;
+  border-radius: var(--kit-radius-key);
+  background-color: var(--kit-main);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 4px 10px -6px rgba(0, 0, 0, 0.5);
-  color: #121212;
+  box-shadow: var(--kit-shadow-main);
+  color: var(--kit-on-main);
   font: inherit;
   font-weight: 500;
   white-space: nowrap;
@@ -772,7 +765,7 @@
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--kit-hover) ease,
-    opacity 200ms ease,
+    opacity var(--kit-quick) ease,
     transform 160ms var(--fm-out);
 }
 .fm-key:active {
@@ -780,7 +773,7 @@
 }
 @media (hover: hover) {
   .fm-key:hover {
-    background-color: #d2d2d2;
+    background-color: var(--kit-main-hover);
   }
 }
 /* While the agent reads, and once sent, the key is away and takes no press. It keeps its room. */
@@ -831,8 +824,8 @@
     padding-right: 20px;
   }
   .fm-hint {
-    font-size: 12px;
-    line-height: 16px;
+    font-size: var(--kit-type-small);
+    line-height: var(--kit-line-tiny);
   }
 }
 @container (max-width: 459px) {

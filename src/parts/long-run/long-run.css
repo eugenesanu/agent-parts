@@ -1,11 +1,11 @@
 .lr {
-  --lr-surface: #1b1b1b;
-  --lr-text: #f2f2f2;
-  --lr-soft: rgba(214, 214, 214, 0.62);
-  --lr-faint: rgba(255, 255, 255, 0.5);
-  --lr-green: #6ee7a0;
+  --lr-surface: var(--kit-surface);
+  --lr-text: var(--kit-text);
+  --lr-soft: var(--kit-soft);
+  --lr-faint: var(--kit-faint);
+  --lr-green: var(--kit-green);
   /* The one accent, for a run that has slowed down. */
-  --lr-amber: #f5b544;
+  --lr-amber: var(--kit-amber);
   /* What arrives or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
   --lr-out: var(--kit-quint);
   /* Height: the curve of a drawer. */
@@ -16,20 +16,20 @@
   /* The shell: the card, and under it a strip of the same shape that hangs from it. */
   width: 100%;
   max-width: 420px;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: #161616;
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.05),
     0 24px 48px -28px rgba(0, 0, 0, 0.7);
   color: var(--lr-text);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   text-align: left;
   animation: lr-in 460ms var(--lr-out) backwards;
 }
 /* The card itself sits on the shell, a shade lighter, with its own fine edge. */
 .lr-card {
   padding: 20px;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: var(--lr-surface);
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.06),
@@ -45,20 +45,20 @@
 }
 .lr-title {
   min-width: 0;
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 24px;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-title);
 }
 /* The corner says where the run stands. No colour until it is done. */
 .lr-pill {
   flex-shrink: 0;
   height: 24px;
   padding: 0 9px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.07);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-chip);
   color: var(--lr-text);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
   line-height: 24px;
   white-space: nowrap;
@@ -84,7 +84,7 @@
   flex-shrink: 0;
   color: var(--lr-soft);
   font-variant-numeric: tabular-nums;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   white-space: nowrap;
   opacity: 0;
   transform: translateY(5px);
@@ -112,8 +112,8 @@
   background: none;
   color: inherit;
   font: inherit;
-  font-size: 13px;
-  line-height: 20px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-row);
   text-align: left;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -126,7 +126,7 @@
 }
 .lr-now:focus-visible,
 .lr-key:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 /* Room above and under the words, so a line on its way in or out is not cut. */
@@ -158,17 +158,17 @@
 }
 @media (hover: hover) {
   .lr-now:hover {
-    background: rgba(255, 255, 255, 0.06);
+    background: var(--kit-tint);
   }
   .lr-now:hover .lr-now-text,
   .lr-now:hover .lr-chev {
     color: var(--lr-text);
   }
   .lr-key:hover:not([data-held='true']) {
-    background-color: rgba(255, 255, 255, 0.13);
+    background-color: var(--kit-key-hover);
   }
   .lr-key[data-lit='true']:hover {
-    background-color: #d2d2d2;
+    background-color: var(--kit-main-hover);
   }
 }
 
@@ -283,7 +283,7 @@
   padding-top: 10px;
   color: var(--lr-soft);
   font-variant-numeric: tabular-nums;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   white-space: nowrap;
 }
 .lr-stands {
@@ -304,11 +304,11 @@
 .lr-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--lr-drawer);
+  transition: grid-template-rows var(--kit-change) var(--lr-drawer);
 }
 .lr-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 .lr-fold-in {
   min-height: 0;
@@ -316,22 +316,22 @@
 }
 .lr-fold > .lr-fold-in > * {
   opacity: 0;
-  transition: opacity 140ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .lr-fold[data-open='true'] > .lr-fold-in > * {
   opacity: 1;
-  transition: opacity 320ms var(--lr-out) 70ms;
+  transition: opacity var(--kit-change) var(--lr-out) 70ms;
 }
 
 /* The phases: what is done, what is in hand, what is still to come. */
 .lr-phases {
   margin: 10px 0 0;
   padding: 10px 12px 10px 6px;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: rgba(255, 255, 255, 0.045);
   list-style: none;
-  font-size: 13px;
-  line-height: 20px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-row);
 }
 .lr-phase {
   display: flex;
@@ -371,7 +371,7 @@
   opacity: 0;
   transform: scale(0.5);
   transition:
-    opacity 200ms ease,
+    opacity var(--kit-quick) ease,
     transform 340ms var(--lr-out);
 }
 .lr-mark-wait {
@@ -434,8 +434,8 @@
   margin: 0;
   padding: 10px 20px 12px;
   color: var(--lr-soft);
-  font-size: 13px;
-  line-height: 20px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-row);
   text-align: center;
 }
 /* A raised key: lit from above, a fine edge, and a soft shadow under it. */
@@ -448,14 +448,10 @@
   height: 40px;
   padding: 0 12px;
   border: 0;
-  border-radius: 12px;
-  background-color: rgba(255, 255, 255, 0.08);
+  border-radius: var(--kit-radius-key);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--kit-shadow-key);
   color: var(--lr-text);
   font: inherit;
   font-weight: 500;
@@ -483,7 +479,7 @@
   transition:
     width 420ms var(--lr-out),
     margin 420ms var(--lr-out),
-    opacity 200ms ease;
+    opacity var(--kit-quick) ease;
 }
 .lr-key-icon[data-on='false'] {
   width: 0;
@@ -492,11 +488,7 @@
 }
 .lr-key:active {
   transform: var(--kit-press-key);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 1px rgba(0, 0, 0, 0.25),
-    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--kit-shadow-key-down);
 }
 /* Asked to be told: the key stays down until it is pressed again. */
 .lr-key[data-held='true'] {
@@ -512,7 +504,7 @@
 }
 /* The way to the result is the one lit key. It lights up slowly: the light comes on, it does not flash. */
 .lr-key[data-lit='true'] {
-  background-color: #ececec;
+  background-color: var(--kit-main);
   background-image: none;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.6),
@@ -522,7 +514,7 @@
   transition:
     background-color 520ms ease,
     box-shadow 520ms ease,
-    color 320ms ease 120ms,
+    color var(--kit-change) ease 120ms,
     transform 160ms var(--lr-out);
 }
 

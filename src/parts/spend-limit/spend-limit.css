@@ -1,9 +1,9 @@
 .sl {
-  --sl-surface: #1b1b1b;
-  --sl-text: #f2f2f2;
-  --sl-soft: rgba(214, 214, 214, 0.62);
-  --sl-green: #6ee7a0;
-  --sl-amber: #f5b544;
+  --sl-surface: var(--kit-surface);
+  --sl-text: var(--kit-text);
+  --sl-soft: var(--kit-soft);
+  --sl-green: var(--kit-green);
+  --sl-amber: var(--kit-amber);
   /* What arrives or settles: fast off the mark, then a long soft landing. */
   --sl-out: var(--kit-quint);
   /* Room that opens or closes. */
@@ -15,14 +15,11 @@
   max-width: 420px;
   padding: 20px;
   box-sizing: border-box;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: var(--sl-surface);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--kit-shadow-card);
   color: var(--sl-text);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   text-align: left;
   container-type: inline-size;
   animation: sl-in 460ms var(--sl-out) backwards;
@@ -35,20 +32,20 @@
   gap: 12px;
 }
 .sl-title {
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 24px;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-title);
 }
 .sl-pill {
   flex-shrink: 0;
   height: 24px;
   padding: 0 9px;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   outline: none;
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--kit-chip);
   color: var(--sl-text);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
   line-height: 24px;
   white-space: nowrap;
@@ -64,8 +61,8 @@
 .sl-detail {
   margin-top: 2px;
   color: var(--sl-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
 }
 
 /* The figure and its meter ---------------------------------------------------------------------------------- */
@@ -85,8 +82,8 @@
 }
 .sl-of {
   color: var(--sl-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
   font-variant-numeric: tabular-nums;
 }
 /* The meter measures itself, so the limit's mark can be placed by a share of its width. */
@@ -101,7 +98,7 @@
   inset: 0;
   overflow: hidden;
   border-radius: 4px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--kit-key);
 }
 .sl-fill,
 .sl-next {
@@ -113,7 +110,7 @@
   background: var(--sl-text);
   transform: scaleX(var(--sl-fill, 0));
   transform-origin: left center;
-  transition: transform 440ms var(--sl-out);
+  transition: transform var(--kit-arrive) var(--sl-out);
 }
 /* The step that waits, hatched: it is not spent yet. Past the limit's mark it is amber. Cut by a clip, not scaled,
    so the hatching keeps its pitch while the meter makes room. */
@@ -122,14 +119,14 @@
   clip-path: inset(0 calc((1 - var(--sl-to, 0)) * 100%) 0 0);
   opacity: 0;
   transition:
-    clip-path 440ms var(--sl-out),
+    clip-path var(--kit-arrive) var(--sl-out),
     opacity 170ms var(--sl-leave);
 }
 .sl-next[data-shown='true'] {
   opacity: 1;
   transition:
-    clip-path 440ms var(--sl-out),
-    opacity 320ms var(--sl-out);
+    clip-path var(--kit-arrive) var(--sl-out),
+    opacity var(--kit-change) var(--sl-out);
 }
 .sl-meter[data-over='true'] .sl-next {
   background: repeating-linear-gradient(-45deg, var(--sl-amber) 0 2px, transparent 2px 5px);
@@ -145,7 +142,7 @@
   background: var(--sl-text);
   box-shadow: 0 0 0 2px var(--sl-surface);
   transform: translateX(calc(var(--sl-cap, 1) * 100cqw));
-  transition: transform 440ms var(--sl-out);
+  transition: transform var(--kit-arrive) var(--sl-out);
 }
 
 /* The line under the meter --------------------------------------------------------------------------------- */
@@ -156,10 +153,10 @@
   min-height: 36px;
   margin-top: 12px;
   padding: 9px 0;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   color: var(--sl-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
   transition: background-color 300ms ease;
 }
 /* The step that would go over: a warning under the meter it is about. */
@@ -206,7 +203,7 @@
 }
 .sl-swap {
   display: block;
-  animation: sl-tick 320ms var(--sl-out) both;
+  animation: sl-tick var(--kit-change) var(--sl-out) both;
 }
 .sl-swap.sl-line-in {
   display: flex;
@@ -217,11 +214,11 @@
 .sl-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--sl-drawer);
+  transition: grid-template-rows var(--kit-change) var(--sl-drawer);
 }
 .sl-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 .sl-fold-in {
   min-height: 0;
@@ -231,15 +228,15 @@
   opacity: 0;
   transform: translateY(6px);
   transition:
-    opacity 140ms ease,
-    transform 140ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .sl-fold[data-open='true'] > .sl-fold-in {
   opacity: 1;
   transform: none;
   transition:
-    opacity 320ms var(--sl-out) 70ms,
-    transform 440ms var(--sl-out) 70ms;
+    opacity var(--kit-change) var(--sl-out) 70ms,
+    transform var(--kit-arrive) var(--sl-out) 70ms;
 }
 
 /* The limit to carry on with: a label and a sunk track with a raised thumb under the picked one. */
@@ -252,8 +249,8 @@
 }
 .sl-pick-label {
   color: var(--sl-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
 }
 .sl-switch {
   position: relative;
@@ -264,12 +261,9 @@
   max-width: 264px;
   padding: 4px;
   gap: 4px;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: rgba(0, 0, 0, 0.18);
-  box-shadow:
-    inset 0 1px 1px rgba(0, 0, 0, 0.4),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 0 rgba(255, 255, 255, 0.025);
+  box-shadow: var(--kit-shadow-track);
 }
 .sl-switch::before {
   content: '';
@@ -278,13 +272,9 @@
   bottom: 4px;
   left: 4px;
   width: calc((100% - 8px - (var(--sl-count, 3) - 1) * 4px) / var(--sl-count, 3));
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background: linear-gradient(180deg, #343434, #2d2d2d);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.09),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.35),
-    0 2px 6px -3px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--kit-shadow-thumb);
   transform: translateX(calc(var(--sl-at, 0) * (100% + 4px)));
   transition: transform 340ms var(--sl-out);
 }
@@ -293,11 +283,11 @@
   height: 28px;
   padding: 0 9px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background: none;
   color: var(--sl-soft);
   font: inherit;
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -313,7 +303,7 @@
 }
 @media (hover: hover) {
   .sl-switch button[aria-pressed='false']:hover {
-    background-color: rgba(255, 255, 255, 0.06);
+    background-color: var(--kit-tint);
     color: var(--sl-text);
   }
 }
@@ -321,7 +311,7 @@
   transform: var(--kit-press-chip);
 }
 .sl-switch button:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 .sl-actions {
@@ -340,14 +330,10 @@
   margin: 0;
   padding: 0 12px;
   border: 0;
-  border-radius: 12px;
-  background-color: rgba(255, 255, 255, 0.08);
+  border-radius: var(--kit-radius-key);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--kit-shadow-key);
   color: var(--sl-text);
   font: inherit;
   font-weight: 500;
@@ -360,33 +346,25 @@
     transform 160ms var(--sl-out);
 }
 .sl-key[data-main='true'] {
-  background-color: #ececec;
+  background-color: var(--kit-main);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 4px 10px -6px rgba(0, 0, 0, 0.5);
-  color: #121212;
+  box-shadow: var(--kit-shadow-main);
+  color: var(--kit-on-main);
 }
 @media (hover: hover) {
   .sl-key:hover {
-    background-color: rgba(255, 255, 255, 0.13);
+    background-color: var(--kit-key-hover);
   }
   .sl-key[data-main='true']:hover {
-    background-color: #d2d2d2;
+    background-color: var(--kit-main-hover);
   }
 }
 .sl-key:active {
   transform: var(--kit-press-key);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 1px rgba(0, 0, 0, 0.25),
-    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--kit-shadow-key-down);
 }
 .sl-key:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 

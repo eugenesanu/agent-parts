@@ -1,10 +1,10 @@
 .ho {
-  --ho-surface: #1b1b1b;
-  --ho-text: #f2f2f2;
-  --ho-soft: rgba(214, 214, 214, 0.62);
-  --ho-faint: rgba(255, 255, 255, 0.5);
-  --ho-green: #6ee7a0;
-  --ho-red: #ff8a7e;
+  --ho-surface: var(--kit-surface);
+  --ho-text: var(--kit-text);
+  --ho-soft: var(--kit-soft);
+  --ho-faint: var(--kit-faint);
+  --ho-green: var(--kit-green);
+  --ho-red: var(--kit-red);
   /* The person's mark, unless the person brings their own colour. */
   --ho-tint: #c9a2ff;
   --ho-out: var(--kit-quint);
@@ -15,14 +15,11 @@
   max-width: 420px;
   padding: 20px;
   box-sizing: border-box;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: var(--ho-surface);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--kit-shadow-card);
   color: var(--ho-text);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   text-align: left;
   animation: ho-in 460ms var(--ho-out) backwards;
   container-type: inline-size;
@@ -35,20 +32,20 @@
   gap: 12px;
 }
 .ho-title {
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 24px;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-title);
 }
 /* The corner says how far the job has got. Only the digit that changes moves. */
 .ho-pill {
   flex-shrink: 0;
   height: 24px;
   padding: 0 9px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.07);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-chip);
   color: var(--ho-text);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
   line-height: 24px;
   white-space: nowrap;
@@ -68,13 +65,13 @@
   padding: 8px 13px;
   border-radius: 16px 16px 6px 16px;
   background: rgba(255, 255, 255, 0.09);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   line-height: 21px;
 }
 .ho-agent {
   margin: 14px 0 0;
   color: var(--ho-text);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   line-height: 21px;
   text-wrap: pretty;
 }
@@ -82,7 +79,7 @@
   margin: 12px 0 0;
   outline: none;
   color: var(--ho-soft);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   line-height: 21px;
 }
 
@@ -120,14 +117,10 @@
    so the slab can open into the box that takes its place. */
 .ho-key,
 .ho-slab {
-  border-radius: 12px;
-  background-color: rgba(255, 255, 255, 0.08);
+  border-radius: var(--kit-radius-key);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--kit-shadow-key);
   transition:
     background-color var(--kit-hover) ease,
     box-shadow 260ms ease,
@@ -160,7 +153,7 @@
 @media (hover: hover) {
   .ho-key:hover,
   .ho-slab:has(> .ho-key:hover) {
-    background-color: rgba(255, 255, 255, 0.13);
+    background-color: var(--kit-key-hover);
   }
 }
 .ho-slot > .ho-key:active,
@@ -170,7 +163,7 @@
 }
 /* The key, pressed, opens into a grey box with no border that holds who gets the job and what they get. */
 .ho-slab[data-box='true'] {
-  border-radius: 14px;
+  border-radius: var(--kit-radius-panel);
   background-color: rgba(255, 255, 255, 0.05);
   background-image: none;
   box-shadow:
@@ -219,8 +212,8 @@
 }
 .ho-who-note {
   color: var(--ho-faint);
-  font-size: 12.5px;
-  line-height: 18px;
+  font-size: var(--kit-type-note);
+  line-height: var(--kit-line-detail);
 }
 .ho-who-note[data-tone='failed'] {
   color: var(--ho-red);
@@ -235,7 +228,7 @@
   border-radius: 50%;
   background: color-mix(in srgb, var(--ho-tint) 12%, transparent);
   color: color-mix(in srgb, var(--ho-tint) 60%, #fff);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 600;
   letter-spacing: 0.02em;
 }
@@ -279,7 +272,7 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--kit-chip);
   color: var(--ho-soft);
 }
 .ho-away svg {
@@ -302,8 +295,8 @@
   display: block;
   padding: 5px 2px;
   color: var(--ho-faint);
-  font-size: 12.5px;
-  line-height: 18px;
+  font-size: var(--kit-type-note);
+  line-height: var(--kit-line-detail);
 }
 .ho-brief-head .ho-line-now {
   white-space: normal;
@@ -317,11 +310,11 @@
   margin-left: -6px;
   padding: 0 8px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background: rgba(255, 255, 255, 0);
   color: var(--ho-faint);
   font: inherit;
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
@@ -330,7 +323,7 @@
 }
 @media (hover: hover) {
   .ho-peek:hover {
-    background: rgba(255, 255, 255, 0.06);
+    background: var(--kit-tint);
     color: var(--ho-soft);
   }
 }
@@ -356,7 +349,7 @@
 .ho-brief-label {
   padding: 7px 0 0 2px;
   color: var(--ho-faint);
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   line-height: 19px;
 }
 /* Each line is a field that looks like text until the pointer finds it. */
@@ -368,13 +361,13 @@
   padding: 6px 8px;
   overflow: hidden;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   outline: 0;
   background: rgba(255, 255, 255, 0);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0);
   color: var(--ho-text);
   font: inherit;
-  font-size: 13.5px;
+  font-size: var(--kit-type-control);
   line-height: 21px;
   resize: none;
   transition:
@@ -406,18 +399,14 @@
   margin-top: 12px;
 }
 .ho-send[data-lit='true'] {
-  background-color: #ececec;
+  background-color: var(--kit-main);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 4px 10px -6px rgba(0, 0, 0, 0.5);
-  color: #121212;
+  box-shadow: var(--kit-shadow-main);
+  color: var(--kit-on-main);
 }
 @media (hover: hover) {
   .ho-send[data-lit='true']:hover {
-    background-color: #d2d2d2;
+    background-color: var(--kit-main-hover);
   }
 }
 .ho-send .ho-line {
@@ -439,13 +428,13 @@
   min-height: 40px;
   margin-top: 12px;
   color: var(--ho-soft);
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
 }
 .ho-quiet-words {
   flex: 1;
   outline: none;
   min-width: 0;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
 }
 .ho-quiet-main {
   color: var(--ho-text);
@@ -456,11 +445,11 @@
   height: 28px;
   padding: 0 10px;
   border: 0;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.07);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-chip);
   color: rgba(255, 255, 255, 0.72);
   font: inherit;
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
@@ -516,8 +505,8 @@
   gap: 8px;
   margin-top: 16px;
   color: var(--ho-faint);
-  font-size: 12.5px;
-  line-height: 20px;
+  font-size: var(--kit-type-note);
+  line-height: var(--kit-line-row);
 }
 .ho-log {
   display: grid;
@@ -545,16 +534,16 @@
 }
 .ho-person-name {
   color: var(--ho-soft);
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
 }
 .ho-bubble {
   max-width: 100%;
   padding: 8px 13px;
   border-radius: 6px 16px 16px 16px;
-  background: rgba(255, 255, 255, 0.06);
-  font-size: 14px;
+  background: var(--kit-tint);
+  font-size: var(--kit-type-row);
   line-height: 21px;
   animation: ho-in 420ms var(--ho-out) backwards;
 }
@@ -584,10 +573,10 @@
   min-height: 44px;
   margin-top: 16px;
   padding: 6px 6px 6px 14px;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: rgba(255, 255, 255, 0.04);
   color: var(--ho-soft);
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
 }
 .ho-strip-words {
   flex: 1;
@@ -656,7 +645,7 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity 320ms var(--ho-out) 120ms,
+    opacity var(--kit-change) var(--ho-out) 120ms,
     transform 420ms var(--ho-out) 120ms;
 }
 /* Hidden, it takes no room, so what the agent is doing gets the whole line. */
@@ -696,7 +685,7 @@
 .ho-bone {
   display: block;
   height: 12px;
-  border-radius: 6px;
+  border-radius: var(--kit-radius-tag);
   background: linear-gradient(
     90deg,
     rgba(255, 255, 255, 0.08) 25%,
@@ -715,11 +704,11 @@
 .ho-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--ho-drawer);
+  transition: grid-template-rows var(--kit-change) var(--ho-drawer);
 }
 .ho-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 .ho-fold-in {
   min-height: 0;
@@ -730,15 +719,15 @@
   opacity: 0;
   transform: translateY(6px);
   transition:
-    opacity 140ms ease,
-    transform 140ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .ho-fold[data-open='true'] > .ho-fold-in {
   opacity: 1;
   transform: none;
   transition:
-    opacity 320ms var(--ho-out) 70ms,
-    transform 440ms var(--ho-out) 70ms;
+    opacity var(--kit-change) var(--ho-out) 70ms,
+    transform var(--kit-arrive) var(--ho-out) 70ms;
 }
 /* Inside the key's box the fold waits for the key to take the row first. */
 .ho-slab .ho-fold-in {
@@ -759,7 +748,7 @@
 .ho-key:focus-visible,
 .ho-chip:focus-visible,
 .ho-peek:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 
@@ -783,7 +772,7 @@
   display: inline-block;
 }
 .ho-roll-now[data-fresh='true'] {
-  animation: ho-roll-in 320ms var(--ho-out) backwards;
+  animation: ho-roll-in var(--kit-change) var(--ho-out) backwards;
 }
 .ho-roll-gone {
   position: absolute;

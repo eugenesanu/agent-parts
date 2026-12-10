@@ -1,10 +1,10 @@
 .tp {
-  --tp-surface: #1b1b1b;
-  --tp-text: #f2f2f2;
-  --tp-soft: rgba(214, 214, 214, 0.62);
-  --tp-faint: rgba(255, 255, 255, 0.5);
+  --tp-surface: var(--kit-surface);
+  --tp-text: var(--kit-text);
+  --tp-soft: var(--kit-soft);
+  --tp-faint: var(--kit-faint);
   /* The one accent: the agent waits for an answer. */
-  --tp-amber: #f5b544;
+  --tp-amber: var(--kit-amber);
   /* What arrives or settles: quick off the mark, then a long soft landing. */
   --tp-out: var(--kit-quint);
   /* Height: the curve of a drawer. */
@@ -14,14 +14,11 @@
   max-width: 420px;
   padding: 20px 20px 10px;
   box-sizing: border-box;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: var(--tp-surface);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--kit-shadow-card);
   color: var(--tp-text);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   text-align: left;
   animation: tp-in 460ms var(--tp-out) backwards;
   container-type: inline-size;
@@ -34,20 +31,20 @@
   gap: 12px;
 }
 .tp-title {
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 24px;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-title);
 }
 /* The corner counts what the agent may do on its own; amber only while it waits for an answer. */
 .tp-pill {
   flex-shrink: 0;
   height: 24px;
   padding: 0 9px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.07);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-chip);
   color: var(--tp-text);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
   line-height: 24px;
   white-space: nowrap;
@@ -71,11 +68,11 @@
 .tp-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--tp-drawer);
+  transition: grid-template-rows var(--kit-change) var(--tp-drawer);
 }
 .tp-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 .tp-fold-in {
   min-height: 0;
@@ -83,20 +80,20 @@
   opacity: 0;
   transform: translateY(6px);
   transition:
-    opacity 140ms ease,
-    transform 140ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .tp-fold[data-open='true'] > .tp-fold-in {
   opacity: 1;
   transform: none;
   transition:
-    opacity 320ms var(--tp-out) 70ms,
-    transform 440ms var(--tp-out) 70ms;
+    opacity var(--kit-change) var(--tp-out) 70ms,
+    transform var(--kit-arrive) var(--tp-out) 70ms;
 }
 .tp-ask {
   margin-top: 16px;
   padding: 14px 14px 12px;
-  border-radius: 14px;
+  border-radius: var(--kit-radius-panel);
   background: rgba(255, 255, 255, 0.05);
 }
 .tp-ask-head {
@@ -118,10 +115,10 @@
 .tp-ask-detail {
   margin-top: 12px;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--kit-radius-field);
   background: rgba(0, 0, 0, 0.2);
   color: var(--tp-soft);
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   line-height: 19px;
 }
 .tp-ask-keys {
@@ -137,11 +134,11 @@
   margin-left: -8px;
   padding: 0 8px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background: none;
   color: var(--tp-soft);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-weight: 500;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -152,7 +149,7 @@
 }
 @media (hover: hover) {
   .tp-deny:hover {
-    background-color: rgba(255, 255, 255, 0.06);
+    background-color: var(--kit-tint);
     color: var(--tp-text);
   }
 }
@@ -169,18 +166,14 @@
   padding: 0 11px;
   border: 0;
   border-radius: 9px;
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--kit-shadow-key);
   color: var(--tp-text);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -190,21 +183,17 @@
     transform 160ms var(--tp-out);
 }
 .tp-key[data-lit='true'] {
-  background-color: #ececec;
+  background-color: var(--kit-main);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 4px 10px -6px rgba(0, 0, 0, 0.5);
-  color: #121212;
+  box-shadow: var(--kit-shadow-main);
+  color: var(--kit-on-main);
 }
 @media (hover: hover) {
   .tp-key:hover {
-    background-color: rgba(255, 255, 255, 0.13);
+    background-color: var(--kit-key-hover);
   }
   .tp-key[data-lit='true']:hover {
-    background-color: #d2d2d2;
+    background-color: var(--kit-main-hover);
   }
 }
 .tp-key:active {
@@ -213,7 +202,7 @@
 .tp-key:focus-visible,
 .tp-deny:focus-visible,
 .tp-switch button:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 
@@ -225,9 +214,9 @@
 }
 .tp-group-name {
   color: var(--tp-faint);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
-  line-height: 16px;
+  line-height: var(--kit-line-tiny);
 }
 .tp-row {
   position: relative;
@@ -241,15 +230,15 @@
   content: '';
   position: absolute;
   inset: 2px -8px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.06);
+  border-radius: var(--kit-radius-key);
+  background: var(--kit-tint);
   opacity: 0;
   pointer-events: none;
   transition: opacity 900ms ease;
 }
 .tp-row[data-lit='true']::before {
   opacity: 1;
-  transition-duration: 200ms;
+  transition-duration: var(--kit-quick);
 }
 .tp-icon {
   position: relative;
@@ -259,8 +248,8 @@
   /* As tall as the name and its line beside it. */
   width: 36px;
   height: 36px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.06);
+  border-radius: var(--kit-radius-field);
+  background: var(--kit-tint);
   color: var(--tp-text);
   transition:
     color 300ms ease,
@@ -289,12 +278,12 @@
 }
 .tp-name {
   font-weight: 500;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 .tp-line {
   color: var(--tp-faint);
-  font-size: 12px;
-  line-height: 16px;
+  font-size: var(--kit-type-small);
+  line-height: var(--kit-line-tiny);
 }
 
 /* Allow, Ask or Off, on a sunk track. The raised piece slides under the level in force. */
@@ -305,12 +294,9 @@
   grid-template-columns: 1fr 1fr 1fr;
   padding: 4px;
   gap: 4px;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: rgba(0, 0, 0, 0.18);
-  box-shadow:
-    inset 0 1px 1px rgba(0, 0, 0, 0.4),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 0 rgba(255, 255, 255, 0.025);
+  box-shadow: var(--kit-shadow-track);
 }
 /* Three equal thirds, so the piece is a third of the track less the padding and the gaps, and moves its own width and a gap. */
 .tp-switch::before {
@@ -320,13 +306,9 @@
   bottom: 4px;
   left: 4px;
   width: calc((100% - 16px) / 3);
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background: linear-gradient(180deg, #343434, #2d2d2d);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.09),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.35),
-    0 2px 6px -3px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--kit-shadow-thumb);
   transition: transform 340ms var(--tp-out);
 }
 .tp-switch[data-at='ask']::before {
@@ -340,11 +322,11 @@
   height: 28px;
   padding: 0 9px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background: none;
   color: var(--tp-soft);
   font: inherit;
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   font-weight: 500;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -358,7 +340,7 @@
 }
 @media (hover: hover) {
   .tp-switch button[aria-pressed='false']:hover {
-    background-color: rgba(255, 255, 255, 0.06);
+    background-color: var(--kit-tint);
     color: var(--tp-text);
   }
 }

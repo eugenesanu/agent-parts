@@ -2,16 +2,16 @@
    Needs kit.css loaded once in the app for the --kit-* variables, the spinner and the tip. */
 
 .ic-line {
-  --ic-text: #f2f2f2;
-  --ic-soft: rgba(214, 214, 214, 0.62);
-  --ic-green: #6ee7a0;
-  --ic-red: #ff8a7e;
-  --ic-amber: #f5b544;
+  --ic-text: var(--kit-text);
+  --ic-soft: var(--kit-soft);
+  --ic-green: var(--kit-green);
+  --ic-red: var(--kit-red);
+  --ic-amber: var(--kit-amber);
   --ic-out: var(--kit-quint);
 
   margin: 0;
   color: var(--ic-text);
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   line-height: 26px;
   text-align: left;
   overflow-wrap: break-word;
@@ -33,22 +33,22 @@
   margin: 1px 2px 0 0;
   padding: 0 10px 0 4px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background-color: var(--kit-chip);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0));
   box-shadow: var(--kit-shadow-chip);
   color: var(--ic-text);
   font: inherit;
-  font-size: 13.5px;
+  font-size: var(--kit-type-control);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   vertical-align: top;
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
   transition:
-    background-color 200ms ease-out,
+    background-color var(--kit-quick) ease-out,
     transform var(--kit-press-time) ease-out;
 }
 @media (hover: hover) {
@@ -78,7 +78,7 @@
   color: var(--ic-soft);
   transition:
     background-color 220ms ease,
-    transform 200ms var(--ic-out);
+    transform var(--kit-quick) var(--ic-out);
 }
 .ic-mark svg {
   width: 12px;
@@ -111,7 +111,7 @@
   animation: ic-fade 220ms ease-out backwards;
 }
 .ic-mark[data-fresh='true'] path {
-  animation: ic-draw 320ms var(--ic-out) 90ms backwards;
+  animation: ic-draw var(--kit-change) var(--ic-out) 90ms backwards;
 }
 .ic-mark[data-fresh='true'] path + path {
   animation-delay: 220ms;

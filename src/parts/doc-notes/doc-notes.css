@@ -6,18 +6,18 @@
 }
 
 .dn {
-  --dn-surface: #1b1b1b;
-  --dn-text: #f2f2f2;
-  --dn-soft: rgba(214, 214, 214, 0.62);
+  --dn-surface: var(--kit-surface);
+  --dn-text: var(--kit-text);
+  --dn-soft: var(--kit-soft);
   /* The quietest text. Still 4.5 to 1 against the card and against a floating note. */
-  --dn-faint: rgba(255, 255, 255, 0.5);
+  --dn-faint: var(--kit-faint);
   /* The one accent: a note to look at before the rest. */
-  --dn-amber: #f5b544;
+  --dn-amber: var(--kit-amber);
   /* What floats over the pages: lighter than a page, with a solid edge. */
   --dn-float: #262626;
   --dn-float-edge: #3a3a3a;
-  --dn-serif: Charter, 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
-  --dn-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  --dn-serif: var(--kit-serif);
+  --dn-mono: var(--kit-mono);
   /* What arrives or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
   --dn-out: var(--kit-quint);
   --dn-drawer: var(--kit-drawer);
@@ -27,14 +27,11 @@
   container-type: inline-size;
   width: 100%;
   max-width: 820px;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: var(--dn-surface);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--kit-shadow-card);
   color: var(--dn-text);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   text-align: left;
   animation: dn-in 460ms var(--dn-out) backwards;
 }
@@ -53,23 +50,23 @@
   min-width: 0;
 }
 .dn-title {
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 24px;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-title);
 }
 .dn-sub {
   margin-top: 1px;
   color: var(--dn-soft);
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 .dn-pill {
   flex-shrink: 0;
   height: 24px;
   padding: 0 9px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.07);
-  font-size: 12px;
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-chip);
+  font-size: var(--kit-type-small);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   line-height: 24px;
@@ -77,7 +74,7 @@
 }
 .dn-pill-words {
   display: inline-block;
-  animation: dn-in 320ms var(--dn-out) backwards;
+  animation: dn-in var(--kit-change) var(--dn-out) backwards;
 }
 /* While the agent works, a soft band of light crosses its words. */
 .dn-shine {
@@ -87,7 +84,7 @@
   background-clip: text;
   color: transparent;
   animation:
-    dn-in 320ms var(--dn-out) backwards,
+    dn-in var(--kit-change) var(--dn-out) backwards,
     dn-shimmer 2200ms linear infinite;
 }
 
@@ -98,7 +95,7 @@
   height: 480px;
   margin: 0 8px;
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: var(--kit-radius-panel);
   background: #131313;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
   animation: dn-in 460ms var(--dn-out) 80ms backwards;
@@ -116,7 +113,7 @@
 }
 /* The pages scroll, so the keyboard can stand on them. */
 .dn-doc:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: -2px;
 }
 /* The pages on the left, and beside them a margin for the notes. Both scroll as one sheet. */
@@ -178,7 +175,7 @@
   max-width: 470px;
   margin: 0 0 16px;
   padding: 22px 28px 16px;
-  border-radius: 6px;
+  border-radius: var(--kit-radius-tag);
   background: #1e1e1e;
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.05),
@@ -217,7 +214,7 @@
 /* A plain page: a running head, a title, numbered clauses. Bring your own instead, with any text in it. */
 .dn-page-head,
 .dn-page-foot {
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--kit-faint);
   font-family: var(--dn-mono);
   font-size: 9.5px;
   letter-spacing: 0.06em;
@@ -239,9 +236,9 @@
 .dn-doc-lede {
   margin: 4px 0 0;
   color: rgba(222, 222, 222, 0.64);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-style: italic;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
 }
 .dn-section {
   margin-top: 16px;
@@ -249,19 +246,19 @@
 .dn-section-head {
   margin: 0 0 4px;
   color: rgba(240, 240, 240, 0.86);
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-weight: 600;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 .dn-clause {
   margin: 0 0 6px;
   color: rgba(222, 222, 222, 0.64);
-  font-size: 12.5px;
-  line-height: 20px;
+  font-size: var(--kit-type-note);
+  line-height: var(--kit-line-row);
 }
 .dn-num {
   margin-right: 7px;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--kit-faint);
   font-family: var(--dn-mono);
   font-size: 10.5px;
 }
@@ -273,8 +270,8 @@
   border-radius: 3px;
   background-color: rgba(255, 255, 255, 0.1);
   transition:
-    background-color 200ms ease,
-    box-shadow 200ms ease,
+    background-color var(--kit-quick) ease,
+    box-shadow var(--kit-quick) ease,
     opacity 220ms ease;
   animation: dn-sweep 520ms var(--dn-out) backwards;
   animation-delay: calc(var(--dn-i) * 130ms + 60ms);
@@ -333,7 +330,7 @@
   right: 0;
   left: 0;
   z-index: 1;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   box-shadow: 0 0 0 1px transparent;
   visibility: hidden;
 }
@@ -342,8 +339,8 @@
 }
 .dn-note[data-laid='true'] {
   transition:
-    transform 440ms var(--dn-drawer),
-    height 440ms var(--dn-drawer),
+    transform var(--kit-arrive) var(--dn-drawer),
+    height var(--kit-arrive) var(--dn-drawer),
     background-color var(--kit-hover) ease,
     box-shadow 240ms ease,
     opacity 220ms ease;
@@ -383,20 +380,20 @@
   margin: 0;
   padding: 8px 12px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: none;
   color: rgba(232, 232, 232, 0.82);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-weight: 500;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   text-align: left;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: color var(--kit-hover) ease;
 }
 .dn-note-row:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: -2px;
 }
 /* On an open note the ring goes round the whole card, not round its first line. */
@@ -448,7 +445,7 @@
 .dn-note-text {
   margin: 0 4px 0 0;
   color: var(--dn-soft);
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   line-height: 19px;
   text-wrap: pretty;
 }
@@ -465,8 +462,8 @@
 }
 .dn-who {
   color: var(--dn-faint);
-  font-size: 12px;
-  line-height: 18px;
+  font-size: var(--kit-type-small);
+  line-height: var(--kit-line-detail);
 }
 
 /* A bare icon button, with its name over it: after a rest of 400ms under a mouse, at once from the keyboard. */
@@ -480,7 +477,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background: none;
   color: var(--dn-soft);
   font: inherit;
@@ -510,16 +507,14 @@
   left: 50%;
   z-index: 5;
   padding: 4px 9px;
-  border-radius: 8px;
-  background: #0c0c0c;
-  box-shadow:
-    0 0 0 1px #3a3a3a,
-    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-float);
+  box-shadow: var(--kit-shadow-float);
   color: var(--dn-text);
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
@@ -541,8 +536,8 @@
     opacity: 1;
     transform: translate(-50%, 0);
     transition:
-      opacity 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
-      transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms);
+      opacity var(--kit-quick) var(--kit-quint) var(--kit-tip-wait, 400ms),
+      transform var(--kit-quick) var(--kit-quint) var(--kit-tip-wait, 400ms);
   }
   .dn-note .dn-icon:hover::after,
   .dn-send:hover::after {
@@ -568,12 +563,12 @@
 .dn-send:focus-visible,
 .dn-pick-key:focus-visible,
 .dn-undo:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 @media (hover: hover) {
   .dn-icon:hover {
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--kit-key);
     color: var(--dn-text);
   }
 }
@@ -586,8 +581,8 @@
   gap: 8px;
   padding: 4px 4px 0 12px;
   color: var(--dn-faint);
-  font-size: 12px;
-  line-height: 18px;
+  font-size: var(--kit-type-small);
+  line-height: var(--kit-line-detail);
 }
 .dn-field {
   display: flex;
@@ -607,8 +602,8 @@
   color: var(--dn-text);
   caret-color: #fff;
   font: inherit;
-  font-size: 13px;
-  line-height: 20px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-row);
   resize: none;
   scrollbar-width: none;
 }
@@ -626,7 +621,7 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: var(--kit-key);
   color: var(--dn-faint);
   font: inherit;
   cursor: pointer;
@@ -643,24 +638,24 @@
   height: 16px;
 }
 .dn-send[data-ready='true'] {
-  background-color: #ececec;
+  background-color: var(--kit-main);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
   box-shadow:
     inset 0 1px 0 #ffffff,
     0 1px 2px rgba(0, 0, 0, 0.3);
-  color: #121212;
+  color: var(--kit-on-main);
 }
 .dn-send:active {
   transform: var(--kit-press-icon);
 }
 @media (hover: hover) {
   .dn-send:hover {
-    background-color: rgba(255, 255, 255, 0.13);
+    background-color: var(--kit-key-hover);
     color: var(--dn-text);
   }
   .dn-send[data-ready='true']:hover {
-    background-color: #d2d2d2;
-    color: #121212;
+    background-color: var(--kit-main-hover);
+    color: var(--kit-on-main);
   }
 }
 
@@ -681,8 +676,8 @@
   margin: 0;
   overflow: hidden;
   color: var(--dn-faint);
-  font-size: 13px;
-  line-height: 20px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-row);
   text-overflow: ellipsis;
   white-space: nowrap;
   opacity: 0;
@@ -706,7 +701,7 @@
   display: flex;
   gap: 2px;
   padding: 3px;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: var(--dn-float);
   box-shadow:
     0 0 0 1px var(--dn-float-edge),
@@ -714,7 +709,7 @@
   white-space: nowrap;
   transform: translate(-50%, -100%);
   transform-origin: 50% 100%;
-  animation: dn-pop 150ms var(--kit-select) backwards;
+  animation: dn-pop var(--kit-hover) var(--kit-select) backwards;
 }
 .dn-pick[data-below='true'] {
   transform: translate(-50%, 0);
@@ -732,9 +727,9 @@
   background: none;
   color: var(--dn-text);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
@@ -781,7 +776,7 @@
   padding: 0 6px;
   overflow: hidden;
   color: var(--dn-soft);
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-variant-numeric: tabular-nums;
   text-align: center;
   white-space: nowrap;
@@ -801,7 +796,7 @@
   margin: 0 1px 0 0;
   padding: 0 10px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background-color: rgba(255, 255, 255, 0.09);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0));
   box-shadow:
@@ -809,7 +804,7 @@
     0 3px 8px -4px rgba(0, 0, 0, 0.4);
   color: var(--dn-text);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-weight: 500;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -850,7 +845,7 @@
   display: inline-block;
 }
 .dn-roll-now[data-fresh='true'] {
-  animation: dn-roll-in 320ms var(--dn-out) backwards;
+  animation: dn-roll-in var(--kit-change) var(--dn-out) backwards;
 }
 .dn-roll-gone {
   position: absolute;
@@ -905,8 +900,8 @@
     padding-left: 16px;
   }
   .dn-hint {
-    font-size: 12px;
-    line-height: 16px;
+    font-size: var(--kit-type-small);
+    line-height: var(--kit-line-tiny);
     text-wrap: balance;
     white-space: normal;
   }

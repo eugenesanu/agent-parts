@@ -1,11 +1,11 @@
 .rb {
-  --rb-surface: #1b1b1b;
-  --rb-text: #f2f2f2;
-  --rb-soft: rgba(214, 214, 214, 0.62);
-  --rb-faint: rgba(255, 255, 255, 0.5);
-  --rb-hair: rgba(255, 255, 255, 0.07);
-  --rb-green: #6ee7a0;
-  --rb-red: #ff8a7e;
+  --rb-surface: var(--kit-surface);
+  --rb-text: var(--kit-text);
+  --rb-soft: var(--kit-soft);
+  --rb-faint: var(--kit-faint);
+  --rb-hair: var(--kit-hair);
+  --rb-green: var(--kit-green);
+  --rb-red: var(--kit-red);
   /* What arrives or settles: fast off the mark, then a long soft landing. */
   --rb-out: var(--kit-quint);
   /* Room that opens or closes. */
@@ -18,14 +18,11 @@
   max-width: 420px;
   padding: 20px;
   box-sizing: border-box;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: var(--rb-surface);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--kit-shadow-card);
   color: var(--rb-text);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   text-align: left;
   /* The layout answers the card's own width, not the window's. */
   container-type: inline-size;
@@ -36,8 +33,8 @@
 
 .rb-line {
   margin: 0;
-  font-size: 15px;
-  line-height: 22px;
+  font-size: var(--kit-type-title);
+  line-height: var(--kit-line-read);
   text-wrap: balance;
 }
 .rb-unsaid {
@@ -48,7 +45,7 @@
 .rb-facts {
   margin: 14px 0 0;
   padding: 2px 12px;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: rgba(255, 255, 255, 0.05);
 }
 .rb-fact {
@@ -70,20 +67,20 @@
 }
 .rb-fact dt {
   color: var(--rb-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
 }
 .rb-fact dd {
   min-width: 0;
   margin: 0;
   overflow: hidden;
   font-weight: 500;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   font-variant-numeric: tabular-nums;
   text-overflow: ellipsis;
   white-space: nowrap;
   transition:
-    opacity 320ms var(--rb-out),
+    opacity var(--kit-change) var(--rb-out),
     transform 340ms var(--rb-out);
 }
 /* Only the landing moves: a value not said yet, such as one in a corrected line, is hidden at once. */
@@ -125,15 +122,15 @@
   flex: 1;
   min-width: 0;
   color: var(--rb-soft);
-  font-size: 13.5px;
-  line-height: 20px;
+  font-size: var(--kit-type-control);
+  line-height: var(--kit-line-row);
 }
 .rb-caption-in {
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  animation: rb-tick 320ms var(--rb-out) backwards;
+  animation: rb-tick var(--kit-change) var(--rb-out) backwards;
 }
 /* What the person said, word by word as it is heard. A long answer is cut at its start, so the newest words stay in
    view: the box runs right to left, so the cut and the ellipsis fall on the left, and the words inside run as usual. */
@@ -150,7 +147,7 @@
 .rb-w {
   display: inline-block;
   white-space: pre;
-  animation: rb-land 320ms var(--rb-out) backwards;
+  animation: rb-land var(--kit-change) var(--rb-out) backwards;
 }
 
 /* Say it again: an icon key with its name over it. */
@@ -164,7 +161,7 @@
   margin: 0 -4px 0 0;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background: transparent;
   color: var(--rb-soft);
   cursor: pointer;
@@ -192,16 +189,14 @@
   bottom: calc(100% + 6px);
   z-index: 5;
   padding: 4px 9px;
-  border-radius: 8px;
-  background: #0c0c0c;
-  box-shadow:
-    0 0 0 1px #3a3a3a,
-    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-float);
+  box-shadow: var(--kit-shadow-float);
   color: var(--rb-text);
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
@@ -212,19 +207,19 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .rb-icon:hover {
-    background-color: rgba(255, 255, 255, 0.07);
+    background-color: var(--kit-chip);
     color: var(--rb-text);
   }
   .rb-icon:hover::after {
     opacity: 1;
     transform: none;
     transition:
-      opacity 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
-      transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms);
+      opacity var(--kit-quick) var(--kit-quint) var(--kit-tip-wait, 400ms),
+      transform var(--kit-quick) var(--kit-quint) var(--kit-tip-wait, 400ms);
   }
 }
 .rb-icon:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 .rb-icon:focus-visible::after {
@@ -240,11 +235,11 @@
 .rb-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--rb-drawer);
+  transition: grid-template-rows var(--kit-change) var(--rb-drawer);
 }
 .rb-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 /* Room at the sides and the foot keeps the keys' focus ring and shadow inside the clip. The foot needs 12px: the line
    under the keys hangs 6px into it. */
@@ -256,15 +251,15 @@
   opacity: 0;
   transform: translateY(6px);
   transition:
-    opacity 140ms ease,
-    transform 140ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .rb-fold[data-open='true'] > .rb-fold-in {
   opacity: 1;
   transform: none;
   transition:
-    opacity 320ms var(--rb-out) 70ms,
-    transform 440ms var(--rb-out) 70ms;
+    opacity var(--kit-change) var(--rb-out) 70ms,
+    transform var(--kit-arrive) var(--rb-out) 70ms;
 }
 .rb-fold .rb-fold {
   margin-bottom: -6px;
@@ -284,11 +279,11 @@
 .rb-keys-fold {
   display: grid;
   grid-template-rows: 1fr;
-  transition: grid-template-rows 440ms var(--rb-drawer);
+  transition: grid-template-rows var(--kit-arrive) var(--rb-drawer);
 }
 .rb-keys-fold[data-open='false'] {
   grid-template-rows: 0fr;
-  transition-duration: 320ms;
+  transition-duration: var(--kit-change);
 }
 /* The 6px of room all round keep the keys' focus ring and shadow inside the clip. */
 .rb-keys {
@@ -298,7 +293,7 @@
   margin: -6px;
   padding: 6px;
   overflow: hidden;
-  transition: opacity 320ms var(--rb-out) 70ms;
+  transition: opacity var(--kit-change) var(--rb-out) 70ms;
 }
 .rb-keys-fold[data-open='false'] > .rb-keys {
   opacity: 0;
@@ -316,14 +311,10 @@
   padding: 0 12px;
   overflow: hidden;
   border: 0;
-  border-radius: 12px;
-  background-color: rgba(255, 255, 255, 0.08);
+  border-radius: var(--kit-radius-key);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--kit-shadow-key);
   color: var(--rb-text);
   font: inherit;
   font-weight: 500;
@@ -341,34 +332,26 @@
 /* Lit white once a voice yes is heard: the send is one tap away, and still a tap. */
 .rb-key[data-main='true'] {
   --rb-tint: 300ms;
-  background-color: #ececec;
+  background-color: var(--kit-main);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 4px 10px -6px rgba(0, 0, 0, 0.5);
-  color: #121212;
+  box-shadow: var(--kit-shadow-main);
+  color: var(--kit-on-main);
 }
 @media (hover: hover) {
   .rb-key:hover {
-    background-color: rgba(255, 255, 255, 0.13);
+    background-color: var(--kit-key-hover);
   }
   .rb-key[data-main='true']:hover {
     --rb-tint: var(--kit-hover);
-    background-color: #d2d2d2;
+    background-color: var(--kit-main-hover);
   }
 }
 .rb-key:active {
   transform: var(--kit-press-key);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 1px rgba(0, 0, 0, 0.25),
-    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--kit-shadow-key-down);
 }
 .rb-key:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 
@@ -398,7 +381,7 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity 320ms var(--rb-out) 170ms,
+    opacity var(--kit-change) var(--rb-out) 170ms,
     transform 340ms var(--rb-out) 170ms;
 }
 /* Held back, so a quick answer from the app never flashes it (HOLD_BACK in the script). */
@@ -440,11 +423,11 @@
 .rb-hint {
   margin: 10px 0 0;
   color: var(--rb-faint);
-  font-size: 12.5px;
-  line-height: 18px;
+  font-size: var(--kit-type-note);
+  line-height: var(--kit-line-detail);
   text-align: center;
   text-wrap: balance;
-  animation: rb-tick 320ms var(--rb-out) backwards;
+  animation: rb-tick var(--kit-change) var(--rb-out) backwards;
 }
 /* It did not go through: a "!" mark, and the words a step stronger than a hint. */
 .rb-hint[data-tone='failed'] {

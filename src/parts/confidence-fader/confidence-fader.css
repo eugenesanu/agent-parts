@@ -1,12 +1,12 @@
 .cf {
-  --cf-surface: #1b1b1b;
-  --cf-text: #f2f2f2;
-  --cf-soft: rgba(214, 214, 214, 0.62);
-  --cf-faint: rgba(255, 255, 255, 0.5);
+  --cf-surface: var(--kit-surface);
+  --cf-text: var(--kit-text);
+  --cf-soft: var(--kit-soft);
+  --cf-faint: var(--kit-faint);
   /* Amber: what comes to a person. Red: a mistake that would slip through. */
-  --cf-amber: #f5b544;
-  --cf-red: #ff8a7e;
-  --cf-green: #6ee7a0;
+  --cf-amber: var(--kit-amber);
+  --cf-red: var(--kit-red);
+  --cf-green: var(--kit-green);
   --cf-white: rgba(255, 255, 255, 0.88);
   /* What arrives or settles: quick off the mark, then a long soft landing. */
   --cf-out: var(--kit-quint);
@@ -23,14 +23,11 @@
   overflow-x: clip;
   padding: 20px 20px 18px;
   box-sizing: border-box;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: var(--cf-surface);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--kit-shadow-card);
   color: var(--cf-text);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   text-align: left;
   animation: cf-in 460ms var(--cf-out) backwards;
 }
@@ -42,15 +39,15 @@
   gap: 12px;
 }
 .cf-title {
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 24px;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-title);
 }
 .cf-note {
   color: var(--cf-soft);
-  font-size: 13px;
-  line-height: 24px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-title);
 }
 
 /* The dots ------------------------------------------------------------------------
@@ -124,16 +121,16 @@
   bottom: calc(100% + 4px);
   left: 0;
   padding: 0 7px;
-  border-radius: 6px;
+  border-radius: var(--kit-radius-tag);
   background: #2b2b2b;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
     0 0 0 1px rgba(255, 255, 255, 0.06);
   color: var(--cf-text);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   transform: translateX(-50%);
 }
@@ -222,9 +219,9 @@
   position: absolute;
   left: calc(var(--cf-m) * 100%);
   color: var(--cf-faint);
-  font-size: 11px;
+  font-size: var(--kit-type-tiny);
   font-variant-numeric: tabular-nums;
-  line-height: 16px;
+  line-height: var(--kit-line-tiny);
   transform: translateX(-50%);
 }
 
@@ -280,7 +277,7 @@
   transform: translateY(1px);
 }
 .cf-fader:focus-visible .cf-cap {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 
@@ -312,8 +309,8 @@
   gap: 6px;
   overflow: hidden;
   color: var(--cf-soft);
-  font-size: 12px;
-  line-height: 16px;
+  font-size: var(--kit-type-small);
+  line-height: var(--kit-line-tiny);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -412,12 +409,12 @@
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
   }
   .cf-label {
-    font-size: 13px;
+    font-size: var(--kit-type-detail);
   }
   .cf-count {
     margin-top: 0;
     font-size: 18px;
-    line-height: 24px;
+    line-height: var(--kit-line-title);
   }
   .cf-digit {
     height: 24px;

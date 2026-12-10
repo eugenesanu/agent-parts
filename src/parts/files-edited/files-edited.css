@@ -1,17 +1,17 @@
 /* What an agent just wrote: its files, each with what it gained and lost, the lines one press away, and a way back. */
 
 .fe {
-  --fe-surface: #1b1b1b;
-  --fe-text: #f2f2f2;
-  --fe-soft: rgba(214, 214, 214, 0.62);
-  --fe-faint: rgba(255, 255, 255, 0.5);
-  --fe-green: #6ee7a0;
-  --fe-red: #ff8a7e;
+  --fe-surface: var(--kit-surface);
+  --fe-text: var(--kit-text);
+  --fe-soft: var(--kit-soft);
+  --fe-faint: var(--kit-faint);
+  --fe-green: var(--kit-green);
+  --fe-red: var(--kit-red);
   /* The diff's ground. Solid, so a line's wash reads the same on every row. */
   --fe-code: #161616;
   /* A line the change left alone: between what went (faint) and what came (the text colour). */
   --fe-kept: rgba(242, 242, 242, 0.66);
-  --fe-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  --fe-mono: var(--kit-mono);
   --fe-lineh: 20px;
   /* What arrives or settles: fast off the mark, then a long soft landing. */
   --fe-out: var(--kit-quint);
@@ -23,15 +23,12 @@
   max-width: 440px;
   padding: 20px;
   box-sizing: border-box;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: var(--fe-surface);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--kit-shadow-card);
   color: var(--fe-text);
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--kit-type-row);
+  line-height: var(--kit-line-row);
   text-align: left;
   /* The layout answers the card's own width, not the window's. */
   container-type: inline-size;
@@ -51,10 +48,10 @@
   outline: none;
 }
 .fe-title {
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 24px;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-title);
   white-space: nowrap;
 }
 /* While files are written, put back or written again, a soft band of light crosses the title. */
@@ -90,8 +87,8 @@
   min-width: 0;
   margin-top: 2px;
   color: var(--fe-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
 }
 .fe-totals {
@@ -124,15 +121,15 @@
   opacity: 0;
   transform: translateY(4px);
   transition:
-    opacity 140ms ease,
-    transform 140ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .fe-head-key[data-shown='true'] {
   opacity: 1;
   transform: none;
   transition:
-    opacity 320ms var(--fe-out),
-    transform 440ms var(--fe-out);
+    opacity var(--kit-change) var(--fe-out),
+    transform var(--kit-arrive) var(--fe-out);
 }
 
 /* The files ------------------------------------------------------------------------------------------------------- */
@@ -142,35 +139,35 @@
   margin: 12px -10px 0;
   padding: 0;
   list-style: none;
-  transition: margin-top 440ms var(--fe-drawer);
+  transition: margin-top var(--kit-arrive) var(--fe-drawer);
 }
 /* Every file put back: the gap over the list folds away with the rows, so the card's padding stays even. */
 .fe[data-state='undone'] .fe-list {
   margin-top: 0;
-  transition-duration: 320ms;
+  transition-duration: var(--kit-change);
 }
 
 /* A file put back folds away; one that arrives rises in. */
 .fe-item {
   display: grid;
   grid-template-rows: 1fr;
-  transition: grid-template-rows 440ms var(--fe-drawer);
+  transition: grid-template-rows var(--kit-arrive) var(--fe-drawer);
   animation: fe-in 380ms var(--fe-out) calc(var(--fe-i, 0) * 50ms + 90ms) backwards;
 }
 .fe-item[data-back='true'] {
   grid-template-rows: 0fr;
-  transition-duration: 320ms;
+  transition-duration: var(--kit-change);
 }
 .fe-item-in {
   min-height: 0;
   margin: 0 -6px;
   padding: 0 6px;
   overflow: hidden;
-  transition: opacity 320ms var(--fe-out) 70ms;
+  transition: opacity var(--kit-change) var(--fe-out) 70ms;
 }
 .fe-item[data-back='true'] > .fe-item-in {
   opacity: 0;
-  transition: opacity 140ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 
 /* One row per file: its mark, its name and folder, what it gained, what it lost, and a chevron that opens its lines. */
@@ -184,7 +181,7 @@
   margin: 1px 0;
   padding: 0 10px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--kit-radius-field);
   background: transparent;
   color: var(--fe-text);
   font: inherit;
@@ -204,7 +201,7 @@
   transform: var(--kit-press-row);
 }
 .fe-row:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: -2px;
 }
 
@@ -256,17 +253,17 @@
   min-width: 0;
   overflow: hidden;
   color: var(--fe-faint);
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   text-overflow: ellipsis;
 }
 
 /* Each column of counts is as wide as its widest entry (measured by the part), so the figures line up down the list. */
 .fe-count {
   min-width: var(--fe-col-0, 3ch);
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   text-align: right;
 }
 /* What a file lost sits close after what it gained, as in the head, and reads from the left, so a wider entry in its
@@ -286,7 +283,7 @@
   color: var(--fe-soft);
   transition:
     color var(--kit-hover) ease,
-    transform 320ms var(--fe-drawer);
+    transform var(--kit-change) var(--fe-drawer);
 }
 .fe-row[aria-expanded='true'] .fe-chevron {
   color: var(--fe-text);
@@ -296,7 +293,7 @@
 /* Under the pointer a row lights, its mark grows a touch and its chevron leans the way it opens. */
 @media (hover: hover) {
   .fe-row:hover {
-    background-color: rgba(255, 255, 255, 0.06);
+    background-color: var(--kit-tint);
   }
   .fe-row:hover .fe-mark,
   .fe-row:hover .fe-chevron {
@@ -318,22 +315,22 @@
 .fe-open {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--fe-drawer);
+  transition: grid-template-rows var(--kit-change) var(--fe-drawer);
 }
 .fe-open[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 /* Leaving, the content fades in 140ms while the room closes in 320ms, so it is gone before its room is. */
 .fe-open-in {
   min-height: 0;
   overflow: hidden;
   opacity: 0;
-  transition: opacity 140ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .fe-open[data-open='true'] > .fe-open-in {
   opacity: 1;
-  transition: opacity 320ms var(--fe-out) 70ms;
+  transition: opacity var(--kit-change) var(--fe-out) 70ms;
 }
 
 /* The box sits under the row's words, from the mark's column to the chevron's. */
@@ -345,7 +342,7 @@
   position: relative;
   margin: 4px 10px 0;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: var(--fe-code);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
 }
@@ -369,7 +366,7 @@
   background: linear-gradient(to bottom, transparent, var(--fe-code));
   opacity: 0;
   pointer-events: none;
-  transition: opacity 200ms ease;
+  transition: opacity var(--kit-quick) ease;
 }
 .fe-diff[data-more='true']::after {
   opacity: 1;
@@ -382,7 +379,7 @@
   padding-right: 10px;
   color: var(--fe-kept);
   font-family: var(--fe-mono);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   line-height: var(--fe-lineh);
 }
 .fe-num {
@@ -442,17 +439,17 @@
   margin: 4px 0 4px calc(var(--fe-num) + var(--fe-sign-w));
   padding: 0 10px 0 7px;
   border: 0;
-  border-radius: 8px;
-  background-color: rgba(255, 255, 255, 0.08);
+  border-radius: var(--kit-radius-pill);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0));
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.07),
     0 1px 2px rgba(0, 0, 0, 0.3);
   color: var(--fe-text);
   font: inherit;
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -465,14 +462,14 @@
   width: 14px;
   height: 14px;
   color: var(--fe-soft);
-  transition: transform 320ms var(--fe-drawer);
+  transition: transform var(--kit-change) var(--fe-drawer);
 }
 .fe-more[aria-expanded='true'] svg {
   transform: rotate(180deg);
 }
 @media (hover: hover) {
   .fe-more:hover {
-    background-color: rgba(255, 255, 255, 0.13);
+    background-color: var(--kit-key-hover);
   }
   .fe-more[aria-expanded='false']:hover svg {
     transform: translateY(1.5px);
@@ -483,27 +480,27 @@
   transform: var(--kit-press-chip);
 }
 .fe-more:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 .fe-lines {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--fe-drawer);
+  transition: grid-template-rows var(--kit-change) var(--fe-drawer);
 }
 .fe-lines[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 .fe-lines-in {
   min-height: 0;
   overflow: hidden;
   opacity: 0;
-  transition: opacity 140ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .fe-lines[data-open='true'] > .fe-lines-in {
   opacity: 1;
-  transition: opacity 320ms var(--fe-out) 70ms;
+  transition: opacity var(--kit-change) var(--fe-out) 70ms;
 }
 
 /* One key under the lines puts this file back. The room under it keeps its shadow and focus ring inside the fold. */
@@ -518,11 +515,11 @@
 .fe-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--fe-drawer);
+  transition: grid-template-rows var(--kit-change) var(--fe-drawer);
 }
 .fe-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 .fe-fold-in {
   min-height: 0;
@@ -532,8 +529,8 @@
   opacity: 0;
   transform: translateY(6px);
   transition:
-    opacity 140ms ease,
-    transform 140ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .fe-fold[data-open='true'] > .fe-fold-in {
   padding-bottom: 6px;
@@ -541,8 +538,8 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity 320ms var(--fe-out) 70ms,
-    transform 440ms var(--fe-out) 70ms;
+    opacity var(--kit-change) var(--fe-out) 70ms,
+    transform var(--kit-arrive) var(--fe-out) 70ms;
 }
 
 /* One line under the list, with Redo at its end. A hairline sets it apart from the files. */
@@ -559,8 +556,8 @@
   min-width: 0;
   overflow: hidden;
   color: var(--fe-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
   text-overflow: ellipsis;
   white-space: nowrap;
   outline: none;
@@ -571,7 +568,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  animation: fe-swap 320ms var(--fe-out) backwards;
+  animation: fe-swap var(--kit-change) var(--fe-out) backwards;
 }
 .fe-title > .fe-swap {
   display: inline;

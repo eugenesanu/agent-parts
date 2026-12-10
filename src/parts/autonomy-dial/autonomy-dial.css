@@ -1,10 +1,10 @@
 .au {
-  --ad-surface: #1b1b1b;
-  --ad-text: #f2f2f2;
-  --ad-soft: rgba(214, 214, 214, 0.62);
-  --ad-faint: rgba(255, 255, 255, 0.5);
-  --ad-hair: rgba(255, 255, 255, 0.07);
-  --ad-amber: #f5b544;
+  --ad-surface: var(--kit-surface);
+  --ad-text: var(--kit-text);
+  --ad-soft: var(--kit-soft);
+  --ad-faint: var(--kit-faint);
+  --ad-hair: var(--kit-hair);
+  --ad-amber: var(--kit-amber);
   --ad-ease: var(--kit-quint);
   --ad-move: 640ms;
   --ad-move-ease: var(--ad-ease);
@@ -15,14 +15,11 @@
   width: 100%;
   max-width: 420px;
   padding: 20px 20px 10px;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: var(--ad-surface);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--kit-shadow-card);
   color: var(--ad-text);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   text-align: left;
   animation: au-rise 460ms var(--ad-ease) both;
 }
@@ -40,15 +37,15 @@
   gap: 12px;
 }
 .au-title {
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 24px;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-title);
 }
 .au-head-note {
   color: var(--ad-soft);
-  font-size: 13px;
-  line-height: 24px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-title);
 }
 
 .au-stage {
@@ -75,7 +72,7 @@
   cursor: grabbing;
 }
 .au-dial:focus-visible .au-knob {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 
@@ -212,7 +209,7 @@
 }
 .au-cap {
   color: var(--ad-soft);
-  font-size: 11px;
+  font-size: var(--kit-type-tiny);
   font-weight: 500;
   line-height: 14px;
 }
@@ -251,13 +248,13 @@
   margin: 0;
   padding: 4px 6px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background: none;
   color: var(--ad-soft);
   font: inherit;
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   font-weight: 500;
-  line-height: 16px;
+  line-height: var(--kit-line-tiny);
   white-space: nowrap;
   cursor: pointer;
   transition:
@@ -287,7 +284,7 @@
 }
 @media (hover: hover) {
   .au-stop:hover {
-    background: rgba(255, 255, 255, 0.06);
+    background: var(--kit-tint);
     color: var(--ad-text);
   }
 }
@@ -319,14 +316,14 @@
   cursor: grabbing;
 }
 .au-rail:focus-visible .au-wheel {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 /* The groove is cut into the card: dark, with the light catching its lower lip. */
 .au-groove {
   position: absolute;
   inset: 8px 0;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: #141414;
   box-shadow:
     inset 0 2px 5px rgba(0, 0, 0, 0.7),
@@ -440,7 +437,7 @@
 }
 .au-wheel .au-num {
   height: 22px;
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   font-weight: 600;
   letter-spacing: 0;
   line-height: 22px;
@@ -518,7 +515,7 @@
   max-width: 320px;
   margin: 0;
   color: var(--ad-soft);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   line-height: 21px;
   text-align: center;
   text-wrap: balance;
@@ -568,7 +565,7 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--kit-chip);
   color: var(--ad-soft);
 }
 .au-disc svg {
@@ -581,7 +578,7 @@
   min-width: 0;
   overflow: hidden;
   font-weight: 500;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -597,10 +594,10 @@
 }
 .au-yours {
   color: var(--ad-faint);
-  font-size: 12px;
-  line-height: 20px;
+  font-size: var(--kit-type-small);
+  line-height: var(--kit-line-row);
   white-space: nowrap;
-  animation: au-tick 320ms var(--ad-ease) both;
+  animation: au-tick var(--kit-change) var(--ad-ease) both;
 }
 /* The words at the end of a row are a button: one action can be set by hand. */
 .au-mode {
@@ -610,25 +607,25 @@
   margin: 0 -6px 0 0;
   padding: 4px 6px 4px 8px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background: none;
   color: inherit;
   font: inherit;
-  font-size: 13px;
-  line-height: 20px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-row);
   cursor: pointer;
   transition: background-color var(--kit-hover) ease;
 }
 .au-mode[aria-expanded='true'] {
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--kit-chip);
 }
 @media (hover: hover) {
   .au-mode:hover {
-    background: rgba(255, 255, 255, 0.07);
+    background: var(--kit-chip);
   }
 }
 .au-mode:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 1px;
 }
 .au-mode-words {
@@ -683,14 +680,11 @@
   z-index: 5;
   width: 236px;
   padding: 4px;
-  border-radius: 12px;
-  background: #212121;
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05),
-    0 28px 56px -20px rgba(0, 0, 0, 0.85);
+  border-radius: var(--kit-radius-key);
+  background: var(--kit-raised);
+  box-shadow: var(--kit-shadow-raised);
   transform-origin: right top;
-  animation: au-menu-show 150ms var(--kit-select) both;
+  animation: au-menu-show var(--kit-hover) var(--kit-select) both;
 }
 .au-menu[data-up='true'] {
   top: auto;
@@ -699,7 +693,7 @@
 }
 .au-menu[data-open='false'] {
   pointer-events: none;
-  animation: au-menu-hide 150ms ease-in forwards;
+  animation: au-menu-hide var(--kit-hover) ease-in forwards;
 }
 .au-options {
   display: flex;
@@ -711,10 +705,10 @@
   align-items: center;
   gap: 12px;
   padding: 8px 12px;
-  border-radius: 8px;
-  font-size: 13.5px;
+  border-radius: var(--kit-radius-pill);
+  font-size: var(--kit-type-control);
   font-weight: 500;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
@@ -723,10 +717,10 @@
 /* The pointer, the arrow keys and the choice in force share one tint. Only the keys draw a ring. */
 .au-option[data-active='true'],
 .au-option[data-selected='true'] {
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--kit-chip);
 }
 .au-option[data-keys='true'] {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: -2px;
 }
 .au-option-icon {
@@ -750,7 +744,7 @@
 }
 .au-option-note {
   color: var(--ad-faint);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
 }
 .au-option-mark {
   display: block;
@@ -775,8 +769,8 @@
   margin-top: 4px;
   padding: 10px 12px 8px;
   color: var(--ad-soft);
-  font-size: 12.5px;
-  line-height: 18px;
+  font-size: var(--kit-type-note);
+  line-height: var(--kit-line-detail);
 }
 .au-menu-note::before {
   content: '';

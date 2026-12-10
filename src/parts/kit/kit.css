@@ -95,6 +95,54 @@
   --kit-press-icon: scale(0.95);
   --kit-press-row: scale(0.99);
   --kit-press-time: 200ms;
+
+  /*
+    Type: a size for what the words are, and the line they sit on. Lines climb in 2px steps, so a row keeps its height
+    whichever size sits in it. A line that centres words in a box of its own height (a pill, a field, a tab) keeps that
+    box's number.
+  */
+  --kit-type-tiny: 11px;
+  --kit-type-small: 12px;
+  --kit-type-note: 12.5px;
+  --kit-type-detail: 13px;
+  --kit-type-control: 13.5px;
+  --kit-type-row: 14px;
+  --kit-type-title: 15px;
+  --kit-line-tiny: 16px;
+  --kit-line-detail: 18px;
+  --kit-line-row: 20px;
+  --kit-line-read: 22px;
+  --kit-line-title: 24px;
+  /* Titles sit a touch closer. */
+  --kit-track-title: -0.01em;
+  /* Code, paths and ids; and a page that reads like print. */
+  --kit-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  --kit-serif: Charter, 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+
+  /*
+    Corners grow with what they round: a card 20, a panel over it 14, a key 12, a field or chip 10, a pill 8, a tag 6.
+    Inside a track or a list a corner is the outer one less the gap, and these steps land on one another (20 less 6 is
+    14, 14 less 6 is 8, 12 less 4 is 8). A circle is 50%, a capsule 999px, and a mark round a word keeps its own small
+    number.
+  */
+  --kit-radius-card: 20px;
+  --kit-radius-panel: 14px;
+  --kit-radius-key: 12px;
+  --kit-radius-field: 10px;
+  --kit-radius-pill: 8px;
+  --kit-radius-tag: 6px;
+
+  /*
+    Timing: four lengths by what a thing does. Fade: what goes first, words leaving before their room closes. Quick: a
+    small answer, an icon or a tick swapping, a note leaving. Change: what changes in place, new words, a colour, a
+    thumb sliding. Arrive: what arrives and the room it opens into. Words wait for their room, so the room leads. Loops,
+    and a sequence a part times on its own, keep their numbers.
+  */
+  --kit-fade: 140ms;
+  --kit-quick: 200ms;
+  --kit-change: 320ms;
+  --kit-arrive: 440ms;
+  --kit-room-wait: 80ms;
 }
 
 /* How long an icon button waits before its name shows. A row that has just shown one sets it to 0 for a moment. */
@@ -122,15 +170,15 @@
   margin: 0;
   padding: 0 12px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
   box-shadow: var(--kit-shadow-key);
   color: var(--kit-text);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   font-weight: 500;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
@@ -154,8 +202,8 @@
   height: 28px;
   padding: 0 11px;
   border-radius: 9px;
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
 }
 .kit-button:where([data-size='small']) svg {
   width: 14px;
@@ -166,7 +214,7 @@
   height: 44px;
   padding: 0 18px;
   border-radius: 13px;
-  font-size: 15px;
+  font-size: var(--kit-type-title);
 }
 .kit-button:where([data-variant='primary']) {
   background-color: var(--kit-main);
@@ -354,7 +402,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background: transparent;
   color: var(--kit-soft);
   font: inherit;
@@ -422,14 +470,14 @@
   left: 50%;
   z-index: 5;
   padding: 4px 9px;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background: var(--kit-float);
   box-shadow: var(--kit-shadow-float);
   color: var(--kit-text);
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   pointer-events: none;
   visibility: hidden;
@@ -474,8 +522,8 @@
     opacity: 1;
     transform: translate(-50%, 0);
     transition:
-      opacity 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
-      transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
+      opacity var(--kit-quick) var(--kit-quint) var(--kit-tip-wait, 400ms),
+      transform var(--kit-quick) var(--kit-quint) var(--kit-tip-wait, 400ms),
       visibility 0s var(--kit-tip-wait, 400ms);
   }
   .kit-tip:where([data-tip-side='left'], [data-tip-side='right']):where(:hover)::after {
@@ -586,23 +634,23 @@
   margin: 0;
   padding: 0 12px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--kit-radius-field);
   background-color: var(--kit-chip);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0));
   box-shadow: var(--kit-shadow-chip);
   color: var(--kit-text);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
   transition:
-    background-color 200ms ease-out,
-    box-shadow 200ms ease-out,
-    color 200ms ease-out,
+    background-color var(--kit-quick) ease-out,
+    box-shadow var(--kit-quick) ease-out,
+    color var(--kit-quick) ease-out,
     transform var(--kit-press-time) ease-out;
 }
 .kit-chip svg {
@@ -706,22 +754,22 @@
   margin: 0;
   padding: 0 12px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
   box-shadow: var(--kit-shadow-key);
   color: var(--kit-text);
   font: inherit;
-  font-size: 13.5px;
+  font-size: var(--kit-type-control);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
   transition:
-    background-color 200ms ease-out,
-    color 200ms ease-out,
-    box-shadow 200ms ease-out,
+    background-color var(--kit-quick) ease-out,
+    color var(--kit-quick) ease-out,
+    box-shadow var(--kit-quick) ease-out,
     transform var(--kit-press-time) ease-out;
 }
 .kit-option:where([aria-pressed='true'], [aria-checked='true']) {
@@ -792,10 +840,10 @@
   box-sizing: border-box;
   height: 24px;
   padding: 0 9px;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background: var(--kit-chip);
   color: var(--kit-text);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
   line-height: 24px;
   font-variant-numeric: tabular-nums;
@@ -840,7 +888,7 @@
   box-sizing: border-box;
   padding: 4px;
   gap: 4px;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: rgba(0, 0, 0, 0.18);
   box-shadow: var(--kit-shadow-track);
 }
@@ -851,7 +899,7 @@
   bottom: 4px;
   left: 4px;
   width: calc((100% - 8px - (var(--kit-count, 2) - 1) * 4px) / var(--kit-count, 2));
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background: linear-gradient(180deg, #343434, #2d2d2d);
   box-shadow: var(--kit-shadow-thumb);
   transform: translateX(calc(var(--kit-at, 0) * (100% + 4px)));
@@ -864,12 +912,12 @@
   margin: 0;
   padding: 0 9px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background: none;
   color: var(--kit-soft);
   font: inherit;
   overflow: hidden;
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -918,7 +966,7 @@
   padding: 4px;
   gap: 4px;
   overflow-x: auto;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: rgba(0, 0, 0, 0.18);
   box-shadow: var(--kit-shadow-track);
   scrollbar-width: none;
@@ -928,7 +976,7 @@
 }
 .kit-tabs-thumb,
 .kit-tabs:where(:not([data-ready='true'])) > :where([aria-selected='true']) {
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background: linear-gradient(180deg, #343434, #2d2d2d);
   box-shadow: var(--kit-shadow-thumb);
 }
@@ -955,11 +1003,11 @@
   margin: 0;
   padding: 0 12px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background: none;
   color: var(--kit-soft);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
@@ -992,7 +1040,7 @@
   outline-offset: -2px;
 }
 .kit-tab-panel:where(:focus-visible) {
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   outline: 2px solid var(--kit-focus);
   outline-offset: 4px;
 }
@@ -1020,23 +1068,23 @@
 .kit-label {
   overflow: hidden;
   color: var(--kit-soft);
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .kit-optional {
   flex-shrink: 0;
   color: var(--kit-faint);
-  font-size: 12px;
-  line-height: 18px;
+  font-size: var(--kit-type-small);
+  line-height: var(--kit-line-detail);
 }
 .kit-hint {
   margin: 0;
   color: var(--kit-soft);
-  font-size: 12.5px;
-  line-height: 18px;
+  font-size: var(--kit-type-note);
+  line-height: var(--kit-line-detail);
 }
 .kit-hint:where([data-position='above']) {
   margin-top: -2px;
@@ -1054,7 +1102,7 @@
   align-items: center;
   box-sizing: border-box;
   height: 36px;
-  border-radius: 10px;
+  border-radius: var(--kit-radius-field);
   background: rgba(0, 0, 0, 0.24);
 }
 .kit-field::before {
@@ -1064,7 +1112,7 @@
   border: 1px solid var(--kit-edge);
   border-radius: inherit;
   pointer-events: none;
-  transition: border-color 200ms ease;
+  transition: border-color var(--kit-quick) ease;
 }
 @media (hover: hover) {
   .kit-field:where(:hover)::before {
@@ -1095,7 +1143,7 @@
   background: transparent;
   color: var(--kit-text);
   font: inherit;
-  font-size: 13.5px;
+  font-size: var(--kit-type-control);
   line-height: 34px;
   text-overflow: ellipsis;
 }
@@ -1107,7 +1155,7 @@
   flex-shrink: 0;
   padding-left: 11px;
   color: var(--kit-soft);
-  font-size: 13.5px;
+  font-size: var(--kit-type-control);
 }
 .kit-field-prefix + input {
   padding-left: 4px;
@@ -1183,9 +1231,9 @@
 }
 .kit-clear-key {
   transition:
-    opacity 200ms var(--kit-select),
-    transform 200ms var(--kit-select),
-    filter 200ms var(--kit-select),
+    opacity var(--kit-quick) var(--kit-select),
+    transform var(--kit-quick) var(--kit-select),
+    filter var(--kit-quick) var(--kit-select),
     background-color var(--kit-hover) ease,
     color var(--kit-hover) ease;
 }
@@ -1279,13 +1327,13 @@
 }
 .kit-control-label {
   color: var(--kit-text);
-  font-size: 13.5px;
-  line-height: 20px;
+  font-size: var(--kit-type-control);
+  line-height: var(--kit-line-row);
 }
 .kit-control-sub {
   color: var(--kit-soft);
-  font-size: 12.5px;
-  line-height: 18px;
+  font-size: var(--kit-type-note);
+  line-height: var(--kit-line-detail);
 }
 .kit-control-row:where([data-disabled='true']) .kit-control-words {
   opacity: 0.45;
@@ -1293,8 +1341,8 @@
 .kit-control-error {
   margin: 6px 0 0;
   color: var(--kit-amber);
-  font-size: 12.5px;
-  line-height: 18px;
+  font-size: var(--kit-type-note);
+  line-height: var(--kit-line-detail);
 }
 /* Under a row with the control at its start, the error lines up with the words. */
 .kit-control-error:where([data-indent='true']) {
@@ -1309,9 +1357,9 @@
   margin-bottom: 10px;
   padding: 0;
   color: var(--kit-soft);
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
 }
 .kit-control-list {
   display: grid;
@@ -1339,8 +1387,8 @@
     inset 0 0 0 1px var(--kit-edge);
   color: var(--kit-on-main);
   transition:
-    background-color 150ms var(--kit-quint),
-    box-shadow 150ms var(--kit-quint);
+    background-color var(--kit-hover) var(--kit-quint),
+    box-shadow var(--kit-hover) var(--kit-quint);
 }
 .kit-check svg {
   grid-area: 1 / 1;
@@ -1363,7 +1411,7 @@
 .kit-check-dash {
   stroke-dasharray: var(--kit-check-len);
   stroke-dashoffset: var(--kit-check-len);
-  transition: stroke-dashoffset 150ms var(--kit-quint);
+  transition: stroke-dashoffset var(--kit-hover) var(--kit-quint);
 }
 .kit-check-tick {
   --kit-check-len: 24;
@@ -1445,8 +1493,8 @@
     inset 0 1px 1px rgba(0, 0, 0, 0.35),
     inset 0 0 0 1px var(--kit-edge);
   transition:
-    background-color 150ms var(--kit-quint),
-    box-shadow 150ms var(--kit-quint);
+    background-color var(--kit-hover) var(--kit-quint),
+    box-shadow var(--kit-hover) var(--kit-quint);
 }
 .kit-radio-dot,
 .kit-radio-preview {
@@ -1460,7 +1508,7 @@
   opacity: 0;
   transform: scale(0);
   transition:
-    opacity 150ms var(--kit-quint),
+    opacity var(--kit-hover) var(--kit-quint),
     transform 350ms var(--kit-spring);
 }
 .kit-radio-preview {
@@ -1530,14 +1578,14 @@
   box-sizing: border-box;
   width: 34px;
   height: 20px;
-  border-radius: 10px;
+  border-radius: var(--kit-radius-field);
   background: rgba(0, 0, 0, 0.24);
   box-shadow:
     inset 0 1px 1px rgba(0, 0, 0, 0.4),
     inset 0 0 0 1px var(--kit-edge);
   transition:
-    background-color 150ms var(--kit-quint),
-    box-shadow 150ms var(--kit-quint);
+    background-color var(--kit-hover) var(--kit-quint),
+    box-shadow var(--kit-hover) var(--kit-quint);
 }
 .kit-switch-knob {
   position: absolute;
@@ -1550,7 +1598,7 @@
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
   transition:
     transform 350ms var(--kit-spring),
-    background-color 150ms var(--kit-quint);
+    background-color var(--kit-hover) var(--kit-quint);
 }
 .kit-control-input:checked + .kit-switch {
   background: color-mix(in srgb, var(--kit-green) 28%, transparent);
@@ -1638,11 +1686,11 @@
   min-width: 200px;
   max-width: min(320px, calc(100vw - 32px));
   padding: 6px;
-  border-radius: 14px;
+  border-radius: var(--kit-radius-panel);
   background: var(--kit-raised);
   box-shadow: var(--kit-shadow-raised);
   transform-origin: left top;
-  animation: kit-float-in 150ms var(--kit-select) both;
+  animation: kit-float-in var(--kit-hover) var(--kit-select) both;
 }
 .kit-menu-list:where([data-align='end']) {
   transform-origin: right top;
@@ -1671,9 +1719,9 @@
   background: none;
   color: var(--kit-text);
   font: inherit;
-  font-size: 13.5px;
+  font-size: var(--kit-type-control);
   font-weight: 500;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   text-align: left;
   white-space: nowrap;
   cursor: pointer;
@@ -1690,7 +1738,7 @@
   margin-left: auto;
   padding-left: 16px;
   color: var(--kit-faint);
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   font-weight: 400;
 }
 .kit-menu-item:where([data-tone='danger']),
@@ -1703,14 +1751,14 @@
 }
 @media (hover: hover) {
   .kit-menu-item:where(:not([aria-disabled='true']):hover) {
-    background-color: rgba(255, 255, 255, 0.07);
+    background-color: var(--kit-chip);
   }
 }
 .kit-menu-item:where(:focus) {
   outline: none;
 }
 .kit-menu-item:where(:focus-visible) {
-  background-color: rgba(255, 255, 255, 0.07);
+  background-color: var(--kit-chip);
   outline: 2px solid var(--kit-focus);
   outline-offset: -2px;
 }
@@ -1757,15 +1805,15 @@
   border: 0;
   overflow: auto;
   padding: 14px 16px;
-  border-radius: 14px;
+  border-radius: var(--kit-radius-panel);
   background: var(--kit-raised);
   box-shadow: var(--kit-shadow-raised);
   color: var(--kit-soft);
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   line-height: 19px;
   text-align: left;
   transform-origin: left top;
-  animation: kit-pop-in 150ms var(--kit-select) both;
+  animation: kit-pop-in var(--kit-hover) var(--kit-select) both;
 }
 .kit-popover-panel:where([data-align='end']) {
   transform-origin: right top;
@@ -1782,9 +1830,9 @@
 .kit-popover-title {
   margin: 0 0 4px;
   color: var(--kit-text);
-  font-size: 13.5px;
+  font-size: var(--kit-type-control);
   font-weight: 600;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 @keyframes kit-pop-in {
   from {
@@ -1820,13 +1868,13 @@
   margin: 0 -8px;
   padding: 10px 8px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--kit-radius-field);
   background: none;
   color: var(--kit-text);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   font-weight: 500;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   text-align: left;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -1841,7 +1889,7 @@
 .kit-disclosure-hint {
   flex-shrink: 0;
   color: var(--kit-faint);
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   font-weight: 400;
 }
 .kit-disclosure-chevron {
@@ -1849,7 +1897,7 @@
   width: 16px;
   height: 16px;
   color: var(--kit-soft);
-  transition: transform 320ms var(--kit-quint);
+  transition: transform var(--kit-change) var(--kit-quint);
 }
 .kit-disclosure-button:where([aria-expanded='true']) .kit-disclosure-chevron {
   transform: rotate(180deg);
@@ -1870,24 +1918,24 @@
 .kit-disclosure-panel {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--kit-drawer);
+  transition: grid-template-rows var(--kit-change) var(--kit-drawer);
 }
 .kit-disclosure:where([data-open='true']) > .kit-disclosure-panel {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 .kit-disclosure-in {
   min-height: 0;
   overflow: hidden;
   color: var(--kit-soft);
-  font-size: 13.5px;
-  line-height: 20px;
+  font-size: var(--kit-type-control);
+  line-height: var(--kit-line-row);
   opacity: 0;
-  transition: opacity 140ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .kit-disclosure:where([data-open='true']) .kit-disclosure-in {
   opacity: 1;
-  transition: opacity 320ms var(--kit-quint) 80ms;
+  transition: opacity var(--kit-change) var(--kit-quint) 80ms;
 }
 .kit-disclosure-body {
   padding: 0 0 14px;
@@ -1924,8 +1972,8 @@
   align-items: center;
   gap: inherit;
   transition:
-    opacity 200ms var(--kit-drawer),
-    filter 200ms var(--kit-drawer);
+    opacity var(--kit-quick) var(--kit-drawer),
+    filter var(--kit-quick) var(--kit-drawer);
 }
 .kit-copy-face svg,
 .kit-copy-icon > svg {
@@ -2063,14 +2111,14 @@
   flex-shrink: 0;
   height: 12px;
   overflow: hidden;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.08);
+  border-radius: var(--kit-radius-tag);
+  background: var(--kit-key);
 }
 .kit-skeleton:where([data-shape='circle']) {
   border-radius: 50%;
 }
 .kit-skeleton:where([data-shape='block']) {
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
 }
 .kit-skeleton::before {
   content: '';
@@ -2252,8 +2300,8 @@
   border: 0;
   background: transparent;
   color: var(--kit-text);
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--kit-type-row);
+  line-height: var(--kit-line-row);
   text-align: left;
 }
 .kit-dialog:where([open]) {
@@ -2265,10 +2313,10 @@
 }
 .kit-dialog::backdrop {
   background: rgba(0, 0, 0, 0.7);
-  animation: kit-dialog-dim-in 150ms var(--kit-select);
+  animation: kit-dialog-dim-in var(--kit-hover) var(--kit-select);
 }
 .kit-dialog:where([data-state='closed'])::backdrop {
-  animation: kit-dialog-dim-out 150ms var(--kit-exit) forwards;
+  animation: kit-dialog-dim-out var(--kit-hover) var(--kit-exit) forwards;
 }
 /* Over another window the page is dim already: the window behind dims instead. */
 .kit-dialog:where([data-nested='true'])::backdrop {
@@ -2290,7 +2338,7 @@ html:has(.kit-dialog[open])[data-kit-gutter] {
   max-width: 420px;
   max-height: 100%;
   overflow: clip;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: var(--kit-surface);
   box-shadow: var(--kit-shadow-raised);
   outline: none;
@@ -2299,10 +2347,10 @@ html:has(.kit-dialog[open])[data-kit-gutter] {
   transition:
     translate 400ms var(--kit-drawer),
     scale 400ms var(--kit-drawer);
-  animation: kit-dialog-in 150ms var(--kit-select);
+  animation: kit-dialog-in var(--kit-hover) var(--kit-select);
 }
 .kit-dialog:where([data-state='closed']) .kit-dialog-box {
-  animation: kit-dialog-out 150ms var(--kit-exit) forwards;
+  animation: kit-dialog-out var(--kit-hover) var(--kit-exit) forwards;
 }
 /* The dim a window takes while another stands in front of it. */
 .kit-dialog-box::after {
@@ -2353,14 +2401,14 @@ html:has(.kit-dialog[open])[data-kit-gutter] {
   margin: 0;
   font-size: 16px;
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 24px;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-title);
 }
 .kit-dialog-text {
   margin: 4px 0 0;
   color: var(--kit-soft);
-  font-size: 13.5px;
-  line-height: 20px;
+  font-size: var(--kit-type-control);
+  line-height: var(--kit-line-row);
 }
 /* A little room at its foot, so the ring of a last control is not cut off where it scrolls. */
 .kit-dialog-body {
@@ -2431,7 +2479,7 @@ html:has(.kit-dialog[open])[data-kit-gutter] {
     max-width: none;
     max-height: calc(100% - 24px);
     padding-bottom: env(safe-area-inset-bottom);
-    border-radius: 20px 20px 0 0;
+    border-radius: var(--kit-radius-card) var(--kit-radius-card) 0 0;
     animation: kit-sheet-in 400ms var(--kit-drawer);
   }
   .kit-dialog:where([data-kind='dialog'][data-state='closed']) .kit-dialog-box {
@@ -2579,15 +2627,15 @@ html:has(.kit-dialog[open])[data-kit-gutter] {
   transform: translateY(calc(var(--kit-toast-y, 0px) + var(--kit-swipe, 0px) + 12px))
     scale(calc(var(--kit-toast-scale, 1) * 0.96));
   transition:
-    transform 200ms var(--kit-exit),
-    opacity 200ms var(--kit-exit);
+    transform var(--kit-quick) var(--kit-exit),
+    opacity var(--kit-quick) var(--kit-exit);
 }
 .kit-toast-content {
   display: flex;
   align-items: flex-start;
   gap: 10px;
   padding: 12px 12px 12px 14px;
-  transition: opacity 200ms ease;
+  transition: opacity var(--kit-quick) ease;
 }
 /* Behind the front note in a closed pile, only the edge of a note shows. */
 .kit-toast:where([data-behind='true']) .kit-toast-content {
@@ -2621,15 +2669,15 @@ html:has(.kit-dialog[open])[data-kit-gutter] {
 }
 .kit-toast-title {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   font-weight: 500;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 .kit-toast-detail {
   margin: 2px 0 0;
   color: var(--kit-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
 }
 .kit-toast-keys {
   display: flex;
@@ -2649,7 +2697,7 @@ html:has(.kit-dialog[open])[data-kit-gutter] {
 }
 .kit-toast-shade:where([data-state='closed']) {
   pointer-events: none;
-  animation: kit-dialog-dim-out 200ms var(--kit-exit) forwards;
+  animation: kit-dialog-dim-out var(--kit-quick) var(--kit-exit) forwards;
 }
 @media (max-width: 639px) {
   .kit-toaster {
@@ -2698,11 +2746,11 @@ html:has(.kit-dialog[open])[data-kit-gutter] {
   box-sizing: border-box;
   min-height: 44px;
   padding: 4px 8px 4px 4px;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background-color: transparent;
   transition:
     scale 300ms var(--kit-spring),
-    background-color 150ms ease;
+    background-color var(--kit-hover) ease;
 }
 /* The hairline between rows, under the words, not under the grip. */
 .kit-sort-row + .kit-sort-row::before {
@@ -2713,7 +2761,7 @@ html:has(.kit-dialog[open])[data-kit-gutter] {
   left: 40px;
   height: 1px;
   background: var(--kit-hair);
-  transition: opacity 150ms ease;
+  transition: opacity var(--kit-hover) ease;
 }
 /* The shadow is a layer of its own that fades, so the lift never repaints a moving shadow. */
 .kit-sort-row::after {
@@ -2735,7 +2783,7 @@ html:has(.kit-dialog[open])[data-kit-gutter] {
   scale: 1.02;
   transition:
     scale 250ms var(--kit-spring),
-    background-color 150ms ease;
+    background-color var(--kit-hover) ease;
 }
 .kit-sort-row:where([data-lifted])::after {
   opacity: 1;
@@ -2768,14 +2816,14 @@ html:has(.kit-dialog[open])[data-kit-gutter] {
   top: 0;
   right: 0;
   left: 0;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: rgba(0, 0, 0, 0.24);
   box-shadow: var(--kit-shadow-track);
   opacity: 0;
   pointer-events: none;
   transition:
     transform 250ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 150ms ease;
+    opacity var(--kit-hover) ease;
 }
 .kit-sort-slot:where([data-shown='true']) {
   opacity: 1;
@@ -2821,13 +2869,13 @@ html:has(.kit-dialog[open])[data-kit-gutter] {
 }
 .kit-picked:where([data-state='closed']) {
   pointer-events: none;
-  animation: kit-picked-out 200ms var(--kit-exit) forwards;
+  animation: kit-picked-out var(--kit-quick) var(--kit-exit) forwards;
 }
 .kit-picked-count {
   padding-right: 4px;
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   font-weight: 500;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 .kit-picked-keys {
   display: flex;
@@ -2866,11 +2914,11 @@ html:has(.kit-dialog[open])[data-kit-gutter] {
   width: 100%;
   max-width: 420px;
   padding: 20px;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: var(--kit-surface);
   box-shadow: var(--kit-shadow-card);
   color: var(--kit-text);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   text-align: left;
   container-type: inline-size;
 }

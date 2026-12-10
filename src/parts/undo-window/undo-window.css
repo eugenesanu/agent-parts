@@ -9,7 +9,7 @@
   background: var(--kit-surface);
   box-shadow: var(--kit-shadow-card);
   color: var(--kit-text);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   text-align: left;
   animation: uw-rise 460ms var(--kit-quint) both;
 }
@@ -55,7 +55,7 @@
   place-items: center;
 }
 .uw-num {
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   font-weight: 600;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -67,7 +67,7 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--kit-key);
   color: var(--kit-soft);
   animation: uw-fade 300ms ease both;
 }
@@ -96,15 +96,15 @@
 .uw-title {
   overflow: hidden;
   font-weight: 500;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .uw-detail {
   overflow: hidden;
   color: var(--kit-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -112,7 +112,7 @@
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
-  animation: uw-tick 320ms var(--kit-quint) both;
+  animation: uw-tick var(--kit-change) var(--kit-quint) both;
 }
 
 /* The button's column closes when the window runs out, so the words take the room. */
@@ -121,9 +121,9 @@
   flex-shrink: 0;
   grid-template-columns: 1fr;
   transition:
-    grid-template-columns 440ms var(--kit-quint),
+    grid-template-columns var(--kit-arrive) var(--kit-quint),
     opacity 220ms ease,
-    margin 440ms var(--kit-quint);
+    margin var(--kit-arrive) var(--kit-quint);
 }
 .uw-act[data-gone='true'] {
   grid-template-columns: 0fr;
@@ -149,8 +149,8 @@
 .uw-note {
   flex-shrink: 0;
   padding-right: 4px;
-  color: rgba(255, 255, 255, 0.5);
-  font-size: 12.5px;
+  color: var(--kit-faint);
+  font-size: var(--kit-type-note);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   animation: uw-fade 360ms ease 320ms both;
@@ -165,10 +165,10 @@
   color: rgba(242, 242, 242, 0.74);
 }
 .uw[data-quiet='true'] .uw-disc-kept {
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--kit-tint);
 }
 .uw[data-quiet='true'] .uw-check {
-  stroke: rgba(255, 255, 255, 0.5);
+  stroke: var(--kit-faint);
 }
 
 @keyframes uw-rise {

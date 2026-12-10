@@ -1,17 +1,17 @@
 .rr {
-  --rr-surface: #1b1b1b;
-  --rr-text: #f2f2f2;
-  --rr-soft: rgba(214, 214, 214, 0.62);
+  --rr-surface: var(--kit-surface);
+  --rr-text: var(--kit-text);
+  --rr-soft: var(--kit-soft);
   /* The quietest text. Still 4.5 to 1 against the card. */
-  --rr-faint: rgba(255, 255, 255, 0.5);
+  --rr-faint: var(--kit-faint);
   /* The one accent: a value to check before it is used. */
-  --rr-amber: #f5b544;
+  --rr-amber: var(--kit-amber);
   /* Amber dark enough to stand at 3 to 1 on the receipt's paper. */
   --rr-amber-ink: #a8680f;
   /* Ink for what the part draws on the paper itself. */
   --rr-ink: rgba(22, 22, 22, 0.78);
-  --rr-green: #6ee7a0;
-  --rr-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  --rr-green: var(--kit-green);
+  --rr-mono: var(--kit-mono);
   /* What arrives or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
   --rr-out: var(--kit-quint);
   --rr-drawer: var(--kit-drawer);
@@ -20,14 +20,11 @@
   container-type: inline-size;
   width: 100%;
   max-width: 820px;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: var(--rr-surface);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--kit-shadow-card);
   color: var(--rr-text);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   text-align: left;
   animation: rr-in 460ms var(--rr-out) backwards;
 }
@@ -45,15 +42,15 @@
   min-width: 0;
 }
 .rr-title {
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 24px;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-title);
 }
 .rr-sub {
   margin-top: 1px;
   color: var(--rr-soft);
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 .rr-pill {
   flex-shrink: 0;
@@ -61,13 +58,13 @@
   height: 24px;
   padding: 0 9px;
   overflow: hidden;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.07);
-  font-size: 12px;
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-chip);
+  font-size: var(--kit-type-small);
   font-weight: 500;
   line-height: 24px;
   white-space: nowrap;
-  animation: rr-in 320ms var(--rr-out) backwards;
+  animation: rr-in var(--kit-change) var(--rr-out) backwards;
 }
 .rr-pill .rr-pill-file {
   display: inline-flex;
@@ -96,7 +93,7 @@
   background-clip: text;
   color: transparent;
   animation:
-    rr-in 320ms var(--rr-out) backwards,
+    rr-in var(--kit-change) var(--rr-out) backwards,
     rr-shimmer 2200ms linear infinite;
 }
 
@@ -115,7 +112,7 @@
   position: relative;
   min-height: 468px;
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: var(--kit-radius-panel);
   background: radial-gradient(120% 70% at 50% 0%, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0) 70%), #121212;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
   animation: rr-in 460ms var(--rr-out) 80ms backwards;
@@ -138,11 +135,11 @@
   justify-content: center;
   padding: 24px;
   border: 1.5px dashed rgba(255, 255, 255, 0.2);
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   text-align: center;
   transition:
-    border-color 200ms ease,
-    background-color 200ms ease;
+    border-color var(--kit-quick) ease,
+    background-color var(--kit-quick) ease;
 }
 .rr-drop[data-over='true'] {
   border-color: rgba(255, 255, 255, 0.62);
@@ -153,10 +150,10 @@
   width: 34px;
   height: 34px;
   margin-bottom: 14px;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--kit-faint);
   transition:
-    color 200ms ease,
-    transform 320ms var(--rr-out);
+    color var(--kit-quick) ease,
+    transform var(--kit-change) var(--rr-out);
 }
 .rr-drop[data-over='true'] .rr-drop-icon {
   color: #fff;
@@ -164,16 +161,16 @@
 }
 .rr-drop-title {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   font-weight: 600;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 .rr-drop-sub {
   max-width: 240px;
   margin: 4px 0 16px;
   color: var(--rr-soft);
-  font-size: 12.5px;
-  line-height: 18px;
+  font-size: var(--kit-type-note);
+  line-height: var(--kit-line-detail);
   text-wrap: balance;
 }
 
@@ -396,7 +393,7 @@
   left: 0;
   z-index: 4;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: #ece9e2;
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.72),
@@ -405,7 +402,7 @@
   opacity: 0;
   pointer-events: none;
   transition:
-    opacity 200ms ease,
+    opacity var(--kit-quick) ease,
     transform 380ms var(--rr-out),
     width 380ms var(--rr-out),
     height 380ms var(--rr-out);
@@ -464,9 +461,9 @@
 .rr-label {
   overflow: hidden;
   color: var(--rr-soft);
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -493,7 +490,7 @@
 }
 .rr-dot[data-kind='missing'] circle {
   fill: none;
-  stroke: rgba(255, 255, 255, 0.5);
+  stroke: var(--kit-faint);
   stroke-width: 1.5;
   /* Six even dashes round a ring 26.7 long. */
   stroke-dasharray: 2.45 2;
@@ -525,7 +522,7 @@
   transform: var(--kit-press-icon);
 }
 .rr-mark-key:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 1px;
 }
 .rr-mark-key::after {
@@ -541,16 +538,16 @@
     0 0 0 1px rgba(255, 255, 255, 0.08),
     0 6px 16px -6px rgba(0, 0, 0, 0.6);
   color: var(--rr-text);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
-  line-height: 16px;
+  line-height: var(--kit-line-tiny);
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
   transform: translateY(3px);
   transition:
-    opacity 140ms ease,
-    transform 140ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .rr-mark-key:focus-visible::after {
   opacity: 1;
@@ -558,7 +555,7 @@
 }
 @media (hover: hover) {
   .rr-mark-key:hover {
-    background-color: rgba(255, 255, 255, 0.07);
+    background-color: var(--kit-chip);
   }
   .rr-mark-key:hover::after {
     opacity: 1;
@@ -571,9 +568,9 @@
 .rr-box {
   position: relative;
   height: 36px;
-  border-radius: 10px;
+  border-radius: var(--kit-radius-field);
   background: rgba(0, 0, 0, 0.24);
-  transition: background-color 200ms ease;
+  transition: background-color var(--kit-quick) ease;
 }
 .rr-box::before {
   content: '';
@@ -582,7 +579,7 @@
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: inherit;
   pointer-events: none;
-  transition: border-color 200ms ease;
+  transition: border-color var(--kit-quick) ease;
 }
 .rr-field[data-status='check'] .rr-box::before {
   border-color: color-mix(in srgb, var(--rr-amber) 55%, transparent);
@@ -610,7 +607,7 @@
   height: 100%;
   padding: 0 11px;
   font: inherit;
-  font-size: 13.5px;
+  font-size: var(--kit-type-control);
   line-height: 34px;
 }
 .rr-input {
@@ -635,7 +632,7 @@
   margin-top: -4px;
   overflow: hidden;
   border-radius: 4px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--kit-key);
   pointer-events: none;
   transition: opacity 160ms ease;
   animation: rr-fade 240ms ease backwards;
@@ -695,11 +692,11 @@
 .rr-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--rr-drawer);
+  transition: grid-template-rows var(--kit-change) var(--rr-drawer);
 }
 .rr-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 .rr-fold-in {
   min-height: 0;
@@ -707,15 +704,15 @@
   opacity: 0;
   transform: translateY(6px);
   transition:
-    opacity 140ms ease,
-    transform 140ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .rr-fold[data-open='true'] > .rr-fold-in {
   opacity: 1;
   transform: none;
   transition:
-    opacity 320ms var(--rr-out) 70ms,
-    transform 440ms var(--rr-out) 70ms;
+    opacity var(--kit-change) var(--rr-out) 70ms,
+    transform var(--kit-arrive) var(--rr-out) 70ms;
 }
 /* The reason, then its keys under it, so a field half the row wide keeps its words in long lines. */
 .rr-why {
@@ -728,8 +725,8 @@
 .rr-why p {
   margin: 0;
   color: var(--rr-soft);
-  font-size: 12.5px;
-  line-height: 18px;
+  font-size: var(--kit-type-note);
+  line-height: var(--kit-line-detail);
 }
 .rr-field[data-status='missing'] .rr-why p {
   color: var(--rr-faint);
@@ -750,7 +747,7 @@
   height: 26px;
   padding: 0 10px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background-color: rgba(255, 255, 255, 0.09);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0));
   box-shadow:
@@ -758,7 +755,7 @@
     0 3px 8px -4px rgba(0, 0, 0, 0.4);
   color: var(--rr-text);
   font: inherit;
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
@@ -777,7 +774,7 @@
 .rr-choose {
   height: 30px;
   padding: 0 12px;
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
 }
 .rr-ok:active,
 .rr-choose:active {
@@ -786,7 +783,7 @@
 .rr-ok:focus-visible,
 .rr-choose:focus-visible,
 .rr-key:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 @media (hover: hover) {
@@ -810,8 +807,8 @@
   min-width: 0;
   margin: 0;
   color: var(--rr-faint);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
 }
 .rr-hint:focus {
   outline: none;
@@ -835,15 +832,11 @@
   padding: 0 16px;
   overflow: hidden;
   border: 0;
-  border-radius: 12px;
-  background-color: #ececec;
+  border-radius: var(--kit-radius-key);
+  background-color: var(--kit-main);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 4px 10px -6px rgba(0, 0, 0, 0.5);
-  color: #121212;
+  box-shadow: var(--kit-shadow-main);
+  color: var(--kit-on-main);
   font: inherit;
   font-weight: 500;
   white-space: nowrap;
@@ -851,7 +844,7 @@
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--kit-hover) ease,
-    opacity 200ms ease,
+    opacity var(--kit-quick) ease,
     transform 160ms var(--rr-out);
 }
 .rr-key:active {
@@ -859,7 +852,7 @@
 }
 @media (hover: hover) {
   .rr-key:hover {
-    background-color: #d2d2d2;
+    background-color: var(--kit-main-hover);
   }
 }
 /* While the agent reads, and once sent, the key is away and takes no press. It keeps its room. */
@@ -910,8 +903,8 @@
     padding-right: 20px;
   }
   .rr-hint {
-    font-size: 12px;
-    line-height: 16px;
+    font-size: var(--kit-type-small);
+    line-height: var(--kit-line-tiny);
   }
 }
 @container (max-width: 459px) {

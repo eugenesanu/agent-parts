@@ -1,13 +1,13 @@
 /* An email the agent wrote for the person to send: who gets it, its words, and nothing leaves until Send. */
 
 .ds {
-  --ds-surface: #1b1b1b;
-  --ds-text: #f2f2f2;
-  --ds-soft: rgba(214, 214, 214, 0.62);
-  --ds-faint: rgba(255, 255, 255, 0.5);
-  --ds-hair: rgba(255, 255, 255, 0.07);
-  --ds-green: #6ee7a0;
-  --ds-amber: #f5b544;
+  --ds-surface: var(--kit-surface);
+  --ds-text: var(--kit-text);
+  --ds-soft: var(--kit-soft);
+  --ds-faint: var(--kit-faint);
+  --ds-hair: var(--kit-hair);
+  --ds-green: var(--kit-green);
+  --ds-amber: var(--kit-amber);
   /* What arrives or settles: fast off the mark, then a long soft landing. */
   --ds-out: var(--kit-quint);
   /* Room that opens or closes. */
@@ -19,15 +19,12 @@
   max-width: 440px;
   padding: 20px;
   box-sizing: border-box;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: var(--ds-surface);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--kit-shadow-card);
   color: var(--ds-text);
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--kit-type-row);
+  line-height: var(--kit-line-row);
   text-align: left;
   /* The layout answers the card's own width, not the window's. */
   container-type: inline-size;
@@ -64,8 +61,8 @@
   width: 52px;
   padding-top: 9px;
   color: var(--ds-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
 }
 /* The name and the address, both always on screen: who gets the email is never one hover away. On a narrow card
    the address goes under the name, whole. */
@@ -83,8 +80,8 @@
 .ds-address {
   min-width: 0;
   color: var(--ds-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
   overflow-wrap: anywhere;
 }
 .ds-subject-text {
@@ -112,8 +109,8 @@
   font-weight: 500;
   text-overflow: ellipsis;
   transition:
-    background-color 200ms ease,
-    box-shadow 200ms ease;
+    background-color var(--kit-quick) ease,
+    box-shadow var(--kit-quick) ease;
 }
 .ds-subject:read-only {
   cursor: default;
@@ -133,16 +130,16 @@
 .ds-page {
   display: grid;
   padding: 10px 12px;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: transparent;
   box-shadow: inset 0 0 0 1px transparent;
-  font-size: 14px;
-  line-height: 22px;
+  font-size: var(--kit-type-row);
+  line-height: var(--kit-line-read);
   white-space: pre-wrap;
   overflow-wrap: break-word;
   transition:
-    background-color 200ms ease,
-    box-shadow 200ms ease;
+    background-color var(--kit-quick) ease,
+    box-shadow var(--kit-quick) ease;
 }
 .ds-page[data-edit='true'] {
   cursor: text;
@@ -184,7 +181,7 @@
 }
 /* A version the person steps to rises in, 5px, with no slide. */
 .ds-text[data-arrival='swap'] {
-  animation: ds-tick 320ms var(--ds-out) backwards;
+  animation: ds-tick var(--kit-change) var(--ds-out) backwards;
 }
 .ds-caret {
   position: relative;
@@ -208,8 +205,8 @@
 .ds-say {
   padding-top: 6px;
   color: var(--ds-amber);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
 }
 
 /* Tweaks and versions ---------------------------------------------------------------- */
@@ -227,7 +224,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  animation: ds-tick 320ms var(--ds-out) backwards;
+  animation: ds-tick var(--kit-change) var(--ds-out) backwards;
 }
 .ds-chip {
   height: 28px;
@@ -235,13 +232,13 @@
   padding: 0 10px;
   border: 0;
   border-radius: 9px;
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--kit-tint);
   /* Words on a fill read at 7:1, so a chip's grey is lighter than the labels'. */
   color: #c4c4c4;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -254,7 +251,7 @@
   transform: var(--kit-press-chip);
 }
 .ds-chip:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 
@@ -264,12 +261,12 @@
   align-items: center;
   gap: 10px;
   min-width: 0;
-  animation: ds-tick 320ms var(--ds-out) backwards;
+  animation: ds-tick var(--kit-change) var(--ds-out) backwards;
 }
 .ds-working {
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   background-image: linear-gradient(100deg, var(--ds-soft) 36%, #fff 50%, var(--ds-soft) 64%);
   background-size: 200% 100%;
@@ -290,8 +287,8 @@
 .ds-count {
   padding: 0 4px;
   color: var(--ds-soft);
-  font-size: 13px;
-  line-height: 20px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-row);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -302,7 +299,7 @@
 }
 .ds-roll-now {
   display: inline-block;
-  animation: ds-roll-in 320ms var(--ds-out) backwards;
+  animation: ds-roll-in var(--kit-change) var(--ds-out) backwards;
 }
 .ds-roll-gone {
   position: absolute;
@@ -324,7 +321,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background: transparent;
   color: var(--ds-soft);
   cursor: pointer;
@@ -346,16 +343,14 @@
   left: 50%;
   z-index: 5;
   padding: 4px 9px;
-  border-radius: 8px;
-  background: #0c0c0c;
-  box-shadow:
-    0 0 0 1px #3a3a3a,
-    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-float);
+  box-shadow: var(--kit-shadow-float);
   color: var(--ds-text);
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
@@ -372,7 +367,7 @@
 }
 /* The ring hugs a chevron, so it never runs over the count beside it. */
 .ds-icon:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 0;
 }
 .ds-icon:focus-visible::after {
@@ -406,7 +401,7 @@
   height: 2px;
   overflow: hidden;
   border-radius: 1px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--kit-key);
   opacity: 0;
   transition: opacity 300ms ease;
 }
@@ -439,7 +434,7 @@
   gap: 10px;
   height: 100%;
   min-width: 0;
-  animation: ds-tick 320ms var(--ds-out) backwards;
+  animation: ds-tick var(--kit-change) var(--ds-out) backwards;
 }
 .ds-said {
   display: flex;
@@ -458,9 +453,9 @@
 .ds-when {
   flex-shrink: 0;
   color: var(--ds-faint);
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   font-variant-numeric: tabular-nums;
-  animation: ds-fade-in 320ms ease backwards;
+  animation: ds-fade-in var(--kit-change) ease backwards;
 }
 .ds-mark {
   flex-shrink: 0;
@@ -488,14 +483,10 @@
   margin: 0;
   padding: 0 12px;
   border: 0;
-  border-radius: 12px;
-  background-color: rgba(255, 255, 255, 0.08);
+  border-radius: var(--kit-radius-key);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--kit-shadow-key);
   color: var(--ds-text);
   font: inherit;
   font-weight: 500;
@@ -517,8 +508,8 @@
   height: 28px;
   padding: 0 11px;
   border-radius: 9px;
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
 }
 .ds-key[data-size='small'] svg {
   width: 14px;
@@ -526,28 +517,20 @@
 }
 /* The one main action: a white key. While the email goes it says so, and stays white: it is not switched off. */
 .ds-key[data-main='true'] {
-  background-color: #ececec;
+  background-color: var(--kit-main);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 4px 10px -6px rgba(0, 0, 0, 0.5);
-  color: #121212;
+  box-shadow: var(--kit-shadow-main);
+  color: var(--kit-on-main);
 }
 .ds-key[aria-busy='true'] {
   cursor: default;
 }
 .ds-key:active:not([aria-busy='true']) {
   transform: var(--kit-press-key);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 1px rgba(0, 0, 0, 0.25),
-    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--kit-shadow-key-down);
 }
 .ds-key:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 /* The square of Stop is filled, the way a stop is drawn on any player. */
@@ -561,12 +544,12 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  animation: ds-tick 320ms var(--ds-out) backwards;
+  animation: ds-tick var(--kit-change) var(--ds-out) backwards;
 }
 /* View opens the email under the line: the chevron points down, and flips once it is open. */
 .ds-chevron {
   margin-right: -2px;
-  transition: transform 320ms var(--ds-out);
+  transition: transform var(--kit-change) var(--ds-out);
 }
 .ds-key[aria-expanded='true'] .ds-chevron {
   transform: rotate(180deg);
@@ -583,8 +566,8 @@
   align-items: center;
   gap: 6px;
   transition:
-    opacity 200ms var(--ds-drawer),
-    filter 200ms var(--ds-drawer);
+    opacity var(--kit-quick) var(--ds-drawer),
+    filter var(--kit-quick) var(--ds-drawer);
 }
 .ds-face svg {
   transition:
@@ -623,11 +606,11 @@
 .ds-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--ds-drawer);
+  transition: grid-template-rows var(--kit-change) var(--ds-drawer);
 }
 .ds-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 /* Leaving, the words fade in 140ms while the room closes in 320ms, so they are gone before it is.
    The 6px of room at the sides keeps a key's focus ring and shadow inside the clip. */
@@ -639,15 +622,15 @@
   opacity: 0;
   transform: translateY(6px);
   transition:
-    opacity 140ms ease,
-    transform 140ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .ds-fold[data-open='true'] > .ds-fold-in {
   opacity: 1;
   transform: none;
   transition:
-    opacity 320ms var(--ds-out) 70ms,
-    transform 440ms var(--ds-out) 70ms;
+    opacity var(--kit-change) var(--ds-out) 70ms,
+    transform var(--kit-arrive) var(--ds-out) 70ms;
 }
 /* The words' box hangs 12px past the column: a fold that holds it keeps that room inside its clip too. */
 .ds-fold-in[data-wide='true'] {
@@ -675,13 +658,13 @@
     color: var(--ds-text);
   }
   .ds-key:hover {
-    background-color: rgba(255, 255, 255, 0.13);
+    background-color: var(--kit-key-hover);
   }
   .ds-key[data-main='true']:hover {
-    background-color: #d2d2d2;
+    background-color: var(--kit-main-hover);
   }
   .ds-key[data-main='true'][aria-busy='true']:hover {
-    background-color: #ececec;
+    background-color: var(--kit-main);
   }
 }
 /* While typing, the box keeps its bright edge under the pointer too. */
@@ -692,15 +675,15 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .ds-icon:not([aria-disabled='true']):hover {
-    background-color: rgba(255, 255, 255, 0.07);
+    background-color: var(--kit-chip);
     color: var(--ds-text);
   }
   .ds-icon:hover::after {
     opacity: 1;
     transform: translate(var(--ds-tip-x, -50%), 0);
     transition:
-      opacity 200ms var(--ds-out) var(--kit-tip-wait, 400ms),
-      transform 200ms var(--ds-out) var(--kit-tip-wait, 400ms);
+      opacity var(--kit-quick) var(--ds-out) var(--kit-tip-wait, 400ms),
+      transform var(--kit-quick) var(--ds-out) var(--kit-tip-wait, 400ms);
   }
   /* Once one name in this row has shown, the next shows at once, until the pointer has been away for 300ms. */
   .ds-tools:hover {

@@ -2,10 +2,10 @@
    Needs kit.css loaded once in the app for the --kit-* variables. */
 
 .mn {
-  --mn-text: #f2f2f2;
-  --mn-soft: rgba(214, 214, 214, 0.62);
-  --mn-faint: rgba(255, 255, 255, 0.5);
-  --mn-amber: #f5b544;
+  --mn-text: var(--kit-text);
+  --mn-soft: var(--kit-soft);
+  --mn-faint: var(--kit-faint);
+  --mn-amber: var(--kit-amber);
   /* The label on the open notice's 7% tint: 8.4 to 1, as words on a small fill need. */
   --mn-lit: rgba(255, 255, 255, 0.7);
   /* What arrives or settles: fast off the mark, then a long soft landing. */
@@ -18,8 +18,8 @@
   position: relative;
   width: 100%;
   color: var(--mn-text);
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--kit-type-row);
+  line-height: var(--kit-line-row);
   text-align: left;
 }
 
@@ -28,11 +28,11 @@
 .mn-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--mn-drawer);
+  transition: grid-template-rows var(--kit-change) var(--mn-drawer);
 }
 .mn-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 /* Leaving, the words fade in 140ms while the room closes in 320ms, so they are gone before it is.
    The 12px at the sides keeps the notice's hover and focus ring, which reach past the words, inside the clip. */
@@ -42,15 +42,15 @@
   padding: 14px 12px 4px;
   overflow: hidden;
   opacity: 0;
-  transition: opacity 140ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .mn-fold[data-open='true'] > .mn-fold-in {
   opacity: 1;
-  transition: opacity 320ms var(--mn-out) 70ms;
+  transition: opacity var(--kit-change) var(--mn-out) 70ms;
 }
 /* Settling in under the answer: the room opens, then the line rises into it. */
 .mn-fold[data-arrive='true'] {
-  animation: mn-open 440ms var(--mn-drawer) backwards;
+  animation: mn-open var(--kit-arrive) var(--mn-drawer) backwards;
 }
 .mn-fold[data-arrive='true'] > .mn-fold-in > .mn-row {
   animation: mn-rise 420ms var(--mn-out) 90ms backwards;
@@ -98,14 +98,14 @@
     transform 160ms var(--mn-out);
 }
 .mn-notice[aria-expanded='true'] {
-  background-color: rgba(255, 255, 255, 0.07);
+  background-color: var(--kit-chip);
 }
 .mn-notice:active {
   transform: var(--kit-press-chip);
 }
 .mn-notice:focus-visible,
 .mn-undo:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 
@@ -127,7 +127,7 @@
 /* Words: what happened, then the fact. Each part wraps whole onto the next line before it breaks. */
 .mn-words {
   min-width: 0;
-  animation: mn-tick 320ms var(--mn-out) backwards;
+  animation: mn-tick var(--kit-change) var(--mn-out) backwards;
 }
 .mn-label {
   display: inline-block;
@@ -177,22 +177,18 @@
   padding: 0 11px 0 9px;
   border: 0;
   border-radius: 9px;
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--kit-shadow-key);
   color: var(--mn-text);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  animation: mn-tick 320ms var(--mn-out) 40ms backwards;
+  animation: mn-tick var(--kit-change) var(--mn-out) 40ms backwards;
   transition:
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
@@ -204,11 +200,7 @@
 }
 .mn-undo:active {
   transform: var(--kit-press-key);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 1px rgba(0, 0, 0, 0.25),
-    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--kit-shadow-key-down);
 }
 
 /* The time left to undo: a 2px line under the row that drains from the right, by transform only. */
@@ -220,8 +212,8 @@
   height: 2px;
   overflow: hidden;
   border-radius: 1px;
-  background: rgba(255, 255, 255, 0.07);
-  animation: mn-fade 320ms var(--mn-out) backwards;
+  background: var(--kit-chip);
+  animation: mn-fade var(--kit-change) var(--mn-out) backwards;
 }
 .mn-left-fill {
   display: block;
@@ -246,17 +238,15 @@
   width: min(264px, calc(100% + 16px));
   padding: 6px;
   box-sizing: border-box;
-  border-radius: 14px;
-  background: #0c0c0c;
-  box-shadow:
-    0 0 0 1px #3a3a3a,
-    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  border-radius: var(--kit-radius-panel);
+  background: var(--kit-float);
+  box-shadow: var(--kit-shadow-float);
   transform-origin: left top;
-  animation: mn-show 150ms var(--kit-select) both;
+  animation: mn-show var(--kit-hover) var(--kit-select) both;
 }
 .mn-card[data-open='false'] {
   pointer-events: none;
-  animation: mn-hide 150ms ease-in forwards;
+  animation: mn-hide var(--kit-hover) ease-in forwards;
 }
 
 /* The fact, and the field it turns into. The words never move: the box is drawn round them where they stand, and a
@@ -264,9 +254,9 @@
 .mn-box {
   position: relative;
   display: grid;
-  border-radius: 10px;
+  border-radius: var(--kit-radius-field);
   background-color: transparent;
-  transition: background-color 200ms ease;
+  transition: background-color var(--kit-quick) ease;
 }
 .mn-box::before {
   content: '';
@@ -275,7 +265,7 @@
   border: 1px solid transparent;
   border-radius: inherit;
   pointer-events: none;
-  transition: border-color 200ms ease;
+  transition: border-color var(--kit-quick) ease;
 }
 .mn-box[data-editing='true'] {
   background-color: rgba(255, 255, 255, 0.05);
@@ -292,9 +282,9 @@
   grid-area: 1 / 1;
   min-width: 0;
   padding: 7px 10px;
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   font-weight: 500;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -321,8 +311,8 @@
   margin-top: 4px;
   padding: 0 10px;
   color: var(--mn-faint);
-  font-size: 12.5px;
-  line-height: 18px;
+  font-size: var(--kit-type-note);
+  line-height: var(--kit-line-detail);
 }
 .mn-from[data-missing='true'] {
   color: var(--mn-amber);
@@ -344,54 +334,42 @@
   padding: 0 11px;
   border: 0;
   border-radius: 9px;
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--kit-shadow-key);
   color: var(--mn-text);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
-    background-color 200ms ease,
-    box-shadow 200ms ease,
-    color 200ms ease,
+    background-color var(--kit-quick) ease,
+    box-shadow var(--kit-quick) ease,
+    color var(--kit-quick) ease,
     transform 160ms var(--mn-out);
 }
 .mn-key[data-main='true'] {
-  background-color: #ececec;
+  background-color: var(--kit-main);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 4px 10px -6px rgba(0, 0, 0, 0.5);
-  color: #121212;
+  box-shadow: var(--kit-shadow-main);
+  color: var(--kit-on-main);
 }
 .mn-key:active {
   transform: var(--kit-press-key);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 1px rgba(0, 0, 0, 0.25),
-    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--kit-shadow-key-down);
 }
 .mn-key:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 
 /* Words that change: a new React key replays this. */
 .mn-swap {
   display: block;
-  animation: mn-tick 320ms var(--mn-out) backwards;
+  animation: mn-tick var(--kit-change) var(--mn-out) backwards;
 }
 
 .mn-sr {
@@ -408,7 +386,7 @@
 
 @media (hover: hover) {
   .mn-notice:hover {
-    background-color: rgba(255, 255, 255, 0.07);
+    background-color: var(--kit-chip);
   }
   .mn-notice:hover .mn-label,
   .mn-notice:hover .mn-mark,
@@ -423,10 +401,10 @@
   }
   .mn-undo:hover,
   .mn-key:hover {
-    background-color: rgba(255, 255, 255, 0.13);
+    background-color: var(--kit-key-hover);
   }
   .mn-key[data-main='true']:hover {
-    background-color: #d2d2d2;
+    background-color: var(--kit-main-hover);
   }
 }
 /* A finger has no hover: more room to be hit. */

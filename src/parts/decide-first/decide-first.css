@@ -1,11 +1,11 @@
 .df {
-  --df-surface: #1b1b1b;
-  --df-text: #f2f2f2;
-  --df-soft: rgba(214, 214, 214, 0.62);
-  --df-faint: rgba(255, 255, 255, 0.5);
-  --df-hair: rgba(255, 255, 255, 0.07);
-  --df-amber: #f5b544;
-  --df-green: #6ee7a0;
+  --df-surface: var(--kit-surface);
+  --df-text: var(--kit-text);
+  --df-soft: var(--kit-soft);
+  --df-faint: var(--kit-faint);
+  --df-hair: var(--kit-hair);
+  --df-amber: var(--kit-amber);
+  --df-green: var(--kit-green);
   --df-ease: var(--kit-quint);
   --df-drawer: var(--kit-drawer);
 
@@ -13,14 +13,11 @@
   width: 100%;
   max-width: 420px;
   padding: 20px 20px 12px;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: var(--df-surface);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--kit-shadow-card);
   color: var(--df-text);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   text-align: left;
   animation: df-rise 460ms var(--df-ease) both;
 }
@@ -33,19 +30,19 @@
 .df-title {
   flex: 1;
   min-width: 0;
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 24px;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-title);
 }
 .df-pill {
   flex-shrink: 0;
   height: 24px;
   padding: 0 9px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.07);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-chip);
   color: var(--df-text);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
   line-height: 24px;
   font-variant-numeric: tabular-nums;
@@ -64,7 +61,7 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--kit-chip);
   color: var(--df-soft);
 }
 .df-disc svg {
@@ -82,12 +79,12 @@
 }
 .df-subject {
   font-weight: 500;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 .df-detail {
   color: var(--df-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
 }
 /* Everything to decide by sits in one box: a name for each fact, and the values in one column. */
 .df-facts {
@@ -96,10 +93,10 @@
   gap: 6px 28px;
   margin: 14px 0 0;
   padding: 12px 14px;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: rgba(255, 255, 255, 0.05);
-  font-size: 13px;
-  line-height: 20px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-row);
 }
 .df-fact {
   display: contents;
@@ -126,15 +123,15 @@
 }
 /* Whose call it is: a heading, so it is stronger than the names of the facts above it. */
 .df-label {
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-weight: 600;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   transition: color 240ms ease;
 }
 .df-confidence {
   color: var(--df-soft);
-  font-size: 12.5px;
-  line-height: 18px;
+  font-size: var(--kit-type-note);
+  line-height: var(--kit-line-detail);
   animation: df-tick 380ms var(--df-ease) 300ms both;
 }
 
@@ -153,15 +150,11 @@
   margin: 0;
   padding: 0 12px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   /* A raised key: lit from above, a fine edge, and a soft shadow under it. */
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--kit-shadow-key);
   color: var(--df-text);
   font: inherit;
   font-weight: 500;
@@ -193,22 +186,18 @@
 @media (hover: hover) {
   .df-option:hover:not(:disabled),
   .df-equal:hover {
-    background-color: rgba(255, 255, 255, 0.13);
+    background-color: var(--kit-key-hover);
   }
 }
 /* Pressed, the key goes down: it sinks a little and its shadow closes up. */
 .df-option:active:not(:disabled),
 .df-equal:active {
   transform: var(--kit-press-key);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 1px rgba(0, 0, 0, 0.25),
-    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--kit-shadow-key-down);
 }
 .df-option:focus-visible,
 .df-equal:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 .df-option svg {
@@ -220,14 +209,10 @@
   cursor: default;
 }
 .df-option[data-on='true'] {
-  background-color: #ececec;
+  background-color: var(--kit-main);
   background-image: linear-gradient(180deg, #f7f7f7, rgba(247, 247, 247, 0));
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 4px 10px -6px rgba(0, 0, 0, 0.5);
-  color: #121212;
+  box-shadow: var(--kit-shadow-main);
+  color: var(--kit-on-main);
 }
 .df-option[data-on='true'] svg {
   display: block;
@@ -253,15 +238,15 @@
 }
 .df-answer-pick {
   margin-bottom: 2px;
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 600;
-  line-height: 22px;
+  line-height: var(--kit-line-read);
 }
 .df-same {
   color: var(--df-green);
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   animation: df-tick 380ms var(--df-ease) 300ms both;
 }
 .df-answer-why {
@@ -273,11 +258,11 @@
 .df-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--df-drawer);
+  transition: grid-template-rows var(--kit-change) var(--df-drawer);
 }
 .df-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 .df-fold-in {
   min-height: 0;
@@ -287,19 +272,19 @@
 .df-differ {
   margin: 14px 0 8px;
   padding: 14px;
-  border-radius: 14px;
+  border-radius: var(--kit-radius-panel);
   background: color-mix(in srgb, var(--df-amber) 9%, transparent);
 }
 .df-differ-label {
   color: var(--df-amber);
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   font-weight: 600;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
 }
 .df-differ-text {
   margin-top: 2px;
   font-weight: 500;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 .df-differ-actions {
   display: grid;

@@ -1,12 +1,12 @@
 .sp {
-  --sp-surface: #1b1b1b;
-  --sp-text: #f2f2f2;
-  --sp-soft: rgba(214, 214, 214, 0.62);
-  --sp-faint: rgba(255, 255, 255, 0.5);
-  --sp-green: #6ee7a0;
+  --sp-surface: var(--kit-surface);
+  --sp-text: var(--kit-text);
+  --sp-soft: var(--kit-soft);
+  --sp-faint: var(--kit-faint);
+  --sp-green: var(--kit-green);
   /* The one accent: a step that waits for a person. */
-  --sp-amber: #f5b544;
-  --sp-red: #ff8a7e;
+  --sp-amber: var(--kit-amber);
+  --sp-red: var(--kit-red);
   /* What arrives or settles: quick off the mark, then a long soft landing. */
   --sp-out: var(--kit-quint);
   /* Height: the curve of a drawer. */
@@ -16,14 +16,11 @@
   max-width: 420px;
   padding: 20px 20px 8px;
   box-sizing: border-box;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: var(--sp-surface);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--kit-shadow-card);
   color: var(--sp-text);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   text-align: left;
   animation: sp-in 460ms var(--sp-out) backwards;
 }
@@ -35,20 +32,20 @@
   gap: 12px;
 }
 .sp-title {
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 24px;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-title);
 }
 /* The corner counts the runs that need you; with none, the ones that failed, then the ones still going; then it turns green. */
 .sp-pill {
   flex-shrink: 0;
   height: 24px;
   padding: 0 9px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.07);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-chip);
   color: var(--sp-text);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
   line-height: 24px;
   white-space: nowrap;
@@ -75,7 +72,7 @@
 .sp-sub {
   margin-top: 2px;
   color: var(--sp-soft);
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 
 /* The runs ---------------------------------------------------------------------
@@ -105,7 +102,7 @@
   min-width: 0;
   overflow: hidden;
   font-weight: 500;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -150,16 +147,14 @@
   left: 50%;
   z-index: 5;
   padding: 4px 9px;
-  border-radius: 8px;
-  background: #0c0c0c;
-  box-shadow:
-    0 0 0 1px #3a3a3a,
-    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-float);
+  box-shadow: var(--kit-shadow-float);
   color: var(--sp-text);
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   /* A long label wraps inside the card rather than running past it (width set from code). */
   box-sizing: border-box;
   width: max-content;
@@ -178,8 +173,8 @@
     opacity: 1;
     transform: translate(var(--sp-x), 0);
     transition:
-      opacity 200ms var(--sp-out) var(--kit-tip-wait, 400ms),
-      transform 200ms var(--sp-out) var(--kit-tip-wait, 400ms);
+      opacity var(--kit-quick) var(--sp-out) var(--kit-tip-wait, 400ms),
+      transform var(--kit-quick) var(--sp-out) var(--kit-tip-wait, 400ms);
   }
 }
 /* Under the keyboard the name shows at once, with the same look. */
@@ -187,12 +182,12 @@
   opacity: 1;
   transform: translate(var(--sp-x), 0);
   transition:
-    opacity 200ms var(--sp-out),
-    transform 200ms var(--sp-out);
+    opacity var(--kit-quick) var(--sp-out),
+    transform var(--kit-quick) var(--sp-out);
 }
 .sp-dot:focus-visible {
   border-radius: 50%;
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 /* Once one name has shown, the next shows at once, until the pointer has been away for 300ms. */
@@ -213,7 +208,7 @@
   min-width: 0;
   overflow: hidden;
   color: var(--sp-soft);
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -260,11 +255,11 @@
   grid-template-rows: 0fr;
   /* Takes back the gap the grid leaves above it, so a closed fold adds nothing. */
   margin-top: -2px;
-  transition: grid-template-rows 320ms var(--sp-drawer);
+  transition: grid-template-rows var(--kit-change) var(--sp-drawer);
 }
 .sp-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 .sp-fold-in {
   min-height: 0;
@@ -275,15 +270,15 @@
   opacity: 0;
   transform: translateY(6px);
   transition:
-    opacity 140ms ease,
-    transform 140ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .sp-fold[data-open='true'] > .sp-fold-in {
   opacity: 1;
   transform: none;
   transition:
-    opacity 320ms var(--sp-out) 70ms,
-    transform 440ms var(--sp-out) 70ms;
+    opacity var(--kit-change) var(--sp-out) 70ms,
+    transform var(--kit-arrive) var(--sp-out) 70ms;
 }
 
 /* Approve and Decline, side by side at the same weight; on a narrow card one over the other, full width. */
@@ -307,18 +302,14 @@
   padding: 0 11px;
   border: 0;
   border-radius: 9px;
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--kit-shadow-key);
   color: var(--sp-text);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -329,14 +320,14 @@
 }
 @media (hover: hover) {
   .sp-key:hover {
-    background-color: rgba(255, 255, 255, 0.13);
+    background-color: var(--kit-key-hover);
   }
 }
 .sp-key:active {
   transform: var(--kit-press-key);
 }
 .sp-key:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 
@@ -394,7 +385,7 @@
   stroke: var(--sp-red);
 }
 .sp-dash {
-  stroke: rgba(255, 255, 255, 0.5);
+  stroke: var(--kit-faint);
   stroke-width: 1.6;
 }
 
@@ -402,7 +393,7 @@
   animation: sp-pop 300ms var(--sp-out) backwards;
 }
 .sp-mark[data-fresh='true'] .sp-draw {
-  animation: sp-draw 320ms var(--sp-out) 120ms backwards;
+  animation: sp-draw var(--kit-change) var(--sp-out) 120ms backwards;
 }
 .sp-mark[data-fresh='true'] .sp-draw + .sp-draw {
   animation-delay: 200ms;

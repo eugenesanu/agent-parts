@@ -14,9 +14,9 @@
 /* The agent's words are typed, with a caret. The words still to come are there unseen and hold their room. */
 .erd-say {
   margin: 0;
-  color: #f2f2f2;
-  font-size: 15px;
-  line-height: 24px;
+  color: var(--kit-text);
+  font-size: var(--kit-type-title);
+  line-height: var(--kit-line-title);
 }
 .erd-untyped {
   opacity: 0;

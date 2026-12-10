@@ -1,8 +1,8 @@
 .ss {
-  --ss-surface: #1b1b1b;
-  --ss-text: #f2f2f2;
-  --ss-soft: rgba(214, 214, 214, 0.62);
-  --ss-green: #6ee7a0;
+  --ss-surface: var(--kit-surface);
+  --ss-text: var(--kit-text);
+  --ss-soft: var(--kit-soft);
+  --ss-green: var(--kit-green);
   /* What arrives or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
   --ss-out: var(--kit-quint);
   /* Height: the curve of a drawer. */
@@ -15,14 +15,11 @@
   max-width: 420px;
   padding: 20px;
   box-sizing: border-box;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: var(--ss-surface);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--kit-shadow-card);
   color: var(--ss-text);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   text-align: left;
   animation: ss-in 460ms var(--ss-out) backwards;
 }
@@ -34,20 +31,20 @@
   gap: 12px;
 }
 .ss-title {
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 24px;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-title);
 }
 /* The corner says where the run stands. No colour until it is done: a stop is not an alarm. */
 .ss-pill {
   flex-shrink: 0;
   height: 24px;
   padding: 0 9px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.07);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-chip);
   color: var(--ss-text);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
   line-height: 24px;
   white-space: nowrap;
@@ -66,7 +63,7 @@
 .ss-action {
   margin-top: 2px;
   color: var(--ss-soft);
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 
 /* Text that changes ------------------------------------------------------- */
@@ -133,11 +130,11 @@
 .ss-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--ss-drawer);
+  transition: grid-template-rows var(--kit-change) var(--ss-drawer);
 }
 .ss-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 .ss-fold-in {
   min-height: 0;
@@ -145,15 +142,15 @@
   opacity: 0;
   transform: translateY(6px);
   transition:
-    opacity 140ms ease,
-    transform 140ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .ss-fold[data-open='true'] > .ss-fold-in {
   opacity: 1;
   transform: none;
   transition:
-    opacity 320ms var(--ss-out) 70ms,
-    transform 440ms var(--ss-out) 70ms;
+    opacity var(--kit-change) var(--ss-out) 70ms,
+    transform var(--kit-arrive) var(--ss-out) 70ms;
 }
 /* Room at the sides for the keys' focus ring, which the fold would cut off. */
 .ss-fold[data-wide='true'] {
@@ -190,7 +187,7 @@
   transform: translateX(calc((var(--ss-p, 0) - 1) * 101%));
   /* Even speed between two reports of progress, so the fill glides instead of stepping. */
   transition:
-    transform 200ms linear,
+    transform var(--kit-quick) linear,
     opacity 300ms ease;
 }
 .ss-cell[data-state='done'] i {
@@ -215,7 +212,7 @@
   justify-content: space-between;
   gap: 12px;
   margin-top: 10px;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   white-space: nowrap;
 }
 .ss-now {
@@ -257,8 +254,8 @@
   transform: translateY(6px);
   visibility: hidden;
   transition:
-    opacity 140ms ease,
-    transform 140ms ease,
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease,
     visibility 0s linear 140ms,
     max-width 0s linear 140ms;
 }
@@ -288,7 +285,7 @@
 .ss-safe {
   padding-top: 12px;
   color: var(--ss-soft);
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 
 /* The keys -------------------------------------------------------------------
@@ -313,15 +310,11 @@
   padding: 0 12px;
   overflow: hidden;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   /* A raised key: lit from above, a fine edge, and a soft shadow under it. */
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--kit-shadow-key);
   color: var(--ss-text);
   font: inherit;
   font-weight: 500;
@@ -341,17 +334,13 @@
 }
 @media (hover: hover) {
   .ss-key:hover:not([data-held='true']) {
-    background-color: rgba(255, 255, 255, 0.13);
+    background-color: var(--kit-key-hover);
   }
 }
 /* A press is answered at once: the key shrinks a little and its shadow closes up. */
 .ss-key:active {
   transform: var(--kit-press-key);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 1px rgba(0, 0, 0, 0.25),
-    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--kit-shadow-key-down);
 }
 /* While the agent does what the key asked, the key keeps its look and only its words change. */
 .ss-key[data-held='true'] {
@@ -376,7 +365,7 @@
   max-width: calc(50cqw - 49px);
 }
 .ss-key:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 
@@ -416,7 +405,7 @@
   inset: 0;
   margin: auto;
   transition:
-    opacity 200ms ease,
+    opacity var(--kit-quick) ease,
     transform 260ms var(--ss-out);
 }
 .ss-icon i {

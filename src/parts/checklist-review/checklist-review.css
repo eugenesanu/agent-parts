@@ -1,12 +1,12 @@
 .cr {
-  --cr-surface: #1b1b1b;
-  --cr-text: #f2f2f2;
-  --cr-soft: rgba(214, 214, 214, 0.62);
-  --cr-faint: rgba(255, 255, 255, 0.5);
-  --cr-green: #6ee7a0;
+  --cr-surface: var(--kit-surface);
+  --cr-text: var(--kit-text);
+  --cr-soft: var(--kit-soft);
+  --cr-faint: var(--kit-faint);
+  --cr-green: var(--kit-green);
   /* The only two colours in the part: a fail and a question. */
-  --cr-red: #ff8a7e;
-  --cr-amber: #f5b544;
+  --cr-red: var(--kit-red);
+  --cr-amber: var(--kit-amber);
   /* The width of one verdict column. */
   --cr-col: 44px;
   /* An open row: the surface with the row's 4.5% of white on it, as one solid colour. */
@@ -17,7 +17,7 @@
   --cr-drawer: var(--kit-drawer);
   /* What leaves is short and starts at once. */
   --cr-leave: var(--kit-exit);
-  --cr-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  --cr-mono: var(--kit-mono);
 
   /* What is inside lays itself out by the width of the card, not of the screen. */
   container-type: inline-size;
@@ -25,14 +25,11 @@
   max-width: 440px;
   padding: 18px 20px 20px;
   box-sizing: border-box;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: var(--cr-surface);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--kit-shadow-card);
   color: var(--cr-text);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   text-align: left;
   transition: height 420ms var(--cr-drawer);
   animation: cr-in 460ms var(--cr-out) backwards;
@@ -58,25 +55,25 @@
   min-width: 0;
 }
 .cr-title {
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 24px;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-title);
 }
 .cr-sub {
   margin-top: 1px;
   color: var(--cr-soft);
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 /* The corner says how many rules are flagged. */
 .cr-pill {
   flex-shrink: 0;
   height: 24px;
   padding: 0 9px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.07);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-chip);
   color: var(--cr-text);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   line-height: 24px;
@@ -151,7 +148,7 @@
   display: inline-block;
 }
 .cr-roll-now[data-fresh='true'] {
-  animation: cr-roll-in 320ms var(--cr-out) backwards;
+  animation: cr-roll-in var(--kit-change) var(--cr-out) backwards;
 }
 .cr-roll-gone {
   position: absolute;
@@ -166,11 +163,11 @@
 .cr-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--cr-drawer);
+  transition: grid-template-rows var(--kit-change) var(--cr-drawer);
 }
 .cr-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 .cr-fold-in {
   min-height: 0;
@@ -178,15 +175,15 @@
   opacity: 0;
   transform: translateY(6px);
   transition:
-    opacity 140ms ease,
-    transform 140ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .cr-fold[data-open='true'] > .cr-fold-in {
   opacity: 1;
   transform: none;
   transition:
-    opacity 320ms var(--cr-out) 70ms,
-    transform 440ms var(--cr-out) 70ms;
+    opacity var(--kit-change) var(--cr-out) 70ms,
+    transform var(--kit-arrive) var(--cr-out) 70ms;
 }
 
 /* The grid ------------------------------------------------------------------
@@ -213,15 +210,15 @@
   flex-direction: column;
   align-items: center;
   color: var(--cr-faint);
-  font-size: 11px;
+  font-size: var(--kit-type-tiny);
   line-height: 14px;
   transition: color var(--kit-hover) ease;
 }
 .cr-col b {
   color: var(--cr-faint);
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 500;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   transition: color 300ms ease;
 }
 .cr-col[data-some='true'] b {
@@ -252,14 +249,14 @@
   right: calc(var(--cr-col) * 3 + 3px);
   bottom: 0;
   width: calc(var(--cr-col) - 6px);
-  border-radius: 12px;
-  background-color: rgba(255, 255, 255, 0.07);
+  border-radius: var(--kit-radius-key);
+  background-color: var(--kit-chip);
   opacity: 0;
   pointer-events: none;
   transform: translateX(calc(var(--cr-at) * var(--cr-col)));
   transition:
-    opacity 200ms ease,
-    background-color 200ms ease,
+    opacity var(--kit-quick) ease,
+    background-color var(--kit-quick) ease,
     transform 260ms var(--cr-out);
 }
 .cr-band[data-on='true'] {
@@ -280,7 +277,7 @@
   list-style: none;
 }
 .cr-item {
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   transition: background-color var(--kit-hover) ease;
   animation: cr-in 420ms var(--cr-out) backwards;
   animation-delay: calc(var(--cr-i) * var(--kit-stagger) + 100ms);
@@ -310,11 +307,11 @@
   margin: 0;
   padding: 8px 8px 8px 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background: none;
   color: inherit;
   font: inherit;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   text-align: left;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -340,7 +337,7 @@
 .cr-name:focus-visible,
 .cr-cell:focus-visible,
 .cr-source:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: -2px;
 }
 
@@ -354,7 +351,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--kit-radius-field);
   background: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -387,15 +384,13 @@
   left: 50%;
   z-index: 3;
   padding: 4px 9px;
-  border-radius: 8px;
-  background: #0c0c0c;
-  box-shadow:
-    0 0 0 1px #3a3a3a,
-    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-float);
+  box-shadow: var(--kit-shadow-float);
   color: var(--cr-text);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
@@ -479,14 +474,14 @@
 .cr-body {
   position: relative;
   padding: 0 8px 8px;
-  border-radius: 0 0 12px 12px;
+  border-radius: 0 0 var(--kit-radius-key) var(--kit-radius-key);
   background: var(--cr-open);
 }
 .cr-reason {
   margin: 0;
   padding-bottom: 2px;
   color: var(--cr-soft);
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   line-height: 19px;
 }
 /* The place in the document, in faint type at the end of the reason. */
@@ -529,12 +524,12 @@ button.cr-source {
   margin: 0;
   padding: 0 2px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--kit-radius-field);
   background-color: rgba(255, 255, 255, 0.05);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
   color: var(--cr-soft);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
@@ -593,7 +588,7 @@ button.cr-source {
   transform: var(--kit-press-chip);
 }
 .cr-choice:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 1px;
 }
 @media (hover: hover) {
@@ -603,7 +598,7 @@ button.cr-source {
   }
 }
 .cr-choice[aria-pressed='true'] {
-  background-color: rgba(255, 255, 255, 0.13);
+  background-color: var(--kit-key-hover);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
   color: var(--cr-text);
 }
@@ -642,7 +637,7 @@ button.cr-source {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     margin-bottom: 6px;
     padding: 9px 0 10px;
-    border-radius: 12px;
+    border-radius: var(--kit-radius-key);
     background-color: rgba(255, 255, 255, 0.04);
   }
   .cr-line {
@@ -659,7 +654,7 @@ button.cr-source {
     margin-left: auto;
     padding-left: 8px;
     color: var(--cr-soft);
-    font-size: 13px;
+    font-size: var(--kit-type-detail);
   }
   /* A pass is the usual case, so its check says enough. The other three are named. */
   .cr-now[data-verdict='pass'] > span:first-child {
@@ -689,7 +684,7 @@ button.cr-source {
 .cr-note {
   display: block;
   padding: 8px 10px 9px;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background-color: rgba(255, 255, 255, 0.05);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0);
   cursor: text;
@@ -702,8 +697,8 @@ button.cr-source {
   display: block;
   margin-bottom: 2px;
   color: var(--cr-faint);
-  font-size: 12px;
-  line-height: 16px;
+  font-size: var(--kit-type-small);
+  line-height: var(--kit-line-tiny);
 }
 .cr-note textarea {
   display: block;
@@ -716,7 +711,7 @@ button.cr-source {
   background: none;
   color: var(--cr-text);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   line-height: 19px;
   resize: none;
   field-sizing: content;
@@ -752,16 +747,12 @@ button.cr-source {
   padding: 0 12px;
   overflow: hidden;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   /* A lit white key: bright at the top edge, a soft shadow under it. */
-  background-color: #ececec;
+  background-color: var(--kit-main);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 4px 10px -6px rgba(0, 0, 0, 0.5);
-  color: #121212;
+  box-shadow: var(--kit-shadow-main);
+  color: var(--kit-on-main);
   font: inherit;
   font-weight: 500;
   white-space: nowrap;
@@ -773,14 +764,14 @@ button.cr-source {
 }
 @media (hover: hover) {
   .cr-key:hover {
-    background-color: #d2d2d2;
+    background-color: var(--kit-main-hover);
   }
 }
 .cr-key:active {
   transform: var(--kit-press-key);
 }
 .cr-key:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 
@@ -825,14 +816,14 @@ button.cr-source {
   margin: 0;
   font-size: 18px;
   font-weight: 700;
-  line-height: 24px;
+  line-height: var(--kit-line-title);
 }
 .cr-done-body {
   margin: 8px 0 0;
   text-wrap: balance;
   color: var(--cr-soft);
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--kit-type-row);
+  line-height: var(--kit-line-row);
 }
 
 @keyframes cr-in {

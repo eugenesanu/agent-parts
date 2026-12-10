@@ -1,15 +1,15 @@
 .sa {
-  --sa-text: #f2f2f2;
-  --sa-soft: rgba(214, 214, 214, 0.62);
-  --sa-faint: rgba(255, 255, 255, 0.5);
-  --sa-amber: #f5b544;
+  --sa-text: var(--kit-text);
+  --sa-soft: var(--kit-soft);
+  --sa-faint: var(--kit-faint);
+  --sa-amber: var(--kit-amber);
   --sa-ease: var(--kit-quint);
 
   position: relative;
   width: 100%;
   max-width: 420px;
   color: var(--sa-text);
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   text-align: left;
 }
 
@@ -46,8 +46,8 @@
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
   transition:
-    background-color 200ms ease,
-    box-shadow 200ms ease;
+    background-color var(--kit-quick) ease,
+    box-shadow var(--kit-quick) ease;
 }
 .sa-claim[data-ready='true'] {
   cursor: pointer;
@@ -78,11 +78,11 @@
   margin: 0 1px 0 5px;
   padding: 2px 5px 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--kit-radius-tag);
   background: rgba(255, 255, 255, 0.11);
   color: rgba(255, 255, 255, 0.78);
   font: inherit;
-  font-size: 11px;
+  font-size: var(--kit-type-tiny);
   font-weight: 600;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -99,16 +99,16 @@
 }
 .sa-chip[aria-expanded='true'] {
   background: #f2f2f2;
-  color: #121212;
+  color: var(--kit-on-main);
 }
 @media (hover: hover) {
   .sa-claim[data-ready='true']:hover .sa-chip {
     background: #f2f2f2;
-    color: #121212;
+    color: var(--kit-on-main);
   }
 }
 .sa-chip:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 .sa-chip[data-guess='true'] {
@@ -118,12 +118,12 @@
 }
 .sa-chip[data-guess='true'][aria-expanded='true'] {
   background: var(--sa-amber);
-  color: #121212;
+  color: var(--kit-on-main);
 }
 @media (hover: hover) {
   .sa-claim[data-ready='true']:hover .sa-chip[data-guess='true'] {
     background: var(--sa-amber);
-    color: #121212;
+    color: var(--kit-on-main);
   }
 }
 
@@ -134,8 +134,8 @@
   gap: 4px 12px;
   margin-top: 12px;
   color: var(--sa-soft);
-  font-size: 13px;
-  line-height: 20px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-row);
   animation: sa-rise 380ms var(--sa-ease) both;
 }
 .sa-foot-guess {
@@ -157,7 +157,7 @@
   }
 }
 .sa-foot-guess:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -168,12 +168,9 @@
   width: min(100%, 320px);
   padding: 12px;
   border-radius: 16px;
-  background: #212121;
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05),
-    0 28px 56px -20px rgba(0, 0, 0, 0.85);
-  font-size: 13px;
+  background: var(--kit-raised);
+  box-shadow: var(--kit-shadow-raised);
+  font-size: var(--kit-type-detail);
   animation: sa-drop 240ms var(--sa-ease) both;
 }
 .sa-card[data-instant='true'] {
@@ -205,16 +202,16 @@
 }
 .sa-card-name {
   overflow: hidden;
-  font-size: 13.5px;
+  font-size: var(--kit-type-control);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .sa-card-where {
   overflow: hidden;
   color: var(--sa-soft);
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   line-height: 17px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -222,10 +219,10 @@
 .sa-quote {
   margin: 10px 0 0;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--kit-radius-field);
   background: rgba(255, 255, 255, 0.05);
   color: var(--sa-soft);
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 .sa-quote mark {
   margin: 0 -1px;
@@ -244,8 +241,8 @@
   background: none;
   color: var(--sa-text);
   font: inherit;
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
   cursor: pointer;
   text-decoration: underline;
   text-decoration-color: rgba(255, 255, 255, 0.25);
@@ -258,7 +255,7 @@
   }
 }
 .sa-card-link:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
   border-radius: 4px;
 }

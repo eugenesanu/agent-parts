@@ -1,8 +1,8 @@
 .aa {
-  --aa-text: #f2f2f2;
+  --aa-text: var(--kit-text);
   --aa-dim: rgba(255, 255, 255, 0.46);
-  --aa-faint: rgba(255, 255, 255, 0.5);
-  --aa-green: #6ee7a0;
+  --aa-faint: var(--kit-faint);
+  --aa-green: var(--kit-green);
   /* What enters or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
   --aa-out: var(--kit-quint);
   /* Height: the curve of a drawer. */
@@ -10,8 +10,8 @@
 
   width: 100%;
   color: var(--aa-text);
-  font-size: 13px;
-  line-height: 20px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-row);
   text-align: left;
   animation: aa-in 380ms var(--aa-out) backwards;
 }
@@ -38,7 +38,7 @@
   margin: 0;
   padding: 0 6px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background: none;
   color: var(--aa-dim);
   font: inherit;
@@ -57,7 +57,7 @@
 .aa-chip:focus-visible,
 .aa-x:focus-visible,
 .aa-send:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 .aa-btn[aria-pressed='true'],
@@ -116,7 +116,7 @@
 }
 .aa-swap-out {
   pointer-events: none;
-  animation: aa-swap-out 200ms var(--aa-drawer) both;
+  animation: aa-swap-out var(--kit-quick) var(--aa-drawer) both;
 }
 .aa-copied {
   color: var(--aa-green);
@@ -166,20 +166,18 @@
   left: 0;
   z-index: 2;
   padding: 4px 9px;
-  border-radius: 8px;
-  background: #0c0c0c;
-  box-shadow:
-    0 0 0 1px #3a3a3a,
-    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-float);
+  box-shadow: var(--kit-shadow-float);
   color: var(--aa-text);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   pointer-events: none;
   transform: translateX(-50%);
-  transition: translate 200ms var(--aa-out);
-  animation: aa-tip-in 200ms var(--aa-out) backwards;
+  transition: translate var(--kit-quick) var(--aa-out);
+  animation: aa-tip-in var(--kit-quick) var(--aa-out) backwards;
 }
 
 /* The versions, at the far end: which one is shown, and a way to the others. */
@@ -198,18 +196,18 @@
 
 @media (hover: hover) {
   .aa-btn:hover {
-    background: rgba(255, 255, 255, 0.06);
+    background: var(--kit-tint);
     color: var(--aa-text);
   }
   .aa-chip:hover {
     background-color: rgba(255, 255, 255, 0.12);
   }
   .aa-x:hover {
-    background: rgba(255, 255, 255, 0.06);
+    background: var(--kit-tint);
     color: var(--aa-text);
   }
   .aa-send[data-ready='true']:hover {
-    background-color: #d2d2d2;
+    background-color: var(--kit-main-hover);
   }
 }
 /* A finger has no hover: the buttons get more room to be hit. */
@@ -230,11 +228,11 @@
 .aa-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--aa-drawer);
+  transition: grid-template-rows var(--kit-change) var(--aa-drawer);
 }
 .aa-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 .aa-fold-in {
   min-height: 0;
@@ -242,18 +240,18 @@
 }
 .aa-fold > .aa-fold-in > * {
   opacity: 0;
-  transition: opacity 140ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .aa-fold[data-open='true'] > .aa-fold-in > * {
   opacity: 1;
-  transition: opacity 320ms var(--aa-out) 70ms;
+  transition: opacity var(--kit-change) var(--aa-out) 70ms;
 }
 
 /* One quiet box, no border. */
 .aa-panel {
   margin-top: 8px;
   padding: 11px 12px 12px 14px;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: rgba(255, 255, 255, 0.045);
 }
 .aa-panel-head {
@@ -262,7 +260,7 @@
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 9px;
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   font-weight: 500;
 }
 .aa-x {
@@ -298,16 +296,14 @@
   right: calc(100% + 6px);
   z-index: 5;
   padding: 4px 9px;
-  border-radius: 8px;
-  background: #0c0c0c;
-  box-shadow:
-    0 0 0 1px #3a3a3a,
-    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-float);
+  box-shadow: var(--kit-shadow-float);
   color: var(--aa-text);
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
@@ -321,8 +317,8 @@
     opacity: 1;
     transform: translate(0, -50%);
     transition:
-      opacity 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
-      transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms);
+      opacity var(--kit-quick) var(--kit-quint) var(--kit-tip-wait, 400ms),
+      transform var(--kit-quick) var(--kit-quint) var(--kit-tip-wait, 400ms);
   }
 }
 .aa-x:focus-visible::after {
@@ -335,20 +331,17 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  animation: aa-in 320ms var(--aa-out) backwards;
+  animation: aa-in var(--kit-change) var(--aa-out) backwards;
 }
 /* A raised chip, like every other chip in the library. */
 .aa-chip {
   height: 32px;
   padding: 0 12px;
   border: 0;
-  border-radius: 10px;
-  background-color: rgba(255, 255, 255, 0.07);
+  border-radius: var(--kit-radius-field);
+  background-color: var(--kit-chip);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.07),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--kit-shadow-chip);
   color: var(--aa-text);
   font: inherit;
   white-space: nowrap;
@@ -367,7 +360,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  animation: aa-in 320ms var(--aa-out) backwards;
+  animation: aa-in var(--kit-change) var(--aa-out) backwards;
 }
 .aa-input {
   flex: 1;
@@ -375,9 +368,9 @@
   height: 32px;
   padding: 0 11px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--kit-radius-field);
   outline: 0;
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--kit-chip);
   box-shadow: 0 0 0 1px transparent;
   color: var(--aa-text);
   caret-color: #fff;
@@ -400,7 +393,7 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: var(--kit-key);
   color: var(--aa-faint);
   font: inherit;
   cursor: pointer;
@@ -417,12 +410,12 @@
   height: 16px;
 }
 .aa-send[data-ready='true'] {
-  background-color: #ececec;
+  background-color: var(--kit-main);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
   box-shadow:
     inset 0 1px 0 #ffffff,
     0 1px 2px rgba(0, 0, 0, 0.3);
-  color: #121212;
+  color: var(--kit-on-main);
 }
 /* Its name, over it: after a rest of 400ms under a mouse, at once from the keyboard, never under a finger. */
 .aa-send::after {
@@ -432,16 +425,14 @@
   left: 50%;
   z-index: 5;
   padding: 4px 9px;
-  border-radius: 8px;
-  background: #0c0c0c;
-  box-shadow:
-    0 0 0 1px #3a3a3a,
-    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-float);
+  box-shadow: var(--kit-shadow-float);
   color: var(--aa-text);
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
@@ -455,8 +446,8 @@
     opacity: 1;
     transform: translate(-50%, 0);
     transition:
-      opacity 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
-      transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms);
+      opacity var(--kit-quick) var(--kit-quint) var(--kit-tip-wait, 400ms),
+      transform var(--kit-quick) var(--kit-quint) var(--kit-tip-wait, 400ms);
   }
 }
 .aa-send:focus-visible::after {

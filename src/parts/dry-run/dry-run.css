@@ -1,11 +1,11 @@
 .dr {
-  --dr-surface: #1b1b1b;
-  --dr-text: #f2f2f2;
-  --dr-soft: rgba(214, 214, 214, 0.62);
-  --dr-faint: rgba(255, 255, 255, 0.5);
-  --dr-hair: rgba(255, 255, 255, 0.07);
-  --dr-amber: #f5b544;
-  --dr-green: #6ee7a0;
+  --dr-surface: var(--kit-surface);
+  --dr-text: var(--kit-text);
+  --dr-soft: var(--kit-soft);
+  --dr-faint: var(--kit-faint);
+  --dr-hair: var(--kit-hair);
+  --dr-amber: var(--kit-amber);
+  --dr-green: var(--kit-green);
   /* What arrives or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
   --dr-out: var(--kit-quint);
   /* Height: the curve of a drawer. */
@@ -17,14 +17,11 @@
   max-width: 420px;
   padding: 20px;
   box-sizing: border-box;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: var(--dr-surface);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--kit-shadow-card);
   color: var(--dr-text);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   text-align: left;
   animation: dr-in 460ms var(--dr-out) backwards;
 }
@@ -36,20 +33,20 @@
   gap: 12px;
 }
 .dr-title {
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 24px;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-title);
 }
 /* The corner says where things stand. Before the run it is the one promise that matters. */
 .dr-pill {
   flex-shrink: 0;
   height: 24px;
   padding: 0 9px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.07);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-chip);
   color: var(--dr-text);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
   line-height: 24px;
   white-space: nowrap;
@@ -68,7 +65,7 @@
 .dr-action {
   margin-top: 2px;
   color: var(--dr-soft);
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 
 /* Text that changes ------------------------------------------------------- */
@@ -131,11 +128,11 @@
 .dr-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--dr-drawer);
+  transition: grid-template-rows var(--kit-change) var(--dr-drawer);
 }
 .dr-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 .dr-fold-in {
   min-height: 0;
@@ -143,15 +140,15 @@
   opacity: 0;
   transform: translateY(6px);
   transition:
-    opacity 140ms ease,
-    transform 140ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .dr-fold[data-open='true'] > .dr-fold-in {
   opacity: 1;
   transform: none;
   transition:
-    opacity 320ms var(--dr-out) 70ms,
-    transform 440ms var(--dr-out) 70ms;
+    opacity var(--kit-change) var(--dr-out) 70ms,
+    transform var(--kit-arrive) var(--dr-out) 70ms;
 }
 
 /* The number --------------------------------------------------------------- */
@@ -169,7 +166,7 @@
 .dr-line {
   margin-top: 2px;
   color: var(--dr-soft);
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 
 .dr-bar {
@@ -177,7 +174,7 @@
   margin-top: 14px;
   overflow: hidden;
   border-radius: 2px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--kit-key);
 }
 .dr-bar span {
   display: block;
@@ -195,7 +192,7 @@
   display: grid;
   margin-top: 16px;
   padding: 2px 12px;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: rgba(255, 255, 255, 0.05);
 }
 .dr-skel,
@@ -257,7 +254,7 @@
   display: block;
   flex-shrink: 0;
   height: 12px;
-  border-radius: 6px;
+  border-radius: var(--kit-radius-tag);
   background: linear-gradient(
     90deg,
     rgba(255, 255, 255, 0.08) 25%,
@@ -276,7 +273,7 @@
   align-items: center;
   gap: 8px;
   height: 36px;
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
 }
 .dr-item + .dr-item::before {
   content: '';
@@ -316,11 +313,11 @@
 .dr-note {
   margin-top: 8px;
   padding: 9px 12px;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: color-mix(in srgb, var(--dr-amber) 9%, transparent);
   color: var(--dr-amber);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
   transition:
     background-color 300ms ease,
     color 300ms ease;
@@ -351,14 +348,10 @@
   margin: 0;
   padding: 0 12px;
   border: 0;
-  border-radius: 12px;
-  background-color: rgba(255, 255, 255, 0.08);
+  border-radius: var(--kit-radius-key);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--kit-shadow-key);
   color: var(--dr-text);
   font: inherit;
   font-weight: 500;
@@ -372,26 +365,22 @@
 }
 @media (hover: hover) {
   .dr-btn:hover {
-    background-color: rgba(255, 255, 255, 0.13);
+    background-color: var(--kit-key-hover);
   }
 }
 /* A press is answered at once: the key sinks a little and its shadow closes up. */
 .dr-btn:active {
   transform: var(--kit-press-key);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 1px rgba(0, 0, 0, 0.25),
-    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--kit-shadow-key-down);
 }
 .dr-btn:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 
 .dr-untouched {
   padding-top: 14px;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 
 @keyframes dr-in {

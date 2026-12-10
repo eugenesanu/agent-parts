@@ -6,14 +6,14 @@
 }
 
 .rc {
-  --rc-surface: #1b1b1b;
-  --rc-text: #f2f2f2;
-  --rc-soft: rgba(214, 214, 214, 0.62);
-  --rc-faint: rgba(255, 255, 255, 0.5);
-  --rc-green: #6ee7a0;
+  --rc-surface: var(--kit-surface);
+  --rc-text: var(--kit-text);
+  --rc-soft: var(--kit-soft);
+  --rc-faint: var(--kit-faint);
+  --rc-green: var(--kit-green);
   /* The only two colours in the part: held back, and flagged by the agent. */
-  --rc-red: #ff8a7e;
-  --rc-amber: #f5b544;
+  --rc-red: var(--kit-red);
+  --rc-amber: var(--kit-amber);
   /* What arrives or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
   --rc-out: var(--kit-quint);
   --rc-drawer: var(--kit-drawer);
@@ -25,14 +25,11 @@
   max-width: 440px;
   padding: 18px 20px 20px;
   box-sizing: border-box;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: var(--rc-surface);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--kit-shadow-card);
   color: var(--rc-text);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   text-align: left;
   transition: height 420ms var(--rc-drawer);
   animation: rc-in 460ms var(--rc-out) backwards;
@@ -47,16 +44,16 @@
 }
 
 .rc-title {
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 24px;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-title);
 }
 .rc-sub {
   margin-top: 1px;
   color: var(--rc-soft);
   font-variant-numeric: tabular-nums;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 
 /* Text that changes ------------------------------------------------------- */
@@ -92,7 +89,7 @@
   display: inline-block;
 }
 .rc-roll-now[data-fresh='true'] {
-  animation: rc-roll-in 320ms var(--rc-out) backwards;
+  animation: rc-roll-in var(--kit-change) var(--rc-out) backwards;
 }
 .rc-roll-gone {
   position: absolute;
@@ -176,13 +173,11 @@
   z-index: 3;
   display: grid;
   padding: 4px 9px;
-  border-radius: 8px;
-  background: #0c0c0c;
-  box-shadow:
-    0 0 0 1px #3a3a3a,
-    0 10px 22px -8px rgba(0, 0, 0, 0.9);
-  font-size: 12px;
-  line-height: 18px;
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-float);
+  box-shadow: var(--kit-shadow-float);
+  font-size: var(--kit-type-small);
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
@@ -226,7 +221,7 @@
   padding-top: 10px;
   color: var(--rc-soft);
   font-variant-numeric: tabular-nums;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   white-space: nowrap;
   animation: rc-in 420ms var(--rc-out) 90ms backwards;
 }
@@ -248,7 +243,7 @@
   --rc-fade: 28px;
   -webkit-mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - var(--rc-fade)), transparent);
   mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - var(--rc-fade)), transparent);
-  transition: --rc-fade 200ms ease;
+  transition: --rc-fade var(--kit-quick) ease;
 }
 .rc-list[data-more='false'] {
   --rc-fade: 0px;
@@ -263,10 +258,10 @@
   display: none;
 }
 .rc-item {
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   transition:
     background-color var(--kit-hover) ease,
-    margin-top 320ms var(--rc-drawer);
+    margin-top var(--kit-change) var(--rc-drawer);
   animation: rc-in 420ms var(--rc-out) backwards;
   animation-delay: calc(var(--rc-i) * var(--kit-stagger) + 120ms);
 }
@@ -291,18 +286,18 @@
   margin: 0;
   padding: 0 10px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: none;
   color: inherit;
   font: inherit;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   text-align: left;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 .rc-row:focus-visible,
 .rc-switch button:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: -2px;
 }
 /* The row's one mark: the same state as its cell in the bar. */
@@ -337,8 +332,8 @@
 .rc-random {
   flex-shrink: 0;
   color: var(--rc-faint);
-  font-size: 12px;
-  animation: rc-in 320ms var(--rc-out) backwards;
+  font-size: var(--kit-type-small);
+  animation: rc-in var(--kit-change) var(--rc-out) backwards;
 }
 /* A small chevron after the name says the row opens. It is always there, points down, and turns over while open. */
 .rc-chev {
@@ -390,7 +385,7 @@
   align-items: flex-end;
   gap: 14px;
   padding: 10px 10px 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--kit-radius-field);
   background: rgba(0, 0, 0, 0.18);
 }
 .rc-facts {
@@ -400,7 +395,7 @@
 .rc-flag {
   margin: 0 0 6px;
   color: var(--rc-amber);
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   line-height: 19px;
   text-wrap: pretty;
 }
@@ -409,7 +404,7 @@
   grid-template-columns: fit-content(46%) minmax(0, 1fr);
   gap: 2px 20px;
   margin: 0;
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   line-height: 19px;
 }
 .rc-field {
@@ -434,12 +429,9 @@
   grid-template-columns: 1fr 1fr;
   padding: 4px;
   gap: 4px;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: rgba(0, 0, 0, 0.18);
-  box-shadow:
-    inset 0 1px 1px rgba(0, 0, 0, 0.4),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 0 rgba(255, 255, 255, 0.025);
+  box-shadow: var(--kit-shadow-track);
 }
 /* Two equal halves, so the pill is half the track less the padding and the gap, and moves its own width and the gap. */
 .rc-switch::before {
@@ -449,16 +441,12 @@
   bottom: 4px;
   left: 4px;
   width: calc(50% - 6px);
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background: linear-gradient(180deg, #343434, #2d2d2d);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.09),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.35),
-    0 2px 6px -3px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--kit-shadow-thumb);
   transition:
     transform 340ms var(--rc-out),
-    opacity 200ms ease,
+    opacity var(--kit-quick) ease,
     background 240ms ease;
 }
 .rc-switch button {
@@ -466,11 +454,11 @@
   height: 28px;
   padding: 0 10px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background: none;
   color: var(--rc-soft);
   font: inherit;
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   font-weight: 500;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -502,7 +490,7 @@
 }
 @media (hover: hover) {
   .rc-switch button[aria-pressed='false']:hover {
-    background-color: rgba(255, 255, 255, 0.06);
+    background-color: var(--kit-tint);
     color: var(--rc-text);
   }
 }
@@ -510,11 +498,11 @@
 .rc-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--rc-drawer);
+  transition: grid-template-rows var(--kit-change) var(--rc-drawer);
 }
 .rc-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 .rc-fold-in {
   min-height: 0;
@@ -522,15 +510,15 @@
   opacity: 0;
   transform: translateY(6px);
   transition:
-    opacity 140ms ease,
-    transform 140ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .rc-fold[data-open='true'] > .rc-fold-in {
   opacity: 1;
   transform: none;
   transition:
-    opacity 320ms var(--rc-out) 70ms,
-    transform 440ms var(--rc-out) 70ms;
+    opacity var(--kit-change) var(--rc-out) 70ms,
+    transform var(--kit-arrive) var(--rc-out) 70ms;
 }
 
 /* The keys ------------------------------------------------------------------------ */
@@ -552,7 +540,7 @@
   padding: 0 12px;
   overflow: hidden;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   font: inherit;
   font-weight: 500;
   white-space: nowrap;
@@ -569,41 +557,33 @@
 }
 /* A raised grey key: lit from above, a fine edge, and a soft shadow under it. */
 .rc-key-quiet {
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--kit-shadow-key);
   color: var(--rc-text);
 }
 @media (hover: hover) {
   .rc-key-quiet:hover {
-    background-color: rgba(255, 255, 255, 0.13);
+    background-color: var(--kit-key-hover);
   }
 }
 /* A lit white key. */
 .rc-key-main {
-  background-color: #ececec;
+  background-color: var(--kit-main);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 4px 10px -6px rgba(0, 0, 0, 0.5);
-  color: #121212;
+  box-shadow: var(--kit-shadow-main);
+  color: var(--kit-on-main);
 }
 @media (hover: hover) {
   .rc-key-main:hover {
-    background-color: #d2d2d2;
+    background-color: var(--kit-main-hover);
   }
 }
 .rc-key:active {
   transform: var(--kit-press-key);
 }
 .rc-key:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 /* Nothing left to spot check: the quiet key gives its room to the main one. */
@@ -654,14 +634,14 @@
   margin: 0;
   font-size: 18px;
   font-weight: 700;
-  line-height: 24px;
+  line-height: var(--kit-line-title);
 }
 .rc-done-body {
   margin: 8px 0 0;
   text-wrap: balance;
   color: var(--rc-soft);
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--kit-type-row);
+  line-height: var(--kit-line-row);
 }
 
 /* A narrow card: the keys stand one over the other, the main one on top. */
@@ -688,7 +668,7 @@
   }
   .rc-switch button {
     height: 36px;
-    font-size: 13.5px;
+    font-size: var(--kit-type-control);
   }
 }
 

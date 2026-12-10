@@ -2,7 +2,7 @@
 
 .pt {
   max-width: 440px;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   animation: pt-in 460ms var(--kit-quint) backwards;
 }
 
@@ -18,16 +18,16 @@
   outline: none;
 }
 .pt-title {
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 24px;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-title);
 }
 .pt-detail {
   margin-top: 2px;
   color: var(--kit-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
 }
 .pt-detail .pt-swap {
   display: inline-block;
@@ -47,7 +47,7 @@
 }
 .pt-weeks {
   transition:
-    opacity 140ms ease,
+    opacity var(--kit-fade) ease,
     --kit-tip-wait 0s 300ms;
 }
 .pt-weeks[data-on='false'] {
@@ -92,11 +92,11 @@
 .pt-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--kit-drawer);
+  transition: grid-template-rows var(--kit-change) var(--kit-drawer);
 }
 .pt-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 /* Leaving, the content fades in 140ms while the room closes in 320ms, so it is gone before its room is.
    The 6px of room at the sides keeps a full-width key's focus ring and shadow inside the clip. */
@@ -108,15 +108,15 @@
   opacity: 0;
   transform: translateY(6px);
   transition:
-    opacity 140ms ease,
-    transform 140ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .pt-fold[data-open='true'] > .pt-fold-in {
   opacity: 1;
   transform: none;
   transition:
-    opacity 320ms var(--kit-quint) 70ms,
-    transform 440ms var(--kit-quint) 70ms;
+    opacity var(--kit-change) var(--kit-quint) 70ms,
+    transform var(--kit-arrive) var(--kit-quint) 70ms;
 }
 
 /* The days ------------------------------------------------------------------ */
@@ -129,12 +129,9 @@
   gap: 4px;
   margin-top: 16px;
   padding: 4px;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: rgba(0, 0, 0, 0.18);
-  box-shadow:
-    inset 0 1px 1px rgba(0, 0, 0, 0.4),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 0 rgba(255, 255, 255, 0.025);
+  box-shadow: var(--kit-shadow-track);
   animation: pt-in 380ms var(--kit-quint) 80ms backwards;
 }
 .pt-days::before {
@@ -144,17 +141,13 @@
   bottom: 4px;
   left: 4px;
   width: calc((100% - 8px - (var(--pt-count) - 1) * 4px) / var(--pt-count));
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background: linear-gradient(180deg, #343434, #2d2d2d);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.09),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.35),
-    0 2px 6px -3px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--kit-shadow-thumb);
   transform: translateX(calc(var(--pt-at) * (100% + 4px)));
   transition:
     transform 340ms var(--kit-quint),
-    opacity 200ms ease;
+    opacity var(--kit-quick) ease;
 }
 /* The picked day is in another week: the thumb waits out of sight. */
 .pt-days[data-thumb='false']::before {
@@ -171,7 +164,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background: none;
   color: var(--kit-soft);
   font: inherit;
@@ -185,16 +178,16 @@
 }
 .pt-weekday {
   color: var(--kit-faint);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
-  line-height: 16px;
+  line-height: var(--kit-line-tiny);
   white-space: nowrap;
   transition: color var(--kit-hover) ease;
 }
 .pt-date {
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 500;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   font-variant-numeric: tabular-nums;
 }
 .pt-day[aria-pressed='true'] {
@@ -210,7 +203,7 @@
 }
 @media (hover: hover) {
   .pt-day[aria-pressed='false']:hover {
-    background-color: rgba(255, 255, 255, 0.06);
+    background-color: var(--kit-tint);
     color: var(--kit-text);
   }
   .pt-day[aria-pressed='false']:hover .pt-weekday {
@@ -221,7 +214,7 @@
   transform: var(--kit-press-chip);
 }
 .pt-day:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 
@@ -234,10 +227,10 @@
   grid-template-rows: var(--pt-tracks);
   column-gap: 8px;
   margin-top: 12px;
-  transition: grid-template-rows 320ms var(--kit-drawer);
+  transition: grid-template-rows var(--kit-change) var(--kit-drawer);
 }
 .pt-slots[data-grow='true'] {
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 /* A time past the first row keeps the top 8px of its 64px row empty: that is the gap. */
 .pt-slots > :nth-child(n + 5) {
@@ -246,7 +239,7 @@
 .pt-slot {
   align-self: start;
   height: 56px;
-  animation: pt-tick 320ms var(--kit-quint) calc(var(--pt-i) * 30ms) backwards;
+  animation: pt-tick var(--kit-change) var(--kit-quint) calc(var(--pt-i) * 30ms) backwards;
 }
 /* A time someone else took is drawn picked, and fades where it stands, quick and from the start, before the others
    close up. */
@@ -272,24 +265,24 @@
   align-items: center;
   justify-content: center;
   margin: 0;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: rgba(255, 255, 255, 0.03);
   color: var(--kit-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
   text-align: center;
-  animation: pt-tick 320ms var(--kit-quint) backwards;
+  animation: pt-tick var(--kit-change) var(--kit-quint) backwards;
 }
 
 /* One line under the times: a time someone else took, or what is missing. */
 .pt-line-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--kit-drawer);
+  transition: grid-template-rows var(--kit-change) var(--kit-drawer);
 }
 .pt-line-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 .pt-line-in {
   min-height: 0;
@@ -302,9 +295,9 @@
   margin: 0;
   padding-top: 12px;
   color: var(--kit-soft);
-  font-size: 13px;
-  line-height: 18px;
-  animation: pt-tick 320ms var(--kit-quint) 80ms backwards;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
+  animation: pt-tick var(--kit-change) var(--kit-quint) 80ms backwards;
 }
 .pt-line[data-tone='missing'] {
   color: var(--kit-amber);
@@ -349,7 +342,7 @@
 /* Words that change: a new React key replays this. */
 .pt-swap {
   display: block;
-  animation: pt-tick 320ms var(--kit-quint) both;
+  animation: pt-tick var(--kit-change) var(--kit-quint) both;
 }
 
 /* Booked: the meeting as label and value rows -------------------------------- */
@@ -362,7 +355,7 @@
   align-items: center;
   gap: 12px;
   min-height: 40px;
-  font-size: 13.5px;
+  font-size: var(--kit-type-control);
 }
 .pt-fact + .pt-fact {
   border-top: 1px solid var(--kit-hair);

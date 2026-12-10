@@ -13,11 +13,11 @@
 }
 
 .tc {
-  --tc-text: #f2f2f2;
-  --tc-soft: rgba(214, 214, 214, 0.62);
+  --tc-text: var(--kit-text);
+  --tc-soft: var(--kit-soft);
   --tc-dim: rgba(255, 255, 255, 0.46);
-  --tc-faint: rgba(255, 255, 255, 0.5);
-  --tc-red: #ff8a7e;
+  --tc-faint: var(--kit-faint);
+  --tc-red: var(--kit-red);
   --tc-peak: #ffffff;
   /* What enters or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
   --tc-out: var(--kit-quint);
@@ -30,8 +30,8 @@
   container-type: inline-size;
   width: 100%;
   color: var(--tc-text);
-  font-size: 15px;
-  line-height: 22px;
+  font-size: var(--kit-type-title);
+  line-height: var(--kit-line-read);
   text-align: left;
   animation: tc-in 380ms var(--tc-out) backwards;
 }
@@ -97,7 +97,7 @@
 }
 .tc-line:focus-visible,
 .tc-retry:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 
@@ -108,8 +108,8 @@
   place-items: center;
   width: 26px;
   height: 26px;
-  border-radius: 8px;
-  background-color: rgba(255, 255, 255, 0.07);
+  border-radius: var(--kit-radius-pill);
+  background-color: var(--kit-chip);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0));
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
@@ -147,7 +147,7 @@
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   opacity: 0;
-  transition: opacity 320ms ease;
+  transition: opacity var(--kit-change) ease;
   animation: tc-turn 1500ms linear infinite paused;
 }
 .tc[data-status='running'] .tc-tile {
@@ -177,7 +177,7 @@
   overflow: hidden;
   color: var(--tc-soft);
   white-space: nowrap;
-  transition: color 200ms ease;
+  transition: color var(--kit-quick) ease;
 }
 .tc[data-status='failed'] .tc-text {
   color: var(--tc-text);
@@ -226,7 +226,7 @@
   opacity: 0;
   transition:
     transform 260ms var(--tc-out),
-    opacity 200ms ease,
+    opacity var(--kit-quick) ease,
     color var(--kit-hover) ease;
 }
 .tc-chev[data-on='true'] {
@@ -240,9 +240,9 @@
 .tc-detail {
   max-width: 15em;
   color: var(--tc-dim);
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-variant-numeric: tabular-nums;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   text-align: right;
   white-space: nowrap;
   transition:
@@ -271,34 +271,26 @@
   padding: 0 11px;
   border: 0;
   border-radius: 9px;
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--kit-shadow-key);
   color: var(--tc-text);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-weight: 500;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
-    transform 200ms var(--tc-out);
+    transform var(--kit-quick) var(--tc-out);
   animation: tc-in 340ms var(--tc-out) 120ms backwards;
 }
 .tc-retry:active {
   transform: var(--kit-press-key);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 1px rgba(0, 0, 0, 0.25),
-    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--kit-shadow-key-down);
 }
 
 /* What folds open ------------------------------------------------------- */
@@ -306,11 +298,11 @@
 .tc-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--tc-drawer);
+  transition: grid-template-rows var(--kit-change) var(--tc-drawer);
 }
 .tc-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 .tc-fold-in {
   min-height: 0;
@@ -319,11 +311,11 @@
 /* Opening, the words follow the room. Closing, they go first and fast. */
 .tc-fold > .tc-fold-in > * {
   opacity: 0;
-  transition: opacity 140ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .tc-fold[data-open='true'] > .tc-fold-in > * {
   opacity: 1;
-  transition: opacity 320ms var(--tc-out) 70ms;
+  transition: opacity var(--kit-change) var(--tc-out) 70ms;
 }
 
 /* Why it failed: one plain sentence, on the column of the words. */
@@ -335,8 +327,8 @@
   margin: 0;
   padding: 5px 0 1px var(--tc-inset);
   color: var(--tc-soft);
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--kit-type-row);
+  line-height: var(--kit-line-row);
 }
 
 /* The open row: what was sent, and what came back. One quiet box, no border. */
@@ -351,10 +343,10 @@
   column-gap: 32px;
   margin: 11px 0 6px var(--tc-inset);
   padding: 12px 14px 13px;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: rgba(255, 255, 255, 0.045);
-  font-size: 13px;
-  line-height: 20px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-row);
 }
 .tc-panel .tc-fold,
 .tc-panel .tc-fold-in,
@@ -388,14 +380,14 @@
   min-width: 0;
   overflow: hidden;
   color: var(--tc-faint);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-variant-numeric: tabular-nums;
   font-weight: 400;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .tc-half-side[data-mono='true'] {
-  font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--kit-mono);
   font-size: 11.5px;
 }
 .tc-fields {
@@ -437,8 +429,8 @@
     text-align: left;
     white-space: normal;
     transition:
-      grid-template-rows 440ms var(--tc-drawer),
-      opacity 320ms var(--tc-out) 70ms;
+      grid-template-rows var(--kit-arrive) var(--tc-drawer),
+      opacity var(--kit-change) var(--tc-out) 70ms;
   }
   .tc-detail[data-on='true'] {
     grid-template-rows: 1fr;
@@ -446,8 +438,8 @@
   .tc-detail[data-on='false'] {
     transform: none;
     transition:
-      grid-template-rows 320ms var(--tc-drawer),
-      opacity 140ms ease;
+      grid-template-rows var(--kit-change) var(--tc-drawer),
+      opacity var(--kit-fade) ease;
   }
   .tc-detail-in {
     min-height: 0;

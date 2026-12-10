@@ -1,23 +1,23 @@
 .cq {
-  --cq-surface: #1b1b1b;
-  --cq-text: #f2f2f2;
-  --cq-soft: rgba(214, 214, 214, 0.62);
-  --cq-faint: rgba(255, 255, 255, 0.5);
-  --cq-hair: rgba(255, 255, 255, 0.07);
+  --cq-surface: var(--kit-surface);
+  --cq-text: var(--kit-text);
+  --cq-soft: var(--kit-soft);
+  --cq-faint: var(--kit-faint);
+  --cq-hair: var(--kit-hair);
   --cq-ease: var(--kit-quint);
   --cq-drawer: var(--kit-drawer);
 
   width: 100%;
   max-width: 420px;
   color: var(--cq-text);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   text-align: left;
 }
 
 .cq-question {
   margin: 0;
-  font-size: 15px;
-  line-height: 22px;
+  font-size: var(--kit-type-title);
+  line-height: var(--kit-line-read);
 }
 .cq-untyped {
   opacity: 0;
@@ -58,10 +58,7 @@
   list-style: none;
   border-radius: 18px;
   background: var(--cq-surface);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--kit-shadow-card);
   animation: cq-rise 460ms var(--cq-ease) both;
 }
 
@@ -69,7 +66,7 @@
   display: grid;
   grid-template-rows: 1fr;
   transition:
-    grid-template-rows 320ms var(--cq-drawer),
+    grid-template-rows var(--kit-change) var(--cq-drawer),
     opacity 240ms ease;
 }
 .cq-item[data-gone='true'] {
@@ -91,7 +88,7 @@
   left: 58px;
   height: 1px;
   background: var(--cq-hair);
-  transition: opacity 200ms ease;
+  transition: opacity var(--kit-quick) ease;
 }
 .cq-list[data-picked='true'] .cq-item-in::before {
   opacity: 0;
@@ -105,7 +102,7 @@
   margin: 0;
   padding: 10px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: transparent;
   color: inherit;
   font: inherit;
@@ -122,7 +119,7 @@
   }
 }
 .cq-row:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: -2px;
 }
 .cq-row-form {
@@ -143,7 +140,7 @@
   border-radius: 50%;
   background: color-mix(in srgb, var(--cq-tint, #ffffff) 12%, transparent);
   color: color-mix(in srgb, var(--cq-tint, #e3e3e3) 50%, #fff);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 600;
   letter-spacing: 0.02em;
 }
@@ -165,12 +162,12 @@
 }
 .cq-title {
   font-weight: 500;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 .cq-hint {
   color: var(--cq-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
 }
 
 .cq-key {
@@ -183,7 +180,7 @@
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
   color: var(--cq-faint);
   font-family: inherit;
-  font-size: 11px;
+  font-size: var(--kit-type-tiny);
   font-weight: 500;
 }
 
@@ -197,7 +194,7 @@
   margin: 0 -3px 0 0;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background: none;
   color: var(--cq-soft);
   font: inherit;
@@ -210,7 +207,7 @@
 }
 @media (hover: hover) {
   .cq-close:hover {
-    background: rgba(255, 255, 255, 0.06);
+    background: var(--kit-tint);
     color: var(--cq-text);
   }
 }
@@ -218,7 +215,7 @@
   transform: var(--kit-press-icon);
 }
 .cq-close:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 .cq-close svg {
@@ -233,16 +230,14 @@
   right: calc(100% + 6px);
   z-index: 5;
   padding: 4px 9px;
-  border-radius: 8px;
-  background: #0c0c0c;
-  box-shadow:
-    0 0 0 1px #3a3a3a,
-    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-float);
+  box-shadow: var(--kit-shadow-float);
   color: var(--cq-text);
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
@@ -256,8 +251,8 @@
     opacity: 1;
     transform: translate(0, -50%);
     transition:
-      opacity 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
-      transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms);
+      opacity var(--kit-quick) var(--kit-quint) var(--kit-tip-wait, 400ms),
+      transform var(--kit-quick) var(--kit-quint) var(--kit-tip-wait, 400ms);
   }
 }
 .cq-close:focus-visible::after {
@@ -273,18 +268,15 @@
   z-index: 5;
   padding: 6px;
   border-radius: 16px;
-  background: #212121;
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05),
-    0 28px 56px -20px rgba(0, 0, 0, 0.85);
+  background: var(--kit-raised);
+  box-shadow: var(--kit-shadow-raised);
   /* Opens and leaves like the house Select: it grows from its top corner in 150ms and goes the same way. */
   transform-origin: left top;
-  animation: cq-drop-show 150ms var(--kit-select) both;
+  animation: cq-drop-show var(--kit-hover) var(--kit-select) both;
 }
 .cq-drop[data-open='false'] {
   pointer-events: none;
-  animation: cq-drop-hide 150ms ease-in forwards;
+  animation: cq-drop-hide var(--kit-hover) ease-in forwards;
 }
 .cq-results {
   margin: 0;
@@ -296,16 +288,16 @@
   align-items: center;
   gap: 10px;
   padding: 8px 10px;
-  border-radius: 10px;
+  border-radius: var(--kit-radius-field);
   cursor: pointer;
   transition: background-color var(--kit-hover) ease;
 }
 /* The pointer and the arrow keys share one highlight. Only the keys draw a ring. */
 .cq-opt[aria-selected='true'] {
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--kit-chip);
 }
 .cq-opt[data-keys='true'] {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: -2px;
 }
 .cq-opt .cq-mark {
@@ -329,7 +321,7 @@
 .cq-opt-hint {
   flex-shrink: 0;
   color: var(--cq-faint);
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   white-space: nowrap;
 }
 /* On the highlight the words brighten, so they stand at 7 to 1 on it. */
@@ -352,7 +344,7 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--kit-tint);
   color: var(--cq-soft);
   animation: cq-rise 360ms var(--cq-ease) both;
 }
@@ -366,7 +358,7 @@
   overflow: hidden;
   color: var(--cq-text);
   font-weight: 500;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   text-overflow: ellipsis;
   white-space: nowrap;
   animation: cq-rise 360ms var(--cq-ease) 60ms both;
@@ -378,8 +370,8 @@
   background: none;
   color: var(--cq-soft);
   font: inherit;
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
   text-decoration: underline;
   text-decoration-color: rgba(255, 255, 255, 0.25);
   text-underline-offset: 3px;
@@ -396,7 +388,7 @@
   }
 }
 .cq-empty-link:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -443,7 +435,7 @@
   background: transparent;
   color: var(--cq-text);
   font: inherit;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 .cq-input::placeholder {
   color: var(--cq-faint);
@@ -493,22 +485,22 @@
 .cq-room {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--kit-drawer);
+  transition: grid-template-rows var(--kit-change) var(--kit-drawer);
 }
 .cq-room[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 .cq-room-in {
   position: relative;
   min-height: 0;
   overflow: hidden;
   opacity: 0;
-  transition: opacity 140ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .cq-room[data-open='true'] > .cq-room-in {
   opacity: 1;
-  transition: opacity 320ms var(--kit-quint) 70ms;
+  transition: opacity var(--kit-change) var(--kit-quint) 70ms;
 }
 .cq-room-in::after {
   content: '';
@@ -517,7 +509,7 @@
   bottom: 0;
   left: 16px;
   height: 1px;
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--kit-hair);
 }
 /* In here the question draws no card of its own. The 1px at its foot is the line's: the last choice stands as far
    from it as the choices stand from the line between them. */

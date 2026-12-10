@@ -16,7 +16,7 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--kit-key);
   color: var(--kit-soft);
   transition:
     background-color 300ms ease,
@@ -36,15 +36,15 @@
 }
 .ru-title {
   outline: none;
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 24px;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-title);
 }
 .ru-detail {
   color: var(--kit-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
 }
 .ru-for {
   color: var(--kit-faint);
@@ -60,11 +60,11 @@
 }
 .ru-swap {
   display: block;
-  animation: ru-tick 320ms var(--kit-quint) both;
+  animation: ru-tick var(--kit-change) var(--kit-quint) both;
 }
 .ru-back {
   flex-shrink: 0;
-  animation: ru-tick 320ms var(--kit-quint) 120ms both;
+  animation: ru-tick var(--kit-change) var(--kit-quint) 120ms both;
 }
 
 /* The form: it folds away once answered ------------------------------------------------------------------------- */
@@ -72,11 +72,11 @@
 .ru-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--kit-drawer);
+  transition: grid-template-rows var(--kit-change) var(--kit-drawer);
 }
 .ru-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 .ru-fold-in {
   min-height: 0;
@@ -86,15 +86,15 @@
   opacity: 0;
   transform: translateY(6px);
   transition:
-    opacity 140ms ease,
-    transform 140ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .ru-fold[data-open='true'] > .ru-fold-in {
   opacity: 1;
   transform: none;
   transition:
-    opacity 320ms var(--kit-quint) 70ms,
-    transform 440ms var(--kit-quint) 70ms;
+    opacity var(--kit-change) var(--kit-quint) 70ms,
+    transform var(--kit-arrive) var(--kit-quint) 70ms;
 }
 
 /* The change, in one box: the old wording struck out, an arrow, the new one. */
@@ -105,10 +105,10 @@
   gap: 4px 10px;
   margin-top: 16px;
   padding: 10px 12px;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: rgba(255, 255, 255, 0.05);
-  font-size: 13.5px;
-  line-height: 20px;
+  font-size: var(--kit-type-control);
+  line-height: var(--kit-line-row);
 }
 .ru-change svg {
   flex-shrink: 0;
@@ -145,8 +145,8 @@
   gap: 12px;
   margin: 14px 0 6px;
   color: var(--kit-soft);
-  font-size: 12.5px;
-  line-height: 18px;
+  font-size: var(--kit-type-note);
+  line-height: var(--kit-line-detail);
 }
 .ru-reach {
   color: var(--kit-faint);
@@ -155,7 +155,7 @@
 }
 .ru-missing {
   color: var(--kit-amber);
-  animation: ru-tick 320ms var(--kit-quint) both;
+  animation: ru-tick var(--kit-change) var(--kit-quint) both;
 }
 
 /* Keys ---------------------------------------------------------------------------------------------------------- */
@@ -185,8 +185,8 @@
   .ru-back {
     width: 100%;
     height: 40px;
-    border-radius: 12px;
-    font-size: 14px;
+    border-radius: var(--kit-radius-key);
+    font-size: var(--kit-type-row);
   }
 }
 @container (max-width: 300px) {

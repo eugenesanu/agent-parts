@@ -1,11 +1,11 @@
 .wa {
-  --wa-surface: #1b1b1b;
-  --wa-text: #f2f2f2;
-  --wa-soft: rgba(214, 214, 214, 0.62);
-  --wa-faint: rgba(255, 255, 255, 0.5);
+  --wa-surface: var(--kit-surface);
+  --wa-text: var(--kit-text);
+  --wa-soft: var(--kit-soft);
+  --wa-faint: var(--kit-faint);
   /* The one accent: what waits for the person. */
-  --wa-amber: #f5b544;
-  --wa-green: #6ee7a0;
+  --wa-amber: var(--kit-amber);
+  --wa-green: var(--kit-green);
   --wa-out: var(--kit-quint);
   --wa-drawer: var(--kit-drawer);
   --wa-leave: var(--kit-exit);
@@ -14,14 +14,11 @@
   max-width: 420px;
   padding: 20px;
   box-sizing: border-box;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: var(--wa-surface);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--kit-shadow-card);
   color: var(--wa-text);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   text-align: left;
   animation: wa-in 460ms var(--wa-out) backwards;
   container-type: inline-size;
@@ -34,20 +31,20 @@
   gap: 12px;
 }
 .wa-title {
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 24px;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-title);
 }
 /* The corner says how long the person was away. Caught up, it steps aside. */
 .wa-pill {
   flex-shrink: 0;
   height: 24px;
   padding: 0 9px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.07);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-chip);
   color: var(--wa-text);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
   line-height: 24px;
   white-space: nowrap;
@@ -67,9 +64,9 @@
 .wa-lead {
   margin: 0;
   padding-top: 8px;
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 500;
-  line-height: 22px;
+  line-height: var(--kit-line-read);
   text-wrap: pretty;
 }
 .wa-lead .wa-line-now,
@@ -86,8 +83,8 @@
 .wa-calm {
   margin: 6px 0 0;
   color: var(--wa-soft);
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--kit-type-row);
+  line-height: var(--kit-line-row);
 }
 
 /* The tiers -------------------------------------------------------------------------
@@ -121,7 +118,7 @@
   content: '';
   position: absolute;
   inset: 2px -8px;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: rgba(255, 255, 255, 0.045);
   opacity: 0;
   pointer-events: none;
@@ -149,7 +146,7 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--kit-chip);
   color: var(--wa-soft);
   transition:
     background-color 300ms ease,
@@ -182,12 +179,12 @@
 }
 .wa-name {
   font-weight: 500;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 .wa-note {
   color: var(--wa-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
 }
 .wa-note .wa-bone {
   margin: 3px 0;
@@ -197,7 +194,7 @@
   min-width: 22px;
   font-size: 16px;
   font-weight: 600;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   font-variant-numeric: tabular-nums;
   text-align: right;
   transition: color 300ms ease;
@@ -230,7 +227,7 @@
 
 .wa-list {
   margin: 2px 0 8px;
-  border-radius: 14px;
+  border-radius: var(--kit-radius-panel);
   background: rgba(255, 255, 255, 0.05);
 }
 .wa-change {
@@ -244,7 +241,7 @@
   right: 14px;
   left: 14px;
   height: 1px;
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--kit-tint);
 }
 .wa-change-row {
   display: flex;
@@ -257,7 +254,7 @@
   min-width: 0;
 }
 .wa-what {
-  font-size: 13.5px;
+  font-size: var(--kit-type-control);
   font-weight: 500;
   line-height: 19px;
   text-wrap: pretty;
@@ -266,8 +263,8 @@
 .wa-cause {
   padding-top: 2px;
   color: var(--wa-faint);
-  font-size: 12.5px;
-  line-height: 18px;
+  font-size: var(--kit-type-note);
+  line-height: var(--kit-line-detail);
 }
 /* Taken back: the change folds to its first line, which goes quiet. */
 .wa-change[data-undone='true'] .wa-what {
@@ -284,16 +281,12 @@
   padding: 0 11px 0 10px;
   border: 0;
   border-radius: 9px;
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--kit-shadow-key);
   color: var(--wa-text);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
@@ -313,7 +306,7 @@
 }
 @media (hover: hover) {
   .wa-undo:hover {
-    background-color: rgba(255, 255, 255, 0.13);
+    background-color: var(--kit-key-hover);
   }
 }
 .wa-undo:active {
@@ -330,11 +323,11 @@
   height: 40px;
   padding: 0 14px;
   border: 0;
-  border-radius: 0 0 14px 14px;
+  border-radius: 0 0 var(--kit-radius-panel) var(--kit-radius-panel);
   background: none;
   color: var(--wa-faint);
   font: inherit;
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   font-weight: 500;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -363,7 +356,7 @@
   right: 14px;
   left: 14px;
   height: 1px;
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--kit-tint);
 }
 @media (hover: hover) {
   .wa-more:hover {
@@ -411,14 +404,10 @@
   padding: 0 12px;
   overflow: hidden;
   border: 0;
-  border-radius: 12px;
-  background-color: rgba(255, 255, 255, 0.08);
+  border-radius: var(--kit-radius-key);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--kit-shadow-key);
   color: var(--wa-text);
   font: inherit;
   font-weight: 500;
@@ -432,7 +421,7 @@
 }
 @media (hover: hover) {
   .wa-key:hover {
-    background-color: rgba(255, 255, 255, 0.13);
+    background-color: var(--kit-key-hover);
   }
 }
 .wa-key:active {
@@ -458,15 +447,11 @@
   height: 40px;
   padding: 0 16px;
   border: 0;
-  border-radius: 12px;
-  background-color: #ececec;
+  border-radius: var(--kit-radius-key);
+  background-color: var(--kit-main);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 4px 10px -6px rgba(0, 0, 0, 0.5);
-  color: #121212;
+  box-shadow: var(--kit-shadow-main);
+  color: var(--kit-on-main);
   font: inherit;
   font-weight: 500;
   cursor: pointer;
@@ -477,7 +462,7 @@
 }
 @media (hover: hover) {
   .wa-seen:hover {
-    background-color: #d2d2d2;
+    background-color: var(--kit-main-hover);
   }
 }
 .wa-seen:active {
@@ -492,8 +477,8 @@
   min-height: 34px;
   padding-top: 6px;
   color: var(--wa-soft);
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--kit-type-row);
+  line-height: var(--kit-line-row);
 }
 .wa-check {
   display: grid;
@@ -503,7 +488,7 @@
   height: 22px;
   border-radius: 50%;
   background: color-mix(in srgb, var(--wa-green) 12%, transparent);
-  animation: wa-in 320ms var(--wa-out) 120ms backwards;
+  animation: wa-in var(--kit-change) var(--wa-out) 120ms backwards;
 }
 .wa-check svg {
   width: 15px;
@@ -555,7 +540,7 @@
 .wa-bone {
   display: block;
   height: 12px;
-  border-radius: 6px;
+  border-radius: var(--kit-radius-tag);
   background: linear-gradient(
     90deg,
     rgba(255, 255, 255, 0.08) 25%,
@@ -574,11 +559,11 @@
 .wa-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--wa-drawer);
+  transition: grid-template-rows var(--kit-change) var(--wa-drawer);
 }
 .wa-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 .wa-fold-in {
   display: block;
@@ -590,15 +575,15 @@
   opacity: 0;
   transform: translateY(6px);
   transition:
-    opacity 140ms ease,
-    transform 140ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .wa-fold[data-open='true'] > .wa-fold-in {
   opacity: 1;
   transform: none;
   transition:
-    opacity 320ms var(--wa-out) 70ms,
-    transform 440ms var(--wa-out) 70ms;
+    opacity var(--kit-change) var(--wa-out) 70ms,
+    transform var(--kit-arrive) var(--wa-out) 70ms;
 }
 /* Inside a row or a list the fold keeps to its own width. */
 .wa-words .wa-fold-in,
@@ -616,15 +601,15 @@
 .wa-undo:focus-visible,
 .wa-key:focus-visible,
 .wa-seen:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 .wa-row:focus-visible {
   outline-offset: 0;
-  border-radius: 10px;
+  border-radius: var(--kit-radius-field);
 }
 .wa-more:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: -4px;
 }
 
@@ -648,7 +633,7 @@
   display: inline-block;
 }
 .wa-roll-now[data-fresh='true'] {
-  animation: wa-roll-in 320ms var(--wa-out) backwards;
+  animation: wa-roll-in var(--kit-change) var(--wa-out) backwards;
 }
 .wa-roll-gone {
   position: absolute;

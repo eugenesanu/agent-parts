@@ -1,11 +1,11 @@
 .al {
-  --al-surface: #1b1b1b;
-  --al-text: #f2f2f2;
-  --al-soft: rgba(214, 214, 214, 0.62);
+  --al-surface: var(--kit-surface);
+  --al-text: var(--kit-text);
+  --al-soft: var(--kit-soft);
   /* Red is kept for one thing: this needs a person now. Once someone has it, the red light goes. */
-  --al-red: #ff8a7e;
-  --al-amber: #f5b544;
-  --al-green: #6ee7a0;
+  --al-red: var(--kit-red);
+  --al-amber: var(--kit-amber);
+  --al-green: var(--kit-green);
   /* The card has two columns: one for the marks, 36px wide, and one for the words. */
   --al-marks: 36px;
   --al-gap: 12px;
@@ -23,14 +23,11 @@
   max-width: 420px;
   padding: 20px;
   box-sizing: border-box;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: var(--al-surface);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--kit-shadow-card);
   color: var(--al-text);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   text-align: left;
   animation: al-in 460ms var(--al-out) backwards;
 }
@@ -111,7 +108,7 @@
   transform: translateY(calc(var(--al-lines, 0) * 11px));
   transition:
     background-color 400ms ease,
-    transform 440ms var(--al-drawer);
+    transform var(--kit-arrive) var(--al-drawer);
 }
 .al-mark[data-kind='done'] .al-bang {
   opacity: 0;
@@ -121,7 +118,7 @@
   stroke-dashoffset: 0;
   opacity: 1;
   transition:
-    opacity 200ms ease 160ms,
+    opacity var(--kit-quick) ease 160ms,
     stroke-dashoffset 380ms var(--al-out) 200ms;
 }
 /* A ring leaves the mark and fades, again and again, until someone has it. It only moves and fades. */
@@ -143,14 +140,14 @@
   min-width: 0;
 }
 .al-title {
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 20px;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-row);
 }
 .al-detail {
   color: var(--al-soft);
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   font-variant-numeric: tabular-nums;
 }
 
@@ -187,11 +184,11 @@
 .al-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--al-drawer);
+  transition: grid-template-rows var(--kit-change) var(--al-drawer);
 }
 .al-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 .al-fold-in {
   min-height: 0;
@@ -199,15 +196,15 @@
   opacity: 0;
   transform: translateY(6px);
   transition:
-    opacity 140ms ease,
-    transform 140ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .al-fold[data-open='true'] > .al-fold-in {
   opacity: 1;
   transform: none;
   transition:
-    opacity 320ms var(--al-out) 70ms,
-    transform 440ms var(--al-out) 70ms;
+    opacity var(--kit-change) var(--al-out) 70ms,
+    transform var(--kit-arrive) var(--al-out) 70ms;
 }
 /* Room at the sides for the keys' focus ring and shadow, which the fold would cut off. */
 .al-fold[data-wide='true'] {
@@ -230,7 +227,7 @@
 }
 .al-why li {
   padding-left: calc(var(--al-marks) + var(--al-gap));
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   font-variant-numeric: tabular-nums;
   animation: al-in 420ms var(--al-out) backwards;
   animation-delay: calc(90ms + var(--al-k) * 45ms);
@@ -242,7 +239,7 @@
   gap: 2px;
   padding: 2px 0 0 calc(var(--al-marks) + var(--al-gap));
   color: var(--al-soft);
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   font-variant-numeric: tabular-nums;
 }
 .al-outcome p,
@@ -251,7 +248,7 @@
 }
 .al-owner {
   padding: 14px 0 0 calc(var(--al-marks) + var(--al-gap));
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   font-variant-numeric: tabular-nums;
 }
 
@@ -277,7 +274,7 @@
   grid-area: 1 / 1;
   transition:
     opacity 220ms ease,
-    transform 320ms var(--al-out);
+    transform var(--kit-change) var(--al-out);
 }
 .al-ring {
   width: 20px;
@@ -314,7 +311,7 @@
   flex: 1;
   min-width: 0;
   color: var(--al-soft);
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 .al-clock {
   color: var(--al-text);
@@ -341,15 +338,15 @@
   opacity: 0;
   transform: translateY(6px);
   transition:
-    opacity 140ms ease,
-    transform 140ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .al-set[data-on='true'] {
   opacity: 1;
   transform: none;
   transition:
-    opacity 320ms var(--al-out) 110ms,
-    transform 440ms var(--al-out) 110ms;
+    opacity var(--kit-change) var(--al-out) 110ms,
+    transform var(--kit-arrive) var(--al-out) 110ms;
 }
 .al-set:not([data-on='true']) {
   position: absolute;
@@ -370,7 +367,7 @@
   padding: 0 12px;
   overflow: hidden;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   font: inherit;
   font-weight: 500;
   white-space: nowrap;
@@ -383,27 +380,19 @@
 }
 /* A lit white key: the answer the card asks for, and the way out that can be taken back. */
 .al-key-lit {
-  background-color: #ececec;
+  background-color: var(--kit-main);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 4px 10px -6px rgba(0, 0, 0, 0.5);
-  color: #121212;
+  box-shadow: var(--kit-shadow-main);
+  color: var(--kit-on-main);
 }
 .al-key:active {
   transform: var(--kit-press-key);
 }
 /* The key that is held: a dark raised key with red words, so it never reads as the easy one. */
 .al-hold {
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--kit-shadow-key);
   color: var(--al-red);
   touch-action: manipulation;
   user-select: none;
@@ -435,15 +424,15 @@
   position: relative;
 }
 .al-key:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 @media (hover: hover) {
   .al-key-lit:hover {
-    background-color: #d2d2d2;
+    background-color: var(--kit-main-hover);
   }
   .al-hold:hover {
-    background-color: rgba(255, 255, 255, 0.13);
+    background-color: var(--kit-key-hover);
   }
 }
 

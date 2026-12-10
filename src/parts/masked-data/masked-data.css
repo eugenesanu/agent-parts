@@ -1,12 +1,12 @@
 .mk {
-  --mk-surface: #1b1b1b;
-  --mk-text: #f2f2f2;
-  --mk-soft: rgba(214, 214, 214, 0.62);
-  --mk-faint: rgba(255, 255, 255, 0.5);
-  --mk-hair: rgba(255, 255, 255, 0.07);
-  --mk-green: #6ee7a0;
-  --mk-amber: #f5b544;
-  --mk-red: #ff8a7e;
+  --mk-surface: var(--kit-surface);
+  --mk-text: var(--kit-text);
+  --mk-soft: var(--kit-soft);
+  --mk-faint: var(--kit-faint);
+  --mk-hair: var(--kit-hair);
+  --mk-green: var(--kit-green);
+  --mk-amber: var(--kit-amber);
+  --mk-red: var(--kit-red);
   /* What arrives or settles: fast off the mark, then a long soft landing. */
   --mk-out: var(--kit-quint);
   /* What leaves is short and starts at once. */
@@ -16,30 +16,27 @@
   max-width: 440px;
   padding: 20px;
   box-sizing: border-box;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: var(--mk-surface);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--kit-shadow-card);
   color: var(--mk-text);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   text-align: left;
   container-type: inline-size;
   animation: mk-in 460ms var(--mk-out) backwards;
 }
 
 .mk-title {
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 24px;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-title);
 }
 .mk-detail {
   margin-top: 2px;
   color: var(--mk-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
 }
 
 /* The text that is about to leave, in a sunk box --------------------------------------------------------------- */
@@ -47,10 +44,10 @@
 .mk-text {
   margin-top: 14px;
   padding: 12px 14px;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: rgba(0, 0, 0, 0.24);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   line-height: 26px;
 }
 .mk-text p {
@@ -68,7 +65,7 @@
   margin: 0 2px;
   padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--kit-radius-tag);
   background: none;
   color: var(--mk-text);
   font: inherit;
@@ -85,7 +82,7 @@
 .mk-real,
 .mk-cover {
   grid-area: 1 / 1;
-  border-radius: 6px;
+  border-radius: var(--kit-radius-tag);
 }
 /* The words keep close to the text round them; the bar's own words sit a little further in. */
 .mk-real {
@@ -117,10 +114,10 @@
 }
 .mk-bar {
   overflow: hidden;
-  border-radius: 6px;
+  border-radius: var(--kit-radius-tag);
   background: #474747;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.36);
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   font-weight: 500;
   text-align: left;
   text-overflow: ellipsis;
@@ -143,7 +140,7 @@
   transform: var(--kit-press-chip);
 }
 .mk-piece:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 
@@ -155,15 +152,13 @@
   left: 50%;
   z-index: 5;
   padding: 4px 9px;
-  border-radius: 8px;
-  background: #0c0c0c;
-  box-shadow:
-    0 0 0 1px #3a3a3a,
-    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-float);
+  box-shadow: var(--kit-shadow-float);
   color: var(--mk-text);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
@@ -177,8 +172,8 @@
     opacity: 1;
     transform: translate(-50%, 0);
     transition:
-      opacity 200ms var(--kit-quint) 400ms,
-      transform 200ms var(--kit-quint) 400ms;
+      opacity var(--kit-quick) var(--kit-quint) 400ms,
+      transform var(--kit-quick) var(--kit-quint) 400ms;
   }
 }
 .mk-piece:not(:disabled):focus-visible::after {
@@ -200,8 +195,8 @@
   min-width: 0;
   outline: none;
   color: var(--mk-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
   font-variant-numeric: tabular-nums;
 }
 .mk-count {
@@ -243,7 +238,7 @@
 }
 .mk-swap {
   display: block;
-  animation: mk-tick 320ms var(--mk-out) both;
+  animation: mk-tick var(--kit-change) var(--mk-out) both;
 }
 .mk-swap.mk-count,
 .mk-swap.mk-done {
@@ -260,15 +255,11 @@
   margin: 0;
   padding: 0 16px;
   border: 0;
-  border-radius: 12px;
-  background-color: #ececec;
+  border-radius: var(--kit-radius-key);
+  background-color: var(--kit-main);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 4px 10px -6px rgba(0, 0, 0, 0.5);
-  color: #121212;
+  box-shadow: var(--kit-shadow-main);
+  color: var(--kit-on-main);
   font: inherit;
   font-weight: 500;
   white-space: nowrap;
@@ -277,31 +268,27 @@
   transition:
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
-    opacity 320ms var(--mk-out),
+    opacity var(--kit-change) var(--mk-out),
     transform 160ms var(--mk-out);
 }
 /* While the agent looks, and once the text is sent, the key is away but keeps its room, so the line never jumps. */
 .mk-key[data-away='true'] {
   opacity: 0;
   transition:
-    opacity 140ms ease,
+    opacity var(--kit-fade) ease,
     transform 160ms var(--mk-out);
 }
 @media (hover: hover) {
   .mk-key:hover {
-    background-color: #d2d2d2;
+    background-color: var(--kit-main-hover);
   }
 }
 .mk-key:active {
   transform: var(--kit-press-key);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 1px rgba(0, 0, 0, 0.25),
-    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--kit-shadow-key-down);
 }
 .mk-key:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 

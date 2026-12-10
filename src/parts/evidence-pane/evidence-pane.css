@@ -1,20 +1,20 @@
 .ev {
-  --ev-surface: #1b1b1b;
-  --ev-text: #f2f2f2;
-  --ev-soft: rgba(214, 214, 214, 0.62);
-  --ev-faint: rgba(255, 255, 255, 0.5);
-  --ev-green: #6ee7a0;
+  --ev-surface: var(--kit-surface);
+  --ev-text: var(--kit-text);
+  --ev-soft: var(--kit-soft);
+  --ev-faint: var(--kit-faint);
+  --ev-green: var(--kit-green);
   /* The only two colours in the part: a fail and a question. */
-  --ev-red: #ff8a7e;
-  --ev-amber: #f5b544;
+  --ev-red: var(--kit-red);
+  --ev-amber: var(--kit-amber);
   /* Their pale forms, for the words a highlight lights up. */
   --ev-red-lit: color-mix(in srgb, var(--ev-red) 25%, #fff);
   --ev-amber-lit: color-mix(in srgb, var(--ev-amber) 25%, #fff);
   /* A floating note: lighter than the page it stands on, with a solid edge. */
   --ev-float: #262626;
   --ev-float-edge: #3a3a3a;
-  --ev-serif: Charter, 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
-  --ev-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  --ev-serif: var(--kit-serif);
+  --ev-mono: var(--kit-mono);
   /* What arrives or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
   --ev-out: var(--kit-quint);
   --ev-drawer: var(--kit-drawer);
@@ -23,14 +23,11 @@
   container-type: inline-size;
   width: 100%;
   max-width: 820px;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: var(--ev-surface);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--kit-shadow-card);
   color: var(--ev-text);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   text-align: left;
   animation: ev-in 460ms var(--ev-out) backwards;
 }
@@ -57,24 +54,24 @@
   gap: 12px;
 }
 .ev-title {
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 24px;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-title);
 }
 /* 6px of air under the title's line, so the pill at its end never crowds the line under it. */
 .ev-sub {
   margin-top: 6px;
   color: var(--ev-soft);
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 .ev-pill {
   flex-shrink: 0;
   height: 22px;
   padding: 0 8px;
   border-radius: 7px;
-  background: rgba(255, 255, 255, 0.07);
-  font-size: 12px;
+  background: var(--kit-chip);
+  font-size: var(--kit-type-small);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   line-height: 22px;
@@ -86,7 +83,7 @@
 }
 .ev-pill-words {
   display: inline-block;
-  animation: ev-in 320ms var(--ev-out) backwards;
+  animation: ev-in var(--kit-change) var(--ev-out) backwards;
 }
 
 .ev-list {
@@ -102,7 +99,7 @@
   display: none;
 }
 .ev-item {
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   transition: background-color var(--kit-hover) ease;
   animation: ev-in 420ms var(--ev-out) backwards;
   animation-delay: calc(var(--ev-i) * var(--kit-stagger) + 100ms);
@@ -124,17 +121,17 @@
   margin: 0;
   padding: 0 10px 0 9px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: none;
   color: inherit;
   font: inherit;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   text-align: left;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 .ev-row:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: -2px;
 }
 .ev-name {
@@ -232,15 +229,11 @@
   padding: 0 12px;
   overflow: hidden;
   border: 0;
-  border-radius: 12px;
-  background-color: #ececec;
+  border-radius: var(--kit-radius-key);
+  background-color: var(--kit-main);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 4px 10px -6px rgba(0, 0, 0, 0.5);
-  color: #121212;
+  box-shadow: var(--kit-shadow-main);
+  color: var(--kit-on-main);
   font: inherit;
   font-weight: 500;
   white-space: nowrap;
@@ -252,14 +245,14 @@
 }
 @media (hover: hover) {
   .ev-key:hover {
-    background-color: #d2d2d2;
+    background-color: var(--kit-main-hover);
   }
 }
 .ev-key:active {
   transform: var(--kit-press-key);
 }
 .ev-key:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 /* Sent: one quiet row in the key's place, a small check in a circle beside a title and one line under it. */
@@ -299,16 +292,16 @@
   animation: ev-in 300ms var(--ev-drawer) 60ms backwards;
 }
 .ev-done-title {
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   font-weight: 600;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 .ev-done-body {
   margin-top: 1px;
   text-wrap: pretty;
   color: var(--ev-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
 }
 .ev[data-sent='true'] .ev-list,
 .ev[data-sent='true'] .ev-doc {
@@ -323,7 +316,7 @@
   min-width: 0;
   margin: 8px 8px 8px 0;
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: var(--kit-radius-panel);
   background: #131313;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
   animation: ev-in 460ms var(--ev-out) 80ms backwards;
@@ -352,7 +345,7 @@
   max-width: 470px;
   margin: 0 auto 16px;
   padding: 22px 28px 16px;
-  border-radius: 6px;
+  border-radius: var(--kit-radius-tag);
   background: #1e1e1e;
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.05),
@@ -383,9 +376,9 @@
 .ev-doc-lede {
   margin: 4px 0 0;
   color: rgba(220, 220, 220, 0.55);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-style: italic;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
 }
 .ev-section {
   position: relative;
@@ -397,9 +390,9 @@
   position: absolute;
   inset: -8px -10px;
   border: 1.5px dashed transparent;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   pointer-events: none;
-  transition: border-color 320ms ease;
+  transition: border-color var(--kit-change) ease;
 }
 .ev-section[data-looked='true']::before {
   border-color: color-mix(in srgb, var(--ev-amber) 55%, transparent);
@@ -407,15 +400,15 @@
 .ev-section-head {
   margin: 0 0 4px;
   color: rgba(240, 240, 240, 0.86);
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-weight: 600;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 .ev-clause {
   margin: 0 0 6px;
   color: rgba(222, 222, 222, 0.6);
-  font-size: 12.5px;
-  line-height: 20px;
+  font-size: var(--kit-type-note);
+  line-height: var(--kit-line-row);
 }
 .ev-num {
   margin-right: 7px;
@@ -447,12 +440,12 @@
   transition:
     background-size 160ms ease,
     background-color var(--kit-hover) ease,
-    color 200ms ease,
-    text-decoration-color 200ms ease;
+    color var(--kit-quick) ease,
+    text-decoration-color var(--kit-quick) ease;
 }
 @media (hover: hover) {
   .ev-hl:not([data-on='true']):hover {
-    background-color: rgba(255, 255, 255, 0.06);
+    background-color: var(--kit-tint);
     color: rgba(240, 240, 240, 0.85);
   }
 }
@@ -464,7 +457,7 @@
   transition:
     background-size 560ms var(--ev-out) 180ms,
     color 300ms ease 180ms,
-    text-decoration-color 200ms ease;
+    text-decoration-color var(--kit-quick) ease;
 }
 .ev-hl[data-verdict='fail'] {
   --ev-paint: color-mix(in srgb, var(--ev-red) 22%, transparent);
@@ -490,21 +483,21 @@
 }
 .ev-find-name {
   min-width: 0;
-  font-size: 13.5px;
+  font-size: var(--kit-type-control);
   font-weight: 600;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 .ev-find-was {
   flex-shrink: 0;
   color: var(--ev-faint);
-  font-size: 12px;
-  line-height: 20px;
+  font-size: var(--kit-type-small);
+  line-height: var(--kit-line-row);
   animation: ev-in 300ms var(--ev-out) backwards;
 }
 .ev-find-why {
   margin: 2px 0 0;
   color: var(--ev-soft);
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   line-height: 19px;
   text-wrap: pretty;
 }
@@ -524,14 +517,14 @@
   margin: 0;
   padding: 0 4px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--kit-radius-field);
   background-color: rgba(255, 255, 255, 0.05);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
   color: rgba(255, 255, 255, 0.72);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -577,7 +570,7 @@
 }
 .ev-choice:focus-visible,
 .ev-step:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 @media (hover: hover) {
@@ -587,7 +580,7 @@
   }
 }
 .ev-choice[aria-pressed='true'] {
-  background-color: rgba(255, 255, 255, 0.13);
+  background-color: var(--kit-key-hover);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
   color: var(--ev-text);
 }
@@ -621,9 +614,9 @@
   gap: 7px;
   margin: 10px 0 0;
   color: var(--ev-text);
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
 }
 .ev-said[data-verdict='fail'] {
   color: var(--ev-red);
@@ -640,7 +633,7 @@
   z-index: 2;
   box-sizing: border-box;
   padding: 12px 12px 12px 14px;
-  border-radius: 14px;
+  border-radius: var(--kit-radius-panel);
   background: var(--ev-float);
   box-shadow:
     0 0 0 1px var(--ev-float-edge),
@@ -667,7 +660,7 @@
   gap: 2px;
   height: 34px;
   padding: 0 3px;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: var(--ev-float);
   box-shadow:
     0 0 0 1px var(--ev-float-edge),
@@ -689,7 +682,7 @@
   padding: 0 6px;
   overflow: hidden;
   color: var(--ev-soft);
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-variant-numeric: tabular-nums;
   text-align: center;
   white-space: nowrap;
@@ -707,7 +700,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background: none;
   color: var(--ev-soft);
   font: inherit;
@@ -733,16 +726,14 @@
   left: 50%;
   z-index: 5;
   padding: 4px 9px;
-  border-radius: 8px;
-  background: #0c0c0c;
-  box-shadow:
-    0 0 0 1px #3a3a3a,
-    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-float);
+  box-shadow: var(--kit-shadow-float);
   color: var(--ev-text);
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
@@ -756,8 +747,8 @@
     opacity: 1;
     transform: translate(-50%, 0);
     transition:
-      opacity 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
-      transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms);
+      opacity var(--kit-quick) var(--kit-quint) var(--kit-tip-wait, 400ms),
+      transform var(--kit-quick) var(--kit-quint) var(--kit-tip-wait, 400ms);
   }
 }
 .ev-step:focus-visible::after {
@@ -766,7 +757,7 @@
 }
 @media (hover: hover) {
   .ev-step:hover {
-    background: rgba(255, 255, 255, 0.06);
+    background: var(--kit-tint);
     color: var(--ev-text);
   }
 }
@@ -774,11 +765,11 @@
 .ev-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--ev-drawer);
+  transition: grid-template-rows var(--kit-change) var(--ev-drawer);
 }
 .ev-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 .ev-fold-in {
   min-height: 0;
@@ -786,15 +777,15 @@
   opacity: 0;
   transform: translateY(6px);
   transition:
-    opacity 140ms ease,
-    transform 140ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .ev-fold[data-open='true'] > .ev-fold-in {
   opacity: 1;
   transform: none;
   transition:
-    opacity 320ms var(--ev-out) 70ms,
-    transform 440ms var(--ev-out) 70ms;
+    opacity var(--kit-change) var(--ev-out) 70ms,
+    transform var(--kit-arrive) var(--ev-out) 70ms;
 }
 
 /* A narrow card ------------------------------------------------------------------
@@ -823,12 +814,12 @@
   .ev-quote {
     margin: 0 0 10px;
     padding: 10px 12px;
-    border-radius: 10px;
+    border-radius: var(--kit-radius-field);
     background: #141414;
     color: rgba(222, 222, 222, 0.6);
     font-family: var(--ev-serif);
-    font-size: 13px;
-    line-height: 20px;
+    font-size: var(--kit-type-detail);
+    line-height: var(--kit-line-row);
   }
   .ev-find-inline .ev-find-name {
     display: none;

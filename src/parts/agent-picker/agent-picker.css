@@ -1,7 +1,7 @@
 .ag {
-  --ag-text: #f2f2f2;
-  --ag-soft: rgba(214, 214, 214, 0.62);
-  --ag-faint: rgba(255, 255, 255, 0.5);
+  --ag-text: var(--kit-text);
+  --ag-soft: var(--kit-soft);
+  --ag-faint: var(--kit-faint);
   /* What arrives or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
   --ag-out: var(--kit-quint);
   /* Lists that answer a press. */
@@ -14,8 +14,8 @@
   display: inline-flex;
   min-width: 0;
   color: var(--ag-text);
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--kit-type-row);
+  line-height: var(--kit-line-row);
   text-align: left;
 }
 
@@ -34,9 +34,9 @@
   background-color: transparent;
   color: var(--ag-text);
   font: inherit;
-  font-size: 13.5px;
+  font-size: var(--kit-type-control);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -51,7 +51,7 @@
   transform: var(--kit-press-chip);
 }
 .ag-key:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 .ag-key-name {
@@ -76,7 +76,7 @@
 }
 /* A new pick rises into place; the key's width follows at once, and the buttons at the far end never move. */
 .ag-key[data-swap='true'] > span {
-  animation: ag-swap 320ms var(--ag-out) backwards;
+  animation: ag-swap var(--kit-change) var(--ag-out) backwards;
 }
 .ag-chevron {
   flex-shrink: 0;
@@ -125,8 +125,8 @@
   visibility: visible;
   transform: none;
   transition:
-    opacity 150ms var(--ag-select),
-    transform 150ms var(--ag-select),
+    opacity var(--kit-hover) var(--ag-select),
+    transform var(--kit-hover) var(--ag-select),
     visibility 0s;
 }
 .ag-menu,
@@ -134,7 +134,7 @@
   display: grid;
   box-sizing: border-box;
   padding: 6px;
-  border-radius: 14px;
+  border-radius: var(--kit-radius-panel);
   background: var(--kit-raised);
   box-shadow: var(--kit-shadow-raised);
 }
@@ -147,9 +147,9 @@
   margin: 0;
   padding: 4px 10px 6px;
   color: var(--ag-faint);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
 }
 
 .ag-row {
@@ -166,9 +166,9 @@
   background: none;
   color: var(--ag-text);
   font: inherit;
-  font-size: 13.5px;
+  font-size: var(--kit-type-control);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   text-align: left;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -185,7 +185,7 @@
 }
 .ag-row:focus-visible {
   background-color: var(--ag-lit);
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: -2px;
 }
 .ag-row[data-lit='true'],
@@ -206,7 +206,7 @@
   height: 18px;
   color: var(--ag-soft);
   transition:
-    color 200ms ease,
+    color var(--kit-quick) ease,
     transform 240ms var(--ag-out);
 }
 .ag-disc svg {
@@ -246,7 +246,7 @@
 .ag-role {
   overflow: hidden;
   color: var(--ag-soft);
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   font-weight: 400;
   line-height: 17px;
   text-overflow: ellipsis;
@@ -269,7 +269,7 @@
 }
 .ag-num {
   color: var(--ag-faint);
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   font-variant-numeric: tabular-nums;
   transition: opacity 120ms ease;
 }
@@ -305,7 +305,7 @@
 .ag-line {
   height: 1px;
   margin: 6px 10px;
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--kit-hair);
 }
 .ag-value {
   overflow: hidden;
@@ -369,15 +369,15 @@
   visibility: visible;
   transform: none;
   transition:
-    opacity 150ms var(--ag-select),
-    transform 150ms var(--ag-select),
+    opacity var(--kit-hover) var(--ag-select),
+    transform var(--kit-hover) var(--ag-select),
     visibility 0s;
 }
 .ag-note {
   margin: 0;
   padding: 4px 10px 8px;
   color: var(--ag-soft);
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   line-height: 17px;
 }
 .ag-level {
@@ -390,8 +390,8 @@
   flex-shrink: 0;
   height: 20px;
   padding: 0 7px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.08);
+  border-radius: var(--kit-radius-tag);
+  background: var(--kit-key);
   color: var(--ag-text);
   font-size: 11.5px;
   font-weight: 500;

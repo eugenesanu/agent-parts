@@ -1,7 +1,7 @@
 .tt {
-  --tt-text: #f2f2f2;
-  --tt-soft: rgba(214, 214, 214, 0.62);
-  --tt-faint: rgba(255, 255, 255, 0.5);
+  --tt-text: var(--kit-text);
+  --tt-soft: var(--kit-soft);
+  --tt-faint: var(--kit-faint);
   /* What arrives or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
   --tt-out: var(--kit-quint);
   /* Room that opens or closes. */
@@ -17,7 +17,7 @@
   width: 100%;
   max-width: 456px;
   color: var(--tt-text);
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   text-align: left;
   /* The layout answers the box's own width, not the window's. */
   container-type: inline-size;
@@ -77,7 +77,7 @@
   margin: 0;
   padding: 0;
   font: inherit;
-  line-height: 24px;
+  line-height: var(--kit-line-title);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -116,7 +116,7 @@
    makes the whole text look as if it hops. The words still being guessed are grey, and turn white as they settle. */
 .tt-word {
   display: inline-block;
-  animation: tt-word 320ms ease-out backwards;
+  animation: tt-word var(--kit-change) ease-out backwards;
   transition: color 300ms ease;
 }
 .tt-word[data-old='true'] {
@@ -150,7 +150,7 @@
   clip-path: inset(-6px -6px -6px 100%);
   transition:
     clip-path 260ms var(--tt-leave),
-    opacity 200ms ease;
+    opacity var(--kit-quick) ease;
 }
 .tt-listen[data-on='true'] {
   opacity: 1;
@@ -163,8 +163,8 @@
   flex-shrink: 0;
   margin-right: 10px;
   color: var(--tt-faint);
-  font-size: 12.5px;
-  line-height: 18px;
+  font-size: var(--kit-type-note);
+  line-height: var(--kit-line-detail);
   font-variant-numeric: tabular-nums;
 }
 .tt-room {
@@ -175,11 +175,11 @@
   display: grid;
   flex-shrink: 0;
   grid-template-columns: 0fr;
-  transition: grid-template-columns 320ms var(--tt-drawer);
+  transition: grid-template-columns var(--kit-change) var(--tt-drawer);
 }
 .tt-end[data-on='true'] {
   grid-template-columns: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 /* A quick tap never shows the hint: it opens only once the mic has been held a moment. */
 .tt-end-hint[data-on='true'] {
@@ -193,15 +193,15 @@
   opacity: 0;
   transform: translateY(4px);
   transition:
-    opacity 140ms ease,
-    transform 140ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .tt-end[data-on='true'] > .tt-end-in {
   opacity: 1;
   transform: none;
   transition:
     opacity 240ms var(--tt-out) 120ms,
-    transform 320ms var(--tt-out) 120ms;
+    transform var(--kit-change) var(--tt-out) 120ms;
 }
 .tt-end-hint[data-on='true'] > .tt-end-in {
   transition-delay: 400ms;
@@ -228,8 +228,8 @@
   width: max-content;
   margin: 6px 6px 6px 10px;
   color: var(--tt-faint);
-  font-size: 12.5px;
-  line-height: 18px;
+  font-size: var(--kit-type-note);
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   user-select: none;
   transition:
@@ -291,11 +291,11 @@
   margin: 6px 6px 6px 10px;
   padding: 0 8px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background: none;
   color: var(--tt-soft);
   font: inherit;
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   font-weight: 500;
   line-height: 26px;
   white-space: nowrap;
@@ -310,7 +310,7 @@
   transform: var(--kit-press-chip);
 }
 .tt-discard:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 
@@ -350,16 +350,14 @@
   left: 50%;
   z-index: 5;
   padding: 4px 9px;
-  border-radius: 8px;
-  background: #0c0c0c;
-  box-shadow:
-    0 0 0 1px #3a3a3a,
-    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-float);
+  box-shadow: var(--kit-shadow-float);
   color: var(--tt-text);
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
@@ -373,8 +371,8 @@
     opacity: 1;
     transform: translate(var(--tt-tip-x, -50%), 0);
     transition:
-      opacity 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
-      transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms);
+      opacity var(--kit-quick) var(--kit-quint) var(--kit-tip-wait, 400ms),
+      transform var(--kit-quick) var(--kit-quint) var(--kit-tip-wait, 400ms);
   }
 }
 .tt-round:focus-visible::after {
@@ -395,7 +393,7 @@
   transform: var(--kit-press-icon);
 }
 .tt-round:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 
@@ -418,7 +416,7 @@
   width: 24px;
   height: 34px;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: #262626;
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.09),
@@ -428,8 +426,8 @@
   opacity: 0;
   transform: translate(-50%, 6px);
   transition:
-    opacity 140ms ease,
-    transform 200ms var(--tt-out),
+    opacity var(--kit-fade) ease,
+    transform var(--kit-quick) var(--tt-out),
     color 160ms ease;
 }
 .tt-lock[data-on='true'] {
@@ -437,7 +435,7 @@
   transform: translate(-50%, 0);
   transition:
     opacity 240ms var(--tt-out) 280ms,
-    transform 320ms var(--tt-out) 280ms,
+    transform var(--kit-change) var(--tt-out) 280ms,
     color 160ms ease;
 }
 .tt[data-pulling='true'] .tt-lock {
@@ -504,14 +502,10 @@
   color: var(--tt-faint);
 }
 .tt-send[data-ready='true'] {
-  background-color: #ececec;
+  background-color: var(--kit-main);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 4px 10px -6px rgba(0, 0, 0, 0.5);
-  color: #121212;
+  box-shadow: var(--kit-shadow-main);
+  color: var(--kit-on-main);
 }
 
 @media (hover: hover) {
@@ -535,11 +529,11 @@
     background-color: var(--tt-key-lit-hover);
   }
   .tt-send[data-ready='true']:hover {
-    background-color: #d2d2d2;
-    color: #121212;
+    background-color: var(--kit-main-hover);
+    color: var(--kit-on-main);
   }
   .tt-discard:hover {
-    background-color: rgba(255, 255, 255, 0.07);
+    background-color: var(--kit-chip);
     color: var(--tt-text);
   }
 }
@@ -578,11 +572,11 @@
   gap: 3px;
   height: 14px;
   opacity: 0;
-  transition: opacity 200ms ease;
+  transition: opacity var(--kit-quick) ease;
 }
 .tt-edge[data-on='true'] .tt-ribbon {
   opacity: 1;
-  transition: opacity 320ms ease 120ms;
+  transition: opacity var(--kit-change) ease 120ms;
 }
 /* A bar rises from the edge, round on top, and a louder one is brighter. Before any script runs, each lies below it. */
 .tt-ribbon i {

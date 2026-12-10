@@ -1,8 +1,8 @@
 .hr {
-  --hr-text: #f2f2f2;
-  --hr-soft: rgba(214, 214, 214, 0.62);
-  --hr-faint: rgba(255, 255, 255, 0.5);
-  --hr-amber: #f5b544;
+  --hr-text: var(--kit-text);
+  --hr-soft: var(--kit-soft);
+  --hr-faint: var(--kit-faint);
+  --hr-amber: var(--kit-amber);
   /* What arrives or settles: fast off the mark, then a long soft landing. */
   --hr-out: var(--kit-quint);
   /* Room that opens or closes. */
@@ -16,7 +16,7 @@
   width: 100%;
   max-width: 456px;
   color: var(--hr-text);
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   text-align: left;
   container-type: inline-size;
 }
@@ -35,7 +35,7 @@
   padding: 9px 14px;
   border-radius: 18px 18px 6px 18px;
   background: rgba(255, 255, 255, 0.09);
-  line-height: 22px;
+  line-height: var(--kit-line-read);
   overflow-wrap: anywhere;
   /* Focused only to take the keyboard when the key folds away: not a control, so no ring. */
   outline: none;
@@ -43,7 +43,7 @@
 /* Each word lands on its own as it is heard. A box of its own, so it can rise. */
 .hr-w {
   display: inline-block;
-  animation: hr-land 320ms var(--hr-out) backwards;
+  animation: hr-land var(--kit-change) var(--hr-out) backwards;
 }
 
 /* A word it is not sure of: plain white, with a dotted amber line under it. One press opens its card.
@@ -54,7 +54,7 @@
   margin: 0 -3px;
   padding: 0 3px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--kit-radius-tag);
   background: transparent;
   color: inherit;
   font: inherit;
@@ -78,7 +78,7 @@
   background-repeat: space no-repeat;
   background-size: 4px 2px;
   animation: hr-fade 420ms ease 120ms backwards;
-  transition: opacity 200ms ease;
+  transition: opacity var(--kit-quick) ease;
 }
 .hr-word[data-mark='settled']::after {
   opacity: 0;
@@ -93,7 +93,7 @@
   background-color: color-mix(in srgb, var(--hr-amber) 18%, transparent);
 }
 .hr-word:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 1px;
 }
 
@@ -116,7 +116,7 @@
   animation: hr-turn-in 340ms var(--hr-out) 60ms backwards;
 }
 .hr-turn[data-roll='true'] > .hr-turn-now[data-fresh='true'] {
-  animation-duration: 320ms;
+  animation-duration: var(--kit-change);
   animation-delay: 0ms;
 }
 .hr-turn-gone {
@@ -141,8 +141,8 @@
   margin-top: 6px;
   padding-right: 4px;
   color: var(--hr-faint);
-  font-size: 12.5px;
-  line-height: 18px;
+  font-size: var(--kit-type-note);
+  line-height: var(--kit-line-detail);
   font-variant-numeric: tabular-nums;
 }
 .hr-meta-faces {
@@ -159,7 +159,7 @@
 }
 .hr-face[data-on='true'] {
   opacity: 1;
-  transition: opacity 320ms var(--hr-out) 80ms;
+  transition: opacity var(--kit-change) var(--hr-out) 80ms;
 }
 .hr-wave {
   display: flex;
@@ -191,11 +191,11 @@
 .hr-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--hr-drawer);
+  transition: grid-template-rows var(--kit-change) var(--hr-drawer);
 }
 .hr-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 /* The 6px of room at the sides and the foot keep the key's focus ring and shadow inside the clip. */
 .hr-fold-in {
@@ -206,15 +206,15 @@
   opacity: 0;
   transform: translateY(6px);
   transition:
-    opacity 140ms ease,
-    transform 140ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .hr-fold[data-open='true'] > .hr-fold-in {
   opacity: 1;
   transform: none;
   transition:
-    opacity 320ms var(--hr-out) 70ms,
-    transform 440ms var(--hr-out) 70ms;
+    opacity var(--kit-change) var(--hr-out) 70ms,
+    transform var(--kit-arrive) var(--hr-out) 70ms;
 }
 .hr-row {
   display: flex;
@@ -227,14 +227,14 @@
 }
 .hr-left {
   color: var(--hr-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .hr-left-in {
   display: inline-block;
-  animation: hr-rise 320ms var(--hr-out) backwards;
+  animation: hr-rise var(--kit-change) var(--hr-out) backwards;
 }
 
 /* A quiet raised key while words wait, the white key once nothing does. Never switched off. */
@@ -248,16 +248,12 @@
   padding: 0 14px;
   border: 0;
   border-radius: 11px;
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--kit-shadow-key);
   color: var(--hr-text);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
@@ -269,34 +265,26 @@
     transform 160ms var(--hr-out);
 }
 .hr-key[data-main='true'] {
-  background-color: #ececec;
+  background-color: var(--kit-main);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 4px 10px -6px rgba(0, 0, 0, 0.5);
-  color: #121212;
+  box-shadow: var(--kit-shadow-main);
+  color: var(--kit-on-main);
 }
 @media (hover: hover) {
   .hr-key:hover {
-    background-color: rgba(255, 255, 255, 0.13);
+    background-color: var(--kit-key-hover);
     transition-duration: var(--kit-hover);
   }
   .hr-key[data-main='true']:hover {
-    background-color: #d2d2d2;
+    background-color: var(--kit-main-hover);
   }
 }
 .hr-key:active {
   transform: var(--kit-press-key);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 1px rgba(0, 0, 0, 0.25),
-    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--kit-shadow-key-down);
 }
 .hr-key:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 
@@ -310,14 +298,12 @@
   width: min(100%, 236px);
   padding: 8px;
   box-sizing: border-box;
-  border-radius: 14px;
-  background: #0c0c0c;
-  box-shadow:
-    0 0 0 1px #3a3a3a,
-    0 10px 22px -8px rgba(0, 0, 0, 0.9);
-  font-size: 14px;
+  border-radius: var(--kit-radius-panel);
+  background: var(--kit-float);
+  box-shadow: var(--kit-shadow-float);
+  font-size: var(--kit-type-row);
   transform-origin: left top;
-  animation: hr-show 150ms var(--kit-select) both;
+  animation: hr-show var(--kit-hover) var(--kit-select) both;
 }
 .hr-card[data-side='right'] {
   transform-origin: right top;
@@ -328,7 +314,7 @@
 }
 .hr-card[data-open='false'] {
   pointer-events: none;
-  animation: hr-hide 150ms ease-in forwards;
+  animation: hr-hide var(--kit-hover) ease-in forwards;
 }
 
 /* Two faces in one cell: the readings, or a field to type another. They fade into each other in place. */
@@ -340,7 +326,7 @@
   grid-area: 1 / 1;
   min-width: 0;
   transition:
-    opacity 140ms ease,
+    opacity var(--kit-fade) ease,
     visibility 0s linear 140ms;
 }
 .hr-faces[data-mode='keys'] > .hr-edit,
@@ -367,17 +353,13 @@
   margin: 0;
   padding: 0 10px;
   border: 0;
-  border-radius: 10px;
-  background-color: rgba(255, 255, 255, 0.08);
+  border-radius: var(--kit-radius-field);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--kit-shadow-key);
   color: var(--hr-text);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -417,18 +399,14 @@
     background-color: rgba(255, 255, 255, 0.14);
   }
   .hr-pick-icon:hover {
-    background-color: rgba(255, 255, 255, 0.13);
+    background-color: var(--kit-key-hover);
     color: var(--hr-text);
   }
 }
 .hr-pick:active,
 .hr-pick-icon:active {
   transform: var(--kit-press-key);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 1px rgba(0, 0, 0, 0.25),
-    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--kit-shadow-key-down);
 }
 
 .hr-edit {
@@ -437,7 +415,7 @@
   gap: 2px;
   height: 34px;
   padding: 0 4px 0 11px;
-  border-radius: 10px;
+  border-radius: var(--kit-radius-field);
   background: rgba(0, 0, 0, 0.24);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.62);
 }
@@ -451,7 +429,7 @@
   background: none;
   color: inherit;
   font: inherit;
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   font-weight: 500;
 }
 .hr-mini,
@@ -465,7 +443,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background: none;
   color: var(--hr-soft);
   font: inherit;
@@ -483,7 +461,7 @@
 @media (hover: hover) {
   .hr-mini:hover,
   .hr-play:hover {
-    background-color: rgba(255, 255, 255, 0.08);
+    background-color: var(--kit-key);
     color: var(--hr-text);
   }
 }
@@ -498,16 +476,14 @@
   left: 50%;
   z-index: 6;
   padding: 4px 9px;
-  border-radius: 8px;
-  background: #0c0c0c;
-  box-shadow:
-    0 0 0 1px #3a3a3a,
-    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-float);
+  box-shadow: var(--kit-shadow-float);
   color: var(--hr-text);
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
@@ -527,15 +503,15 @@
     opacity: 1;
     transform: translate(-50%, 0);
     transition:
-      opacity 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
-      transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms);
+      opacity var(--kit-quick) var(--kit-quint) var(--kit-tip-wait, 400ms),
+      transform var(--kit-quick) var(--kit-quint) var(--kit-tip-wait, 400ms);
   }
   .hr-play:hover::after {
     opacity: 1;
     transform: translate(0, 0);
     transition:
-      opacity 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
-      transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms);
+      opacity var(--kit-quick) var(--kit-quint) var(--kit-tip-wait, 400ms),
+      transform var(--kit-quick) var(--kit-quint) var(--kit-tip-wait, 400ms);
   }
 }
 .hr-pick-icon:focus-visible::after,
@@ -551,7 +527,7 @@
 .hr-pick-icon:focus-visible,
 .hr-mini:focus-visible,
 .hr-play:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 
@@ -597,8 +573,8 @@
 .hr-len {
   margin-left: auto;
   color: var(--hr-faint);
-  font-size: 12px;
-  line-height: 18px;
+  font-size: var(--kit-type-small);
+  line-height: var(--kit-line-detail);
   font-variant-numeric: tabular-nums;
 }
 

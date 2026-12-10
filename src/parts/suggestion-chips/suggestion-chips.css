@@ -11,9 +11,9 @@
 }
 
 .sc {
-  --sc-text: #f2f2f2;
-  --sc-soft: rgba(214, 214, 214, 0.62);
-  --sc-faint: rgba(255, 255, 255, 0.5);
+  --sc-text: var(--kit-text);
+  --sc-soft: var(--kit-soft);
+  --sc-faint: var(--kit-faint);
   /* What enters or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
   --sc-out: var(--kit-quint);
   /* Height: the curve of a drawer. */
@@ -23,8 +23,8 @@
   container-type: inline-size;
   width: 100%;
   color: var(--sc-text);
-  font-size: 13px;
-  line-height: 20px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-row);
   text-align: left;
 }
 
@@ -32,11 +32,11 @@
 .sc-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--sc-drawer);
+  transition: grid-template-rows var(--kit-change) var(--sc-drawer);
 }
 .sc-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 .sc-fold-in {
   min-height: 0;
@@ -52,13 +52,13 @@
 .sc-title {
   margin-bottom: 8px;
   color: var(--sc-faint);
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   opacity: 0;
-  transition: opacity 140ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .sc-fold[data-open='true'] .sc-title {
   opacity: 1;
-  transition: opacity 320ms var(--sc-out) 70ms;
+  transition: opacity var(--kit-change) var(--sc-out) 70ms;
 }
 
 .sc-list {
@@ -76,13 +76,10 @@
   height: 32px;
   padding: 0 12px;
   border: 0;
-  border-radius: 10px;
-  background-color: rgba(255, 255, 255, 0.07);
+  border-radius: var(--kit-radius-field);
+  background-color: var(--kit-chip);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.07),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--kit-shadow-chip);
   color: var(--sc-text);
   font: inherit;
   white-space: nowrap;
@@ -102,8 +99,8 @@
   transform: none;
   transition:
     background-color var(--kit-hover) ease,
-    opacity 320ms var(--sc-out) calc(70ms + var(--sc-i) * 40ms),
-    transform 440ms var(--sc-out) calc(70ms + var(--sc-i) * 40ms);
+    opacity var(--kit-change) var(--sc-out) calc(70ms + var(--sc-i) * 40ms),
+    transform var(--kit-arrive) var(--sc-out) calc(70ms + var(--sc-i) * 40ms);
 }
 /* A press is answered at once, before anything else moves. */
 .sc-fold[data-open='true'] .sc-chip:active {
@@ -158,7 +155,7 @@
   gap: 7px;
 }
 .sc-chip:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 .sc-icon {
@@ -209,8 +206,8 @@
       transparent 100%
     );
     transition:
-      --sc-fade-start 200ms ease,
-      --sc-fade-end 200ms ease;
+      --sc-fade-start var(--kit-quick) ease,
+      --sc-fade-end var(--kit-quick) ease;
   }
   .sc-list[data-start='true'] {
     --sc-fade-start: 28px;

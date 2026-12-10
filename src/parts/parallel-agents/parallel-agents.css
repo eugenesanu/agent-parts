@@ -1,13 +1,13 @@
 .pa {
-  --pa-surface: #1b1b1b;
-  --pa-text: #f2f2f2;
-  --pa-soft: rgba(214, 214, 214, 0.62);
-  --pa-faint: rgba(255, 255, 255, 0.5);
-  --pa-green: #6ee7a0;
+  --pa-surface: var(--kit-surface);
+  --pa-text: var(--kit-text);
+  --pa-soft: var(--kit-soft);
+  --pa-faint: var(--kit-faint);
+  --pa-green: var(--kit-green);
   /* The one accent: an agent that waits for a person. */
-  --pa-amber: #f5b544;
+  --pa-amber: var(--kit-amber);
   /* An agent that failed. */
-  --pa-red: #ff8a7e;
+  --pa-red: var(--kit-red);
   /* The trunk and its branches. A solid grey, so two strokes that overlap do not add up. */
   --pa-rail: #484848;
   /* What arrives or settles: fast off the mark, then a long soft landing. */
@@ -18,13 +18,13 @@
   /* The shell: the card, and under it, once something was left out, a strip of the same shape that hangs from it. */
   width: 100%;
   max-width: 420px;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: #161616;
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0),
     0 24px 48px -28px rgba(0, 0, 0, 0.7);
   color: var(--pa-text);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   text-align: left;
   container-type: inline-size;
   animation: pa-in 460ms var(--pa-out) backwards;
@@ -38,7 +38,7 @@
 /* The card itself sits on the shell, a shade lighter, with its own fine edge. */
 .pa-card {
   padding: 20px 20px 14px;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: var(--pa-surface);
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.06),
@@ -61,20 +61,20 @@
   margin-bottom: 10px;
 }
 .pa-title {
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 24px;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-title);
 }
 .pa-pill {
   flex-shrink: 0;
   height: 24px;
   padding: 0 9px;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   outline: none;
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--kit-chip);
   color: var(--pa-text);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
   line-height: 24px;
   font-variant-numeric: tabular-nums;
@@ -103,8 +103,8 @@
   padding: 8px 0;
   box-sizing: border-box;
   color: var(--pa-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
   font-variant-numeric: tabular-nums;
 }
 .pa-join {
@@ -120,7 +120,7 @@
   height: 5px;
   border-radius: 0 0 1px 1px;
   background: var(--pa-rail);
-  transition: opacity 200ms ease;
+  transition: opacity var(--kit-quick) ease;
 }
 .pa-tree[data-open='false'] + .pa-join::before {
   opacity: 0;
@@ -135,7 +135,7 @@ button.pa-join {
   margin: 0;
   padding: 8px 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background: none;
   font-family: inherit;
   text-align: left;
@@ -143,7 +143,7 @@ button.pa-join {
   -webkit-tap-highlight-color: transparent;
 }
 button.pa-join:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 .pa-more {
@@ -154,9 +154,9 @@ button.pa-join:focus-visible {
   margin-left: auto;
   padding-left: 8px;
   color: var(--pa-faint);
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   font-weight: 400;
-  animation: pa-tick 320ms var(--pa-out) both;
+  animation: pa-tick var(--kit-change) var(--pa-out) both;
   transition: color var(--kit-hover) ease;
 }
 .pa-chevron {
@@ -214,11 +214,11 @@ button.pa-join:focus-visible {
 .pa-tree {
   display: grid;
   grid-template-rows: 1fr;
-  transition: grid-template-rows 440ms var(--pa-drawer);
+  transition: grid-template-rows var(--kit-arrive) var(--pa-drawer);
 }
 .pa-tree[data-open='false'] {
   grid-template-rows: 0fr;
-  transition-duration: 320ms;
+  transition-duration: var(--kit-change);
 }
 /* Room at the sides for the shadow of the keys in a question. */
 .pa-tree-in {
@@ -226,11 +226,11 @@ button.pa-join:focus-visible {
   margin: 0 -6px;
   padding: 0 6px;
   overflow: hidden;
-  transition: opacity 320ms var(--pa-out) 70ms;
+  transition: opacity var(--kit-change) var(--pa-out) 70ms;
 }
 .pa-tree[data-open='false'] > .pa-tree-in {
   opacity: 0;
-  transition: opacity 140ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .pa-tree[data-open='false'][data-auto='true'],
 .pa-tree[data-open='false'][data-auto='true'] > .pa-tree-in,
@@ -285,7 +285,7 @@ button.pa-join:focus-visible {
   min-width: 0;
   overflow: hidden;
   font-weight: 500;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -296,8 +296,8 @@ button.pa-join:focus-visible {
   margin-left: auto;
   overflow: hidden;
   color: var(--pa-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
   font-variant-numeric: tabular-nums;
   text-align: right;
   text-overflow: ellipsis;
@@ -340,7 +340,7 @@ button.pa-join:focus-visible {
 .pa-flag circle {
   stroke: var(--pa-amber);
   stroke-width: 1.7;
-  animation: pa-tick 320ms var(--pa-out) both;
+  animation: pa-tick var(--kit-change) var(--pa-out) both;
 }
 .pa-flag .pa-point {
   fill: var(--pa-amber);
@@ -348,7 +348,7 @@ button.pa-join:focus-visible {
 }
 /* A fail is a bare "!", never a ×. */
 .pa-fail {
-  animation: pa-tick 320ms var(--pa-out) both;
+  animation: pa-tick var(--kit-change) var(--pa-out) both;
 }
 .pa-fail path {
   stroke: var(--pa-red);
@@ -378,11 +378,11 @@ button.pa-join:focus-visible {
 }
 .pa-swap {
   display: inline-block;
-  animation: pa-tick 320ms var(--pa-out) both;
+  animation: pa-tick var(--kit-change) var(--pa-out) both;
 }
 .pa-swap.pa-working {
   animation:
-    pa-tick 320ms var(--pa-out) both,
+    pa-tick var(--kit-change) var(--pa-out) both,
     pa-shimmer 2200ms linear infinite;
 }
 
@@ -391,11 +391,11 @@ button.pa-join:focus-visible {
 .pa-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--pa-drawer);
+  transition: grid-template-rows var(--kit-change) var(--pa-drawer);
 }
 .pa-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 .pa-fold-in {
   min-height: 0;
@@ -405,25 +405,25 @@ button.pa-join:focus-visible {
   opacity: 0;
   transform: translateY(6px);
   transition:
-    opacity 140ms ease,
-    transform 140ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .pa-fold[data-open='true'] > .pa-fold-in {
   opacity: 1;
   transform: none;
   transition:
-    opacity 320ms var(--pa-out) 70ms,
-    transform 440ms var(--pa-out) 70ms;
+    opacity var(--kit-change) var(--pa-out) 70ms,
+    transform var(--kit-arrive) var(--pa-out) 70ms;
 }
 .pa-ask {
   margin: 2px 0 10px;
   padding: 12px;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: rgba(255, 255, 255, 0.05);
 }
 .pa-question {
-  font-size: 13.5px;
-  line-height: 20px;
+  font-size: var(--kit-type-control);
+  line-height: var(--kit-line-row);
 }
 /*
   Keys share the row equally. A label that does not fit is never cut: its key takes the room its words need, and when
@@ -451,19 +451,15 @@ button.pa-join:focus-visible {
   margin: 0;
   padding: 8px 12px;
   border: 0;
-  border-radius: 10px;
-  background-color: rgba(255, 255, 255, 0.08);
+  border-radius: var(--kit-radius-field);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--kit-shadow-key);
   color: var(--pa-text);
   font: inherit;
-  font-size: 13.5px;
+  font-size: var(--kit-type-control);
   font-weight: 500;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   text-align: center;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -473,33 +469,25 @@ button.pa-join:focus-visible {
     transform 160ms var(--pa-out);
 }
 .pa-key[data-main='true'] {
-  background-color: #ececec;
+  background-color: var(--kit-main);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 4px 10px -6px rgba(0, 0, 0, 0.5);
-  color: #121212;
+  box-shadow: var(--kit-shadow-main);
+  color: var(--kit-on-main);
 }
 @media (hover: hover) {
   .pa-key:hover {
-    background-color: rgba(255, 255, 255, 0.13);
+    background-color: var(--kit-key-hover);
   }
   .pa-key[data-main='true']:hover {
-    background-color: #d2d2d2;
+    background-color: var(--kit-main-hover);
   }
 }
 .pa-key:active {
   transform: var(--kit-press-key);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 1px rgba(0, 0, 0, 0.25),
-    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--kit-shadow-key-down);
 }
 .pa-key:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 .pa-key[data-size='small'] {
@@ -509,7 +497,7 @@ button.pa-join:focus-visible {
   padding: 0 11px;
   white-space: nowrap;
   border-radius: 9px;
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   line-height: 1.5;
 }
 
@@ -519,21 +507,21 @@ button.pa-join:focus-visible {
 .pa-under {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--pa-drawer);
+  transition: grid-template-rows var(--kit-change) var(--pa-drawer);
 }
 .pa-under[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 .pa-under-in {
   min-height: 0;
   overflow: hidden;
   opacity: 0;
-  transition: opacity 140ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .pa-under[data-open='true'] > .pa-under-in {
   opacity: 1;
-  transition: opacity 320ms var(--pa-out) 120ms;
+  transition: opacity var(--kit-change) var(--pa-out) 120ms;
 }
 .pa-under-head {
   display: flex;
@@ -545,30 +533,30 @@ button.pa-join:focus-visible {
   margin: 0;
   padding: 0 20px;
   border: 0;
-  border-radius: 0 0 20px 20px;
+  border-radius: 0 0 var(--kit-radius-card) var(--kit-radius-card);
   background: none;
   color: var(--pa-soft);
   font: inherit;
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
   text-align: left;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: color var(--kit-hover) ease;
 }
 .pa-under-head:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: -4px;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
 }
 .pa-left-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--pa-drawer);
+  transition: grid-template-rows var(--kit-change) var(--pa-drawer);
 }
 .pa-left-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 .pa-left {
   display: grid;
@@ -579,11 +567,11 @@ button.pa-join:focus-visible {
   overflow: hidden;
   list-style: none;
   opacity: 0;
-  transition: opacity 140ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .pa-left-fold[data-open='true'] > .pa-left {
   opacity: 1;
-  transition: opacity 320ms var(--pa-out) 70ms;
+  transition: opacity var(--kit-change) var(--pa-out) 70ms;
 }
 .pa-left-row {
   display: flex;
@@ -600,14 +588,14 @@ button.pa-join:focus-visible {
   min-width: 0;
 }
 .pa-left-name {
-  font-size: 13.5px;
+  font-size: var(--kit-type-control);
   font-weight: 500;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 .pa-left-reason {
   color: var(--pa-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
 }
 
 .pa-sr {

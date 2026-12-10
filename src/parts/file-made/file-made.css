@@ -1,13 +1,13 @@
 /* A file the agent made: what it is, what is in it, a preview that opens in place, and the keys to take it away. */
 
 .fl {
-  --fl-surface: #1b1b1b;
-  --fl-text: #f2f2f2;
-  --fl-soft: rgba(214, 214, 214, 0.62);
-  --fl-faint: rgba(255, 255, 255, 0.5);
-  --fl-hair: rgba(255, 255, 255, 0.07);
-  --fl-green: #6ee7a0;
-  --fl-red: #ff8a7e;
+  --fl-surface: var(--kit-surface);
+  --fl-text: var(--kit-text);
+  --fl-soft: var(--kit-soft);
+  --fl-faint: var(--kit-faint);
+  --fl-hair: var(--kit-hair);
+  --fl-green: var(--kit-green);
+  --fl-red: var(--kit-red);
   /* The preview's ground. Solid, so the fade over its last row can match it exactly. */
   --fl-sheet: #161616;
   --fl-rowh: 28px;
@@ -23,15 +23,12 @@
   max-width: 440px;
   padding: 20px;
   box-sizing: border-box;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: var(--fl-surface);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--kit-shadow-card);
   color: var(--fl-text);
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--kit-type-row);
+  line-height: var(--kit-line-row);
   text-align: left;
   /* The layout answers the card's own width, not the window's. */
   container-type: inline-size;
@@ -56,8 +53,8 @@
   place-items: center;
   width: 40px;
   height: 40px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.07);
+  border-radius: var(--kit-radius-field);
+  background: var(--kit-chip);
   color: var(--fl-soft);
 }
 .fl-mark svg {
@@ -71,7 +68,7 @@
   overflow: hidden;
   outline: none;
   font-weight: 500;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -79,12 +76,12 @@
   margin-top: 2px;
   overflow: hidden;
   color: var(--fl-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
   font-variant-numeric: tabular-nums;
   text-overflow: ellipsis;
   white-space: nowrap;
-  animation: fl-tick 320ms var(--fl-out) backwards;
+  animation: fl-tick var(--kit-change) var(--fl-out) backwards;
 }
 
 /* What the agent is on right now: a band of light crosses the words for as long as it works. */
@@ -102,11 +99,11 @@
 .fl-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--fl-drawer);
+  transition: grid-template-rows var(--kit-change) var(--fl-drawer);
 }
 .fl-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 /* Leaving, the content fades in 140ms while the room closes in 320ms, so it is gone before its room is. The 6px at the
    sides keeps the keys' shadows and focus rings inside the clip. */
@@ -118,8 +115,8 @@
   opacity: 0;
   transform: translateY(6px);
   transition:
-    opacity 140ms ease,
-    transform 140ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .fl-fold[data-open='true'] > .fl-fold-in {
   padding-bottom: 6px;
@@ -127,8 +124,8 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity 320ms var(--fl-out) 70ms,
-    transform 440ms var(--fl-out) 70ms;
+    opacity var(--kit-change) var(--fl-out) 70ms,
+    transform var(--kit-arrive) var(--fl-out) 70ms;
 }
 /* Once the file is made, the keys rise in after the preview. */
 .fl-fold[data-open='true'] .fl-keys {
@@ -140,7 +137,7 @@
 .fl-pane {
   margin-top: 16px;
   padding: 4px 4px 2px;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: var(--fl-sheet);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
   transition: box-shadow var(--kit-hover) ease;
@@ -172,7 +169,7 @@
   bottom: 0;
   left: 0;
   width: var(--fl-w, 0);
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background: linear-gradient(180deg, #2f2f2f, #292929);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
@@ -193,11 +190,11 @@
   margin: 0;
   padding: 0 9px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background: none;
   color: var(--fl-soft);
   font: inherit;
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
@@ -212,7 +209,7 @@
 }
 @media (hover: hover) {
   .fl-tab[aria-pressed='false']:hover {
-    background-color: rgba(255, 255, 255, 0.06);
+    background-color: var(--kit-tint);
     color: var(--fl-text);
   }
 }
@@ -220,13 +217,13 @@
   transform: var(--kit-press-chip);
 }
 .fl-tab:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: -2px;
 }
 .fl-tabs-one {
   padding: 0 9px;
   color: var(--fl-text);
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   font-weight: 500;
   line-height: 26px;
 }
@@ -242,7 +239,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background: transparent;
   color: var(--fl-soft);
   cursor: pointer;
@@ -255,7 +252,7 @@
 .fl-icon svg {
   width: 16px;
   height: 16px;
-  transition: transform 320ms var(--fl-drawer);
+  transition: transform var(--kit-change) var(--fl-drawer);
 }
 .fl-icon[aria-expanded='true'] svg {
   transform: rotate(180deg);
@@ -277,12 +274,12 @@
   transition:
     background-color var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    opacity 200ms ease,
+    opacity var(--kit-quick) ease,
     transform 240ms var(--fl-out),
     visibility 0s;
 }
 .fl-icon:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: -2px;
 }
 
@@ -295,16 +292,14 @@
   right: calc(100% + 6px);
   z-index: 5;
   padding: 4px 9px;
-  border-radius: 8px;
-  background: #0c0c0c;
-  box-shadow:
-    0 0 0 1px #3a3a3a,
-    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-float);
+  box-shadow: var(--kit-shadow-float);
   color: var(--fl-text);
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
@@ -315,15 +310,15 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .fl-icon:hover {
-    background-color: rgba(255, 255, 255, 0.07);
+    background-color: var(--kit-chip);
     color: var(--fl-text);
   }
   .fl-tip:hover::after {
     opacity: 1;
     transform: translate(0, -50%);
     transition:
-      opacity 200ms var(--fl-out) var(--kit-tip-wait, 400ms),
-      transform 200ms var(--fl-out) var(--kit-tip-wait, 400ms);
+      opacity var(--kit-quick) var(--fl-out) var(--kit-tip-wait, 400ms),
+      transform var(--kit-quick) var(--fl-out) var(--kit-tip-wait, 400ms);
   }
 }
 .fl-tip:focus-visible::after {
@@ -347,18 +342,18 @@
   bottom: 0;
   left: 0;
   height: 26px;
-  border-radius: 0 0 10px 10px;
+  border-radius: 0 0 var(--kit-radius-field) var(--kit-radius-field);
   background: linear-gradient(180deg, rgba(22, 22, 22, 0), var(--fl-sheet) 90%);
   pointer-events: none;
   opacity: 0;
-  transition: opacity 200ms ease;
+  transition: opacity var(--kit-quick) ease;
 }
 .fl-pane[data-open='false'] .fl-table[data-more='true']::after {
   opacity: 1;
 }
 /* Another sheet takes the place of the one shown: it softens in. */
 .fl-sheet {
-  animation: fl-reveal 320ms var(--fl-out) backwards;
+  animation: fl-reveal var(--kit-change) var(--fl-out) backwards;
 }
 
 .fl-row {
@@ -368,8 +363,8 @@
   column-gap: 12px;
   align-items: center;
   height: var(--fl-rowh);
-  font-size: 12.5px;
-  line-height: 18px;
+  font-size: var(--kit-type-note);
+  line-height: var(--kit-line-detail);
   font-variant-numeric: tabular-nums;
 }
 .fl-row:not([data-head])::before {
@@ -383,7 +378,7 @@
 }
 .fl-row[data-head='true'] {
   color: var(--fl-faint);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
 }
 .fl-row[data-total='true'] {
@@ -403,13 +398,13 @@
 .fl-body {
   display: grid;
   grid-template-rows: calc(var(--fl-n) * var(--fl-rowh));
-  transition: grid-template-rows 320ms var(--fl-drawer);
+  transition: grid-template-rows var(--kit-change) var(--fl-drawer);
 }
 .fl-pane[data-open='true'] .fl-body {
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 .fl-pane .fl-body[data-by='tab'] {
-  transition-duration: 320ms;
+  transition-duration: var(--kit-change);
 }
 .fl-body-in {
   min-height: 0;
@@ -418,11 +413,11 @@
 /* The rest of the sheet, once the preview is open. */
 .fl-more-rows {
   opacity: 0;
-  transition: opacity 140ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .fl-more-rows[data-open='true'] {
   opacity: 1;
-  transition: opacity 320ms var(--fl-out) 70ms;
+  transition: opacity var(--kit-change) var(--fl-out) 70ms;
 }
 
 /* Stopped -------------------------------------------------------------------------------------------------------- */
@@ -434,8 +429,8 @@
   margin: 0;
   padding-top: 14px;
   color: var(--fl-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
 }
 .fl-note-strong {
   color: var(--fl-text);
@@ -481,14 +476,10 @@
   margin: 0;
   padding: 0 12px;
   border: 0;
-  border-radius: 12px;
-  background-color: rgba(255, 255, 255, 0.08);
+  border-radius: var(--kit-radius-key);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--kit-shadow-key);
   color: var(--fl-text);
   font: inherit;
   font-weight: 500;
@@ -507,33 +498,25 @@
 }
 /* The one main action: a white key. */
 .fl-key[data-main='true'] {
-  background-color: #ececec;
+  background-color: var(--kit-main);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 4px 10px -6px rgba(0, 0, 0, 0.5);
-  color: #121212;
+  box-shadow: var(--kit-shadow-main);
+  color: var(--kit-on-main);
 }
 .fl-key:active {
   transform: var(--kit-press-key);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 1px rgba(0, 0, 0, 0.25),
-    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--kit-shadow-key-down);
 }
 .fl-key:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 @media (hover: hover) {
   .fl-key:hover {
-    background-color: rgba(255, 255, 255, 0.13);
+    background-color: var(--kit-key-hover);
   }
   .fl-key[data-main='true']:hover {
-    background-color: #d2d2d2;
+    background-color: var(--kit-main-hover);
   }
 }
 
@@ -542,7 +525,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  animation: fl-tick 320ms var(--fl-out) backwards;
+  animation: fl-tick var(--kit-change) var(--fl-out) backwards;
 }
 .fl-tick {
   flex-shrink: 0;
@@ -574,7 +557,7 @@
 }
 .fl-roll-now {
   display: inline-block;
-  animation: fl-roll-in 320ms var(--fl-out) backwards;
+  animation: fl-roll-in var(--kit-change) var(--fl-out) backwards;
 }
 .fl-roll-gone {
   position: absolute;

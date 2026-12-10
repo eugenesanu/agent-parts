@@ -1,13 +1,13 @@
 .ah {
-  --ah-surface: #1b1b1b;
-  --ah-text: #f2f2f2;
-  --ah-soft: rgba(214, 214, 214, 0.62);
-  --ah-faint: rgba(255, 255, 255, 0.5);
-  --ah-green: #6ee7a0;
+  --ah-surface: var(--kit-surface);
+  --ah-text: var(--kit-text);
+  --ah-soft: var(--kit-soft);
+  --ah-faint: var(--kit-faint);
+  --ah-green: var(--kit-green);
   /* The one accent: a job that waits for a person. */
-  --ah-amber: #f5b544;
+  --ah-amber: var(--kit-amber);
   /* Only for a job the agent could not finish. */
-  --ah-red: #ff8a7e;
+  --ah-red: var(--kit-red);
   /* What arrives or settles: quick off the mark, then a long soft landing. */
   --ah-out: var(--kit-quint);
   /* Height: the curve of a drawer. */
@@ -19,18 +19,15 @@
   max-width: 420px;
   padding: 20px 20px 14px;
   transition:
-    padding-bottom 440ms var(--ah-drawer),
+    padding-bottom var(--kit-arrive) var(--ah-drawer),
     opacity 220ms var(--kit-exit),
     transform 220ms var(--kit-exit);
   box-sizing: border-box;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: var(--ah-surface);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--kit-shadow-card);
   color: var(--ah-text);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   text-align: left;
   container: ah / inline-size;
   animation: ah-in 460ms var(--ah-out) backwards;
@@ -45,10 +42,10 @@
 .ah-title {
   min-width: 0;
   overflow-wrap: anywhere;
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 24px;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-title);
 }
 /* The corner says who has the job, in words. The amber stays on the dot below. */
 .ah-pill {
@@ -56,10 +53,10 @@
   max-width: 60%;
   height: 24px;
   padding: 0 9px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.07);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-chip);
   color: var(--ah-text);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
   line-height: 24px;
   white-space: nowrap;
@@ -74,7 +71,7 @@
 .ah-reason {
   margin-top: 2px;
   color: var(--ah-soft);
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 
 /* Who has it -------------------------------------------------------------------
@@ -118,7 +115,7 @@
   background: rgba(255, 255, 255, 0.1);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
   color: var(--ah-text);
-  font-size: 11px;
+  font-size: var(--kit-type-tiny);
   font-weight: 600;
   letter-spacing: 0.02em;
 }
@@ -138,14 +135,14 @@
   white-space: nowrap;
 }
 .ah-name {
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
 }
 .ah-role {
   color: var(--ah-faint);
-  font-size: 12px;
-  line-height: 16px;
+  font-size: var(--kit-type-small);
+  line-height: var(--kit-line-tiny);
 }
 .ah-track {
   position: relative;
@@ -204,7 +201,7 @@
 .ah-packet {
   margin: 16px 0 0;
   padding: 2px 12px;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: rgba(255, 255, 255, 0.04);
 }
 .ah-row {
@@ -212,8 +209,8 @@
   grid-template-columns: 76px minmax(0, 1fr);
   gap: 12px;
   padding: 8px 0;
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
 }
 .ah-row + .ah-row {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
@@ -254,7 +251,7 @@
   background: color-mix(in srgb, var(--ah-green) 13%, transparent);
 }
 .ah-end-icon[data-kind='declined'] {
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--kit-chip);
 }
 .ah-end-icon svg {
   width: 20px;
@@ -294,15 +291,15 @@
   min-width: 0;
 }
 .ah-end-title {
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 20px;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-row);
 }
 .ah-end-body {
   color: var(--ah-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
 }
 /* Once one name here has shown, the next shows at once, until the pointer has been away for 300ms. */
 .ah-end-tools {
@@ -326,7 +323,7 @@
   height: 28px;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background: none;
   color: var(--ah-soft);
   cursor: pointer;
@@ -346,7 +343,7 @@
 }
 @media (hover: hover) {
   .ah-icon:hover {
-    background-color: rgba(255, 255, 255, 0.06);
+    background-color: var(--kit-tint);
     color: var(--ah-text);
   }
 }
@@ -354,7 +351,7 @@
   transform: var(--kit-press-icon);
 }
 .ah-icon:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 /* Its name, beside it: after a rest of 400ms under a mouse, at once from the keyboard, never under a finger.
@@ -366,16 +363,14 @@
   right: calc(100% + 6px);
   z-index: 5;
   padding: 4px 9px;
-  border-radius: 8px;
-  background: #0c0c0c;
-  box-shadow:
-    0 0 0 1px #3a3a3a,
-    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-float);
+  box-shadow: var(--kit-shadow-float);
   color: var(--ah-text);
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
@@ -389,8 +384,8 @@
     opacity: 1;
     transform: translate(0, -50%);
     transition:
-      opacity 200ms var(--ah-out) var(--kit-tip-wait, 400ms),
-      transform 200ms var(--ah-out) var(--kit-tip-wait, 400ms);
+      opacity var(--kit-quick) var(--ah-out) var(--kit-tip-wait, 400ms),
+      transform var(--kit-quick) var(--ah-out) var(--kit-tip-wait, 400ms);
   }
 }
 .ah-icon:focus-visible::after {
@@ -404,11 +399,11 @@
 .ah-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--ah-drawer);
+  transition: grid-template-rows var(--kit-change) var(--ah-drawer);
 }
 .ah-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 .ah-fold-in {
   min-height: 0;
@@ -419,15 +414,15 @@
   opacity: 0;
   transform: translateY(6px);
   transition:
-    opacity 140ms ease,
-    transform 140ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .ah-fold[data-open='true'] > .ah-fold-in {
   opacity: 1;
   transform: none;
   transition:
-    opacity 320ms var(--ah-out) 70ms,
-    transform 440ms var(--ah-out) 70ms;
+    opacity var(--kit-change) var(--ah-out) 70ms,
+    transform var(--kit-arrive) var(--ah-out) 70ms;
 }
 
 /* The keys ------------------------------------------------------------------------
@@ -454,18 +449,14 @@
   padding: 10px 12px;
   overflow: hidden;
   border: 0;
-  border-radius: 12px;
-  background-color: rgba(255, 255, 255, 0.08);
+  border-radius: var(--kit-radius-key);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--kit-shadow-key);
   color: var(--ah-text);
   font: inherit;
   font-weight: 500;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   text-align: center;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -482,14 +473,10 @@
     max-height 460ms linear 460ms;
 }
 .ah-key[data-lit='true'] {
-  background-color: #ececec;
+  background-color: var(--kit-main);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 4px 10px -6px rgba(0, 0, 0, 0.5);
-  color: #121212;
+  box-shadow: var(--kit-shadow-main);
+  color: var(--kit-on-main);
   /* Its new words may need a second line as Decline takes half the row: the key opens to it at an even pace. */
   transition:
     background-color var(--kit-hover) ease,
@@ -503,17 +490,17 @@
 }
 @media (hover: hover) {
   .ah-key:hover {
-    background-color: rgba(255, 255, 255, 0.13);
+    background-color: var(--kit-key-hover);
   }
   .ah-key[data-lit='true']:hover {
-    background-color: #d2d2d2;
+    background-color: var(--kit-main-hover);
   }
 }
 .ah-key:active {
   transform: var(--kit-press-key);
 }
 .ah-key:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 .ah-key[data-gone='true'] {
@@ -567,7 +554,7 @@
   gap: 8px;
   padding: 16px 0 6px;
   color: var(--ah-soft);
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 .ah-letter {
   animation: ah-letter 1ms linear backwards;

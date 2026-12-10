@@ -2,13 +2,13 @@
    can touch; once scheduled it keeps saying so, with a switch that pauses it in one press. */
 
 .sk {
-  --sk-surface: #1b1b1b;
-  --sk-text: #f2f2f2;
-  --sk-soft: rgba(214, 214, 214, 0.62);
-  --sk-faint: rgba(255, 255, 255, 0.5);
-  --sk-hair: rgba(255, 255, 255, 0.07);
-  --sk-green: #6ee7a0;
-  --sk-red: #ff8a7e;
+  --sk-surface: var(--kit-surface);
+  --sk-text: var(--kit-text);
+  --sk-soft: var(--kit-soft);
+  --sk-faint: var(--kit-faint);
+  --sk-hair: var(--kit-hair);
+  --sk-green: var(--kit-green);
+  --sk-red: var(--kit-red);
   /* What arrives or settles: fast off the mark, then a long soft landing. */
   --sk-out: var(--kit-quint);
   /* Room that opens or closes. */
@@ -20,15 +20,12 @@
   max-width: 440px;
   padding: 20px;
   box-sizing: border-box;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: var(--sk-surface);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--kit-shadow-card);
   color: var(--sk-text);
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--kit-type-row);
+  line-height: var(--kit-line-row);
   text-align: left;
   /* The layout answers the card's own width, not the window's. */
   container-type: inline-size;
@@ -53,8 +50,8 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.08);
+  border-radius: var(--kit-radius-field);
+  background: var(--kit-key);
   color: var(--sk-text);
 }
 .sk-tile svg {
@@ -67,15 +64,15 @@
   outline: none;
 }
 .sk-title {
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 24px;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-title);
 }
 .sk-detail {
   color: var(--sk-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
 }
 
 /* The corner holds its room before the switch arrives, so the words beside it never rewrap. */
@@ -117,14 +114,14 @@
   position: relative;
   width: 34px;
   height: 20px;
-  border-radius: 10px;
+  border-radius: var(--kit-radius-field);
   background: rgba(0, 0, 0, 0.24);
   box-shadow:
     inset 0 1px 1px rgba(0, 0, 0, 0.4),
     inset 0 0 0 1px rgba(255, 255, 255, 0.14);
   transition:
-    background-color 200ms ease,
-    box-shadow 200ms ease;
+    background-color var(--kit-quick) ease,
+    box-shadow var(--kit-quick) ease;
 }
 .sk-knob {
   position: absolute;
@@ -137,7 +134,7 @@
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
   transition:
     transform 240ms var(--sk-out),
-    background-color 200ms ease;
+    background-color var(--kit-quick) ease;
 }
 .sk-toggle[aria-checked='true'] .sk-track {
   background: color-mix(in srgb, var(--sk-green) 28%, transparent);
@@ -156,7 +153,7 @@
   transform: var(--kit-press-chip);
 }
 .sk-toggle:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 /* Its name: after a 400ms rest under a mouse, at once from the keyboard, never under a finger. */
@@ -168,15 +165,13 @@
   bottom: calc(100% + 6px);
   z-index: 5;
   padding: 4px 9px;
-  border-radius: 8px;
-  background: #0c0c0c;
-  box-shadow:
-    0 0 0 1px #3a3a3a,
-    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-float);
+  box-shadow: var(--kit-shadow-float);
   color: var(--sk-text);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
@@ -191,8 +186,8 @@
     opacity: 1;
     transform: none;
     transition:
-      opacity 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
-      transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms);
+      opacity var(--kit-quick) var(--kit-quint) var(--kit-tip-wait, 400ms),
+      transform var(--kit-quick) var(--kit-quint) var(--kit-tip-wait, 400ms);
   }
 }
 .sk-toggle:focus-visible::after,
@@ -221,7 +216,7 @@
   box-sizing: border-box;
   min-height: 40px;
   padding: 10px 0;
-  font-size: 13.5px;
+  font-size: var(--kit-type-control);
 }
 .sk-fact + .sk-fact {
   border-top: 1px solid var(--sk-hair);
@@ -250,7 +245,7 @@
   margin: 0 -4px 0 6px;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background-color: rgba(255, 255, 255, 0);
   color: var(--sk-faint);
   cursor: pointer;
@@ -261,7 +256,7 @@
     transform 160ms var(--sk-out);
 }
 .sk-more[aria-expanded='true'] {
-  background-color: rgba(255, 255, 255, 0.06);
+  background-color: var(--kit-tint);
   color: var(--sk-text);
 }
 .sk-chev {
@@ -274,7 +269,7 @@
 }
 @media (hover: hover) {
   .sk-more:hover {
-    background-color: rgba(255, 255, 255, 0.08);
+    background-color: var(--kit-key);
     color: var(--sk-text);
   }
   .sk-more:hover .sk-chev {
@@ -288,7 +283,7 @@
   transform: var(--kit-press-chip);
 }
 .sk-more:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 /* The line sits in a fold that clips, so the key's name stands at its left, inside the line's own height. */
@@ -311,22 +306,22 @@
 .sk-later {
   display: grid;
   grid-template-rows: 1fr;
-  transition: grid-template-rows 440ms var(--sk-drawer);
+  transition: grid-template-rows var(--kit-arrive) var(--sk-drawer);
 }
 .sk-later[data-open='false'] {
   grid-template-rows: 0fr;
-  transition-duration: 320ms;
+  transition-duration: var(--kit-change);
 }
 .sk-later-in {
   min-height: 0;
   overflow: hidden;
   color: var(--sk-soft);
   font-weight: 400;
-  transition: opacity 320ms var(--sk-out) 70ms;
+  transition: opacity var(--kit-change) var(--sk-out) 70ms;
 }
 .sk-later[data-open='false'] > .sk-later-in {
   opacity: 0;
-  transition: opacity 140ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .sk-later-in > span {
   display: block;
@@ -350,11 +345,11 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
 }
 .sk-event[data-new='true'] {
-  animation: sk-tick 320ms var(--sk-out) both;
+  animation: sk-tick var(--kit-change) var(--sk-out) both;
 }
 .sk-said {
   flex: 1;
@@ -441,11 +436,11 @@
 .sk-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--sk-drawer);
+  transition: grid-template-rows var(--kit-change) var(--sk-drawer);
 }
 .sk-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 /* Leaving, the words fade in 140ms while the room closes in 320ms, so they are gone before it is.
    The 6px of room at the sides keeps a key's focus ring and shadow inside the clip. */
@@ -457,8 +452,8 @@
   opacity: 0;
   transform: translateY(6px);
   transition:
-    opacity 140ms ease,
-    transform 140ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .sk-fold[data-open='true'] > .sk-fold-in {
   padding-bottom: 6px;
@@ -466,8 +461,8 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity 320ms var(--sk-out) 70ms,
-    transform 440ms var(--sk-out) 70ms;
+    opacity var(--kit-change) var(--sk-out) 70ms,
+    transform var(--kit-arrive) var(--sk-out) 70ms;
 }
 
 /* Keys ------------------------------------------------------------------------------------------------------------- */
@@ -491,14 +486,10 @@
   margin: 0;
   padding: 0 12px;
   border: 0;
-  border-radius: 12px;
-  background-color: rgba(255, 255, 255, 0.08);
+  border-radius: var(--kit-radius-key);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--kit-shadow-key);
   color: var(--sk-text);
   font: inherit;
   font-weight: 500;
@@ -516,39 +507,31 @@
   height: 28px;
   padding: 0 11px;
   border-radius: 9px;
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
 }
 /* The one main action: a white key. */
 .sk-key[data-main='true'] {
-  background-color: #ececec;
+  background-color: var(--kit-main);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 4px 10px -6px rgba(0, 0, 0, 0.5);
-  color: #121212;
+  box-shadow: var(--kit-shadow-main);
+  color: var(--kit-on-main);
 }
 @media (hover: hover) {
   .sk-key:hover {
-    background-color: rgba(255, 255, 255, 0.13);
+    background-color: var(--kit-key-hover);
   }
   .sk-key[data-main='true']:hover {
-    background-color: #d2d2d2;
+    background-color: var(--kit-main-hover);
   }
 }
 /* A press is answered at once: the key sinks a little and its shadow closes up. */
 .sk-key:active {
   transform: var(--kit-press-key);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 1px rgba(0, 0, 0, 0.25),
-    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--kit-shadow-key-down);
 }
 .sk-key:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 .sk-key[aria-busy='true'] {
@@ -558,7 +541,7 @@
 /* Words that change: a new React key replays this. */
 .sk-swap {
   display: block;
-  animation: sk-tick 320ms var(--sk-out) both;
+  animation: sk-tick var(--kit-change) var(--sk-out) both;
 }
 .sk-key-in {
   display: inline-flex;

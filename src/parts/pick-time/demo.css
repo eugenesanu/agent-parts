@@ -32,9 +32,9 @@
   padding: 9px 14px;
   border-radius: 18px 18px 6px 18px;
   background: rgba(255, 255, 255, 0.09);
-  color: #f2f2f2;
-  font-size: 15px;
-  line-height: 22px;
+  color: var(--kit-text);
+  font-size: var(--kit-type-title);
+  line-height: var(--kit-line-read);
   overflow-wrap: break-word;
   animation: ptd-rise 420ms var(--kit-quint) backwards;
 }
@@ -42,9 +42,9 @@
 /* The agent's words are typed, with a caret. The words still to come are there unseen and hold their room. */
 .ptd-say {
   margin: 0;
-  color: #f2f2f2;
-  font-size: 15px;
-  line-height: 24px;
+  color: var(--kit-text);
+  font-size: var(--kit-type-title);
+  line-height: var(--kit-line-title);
 }
 .ptd-untyped {
   opacity: 0;

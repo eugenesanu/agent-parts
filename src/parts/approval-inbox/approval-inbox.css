@@ -1,9 +1,9 @@
 .ap {
-  --ap-text: #f2f2f2;
-  --ap-soft: rgba(214, 214, 214, 0.62);
-  --ap-faint: rgba(255, 255, 255, 0.5);
-  --ap-amber: #f5b544;
-  --ap-green: #6ee7a0;
+  --ap-text: var(--kit-text);
+  --ap-soft: var(--kit-soft);
+  --ap-faint: var(--kit-faint);
+  --ap-amber: var(--kit-amber);
+  --ap-green: var(--kit-green);
   /* What arrives or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
   --ap-out: var(--kit-quint);
   /* Height: the curve of a drawer. */
@@ -21,7 +21,7 @@
   width: 100%;
   max-width: 420px;
   color: var(--ap-text);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   text-align: left;
   animation: ap-in 460ms var(--ap-out) backwards;
 }
@@ -53,10 +53,10 @@
   min-width: 0;
 }
 .ap-title {
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 24px;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-title);
 }
 .ap-count {
   flex-shrink: 0;
@@ -66,13 +66,13 @@
   border-radius: 7px;
   background: color-mix(in srgb, var(--ap-amber) 13%, transparent);
   color: var(--ap-amber);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 600;
   line-height: 22px;
   font-variant-numeric: tabular-nums;
   text-align: center;
   transition:
-    opacity 200ms ease,
+    opacity var(--kit-quick) ease,
     transform 340ms var(--ap-out);
 }
 .ap-count[data-on='false'] {
@@ -92,7 +92,7 @@
   display: inline-block;
 }
 .ap-roll-now[data-fresh='true'] {
-  animation: ap-roll-in 320ms var(--ap-out) 40ms backwards;
+  animation: ap-roll-in var(--kit-change) var(--ap-out) 40ms backwards;
 }
 .ap-roll-gone {
   position: absolute;
@@ -113,15 +113,15 @@
   background: none;
   color: var(--ap-soft);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-weight: 400;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--kit-hover) ease,
     color var(--kit-hover) ease,
-    opacity 200ms ease,
+    opacity var(--kit-quick) ease,
     transform 160ms var(--ap-out);
 }
 .ap-toggle svg {
@@ -169,7 +169,7 @@
   left: 0;
   z-index: calc(10 - var(--ap-i));
   height: var(--ap-h);
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background-color: #1d1d1d;
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0) 45%);
   box-shadow:
@@ -199,7 +199,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: #121212;
+  background: var(--kit-page);
   opacity: calc(min(var(--ap-i), 2) * 0.16);
   pointer-events: none;
   transition: opacity 460ms var(--ap-out);
@@ -233,7 +233,7 @@
   height: 100%;
   padding: 16px;
   box-sizing: border-box;
-  transition: opacity 140ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .ap-card[data-top='false'] .ap-in {
   opacity: 0;
@@ -256,7 +256,7 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--kit-chip);
   color: var(--ap-soft);
 }
 .ap-disc svg {
@@ -276,12 +276,12 @@
 }
 .ap-name {
   font-weight: 500;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 .ap-detail {
   color: var(--ap-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
 }
 
 /* Approve and Decline weigh the same. Each is a raised key: lit from above, with a soft shadow under it. */
@@ -295,14 +295,10 @@
   margin: 0;
   padding: 0 12px;
   border: 0;
-  border-radius: 12px;
-  background-color: rgba(255, 255, 255, 0.08);
+  border-radius: var(--kit-radius-key);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--kit-shadow-key);
   color: var(--ap-text);
   font: inherit;
   font-weight: 500;
@@ -317,24 +313,20 @@
 /* Pressed, the key goes down at once: it sinks a little and its shadow closes up. */
 .ap-btn:active {
   transform: var(--kit-press-key);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 1px rgba(0, 0, 0, 0.25),
-    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--kit-shadow-key-down);
 }
 @media (hover: hover) {
   .ap-btn:hover {
-    background-color: rgba(255, 255, 255, 0.13);
+    background-color: var(--kit-key-hover);
   }
   .ap-toggle:hover {
-    background: rgba(255, 255, 255, 0.06);
+    background: var(--kit-tint);
     color: var(--ap-text);
   }
 }
 .ap-btn:focus-visible,
 .ap-toggle:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 
@@ -394,12 +386,12 @@
 }
 .ap-empty-title {
   font-weight: 500;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 .ap-empty-note {
   color: var(--ap-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
 }
 
 /* The foot: the last decision, with a way back -------------------------------- */
@@ -407,11 +399,11 @@
 .ap-foot {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--ap-drawer);
+  transition: grid-template-rows var(--kit-change) var(--ap-drawer);
 }
 .ap-foot[data-on='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 .ap-foot-in {
   min-height: 0;
@@ -424,14 +416,14 @@
   gap: 12px;
   padding: 14px 4px 8px;
   color: var(--ap-soft);
-  font-size: 13px;
-  line-height: 20px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-row);
   opacity: 0;
-  transition: opacity 140ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .ap-foot[data-on='true'] .ap-last {
   opacity: 1;
-  transition: opacity 320ms var(--ap-out) 70ms;
+  transition: opacity var(--kit-change) var(--ap-out) 70ms;
 }
 .ap-last-text {
   min-width: 0;
@@ -455,18 +447,14 @@
   padding: 0 11px;
   border: 0;
   border-radius: 9px;
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--kit-shadow-key);
   color: var(--ap-text);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -482,14 +470,14 @@
 }
 @media (hover: hover) {
   .ap-undo:hover {
-    background-color: rgba(255, 255, 255, 0.13);
+    background-color: var(--kit-key-hover);
   }
 }
 .ap-undo:active {
   transform: var(--kit-press-key);
 }
 .ap-undo:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 

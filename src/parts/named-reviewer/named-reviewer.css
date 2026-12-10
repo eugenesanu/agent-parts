@@ -1,10 +1,10 @@
 .nr {
-  --nr-surface: #1b1b1b;
-  --nr-text: #f2f2f2;
-  --nr-soft: rgba(214, 214, 214, 0.62);
-  --nr-faint: rgba(255, 255, 255, 0.5);
-  --nr-hair: rgba(255, 255, 255, 0.07);
-  --nr-green: #6ee7a0;
+  --nr-surface: var(--kit-surface);
+  --nr-text: var(--kit-text);
+  --nr-soft: var(--kit-soft);
+  --nr-faint: var(--kit-faint);
+  --nr-hair: var(--kit-hair);
+  --nr-green: var(--kit-green);
   /* What arrives or settles: fast off the mark, then a long soft landing. */
   --nr-out: var(--kit-quint);
   /* Room that opens or closes. */
@@ -14,14 +14,11 @@
   max-width: 420px;
   padding: 20px;
   box-sizing: border-box;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: var(--nr-surface);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--kit-shadow-card);
   color: var(--nr-text);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   text-align: left;
   container-type: inline-size;
   animation: nr-in 460ms var(--nr-out) backwards;
@@ -34,27 +31,27 @@
   gap: 12px;
 }
 .nr-title {
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 24px;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-title);
 }
 .nr-detail {
   margin-top: 2px;
   color: var(--nr-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
   font-variant-numeric: tabular-nums;
 }
 .nr-pill {
   flex-shrink: 0;
   height: 24px;
   padding: 0 9px;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   outline: none;
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--kit-chip);
   color: var(--nr-text);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
   line-height: 24px;
   white-space: nowrap;
@@ -77,7 +74,7 @@
   gap: 4px 12px;
   margin-top: 16px;
   padding: 12px;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: rgba(255, 255, 255, 0.05);
 }
 .nr-who {
@@ -96,7 +93,7 @@
   background: rgba(255, 255, 255, 0.1);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
   color: var(--nr-text);
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   font-weight: 600;
   letter-spacing: 0.02em;
   line-height: 1;
@@ -113,15 +110,15 @@
 .nr-name {
   overflow: hidden;
   font-weight: 500;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .nr-role {
   overflow: hidden;
   color: var(--nr-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -132,8 +129,8 @@
   align-items: center;
   gap: 6px;
   color: var(--nr-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -156,7 +153,7 @@
 }
 .nr-swap {
   display: block;
-  animation: nr-tick 320ms var(--nr-out) both;
+  animation: nr-tick var(--kit-change) var(--nr-out) both;
 }
 .nr-swap.nr-who,
 .nr-swap.nr-mark {
@@ -168,11 +165,11 @@
 .nr-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--nr-drawer);
+  transition: grid-template-rows var(--kit-change) var(--nr-drawer);
 }
 .nr-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 .nr-fold-in {
   min-height: 0;
@@ -182,15 +179,15 @@
   opacity: 0;
   transform: translateY(6px);
   transition:
-    opacity 140ms ease,
-    transform 140ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .nr-fold[data-open='true'] > .nr-fold-in {
   opacity: 1;
   transform: none;
   transition:
-    opacity 320ms var(--nr-out) 70ms,
-    transform 440ms var(--nr-out) 70ms;
+    opacity var(--kit-change) var(--nr-out) 70ms,
+    transform var(--kit-arrive) var(--nr-out) 70ms;
 }
 
 .nr-line {
@@ -201,8 +198,8 @@
   min-height: 28px;
   padding-top: 12px;
   color: var(--nr-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
   font-variant-numeric: tabular-nums;
 }
 /* What a signature sets off stands under the keys, centred on them. */
@@ -236,14 +233,10 @@
   margin: 0;
   padding: 0 16px;
   border: 0;
-  border-radius: 12px;
-  background-color: rgba(255, 255, 255, 0.08);
+  border-radius: var(--kit-radius-key);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--kit-shadow-key);
   color: var(--nr-text);
   font: inherit;
   font-weight: 500;
@@ -259,18 +252,14 @@
   flex-shrink: 0;
   height: 28px;
   padding: 0 10px;
-  border-radius: 8px;
-  font-size: 12.5px;
+  border-radius: var(--kit-radius-pill);
+  font-size: var(--kit-type-note);
 }
 .nr-key[data-main='true'] {
-  background-color: #ececec;
+  background-color: var(--kit-main);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 4px 10px -6px rgba(0, 0, 0, 0.5);
-  color: #121212;
+  box-shadow: var(--kit-shadow-main);
+  color: var(--kit-on-main);
 }
 /* A long name on the key is cut with an ellipsis, never wrapped. */
 .nr-key-words {
@@ -281,24 +270,20 @@
 @media (hover: hover) {
   .nr-key:hover,
   .nr-small:hover {
-    background-color: rgba(255, 255, 255, 0.13);
+    background-color: var(--kit-key-hover);
   }
   .nr-key[data-main='true']:hover {
-    background-color: #d2d2d2;
+    background-color: var(--kit-main-hover);
   }
 }
 .nr-key:active,
 .nr-small:active {
   transform: var(--kit-press-key);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 1px rgba(0, 0, 0, 0.25),
-    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--kit-shadow-key-down);
 }
 .nr-key:focus-visible,
 .nr-small:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 
@@ -309,13 +294,13 @@
 }
 .nr-label {
   color: var(--nr-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
 }
 .nr-list {
   display: grid;
   margin-top: 8px;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: rgba(255, 255, 255, 0.05);
 }
 .nr-person {
@@ -328,7 +313,7 @@
   margin: 0;
   padding: 0 12px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: none;
   color: var(--nr-text);
   font: inherit;
@@ -355,14 +340,14 @@
 }
 @media (hover: hover) {
   .nr-person:not([aria-disabled='true']):hover {
-    background-color: rgba(255, 255, 255, 0.06);
+    background-color: var(--kit-tint);
   }
 }
 .nr-person:not([aria-disabled='true']):active {
   background-color: rgba(255, 255, 255, 0.09);
 }
 .nr-person:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: -2px;
 }
 /* Away: listed, with the reason where the role would be, and not to be picked. */

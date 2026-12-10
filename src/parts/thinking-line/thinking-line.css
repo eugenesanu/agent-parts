@@ -7,9 +7,9 @@
 }
 
 .tl {
-  --tl-text: #f2f2f2;
-  --tl-soft: rgba(214, 214, 214, 0.62);
-  --tl-faint: rgba(255, 255, 255, 0.5);
+  --tl-text: var(--kit-text);
+  --tl-soft: var(--kit-soft);
+  --tl-faint: var(--kit-faint);
   --tl-peak: #ffffff;
   /* What enters or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
   --tl-out: var(--kit-quint);
@@ -20,8 +20,8 @@
 
   width: 100%;
   color: var(--tl-text);
-  font-size: 15px;
-  line-height: 22px;
+  font-size: var(--kit-type-title);
+  line-height: var(--kit-line-read);
   text-align: left;
   animation: tl-in 380ms var(--tl-out) backwards;
 }
@@ -70,14 +70,14 @@
 }
 @media (hover: hover) {
   .tl-line:hover:not(:disabled) {
-    background: rgba(255, 255, 255, 0.06);
+    background: var(--kit-tint);
   }
   .tl-line:hover:not(:disabled) .tl-text,
   .tl-line:hover:not(:disabled) .tl-chev {
     color: var(--tl-text);
   }
   .tl-stop:hover {
-    background-color: rgba(255, 255, 255, 0.13);
+    background-color: var(--kit-key-hover);
   }
 }
 /* A press is answered at once, before anything else moves. */
@@ -86,7 +86,7 @@
 }
 .tl-line:focus-visible,
 .tl-stop:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 
@@ -103,7 +103,7 @@
   position: absolute;
   inset: 0;
   transition:
-    opacity 200ms ease,
+    opacity var(--kit-quick) ease,
     transform 340ms var(--tl-out);
 }
 .tl-brain {
@@ -230,7 +230,7 @@
   flex-shrink: 0;
   grid-template-columns: 1fr;
   color: var(--tl-faint);
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-variant-numeric: tabular-nums;
   transition:
     grid-template-columns 340ms var(--tl-out),
@@ -259,7 +259,7 @@
   color: var(--tl-faint);
   transition:
     transform 260ms var(--tl-out),
-    opacity 200ms ease,
+    opacity var(--kit-quick) ease,
     color var(--kit-hover) ease;
 }
 .tl-chev[data-on='false'] {
@@ -280,25 +280,21 @@
   padding: 0 11px 0 9px;
   border: 0;
   border-radius: 9px;
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--kit-shadow-key);
   color: var(--tl-text);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-weight: 500;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
     opacity 180ms ease,
-    transform 200ms var(--tl-out);
+    transform var(--kit-quick) var(--tl-out);
 }
 .tl-stop i {
   width: 8px;
@@ -308,11 +304,7 @@
 }
 .tl-stop:active {
   transform: var(--kit-press-key);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 1px rgba(0, 0, 0, 0.25),
-    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--kit-shadow-key-down);
 }
 .tl-stop[data-on='false'] {
   opacity: 0;
@@ -324,11 +316,11 @@
 .tl-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--tl-drawer);
+  transition: grid-template-rows var(--kit-change) var(--tl-drawer);
 }
 .tl-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 .tl-fold-in {
   min-height: 0;
@@ -338,8 +330,8 @@
   margin: 0;
   padding: 8px 0 2px;
   list-style: none;
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--kit-type-row);
+  line-height: var(--kit-line-row);
 }
 
 /* While it thinks, the trail is about now. The steps before the last finished one tuck away behind one row,
@@ -347,11 +339,11 @@
 .tl-earlier {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--tl-drawer);
+  transition: grid-template-rows var(--kit-change) var(--tl-drawer);
 }
 .tl-earlier[data-on='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 .tl-earlier-in {
   min-height: 0;
@@ -369,8 +361,8 @@
   background: none;
   color: var(--tl-soft);
   font: inherit;
-  font-size: 13px;
-  line-height: 20px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-row);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
@@ -393,12 +385,12 @@
 }
 @media (hover: hover) {
   .tl-earlier-btn:hover {
-    background-color: rgba(255, 255, 255, 0.06);
+    background-color: var(--kit-tint);
     color: var(--tl-text);
   }
 }
 .tl-earlier-btn:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 0;
 }
 
@@ -406,18 +398,18 @@
   position: relative;
   display: grid;
   grid-template-rows: 1fr;
-  transition: grid-template-rows 440ms var(--tl-drawer);
+  transition: grid-template-rows var(--kit-arrive) var(--tl-drawer);
 }
 .tl-step[data-tucked='true'] {
   grid-template-rows: 0fr;
-  transition-duration: 320ms;
+  transition-duration: var(--kit-change);
 }
 .tl-step[data-tucked='true']::after {
   display: none;
 }
 .tl-fold[data-open='true'] .tl-step[data-tucked='true'] > .tl-step-in {
   opacity: 0;
-  transition: opacity 150ms ease;
+  transition: opacity var(--kit-hover) ease;
 }
 /* A step that arrives makes its own room first, then its words rise into it. */
 .tl-step[data-new='true'] {
@@ -447,15 +439,15 @@
   opacity: 0;
   transform: translateY(-4px);
   transition:
-    opacity 150ms ease,
-    transform 150ms ease;
+    opacity var(--kit-hover) ease,
+    transform var(--kit-hover) ease;
 }
 .tl-fold[data-open='true'] .tl-step-in {
   opacity: 1;
   transform: none;
   transition:
-    opacity 320ms var(--tl-out) calc(50ms + min(var(--tl-i), 8) * 32ms),
-    transform 440ms var(--tl-out) calc(50ms + min(var(--tl-i), 8) * 32ms);
+    opacity var(--kit-change) var(--tl-out) calc(50ms + min(var(--tl-i), 8) * 32ms),
+    transform var(--kit-arrive) var(--tl-out) calc(50ms + min(var(--tl-i), 8) * 32ms);
 }
 .tl-step-row {
   display: flex;
@@ -477,7 +469,7 @@
   opacity: 0;
   transform: scale(0.5);
   transition:
-    opacity 200ms ease,
+    opacity var(--kit-quick) ease,
     transform 340ms var(--tl-out);
 }
 .tl-mark-live {
@@ -539,7 +531,7 @@
 .tl-took {
   flex-shrink: 0;
   color: var(--tl-faint);
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-variant-numeric: tabular-nums;
   animation: tl-in 340ms var(--tl-out) 120ms backwards;
 }

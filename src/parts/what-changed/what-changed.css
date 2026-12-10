@@ -1,25 +1,25 @@
 /* A panel that slides in from the right and floats 12px off the edges, over a dimmed page.
    Its place, size, close button and motion are the house side panel's, in the dark look of this kit. */
 .wc {
-  --wc-surface: #1b1b1b;
-  --wc-text: #f2f2f2;
-  --wc-soft: rgba(214, 214, 214, 0.62);
-  --wc-faint: rgba(255, 255, 255, 0.5);
-  --wc-hair: rgba(255, 255, 255, 0.07);
-  --wc-green: #6ee7a0;
-  --wc-red: #ff8a7e;
+  --wc-surface: var(--kit-surface);
+  --wc-text: var(--kit-text);
+  --wc-soft: var(--kit-soft);
+  --wc-faint: var(--kit-faint);
+  --wc-hair: var(--kit-hair);
+  --wc-green: var(--kit-green);
+  --wc-red: var(--kit-red);
   /* What arrives or settles: quick off the mark, then a long soft landing. */
   --wc-out: var(--kit-quint);
   /* The panel itself, and height: the curve of a drawer. */
   --wc-drawer: var(--kit-drawer);
   --wc-leave: var(--kit-exit);
-  --wc-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  --wc-mono: var(--kit-mono);
 
   position: fixed;
   inset: 0;
   z-index: 50;
   color: var(--wc-text);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   text-align: left;
 }
 /* Inside a frame: the panel and its dim stay within the frame. */
@@ -32,10 +32,10 @@
   position: absolute;
   inset: 0;
   background: rgba(0, 0, 0, 0.7);
-  animation: wc-overlay-show 150ms var(--kit-select);
+  animation: wc-overlay-show var(--kit-hover) var(--kit-select);
 }
 .wc[data-state='closed'] .wc-overlay {
-  animation: wc-overlay-hide 150ms ease-in forwards;
+  animation: wc-overlay-hide var(--kit-hover) ease-in forwards;
 }
 
 .wc-panel {
@@ -48,7 +48,7 @@
   width: 90%;
   max-width: 512px;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   background: var(--wc-surface);
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.07),
@@ -80,20 +80,20 @@
   margin: 0;
   font-size: 18px;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--kit-track-title);
   line-height: 28px;
 }
 .wc-sub {
   color: var(--wc-soft);
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-variant-numeric: tabular-nums;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 .wc-sum {
   margin-left: 8px;
   color: var(--wc-faint);
   font-family: var(--wc-mono);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
 }
 /* Level with the title line. */
 .wc-close {
@@ -108,7 +108,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background: none;
   color: var(--wc-soft);
   font: inherit;
@@ -131,16 +131,14 @@
   right: calc(100% + 6px);
   z-index: 5;
   padding: 4px 9px;
-  border-radius: 8px;
-  background: #0c0c0c;
-  box-shadow:
-    0 0 0 1px #3a3a3a,
-    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-float);
+  box-shadow: var(--kit-shadow-float);
   color: var(--wc-text);
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
@@ -154,8 +152,8 @@
     opacity: 1;
     transform: translate(0, -50%);
     transition:
-      opacity 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
-      transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms);
+      opacity var(--kit-quick) var(--kit-quint) var(--kit-tip-wait, 400ms),
+      transform var(--kit-quick) var(--kit-quint) var(--kit-tip-wait, 400ms);
   }
 }
 .wc-close:focus-visible::after {
@@ -187,7 +185,7 @@
 /* One block for each change: what was wrong, where, and the lines. The one being read is lit a little. */
 .wc-change {
   padding: 10px;
-  border-radius: 14px;
+  border-radius: var(--kit-radius-panel);
   transition: background-color 300ms ease;
   animation: wc-in 420ms var(--wc-out) backwards;
   animation-delay: calc(var(--wc-i) * 50ms + 160ms);
@@ -210,7 +208,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background: none;
   color: inherit;
   font: inherit;
@@ -226,7 +224,7 @@ button.wc-pick {
   min-width: 0;
 }
 .wc-name {
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   transition: color 300ms ease;
 }
 .wc-file {
@@ -234,8 +232,8 @@ button.wc-pick {
   overflow: hidden;
   color: var(--wc-faint);
   font-family: var(--wc-mono);
-  font-size: 12px;
-  line-height: 18px;
+  font-size: var(--kit-type-small);
+  line-height: var(--kit-line-detail);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -243,8 +241,8 @@ button.wc-pick {
   flex-shrink: 0;
   color: var(--wc-faint);
   font-family: var(--wc-mono);
-  font-size: 12px;
-  line-height: 18px;
+  font-size: var(--kit-type-small);
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
 }
 
@@ -256,7 +254,7 @@ button.wc-pick {
   height: 16px;
   margin-top: 2px;
   border-radius: 5px;
-  background-color: rgba(255, 255, 255, 0.13);
+  background-color: var(--kit-key-hover);
   box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0);
   transition:
     background-color var(--kit-hover) ease,
@@ -309,16 +307,12 @@ button.wc-pick {
   padding: 0 11px;
   border: 0;
   border-radius: 9px;
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--kit-shadow-key);
   color: var(--wc-text);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
@@ -345,11 +339,11 @@ button.wc-pick {
 .wc-code {
   margin-top: 10px;
   overflow-x: auto;
-  border-radius: 10px;
+  border-radius: var(--kit-radius-field);
   background: rgba(255, 255, 255, 0.04);
   font-family: var(--wc-mono);
-  font-size: 12px;
-  line-height: 20px;
+  font-size: var(--kit-type-small);
+  line-height: var(--kit-line-row);
   transition: opacity 300ms ease;
 }
 .wc-lines {
@@ -422,8 +416,8 @@ button.wc-pick {
   background: none;
   color: var(--wc-soft);
   font: inherit;
-  font-size: 13px;
-  line-height: 20px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-row);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
@@ -478,7 +472,7 @@ button.wc-pick {
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background: none;
   color: var(--wc-soft);
   font: inherit;
@@ -501,16 +495,14 @@ button.wc-pick {
   left: 50%;
   z-index: 5;
   padding: 4px 9px;
-  border-radius: 8px;
-  background: #0c0c0c;
-  box-shadow:
-    0 0 0 1px #3a3a3a,
-    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-float);
+  box-shadow: var(--kit-shadow-float);
   color: var(--wc-text);
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
@@ -524,8 +516,8 @@ button.wc-pick {
     opacity: 1;
     transform: translate(-50%, 0);
     transition:
-      opacity 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
-      transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms);
+      opacity var(--kit-quick) var(--kit-quint) var(--kit-tip-wait, 400ms),
+      transform var(--kit-quick) var(--kit-quint) var(--kit-tip-wait, 400ms);
   }
 }
 .wc-step:focus-visible::after {
@@ -535,7 +527,7 @@ button.wc-pick {
 .wc-pos {
   padding: 0 6px;
   color: var(--wc-soft);
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -545,15 +537,11 @@ button.wc-pick {
   margin: 0;
   padding: 0 16px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--kit-radius-key);
   /* A raised key: lit from above, a fine edge, and a soft shadow under it. */
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--kit-shadow-key);
   color: var(--wc-text);
   font: inherit;
   font-weight: 500;
@@ -567,14 +555,10 @@ button.wc-pick {
     transform 160ms var(--wc-out);
 }
 .wc-key[data-lit='true'] {
-  background-color: #ececec;
+  background-color: var(--kit-main);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 4px 10px -6px rgba(0, 0, 0, 0.5);
-  color: #121212;
+  box-shadow: var(--kit-shadow-main);
+  color: var(--kit-on-main);
 }
 .wc-key:active {
   transform: var(--kit-press-key);
@@ -583,19 +567,19 @@ button.wc-pick {
 @media (hover: hover) {
   .wc-close:hover,
   .wc-step:hover {
-    background-color: rgba(255, 255, 255, 0.06);
+    background-color: var(--kit-tint);
     color: var(--wc-text);
   }
   .wc-undo:hover,
   .wc-key:hover {
-    background-color: rgba(255, 255, 255, 0.13);
+    background-color: var(--kit-key-hover);
   }
   /* A white key dims under the pointer. Brighter than white does not show. */
   .wc-key[data-lit='true']:hover {
-    background-color: #d2d2d2;
+    background-color: var(--kit-main-hover);
   }
   .wc-more:hover {
-    background-color: rgba(255, 255, 255, 0.06);
+    background-color: var(--kit-tint);
     color: var(--wc-text);
   }
   /* A change you can tick lights its whole block under the pointer, like every other row. */
@@ -609,7 +593,7 @@ button.wc-pick {
 .wc-key:focus-visible,
 button.wc-pick:focus-visible,
 .wc-more:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 .wc-more:focus-visible {
@@ -627,7 +611,7 @@ button.wc-pick:focus-visible,
   display: inline-block;
 }
 .wc-roll-now[data-fresh='true'] {
-  animation: wc-roll-in 320ms var(--wc-out) backwards;
+  animation: wc-roll-in var(--kit-change) var(--wc-out) backwards;
 }
 .wc-roll-gone {
   position: absolute;
@@ -642,21 +626,21 @@ button.wc-pick:focus-visible,
 .wc-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--wc-drawer);
+  transition: grid-template-rows var(--kit-change) var(--wc-drawer);
 }
 .wc-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 .wc-fold-in {
   min-height: 0;
   overflow: hidden;
   opacity: 0;
-  transition: opacity 140ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .wc-fold[data-open='true'] > .wc-fold-in {
   opacity: 1;
-  transition: opacity 320ms var(--wc-out) 70ms;
+  transition: opacity var(--kit-change) var(--wc-out) 70ms;
 }
 
 /* The house panel: in from the right on the drawer curve, out a little way with a slight shrink. */

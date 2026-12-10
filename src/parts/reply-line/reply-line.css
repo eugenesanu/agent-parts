@@ -1,9 +1,9 @@
 /* A chat whose answers can be quoted a line at a time: the thread, Reply over picked words, and the box. */
 
 .rl {
-  --rl-text: #f2f2f2;
-  --rl-soft: rgba(214, 214, 214, 0.62);
-  --rl-faint: rgba(255, 255, 255, 0.5);
+  --rl-text: var(--kit-text);
+  --rl-soft: var(--kit-soft);
+  --rl-faint: var(--kit-faint);
   /* Words being picked, by the browser's selection or the arrow keys: a neutral grey, never an accent. */
   --rl-pick: rgba(255, 255, 255, 0.2);
   /* The words a quote in the box is about: the same grey, quieter, for as long as the quote is there. */
@@ -27,8 +27,8 @@
   height: 100%;
   min-height: 0;
   color: var(--rl-text);
-  font-size: 15px;
-  line-height: 22px;
+  font-size: var(--kit-type-title);
+  line-height: var(--kit-line-read);
   text-align: left;
 }
 
@@ -110,8 +110,8 @@
   background: none;
   color: var(--rl-soft);
   font: inherit;
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
   text-align: left;
   white-space: normal;
   cursor: pointer;
@@ -132,7 +132,7 @@
   transform: var(--kit-press-chip);
 }
 .rl-strip:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 
@@ -150,8 +150,8 @@
 
 .rl-answer {
   position: relative;
-  border-radius: 8px;
-  line-height: 24px;
+  border-radius: var(--kit-radius-pill);
+  line-height: var(--kit-line-title);
   outline: none;
 }
 .rl-answer p {
@@ -161,7 +161,7 @@
   margin-top: 12px;
 }
 .rl-answer:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 4px;
 }
 
@@ -236,22 +236,20 @@
   margin: 0;
   padding: 0 11px 0 9px;
   border: 0;
-  border-radius: 10px;
-  background: #0c0c0c;
-  box-shadow:
-    0 0 0 1px #3a3a3a,
-    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  border-radius: var(--kit-radius-field);
+  background: var(--kit-float);
+  box-shadow: var(--kit-shadow-float);
   color: var(--rl-text);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
   transform-origin: left bottom;
-  animation: rl-show 150ms var(--rl-select) both;
+  animation: rl-show var(--kit-hover) var(--rl-select) both;
   transition: background-color var(--kit-hover) ease;
 }
 .rl-spot[data-right='true'] .rl-key {
@@ -265,7 +263,7 @@
 }
 .rl-key[data-open='false'] {
   pointer-events: none;
-  animation: rl-hide 150ms var(--rl-leave) forwards;
+  animation: rl-hide var(--kit-hover) var(--rl-leave) forwards;
 }
 .rl-key svg {
   flex-shrink: 0;
@@ -314,11 +312,11 @@
 .rl-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--rl-drawer);
+  transition: grid-template-rows var(--kit-change) var(--rl-drawer);
 }
 .rl-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 .rl-fold-in {
   min-height: 0;
@@ -326,15 +324,15 @@
   opacity: 0;
   transform: translateY(6px);
   transition:
-    opacity 140ms ease,
-    transform 140ms ease;
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
 }
 .rl-fold[data-open='true'] > .rl-fold-in {
   opacity: 1;
   transform: none;
   transition:
-    opacity 320ms var(--rl-out) 70ms,
-    transform 440ms var(--rl-out) 70ms;
+    opacity var(--kit-change) var(--rl-out) 70ms,
+    transform var(--kit-arrive) var(--rl-out) 70ms;
 }
 
 .rl-chip {
@@ -354,8 +352,8 @@
   min-width: 0;
   overflow: hidden;
   color: var(--rl-soft);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -411,7 +409,7 @@
   margin: 0;
   padding: 0;
   font: inherit;
-  line-height: 24px;
+  line-height: var(--kit-line-title);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -461,21 +459,17 @@
 }
 /* Once there is something to send: the white key. */
 .rl-send[data-ready='true'] {
-  background-color: #ececec;
+  background-color: var(--kit-main);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 4px 10px -6px rgba(0, 0, 0, 0.5);
-  color: #121212;
+  box-shadow: var(--kit-shadow-main);
+  color: var(--kit-on-main);
 }
 .rl-send:active {
   transform: var(--kit-press-icon);
 }
 .rl-send:focus-visible,
 .rl-x:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 
@@ -489,16 +483,14 @@
   bottom: calc(100% + 6px);
   z-index: 5;
   padding: 4px 9px;
-  border-radius: 8px;
-  background: #0c0c0c;
-  box-shadow:
-    0 0 0 1px #3a3a3a,
-    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-float);
+  box-shadow: var(--kit-shadow-float);
   color: var(--rl-text);
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
@@ -550,14 +542,14 @@
     background-color: #1f1f1f;
   }
   .rl-x:hover {
-    background-color: rgba(255, 255, 255, 0.07);
+    background-color: var(--kit-chip);
     color: var(--rl-text);
   }
   .rl-send[data-ready='false']:hover {
     background-color: #373737;
   }
   .rl-send[data-ready='true']:hover {
-    background-color: #d2d2d2;
+    background-color: var(--kit-main-hover);
   }
 }
 @media (hover: hover) and (pointer: fine) {
@@ -566,8 +558,8 @@
     opacity: 1;
     transform: none;
     transition:
-      opacity 200ms var(--rl-out) var(--kit-tip-wait, 400ms),
-      transform 200ms var(--rl-out) var(--kit-tip-wait, 400ms);
+      opacity var(--kit-quick) var(--rl-out) var(--kit-tip-wait, 400ms),
+      transform var(--kit-quick) var(--rl-out) var(--kit-tip-wait, 400ms);
   }
   .rl-x:hover::after {
     transform: translate(0, -50%);

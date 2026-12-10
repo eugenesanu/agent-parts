@@ -1,8 +1,8 @@
 .mm,
 .mm-text {
-  --mm-text: #f2f2f2;
-  --mm-soft: rgba(214, 214, 214, 0.62);
-  --mm-faint: rgba(255, 255, 255, 0.5);
+  --mm-text: var(--kit-text);
+  --mm-soft: var(--kit-soft);
+  --mm-faint: var(--kit-faint);
   --mm-hair: rgba(255, 255, 255, 0.09);
   /* A command, a tool the person hands the agent, is violet: its words stand at 7 to 1 on its own tint. */
   --mm-command: #a58bff;
@@ -15,7 +15,7 @@
   width: 100%;
   max-width: 456px;
   color: var(--mm-text);
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   text-align: left;
 }
 
@@ -67,7 +67,7 @@
   letter-spacing: normal;
   /* A little more room at each space, so a chip's tile stands clear of the next word. */
   word-spacing: 1px;
-  line-height: 24px;
+  line-height: var(--kit-line-title);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -108,7 +108,7 @@
 .mm-chip {
   margin: 0 -2px;
   padding: 1px 2px;
-  border-radius: 6px;
+  border-radius: var(--kit-radius-tag);
   background-color: rgba(255, 255, 255, 0.09);
   color: #fff;
   -webkit-box-decoration-break: clone;
@@ -152,7 +152,7 @@
   outline: none;
 }
 .mm-text .mm-chip[data-kind='command']:focus-visible {
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.5);
+  box-shadow: 0 0 0 2px var(--kit-focus);
 }
 
 /* What a command does: a small card over its chip, after the pointer rests there, at once for the keyboard. */
@@ -166,15 +166,13 @@
   width: max-content;
   max-width: 260px;
   padding: 8px 14px 8px 8px;
-  border-radius: 12px;
-  background: #0c0c0c;
-  box-shadow:
-    0 0 0 1px #3a3a3a,
-    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  border-radius: var(--kit-radius-key);
+  background: var(--kit-float);
+  box-shadow: var(--kit-shadow-float);
   color: var(--mm-text);
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-weight: 400;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   text-align: left;
   white-space: normal;
   pointer-events: none;
@@ -194,8 +192,8 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity 150ms var(--kit-select) var(--kit-tip-wait, 400ms),
-    transform 150ms var(--kit-select) var(--kit-tip-wait, 400ms);
+    opacity var(--kit-hover) var(--kit-select) var(--kit-tip-wait, 400ms),
+    transform var(--kit-hover) var(--kit-select) var(--kit-tip-wait, 400ms);
 }
 .mm-chip:focus-visible > .mm-peek {
   transition-delay: 0ms;
@@ -205,8 +203,8 @@
     opacity: 1;
     transform: none;
     transition:
-      opacity 150ms var(--kit-select) var(--kit-tip-wait, 400ms),
-      transform 150ms var(--kit-select) var(--kit-tip-wait, 400ms);
+      opacity var(--kit-hover) var(--kit-select) var(--kit-tip-wait, 400ms),
+      transform var(--kit-hover) var(--kit-select) var(--kit-tip-wait, 400ms);
   }
 }
 .mm-peek .mm-mark {
@@ -219,7 +217,7 @@
 }
 .mm-peek-name {
   color: var(--mm-text);
-  font-size: 13.5px;
+  font-size: var(--kit-type-control);
   font-weight: 500;
 }
 .mm-peek-hint {
@@ -261,14 +259,10 @@
   height: 17px;
 }
 .mm-send[data-ready='true'] {
-  background-color: #ececec;
+  background-color: var(--kit-main);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 4px 10px -6px rgba(0, 0, 0, 0.5);
-  color: #121212;
+  box-shadow: var(--kit-shadow-main);
+  color: var(--kit-on-main);
 }
 /* Its name, over it, lined up with its right edge so it never hangs out past the box. */
 .mm-send::after {
@@ -278,16 +272,14 @@
   bottom: calc(100% + 6px);
   z-index: 5;
   padding: 4px 9px;
-  border-radius: 8px;
-  background: #0c0c0c;
-  box-shadow:
-    0 0 0 1px #3a3a3a,
-    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-float);
+  box-shadow: var(--kit-shadow-float);
   color: var(--mm-text);
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
@@ -301,8 +293,8 @@
     opacity: 1;
     transform: none;
     transition:
-      opacity 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
-      transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms);
+      opacity var(--kit-quick) var(--kit-quint) var(--kit-tip-wait, 400ms),
+      transform var(--kit-quick) var(--kit-quint) var(--kit-tip-wait, 400ms);
   }
 }
 .mm-send:focus-visible::after {
@@ -313,7 +305,7 @@
   transform: var(--kit-press-icon);
 }
 .mm-send:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 
@@ -333,7 +325,7 @@
     background-color: #373737;
   }
   .mm-send[data-ready='true']:hover {
-    background-color: #d2d2d2;
+    background-color: var(--kit-main-hover);
   }
 }
 
@@ -345,22 +337,20 @@
   z-index: 10;
   box-sizing: border-box;
   padding: 6px;
-  border-radius: 14px;
-  background: #0c0c0c;
-  box-shadow:
-    0 0 0 1px #3a3a3a,
-    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  border-radius: var(--kit-radius-panel);
+  background: var(--kit-float);
+  box-shadow: var(--kit-shadow-float);
   color: var(--mm-text);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   cursor: default;
-  animation: mm-show 150ms var(--kit-select) both;
+  animation: mm-show var(--kit-hover) var(--kit-select) both;
 }
 .mm-menu[data-side='above'] {
   bottom: calc(100% + 8px);
 }
 .mm-menu[data-open='false'] {
   pointer-events: none;
-  animation: mm-hide 150ms ease-in forwards;
+  animation: mm-hide var(--kit-hover) ease-in forwards;
 }
 
 /* Up to five rows; past that it scrolls, and its foot fades only while there is more below. */
@@ -383,9 +373,9 @@
   height: 28px;
   padding: 8px 8px 0;
   color: var(--mm-soft);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
-  line-height: 16px;
+  line-height: var(--kit-line-tiny);
 }
 
 .mm-opt {
@@ -401,10 +391,10 @@
 }
 /* The pointer and the arrow keys share one highlight. Only the keys draw a ring. */
 .mm-opt[aria-selected='true'] {
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--kit-chip);
 }
 .mm-opt[data-keys='true'] {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: -2px;
 }
 .mm-mark {
@@ -413,8 +403,8 @@
   place-items: center;
   width: 28px;
   height: 28px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.07);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-chip);
   color: var(--mm-soft);
   transition: color var(--kit-hover) ease;
 }
@@ -441,7 +431,7 @@
   overflow: hidden;
   color: var(--mm-soft);
   font-weight: 500;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -456,8 +446,8 @@
   margin-left: -4px;
   overflow: hidden;
   color: var(--mm-faint);
-  font-size: 13px;
-  line-height: 20px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-row);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -465,8 +455,8 @@
   flex-shrink: 0;
   margin-left: auto;
   color: var(--mm-faint);
-  font-size: 12.5px;
-  line-height: 20px;
+  font-size: var(--kit-type-note);
+  line-height: var(--kit-line-row);
   white-space: nowrap;
 }
 /* On the highlight the words brighten, so they stand at 7 to 1 on it. */
@@ -488,7 +478,7 @@
   border-top: 1px solid var(--mm-hair);
   color: var(--mm-faint);
   font-size: 11.5px;
-  line-height: 16px;
+  line-height: var(--kit-line-tiny);
   white-space: nowrap;
 }
 .mm-foot span {
@@ -534,7 +524,7 @@
   overflow: hidden;
   color: var(--mm-soft);
   font-weight: 500;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -545,10 +535,10 @@
   padding: 0 9px;
   border: 0;
   border-radius: 7px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--kit-key);
   color: rgba(255, 255, 255, 0.8);
   font: inherit;
-  font-size: 12.5px;
+  font-size: var(--kit-type-note);
   font-weight: 500;
   line-height: 24px;
   cursor: pointer;
@@ -559,7 +549,7 @@
 }
 @media (hover: hover) {
   .mm-empty-clear:hover {
-    background: rgba(255, 255, 255, 0.13);
+    background: var(--kit-key-hover);
     color: #fff;
   }
 }

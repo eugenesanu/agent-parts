@@ -6,7 +6,7 @@
   flex-direction: column;
   height: 100dvh;
   min-height: 560px;
-  background: #0c0c0c;
+  background: var(--kit-float);
 }
 
 .of-strip {
@@ -41,7 +41,7 @@
   width: 1px;
   height: 16px;
   margin: 0 4px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--kit-key);
 }
 .of-film-steps {
   min-width: 0;
@@ -57,10 +57,10 @@
 
 /* The app: one screen with round corners and a fine edge. No shadow under it, it does not float. */
 .of-window {
-  --of-text: #f2f2f2;
-  --of-soft: rgba(214, 214, 214, 0.62);
+  --of-text: var(--kit-text);
+  --of-soft: var(--kit-soft);
   --of-faint: rgba(255, 255, 255, 0.36);
-  --of-hair: rgba(255, 255, 255, 0.06);
+  --of-hair: var(--kit-tint);
   --of-ground: #151515;
   --of-side: #111111;
 
@@ -111,9 +111,9 @@
   min-width: 0;
   height: 60px;
   padding: 0 20px;
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   font-weight: 600;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
   white-space: nowrap;
 }
 .of-head-sub {
@@ -165,7 +165,7 @@
   padding: 0 8px;
 }
 .of-plan .pl-title {
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
 }
 /* A step and the line it leaves under itself are one group: the line sits right under its step, and the next step
    keeps its distance. */
@@ -174,7 +174,7 @@
 }
 .of-plan .pl-step-row {
   padding: 6px 8px;
-  border-radius: 10px;
+  border-radius: var(--kit-radius-field);
   transition: background-color 300ms ease;
 }
 .of-plan .pl-step > .pl-fold {
@@ -183,7 +183,7 @@
 /* The step in hand is lit like the open page of any sidebar. */
 .of-plan .pl-step[data-state='waiting'] > .pl-step-row,
 .of-plan .pl-step[data-state='running'] > .pl-step-row {
-  background-color: rgba(255, 255, 255, 0.06);
+  background-color: var(--kit-tint);
 }
 .of-plan .pl-note {
   padding: 0 8px 4px 34px;
@@ -203,11 +203,11 @@
   height: 36px;
   padding: 0 8px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--kit-radius-field);
   background: transparent;
   color: rgba(214, 214, 214, 0.82);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
@@ -225,7 +225,7 @@
 }
 @media (hover: hover) {
   .of-person:hover {
-    background: rgba(255, 255, 255, 0.06);
+    background: var(--kit-tint);
     color: #fff;
   }
 }
@@ -237,7 +237,7 @@
   transform: var(--kit-press-row);
 }
 .of-person:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 
@@ -316,8 +316,8 @@
   border-radius: 18px 18px 6px 18px;
   background: rgba(255, 255, 255, 0.09);
   color: var(--of-text);
-  font-size: 15px;
-  line-height: 22px;
+  font-size: var(--kit-type-title);
+  line-height: var(--kit-line-read);
   overflow-wrap: anywhere;
 }
 .of-answer {
@@ -328,8 +328,8 @@
 .of-said {
   margin: 0;
   color: var(--of-soft);
-  font-size: 15px;
-  line-height: 22px;
+  font-size: var(--kit-type-title);
+  line-height: var(--kit-line-read);
 }
 
 /* The step's own key, where its part has none: the same light key Connect a source ends with. */
@@ -337,15 +337,11 @@
   height: 40px;
   padding: 0 16px;
   border: 0;
-  border-radius: 12px;
-  background-color: #ececec;
+  border-radius: var(--kit-radius-key);
+  background-color: var(--kit-main);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 4px 10px -6px rgba(0, 0, 0, 0.5);
-  color: #121212;
+  box-shadow: var(--kit-shadow-main);
+  color: var(--kit-on-main);
   font: inherit;
   font-weight: 500;
   cursor: pointer;
@@ -353,19 +349,19 @@
   animation: of-rise 420ms var(--kit-quint) 200ms backwards;
   transition:
     background-color var(--kit-hover) ease,
-    opacity 200ms ease,
+    opacity var(--kit-quick) ease,
     transform 160ms var(--kit-quint);
 }
 @media (hover: hover) {
   .of-go:hover {
-    background-color: #d2d2d2;
+    background-color: var(--kit-main-hover);
   }
 }
 .of-go:active {
   transform: var(--kit-press-key);
 }
 .of-go:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 .of-go[data-done='true'] {
@@ -457,7 +453,7 @@
     height: 30px;
     padding: 0 12px;
     border-radius: 9px;
-    background: rgba(255, 255, 255, 0.06);
+    background: var(--kit-tint);
   }
   .of-person svg {
     display: none;

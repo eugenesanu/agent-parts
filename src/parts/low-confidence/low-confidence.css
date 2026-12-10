@@ -1,10 +1,10 @@
 .lc {
-  --lc-surface: #1b1b1b;
-  --lc-text: #f2f2f2;
-  --lc-soft: rgba(214, 214, 214, 0.62);
-  --lc-faint: rgba(255, 255, 255, 0.5);
-  --lc-amber: #f5b544;
-  --lc-green: #6ee7a0;
+  --lc-surface: var(--kit-surface);
+  --lc-text: var(--kit-text);
+  --lc-soft: var(--kit-soft);
+  --lc-faint: var(--kit-faint);
+  --lc-amber: var(--kit-amber);
+  --lc-green: var(--kit-green);
   /* What arrives or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
   --lc-out: var(--kit-quint);
   /* Height: the curve of a drawer. */
@@ -18,14 +18,11 @@
   max-width: 420px;
   padding: 20px;
   box-sizing: border-box;
-  border-radius: 20px;
+  border-radius: var(--kit-radius-card);
   background: var(--lc-surface);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--kit-shadow-card);
   color: var(--lc-text);
-  font-size: 14px;
+  font-size: var(--kit-type-row);
   text-align: left;
   animation: lc-in 460ms var(--lc-out) backwards;
 }
@@ -37,20 +34,20 @@
   gap: 12px;
 }
 .lc-title {
-  font-size: 15px;
+  font-size: var(--kit-type-title);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 24px;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-title);
 }
 /* Amber while something waits for the person, green once nothing does. */
 .lc-pill {
   flex-shrink: 0;
   height: 24px;
   padding: 0 9px;
-  border-radius: 8px;
+  border-radius: var(--kit-radius-pill);
   background: color-mix(in srgb, var(--lc-amber) 13%, transparent);
   color: var(--lc-amber);
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
   line-height: 24px;
   font-variant-numeric: tabular-nums;
@@ -67,7 +64,7 @@
 .lc-source {
   margin-top: 2px;
   color: var(--lc-soft);
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 
 .lc-swap {
@@ -106,8 +103,8 @@
   column-gap: 12px;
   margin: 0 -10px;
   padding: 0 10px;
-  border-radius: 12px;
-  transition: background-color 320ms ease;
+  border-radius: var(--kit-radius-key);
+  transition: background-color var(--kit-change) ease;
 }
 /* Pressing Save too early lights the fields that still wait, once. Nothing shakes. */
 .lc-row[data-nag='true'] {
@@ -115,7 +112,7 @@
 }
 .lc-label {
   color: var(--lc-soft);
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   line-height: 40px;
   white-space: nowrap;
 }
@@ -141,7 +138,7 @@
   visibility: hidden;
   pointer-events: none;
   transition:
-    opacity 140ms ease,
+    opacity var(--kit-fade) ease,
     visibility 0s linear 140ms;
 }
 .lc-cell[data-mode='value'] > .lc-value,
@@ -160,7 +157,7 @@
   align-items: center;
   gap: 7px;
   font-weight: 500;
-  line-height: 20px;
+  line-height: var(--kit-line-row);
 }
 .lc-value-text {
   min-width: 0;
@@ -226,17 +223,13 @@
   margin: 0;
   padding: 0 10px;
   border: 0;
-  border-radius: 10px;
-  background-color: rgba(255, 255, 255, 0.08);
+  border-radius: var(--kit-radius-field);
+  background-color: var(--kit-key);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px -4px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--kit-shadow-key);
   color: var(--lc-text);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -279,16 +272,14 @@
   left: 50%;
   z-index: 5;
   padding: 4px 9px;
-  border-radius: 8px;
-  background: #0c0c0c;
-  box-shadow:
-    0 0 0 1px #3a3a3a,
-    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-float);
+  box-shadow: var(--kit-shadow-float);
   color: var(--lc-text);
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
@@ -302,8 +293,8 @@
     opacity: 1;
     transform: translate(-50%, 0);
     transition:
-      opacity 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
-      transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms);
+      opacity var(--kit-quick) var(--kit-quint) var(--kit-tip-wait, 400ms),
+      transform var(--kit-quick) var(--kit-quint) var(--kit-tip-wait, 400ms);
   }
 }
 .lc-key-icon:focus-visible::after {
@@ -320,11 +311,7 @@
 .lc-key:active,
 .lc-save:active {
   transform: var(--kit-press-key);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 1px 1px rgba(0, 0, 0, 0.25),
-    0 1px 2px -1px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--kit-shadow-key-down);
 }
 
 /* Typing a third reading. */
@@ -334,7 +321,7 @@
   gap: 4px;
   height: 32px;
   padding: 0 4px 0 10px;
-  border-radius: 10px;
+  border-radius: var(--kit-radius-field);
   background: rgba(0, 0, 0, 0.25);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
 }
@@ -348,7 +335,7 @@
   background: none;
   color: inherit;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--kit-type-detail);
   font-weight: 500;
 }
 .lc-mini {
@@ -382,16 +369,14 @@
   left: 50%;
   z-index: 5;
   padding: 4px 9px;
-  border-radius: 8px;
-  background: #0c0c0c;
-  box-shadow:
-    0 0 0 1px #3a3a3a,
-    0 10px 22px -8px rgba(0, 0, 0, 0.9);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-float);
+  box-shadow: var(--kit-shadow-float);
   color: var(--lc-text);
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--kit-type-small);
   font-weight: 500;
-  line-height: 18px;
+  line-height: var(--kit-line-detail);
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
@@ -405,8 +390,8 @@
     opacity: 1;
     transform: translate(-50%, 0);
     transition:
-      opacity 200ms var(--kit-quint) var(--kit-tip-wait, 400ms),
-      transform 200ms var(--kit-quint) var(--kit-tip-wait, 400ms);
+      opacity var(--kit-quick) var(--kit-quint) var(--kit-tip-wait, 400ms),
+      transform var(--kit-quick) var(--kit-quint) var(--kit-tip-wait, 400ms);
   }
 }
 .lc-mini:focus-visible::after {
@@ -417,7 +402,7 @@
 @media (hover: hover) {
   .lc-key:hover,
   .lc-save[data-ready='false']:hover {
-    background-color: rgba(255, 255, 255, 0.13);
+    background-color: var(--kit-key-hover);
   }
   /* The key gets lighter under the pointer, so the mark gives a little: the letters stay readable. */
   .lc-key:hover .lc-part {
@@ -428,22 +413,22 @@
     color: var(--lc-text);
   }
   .lc-value-btn:enabled:hover {
-    background-color: rgba(255, 255, 255, 0.08);
+    background-color: var(--kit-key);
     color: var(--lc-text);
   }
   .lc-mini:hover {
-    background-color: rgba(255, 255, 255, 0.06);
+    background-color: var(--kit-tint);
     color: var(--lc-text);
   }
   .lc-save[data-ready='true']:hover {
-    background-color: #d2d2d2;
+    background-color: var(--kit-main-hover);
   }
 }
 .lc-key:focus-visible,
 .lc-save:focus-visible,
 .lc-value-btn:focus-visible,
 .lc-mini:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
 
@@ -451,29 +436,29 @@
 .lc-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms var(--lc-drawer);
+  transition: grid-template-rows var(--kit-change) var(--lc-drawer);
 }
 .lc-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  transition-duration: 440ms;
+  transition-duration: var(--kit-arrive);
 }
 .lc-fold-in {
   min-height: 0;
   overflow: hidden;
   opacity: 0;
-  transition: opacity 140ms ease;
+  transition: opacity var(--kit-fade) ease;
 }
 .lc-fold[data-open='true'] > .lc-fold-in {
   opacity: 1;
-  transition: opacity 320ms var(--lc-out) 70ms;
+  transition: opacity var(--kit-change) var(--lc-out) 70ms;
 }
 /* Why the agent is not sure. */
 .lc-why {
   padding: 3px 0 10px;
   /* The same amber as the marks in the readings, so it reads as their note. */
   color: var(--lc-amber);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
 }
 
 /* Save is a quiet key while something waits, and a lit one once nothing does. */
@@ -484,18 +469,14 @@
 .lc-save {
   width: 100%;
   height: 40px;
-  border-radius: 12px;
-  font-size: 14px;
+  border-radius: var(--kit-radius-key);
+  font-size: var(--kit-type-row);
 }
 .lc-save[data-ready='true'] {
-  background-color: #ececec;
+  background-color: var(--kit-main);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 4px 10px -6px rgba(0, 0, 0, 0.5);
-  color: #121212;
+  box-shadow: var(--kit-shadow-main);
+  color: var(--kit-on-main);
 }
 
 /* A narrow card: a phone, a side panel. The label goes over its value, so both readings and a long value
@@ -506,7 +487,7 @@
     padding-top: 5px;
   }
   .lc-label {
-    line-height: 18px;
+    line-height: var(--kit-line-detail);
   }
   .lc-cell {
     min-height: 32px;

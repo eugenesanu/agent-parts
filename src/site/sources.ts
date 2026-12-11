@@ -1394,6 +1394,14 @@ A second place for the same question, for a long run whose chat would push it ou
 - In the chat, the finished steps fold into one line ("6 steps done") that opens them again.
 - After a click on a choice the other row folds away and the chosen one holds its check for 620ms. Then the room closes in 320ms, and the question and the answer stay in the chat as two ordinary messages. Answered from the keyboard, the focus goes to the field.
 
+When the answers are things to look at (two cuts of a film, two layouts), each choice is a picture instead of a row. This works in the chat and on the prompt box.
+
+- The choices stand side by side in equal columns. Each is one key: a 16 by 9 picture (radius 8, a 1px inner edge at 8% white), and under it the name, the detail that tells them apart ("10 s, one long shot") and its number key at the right.
+- A choice can have a short clip without sound. It plays over the picture, from the start and in a loop, while the pointer or the keyboard is on that choice, and goes back to the picture after. A 2px line along the foot of the picture shows how far it has come. The picture stays until the clip's first frame is there, so nothing flashes black.
+- A touch screen has nothing to point with, so there the clips play by themselves. With prefers-reduced-motion they do not.
+- Picked, the picture is pressed into the card: it shrinks to 94% inside a sunk well, and a tick draws itself on a dark 22px disc in its top right corner. The other choice goes grey where it stands. Nothing folds, so nothing moves under the pointer.
+- After 620ms the room closes, and the picked picture travels from the box to its place in the chat in 560ms, fast off the mark with a long soft landing, and lands as the person's own message with the name under it.
+
 ${MOTION}`,
   },
   'failed-step': {

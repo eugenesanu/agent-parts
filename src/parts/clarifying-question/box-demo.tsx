@@ -5,23 +5,9 @@ import { ChevronDown } from 'lucide-react';
 
 import { PromptBox } from '@/parts/prompt-box/prompt-box';
 import { QuestionDock, type Picked } from './clarifying-question';
-import { CHOICES, PEOPLE } from './people';
+import type { Story } from './stories';
 
 import './box-demo.css';
-
-const REQUEST = 'Build the Q3 report from the sales sheets and send it to Sam.';
-const QUESTION = 'Two people here are called Sam. Who gets the report?';
-const READY = 'The report is ready. Two totals did not match, so I listed them on page 8.';
-
-/** Each step while it runs, and once it is done. */
-const STEPS = [
-  ['Reading the 4 sales sheets', 'Read the 4 sales sheets'],
-  ['Matching orders to invoices', 'Matched 312 orders to invoices'],
-  ['Checking the totals', 'Found 2 totals that did not match'],
-  ['Charting revenue by region', 'Charted revenue by region'],
-  ['Writing the summary', 'Wrote the summary'],
-  ['Making the PDF', 'Made the PDF, 8 pages'],
-] as const;
 
 /** "unsettled": something was typed that names nobody, or several people. The question is back in the chat, still open. */
 type Phase = 'working' | 'asking' | 'unsettled' | 'sending' | 'sent';
@@ -38,38 +24,61 @@ interface Frame {
   picked: Picked | null;
   /** The person's own words for it: the name of the choice, or what they typed. */
   answer: string;
+  /** The picture of the picked choice, when it has one: it stands in the chat as the answer. */
+  shot: string | null;
   text: string;
   turns: Turn[];
 }
 
-const FIRST: Picked = { id: CHOICES[0].id, title: CHOICES[0].title };
-const START: Frame = { phase: 'working', done: 2, picked: null, answer: '', text: '', turns: [] };
-const ASKING: Frame = { ...START, phase: 'asking', done: STEPS.length };
+const START: Frame = { phase: 'working', done: 2, picked: null, answer: '', shot: null, text: '', turns: [] };
 
-const STATES: Record<string, Frame> = {
-  thinking: { ...START, done: 3 },
-  asking: ASKING,
-  searching: { ...ASKING, text: 'Samira Haddad' },
-  'no-match': { ...ASKING, phase: 'unsettled', turns: [{ you: 'zed', agent: unknown('zed', 0) }] },
-  picked: { ...ASKING, phase: 'sent', picked: FIRST, answer: FIRST.title },
-};
+const firstOf = ({ choices: [first] }: Story): Picked => ({ id: first!.id, title: first!.title });
 
-const STEP_MS = 850;
-const AUTO_NAME = 'Samira';
-
-function unknown(typed: string, count: number) {
-  return count
-    ? `${count} people here match “${typed}”. What is the full name?`
-    : `No one here is called “${typed}”. Who should get it?`;
+/** One state of a story drawn still. */
+function stateOf(story: Story, view: string): Frame | null {
+  const asking: Frame = { ...START, phase: 'asking', done: story.steps.length };
+  const first = firstOf(story);
+  const states: Record<string, Frame> = {
+    thinking: { ...START, done: 3 },
+    asking,
+    searching: { ...asking, text: story.typed },
+    'no-match': { ...asking, phase: 'unsettled', turns: [{ you: story.odd, agent: String(story.read(story.odd)) }] },
+    picked: {
+      ...asking,
+      phase: 'sent',
+      picked: first,
+      answer: first.title,
+      shot: story.choices[0]!.picture ?? null,
+    },
+  };
+  return states[view] ?? null;
 }
 
+const STEP_MS = 850;
+/** How long a picked picture takes from the box to its place in the chat. */
+const FLIGHT_MS = 560;
+
 /** The question on top of the prompt box: the same five states as in the chat, with the box as the third row. */
-export function QuestionOnBox({ view, auto, frozen }: { view: string; auto?: string; frozen: boolean }) {
-  const state = STATES[view] ?? null;
+export function QuestionOnBox({
+  story,
+  view,
+  auto,
+  frozen,
+}: {
+  story: Story;
+  view: string;
+  auto?: string;
+  frozen: boolean;
+}) {
+  const [state] = useState(() => stateOf(story, view));
+  const { steps } = story;
   const [frame, setFrame] = useState<Frame>(state ?? START);
   const [open, setOpen] = useState(!state || state.phase === 'working');
   const timers = useRef<number[]>([]);
+  const root = useRef<HTMLDivElement>(null);
   const thread = useRef<HTMLDivElement>(null);
+  // The picked picture in the box, about to leave for the chat, and where it stood.
+  const leaves = useRef<{ frame: HTMLElement; rect: DOMRect } | null>(null);
   const turns = useRef<HTMLDivElement>(null);
   const pinned = useRef(true);
   const still = Boolean(state) && frozen;
@@ -88,11 +97,16 @@ export function QuestionOnBox({ view, auto, frozen }: { view: string; auto?: str
       clear();
       pinned.current = true;
       patch({ picked, answer: picked.title, text: '' });
+      const shot = story.choices.find((choice) => choice.id === picked.id)?.picture ?? null;
       // The choice holds its check for a moment, then the question leaves the box and stays in the chat.
-      later(620, () => patch({ phase: 'sending' }));
+      later(620, () => {
+        const taken = root.current?.querySelector<HTMLElement>('[aria-pressed="true"] .cq-frame');
+        leaves.current = taken ? { frame: taken, rect: taken.getBoundingClientRect() } : null;
+        patch({ phase: 'sending', shot });
+      });
       later(2600, () => patch({ phase: 'sent' }));
     },
-    [clear, later, patch],
+    [story, clear, later, patch],
   );
 
   // A typed answer is in the chat at once, so the question leaves the box with it.
@@ -106,6 +120,43 @@ export function QuestionOnBox({ view, auto, frozen }: { view: string; auto?: str
     [clear, later, patch],
   );
 
+  // The picked picture goes from the box to its place in the chat. That place moves while the box closes under it, so
+  // every frame aims at where it stands now.
+  useLayoutEffect(() => {
+    const leaving = leaves.current;
+    const place = thread.current?.querySelector<HTMLElement>('.cqb-shot img');
+    const box = root.current;
+    leaves.current = null;
+    if (!leaving || !place || !box || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const flying = place.cloneNode() as HTMLElement;
+    flying.className = 'cqb-flying';
+    box.append(flying);
+    const { frame: taken, rect: from } = leaving;
+    // One picture on its way, so neither end shows it until it lands.
+    taken.style.visibility = place.style.visibility = 'hidden';
+    const start = performance.now();
+    let next = 0;
+    const land = () => {
+      cancelAnimationFrame(next);
+      flying.remove();
+      taken.style.visibility = place.style.visibility = '';
+    };
+    const step = (now: number) => {
+      const gone = Math.min(1, Math.max(0, (now - start) / FLIGHT_MS));
+      const eased = 1 - (1 - gone) ** 4;
+      const [to, frameOf] = [place.getBoundingClientRect(), box.getBoundingClientRect()];
+      // The stage can be drawn smaller than it is, on a card: the box's own width says by how much.
+      const scale = frameOf.width / box.offsetWidth || 1;
+      const between = (a: number, b: number) => a + (b - a) * eased;
+      flying.style.width = `${between(from.width, to.width) / scale}px`;
+      flying.style.transform = `translate(${(between(from.left, to.left) - frameOf.left) / scale}px, ${(between(from.top, to.top) - frameOf.top) / scale}px)`;
+      if (gone < 1) next = requestAnimationFrame(step);
+      else land();
+    };
+    step(start);
+    return land;
+  }, [frame.shot]);
+
   const send = (typed: string) => {
     // While it works there is nothing to answer yet: what was typed waits in the box.
     if (frame.phase === 'working' || frame.phase === 'sending' || (frame.phase === 'asking' && frame.picked)) return;
@@ -114,41 +165,51 @@ export function QuestionOnBox({ view, auto, frozen }: { view: string; auto?: str
       patch({ text: '', turns: [...frame.turns, { you: typed, agent: 'Done.' }] });
       return;
     }
-    const wanted = typed.toLowerCase();
-    const found = [...CHOICES, ...PEOPLE].filter((item) => item.title.toLowerCase().includes(wanted));
-    if (found.length === 1) {
-      settle({ id: found[0].id, title: found[0].title }, typed);
+    const read = story.read(typed);
+    if (typeof read !== 'string') {
+      settle(read, typed);
       return;
     }
     clear();
     patch({
       phase: 'unsettled',
       text: '',
-      turns: [...frame.turns, { you: typed, agent: unknown(typed, found.length) }],
+      turns: [...frame.turns, { you: typed, agent: read }],
     });
   };
 
   useEffect(() => {
     if (state) return clear;
-    for (let done = START.done + 1; done <= STEPS.length; done += 1) {
+    for (let done = START.done + 1; done <= steps.length; done += 1) {
       later((done - START.done) * STEP_MS, () => patch({ done }));
     }
-    const asks = (STEPS.length - START.done) * STEP_MS + 500;
+    const asks = (steps.length - START.done) * STEP_MS + 500;
     later(asks, () => {
       patch({ phase: 'asking' });
       setOpen(false);
     });
-    if (auto === 'pick') later(asks + 1900, () => pick(FIRST));
+    if (auto === 'pick' && !story.choices[0]!.clip) later(asks + 1900, () => pick(firstOf(story)));
+    if (auto === 'pick' && story.choices[0]!.clip) {
+      // A recording points at one clip, then at the other, then goes back and picks the first.
+      const point = (type: string, index: number) =>
+        root.current
+          ?.querySelectorAll('.cq-row')
+          [index]?.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: 'mouse' }));
+      later(asks + 1000, () => point('pointerover', 0));
+      later(asks + 5200, () => (point('pointerout', 0), point('pointerover', 1)));
+      later(asks + 9400, () => point('pointerout', 1));
+      later(asks + 9900, () => pick(firstOf(story)));
+    }
     if (auto === 'search') {
-      AUTO_NAME.split('').forEach((_, index) => {
-        later(asks + 1500 + index * 120, () => patch({ text: AUTO_NAME.slice(0, index + 1) }));
+      const { typed } = story;
+      const answer = story.read(typed);
+      typed.split('').forEach((_, index) => {
+        later(asks + 1500 + index * 120, () => patch({ text: typed.slice(0, index + 1) }));
       });
-      later(asks + 1500 + AUTO_NAME.length * 120 + 700, () =>
-        settle({ id: PEOPLE[0].id, title: PEOPLE[0].title }, AUTO_NAME),
-      );
+      later(asks + 1500 + typed.length * 120 + 700, () => typeof answer !== 'string' && settle(answer, typed));
     }
     return clear;
-  }, [state, auto, clear, later, patch, pick, settle]);
+  }, [story, steps, state, auto, clear, later, patch, pick, settle]);
 
   // The thread keeps its end in view while the box under it grows and shrinks, until the person scrolls up.
   const atEnd = () => {
@@ -167,7 +228,7 @@ export function QuestionOnBox({ view, auto, frozen }: { view: string; auto?: str
     return () => watch.disconnect();
   }, []);
 
-  const { phase, done, picked, answer, text } = frame;
+  const { phase, done, picked, answer, shot, text } = frame;
   const answered = phase === 'sending' || phase === 'sent';
   // What was typed before the answer stands above it in the chat, and what came after it under it.
   const [before, setBefore] = useState(0);
@@ -184,7 +245,7 @@ export function QuestionOnBox({ view, auto, frozen }: { view: string; auto?: str
     ]);
 
   return (
-    <div className="cqb" data-still={still}>
+    <div ref={root} className="cqb" data-still={still}>
       <div
         ref={thread}
         className="cqb-thread"
@@ -195,11 +256,11 @@ export function QuestionOnBox({ view, auto, frozen }: { view: string; auto?: str
         }}
       >
         <div ref={turns} className="cqb-turns">
-          <div className="cqb-user">{REQUEST}</div>
+          <div className="cqb-user">{story.request}</div>
 
           <div>
             {phase === 'working' ? (
-              <span className="cqb-working">Building the report</span>
+              <span className="cqb-working">{story.working}</span>
             ) : (
               <button
                 type="button"
@@ -210,14 +271,14 @@ export function QuestionOnBox({ view, auto, frozen }: { view: string; auto?: str
                   setOpen(!open);
                 }}
               >
-                <span className="cqb-swap">{STEPS.length} steps done</span>
+                <span className="cqb-swap">{steps.length} steps done</span>
                 <ChevronDown aria-hidden />
               </button>
             )}
             <div className="cqb-fold" data-open={open} inert={!open}>
               <div className="cqb-fold-in">
                 <ul className="cqb-steps">
-                  {STEPS.slice(0, done + 1).map(([now, past], index) => (
+                  {steps.slice(0, done + 1).map(([now, past], index) => (
                     <li key={past} className="cqb-step" data-done={index < done}>
                       <span className="cqb-mark" aria-hidden>
                         <i />
@@ -233,20 +294,28 @@ export function QuestionOnBox({ view, auto, frozen }: { view: string; auto?: str
                 </ul>
               </div>
             </div>
-            {phase !== 'working' && <p className="cqb-say">{READY}</p>}
-            {(answered || phase === 'unsettled') && <p className="cqb-say">{QUESTION}</p>}
+            {phase !== 'working' && <p className="cqb-say">{story.ready}</p>}
+            {(answered || phase === 'unsettled') && <p className="cqb-say">{story.question}</p>}
           </div>
 
           {draw(frame.turns.slice(0, before), 0)}
 
           {answered && picked && (
             <>
-              <div className="cqb-user">{answer}</div>
+              {shot ? (
+                <div className="cqb-user cqb-shot">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- a still of the clip, already the right size. */}
+                  <img src={shot} alt="" />
+                  <span>{answer}</span>
+                </div>
+              ) : (
+                <div className="cqb-user">{answer}</div>
+              )}
               <div>
                 {phase === 'sending' ? (
-                  <span className="cqb-working">Sending it</span>
+                  <span className="cqb-working">{story.sending}</span>
                 ) : (
-                  <p className="cqb-say">Sent. {picked.title} has the Q3 report.</p>
+                  <p className="cqb-say">{story.sent(picked)}</p>
                 )}
               </div>
             </>
@@ -257,7 +326,7 @@ export function QuestionOnBox({ view, auto, frozen }: { view: string; auto?: str
       </div>
 
       <QuestionDock
-        ask={phase === 'asking' ? { question: QUESTION, choices: CHOICES } : null}
+        ask={phase === 'asking' ? { question: story.question, choices: story.choices } : null}
         picked={picked}
         onPick={pick}
         still={still}
@@ -266,7 +335,7 @@ export function QuestionOnBox({ view, auto, frozen }: { view: string; auto?: str
           value={text}
           onChange={(value) => patch({ text: value })}
           onSend={send}
-          placeholder={phase === 'asking' ? 'Or type another name' : undefined}
+          placeholder={phase === 'asking' ? story.placeholder : undefined}
           still={still}
         />
       </QuestionDock>

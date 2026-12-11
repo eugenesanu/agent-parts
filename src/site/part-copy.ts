@@ -431,6 +431,7 @@ export const PART_COPY: Record<string, PartCopy> = {
       'The third row searches everyone else: type, and a panel drops with matches.',
       'The two choices stay clickable while you search.',
       'After a long run it can sit on the prompt box instead: the box grows to hold the question and stays in view while the chat scrolls. What you type there is the answer, and the question moves into the chat with it.',
+      'When the answers are things to look at, two cuts of a film or two layouts, it shows them side by side. Point at one and it plays. The one you pick goes into the chat as your answer.',
     ],
   },
   'failed-step': {

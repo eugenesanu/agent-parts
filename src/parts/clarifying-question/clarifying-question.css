@@ -462,6 +462,171 @@
   animation: cq-draw var(--kit-change) var(--cq-ease) 120ms both;
 }
 
+/* Choices with pictures -----------------------------------------------------
+   They stand side by side, each picture over its name. A picked one is pressed into the card with a tick in its corner,
+   and the others go grey where they stand, so nothing moves under the pointer. */
+
+.cq-list[data-pictures='true'] {
+  display: grid;
+  /* A column each, until three would leave a picture under 120px: then the last one goes under the others. */
+  grid-template-columns: repeat(auto-fit, minmax(max(120px, 100% / (var(--cq-n) + 0.5)), 1fr));
+}
+/* The third row, under the pictures: its mark starts where they start. */
+.cq-list[data-pictures='true'] .cq-item:not([data-picture]) {
+  grid-column: 1 / -1;
+}
+.cq-list[data-pictures='true'] .cq-item:not([data-picture]) .cq-row {
+  padding-right: 6px;
+  padding-left: 6px;
+}
+.cq-list[data-pictures='true'] .cq-item:not([data-picture]) .cq-item-in::before {
+  right: 6px;
+  left: 54px;
+}
+.cq-item[data-picture='true'] .cq-item-in::before {
+  content: none;
+}
+.cq-item[data-picture='true'][data-gone='true'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.cq-item[data-picture='true'] .cq-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 8px;
+  align-items: start;
+  align-content: start;
+  height: 100%;
+  padding: 6px 6px 8px;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    opacity var(--kit-quick) ease,
+    filter var(--kit-quick) ease,
+    transform var(--kit-press-time) ease-out;
+}
+.cq-item[data-picture='true'] .cq-row:active {
+  --kit-press-time: 75ms;
+  transform: var(--kit-press-key);
+}
+.cq-item[data-picture='true'][data-gone='true'] .cq-row {
+  opacity: 0.4;
+  filter: grayscale(1);
+}
+/* The name shares its line with the key; the detail has the whole width under them. */
+.cq-item[data-picture='true'] .cq-words {
+  display: contents;
+}
+.cq-item[data-picture='true'] .cq-hint {
+  grid-row: 3;
+  grid-column: 1 / -1;
+}
+.cq-item[data-picture='true'] .cq-key {
+  transition: opacity var(--kit-fade) ease;
+}
+.cq-list[data-picked='true'] .cq-item[data-picture='true'] .cq-key {
+  opacity: 0;
+}
+
+.cq-preview {
+  position: relative;
+  grid-column: 1 / -1;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 8px;
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-sunk);
+}
+.cq-preview::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--kit-shadow-sunk);
+  opacity: 0;
+  transition: opacity var(--kit-quick) ease-out;
+}
+.cq-frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  transition: transform var(--kit-quick) ease-out;
+}
+/* An edge of its own, so a dark picture does not sink into the card. */
+.cq-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.cq-frame > img,
+.cq-frame > video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cq-frame > video {
+  opacity: 0;
+  transition: opacity var(--kit-fade) ease;
+}
+.cq-preview[data-rolling='true'] .cq-frame > video {
+  opacity: 1;
+}
+/* How far the clip has come. */
+.cq-along {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.9);
+  transform-origin: left;
+  animation: cq-along var(--cq-length) linear infinite;
+}
+
+.cq-row[aria-pressed='true'] .cq-preview::before {
+  opacity: 1;
+}
+.cq-row[aria-pressed='true'] .cq-frame {
+  transform: scale(0.94);
+}
+/* Over a picture the tick needs something behind it to read. */
+.cq-tick {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--kit-float);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14);
+  opacity: 0;
+  transition: opacity var(--kit-fade) ease;
+}
+.cq-tick svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--cq-text);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+}
+.cq-row[aria-pressed='true'] .cq-tick {
+  opacity: 1;
+}
+.cq-row[aria-pressed='true'] .cq-tick path {
+  animation: cq-tick var(--kit-change) var(--cq-drawer) both;
+}
+
 /* On top of a prompt box ---------------------------------------------------
    The question and the box are one surface: the room over the box opens when the agent asks and folds away after. */
 
@@ -534,6 +699,10 @@
 .cq-room .cq-item-in {
   animation: none;
 }
+/* Pictures start where the question starts. */
+.cq-room .cq-list[data-pictures='true'] {
+  padding: 0 4px 6px;
+}
 /* The set's own Prompt box gives its surface up to the dock. A box of your own should draw none either. */
 .cq-dock .pb {
   max-width: none;
@@ -569,6 +738,16 @@
     opacity: 0;
   }
 }
+@keyframes cq-along {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes cq-tick {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
 @keyframes cq-draw {
   from {
     stroke-dashoffset: 13;
@@ -595,5 +774,9 @@
     animation-delay: 0ms !important;
     transition-duration: 1ms !important;
     transition-delay: 0ms !important;
+  }
+  /* A clip still plays for the one who points at it: it is what they have to judge. Only its line goes. */
+  .cq-along {
+    display: none;
   }
 }

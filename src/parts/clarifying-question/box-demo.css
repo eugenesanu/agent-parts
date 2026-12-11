@@ -1,5 +1,6 @@
 /* The chat round the question on the prompt box: a request, a run that folds once it has to ask, and the answer. */
 .cqb {
+  position: relative;
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -32,6 +33,31 @@
   background: rgba(255, 255, 255, 0.09);
   overflow-wrap: anywhere;
   animation: cqb-rise var(--kit-arrive) var(--kit-quint) backwards;
+}
+/* The picked picture, sent as the answer. */
+.cqb-shot {
+  padding: 4px;
+}
+.cqb-shot img {
+  display: block;
+  width: 176px;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  object-fit: cover;
+}
+.cqb-shot span {
+  display: block;
+  padding: 6px 10px 5px;
+}
+.cqb-flying {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  object-fit: cover;
+  pointer-events: none;
 }
 .cqb-say {
   margin: 10px 0 0;

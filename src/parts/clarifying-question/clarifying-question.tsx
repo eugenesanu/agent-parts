@@ -27,6 +27,10 @@ export interface Choice {
   initials?: string;
   /** Colour of the round mark. */
   tint?: string;
+  /** A picture of it, 16 by 9, in place of the round mark. Once every choice has one, they stand side by side. */
+  picture?: string;
+  /** A short video of it, without sound. It plays over the picture while the choice is pointed at. */
+  clip?: string;
 }
 
 export interface Picked {
@@ -51,6 +55,8 @@ export interface ClarifyingQuestionProps {
   /** Shows the question at once instead of typing it. */
   instant?: boolean;
   words?: Partial<typeof WORDS>;
+  /** Holds the clips, for a question that is out of sight. */
+  paused?: boolean;
   /** Draws the current state with no motion, for a picture or a docs page. */
   still?: boolean;
 }
@@ -129,6 +135,57 @@ function Mark({ choice }: { choice: Choice }) {
   );
 }
 
+/** The picture over a choice's name, and its clip over the picture while it plays. */
+function Preview({ choice, playing, still }: { choice: Choice; playing: boolean; still: boolean }) {
+  const clip = useRef<HTMLVideoElement>(null);
+  // How long the clip runs, in seconds, once its first frame is there. Until then the picture stays.
+  const [length, setLength] = useState<number | null>(null);
+
+  useEffect(() => {
+    const video = clip.current;
+    if (!video) return;
+    if (playing) {
+      video.currentTime = 0;
+      // A browser that will not play it leaves the picture.
+      video.play().catch(() => {});
+    } else {
+      video.pause();
+      setLength(null);
+    }
+  }, [playing]);
+
+  return (
+    <span className="cq-preview" data-rolling={length !== null}>
+      <span className="cq-frame">
+        {/* eslint-disable-next-line @next/next/no-img-element -- the part runs in any React app. */}
+        <img src={choice.picture} alt="" draggable={false} />
+        {choice.clip && !still && (
+          <video
+            ref={clip}
+            src={choice.clip}
+            muted
+            loop
+            playsInline
+            disablePictureInPicture
+            preload="auto"
+            tabIndex={-1}
+            aria-hidden
+            onPlaying={(event) => playing && setLength(event.currentTarget.duration)}
+          />
+        )}
+        {length !== null && (
+          <span className="cq-along" style={{ '--cq-length': `${length}s` } as CSSProperties} aria-hidden />
+        )}
+      </span>
+      <span className="cq-tick" aria-hidden>
+        <svg viewBox="0 0 12 12">
+          <path d="M2.4 6.4l2.4 2.4 4.8-5.3" pathLength={1} />
+        </svg>
+      </span>
+    </span>
+  );
+}
+
 function initialsOf(name: string) {
   return name
     .split(/\s+/)
@@ -176,6 +233,7 @@ export function ClarifyingQuestion({
   onPick,
   instant = false,
   words: ownWords,
+  paused = false,
   still = false,
 }: ClarifyingQuestionProps) {
   const words = { ...WORDS, ...ownWords };
@@ -192,6 +250,12 @@ export function ClarifyingQuestion({
   const listId = useId();
 
   const shown = choices.slice(0, other ? 2 : 3);
+  const pictured = shown.length > 0 && shown.every((choice) => choice.picture);
+  // The choice under the pointer or the keyboard: its clip plays, from the start.
+  const [pointed, setPointed] = useState<string | null>(null);
+  // A touch screen has nothing to point with, so there every clip plays, unless motion is turned down.
+  const [touch, setTouch] = useState(false);
+  useEffect(() => setTouch(window.matchMedia('(hover: none)').matches && !reducedMotion()), []);
   const open = asked && !picked;
   const searching = typing && !picked;
   // The two choices stay on screen above the field, so the search leaves them out.
@@ -282,7 +346,13 @@ export function ClarifyingQuestion({
 
       {asked && (
         <div className="cq-body">
-          <ul className="cq-list" data-picked={Boolean(picked)} aria-label={question}>
+          <ul
+            className="cq-list"
+            data-picked={Boolean(picked)}
+            data-pictures={pictured}
+            aria-label={question}
+            style={{ '--cq-n': shown.length } as CSSProperties}
+          >
             {shown.map((choice, index) => {
               const chosen = picked?.id === choice.id;
               return (
@@ -290,6 +360,7 @@ export function ClarifyingQuestion({
                   key={choice.id}
                   className="cq-item"
                   data-gone={Boolean(picked) && !chosen}
+                  data-picture={pictured}
                   inert={Boolean(picked) && !chosen}
                   style={{ '--cq-i': index } as CSSProperties}
                 >
@@ -302,13 +373,25 @@ export function ClarifyingQuestion({
                       onClick={() => {
                         if (!picked) choose(choice);
                       }}
+                      onPointerEnter={(event) => event.pointerType !== 'touch' && setPointed(choice.id)}
+                      onPointerLeave={() => setPointed(null)}
+                      onFocus={(event) => event.currentTarget.matches(':focus-visible') && setPointed(choice.id)}
+                      onBlur={() => setPointed(null)}
                     >
-                      <Mark choice={choice} />
+                      {pictured ? (
+                        <Preview
+                          choice={choice}
+                          playing={!picked && !paused && (touch || pointed === choice.id)}
+                          still={still}
+                        />
+                      ) : (
+                        <Mark choice={choice} />
+                      )}
                       <span className="cq-words">
                         <span className="cq-title">{choice.title}</span>
                         {choice.hint && <span className="cq-hint">{choice.hint}</span>}
                       </span>
-                      {chosen ? <Check /> : <kbd className="cq-key">{index + 1}</kbd>}
+                      {chosen && !pictured ? <Check /> : <kbd className="cq-key">{index + 1}</kbd>}
                     </button>
                   </div>
                 </li>
@@ -537,6 +620,7 @@ export function QuestionDock({ ask, picked, onPick, children, still = false }: Q
               picked={shown.picked}
               onPick={onPick}
               instant
+              paused={!open}
               still={still}
             />
           )}

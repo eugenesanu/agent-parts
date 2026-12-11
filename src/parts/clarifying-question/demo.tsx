@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { QuestionOnBox } from './box-demo';
 import { ClarifyingQuestion, Typed, type Picked } from './clarifying-question';
 import { CHOICES, PEOPLE } from './people';
+import { FILM, REPORT } from './stories';
 
 import './demo.css';
 
@@ -30,12 +31,23 @@ export function ClarifyingQuestionDemo({
   variant,
   ...props
 }: ChatProps & {
-  /** "chat": the question is a line in the chat. "box": it sits on top of the prompt box. */
+  /**
+   * "chat": the question is a line in the chat. "box": it sits on top of the prompt box. "clips": on the box too, with
+   * a clip to watch for each answer.
+   */
   variant?: string;
 }) {
-  if (variant !== 'box') return <QuestionInChat {...props} />;
+  if (variant !== 'box' && variant !== 'clips') return <QuestionInChat {...props} />;
   const { view, nonce, auto, frozen = false } = props;
-  return <QuestionOnBox key={`${view}-${nonce}-${auto ?? ''}`} view={view} auto={auto} frozen={frozen} />;
+  return (
+    <QuestionOnBox
+      key={`${variant}-${view}-${nonce}-${auto ?? ''}`}
+      story={variant === 'clips' ? FILM : REPORT}
+      view={view}
+      auto={auto}
+      frozen={frozen}
+    />
+  );
 }
 
 interface ChatProps {

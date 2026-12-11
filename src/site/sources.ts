@@ -1401,6 +1401,7 @@ When the answers are things to look at (two cuts of a film, two layouts), each c
 - A touch screen has nothing to point with, so there the clips play by themselves. With prefers-reduced-motion they do not.
 - Picked, the picture is pressed into the card: it shrinks to 94% inside a sunk well, and a tick draws itself on a dark 22px disc in its top right corner. The other choice goes grey where it stands. Nothing folds, so nothing moves under the pointer.
 - After 620ms the room closes, and the picked picture travels from the box to its place in the chat in 560ms, fast off the mark with a long soft landing, and lands as the person's own message with the name under it.
+- In the chat the picture still plays: while the pointer or the keyboard is on the message, and at a tap on a touch screen. At rest a 22px disc with a play mark sits in its bottom right corner, and fades while the clip runs.
 
 ${MOTION}`,
   },

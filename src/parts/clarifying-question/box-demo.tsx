@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { ChevronDown } from 'lucide-react';
 
 import { PromptBox } from '@/parts/prompt-box/prompt-box';
-import { QuestionDock, type Picked } from './clarifying-question';
+import { Preview, QuestionDock, type Choice, type Picked } from './clarifying-question';
 import type { Story } from './stories';
 
 import './box-demo.css';
@@ -24,13 +24,16 @@ interface Frame {
   picked: Picked | null;
   /** The person's own words for it: the name of the choice, or what they typed. */
   answer: string;
-  /** The picture of the picked choice, when it has one: it stands in the chat as the answer. */
-  shot: string | null;
+  /** The picked choice, when it has a picture: that stands in the chat as the answer. */
+  shot: Choice | null;
   text: string;
   turns: Turn[];
 }
 
 const START: Frame = { phase: 'working', done: 2, picked: null, answer: '', shot: null, text: '', turns: [] };
+
+const pictureOf = ({ choices }: Story, picked: Picked) =>
+  choices.find((choice) => choice.id === picked.id && choice.picture) ?? null;
 
 const firstOf = ({ choices: [first] }: Story): Picked => ({ id: first!.id, title: first!.title });
 
@@ -48,7 +51,7 @@ function stateOf(story: Story, view: string): Frame | null {
       phase: 'sent',
       picked: first,
       answer: first.title,
-      shot: story.choices[0]!.picture ?? null,
+      shot: pictureOf(story, first),
     },
   };
   return states[view] ?? null;
@@ -57,6 +60,37 @@ function stateOf(story: Story, view: string): Frame | null {
 const STEP_MS = 850;
 /** How long a picked picture takes from the box to its place in the chat. */
 const FLIGHT_MS = 560;
+
+/** A picked picture in the chat. Its clip plays while the pointer or the keyboard is on it, and at a tap. */
+function Shot({ choice, answer, still }: { choice: Choice; answer: string; still: boolean }) {
+  const [playing, setPlaying] = useState(false);
+  return (
+    <div
+      className="cqb-user cqb-shot"
+      onPointerEnter={(event) => event.pointerType !== 'touch' && setPlaying(true)}
+      onPointerLeave={(event) => event.pointerType !== 'touch' && setPlaying(false)}
+    >
+      <button
+        type="button"
+        className="cqb-play"
+        aria-label={`${playing ? 'Stop' : 'Play'} ${choice.title}`}
+        data-playing={playing}
+        onFocus={(event) => event.currentTarget.matches(':focus-visible') && setPlaying(true)}
+        onBlur={() => setPlaying(false)}
+        onClick={() => setPlaying(!playing)}
+      >
+        <Preview choice={choice} playing={playing} still={still}>
+          <span className="cqb-play-mark" aria-hidden>
+            <svg viewBox="0 0 12 12">
+              <path d="M4 2.6v6.8L9.4 6z" />
+            </svg>
+          </span>
+        </Preview>
+      </button>
+      <span className="cqb-shot-name">{answer}</span>
+    </div>
+  );
+}
 
 /** The question on top of the prompt box: the same five states as in the chat, with the box as the third row. */
 export function QuestionOnBox({
@@ -97,7 +131,7 @@ export function QuestionOnBox({
       clear();
       pinned.current = true;
       patch({ picked, answer: picked.title, text: '' });
-      const shot = story.choices.find((choice) => choice.id === picked.id)?.picture ?? null;
+      const shot = pictureOf(story, picked);
       // The choice holds its check for a moment, then the question leaves the box and stays in the chat.
       later(620, () => {
         const taken = root.current?.querySelector<HTMLElement>('[aria-pressed="true"] .cq-frame');
@@ -124,22 +158,24 @@ export function QuestionOnBox({
   // every frame aims at where it stands now.
   useLayoutEffect(() => {
     const leaving = leaves.current;
-    const place = thread.current?.querySelector<HTMLElement>('.cqb-shot img');
+    const place = thread.current?.querySelector<HTMLElement>('.cqb-shot .cq-preview');
     const box = root.current;
     leaves.current = null;
     if (!leaving || !place || !box || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const flying = place.cloneNode() as HTMLElement;
+    const flying = place.querySelector('img')!.cloneNode() as HTMLElement;
     flying.className = 'cqb-flying';
     box.append(flying);
     const { frame: taken, rect: from } = leaving;
     // One picture on its way, so neither end shows it until it lands.
-    taken.style.visibility = place.style.visibility = 'hidden';
+    taken.style.visibility = 'hidden';
+    place.dataset.awaited = 'true';
     const start = performance.now();
     let next = 0;
     const land = () => {
       cancelAnimationFrame(next);
       flying.remove();
-      taken.style.visibility = place.style.visibility = '';
+      taken.style.visibility = '';
+      delete place.dataset.awaited;
     };
     const step = (now: number) => {
       const gone = Math.min(1, Math.max(0, (now - start) / FLIGHT_MS));
@@ -302,15 +338,7 @@ export function QuestionOnBox({
 
           {answered && picked && (
             <>
-              {shot ? (
-                <div className="cqb-user cqb-shot">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- a still of the clip, already the right size. */}
-                  <img src={shot} alt="" />
-                  <span>{answer}</span>
-                </div>
-              ) : (
-                <div className="cqb-user">{answer}</div>
-              )}
+              {shot ? <Shot choice={shot} answer={answer} still={still} /> : <div className="cqb-user">{answer}</div>}
               <div>
                 {phase === 'sending' ? (
                   <span className="cqb-working">{story.sending}</span>

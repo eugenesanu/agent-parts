@@ -135,8 +135,19 @@ function Mark({ choice }: { choice: Choice }) {
   );
 }
 
-/** The picture over a choice's name, and its clip over the picture while it plays. */
-function Preview({ choice, playing, still }: { choice: Choice; playing: boolean; still: boolean }) {
+/** The picture over a choice's name, and its clip over the picture while it plays. The chat can show the picked one with it too. */
+export function Preview({
+  choice,
+  playing,
+  still = false,
+  children,
+}: {
+  choice: Choice;
+  playing: boolean;
+  still?: boolean;
+  /** A mark over the picture. */
+  children?: ReactNode;
+}) {
   const clip = useRef<HTMLVideoElement>(null);
   // How long the clip runs, in seconds, once its first frame is there. Until then the picture stays.
   const [length, setLength] = useState<number | null>(null);
@@ -177,11 +188,17 @@ function Preview({ choice, playing, still }: { choice: Choice; playing: boolean;
           <span className="cq-along" style={{ '--cq-length': `${length}s` } as CSSProperties} aria-hidden />
         )}
       </span>
-      <span className="cq-tick" aria-hidden>
-        <svg viewBox="0 0 12 12">
-          <path d="M2.4 6.4l2.4 2.4 4.8-5.3" pathLength={1} />
-        </svg>
-      </span>
+      {children}
+    </span>
+  );
+}
+
+function Tick() {
+  return (
+    <span className="cq-tick" aria-hidden>
+      <svg viewBox="0 0 12 12">
+        <path d="M2.4 6.4l2.4 2.4 4.8-5.3" pathLength={1} />
+      </svg>
     </span>
   );
 }
@@ -383,7 +400,9 @@ export function ClarifyingQuestion({
                           choice={choice}
                           playing={!picked && !paused && (touch || pointed === choice.id)}
                           still={still}
-                        />
+                        >
+                          <Tick />
+                        </Preview>
                       ) : (
                         <Mark choice={choice} />
                       )}

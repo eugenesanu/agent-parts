@@ -38,14 +38,56 @@
 .cqb-shot {
   padding: 4px;
 }
-.cqb-shot img {
+.cqb-play {
   display: block;
   width: 176px;
-  aspect-ratio: 16 / 9;
+  margin: 0;
+  padding: 0;
+  border: 0;
   border-radius: 14px;
-  object-fit: cover;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
-.cqb-shot span {
+.cqb-play:focus-visible {
+  outline: 2px solid var(--kit-focus);
+  outline-offset: 1px;
+}
+.cqb-play .cq-preview {
+  display: block;
+  margin: 0;
+  border-radius: inherit;
+}
+/* Its picture is still on the way from the box. */
+.cqb-play .cq-preview[data-awaited='true'] {
+  background: none;
+}
+.cqb-play .cq-preview[data-awaited='true'] > .cq-frame {
+  visibility: hidden;
+}
+.cqb-play-mark {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--kit-float);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14);
+  transition: opacity var(--kit-fade) ease;
+}
+.cqb-play-mark svg {
+  width: 12px;
+  height: 12px;
+  fill: var(--kit-text);
+}
+.cqb-play[data-playing='true'] .cqb-play-mark,
+.cq-preview[data-awaited='true'] .cqb-play-mark {
+  opacity: 0;
+}
+.cqb-shot-name {
   display: block;
   padding: 6px 10px 5px;
 }

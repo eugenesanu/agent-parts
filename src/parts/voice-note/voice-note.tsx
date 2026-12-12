@@ -125,6 +125,8 @@ const CURVES = [
   { strength: 0.55, tall: 0.85, speed: -0.13, shift: 2.1 },
   { strength: 0.9, tall: 0.7, speed: 0.27, shift: 4.2 },
 ];
+/** How soft the wave's edges are, in px of blur. */
+const WAVE_SOFT = 1.6;
 /** The colour drifts one width in this many seconds. */
 const DRIFT_S = 32;
 /** Where the swell stands in a still picture. */
@@ -175,7 +177,8 @@ function drawWave(svg: SVGSVGElement, voice: number, seconds: number, drift: num
 }
 
 function Wave({ svg }: { svg: RefObject<SVGSVGElement | null> }) {
-  const hueId = `vnhue${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  const id = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const hueId = `vnhue${id}`;
 
   return (
     <svg ref={svg} className="vn-wave" viewBox={`0 0 ${WAVE_WIDE} ${WAVE_TALL}`} preserveAspectRatio="none" aria-hidden>
@@ -185,10 +188,22 @@ function Wave({ svg }: { svg: RefObject<SVGSVGElement | null> }) {
             <stop key={at} offset={at / (HUES.length - 1)} stopColor={hue} />
           ))}
         </linearGradient>
+        <filter id={`vnwave${id}`} x="-5%" y="-25%" width="110%" height="150%">
+          <Grain soft={WAVE_SOFT} />
+        </filter>
       </defs>
-      {CURVES.map((curve, at) => (
-        <path key={at} d={curvePath(WAVE_REST, SWELL_AT, curve)} fill={`url(#${hueId})`} fillOpacity={curve.strength} />
-      ))}
+      {/* The curves add up as light where they cross, then are softened and grained together, so they read as one. */}
+      <g filter={`url(#vnwave${id})`}>
+        {CURVES.map((curve, at) => (
+          <path
+            key={at}
+            d={curvePath(WAVE_REST, SWELL_AT, curve)}
+            fill={`url(#${hueId})`}
+            fillOpacity={curve.strength}
+            style={{ mixBlendMode: 'screen' }}
+          />
+        ))}
+      </g>
     </svg>
   );
 }
@@ -216,8 +231,11 @@ const DOTS = 0.22;
 /** Where the wave is white, right at the key, fading into its colours this many px out. */
 const CORE_FADE = 4;
 
-/** The ripple as one closed shape round the key, smoothed through the midpoints of its points. */
-function ripplePath(voice: number, seconds: number) {
+/**
+ * The voice as one closed shape round a middle at 0,0: a circle this wide in silence, its edge swelling out by up to
+ * `out` with the voice, in two sets of swells going round in opposite ways. Smoothed through the midpoints of its points.
+ */
+function blobPath(rest: number, out: number, voice: number, seconds: number, middleAt = 0) {
   const turn = (seconds / ROLL_S) * Math.PI * 2;
   const points: [number, number][] = [];
   for (let index = 0; index < RING_POINTS; index++) {
@@ -226,8 +244,8 @@ function ripplePath(voice: number, seconds: number) {
       0.5 +
       0.28 * Math.sin(RIPPLE_LOBES[0]! * angle + turn) +
       0.22 * Math.sin(RIPPLE_LOBES[1]! * angle - turn * 1.3 + 1.7);
-    const radius = KEY_R + 2 + RIPPLE_OUT * voice * wobble;
-    points.push([Math.cos(angle) * radius, Math.sin(angle) * radius]);
+    const radius = rest + out * voice * wobble;
+    points.push([middleAt + Math.cos(angle) * radius, middleAt + Math.sin(angle) * radius]);
   }
   const middle = (a: [number, number], b: [number, number]) =>
     `${((a[0] + b[0]) / 2).toFixed(2)} ${((a[1] + b[1]) / 2).toFixed(2)}`;
@@ -237,6 +255,8 @@ function ripplePath(voice: number, seconds: number) {
   });
   return `${path}Z`;
 }
+
+const ripplePath = (voice: number, seconds: number) => blobPath(KEY_R + 2, RIPPLE_OUT, voice, seconds);
 
 /** One frame of the ripple: its shape, and how far round the colours and the sharp side have turned. */
 function drawRipple(svg: SVGSVGElement, voice: number, seconds: number) {
@@ -250,7 +270,30 @@ function drawRipple(svg: SVGSVGElement, voice: number, seconds: number) {
 }
 
 /** The grey grain laid into a colour with overlay, so it reads as light on paper, not as a flat fill. */
-function Grain({ soft, lift = 1 }: { soft: number; lift?: number }) {
+/** The orb: its radius in silence, how far its edge swells out at full voice and how soft that edge is, in px. */
+const ORB_R = 62;
+const ORB_OUT = 7;
+const ORB_SOFT = 2;
+/** The orb's room, in px: its middle sits at half of it. */
+const ORB_ROOM = 176;
+
+/** One frame of the orb: its edge as a clip, drawn in the px of its room. */
+function drawOrb(node: HTMLElement, voice: number, seconds: number) {
+  node.style.clipPath = `path('${blobPath(ORB_R, ORB_OUT, voice, seconds, ORB_ROOM / 2)}')`;
+}
+
+/** The orb's soft edge and its grain, as a filter the page can lay on it. */
+function OrbFilter({ id }: { id: string }) {
+  return (
+    <svg className="vn-orb-defs" aria-hidden>
+      <filter id={id} x="-10%" y="-10%" width="120%" height="120%">
+        <Grain soft={ORB_SOFT} />
+      </filter>
+    </svg>
+  );
+}
+
+function Grain({ soft, lift = 1, amount = GRAIN }: { soft: number; lift?: number; amount?: number }) {
   return (
     <>
       <feGaussianBlur in="SourceGraphic" stdDeviation={soft} result="blur" />
@@ -266,7 +309,7 @@ function Grain({ soft, lift = 1 }: { soft: number; lift?: number }) {
       />
       <feComposite in="grey" in2="soft" operator="in" result="grain" />
       <feComponentTransfer in="grain" result="faint">
-        <feFuncA type="linear" slope={GRAIN} />
+        <feFuncA type="linear" slope={amount} />
       </feComponentTransfer>
       <feBlend in="faint" in2="soft" mode="overlay" />
     </>
@@ -536,6 +579,8 @@ export function VoiceNote({
   const root = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const ripple = useRef<SVGSVGElement>(null);
+  const orb = useRef<HTMLSpanElement>(null);
+  const orbFilter = `vnorb${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const playKey = useRef<HTMLButtonElement>(null);
   const reading = useRef(level);
   useLayoutEffect(() => {
@@ -559,6 +604,7 @@ export function VoiceNote({
         drawWave(svg.current, voice, SWELL_AT + now.swell, now.drift);
       }
       if (ripple.current) drawRipple(ripple.current, lift(now.loud) * now.on, SWELL_AT + now.swell);
+      if (orb.current) drawOrb(orb.current, lift(now.loud) * now.on, SWELL_AT + now.swell);
     };
     // A picture, or reduced motion: the voice is drawn once, at once, and nothing follows it.
     if (still || reducedMotion()) {
@@ -674,7 +720,7 @@ export function VoiceNote({
   const shown = copy.clock(at > 0 && at < length ? whole : total);
   const clock = (seconds: string) => (
     <span className="vn-time" aria-hidden>
-      <RollingNumber value={seconds} />
+      {seconds}
     </span>
   );
 
@@ -738,8 +784,14 @@ export function VoiceNote({
           </div>
         ) : (
           <div className="vn-figure" data-figure="orb">
-            <span className="vn-orb-halo" aria-hidden />
-            <span className="vn-orb" aria-hidden />
+            <OrbFilter id={orbFilter} />
+            <span className="vn-orb-room" style={{ filter: `url(#${orbFilter})` }} aria-hidden>
+              <span
+                ref={orb}
+                className="vn-orb"
+                style={{ clipPath: `path('${blobPath(ORB_R, ORB_OUT, 0, SWELL_AT, ORB_ROOM / 2)}')` }}
+              />
+            </span>
           </div>
         )}
         {look === 'orb' && said && said.length > 0 && <Caption words={said} time={at} />}

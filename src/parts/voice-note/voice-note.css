@@ -13,7 +13,6 @@
   --vn-sweep: #6f9bff, #a58bff, #ff8fc8, #ffb47a;
   --vn-hues: #6f9bff, #a58bff, #ff8fc8, #ffb47a, #ff8fc8, #a58bff, #6f9bff;
   /* A fine grain of grey noise, laid into the orb's colour so it reads as light on paper, not as a gradient. */
-  --vn-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
   /* Written by the script once a frame: how far the voice is on (0 to 1, eased) and how loud it is now. */
   --vn-on: 0;
   --vn-loud: 0;
@@ -371,54 +370,48 @@
   display: block;
   width: 100%;
   height: 80px;
-  /* The crests soften toward the top. */
-  -webkit-mask-image: linear-gradient(0deg, #000 40%, rgba(0, 0, 0, 0.5));
-  mask-image: linear-gradient(0deg, #000 40%, rgba(0, 0, 0, 0.5));
+  /* The crests soften toward the top, and the foot sinks a little into the card. */
+  -webkit-mask-image: linear-gradient(0deg, rgba(0, 0, 0, 0.4), #000 14%, #000 40%, rgba(0, 0, 0, 0.5));
+  mask-image: linear-gradient(0deg, rgba(0, 0, 0, 0.4), #000 14%, #000 40%, rgba(0, 0, 0, 0.5));
 }
 .vn-figure[data-figure='orb'] {
   height: 176px;
   margin-top: 12px;
 }
 
-/* The orb: the voice's colours turning round a grainy sphere, a second blur of them turning the other way inside it,
-   a soft light on top and a blur of light behind. It breathes with the voice while it plays and rests dim. */
-.vn-orb,
-.vn-orb-halo {
+/* The orb: the voice's colours turning round a sphere, a second blur of them turning the other way inside it, a soft
+   light on top and a shade at its foot. Its edge is a little out of focus and grained (a filter on its room), and while it
+   plays the edge swells out in waves with the voice (a clip the frame loop draws). Nothing glows past it. */
+.vn-orb-defs {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 132px;
-  height: 132px;
-  margin: -66px 0 0 -66px;
-  border-radius: 50%;
+  width: 0;
+  height: 0;
 }
-.vn-orb-halo {
-  background: conic-gradient(from var(--vn-turn), var(--vn-hues));
-  filter: blur(28px);
-  opacity: calc(0.14 + var(--vn-on) * (0.22 + 0.34 * var(--vn-loud)));
-  transform: scale(calc(0.92 + 0.18 * var(--vn-loud)));
+/* A square room in the middle of the figure; the orb fills it and its clip is drawn in its px. */
+.vn-orb-room {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 176px;
+  height: 176px;
+  margin-left: -88px;
+  opacity: calc(0.55 + 0.45 * var(--vn-on));
+  transform: scale(calc(0.97 + 0.03 * var(--vn-on)));
 }
 .vn-orb {
+  position: absolute;
+  inset: 0;
   overflow: hidden;
   background-image:
-    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0) 44%), var(--vn-grain),
+    radial-gradient(circle 58px at 36.5% 32%, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0)),
+    radial-gradient(circle 70px at 50% 92%, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0)),
     conic-gradient(from var(--vn-turn), var(--vn-hues));
-  background-size:
-    auto,
-    160px 160px,
-    auto;
-  background-blend-mode: normal, overlay, normal;
-  box-shadow:
-    inset 0 -18px 32px rgba(0, 0, 0, 0.34),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.1);
-  opacity: calc(0.55 + 0.45 * var(--vn-on));
   filter: saturate(calc(0.75 + 0.25 * var(--vn-on)));
-  transform: scale(calc(0.95 + 0.02 * var(--vn-on) + 0.07 * var(--vn-loud)));
 }
 .vn-orb::before {
   content: '';
   position: absolute;
-  inset: 14%;
+  inset: 40px;
   border-radius: 50%;
   background: conic-gradient(from calc(150deg - 2 * var(--vn-turn)), var(--vn-hues));
   filter: blur(14px);

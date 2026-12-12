@@ -720,7 +720,7 @@ export const PART_COPY: Record<string, PartCopy> = {
       'Goes from 1× to 1.5× to 2×, the figures rolling.',
       'Folds to its play key when closed. One press opens it and plays on.',
       'As a small player, the voice comes off the play key as one wave of coloured light, a little out of focus, while it plays.',
-      'As a wave, soft curves rise and fall with the voice. As an orb, a grainy sphere turns and breathes with it, with the sentence being said under it, each word lit as it comes.',
+      'As a wave, soft curves rise and fall with the voice. As an orb, a soft-edged sphere turns, its edge swelling out in waves as it speaks, with the sentence being said under it, each word lit as it comes.',
       'Takes the time and the loudness from your app. Without a loudness the voice lies still: it never makes one up.',
     ],
   },

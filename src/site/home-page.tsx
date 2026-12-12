@@ -8,12 +8,30 @@ import { FLOWS } from './flows';
 import { HeroBackdrop } from './hero-backdrop';
 import { HomeBento } from './home-bento';
 import { HomeShelves } from './home-shelves';
-import { PART_ORDER, PartCard } from './part-card';
+import { PartCard } from './part-card';
 import { GitHubMark, SiteLink } from './shell';
 import { REPO_URL } from './site';
 
-// On this page a card may stand still in a calmer state than on the Parts page.
-const HOME_VIEW: Record<string, string> = { 'tool-permissions': 'resting' };
+/**
+ * The home page's own picks, four rows of three, each playing its film over and over: `every` is the film and a short
+ * rest after it, in ms. A card may rest in a calmer state, or be staged another way, than on the Parts page.
+ */
+const HOME_PARTS: { slug: string; every: number; view?: string; variant?: string; auto?: string }[] = [
+  { slug: 'autonomy-dial', every: 5500 },
+  { slug: 'confidence-threshold', every: 8000 },
+  { slug: 'tool-permissions', every: 7000, view: 'resting' },
+  { slug: 'chart-answer', every: 7500 },
+  { slug: 'clarifying-question', every: 19500, variant: 'clips' },
+  { slug: 'voice-session', every: 16500 },
+  { slug: 'talk-to-type', every: 8500 },
+  { slug: 'tool-call', every: 5500 },
+  { slug: 'checklist-review', every: 7500 },
+  { slug: 'autonomy-rail', every: 5500 },
+  { slug: 'fill-from-a-file', every: 11500, view: 'empty', auto: 'fill' },
+  { slug: 'review-findings', every: 12000 },
+];
+/** The cards start one after another, not all on the same beat. */
+const STAGGER_MS = 700;
 
 export function HomePage() {
   return (
@@ -47,11 +65,17 @@ export function HomePage() {
         </section>
       </div>
 
-      {/* Four parts on a phone and a tablet, two rows of three on a laptop. The rest are a press away. */}
+      {/* Four parts on a phone and a tablet, four rows of three on a laptop. The rest are a press away. */}
       <div className="mx-auto grid max-w-[1240px] gap-x-7 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-        {PART_ORDER.slice(0, 6).map((slug, index) => (
+        {HOME_PARTS.map(({ slug, every, view, variant, auto }, index) => (
           <div key={slug} className={index >= 4 ? 'hidden lg:block' : undefined}>
-            <PartCard slug={slug} view={HOME_VIEW[slug]} />
+            <PartCard
+              slug={slug}
+              view={view}
+              variant={variant}
+              auto={auto}
+              loop={{ every, after: (index % 3) * STAGGER_MS }}
+            />
           </div>
         ))}
       </div>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 
 import { PARTS, type Part } from './parts';
 import { SHELVES } from './shelves';
@@ -13,6 +13,8 @@ const PART_WIDE = 440;
 /** Every part draws a little larger than its own scale, but always keeps this much room at each side. */
 const GROW = 1.08;
 const MIN_SIDE = 16;
+/** A card that plays on its own fades out before its film starts over, so the cut back to its still never shows. */
+const LEAVE_MS = 200;
 
 export const SHELF_OF: Record<string, string> = Object.fromEntries(
   SHELVES.flatMap((shelf) => shelf.items.map((item) => [item.slug, shelf.name])),
@@ -47,11 +49,15 @@ export const PART_ORDER = [...FIRST, ...Object.keys(PARTS).filter((slug) => !FIR
 export function PartCanvas({
   slug,
   view,
+  variant,
+  auto,
   playing,
   nonce,
 }: {
   slug: string;
   view?: string;
+  variant?: string;
+  auto?: string;
   playing: boolean;
   nonce: number;
 }) {
@@ -132,9 +138,9 @@ export function PartCanvas({
           <Demo
             view={playing ? 'play' : (view ?? tile.view)}
             nonce={nonce}
-            auto={playing ? tile.auto : undefined}
+            auto={playing ? (auto ?? tile.auto) : undefined}
             from={playing ? (view ?? tile.view) : undefined}
-            variant={tile.variant}
+            variant={variant ?? tile.variant}
             frozen={!playing}
           />
         </div>
@@ -146,26 +152,106 @@ export function PartCanvas({
   );
 }
 
+/** Plays a card's film over and over while the card is on screen, every `every` ms, starting `after` ms in. */
+function useLoop(card: RefObject<HTMLElement | null>, every: number | undefined, after: number) {
+  const [round, setRound] = useState(0);
+  const [leaving, setLeaving] = useState(false);
+
+  useEffect(() => {
+    const node = card.current;
+    if (!node || !every || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let timers: number[] = [];
+    const stop = () => {
+      timers.forEach((timer) => window.clearTimeout(timer));
+      timers = [];
+    };
+    const next = (wait: number) => {
+      timers.push(
+        window.setTimeout(() => {
+          setLeaving(true);
+          timers.push(
+            window.setTimeout(() => {
+              setLeaving(false);
+              setRound((value) => value + 1);
+              next(every);
+            }, LEAVE_MS),
+          );
+        }, wait),
+      );
+    };
+    // Off screen it stands still and costs nothing; back on screen it starts from its still again.
+    const watch = new IntersectionObserver(([entry]) => {
+      stop();
+      if (entry?.isIntersecting) {
+        timers.push(window.setTimeout(() => setRound((value) => value + 1), after));
+        next(after + every);
+      } else {
+        setLeaving(false);
+        setRound(0);
+      }
+    });
+    watch.observe(node);
+    return () => {
+      stop();
+      watch.disconnect();
+    };
+  }, [card, every, after]);
+
+  return { round, leaving };
+}
+
 /**
- * `view` stands a card still in another state than the part's own pick. Under the pointer it plays the same.
+ * `view` stands a card still in another state than the part's own pick, `variant` stages it another way and `auto`
+ * plays another film. Under the pointer it plays the same. With `loop`, the card plays by itself instead, every `loop.every` ms, while it is on screen.
  * `showShelf={false}` leaves out the shelf's name, on a shelf's own page where the heading already says it.
  */
-export function PartCard({ slug, view, showShelf = true }: { slug: string; view?: string; showShelf?: boolean }) {
-  const [playing, setPlaying] = useState(false);
+export function PartCard({
+  slug,
+  view,
+  variant,
+  auto,
+  loop,
+  showShelf = true,
+}: {
+  slug: string;
+  view?: string;
+  variant?: string;
+  auto?: string;
+  loop?: { every: number; after: number };
+  showShelf?: boolean;
+}) {
+  const card = useRef<HTMLElement>(null);
+  const [hovered, setHovered] = useState(false);
   const [nonce, setNonce] = useState(0);
+  const { round, leaving } = useLoop(card, loop?.every, loop?.after ?? 0);
+  const playing = loop ? round > 0 : hovered;
 
   const play = () => {
-    setPlaying(true);
+    setHovered(true);
     setNonce((value) => value + 1);
   };
 
   return (
-    <article className="group relative" onMouseEnter={play} onMouseLeave={() => setPlaying(false)}>
+    <article
+      ref={card}
+      className="group relative"
+      onMouseEnter={loop ? undefined : play}
+      onMouseLeave={loop ? undefined : () => setHovered(false)}
+    >
       <div
         className="relative overflow-hidden rounded-card bg-stage shadow-[inset_0_0_0_1px_rgba(255,255,255,0.03)] transition-shadow duration-quick group-hover:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)]"
         style={{ aspectRatio: `${CANVAS_WIDE} / ${CANVAS_TALL}`, containerType: 'inline-size' }}
       >
-        <PartCanvas slug={slug} view={view} playing={playing} nonce={nonce} />
+        <div className="absolute inset-0 transition-opacity duration-quick" style={{ opacity: leaving ? 0 : 1 }}>
+          <PartCanvas
+            slug={slug}
+            view={view}
+            variant={variant}
+            auto={auto}
+            playing={playing}
+            nonce={loop ? round : nonce}
+          />
+        </div>
       </div>
 
       <div className="mt-3.5 flex items-baseline justify-between gap-3 px-1">

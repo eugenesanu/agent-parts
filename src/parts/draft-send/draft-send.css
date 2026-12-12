@@ -6,12 +6,6 @@
   inherits: false;
   initial-value: 0.04;
 }
-/* How far the wave has run from the key: 1 is the card's furthest corner. */
-@property --ds-wave-at {
-  syntax: '<number>';
-  inherits: true;
-  initial-value: -0.12;
-}
 
 .ds {
   --ds-surface: var(--kit-surface);
@@ -21,8 +15,6 @@
   --ds-hair: var(--kit-hair);
   --ds-green: var(--kit-green);
   --ds-amber: var(--kit-amber);
-  /* The light an email leaves in, the voice's colours: blue, violet, pink, peach and back. */
-  --ds-hues: #6f9bff, #a58bff, #ff8fc8, #ffb47a, #ff8fc8, #a58bff, #6f9bff;
   /* What arrives or settles: fast off the mark, then a long soft landing. */
   --ds-out: var(--kit-quint);
   /* Room that opens or closes. */
@@ -47,83 +39,6 @@
   /* The light sits behind the words but in front of the card. */
   isolation: isolate;
   animation: ds-in var(--kit-arrive) var(--ds-out) backwards;
-}
-
-/* The light ------------------------------------------------------------------------- */
-
-/* It comes up round the key while the email goes. The moment it has gone, one small wave of dots spreads from the key,
-   gone by the middle of the card. What is left stays low while it can still be undone, and goes out with Undo. */
-.ds-light {
-  z-index: -1;
-  overflow: hidden;
-  border-radius: inherit;
-  pointer-events: none;
-}
-.ds-light,
-.ds-light::before,
-.ds-wave,
-.ds-wave::before,
-.ds-wave::after {
-  position: absolute;
-  inset: 0;
-}
-.ds-light::before,
-.ds-wave::before,
-.ds-wave::after {
-  content: '';
-  background: linear-gradient(90deg, var(--ds-hues)) 0 0 / 200% 100%;
-}
-/* The colours drift sideways. Off, they stop where they are, so the light goes out in the colours it had. */
-.ds-light::before {
-  -webkit-mask-image: radial-gradient(120% 64% at 50% 100%, #000, transparent);
-  mask-image: radial-gradient(120% 64% at 50% 100%, #000, transparent);
-  opacity: 0;
-  transition: opacity 900ms ease;
-  animation: ds-drift 5000ms linear infinite paused;
-}
-.ds-light[data-on='true']::before {
-  opacity: 0.38;
-  transition: opacity var(--kit-arrive) var(--ds-out);
-  animation-play-state: running;
-}
-.ds-light[data-gone='true']::before {
-  opacity: 0.14;
-  transition: opacity 900ms ease;
-}
-/* The wave: a soft ring of light, and a screen of fine dots that it lights as it passes, weaker the further it gets. */
-.ds-wave {
-  --ds-ring: radial-gradient(
-    circle farthest-corner at 50% calc(100% - 40px),
-    transparent calc(var(--ds-wave-at) * 100% - 20%),
-    #000 calc(var(--ds-wave-at) * 100%),
-    transparent calc(var(--ds-wave-at) * 100% + 8%)
-  );
-  --ds-ring-light: min(1, 2.2 - 4 * var(--ds-wave-at));
-  opacity: 0;
-  transition:
-    opacity var(--kit-fade) ease,
-    --ds-wave-at 0s var(--kit-fade);
-}
-.ds-light[data-gone='true'] .ds-wave {
-  --ds-wave-at: 0.55;
-  opacity: 1;
-  transition: --ds-wave-at 1100ms ease-out;
-}
-.ds-wave::before {
-  -webkit-mask-image: var(--ds-ring);
-  mask-image: var(--ds-ring);
-  opacity: calc(0.35 * var(--ds-ring-light));
-}
-.ds-wave::after {
-  -webkit-mask:
-    var(--ds-ring),
-    radial-gradient(circle, #000 1px, transparent 1.4px) 50% 50% / 6px 6px;
-  -webkit-mask-composite: source-in;
-  mask:
-    var(--ds-ring),
-    radial-gradient(circle, #000 1px, transparent 1.4px) 50% 50% / 6px 6px;
-  mask-composite: intersect;
-  opacity: var(--ds-ring-light);
 }
 
 /* The card fills top-down, its keys last. */
@@ -878,11 +793,6 @@
   from {
     opacity: 0;
     transform: translateY(6px);
-  }
-}
-@keyframes ds-drift {
-  to {
-    background-position: 200% 0;
   }
 }
 @keyframes ds-tick {

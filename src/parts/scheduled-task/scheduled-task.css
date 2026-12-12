@@ -16,6 +16,7 @@
   /* What leaves is short and starts at once. */
   --sk-leave: var(--kit-exit);
 
+  position: relative;
   width: 100%;
   max-width: 440px;
   padding: 20px;
@@ -29,7 +30,15 @@
   text-align: left;
   /* The layout answers the card's own width, not the window's. */
   container-type: inline-size;
+  /* The light sits behind the words but in front of the card. */
+  isolation: isolate;
   animation: sk-in var(--kit-arrive) var(--sk-out) backwards;
+}
+
+/* Schedule is the right one of the two keys, and the light comes from it. Scheduled, the card is short. */
+.sk .kit-light {
+  --kit-light-x: 73%;
+  --kit-light-reach: 120px;
 }
 
 /* The card fills top-down, its keys last. */
@@ -576,6 +585,9 @@
   }
 }
 @container (max-width: 260px) {
+  .sk .kit-light {
+    --kit-light-x: 50%;
+  }
   .sk-actions {
     grid-template-columns: 1fr;
   }

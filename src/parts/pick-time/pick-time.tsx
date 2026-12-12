@@ -266,6 +266,9 @@ export function PickTime({
 
   return (
     <div ref={root} className="kit-card pt" data-state={state} data-still={still} style={room}>
+      {/* Booked, one wave of colour rises from where Book was: the confirmation. */}
+      <span className="kit-light" data-on={booked} aria-hidden />
+
       <div className="pt-head">
         <div ref={head} className="pt-heading" tabIndex={-1}>
           <div className="pt-title">{title}</div>

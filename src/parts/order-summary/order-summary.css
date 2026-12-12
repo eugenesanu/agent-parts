@@ -33,7 +33,15 @@
   text-align: left;
   /* The layout answers the card's own width, not the window's. */
   container-type: inline-size;
+  /* The light sits behind the words but in front of the card. */
+  isolation: isolate;
   animation: os-in var(--kit-arrive) var(--os-out) backwards;
+}
+
+/* Pay is the right one of the two keys, and the light comes from it. Paid, the card is one row. */
+.os .kit-light {
+  --kit-light-x: 73%;
+  --kit-light-reach: 120px;
 }
 
 /* The card fills top-down, its keys last. */
@@ -84,6 +92,99 @@
   transition:
     opacity var(--kit-change) var(--os-out) var(--kit-room-wait),
     transform var(--kit-arrive) var(--os-out) var(--kit-room-wait);
+}
+
+/* Paid --------------------------------------------------------------------------------------------------------------- */
+
+/* The whole row is the key, 44px tall for a finger; it reaches 8px into the card's padding on every side, so the card
+   is only 68px and the focus ring stands clear of the marks. */
+.os-paid-fold {
+  margin: 0;
+  transition:
+    grid-template-rows var(--kit-change) var(--os-drawer),
+    margin var(--kit-change) var(--os-drawer);
+}
+.os-paid-fold[data-open='true'] {
+  margin: -8px 0;
+  transition-duration: var(--kit-change);
+}
+.os-paid-fold > .os-fold-in {
+  margin: 0 -8px;
+  padding: 0;
+}
+.os-paid {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--kit-radius-pill);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.os-paid:focus-visible {
+  outline: 2px solid var(--kit-focus);
+  outline-offset: -2px;
+}
+.os-paid-words {
+  flex: 1;
+  min-width: 0;
+  font-weight: 500;
+}
+.os-paid-total {
+  color: var(--os-soft);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.os-chev {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--os-faint);
+  transition:
+    color var(--kit-hover) ease,
+    transform var(--kit-change) var(--os-out);
+}
+.os-chev[data-open='true'] {
+  transform: rotate(180deg);
+}
+@media (hover: hover) {
+  .os-paid:hover .os-chev {
+    color: var(--os-text);
+    transform: translateY(1.5px);
+  }
+  .os-paid:hover .os-chev[data-open='true'] {
+    transform: rotate(180deg) translateY(1.5px);
+  }
+}
+/* Opened, the order stands under its row, a hairline between them. The room for it comes as the card folds. */
+.os-head {
+  position: relative;
+  transition: padding var(--kit-change) var(--os-drawer);
+}
+.os-head::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--os-hair);
+  opacity: 0;
+}
+.os[data-state='paid'] .os-head {
+  padding-top: 22px;
+}
+.os[data-state='paid'] .os-head::before {
+  opacity: 1;
+  transition: opacity 0s var(--kit-fade);
 }
 
 /* The lines ------------------------------------------------------------------------------------------------------- */
@@ -515,7 +616,7 @@
 
 /* Keys ------------------------------------------------------------------------------------------------------------ */
 
-/* The gap over the keys is a row of its own, so paid can close it up to the rhythm of the rows above. */
+/* The gap over the keys is a row of its own, so paid can close it with them. */
 .os-foot {
   display: grid;
   grid-template-rows: 16px 40px;
@@ -526,7 +627,12 @@
   min-height: 0;
 }
 .os-foot[data-paid='true'] {
-  grid-template-rows: 10px 24px;
+  grid-template-rows: 0 0;
+  overflow: hidden;
+}
+.os-foot[data-paid='true'] > .os-keys {
+  opacity: 0;
+  transition: opacity var(--kit-fade) ease;
 }
 /* Two keys at the same size; Pay is the white one, and the grid keeps its width whatever the total says. */
 .os-keys {
@@ -626,7 +732,7 @@
   animation: os-tick var(--kit-change) var(--os-out) backwards;
 }
 
-/* Paid, or called off: the keys give way to one line in the same row. */
+/* Called off: the keys give way to one line in the same row. */
 .os-line {
   display: flex;
   align-items: center;
@@ -731,10 +837,13 @@
   }
 }
 @container (max-width: 240px) {
+  .os .kit-light {
+    --kit-light-x: 50%;
+  }
   .os-keys {
     grid-template-columns: 1fr;
   }
-  .os-foot:has(.os-keys) {
+  .os-foot[data-paid='false']:has(.os-keys) {
     grid-template-rows: 16px 88px;
   }
 }

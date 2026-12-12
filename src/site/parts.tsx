@@ -1240,6 +1240,7 @@ export const PARTS: Record<string, Part> = {
       { id: 'changed', label: 'Changed' },
       { id: 'paying', label: 'Paying' },
       { id: 'paid', label: 'Paid' },
+      { id: 'opened', label: 'Paid, open' },
       { id: 'declined', label: 'Declined' },
     ],
     autos: ['pay', 'edit'],

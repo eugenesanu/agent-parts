@@ -1,7 +1,15 @@
 'use client';
 
-import { Minus, Pencil, Plus, Undo2, X } from 'lucide-react';
-import { useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent } from 'react';
+import { ChevronDown, Minus, Pencil, Plus, Undo2, X } from 'lucide-react';
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type FocusEvent,
+  type KeyboardEvent,
+} from 'react';
 
 import './order-summary.css';
 
@@ -57,6 +65,8 @@ export interface OrderSummaryProps {
   onReopen?: () => void;
   /** The main key once the bank said no. Leave out to use onChangePayWith. */
   onAnotherCard?: () => void;
+  /** Paid, the order folds into one row that opens on a press. True to start with it open. */
+  defaultOpen?: boolean;
   /** Draws one moment with no motion, for a picture or a docs page. */
   still?: boolean;
   words?: Partial<typeof WORDS>;
@@ -76,7 +86,8 @@ const WORDS = {
   pay: 'Pay',
   paying: 'Paying…',
   paid: 'Paid',
-  receipt: (orderId: string) => `Receipt sent for order ${orderId}`,
+  /** The row that names the order, in the paid order once it is opened. */
+  receipt: 'Receipt sent',
   declined: 'Your bank declined it.',
   nothingCharged: 'Nothing was charged.',
   anotherCard: 'Use another card',
@@ -135,13 +146,18 @@ export function OrderSummary({
   onCancel,
   onReopen,
   onAnotherCard,
+  defaultOpen = false,
   still = false,
   words: ownWords,
 }: OrderSummaryProps) {
   const words: Words = { ...WORDS, ...ownWords };
   const locked = state === 'paying' || state === 'paid' || state === 'cancelled';
   const busy = state === 'paying';
-  const keys = state === 'review' || state === 'paying' || state === 'declined';
+  const paid = state === 'paid';
+  const cancelled = state === 'cancelled';
+  // Paid, the whole order folds away behind one row: nothing on it can change any more.
+  const [opened, setOpened] = useState(defaultOpen);
+  const bodyId = useId();
   const kept = lines.filter((line) => !line.removed);
   const [empty, setEmpty] = useState(false);
   const note = state === 'declined' ? 'declined' : empty && kept.length === 0 && state === 'review' ? 'empty' : null;
@@ -149,6 +165,7 @@ export function OrderSummary({
   const root = useRef<HTMLDivElement>(null);
   const mainKey = useRef<HTMLButtonElement>(null);
   const said = useRef<HTMLDivElement>(null);
+  const paidRow = useRef<HTMLButtonElement>(null);
 
   // Said once on a change, never on the first draw.
   const snapshot = `${state}|${lines.map((line) => `${line.id}:${line.quantity}:${line.removed ? 1 : 0}`).join(',')}|${shipTo}|${payWith}`;
@@ -201,11 +218,13 @@ export function OrderSummary({
     const row = was.closest<HTMLElement>('[data-line]');
     const now = row && card.contains(row) ? row : null;
     const target =
-      state === 'paid' || state === 'cancelled'
-        ? said.current
-        : now && !locked
-          ? now.querySelector<HTMLElement>(now.dataset.removed === 'true' ? '.os-restore' : '.os-remove')
-          : mainKey.current;
+      state === 'paid'
+        ? paidRow.current
+        : state === 'cancelled'
+          ? said.current
+          : now && !locked
+            ? now.querySelector<HTMLElement>(now.dataset.removed === 'true' ? '.os-restore' : '.os-remove')
+            : mainKey.current;
     target?.focus({ preventScroll: true });
   }, [state, removedNow, locked, still]);
 
@@ -239,13 +258,49 @@ export function OrderSummary({
       onFocus={onFocus}
       onBlur={onBlur}
     >
-      <div className="os-head os-fill" style={fill(0)}>
-        <div className="os-title">{title}</div>
-        {detail && <div className="os-detail">{detail}</div>}
+      {/* Paid, one wave of colour rises from where Pay was: the confirmation. */}
+      <span className="kit-light" data-on={paid} aria-hidden />
+
+      {/* Paid, this row is the card: what was paid, and a press opens what it was for. */}
+      <div className="os-fold os-paid-fold" data-open={paid} inert={!paid}>
+        <div className="os-fold-in">
+          <button
+            ref={paidRow}
+            type="button"
+            className="os-paid"
+            aria-expanded={opened}
+            aria-controls={bodyId}
+            onClick={() => setOpened(!opened)}
+          >
+            {paid && (
+              <svg className="os-tick" viewBox="0 0 16 16" aria-hidden>
+                <path className="os-check" d="M3.6 8.3l2.7 2.7 5.6-5.9" />
+              </svg>
+            )}
+            <span className="os-paid-words">
+              {words.paid} <span className="os-paid-total">{totals.total}</span>
+            </span>
+            <ChevronDown className="os-chev" data-open={opened} aria-hidden />
+          </button>
+        </div>
+      </div>
+
+      <div className="os-fold" data-open={!paid || opened} inert={paid && !opened}>
+        <div className="os-fold-in">
+          <div className="os-head os-fill" style={fill(0)}>
+            <div className="os-title">{title}</div>
+            {detail && <div className="os-detail">{detail}</div>}
+          </div>
+        </div>
       </div>
 
       {/* Called off, the order folds away under its title and one line says so. */}
-      <div className="os-fold" data-open={state !== 'cancelled'} inert={state === 'cancelled'}>
+      <div
+        id={bodyId}
+        className="os-fold"
+        data-open={!cancelled && (!paid || opened)}
+        inert={cancelled || (paid && !opened)}
+      >
         <div className="os-fold-in">
           <div className="os-lines">
             {lines.map((line, index) => (
@@ -253,7 +308,7 @@ export function OrderSummary({
                 key={line.id}
                 line={line}
                 index={index + 1}
-                gone={state === 'paid' && Boolean(line.removed)}
+                gone={paid && Boolean(line.removed)}
                 locked={locked}
                 most={most}
                 words={words}
@@ -304,6 +359,13 @@ export function OrderSummary({
               locked={locked}
               onChange={onChangePayWith}
             />
+            {orderId && (
+              <div className="os-fold" data-open={paid} inert={!paid}>
+                <div className="os-fold-in">
+                  <Row label={words.receipt} value={orderId} locked />
+                </div>
+              </div>
+            )}
           </div>
 
           {/* One line over the keys: the bank said no, or there is nothing left to pay for. */}
@@ -331,11 +393,11 @@ export function OrderSummary({
         </div>
       </div>
 
-      <div className="os-foot os-fill" data-paid={state === 'paid'} style={fill(after + 2)}>
-        {keys ? (
+      <div className="os-foot os-fill" data-paid={paid} inert={paid} style={fill(after + 2)}>
+        {!cancelled ? (
           <div className="os-keys">
             {/* Once the charge has started there is nothing left to cancel: the key goes, it is not left dimmed. */}
-            <button type="button" className="os-key" data-gone={busy} inert={busy} onClick={onCancel}>
+            <button type="button" className="os-key" data-gone={busy || paid} inert={busy || paid} onClick={onCancel}>
               {words.cancel}
             </button>
             {/* The key names the exact total and turns into the next thing it can do. It is never greyed. */}
@@ -344,11 +406,11 @@ export function OrderSummary({
               type="button"
               className="os-key"
               data-main="true"
-              aria-busy={busy || undefined}
+              aria-busy={busy || paid || undefined}
               onClick={pay}
             >
-              <span key={busy ? 'paying' : state === 'declined' ? 'another' : 'pay'} className="os-swap">
-                {busy ? (
+              <span key={busy || paid ? 'paying' : state === 'declined' ? 'another' : 'pay'} className="os-swap">
+                {busy || paid ? (
                   words.paying
                 ) : state === 'declined' ? (
                   words.anotherCard
@@ -363,17 +425,12 @@ export function OrderSummary({
           </div>
         ) : (
           <div className="os-line">
-            {state === 'paid' && (
-              <svg className="os-tick" viewBox="0 0 16 16" aria-hidden>
-                <path className="os-check" d="M3.6 8.3l2.7 2.7 5.6-5.9" />
-              </svg>
-            )}
             {/* The words the status line has said: focus lands here when the keys under it go. */}
             <div ref={said} className="os-said" tabIndex={-1}>
-              <span className="os-said-words">{state === 'paid' ? words.paid : words.cancelled}</span>
-              <span className="os-said-note">{state === 'paid' ? words.receipt(orderId) : words.cancelledNote}</span>
+              <span className="os-said-words">{words.cancelled}</span>
+              <span className="os-said-note">{words.cancelledNote}</span>
             </div>
-            {state === 'cancelled' && onReopen && (
+            {onReopen && (
               <button type="button" className="os-key" data-size="small" onClick={onReopen}>
                 <Undo2 aria-hidden />
                 {words.undo}
@@ -546,7 +603,7 @@ function Row({
 }: {
   label: string;
   value: string;
-  tip: string;
+  tip?: string;
   locked: boolean;
   onChange?: (() => void) | undefined;
 }) {

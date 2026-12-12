@@ -63,6 +63,32 @@ export function BusyDemo() {
   );
 }
 
+export function LightDemo() {
+  const [state, setState] = useState<'draft' | 'sending' | 'sent'>('draft');
+  const later = useLater();
+  const send = () => {
+    if (state !== 'draft') return;
+    setState('sending');
+    later(() => {
+      setState('sent');
+      later(() => setState('draft'), 2400);
+    }, 1600);
+  };
+  return (
+    <div className="kit-card relative isolate">
+      <span className="kit-light" data-on={state === 'sent'} aria-hidden />
+      <div className="text-title font-semibold leading-6 tracking-title">Weekly report</div>
+      <p className="mt-0.5 text-detail leading-detail text-soft">To the finance team, 4 people</p>
+      <p className="mt-4 text-row leading-read">
+        Refunds are down a third since Monday. Two invoices still wait for an answer, and both are on your list.
+      </p>
+      <Button variant="primary" wide className="mt-5" aria-busy={state === 'sending'} onClick={send}>
+        {{ draft: 'Send', sending: 'Sending…', sent: 'Sent' }[state]}
+      </Button>
+    </div>
+  );
+}
+
 export function SpinnerDemo() {
   return (
     <>

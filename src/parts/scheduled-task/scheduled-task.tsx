@@ -216,6 +216,9 @@ export function ScheduledTask({
 
   return (
     <div ref={root} className="sk" data-state={state} data-on={on} data-still={still}>
+      {/* Scheduled, one wave of colour rises from where Schedule was: the confirmation. */}
+      <span className="kit-light" data-on={live} aria-hidden />
+
       <div className="sk-head sk-fill" style={fill(0)}>
         {icon && (
           <span className="sk-tile" aria-hidden>

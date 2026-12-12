@@ -2,8 +2,8 @@
   The Agent Parts kit: the values every part shares, then the pieces every part is built from (keys, links, chips,
   options, pills, segmented pickers, tabs, fields, tick boxes, radios, switches, menus, popovers, disclosures, copy
   keys, meters, spinners, bones and their reveal, rolling numbers, windows, notes, sortable lists, the picked bar,
-  cards). A part reads these instead of keeping its own copy, so one change here changes every part. The site's code
-  tab copies the values and pieces a part uses into its CSS.
+  the light that confirms, cards). A part reads these instead of keeping its own copy, so one change here changes every
+  part. The site's code tab copies the values and pieces a part uses into its CSS.
 
   Focus: every piece a person can press shows a 2px ring at half white (5.2 to 1 on the card) when the keyboard
   reaches it, never on a click. Rows inside a list or a scrolling track draw it inside their edge; a field brightens
@@ -2904,6 +2904,68 @@ html:has(.kit-dialog[open])[data-kit-gutter] {
 @media (prefers-reduced-motion: reduce) {
   .kit-picked {
     animation-duration: 1ms !important;
+  }
+}
+
+/* @kit light */
+/*
+  The light that confirms it: sent, paid, booked. Nothing is coloured while it is on its way. The moment it is done, one
+  wide wave of colour lifts off the card's foot where the key was, rises across the card and sinks, once. It is the
+  first child of a card with `position: relative` and `isolation: isolate`, so it sits behind the words and in front of
+  the card.
+  data-on: done. Only a change to it sends the wave, so a card first drawn with its work done is simply at rest. Taken
+  back, the wave fades where it is. --kit-light-x is where along the foot the key sits, and --kit-light-reach how far
+  up the wave gets: a short card takes a shorter reach.
+*/
+/* How far the wave has run, 0 to 1. */
+@property --kit-light-at {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+/* Its middle lies far under the card, so its front is a long low curve and never a ring. */
+.kit-light {
+  /* Blue, violet, pink, peach and back: the voice's colours. They drift sideways as the wave runs. */
+  --kit-light-hues: #6f9bff, #a58bff, #ff8fc8, #ffb47a, #ff8fc8, #a58bff, #6f9bff;
+  --kit-light-x: 50%;
+  --kit-light-reach: 240px;
+  --kit-light-run: calc(380px + (1.5 * var(--kit-light-at) - 0.5) * var(--kit-light-reach));
+  --kit-light-left: calc(0.5 * min(1, 1.7 * (1 - var(--kit-light-at))));
+  --kit-light-swell: radial-gradient(
+    circle at var(--kit-light-x) calc(100% + 380px),
+    transparent calc(var(--kit-light-run) - var(--kit-light-reach)),
+    rgb(0 0 0 / calc(0.06 * var(--kit-light-left))) calc(var(--kit-light-run) - 0.8 * var(--kit-light-reach)),
+    rgb(0 0 0 / calc(0.22 * var(--kit-light-left))) calc(var(--kit-light-run) - 0.6 * var(--kit-light-reach)),
+    rgb(0 0 0 / calc(0.5 * var(--kit-light-left))) calc(var(--kit-light-run) - 0.4 * var(--kit-light-reach)),
+    rgb(0 0 0 / calc(0.82 * var(--kit-light-left))) calc(var(--kit-light-run) - 0.2 * var(--kit-light-reach)),
+    rgb(0 0 0 / var(--kit-light-left)) var(--kit-light-run),
+    rgb(0 0 0 / calc(0.86 * var(--kit-light-left))) calc(var(--kit-light-run) + 0.1 * var(--kit-light-reach)),
+    rgb(0 0 0 / calc(0.5 * var(--kit-light-left))) calc(var(--kit-light-run) + 0.2 * var(--kit-light-reach)),
+    rgb(0 0 0 / calc(0.18 * var(--kit-light-left))) calc(var(--kit-light-run) + 0.3 * var(--kit-light-reach)),
+    rgb(0 0 0 / calc(0.04 * var(--kit-light-left))) calc(var(--kit-light-run) + 0.4 * var(--kit-light-reach)),
+    transparent calc(var(--kit-light-run) + 0.5 * var(--kit-light-reach))
+  );
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--kit-light-hues)) calc(-60% * var(--kit-light-at)) 0 / 200% 100%;
+  -webkit-mask-image: var(--kit-light-swell);
+  mask-image: var(--kit-light-swell);
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity var(--kit-fade) ease,
+    --kit-light-at 0s var(--kit-fade);
+}
+.kit-light[data-on='true'] {
+  --kit-light-at: 1;
+  opacity: 1;
+  transition: --kit-light-at 1800ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-light {
+    display: none;
   }
 }
 

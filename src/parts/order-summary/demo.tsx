@@ -62,6 +62,7 @@ const STATES: Record<string, Frame> = {
   changed: { ...WHOLE, quantities: { ...WHOLE.quantities, matte: 5 }, removed: ['gloss'] },
   paying: { ...WHOLE, state: 'paying' },
   paid: { ...WHOLE, state: 'paid' },
+  opened: { ...WHOLE, state: 'paid' },
   declined: { ...WHOLE, state: 'declined' },
 };
 
@@ -78,7 +79,7 @@ export function OrderSummaryDemo({
   variant,
   frozen = false,
 }: {
-  /** "play", or one state: "review", "changed", "paying", "paid", "declined". */
+  /** "play", or one state: "review", "changed", "paying", "paid", "opened", "declined". */
   view: string;
   /** Change it to play again from the start. */
   nonce: number;
@@ -197,6 +198,7 @@ export function OrderSummaryDemo({
             payWith={CARDS[frame.payWith]}
             orderId="OK-20418"
             state={frame.state}
+            defaultOpen={view === 'opened'}
             onQuantity={(id, quantity) =>
               put({ ...now.current, quantities: { ...now.current.quantities, [id]: quantity } })
             }

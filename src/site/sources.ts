@@ -1961,7 +1961,7 @@ Motion:
 - A version step: the words rise 5px and fade in, 320ms. When the words' height changes, their room settles on the new height in 320ms on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1)). In the count only the digit that changes rolls: in from 60% below in 320ms, out upward in 140ms.
 - A fold opens its room from 0fr to 1fr in 440ms and closes it in 320ms on the drawer curve; its words fade in after 80ms, and out in 140ms before the room is gone.
 - The key turns in 440ms on the drawer curve, from the size it has on screen to the new one. Its colours change in 150ms. In its middle the old words fade out in 140ms with a 2px blur while the new ones rise 5px in 320ms. Copy and the sent line fade out in 140ms, and come in after 140ms, once the key has drawn back. The check draws in 320ms. A press dips a key at once.
-- Colour only while the email is on its way, behind the words: #6f9bff, #a58bff, #ff8fc8, #ffb47a and back, left to right, drifting sideways in 5s. While it sends the light comes up from the card's foot in 440ms at 38%, gone by two thirds of the way up. The moment it has gone, one small ring of light spreads from the key in 1.1s, easing out, gone by the middle of the card, and lights a screen of 2px dots, 6px apart, as it passes. The light sinks to 14% while Undo stands and goes out with it.
+- Sent, colour confirms it, once, behind the words; nothing is coloured while it is on its way. One wide wave of #6f9bff, #a58bff, #ff8fc8, #ffb47a and back, left to right, lifts off the card's foot where Send was, rises 240px and sinks, 1.8s easing out, the colours drifting a little to the right as it goes. One swell at 50% on its crest, never rings: its front is a long low curve (an arc whose middle lies 380px under the card), soft over 120px ahead of the crest, with a tail twice as long behind it. It is gone by the end and the card at rest has no colour. Undone, it fades where it is.
 - With prefers-reduced-motion everything changes at once, with no band of light and no wave; the rewrite is still typed in as it arrives.
 
 Nothing is sent until the person presses Send, and they always see exactly who gets it.`,
@@ -2082,7 +2082,8 @@ Motion:
 - The card rises 6px and fades in (440ms, cubic-bezier(0.23, 1, 0.32, 1)); the days come in 36ms apart, each rising 6px, then the times the same way, each rising 5px.
 - Changing day or week replays the times; the thumb slides. A press dips a key at once.
 - Folds go from 0fr to 1fr on the grid row (440ms open, 320ms closed); what leaves fades in 140ms, before its room closes.
-- With prefers-reduced-motion everything changes at once: the check appears whole and a taken time simply goes. Names still wait 400ms for a resting mouse.
+- Booked, colour confirms it, once, behind the words; nothing is coloured while it is on its way. One wide wave of #6f9bff, #a58bff, #ff8fc8, #ffb47a and back, left to right, lifts off the card's foot where Book was, rises 170px and sinks, 1.8s easing out, the colours drifting a little to the right as it goes. One swell at 50% on its crest, never rings: its front is a long low curve (an arc whose middle lies 380px under the card), soft over 85px ahead of the crest, with a tail twice as long behind it. It is gone by the end and the card at rest has no colour. Taken by someone else, there is none.
+- With prefers-reduced-motion everything changes at once, with no wave: the check appears whole and a taken time simply goes. Names still wait 400ms for a resting mouse.
 
 The rule never broken: the time zone is always on screen, and nothing is booked until the person presses Book.`,
   },
@@ -2113,14 +2114,15 @@ Changing the order:
 
 Pay:
 - Pressed, the key says "Paying…" and stays white; it is never greyed. Cancel fades out in 140ms (there is nothing left to cancel). The count boxes, × and both pencils fade out too (140ms), and the column they stood in closes up: every price, sum and row value slides 38px right to the card's edge, transform only, 320ms on cubic-bezier(0.23, 1, 0.32, 1). Each count stays as a soft number just left of its price, never written with ×.
-- Paid: the keys give way to a green check (#6ee7a0) that draws itself in 320ms, "Paid" in medium and "Receipt sent for order OK-20418" in soft 13px, in a 24px row 10px under the rows, so the gap above it keeps the rhythm of the rows. Removed lines fold away (the grid row goes from 1fr to 0fr in 320ms on cubic-bezier(0.32, 0.72, 0, 1)).
+- Paid: the whole card folds into one row, 68px tall with its padding: a green check (#6ee7a0) that draws itself in 320ms, "Paid" in medium, the total in soft, and a faint chevron at the right end. The words of the order fade in 140ms while its room closes in 320ms on cubic-bezier(0.32, 0.72, 0, 1), and the keys go with it.
+- The row is one key, 44px tall. A press opens what was paid for under a hairline (440ms, 320ms to close) and the chevron turns over: the title, the lines, the sums, where it goes and what paid, then one more row, "Receipt sent" and the order's number ("OK-20418"). Removed lines are gone: they were never part of it.
 - Declined: a line folds open over the keys, 12px down: a red "!" disc (#ff8a7e on a 17% red disc, 18px) and "Your bank declined it." in the text colour, then "Nothing was charged." in soft, 13/18. The white key turns into "Use another card"; a new card puts the key back to "Pay €412.60".
 - Pressed with nothing left in the order, Pay says "Nothing left to pay for. Put something back first." in amber (#f5b544, 13px) over the keys, and the keyboard goes to the last Undo.
 - Cancel folds the order away under the title (440ms open, 320ms closed); one line says "Order cancelled" and "Nothing was charged", with a small Undo.
 
 Keyboard and screen reader:
 - Tab reaches each count, each ×, each pencil and the keys. × names itself to its left ("Remove", and "Remove Matte paper, A3" to a screen reader); the count keys under them, after 400ms under a resting mouse, never under a finger.
-- Focus never falls to the page: × moves it to that line's Undo and Undo back to ×; paid or cancelled, it lands on the line that says so.
+- Focus never falls to the page: × moves it to that line's Undo and Undo back to ×; paid, it lands on the row that opens the order; cancelled, on the line that says so.
 - One status line says each change once: "Matte paper, A3: 5. Total €459.28.", "Gloss paper, A4 removed. Total €356.86.", "Paying €412.60.", "Paid. Order OK-20418. Receipt sent.", "Your bank declined it. Nothing was charged. Use another card."
 
 Narrow (the card's own width, not the window's): under 340px of room each line takes two rows, the name with × at its right over the count and the price; the price leaves the × column free, so it still ends where the sums and rows end.
@@ -2128,7 +2130,8 @@ Narrow (the card's own width, not the window's): under 340px of room each line t
 Motion:
 - The card rises 6px and fades in (440ms), then fills from the top: the head, each line 72ms after the one above, the sums, the rows, the keys last.
 - Words that change rise 5px and fade in, 320ms. A press dips a key at once (scale 0.97).
-- With prefers-reduced-motion everything changes at once; names still wait 400ms for a resting mouse.
+- Paid, colour confirms it, once, behind the words; nothing is coloured while it is on its way. One wide wave of #6f9bff, #a58bff, #ff8fc8, #ffb47a and back, left to right, lifts off the card's foot where Pay was, rises 120px and sinks, 1.8s easing out, the colours drifting a little to the right as it goes. One swell at 50% on its crest, never rings: its front is a long low curve (an arc whose middle lies 380px under the card), soft over 60px ahead of the crest, with a tail twice as long behind it. It is gone by the end and the card at rest has no colour. Declined, there is none.
+- With prefers-reduced-motion everything changes at once, with no wave; names still wait 400ms for a resting mouse.
 
 The pay key always shows the exact total, and nothing is charged until the person presses it.`,
   },
@@ -2491,7 +2494,8 @@ Narrow (the card's own width, not the window's): a no-break space keeps "(your t
 Motion:
 - The card rises 6px and fades in (440ms, cubic-bezier(0.23, 1, 0.32, 1)); the head, each row and then the keys follow 36ms apart.
 - Words that change rise 5px into place (320ms). Folds go from 0fr to 1fr on the grid row (440ms open, 320ms closed); what leaves fades in 140ms, before its room closes. A press dips a key at once; the switch shrinks to 0.97.
-- With prefers-reduced-motion everything changes at once and the running words are plain soft text; the switch's name still waits 400ms for a resting mouse.
+- Scheduled, colour confirms it, once, behind the words; nothing is coloured while it is on its way. One wide wave of #6f9bff, #a58bff, #ff8fc8, #ffb47a and back, left to right, lifts off the card's foot where Schedule was, rises 120px and sinks, 1.8s easing out, the colours drifting a little to the right as it goes. One swell at 50% on its crest, never rings: its front is a long low curve (an arc whose middle lies 380px under the card), soft over 60px ahead of the crest, with a tail twice as long behind it. It is gone by the end and the card at rest has no colour.
+- With prefers-reduced-motion everything changes at once, with no wave, and the running words are plain soft text; the switch's name still waits 400ms for a resting mouse.
 
 The rule never broken: the person always sees when it runs next and what it can touch, and can pause it in one press.`,
   },

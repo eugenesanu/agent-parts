@@ -43,6 +43,7 @@ import {
 import {
   BusyDemo,
   DialogDemo,
+  LightDemo,
   PickedDemo,
   RevealDemo,
   RollDemo,
@@ -716,6 +717,16 @@ export function DesignSystemPage({ kit }: { kit: KitValues }) {
       >
         <Stage>
           <SpinnerDemo />
+        </Stage>
+      </Piece>
+
+      <Piece
+        title="Light"
+        use="For the one press that sends something out or settles it: an email, a payment, a booking. Nothing is coloured while it goes. The moment it is done, one wide wave rises from the key across the card and sinks: that is the confirmation. What fails gets none, and with motion turned down there is none."
+        name="kit-light"
+      >
+        <Stage className="justify-center">
+          <LightDemo />
         </Stage>
       </Piece>
 

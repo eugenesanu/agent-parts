@@ -1,9 +1,17 @@
 /* Pick a time: the days the agent found free for everyone, the times of the day picked, and one key that books. */
 
 .pt {
+  position: relative;
   max-width: 440px;
   line-height: var(--kit-line-row);
+  /* The light sits behind the words but in front of the card. */
+  isolation: isolate;
   animation: pt-in var(--kit-arrive) var(--kit-quint) backwards;
+}
+
+/* The light rises in the booked card, which is the shorter one. */
+.pt .kit-light {
+  --kit-light-reach: 170px;
 }
 
 /* Head: what is booked, the time zone every time is in, and a corner for the week arrows or the Booked pill. */

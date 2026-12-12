@@ -809,7 +809,6 @@ const JS_TWINS = [
   { file: 'src/flows/hire/flow.tsx', name: 'LEAVE_MS', is: '--kit-fade' },
   { file: 'src/flows/onboarding/flow.tsx', name: 'LEAVE_MS', is: '--kit-fade' },
   { file: 'src/site/film.tsx', name: 'LEAVE_MS', is: '--kit-fade' },
-  { file: 'src/site/part-card.tsx', name: 'LEAVE_MS', is: '--kit-quick' },
   { file: 'src/site/side-panel.tsx', name: 'LEAVE_MS', is: '--kit-quick' },
   { file: 'src/shots/stage.tsx', name: 'FADE_MS', is: '--kit-change' },
 ];

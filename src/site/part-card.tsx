@@ -13,8 +13,6 @@ const PART_WIDE = 440;
 /** Every part draws a little larger than its own scale, but always keeps this much room at each side. */
 const GROW = 1.08;
 const MIN_SIDE = 16;
-/** A card that plays on its own fades out before its film starts over, so the cut back to its still never shows. */
-const LEAVE_MS = 200;
 
 export const SHELF_OF: Record<string, string> = Object.fromEntries(
   SHELVES.flatMap((shelf) => shelf.items.map((item) => [item.slug, shelf.name])),
@@ -155,7 +153,6 @@ export function PartCanvas({
 /** Plays a card's film over and over while the card is on screen, every `every` ms, starting `after` ms in. */
 function useLoop(card: RefObject<HTMLElement | null>, every: number | undefined, after: number) {
   const [round, setRound] = useState(0);
-  const [leaving, setLeaving] = useState(false);
 
   useEffect(() => {
     const node = card.current;
@@ -165,19 +162,12 @@ function useLoop(card: RefObject<HTMLElement | null>, every: number | undefined,
       timers.forEach((timer) => window.clearTimeout(timer));
       timers = [];
     };
-    // Every round, the first one from the still included, fades out and back in, so a film never cuts in hard.
     const next = (wait: number) => {
       stop();
       timers.push(
         window.setTimeout(() => {
-          setLeaving(true);
-          timers.push(
-            window.setTimeout(() => {
-              setLeaving(false);
-              setRound((value) => value + 1);
-              next(every);
-            }, LEAVE_MS),
-          );
+          setRound((value) => value + 1);
+          next(every);
         }, wait),
       );
     };
@@ -188,7 +178,6 @@ function useLoop(card: RefObject<HTMLElement | null>, every: number | undefined,
       if (entry?.isIntersecting) {
         next(after);
       } else {
-        setLeaving(false);
         setRound(0);
       }
     });
@@ -199,7 +188,7 @@ function useLoop(card: RefObject<HTMLElement | null>, every: number | undefined,
     };
   }, [card, every, after]);
 
-  return { round, leaving };
+  return round;
 }
 
 /**
@@ -225,8 +214,12 @@ export function PartCard({
   const card = useRef<HTMLElement>(null);
   const [hovered, setHovered] = useState(false);
   const [nonce, setNonce] = useState(0);
-  const { round, leaving } = useLoop(card, loop?.every, loop?.after ?? 0);
-  const playing = loop ? round > 0 : hovered;
+  const round = useLoop(card, loop?.every, loop?.after ?? 0);
+  // Each round of a loop draws a new film over the last one, which stays until the new one has dissolved in: the card
+  // never blinks to empty between rounds.
+  const [layers, setLayers] = useState([round]);
+  const top = layers[layers.length - 1];
+  if (top !== round) setLayers(round > 0 ? [top, round] : [round]);
 
   const play = () => {
     setHovered(true);
@@ -244,16 +237,25 @@ export function PartCard({
         className="relative overflow-hidden rounded-card bg-stage shadow-[inset_0_0_0_1px_rgba(255,255,255,0.03)] transition-shadow duration-quick group-hover:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)]"
         style={{ aspectRatio: `${CANVAS_WIDE} / ${CANVAS_TALL}`, containerType: 'inline-size' }}
       >
-        <div className="absolute inset-0 transition-opacity duration-quick" style={{ opacity: leaving ? 0 : 1 }}>
-          <PartCanvas
-            slug={slug}
-            view={view}
-            variant={variant}
-            auto={auto}
-            playing={playing}
-            nonce={loop ? round : nonce}
-          />
-        </div>
+        {layers.map((layer) => (
+          <div
+            key={layer}
+            className="site-loop absolute inset-0"
+            data-loop={layers.length > 1 ? (layer === round ? 'in' : 'out') : undefined}
+            onAnimationEnd={(event) => {
+              if (event.target === event.currentTarget && layer !== round) setLayers([round]);
+            }}
+          >
+            <PartCanvas
+              slug={slug}
+              view={view}
+              variant={variant}
+              auto={auto}
+              playing={loop ? layer > 0 : hovered}
+              nonce={loop ? layer : nonce}
+            />
+          </div>
+        ))}
       </div>
 
       <div className="mt-3.5 flex items-baseline justify-between gap-3 px-1">

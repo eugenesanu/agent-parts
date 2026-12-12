@@ -877,6 +877,25 @@ body {
   }
 }
 
+/* A looping card's next round dissolves in while the last one dissolves out: the new one quick to come, the old one
+   slow to go, so the card stays nearly full the whole way. */
+.site-loop[data-loop='in'] {
+  animation: site-loop-in var(--kit-arrive) ease-out both;
+}
+.site-loop[data-loop='out'] {
+  animation: site-loop-out var(--kit-arrive) ease-in both;
+}
+@keyframes site-loop-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes site-loop-out {
+  to {
+    opacity: 0;
+  }
+}
+
 /* The film's room: the page goes dark and the film takes the middle of the screen. */
 .site-film {
   position: fixed;

@@ -3,8 +3,9 @@
   --vs-text: var(--kit-text);
   --vs-soft: var(--kit-soft);
   --vs-faint: var(--kit-faint);
-  /* The agent's voice: the soft grey made solid, so a bar's round ends and its middle do not show where they meet. */
-  --vs-agent: #8f8f8f;
+  /* The agent's voice: a light grey, solid so a bar's round ends and its middle do not show where they meet. Under the
+     colour it takes the hues softer than the person's white does. */
+  --vs-agent: #c2c2c2;
   /* What arrives or settles: fast off the mark, then a long soft landing. */
   --vs-out: var(--kit-quint);
   /* Room that opens or closes. */
@@ -53,8 +54,9 @@
 
 /* The figure: who is talking, drawn as their voice ------------------------------------------------------------ */
 
-/* The person's voice is white, the agent's grey, bar by bar. While it thinks the bars sit as dots and a light passes
-   along them. Muted or ended, the dots rest, faint, and nothing moves. The ends fade, so bars arrive and leave softly. */
+/* The voice is in colour: the person's bars bright, the agent's softer, bar by bar. While it thinks the bars sit as dots
+   and a light passes along them. Muted or ended, the dots rest, faint, and nothing moves. The ends fade, so bars arrive
+   and leave softly. The strip is painted the card's own colour, so the colour laid over it shows on the bars alone. */
 .vs-figure {
   position: relative;
   width: 240px;
@@ -62,6 +64,7 @@
   height: 72px;
   margin: 30px auto 0;
   overflow: hidden;
+  background: var(--vs-surface);
   color: var(--vs-text);
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
@@ -86,6 +89,43 @@
   top: 0;
   width: 4px;
   height: 100%;
+}
+/* Talk to type's colour: soft blue, violet, pink and a warm peach, one sweep the width of the strip that drifts left
+   so slowly it reads as light, and mirrors, so it never jumps. Laid over with darken: every hue is lighter than the
+   card, so the card shows through unchanged and only the bars, lighter than the hues, take their colour. */
+.vs-hue {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 400%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    #6f9bff 0%,
+    #a58bff 8.33%,
+    #ff8fc8 16.67%,
+    #ffb47a 25%,
+    #ff8fc8 33.33%,
+    #a58bff 41.67%,
+    #6f9bff 50%,
+    #a58bff 58.33%,
+    #ff8fc8 66.67%,
+    #ffb47a 75%,
+    #ff8fc8 83.33%,
+    #a58bff 91.67%,
+    #6f9bff 100%
+  );
+  mix-blend-mode: darken;
+  pointer-events: none;
+  animation: vs-drift 64s linear infinite;
+}
+.vs-figure[data-mode='off'] .vs-hue {
+  animation-play-state: paused;
+}
+@keyframes vs-drift {
+  to {
+    transform: translateX(-50%);
+  }
 }
 .vs-end,
 .vs-body {

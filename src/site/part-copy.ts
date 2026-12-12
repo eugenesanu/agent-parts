@@ -715,7 +715,7 @@ export const PART_COPY: Record<string, PartCopy> = {
     useWhen:
       'People talk to an agent instead of typing: support lines, booking, a hands-busy helper. With no screen to read, they need to know at a glance whether it hears them, is working, or is talking, and to cut it off at any time.',
     does: [
-      'Draws whoever is talking as their voice: the person in white, the agent in grey, mirrored round a middle line. New bars come in at the right.',
+      'Draws whoever is talking as their voice, in a slow drift of soft colour: the person bright, the agent softer, mirrored round a middle line. New bars come in at the right.',
       'While it thinks, the bars settle into a row of dots and a slow light passes along them. Muted, the dots rest, faint, and nothing moves.',
       'Says the same thing in one word under the figure: Listening, Thinking, Speaking, You cut in, Muted.',
       'Shows the line in progress: the person’s words land whole, the agent’s are typed in step with its voice. The line before steps back, smaller and faint.',

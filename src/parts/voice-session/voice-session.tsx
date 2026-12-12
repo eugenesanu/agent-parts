@@ -108,8 +108,8 @@ function Wave({
   cutIn: boolean;
 }) {
   const row = useRef<HTMLDivElement>(null);
-  // Kept across modes, so a change of speaker carries on from the bars already drawn. Each bar keeps the colour of
-  // whoever made it: when the person cuts in, their white bars come in while the agent's grey ones scroll away.
+  // Kept across modes, so a change of speaker carries on from the bars already drawn. Each bar keeps the voice of
+  // whoever made it: when the person cuts in, their bright bars come in while the agent's softer ones scroll away.
   const live = useRef({
     history: new Float32Array(BARS),
     agent: new Uint8Array(BARS),
@@ -148,7 +148,7 @@ function Wave({
     };
 
     if (still) {
-      // A picture of a cut-in shows the moment itself: the agent's grey bars, then the person's white ones.
+      // A picture of a cut-in shows the moment itself: the agent's softer bars, then the person's bright ones.
       const cutAt = cutIn ? Math.round(BARS * 0.55) : 0;
       const given = stillLevels?.slice(-BARS);
       for (let index = 0; index < BARS; index++) {
@@ -213,6 +213,7 @@ function Wave({
           </span>
         ))}
       </div>
+      <i className="vs-hue" />
     </div>
   );
 }

@@ -258,10 +258,7 @@
   overflow: hidden;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.12);
-  transition:
-    opacity var(--kit-quick) ease,
-    height var(--kit-change) var(--al-drawer),
-    margin-top var(--kit-change) var(--al-drawer);
+  transition: opacity var(--kit-quick) ease;
 }
 .al-line-fill {
   position: absolute;
@@ -271,10 +268,9 @@
   transform-origin: left center;
   transition: transform var(--kit-fade) linear;
 }
-/* Once the next person is paged the line goes, and an amber bell leads the words: now the card waits on them. */
+/* Once the next person is paged the line fades, keeping its room so the key under it never moves, and an amber
+   bell leads the words: now the card waits on them. */
 .al-next[data-paged='true'] .al-line {
-  height: 0;
-  margin-top: 0;
   opacity: 0;
 }
 .al-bell {

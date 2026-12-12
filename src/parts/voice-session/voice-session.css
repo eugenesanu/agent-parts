@@ -56,13 +56,14 @@
 
 /* The voice is in colour: the person's bars bright, the agent's softer, bar by bar. While it thinks the bars sit as dots
    and a light passes along them. Muted or ended, the dots rest, faint, and nothing moves. The ends fade, so bars arrive
-   and leave softly. The strip is painted the card's own colour, so the colour laid over it shows on the bars alone. */
+   and leave softly. The strip is painted the card's own colour, so the colour laid over it shows on the bars alone; it
+   stands 1px past the bars and the colour, top and bottom, so an edge that falls between pixels never shows a line. */
 .vs-figure {
   position: relative;
   width: 240px;
   max-width: 100%;
-  height: 72px;
-  margin: 30px auto 0;
+  height: 74px;
+  margin: 29px auto -1px;
   overflow: hidden;
   background: var(--vs-surface);
   color: var(--vs-text);
@@ -79,9 +80,9 @@
 /* One bar more than the strip shows sits just past its right edge, and slides in as the row moves. */
 .vs-row {
   position: absolute;
-  top: 0;
+  top: 1px;
   left: -8px;
-  height: 100%;
+  height: 72px;
   will-change: transform;
 }
 .vs-bar {
@@ -95,10 +96,10 @@
    card, so the card shows through unchanged and only the bars, lighter than the hues, take their colour. */
 .vs-hue {
   position: absolute;
-  top: 0;
+  top: 1px;
   left: 0;
   width: 400%;
-  height: 100%;
+  height: 72px;
   background: linear-gradient(
     90deg,
     #6f9bff 0%,

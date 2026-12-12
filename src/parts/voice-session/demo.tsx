@@ -287,7 +287,11 @@ export function VoiceSessionDemo({
   useEffect(() => {
     clear();
     put(first);
-    if (state) return clear;
+    if (state) {
+      // A state held on the stage stays alive: while the person is mid-sentence, their voice keeps moving.
+      talking.current = state.line?.from === 'you';
+      return clear;
+    }
     film(auto ?? 'talk', first.phase === 'speaking' && first.line?.id === ANSWER.id);
     return clear;
   }, [first, state, nonce, auto, clear, put, film]);

@@ -1,6 +1,8 @@
 'use client';
 
-import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
+
+import { Button, Finished } from '@/parts/kit/ui';
 
 import './side-options.css';
 
@@ -60,8 +62,6 @@ const WORDS = {
   /** The key's own word does not say which option it picks, so a screen reader hears the name with it. */
   pickLabel: (name: string) => `Pick ${name}`,
   changeLabel: (name: string) => `${name} is picked. Change`,
-  /** What pressing Change does, as its hover name. */
-  back: (count: number) => `Back to all ${COUNT[count] ?? count}`,
   /** Said after a value that is the best in its row, so the green of it is not the only sign. */
   best: 'best',
   /** Read once when the pick is made or taken back. */
@@ -97,7 +97,6 @@ export function SideOptions({
     onLitChange?.(id);
   };
   const chosen = options.find((option) => option.id === picked) ?? null;
-  const keys = useRef<Record<string, HTMLButtonElement | null>>({});
 
   // Said once on a change, never on the first draw.
   const [heard, setHeard] = useState({ picked, line: '' });
@@ -108,12 +107,9 @@ export function SideOptions({
     });
   }
 
-  // A key whose column folds away never keeps the focus: it moves to the key of the option that stays.
-  useLayoutEffect(() => {
-    if (!picked) return;
-    const holder = Object.entries(keys.current).find(([, key]) => key && key === document.activeElement);
-    if (holder && holder[0] !== picked) keys.current[picked]?.focus({ preventScroll: true });
-  }, [picked]);
+  // The row keeps the last pick's words while it fades.
+  const [last, setLast] = useState(chosen);
+  if (chosen && chosen !== last) setLast(chosen);
 
   // The columns that fold away go to nothing; the picked one takes their room.
   const columns = options.map((option) => (picked && option.id !== picked ? '0fr' : '1fr')).join(' ');
@@ -124,144 +120,152 @@ export function SideOptions({
   return (
     <div className="op" data-state={picked ? 'picked' : 'compare'} data-tags={tags} data-still={still}>
       <div className="op-card">
-        <div className="op-title">{title}</div>
-        {detail && <div className="op-detail">{detail}</div>}
-
-        <div
-          role="table"
-          aria-label={title}
-          className="op-grid"
-          style={{ gridTemplateColumns: `var(--op-label) ${columns}` }}
-          onPointerOver={(event) => {
-            if (picked) return;
-            const column = (event.target as HTMLElement).closest<HTMLElement>('[data-col]');
-            setLit(column?.dataset.col ?? null);
-          }}
-          onPointerLeave={() => setLit(null)}
+        {/* Picked, the card is one row with Change, which puts all the options back. A press opens the pick's own facts. */}
+        <Finished
+          done={Boolean(picked)}
+          words={last?.name}
+          note={last?.price}
+          action={
+            <Button
+              size="small"
+              aria-label={last ? words.changeLabel(last.name) : undefined}
+              onClick={() => onPick?.(null)}
+            >
+              {words.change}
+            </Button>
+          }
         >
-          {/* A column under the pointer or the keyboard lifts a little, so the eye can read down it. */}
-          {options.map((option, index) => (
-            <span
-              key={option.id}
-              aria-hidden
-              className="op-lit"
-              data-on={!picked && lit === option.id}
-              data-rest={!picked && !lit && option.id === suggested}
-              style={{ '--op-c': index + 2, '--op-rows': rows } as CSSProperties}
-            />
-          ))}
+          <div className="op-title">{title}</div>
+          {detail && <div className="op-detail">{detail}</div>}
 
-          <div role="row" className="op-row">
-            <span role="cell" className="op-cell op-corner" style={at(1, 1, 1, 0)} />
-            {options.map((option, index) => {
-              const isBest = priceBest.includes(option.id);
-              return (
-                <div
-                  key={option.id}
-                  role="columnheader"
-                  className="op-cell op-head"
-                  data-col={option.id}
-                  data-gone={gone(option.id)}
-                  style={at(index + 2, 1, 1, 0)}
-                >
-                  {/* Every column keeps the same room for the mark, so the names line up. */}
-                  <div className="op-tag">
-                    <div className="op-tag-in">
-                      <div className="op-tag-room">
-                        {option.id === suggested && <span className="op-pill">{words.suggested}</span>}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="op-name">
-                    {option.icon && (
-                      <span className="op-icon" aria-hidden>
-                        {option.icon}
-                      </span>
-                    )}
-                    {option.name}
-                  </div>
-                  <div className="op-price" data-best={isBest}>
-                    {option.price}
-                    {isBest && options.length > 1 && <span className="op-sr">, {words.best}</span>}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          <div
+            role="table"
+            aria-label={title}
+            className="op-grid"
+            style={{ gridTemplateColumns: `var(--op-label) ${columns}` }}
+            onPointerOver={(event) => {
+              if (picked) return;
+              const column = (event.target as HTMLElement).closest<HTMLElement>('[data-col]');
+              setLit(column?.dataset.col ?? null);
+            }}
+            onPointerLeave={() => setLit(null)}
+          >
+            {/* A column under the pointer or the keyboard lifts a little, so the eye can read down it. */}
+            {options.map((option, index) => (
+              <span
+                key={option.id}
+                aria-hidden
+                className="op-lit"
+                data-on={!picked && lit === option.id}
+                data-rest={!picked && !lit && option.id === suggested}
+                style={{ '--op-c': index + 2, '--op-rows': rows } as CSSProperties}
+              />
+            ))}
 
-          {facts.map((fact, row) => (
-            <div key={fact.label} role="row" className="op-row">
-              <div role="rowheader" className="op-cell op-label" style={at(1, row + 2, row * 2 + 2, row + 1)}>
-                {fact.label}
-              </div>
+            <div role="row" className="op-row">
+              <span role="cell" className="op-cell op-corner" style={at(1, 1, 1, 0)} />
               {options.map((option, index) => {
-                const isBest = Boolean(fact.best?.includes(option.id));
+                const isBest = priceBest.includes(option.id);
                 return (
                   <div
                     key={option.id}
-                    role="cell"
-                    className="op-cell op-value"
+                    role="columnheader"
+                    className="op-cell op-head"
                     data-col={option.id}
-                    data-best={isBest}
                     data-gone={gone(option.id)}
-                    style={at(index + 2, row + 2, row * 2 + 3, row + 1)}
+                    style={at(index + 2, 1, 1, 0)}
                   >
-                    <span className="op-value-words">
-                      {option.values[row]}
+                    {/* Every column keeps the same room for the mark, so the names line up. */}
+                    <div className="op-tag">
+                      <div className="op-tag-in">
+                        <div className="op-tag-room">
+                          {option.id === suggested && <span className="op-pill">{words.suggested}</span>}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="op-name">
+                      {option.icon && (
+                        <span className="op-icon" aria-hidden>
+                          {option.icon}
+                        </span>
+                      )}
+                      {option.name}
+                    </div>
+                    <div className="op-price" data-best={isBest}>
+                      {option.price}
                       {isBest && options.length > 1 && <span className="op-sr">, {words.best}</span>}
-                    </span>
+                    </div>
                   </div>
                 );
               })}
             </div>
-          ))}
 
-          <div role="row" className="op-row">
-            <span role="cell" className="op-cell op-corner" style={at(1, rows, facts.length * 2 + 2, rows)} />
-            {options.map((option, index) => {
-              const mine = picked === option.id;
-              return (
-                <div
-                  key={option.id}
-                  role="cell"
-                  className="op-cell op-keys"
-                  data-col={option.id}
-                  data-gone={gone(option.id)}
-                  inert={gone(option.id)}
-                  style={at(index + 2, rows, facts.length * 2 + 2, rows)}
-                >
-                  {/* One key that turns into its own undo: Pick, then Change, which puts all the options back. */}
-                  <button
-                    ref={(node) => {
-                      keys.current[option.id] = node;
-                    }}
-                    type="button"
-                    className="op-key"
-                    data-id={option.id}
-                    data-tip={mine ? words.back(options.length) : undefined}
-                    aria-label={mine ? words.changeLabel(option.name) : words.pickLabel(option.name)}
-                    onClick={() => onPick?.(mine ? null : option.id)}
-                    onFocus={() => setLit(option.id)}
-                    onBlur={() => setLit(null)}
-                  >
-                    <span key={mine ? 'change' : 'pick'} className="op-swap">
-                      {mine ? words.change : words.pick}
-                    </span>
-                  </button>
+            {facts.map((fact, row) => (
+              <div key={fact.label} role="row" className="op-row">
+                <div role="rowheader" className="op-cell op-label" style={at(1, row + 2, row * 2 + 2, row + 1)}>
+                  {fact.label}
                 </div>
-              );
-            })}
-          </div>
-        </div>
+                {options.map((option, index) => {
+                  const isBest = Boolean(fact.best?.includes(option.id));
+                  return (
+                    <div
+                      key={option.id}
+                      role="cell"
+                      className="op-cell op-value"
+                      data-col={option.id}
+                      data-best={isBest}
+                      data-gone={gone(option.id)}
+                      style={at(index + 2, row + 2, row * 2 + 3, row + 1)}
+                    >
+                      <span className="op-value-words">
+                        {option.values[row]}
+                        {isBest && options.length > 1 && <span className="op-sr">, {words.best}</span>}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
 
-        {/* What happens next, once a pick is made. */}
-        <div className="op-fold" data-open={Boolean(chosen)} inert={!chosen}>
-          <div className="op-fold-in">
-            <p key={chosen?.id} className="op-next">
-              {chosen?.next}
-            </p>
+            <div role="row" className="op-row">
+              <span role="cell" className="op-cell op-corner" style={at(1, rows, facts.length * 2 + 2, rows)} />
+              {options.map((option, index) => {
+                return (
+                  <div
+                    key={option.id}
+                    role="cell"
+                    className="op-cell op-keys kit-finished-until"
+                    data-col={option.id}
+                    data-gone={gone(option.id)}
+                    inert={gone(option.id)}
+                    style={at(index + 2, rows, facts.length * 2 + 2, rows)}
+                  >
+                    <button
+                      type="button"
+                      className="op-key"
+                      data-id={option.id}
+                      aria-label={words.pickLabel(option.name)}
+                      onClick={() => onPick?.(option.id)}
+                      onFocus={() => setLit(option.id)}
+                      onBlur={() => setLit(null)}
+                    >
+                      {words.pick}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
           </div>
-        </div>
+
+          {/* What happens next, once a pick is made. */}
+          <div className="op-fold" data-open={Boolean(chosen)} inert={!chosen}>
+            <div className="op-fold-in">
+              <p key={chosen?.id} className="op-next">
+                {chosen?.next}
+              </p>
+            </div>
+          </div>
+        </Finished>
       </div>
 
       {why && (

@@ -7,6 +7,7 @@ import {
   Button,
   Checkbox,
   Dialog,
+  Finished,
   PickedBar,
   RollingNumber,
   Skeleton,
@@ -85,6 +86,35 @@ export function LightDemo() {
       <Button variant="primary" wide className="mt-5" aria-busy={state === 'sending'} onClick={send}>
         {{ draft: 'Send', sending: 'Sending…', sent: 'Sent' }[state]}
       </Button>
+    </div>
+  );
+}
+
+export function FinishedDemo() {
+  const [sent, setSent] = useState(false);
+  return (
+    <div className="kit-card relative isolate">
+      <Finished
+        done={sent}
+        words="Report sent"
+        note="to 4 people"
+        action={
+          <Button size="small" onClick={() => setSent(false)}>
+            Undo
+          </Button>
+        }
+      >
+        <div className="text-title font-semibold leading-6 tracking-title">Weekly report</div>
+        <p className="mt-0.5 text-detail leading-detail text-soft">To the finance team</p>
+        <p className="mt-4 text-row leading-read">
+          Refunds are down a third since Monday. Two invoices still wait for an answer, and both are on your list.
+        </p>
+        <div className="kit-finished-until pt-5">
+          <Button variant="primary" wide onClick={() => setSent(true)}>
+            Send
+          </Button>
+        </div>
+      </Finished>
     </div>
   );
 }

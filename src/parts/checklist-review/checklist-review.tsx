@@ -10,12 +10,11 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
-import { Check, ChevronDown } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
+
+import { Finished } from '@/parts/kit/ui';
 
 import './checklist-review.css';
-
-/** Reduced motion: whatever this part moves from code jumps to its end, as in a still picture. */
-const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export type ChecklistVerdict = 'pass' | 'fail' | 'ask' | 'na';
 
@@ -76,10 +75,9 @@ const WORDS = {
   /** The corner: how many rules have a fail or a question. */
   flagged: (count: number) => `${count} flagged`,
   allClear: 'All clear',
-  /** What the card says once the review has gone. */
-  sentTitle: 'Review sent',
-  sentBody: (notes: number) =>
-    notes === 0 ? 'Nothing was flagged.' : `The supplier gets your ${notes} ${notes === 1 ? 'note' : 'notes'}.`,
+  /** The row the card folds into once the review has gone: what happened, and softer, what went with it. */
+  sent: 'Review sent',
+  sentNote: (notes: number) => (notes === 0 ? 'without notes' : `with ${notes} ${notes === 1 ? 'note' : 'notes'}`),
   /** What the small label over an empty place says: "Change to Fail". */
   change: (verdict: string) => `Change to ${verdict}`,
   /** What the label over a mark a person set says. A press there puts the agent's verdict back: "Back to Pass". */
@@ -119,9 +117,6 @@ const CHECK_MS = 70;
 const SLOW_PX = 6;
 /** How long the pointer may be off the grid before the light goes out, in ms. A pointer that is back sooner keeps it. */
 const GONE_MS = 140;
-/** Sent: how long the grid takes to fade, and how long the card takes to ease to its new height, in ms. */
-const LEAVE_MS = 140;
-const SETTLE_MS = 440;
 
 /**
  * Swaps one text for another kind of text: the old one leaves upward as the new one rises in,
@@ -361,56 +356,21 @@ export function ChecklistReview({
   const latest = useRef(changed);
   latest.current = changed;
 
-  // Sent: the grid fades, then the card eases to the height of the success state, which rises in.
   const card = useRef<HTMLDivElement>(null);
-  const [done, setDone] = useState(sent);
-  // The height of the card, set only while one view gives way to the other.
-  const [pin, setPin] = useState<number>();
-  const wasSent = useRef(sent);
-  // Where the keyboard goes when what holds it folds away or is replaced: the success state, or the row just opened.
+  // Where the keyboard goes when the rule that holds it folds away: the rule just opened.
   const refocus = useRef<string | null>(null);
-
-  useEffect(() => {
-    if (wasSent.current === sent) return;
-    wasSent.current = sent;
-    const node = card.current;
-    if (!sent || still || !node || reducedMotion()) {
-      setDone(sent);
-      setPin(undefined);
-      return;
-    }
-    setPin(node.offsetHeight);
-    const timer = window.setTimeout(() => setDone(true), LEAVE_MS);
-    return () => window.clearTimeout(timer);
-  }, [sent, still]);
-
-  useLayoutEffect(() => {
-    const node = card.current;
-    if (!done || pin === undefined || !node) return;
-    const held = node.style.height;
-    node.style.height = 'auto';
-    const target = node.offsetHeight;
-    node.style.height = held;
-    // The old height is drawn first, so the change to the new one eases.
-    void node.offsetHeight;
-    setPin(target);
-    const timer = window.setTimeout(() => setPin(undefined), SETTLE_MS);
-    return () => window.clearTimeout(timer);
-    // Runs once, when the success state takes the place of the grid.
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- it sets pin itself, so following pin would measure again mid-ease.
-  }, [done]);
 
   useEffect(() => {
     const want = refocus.current;
     const node = card.current;
     if (!want || !node) return;
-    const target = node.querySelector<HTMLElement>(want === 'done' ? '.cr-done' : `[data-rule="${want}"] .cr-name`);
+    const target = node.querySelector<HTMLElement>(`[data-rule="${want}"] .cr-name`);
     if (!target) return;
     refocus.current = null;
     const focused = document.activeElement;
     if (focused && focused !== document.body && !node.contains(focused)) return;
     target.focus({ preventScroll: true });
-  }, [done, open]);
+  }, [open]);
 
   const verdictOf = (check: ChecklistItem) => changed[check.id] ?? check.verdict;
   const noteOf = (check: ChecklistItem) => notes[check.id] ?? check.note ?? '';
@@ -434,7 +394,6 @@ export function ChecklistReview({
 
   const send = () => {
     if (sent || live) return;
-    if (card.current?.contains(document.activeElement)) refocus.current = 'done';
     onSend?.(
       Object.fromEntries(checks.map((check) => [check.id, verdictOf(check)])),
       Object.fromEntries(noted.map((check) => [check.id, noteOf(check)])),
@@ -469,232 +428,226 @@ export function ChecklistReview({
   const main =
     noted.length > 0 ? { kind: 'with', text: words.sendWith(noted.length) } : { kind: 'plain', text: words.send };
 
-  const frame = {
-    ref: card,
-    className: 'cr',
-    'data-still': still,
-    'data-checking': Boolean(live),
-    'data-leaving': sent && !done,
-    'data-moving': pin !== undefined,
-    style: { '--cr-n': checks.length, height: pin } as CSSProperties,
-  };
-
-  // Sent: the house empty state. A check in a circle, a title, one line under it.
-  if (done) {
-    return (
-      <div {...frame}>
-        <div className="cr-done" role="status" tabIndex={-1}>
-          <span className="cr-done-icon" aria-hidden>
-            <Check />
-          </span>
-          <div className="cr-done-text">
-            <p className="cr-done-title">{words.sentTitle}</p>
-            <p className="cr-done-body">{words.sentBody(noted.length)}</p>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div {...frame} onKeyDown={onKeyDown}>
-      <div className="cr-head">
-        <div className="cr-heading">
-          <div className="cr-title">{title}</div>
-          {checking === undefined
-            ? subtitle && <div className="cr-sub">{subtitle}</div>
-            : (live || subtitle) && (
-                <div className="cr-sub" role={live ? 'status' : undefined}>
-                  <Swap value={live ?? subtitle ?? ''} shine={Boolean(live)} />
-                </div>
-              )}
-        </div>
-        {/* While the agent still checks there is no count to give: the pill waits, and comes in once it is done. */}
-        <span
-          className="cr-pill"
-          role="status"
-          data-kind={status.kind}
-          data-away={Boolean(live)}
-          aria-hidden={live ? true : undefined}
-        >
-          <Swap value={status.kind} text={status.text}>
-            <Digits text={status.text} />
-          </Swap>
-        </span>
-      </div>
-
-      <div
-        className="cr-grid"
-        onMouseOver={back}
-        onMouseMove={(event) => {
-          back();
-          const { clientX: x, clientY: y } = event;
-          // The browser also sends a move when the page shifts under a still pointer. Only a move of the hand counts.
-          if (x === pointer.current.x && y === pointer.current.y) return;
-          pointer.current = { x, y };
-          const spot = spotAt(event.target);
-          if (spot) rest(spot);
-        }}
-        onMouseLeave={leave}
-      >
-        {/* The light down the column under the pointer. It slides from one column to the next. */}
-        <span
-          className="cr-band"
-          data-on={Boolean(at)}
-          data-verdict={lastAt.current}
-          style={{ '--cr-at': VERDICTS.indexOf(lastAt.current) } as CSSProperties}
-          aria-hidden
-        />
-
-        {/* The four verdicts are named once, with how many rules stand under each. */}
-        <div className="cr-grid-head" aria-hidden>
-          <span />
-          {VERDICTS.map((verdict) => (
-            <span
-              key={verdict}
-              className="cr-col"
-              data-verdict={verdict}
-              data-some={count(verdict) > 0}
-              data-lit={at?.verdict === verdict}
-            >
-              <b>
-                <Digits text={String(count(verdict))} />
-              </b>
-              {words[verdict]}
-            </span>
-          ))}
-        </div>
-
-        <ul className="cr-list">
-          {checks.map((check, index) => {
-            const verdict = verdictOf(check);
-            const isOpen = open === check.id;
-            const bodyId = `${base}-${check.id}`;
-            return (
-              <li
-                key={check.id}
-                className="cr-item"
-                data-open={isOpen}
-                data-lit={at?.id === check.id}
-                data-rule={check.id}
-                style={{ '--cr-i': index } as CSSProperties}
-              >
-                <div className="cr-line">
-                  <button
-                    type="button"
-                    className="cr-name"
-                    aria-expanded={isOpen}
-                    aria-controls={bodyId}
-                    onClick={() => setOpen(isOpen ? null : check.id)}
-                  >
-                    {check.name}
-                    {/* Shows under the pointer, to say the row opens. It stays while the row is open, turned up. */}
-                    <ChevronDown className="cr-chev" data-open={isOpen} aria-hidden />
-                    {/* On a narrow card the columns are gone, so the row says its own verdict at its end. */}
-                    <span className="cr-now" data-verdict={verdict}>
-                      <span>{words[verdict]}</span>
-                      <Mark verdict={verdict} yours={check.id in changed} />
-                    </span>
-                  </button>
-                  <div className="cr-cells" role="group" aria-label={`${words.verdict}: ${check.name}`}>
-                    {VERDICTS.map((option) => (
-                      <button
-                        key={option}
-                        type="button"
-                        className="cr-cell"
-                        aria-pressed={option === verdict}
-                        aria-label={words[option]}
-                        data-at={at?.place === true && at.id === check.id && at.verdict === option}
-                        data-option={option}
-                        data-tip={
-                          option !== verdict
-                            ? words.change(words[option])
-                            : check.id in changed
-                              ? words.back(words[check.verdict])
-                              : words[option]
-                        }
-                        onFocus={(event) => {
-                          if (!event.currentTarget.matches(':focus-visible')) return;
-                          keyed.current = true;
-                          point({ id: check.id, verdict: option, place: true });
-                        }}
-                        onBlur={() => {
-                          if (!keyed.current) return;
-                          keyed.current = false;
-                          point(null);
-                        }}
-                        onClick={() => give(check, option)}
-                      >
-                        {option === verdict ? <Mark verdict={option} yours={check.id in changed} /> : <i />}
-                      </button>
-                    ))}
+    <div
+      ref={card}
+      className="cr"
+      data-still={still}
+      data-checking={Boolean(live)}
+      data-sent={sent}
+      style={{ '--cr-n': checks.length } as CSSProperties}
+      onKeyDown={onKeyDown}
+    >
+      {/* Sent, the card is one row. A press opens the verdicts and the notes as they went. */}
+      <Finished done={sent} words={words.sent} note={words.sentNote(noted.length)}>
+        <div className="cr-head">
+          <div className="cr-heading">
+            <div className="cr-title">{title}</div>
+            {checking === undefined
+              ? subtitle && <div className="cr-sub">{subtitle}</div>
+              : (live || subtitle) && (
+                  <div className="cr-sub" role={live ? 'status' : undefined}>
+                    <Swap value={live ?? subtitle ?? ''} shine={Boolean(live)} />
                   </div>
-                </div>
-                <Fold open={isOpen}>
-                  <div id={bodyId} className="cr-body">
-                    <p className="cr-reason">
-                      {check.reason}
-                      {check.source &&
-                        (onSource ? (
-                          <button type="button" className="cr-source" onClick={() => onSource(check.id)}>
-                            {check.source}
-                          </button>
-                        ) : (
-                          <span className="cr-source">{check.source}</span>
-                        ))}
-                    </p>
-                    {/* The four verdicts as named keys. Shown on a narrow card and on touch screens,
-                        where there are no columns to press and no pointer to hover with. */}
-                    <div className="cr-choices" role="group" aria-label={`${words.verdict}: ${check.name}`}>
+                )}
+          </div>
+          {/* While the agent still checks there is no count to give: the pill waits, and comes in once it is done. */}
+          <span
+            className="cr-pill"
+            role="status"
+            data-kind={status.kind}
+            data-away={Boolean(live)}
+            aria-hidden={live ? true : undefined}
+          >
+            <Swap value={status.kind} text={status.text}>
+              <Digits text={status.text} />
+            </Swap>
+          </span>
+        </div>
+
+        <div
+          className="cr-grid"
+          onMouseOver={back}
+          onMouseMove={(event) => {
+            back();
+            // Sent, there is no verdict left to aim at.
+            if (sent) return;
+            const { clientX: x, clientY: y } = event;
+            // The browser also sends a move when the page shifts under a still pointer. Only a move of the hand counts.
+            if (x === pointer.current.x && y === pointer.current.y) return;
+            pointer.current = { x, y };
+            const spot = spotAt(event.target);
+            if (spot) rest(spot);
+          }}
+          onMouseLeave={leave}
+        >
+          {/* The light down the column under the pointer. It slides from one column to the next. */}
+          <span
+            className="cr-band"
+            data-on={Boolean(at)}
+            data-verdict={lastAt.current}
+            style={{ '--cr-at': VERDICTS.indexOf(lastAt.current) } as CSSProperties}
+            aria-hidden
+          />
+
+          {/* The four verdicts are named once, with how many rules stand under each. */}
+          <div className="cr-grid-head" aria-hidden>
+            <span />
+            {VERDICTS.map((verdict) => (
+              <span
+                key={verdict}
+                className="cr-col"
+                data-verdict={verdict}
+                data-some={count(verdict) > 0}
+                data-lit={at?.verdict === verdict}
+              >
+                <b>
+                  <Digits text={String(count(verdict))} />
+                </b>
+                {words[verdict]}
+              </span>
+            ))}
+          </div>
+
+          <ul className="cr-list">
+            {checks.map((check, index) => {
+              const verdict = verdictOf(check);
+              const isOpen = open === check.id;
+              const bodyId = `${base}-${check.id}`;
+              return (
+                <li
+                  key={check.id}
+                  className="cr-item"
+                  data-open={isOpen}
+                  data-lit={at?.id === check.id}
+                  data-rule={check.id}
+                  style={{ '--cr-i': index } as CSSProperties}
+                >
+                  <div className="cr-line">
+                    <button
+                      type="button"
+                      className="cr-name"
+                      aria-expanded={isOpen}
+                      aria-controls={bodyId}
+                      onClick={() => setOpen(isOpen ? null : check.id)}
+                    >
+                      {check.name}
+                      {/* Shows under the pointer, to say the row opens. It stays while the row is open, turned up. */}
+                      <ChevronDown className="cr-chev" data-open={isOpen} aria-hidden />
+                      {/* On a narrow card the columns are gone, so the row says its own verdict at its end. */}
+                      <span className="cr-now" data-verdict={verdict}>
+                        <span>{words[verdict]}</span>
+                        <Mark verdict={verdict} yours={check.id in changed} />
+                      </span>
+                    </button>
+                    <div className="cr-cells" role="group" aria-label={`${words.verdict}: ${check.name}`}>
                       {VERDICTS.map((option) => (
                         <button
                           key={option}
                           type="button"
-                          className="cr-choice"
-                          data-verdict={option}
+                          className="cr-cell"
                           aria-pressed={option === verdict}
+                          aria-label={words[option]}
+                          disabled={sent}
+                          data-at={at?.place === true && at.id === check.id && at.verdict === option}
+                          data-option={option}
+                          data-tip={
+                            sent
+                              ? undefined
+                              : option !== verdict
+                                ? words.change(words[option])
+                                : check.id in changed
+                                  ? words.back(words[check.verdict])
+                                  : words[option]
+                          }
+                          onFocus={(event) => {
+                            if (!event.currentTarget.matches(':focus-visible')) return;
+                            keyed.current = true;
+                            point({ id: check.id, verdict: option, place: true });
+                          }}
+                          onBlur={() => {
+                            if (!keyed.current) return;
+                            keyed.current = false;
+                            point(null);
+                          }}
                           onClick={() => give(check, option)}
                         >
-                          <span className="cr-choice-mark" aria-hidden>
-                            <svg viewBox="0 0 12 12">
-                              <path d={ICONS[option]} />
-                            </svg>
-                          </span>
-                          {words[option]}
+                          {option === verdict ? <Mark verdict={option} yours={check.id in changed} /> : <i />}
                         </button>
                       ))}
                     </div>
-                    {/* The note the agent drafted for the other side. It can be edited in place. */}
-                    <Fold open={flags(verdict)}>
-                      <div className="cr-note-room">
-                        <label className="cr-note">
-                          <span>{words.note}</span>
-                          <textarea
-                            rows={2}
-                            value={noteOf(check)}
-                            placeholder={words.notePlaceholder}
-                            readOnly={sent}
-                            onChange={(event) => setNotes((all) => ({ ...all, [check.id]: event.target.value }))}
-                          />
-                        </label>
-                      </div>
-                    </Fold>
                   </div>
-                </Fold>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
+                  <Fold open={isOpen}>
+                    <div id={bodyId} className="cr-body">
+                      <p className="cr-reason">
+                        {check.reason}
+                        {check.source &&
+                          (onSource ? (
+                            <button type="button" className="cr-source" onClick={() => onSource(check.id)}>
+                              {check.source}
+                            </button>
+                          ) : (
+                            <span className="cr-source">{check.source}</span>
+                          ))}
+                      </p>
+                      {/* The four verdicts as named keys. Shown on a narrow card and on touch screens,
+                        where there are no columns to press and no pointer to hover with. */}
+                      <div className="cr-choices" role="group" aria-label={`${words.verdict}: ${check.name}`}>
+                        {VERDICTS.map((option) => (
+                          <button
+                            key={option}
+                            type="button"
+                            className="cr-choice"
+                            data-verdict={option}
+                            aria-pressed={option === verdict}
+                            disabled={sent}
+                            onClick={() => give(check, option)}
+                          >
+                            <span className="cr-choice-mark" aria-hidden>
+                              <svg viewBox="0 0 12 12">
+                                <path d={ICONS[option]} />
+                              </svg>
+                            </span>
+                            {words[option]}
+                          </button>
+                        ))}
+                      </div>
+                      {/* The note the agent drafted for the other side. It can be edited in place. */}
+                      <Fold open={flags(verdict)}>
+                        <div className="cr-note-room">
+                          <label className="cr-note">
+                            <span>{words.note}</span>
+                            <textarea
+                              rows={2}
+                              value={noteOf(check)}
+                              placeholder={words.notePlaceholder}
+                              readOnly={sent}
+                              onChange={(event) => setNotes((all) => ({ ...all, [check.id]: event.target.value }))}
+                            />
+                          </label>
+                        </div>
+                      </Fold>
+                    </div>
+                  </Fold>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
 
-      {/* One key. The agent's verdicts stand unless changed, so it can always send, and it says what goes with it. */}
-      <div className="cr-keys" inert={Boolean(live)}>
-        <button type="button" className="cr-key" onClick={send}>
-          <Swap value={main.kind} text={main.text}>
-            <Digits text={main.text} />
-          </Swap>
-        </button>
-      </div>
+        {/* One key. The agent's verdicts stand unless changed, so it can always send, and it says what goes with it. */}
+        <div className="cr-keys kit-finished-until" inert={Boolean(live)}>
+          <button type="button" className="cr-key" onClick={send}>
+            <Swap value={main.kind} text={main.text}>
+              <Digits text={main.text} />
+            </Swap>
+          </button>
+        </div>
+      </Finished>
+
+      <span className="kit-sr" role="status">
+        {sent ? `${words.sent} ${words.sentNote(noted.length)}` : ''}
+      </span>
     </div>
   );
 }

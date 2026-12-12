@@ -327,8 +327,13 @@
   transform: translateY(6px);
   pointer-events: none;
 }
-.pc-list .cr-done {
-  padding-top: 48px;
+/* Sent, the one row left is a card again, so it reads as one thing and not as a list cut short. */
+.pc-list .cr[data-sent='true'] {
+  margin-bottom: 16px;
+  padding: 20px;
+  border-radius: var(--kit-radius-card);
+  background: var(--kit-surface);
+  box-shadow: var(--kit-shadow-card);
 }
 
 /* A search that finds nothing: the house empty state, small. */

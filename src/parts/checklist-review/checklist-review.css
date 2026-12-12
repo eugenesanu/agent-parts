@@ -3,7 +3,6 @@
   --cr-text: var(--kit-text);
   --cr-soft: var(--kit-soft);
   --cr-faint: var(--kit-faint);
-  --cr-green: var(--kit-green);
   /* The only two colours in the part: a fail and a question. */
   --cr-red: var(--kit-red);
   --cr-amber: var(--kit-amber);
@@ -21,9 +20,11 @@
 
   /* What is inside lays itself out by the width of the card, not of the screen. */
   container-type: inline-size;
+  position: relative;
+  isolation: isolate;
   width: 100%;
   max-width: 440px;
-  padding: 18px 20px 20px;
+  padding: 20px;
   box-sizing: border-box;
   border-radius: var(--kit-radius-card);
   background: var(--cr-surface);
@@ -31,19 +32,8 @@
   color: var(--cr-text);
   font-size: var(--kit-type-row);
   text-align: left;
-  transition: height var(--kit-arrive) var(--cr-drawer);
   animation: cr-in var(--kit-arrive) var(--cr-out) backwards;
 }
-/* Sent: what is on the card fades, and the card holds its height until the success state is in. */
-.cr[data-moving='true'] {
-  overflow: hidden;
-}
-.cr[data-leaving='true'] > * {
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--kit-fade) var(--cr-leave);
-}
-
 .cr-head {
   display: flex;
   align-items: center;
@@ -355,6 +345,10 @@
   background: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+}
+.cr-cell:disabled,
+.cr-choice:disabled {
+  cursor: default;
 }
 .cr-cell:active > * {
   transform: scale(0.88);
@@ -777,57 +771,6 @@ button.cr-source {
   outline-offset: 2px;
 }
 
-/* Sent ------------------------------------------------------------------------
-   The house empty state, in the dark: an 80px circle with a 24px check, 24px under it the title
-   (18 on 24, bold), and 8px under that one line (14 on 20), in a column no wider than 320px.
-   The circle sharpens in from a blur and the words rise in a beat later. */
-
-.cr-done {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 22px 0 18px;
-  outline: none;
-  text-align: center;
-}
-.cr-done-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 80px;
-  height: 80px;
-  margin-bottom: 24px;
-  border-radius: 50%;
-  background-image: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--cr-green) 22%, transparent),
-    color-mix(in srgb, var(--cr-green) 7%, transparent)
-  );
-  color: var(--cr-green);
-  animation: cr-blur-reveal var(--kit-arrive) var(--kit-select) backwards;
-}
-.cr-done-icon svg {
-  width: 24px;
-  height: 24px;
-}
-.cr-done-text {
-  max-width: 320px;
-  animation: cr-rise-in var(--kit-change) var(--cr-drawer) 60ms backwards;
-}
-.cr-done-title {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 600;
-  line-height: var(--kit-line-title);
-}
-.cr-done-body {
-  margin: 8px 0 0;
-  text-wrap: balance;
-  color: var(--cr-soft);
-  font-size: var(--kit-type-row);
-  line-height: var(--kit-line-row);
-}
-
 @keyframes cr-in {
   from {
     opacity: 0;
@@ -850,19 +793,6 @@ button.cr-source {
   to {
     opacity: 0;
     transform: translateY(calc(var(--cr-way) * -60%));
-  }
-}
-@keyframes cr-blur-reveal {
-  from {
-    opacity: 0;
-    filter: blur(8px);
-    transform: translateY(6px) scale(0.94);
-  }
-}
-@keyframes cr-rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
   }
 }
 @keyframes cr-mark-in {

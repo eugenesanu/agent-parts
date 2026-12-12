@@ -3,6 +3,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Volume2 } from 'lucide-react';
 
+import { Finished } from '@/parts/kit/ui';
+
 import './read-back.css';
 
 /** Reduced motion: the wave draws once and stands still, as in a still picture. */
@@ -49,6 +51,8 @@ export interface ReadBackProps {
   level?: () => number;
   /** The agent's voice now, 0 to 1, read on every frame while it speaks. Without it, a steady row of bars. */
   agentLevel?: () => number;
+  /** What the row says once it is done, naming what was done: "Sent €2,400.00 to Halden Freight". */
+  done?: string;
   /** When it was done, as the app writes it: "14:32". */
   when?: string;
   /** Called by "Say it again": play the line again and take `said` back to 0. Without it, there is no such key. */
@@ -213,6 +217,7 @@ export function ReadBack({
   talking = false,
   level,
   agentLevel,
+  done,
   when,
   onReplay,
   onConfirm,
@@ -257,15 +262,18 @@ export function ReadBack({
   const confirm = useRef<HTMLButtonElement>(null);
   const replay = useRef<HTMLButtonElement>(null);
   const status = useRef<HTMLSpanElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   const shut = reading || gone;
   // Keys that give way take the keyboard to the status line, which says what happened, never to the page. When a send
-  // fails and the keys come back, it returns to the key that tries again.
+  // fails and the keys come back, it returns to the key that tries again; once it is done, to the row that says so.
   useLayoutEffect(() => {
     const active = document.activeElement;
     if ((shut && keys.current?.contains(active)) || (gone && replay.current === active)) {
       status.current?.focus({ preventScroll: true });
     } else if (shown === 'failed' && active === status.current) {
       confirm.current?.focus({ preventScroll: true });
+    } else if (shown === 'sent' && active === status.current) {
+      root.current?.querySelector<HTMLElement>('.kit-finished-key')?.focus({ preventScroll: true });
     }
   }, [shut, gone, shown]);
 
@@ -300,119 +308,120 @@ export function ReadBack({
   );
 
   const ending = end === 'sent' ? words.sent(when) : words.cancelled;
+  const row = done ?? words.sent(when);
   const announce =
     shown === 'sending'
       ? words.sending
-      : ended
-        ? ending
-        : agentTurn || shown === 'listening'
-          ? line
-          : shown === 'heard-yes'
-            ? words.saidYes(act)
-            : shown === 'heard-no'
-              ? words.saidNo
-              : words.failed;
+      : shown === 'sent'
+        ? row
+        : ended
+          ? ending
+          : agentTurn || shown === 'listening'
+            ? line
+            : shown === 'heard-yes'
+              ? words.saidYes(act)
+              : shown === 'heard-no'
+                ? words.saidNo
+                : words.failed;
 
   return (
-    <div className="rb" data-state={shown} data-still={still}>
-      {/* The agent's words, typed in step with its voice. The words still to come hold their room, so nothing jumps. */}
-      <p className="rb-line" aria-hidden={speaking}>
-        {line.slice(0, upTo)}
-        <span className="rb-unsaid">{line.slice(upTo)}</span>
-      </p>
+    <div ref={root} className="rb" data-state={shown} data-still={still}>
+      {/* Done, the card is one row. A press opens what was said, the facts and the time. */}
+      <Finished done={shown === 'sent'} words={row}>
+        {/* The agent's words, typed in step with its voice. The words still to come hold their room, so nothing jumps. */}
+        <p className="rb-line" aria-hidden={speaking}>
+          {line.slice(0, upTo)}
+          <span className="rb-unsaid">{line.slice(upTo)}</span>
+        </p>
 
-      <dl className="rb-facts" aria-label={words.facts}>
-        {facts.map((fact, index) => (
-          <div key={fact.id ?? index} className="rb-fact">
-            <dt>{fact.label}</dt>
-            <dd data-said={reached >= landsAt[index]!}>{fact.value}</dd>
-          </div>
-        ))}
-      </dl>
+        <dl className="rb-facts" aria-label={words.facts}>
+          {facts.map((fact, index) => (
+            <div key={fact.id ?? index} className="rb-fact">
+              <dt>{fact.label}</dt>
+              <dd data-said={reached >= landsAt[index]!}>{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
 
-      {/* Who has the floor: the agent reading it back, or the person, and what they said. */}
-      <div className="rb-live">
-        <Wave
-          voice={agentTurn ? 'agent' : 'you'}
-          live={agentTurn || (talking && !gone)}
-          level={agentTurn ? agentLevel : level}
-          still={still}
-        />
-        <span className="rb-caption">{caption}</span>
-        {onReplay && (
-          <button
-            ref={replay}
-            type="button"
-            className="rb-icon"
-            aria-label={words.again}
-            data-tip={words.again}
-            data-gone={gone}
-            inert={gone}
-            onClick={again}
-          >
-            <Volume2 />
-          </button>
-        )}
-      </div>
+        {/* Who has the floor: the agent reading it back, or the person, and what they said. */}
+        <div className="rb-live kit-finished-until">
+          <Wave
+            voice={agentTurn ? 'agent' : 'you'}
+            live={agentTurn || (talking && !gone)}
+            level={agentTurn ? agentLevel : level}
+            still={still}
+          />
+          <span className="rb-caption">{caption}</span>
+          {onReplay && (
+            <button
+              ref={replay}
+              type="button"
+              className="rb-icon"
+              aria-label={words.again}
+              data-tip={words.again}
+              data-gone={gone}
+              inert={gone}
+              onClick={again}
+            >
+              <Volume2 />
+            </button>
+          )}
+        </div>
 
-      {/* Nothing to press until the action has been said in full. */}
-      <div className="rb-fold" data-open={!reading} inert={reading}>
-        <div className="rb-fold-in">
-          <div className="rb-act">
-            {/* Two answers at the same weight. A voice yes lights the act key, and still only a tap does it. */}
-            <div className="rb-keys-fold" data-open={!gone}>
-              <div ref={keys} className="rb-keys" inert={gone}>
-                <button type="button" className="rb-key" onClick={onCancel}>
-                  {words.cancel}
-                </button>
-                <button
-                  ref={confirm}
-                  type="button"
-                  className="rb-key"
-                  data-main={shown === 'heard-yes'}
-                  onClick={onConfirm}
-                >
-                  {act}
-                </button>
+        {/* Nothing to press until the action has been said in full. */}
+        <div className="rb-fold" data-open={!reading} inert={reading}>
+          <div className="rb-fold-in">
+            <div className="rb-act">
+              {/* Two answers at the same weight. A voice yes lights the act key, and still only a tap does it. */}
+              <div className="rb-keys-fold" data-open={!gone}>
+                <div ref={keys} className="rb-keys" inert={gone}>
+                  <button type="button" className="rb-key" onClick={onCancel}>
+                    {words.cancel}
+                  </button>
+                  <button
+                    ref={confirm}
+                    type="button"
+                    className="rb-key"
+                    data-main={shown === 'heard-yes'}
+                    onClick={onConfirm}
+                  >
+                    {act}
+                  </button>
+                </div>
+              </div>
+              {/* What is being done, then what came of it, in the keys' place. The status line says it. */}
+              <div className="rb-outcome" aria-hidden>
+                <span className="rb-swap" data-tone="sending" data-on={shown === 'sending'}>
+                  <span className="rb-working">{words.sending}</span>
+                </span>
+                <span className="rb-swap" data-tone={end} data-on={ended}>
+                  {ending}
+                </span>
               </div>
             </div>
-            {/* What is being done, then what came of it, in the keys' place. The status line says it. */}
-            <div className="rb-outcome" aria-hidden>
-              <span className="rb-swap" data-tone="sending" data-on={shown === 'sending'}>
-                <span className="rb-working">{words.sending}</span>
-              </span>
-              <span className="rb-swap" data-tone={end} data-on={ended}>
-                {end === 'sent' && (
-                  <svg viewBox="0 0 18 18">
-                    <path className="rb-check" d="M4.6 9.4l2.9 2.9 5.9-6.3" />
-                  </svg>
-                )}
-                {ending}
-              </span>
-            </div>
-          </div>
-          <div className="rb-fold rb-hint-fold" data-open={hinted}>
-            <div className="rb-fold-in">
-              {/* A fail is said by the status line, so here it is only drawn. */}
-              <p
-                key={hint}
-                className="rb-hint"
-                data-tone={hint === 'failed' ? 'failed' : undefined}
-                aria-hidden={hint === 'failed'}
-              >
-                {hint === 'failed' && (
-                  <svg className="rb-fail" viewBox="0 0 18 18">
-                    <circle className="rb-fail-disc" cx="9" cy="9" r="8" />
-                    <path className="rb-fail-ink" d="M9 4.9v4.7" />
-                    <path className="rb-fail-ink" d="M8.7 12.4a.3.3 0 1 0 .6 0a.3.3 0 1 0 -.6 0" />
-                  </svg>
-                )}
-                {hint === 'heard-no' ? words.no : hint === 'failed' ? words.failed : words.yes}
-              </p>
+            <div className="rb-fold rb-hint-fold" data-open={hinted}>
+              <div className="rb-fold-in">
+                {/* A fail is said by the status line, so here it is only drawn. */}
+                <p
+                  key={hint}
+                  className="rb-hint"
+                  data-tone={hint === 'failed' ? 'failed' : undefined}
+                  aria-hidden={hint === 'failed'}
+                >
+                  {hint === 'failed' && (
+                    <svg className="rb-fail" viewBox="0 0 18 18">
+                      <circle className="rb-fail-disc" cx="9" cy="9" r="8" />
+                      <path className="rb-fail-ink" d="M9 4.9v4.7" />
+                      <path className="rb-fail-ink" d="M8.7 12.4a.3.3 0 1 0 .6 0a.3.3 0 1 0 -.6 0" />
+                    </svg>
+                  )}
+                  {hint === 'heard-no' ? words.no : hint === 'failed' ? words.failed : words.yes}
+                </p>
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      </Finished>
 
       <span ref={status} className="rb-sr" role="status" tabIndex={-1}>
         <span key={turn}>{announce}</span>

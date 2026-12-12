@@ -16,6 +16,8 @@ import { Check } from 'lucide-react';
 
 import { ReceiptIcon } from '@/parts/kit/icons';
 
+import { Finished } from '@/parts/kit/ui';
+
 import './receipt-read.css';
 
 /** Reduced motion: whatever this part moves from code jumps to its end, as in a still picture. */
@@ -83,6 +85,8 @@ export interface ReceiptReadProps {
   /** True once the form was sent. Leave out to let the part keep it. */
   sent?: boolean;
   onSend?: (fields: ReceiptField[]) => void;
+  /** What the row says after its words once the form was sent, softer: the total. */
+  sentNote?: ReactNode;
   words?: Partial<typeof WORDS>;
   /** Draws the current state with no motion, for a picture or a docs page. */
   still?: boolean;
@@ -446,6 +450,7 @@ export function ReceiptRead({
   dragging,
   sent: sentProp,
   onSend,
+  sentNote,
   words: wordsProp,
   still = false,
   children,
@@ -603,12 +608,6 @@ export function ReceiptRead({
     setSentOwn(true);
     onSend?.(list);
   };
-  // The key hides once the form is sent, so a keyboard that sent it goes on to the line saying so.
-  const key = useRef<HTMLButtonElement>(null);
-  const hint = useRef<HTMLParagraphElement>(null);
-  useLayoutEffect(() => {
-    if (sent && document.activeElement === key.current) hint.current?.focus({ preventScroll: true });
-  }, [sent]);
 
   // While the agent reads, a fine line sweeps down the receipt, again and again, until its first value comes.
   const scanOn = reading && squared && !list.some((field) => field.value && field.box && field.by !== 'you');
@@ -648,210 +647,212 @@ export function ReceiptRead({
         take(event.dataTransfer.files[0]);
       }}
     >
-      <div className="rr-head">
-        <div className="rr-head-words">
-          <div className="rr-title">{title}</div>
-          {subtitle && <div className="rr-sub">{subtitle}</div>}
-        </div>
-        {photo && (
-          <div className="rr-pill" role="status">
-            {reading ? (
-              <span key="reading" className="rr-shine">
-                {words.reading}
-              </span>
-            ) : (
-              <span key="photo" className="rr-swap rr-pill-file">
-                <ReceiptIcon />
-                <span className="rr-pill-name">{photo.name}</span>
-              </span>
-            )}
+      {/* Sent, the card is one row. A press opens the photo and the form as they went. */}
+      <Finished done={sent} words={words.sent} note={sentNote} flush>
+        <div className="rr-head">
+          <div className="rr-head-words">
+            <div className="rr-title">{title}</div>
+            {subtitle && <div className="rr-sub">{subtitle}</div>}
           </div>
-        )}
-      </div>
-
-      <div className="rr-body">
-        <div className="rr-pane" data-empty={!photo}>
-          {photo ? (
-            <div ref={table} className="rr-table">
-              <div
-                ref={frame}
-                className="rr-photo"
-                role="img"
-                tabIndex={-1}
-                aria-label={`${words.photo}: ${photo.name}`}
-                data-squared={squared}
-                data-over={hover?.from === 'photo'}
-                style={
-                  {
-                    '--rr-ratio': `${photo.width} / ${photo.height}`,
-                    '--rr-angle': `${photo.angle ?? 0}deg`,
-                  } as CSSProperties
-                }
-                onPointerMove={(event) => {
-                  if (event.pointerType !== 'mouse') return;
-                  const id = hit(event);
-                  if (id) {
-                    if (hover?.id !== id || hover.from !== 'photo') setHover({ id, from: 'photo' });
-                  } else if (hover?.from === 'photo') setHover(null);
-                }}
-                onPointerLeave={() => {
-                  if (hover?.from === 'photo') setHover(null);
-                }}
-                onPointerUp={(event) => {
-                  const id = hit(event);
-                  if (id) inputs.current.get(id)?.focus({ preventScroll: true });
-                }}
-              >
-                <div className="rr-picture">{children}</div>
-                <div className="rr-marks" aria-hidden>
-                  {list
-                    .filter((field) => field.value && field.box)
-                    .map((field) => {
-                      const box = field.box!;
-                      return (
-                        <span
-                          key={field.id}
-                          className="rr-mark"
-                          data-tone={statuses.get(field.id) === 'check' ? 'check' : 'plain'}
-                          data-fresh={found.some((item) => item.id === field.id)}
-                          style={{
-                            animationDelay: `${found.find((item) => item.id === field.id)?.wait ?? 0}ms`,
-                            left: share(box[0]),
-                            top: share(box[1]),
-                            width: share(box[2]),
-                            height: share(box[3]),
-                          }}
-                        />
-                      );
-                    })}
-                </div>
-                <div className="rr-scan" data-on={scanOn} data-shown={scanning} aria-hidden>
-                  <span className="rr-scan-bar" />
-                </div>
-                <span className="rr-edges" aria-hidden>
-                  {['tl', 'tr', 'bl', 'br'].map((corner) => (
-                    <span key={corner} className="rr-edge" data-at={corner} />
-                  ))}
+          {photo && (
+            <div className="rr-pill" role="status">
+              {reading ? (
+                <span key="reading" className="rr-shine">
+                  {words.reading}
                 </span>
-                {hole && (
-                  <span className="rr-dim" data-on={Boolean(litBox)} style={{ clipPath: cut(hole) }} aria-hidden />
-                )}
-                {hole && (
-                  <span
-                    className="rr-hole"
-                    data-on={Boolean(litBox)}
-                    data-tone={litTone}
-                    style={{ left: share(hole[0]), top: share(hole[1]), width: share(hole[2]), height: share(hole[3]) }}
-                    aria-hidden
-                  />
-                )}
-              </div>
-              {glass && (
-                <div
-                  className="rr-lens"
-                  data-on={Boolean(lens)}
-                  style={{
-                    width: glass.width,
-                    height: glass.height,
-                    transform: `translate(${glass.left}px, ${glass.top + (lens ? 0 : 5)}px)`,
-                  }}
-                  aria-hidden
-                >
-                  <div
-                    className="rr-lens-in"
-                    style={{
-                      width: glass.photoW,
-                      height: glass.photoH,
-                      transform: `translate(${-glass.shiftX}px, ${-glass.shiftY}px) scale(${glass.scale})`,
-                    }}
-                  >
-                    {children}
-                  </div>
-                </div>
+              ) : (
+                <span key="photo" className="rr-swap rr-pill-file">
+                  <ReceiptIcon />
+                  <span className="rr-pill-name">{photo.name}</span>
+                </span>
               )}
-            </div>
-          ) : (
-            <div className="rr-drop" data-over={over}>
-              <ReceiptIcon className="rr-drop-icon" />
-              <p className="rr-drop-title">
-                <Swap text={over ? words.dropping : words.drop} />
-              </p>
-              <p className="rr-drop-sub">{words.dropSub}</p>
-              <button
-                type="button"
-                className="rr-choose"
-                onClick={() => {
-                  chose.current = true;
-                  chooser.current?.click();
-                }}
-              >
-                {words.choose}
-              </button>
-              <input
-                ref={chooser}
-                type="file"
-                accept="image/*"
-                hidden
-                onChange={(event) => {
-                  take(event.target.files?.[0]);
-                  event.target.value = '';
-                }}
-              />
             </div>
           )}
         </div>
 
-        <div className="rr-form">
-          {list.map((field) => (
-            <Field
-              key={field.id}
-              field={field}
-              status={statuses.get(field.id) ?? 'empty'}
-              loading={reading}
-              wait={found.find((item) => item.id === field.id)?.wait ?? 0}
-              lit={lit === field.id}
-              still={still}
-              sent={sent}
-              words={words}
-              inputRef={(node) => {
-                if (node) inputs.current.set(field.id, node);
-                else inputs.current.delete(field.id);
-              }}
-              onLit={(on) =>
-                setHover((now) => (on ? { id: field.id, from: 'form' } : now?.id === field.id ? null : now))
-              }
-              onFocusChange={(on) => setFocus((now) => (on ? field.id : now === field.id ? null : now))}
-              onValue={(value) => update(field.id, { value, by: 'you' })}
-              onChecked={(checked) => update(field.id, { checked })}
-              onPick={(value) => update(field.id, { value, checked: true })}
-            />
-          ))}
-        </div>
-      </div>
+        <div className="rr-body">
+          <div className="rr-pane" data-empty={!photo}>
+            {photo ? (
+              <div ref={table} className="rr-table">
+                <div
+                  ref={frame}
+                  className="rr-photo"
+                  role="img"
+                  tabIndex={-1}
+                  aria-label={`${words.photo}: ${photo.name}`}
+                  data-squared={squared}
+                  data-over={hover?.from === 'photo'}
+                  style={
+                    {
+                      '--rr-ratio': `${photo.width} / ${photo.height}`,
+                      '--rr-angle': `${photo.angle ?? 0}deg`,
+                    } as CSSProperties
+                  }
+                  onPointerMove={(event) => {
+                    if (event.pointerType !== 'mouse') return;
+                    const id = hit(event);
+                    if (id) {
+                      if (hover?.id !== id || hover.from !== 'photo') setHover({ id, from: 'photo' });
+                    } else if (hover?.from === 'photo') setHover(null);
+                  }}
+                  onPointerLeave={() => {
+                    if (hover?.from === 'photo') setHover(null);
+                  }}
+                  onPointerUp={(event) => {
+                    const id = hit(event);
+                    if (id) inputs.current.get(id)?.focus({ preventScroll: true });
+                  }}
+                >
+                  <div className="rr-picture">{children}</div>
+                  <div className="rr-marks" aria-hidden>
+                    {list
+                      .filter((field) => field.value && field.box)
+                      .map((field) => {
+                        const box = field.box!;
+                        return (
+                          <span
+                            key={field.id}
+                            className="rr-mark"
+                            data-tone={statuses.get(field.id) === 'check' ? 'check' : 'plain'}
+                            data-fresh={found.some((item) => item.id === field.id)}
+                            style={{
+                              animationDelay: `${found.find((item) => item.id === field.id)?.wait ?? 0}ms`,
+                              left: share(box[0]),
+                              top: share(box[1]),
+                              width: share(box[2]),
+                              height: share(box[3]),
+                            }}
+                          />
+                        );
+                      })}
+                  </div>
+                  <div className="rr-scan" data-on={scanOn} data-shown={scanning} aria-hidden>
+                    <span className="rr-scan-bar" />
+                  </div>
+                  <span className="rr-edges" aria-hidden>
+                    {['tl', 'tr', 'bl', 'br'].map((corner) => (
+                      <span key={corner} className="rr-edge" data-at={corner} />
+                    ))}
+                  </span>
+                  {hole && (
+                    <span className="rr-dim" data-on={Boolean(litBox)} style={{ clipPath: cut(hole) }} aria-hidden />
+                  )}
+                  {hole && (
+                    <span
+                      className="rr-hole"
+                      data-on={Boolean(litBox)}
+                      data-tone={litTone}
+                      style={{
+                        left: share(hole[0]),
+                        top: share(hole[1]),
+                        width: share(hole[2]),
+                        height: share(hole[3]),
+                      }}
+                      aria-hidden
+                    />
+                  )}
+                </div>
+                {glass && (
+                  <div
+                    className="rr-lens"
+                    data-on={Boolean(lens)}
+                    style={{
+                      width: glass.width,
+                      height: glass.height,
+                      transform: `translate(${glass.left}px, ${glass.top + (lens ? 0 : 5)}px)`,
+                    }}
+                    aria-hidden
+                  >
+                    <div
+                      className="rr-lens-in"
+                      style={{
+                        width: glass.photoW,
+                        height: glass.photoH,
+                        transform: `translate(${-glass.shiftX}px, ${-glass.shiftY}px) scale(${glass.scale})`,
+                      }}
+                    >
+                      {children}
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="rr-drop" data-over={over}>
+                <ReceiptIcon className="rr-drop-icon" />
+                <p className="rr-drop-title">
+                  <Swap text={over ? words.dropping : words.drop} />
+                </p>
+                <p className="rr-drop-sub">{words.dropSub}</p>
+                <button
+                  type="button"
+                  className="rr-choose"
+                  onClick={() => {
+                    chose.current = true;
+                    chooser.current?.click();
+                  }}
+                >
+                  {words.choose}
+                </button>
+                <input
+                  ref={chooser}
+                  type="file"
+                  accept="image/*"
+                  hidden
+                  onChange={(event) => {
+                    take(event.target.files?.[0]);
+                    event.target.value = '';
+                  }}
+                />
+              </div>
+            )}
+          </div>
 
-      <div className="rr-foot">
-        <p ref={hint} className="rr-hint" role="status" tabIndex={-1}>
-          {sent ? (
-            <span className="rr-swap rr-done">
-              <Check aria-hidden strokeWidth={2.5} />
-              {words.sent}
-            </span>
-          ) : read ? (
-            <span className="rr-swap">{words.hint}</span>
-          ) : null}
-        </p>
-        <button
-          ref={key}
-          type="button"
-          className="rr-key"
-          data-gone={reading || sent}
-          tabIndex={reading || sent ? -1 : undefined}
-          aria-hidden={reading || sent}
-          onClick={press}
-        >
-          <Swap text={read && left.length ? words.left(left.length) : words.send} />
-        </button>
-      </div>
+          <div className="rr-form">
+            {list.map((field) => (
+              <Field
+                key={field.id}
+                field={field}
+                status={statuses.get(field.id) ?? 'empty'}
+                loading={reading}
+                wait={found.find((item) => item.id === field.id)?.wait ?? 0}
+                lit={lit === field.id}
+                still={still}
+                sent={sent}
+                words={words}
+                inputRef={(node) => {
+                  if (node) inputs.current.set(field.id, node);
+                  else inputs.current.delete(field.id);
+                }}
+                onLit={(on) =>
+                  setHover((now) => (on ? { id: field.id, from: 'form' } : now?.id === field.id ? null : now))
+                }
+                onFocusChange={(on) => setFocus((now) => (on ? field.id : now === field.id ? null : now))}
+                onValue={(value) => update(field.id, { value, by: 'you' })}
+                onChecked={(checked) => update(field.id, { checked })}
+                onPick={(value) => update(field.id, { value, checked: true })}
+              />
+            ))}
+          </div>
+        </div>
+
+        <div className="rr-foot kit-finished-until">
+          <p className="rr-hint">{read ? <span className="rr-swap">{words.hint}</span> : null}</p>
+          <button
+            type="button"
+            className="rr-key"
+            data-gone={reading}
+            tabIndex={reading ? -1 : undefined}
+            aria-hidden={reading}
+            onClick={press}
+          >
+            <Swap text={read && left.length ? words.left(left.length) : words.send} />
+          </button>
+        </div>
+      </Finished>
+
+      <span className="kit-sr" role="status">
+        {sent ? words.sent : ''}
+      </span>
     </div>
   );
 }

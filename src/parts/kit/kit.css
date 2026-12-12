@@ -2,7 +2,7 @@
   The Agent Parts kit: the values every part shares, then the pieces every part is built from (keys, links, chips,
   options, pills, segmented pickers, tabs, fields, tick boxes, radios, switches, menus, popovers, disclosures, copy
   keys, meters, spinners, bones and their reveal, rolling numbers, windows, notes, sortable lists, the picked bar,
-  the light that confirms, cards). A part reads these instead of keeping its own copy, so one change here changes every
+  the light that confirms, the row a finished card folds into, cards). A part reads these instead of keeping its own copy, so one change here changes every
   part. The site's code tab copies the values and pieces a part uses into its CSS.
 
   Focus: every piece a person can press shows a 2px ring at half white (5.2 to 1 on the card) when the keyboard
@@ -2915,7 +2915,8 @@ html:has(.kit-dialog[open])[data-kit-gutter] {
   the card.
   data-on: done. Only a change to it sends the wave, so a card first drawn with its work done is simply at rest. Taken
   back, the wave fades where it is. --kit-light-x is where along the foot the key sits, and --kit-light-reach how far
-  up the wave gets: a short card takes a shorter reach.
+  up the wave gets: a short card takes a shorter reach. --kit-light-deep is how far under the card its middle lies: the
+  deeper, the flatter and wider the wave, for a wide card.
 */
 /* How far the wave has run, 0 to 1. */
 @property --kit-light-at {
@@ -2929,10 +2930,11 @@ html:has(.kit-dialog[open])[data-kit-gutter] {
   --kit-light-hues: #6f9bff, #a58bff, #ff8fc8, #ffb47a, #ff8fc8, #a58bff, #6f9bff;
   --kit-light-x: 50%;
   --kit-light-reach: 240px;
-  --kit-light-run: calc(380px + (1.5 * var(--kit-light-at) - 0.5) * var(--kit-light-reach));
+  --kit-light-deep: 380px;
+  --kit-light-run: calc(var(--kit-light-deep) + (1.5 * var(--kit-light-at) - 0.5) * var(--kit-light-reach));
   --kit-light-left: calc(0.5 * min(1, 1.7 * (1 - var(--kit-light-at))));
   --kit-light-swell: radial-gradient(
-    circle at var(--kit-light-x) calc(100% + 380px),
+    circle at var(--kit-light-x) calc(100% + var(--kit-light-deep)),
     transparent calc(var(--kit-light-run) - var(--kit-light-reach)),
     rgb(0 0 0 / calc(0.06 * var(--kit-light-left))) calc(var(--kit-light-run) - 0.8 * var(--kit-light-reach)),
     rgb(0 0 0 / calc(0.22 * var(--kit-light-left))) calc(var(--kit-light-run) - 0.6 * var(--kit-light-reach)),
@@ -2966,6 +2968,226 @@ html:has(.kit-dialog[open])[data-kit-gutter] {
 @media (prefers-reduced-motion: reduce) {
   .kit-light {
     display: none;
+  }
+}
+
+/* @kit finished */
+/*
+  A card whose work is done: sent, added, applied. All that was in it folds away and one row is left, 68px tall with the
+  card's 20px of padding: a check that draws itself, what happened, and a chevron that opens the rest. The light
+  confirms it. It wraps everything in a card that has `position: relative` and `isolation: isolate`.
+  data-done: the work is done; taken back, the card opens again. data-open: the person opened the row.
+*/
+.kit-finished {
+  border-radius: inherit;
+}
+.kit-finished > .kit-light {
+  --kit-light-reach: 120px;
+}
+/* The row is 44px tall for a finger and reaches 8px into the card's padding on every side. */
+.kit-finished-row {
+  display: grid;
+  grid-template-rows: 0fr;
+  grid-template-columns: minmax(0, 1fr);
+  transition:
+    grid-template-rows var(--kit-change) var(--kit-drawer),
+    margin var(--kit-change) var(--kit-drawer);
+}
+.kit-finished:where([data-done='true']) > .kit-finished-row {
+  grid-template-rows: 1fr;
+  margin: -8px 0;
+}
+.kit-finished-row-in {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 0;
+  margin: 0 -8px;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease;
+}
+.kit-finished:where([data-done='true']) .kit-finished-row-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--kit-change) var(--kit-quint) var(--kit-room-wait),
+    transform var(--kit-arrive) var(--kit-quint) var(--kit-room-wait);
+}
+.kit-finished-key {
+  /* Brought on screen, it brings the whole card: its padding and a little air. */
+  scroll-margin: 24px;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  height: 44px;
+  margin: 0;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--kit-radius-pill);
+  background: none;
+  color: var(--kit-text);
+  font: inherit;
+  font-size: var(--kit-type-row);
+  line-height: var(--kit-line-row);
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.kit-finished-key:where(:focus-visible) {
+  outline: 2px solid var(--kit-focus);
+  outline-offset: -2px;
+}
+.kit-finished-tick {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--kit-green);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 14;
+}
+.kit-finished:where([data-done='true']) .kit-finished-tick {
+  animation: kit-finished-draw var(--kit-change) var(--kit-quint) calc(var(--kit-fade) + var(--kit-room-wait)) backwards;
+}
+.kit-finished-words {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kit-finished-note {
+  color: var(--kit-soft);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.kit-finished-chevron {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--kit-faint);
+  transition:
+    color var(--kit-hover) ease,
+    transform var(--kit-change) var(--kit-quint);
+}
+.kit-finished:where([data-open='true']) .kit-finished-chevron {
+  transform: rotate(180deg);
+}
+@media (hover: hover) {
+  .kit-finished-key:where(:hover) .kit-finished-chevron {
+    color: var(--kit-text);
+  }
+}
+/* Undo or Change, level with the card's edge. */
+.kit-finished-action {
+  display: flex;
+  flex-shrink: 0;
+  margin-inline-end: 8px;
+}
+/* The rest of the card. Open, nothing in it is clipped, so a name or a ring may reach past it. */
+.kit-finished-body {
+  display: grid;
+  grid-template-rows: 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  transition: grid-template-rows var(--kit-arrive) var(--kit-drawer);
+}
+.kit-finished:where([data-done='true'][data-open='false']) > .kit-finished-body {
+  grid-template-rows: 0fr;
+  transition-duration: var(--kit-change);
+}
+.kit-finished-in {
+  position: relative;
+  min-height: 0;
+  transition:
+    opacity var(--kit-change) var(--kit-quint) var(--kit-room-wait),
+    transform var(--kit-arrive) var(--kit-quint) var(--kit-room-wait),
+    padding var(--kit-change) var(--kit-drawer),
+    overflow-y 0s var(--kit-arrive) allow-discrete;
+}
+.kit-finished:where([data-done='true']) > .kit-finished-body > .kit-finished-in {
+  overflow-y: clip;
+  transition:
+    opacity var(--kit-change) var(--kit-quint) var(--kit-room-wait),
+    transform var(--kit-arrive) var(--kit-quint) var(--kit-room-wait),
+    padding var(--kit-change) var(--kit-drawer);
+}
+/* Opened, what was in the card stands under the row, a hairline between them. */
+.kit-finished:where([data-done='true'][data-open='true']) > .kit-finished-body > .kit-finished-in {
+  padding-top: 22px;
+}
+/* Leaving, it fades in 140ms while its room closes in 320ms, so it is gone before its room is. */
+.kit-finished:where([data-done='true'][data-open='false']) > .kit-finished-body > .kit-finished-in {
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity var(--kit-fade) ease,
+    transform var(--kit-fade) ease,
+    padding var(--kit-change) var(--kit-drawer);
+}
+.kit-finished-in::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--kit-hair);
+  opacity: 0;
+}
+.kit-finished:where([data-done='true']) > .kit-finished-body > .kit-finished-in::before {
+  opacity: 1;
+  transition: opacity 0s var(--kit-fade);
+}
+/* Goes on whatever the card needs only until it is done: its keys. It stays through the fold, then it is gone, and it is
+   not there when the row is opened. */
+.kit-finished[data-done='true'] .kit-finished-until {
+  display: none;
+  transition: display 0s var(--kit-change) allow-discrete;
+}
+/* data-flush: a wide card with no padding of its own, split in two panes. The row brings the 20px, what opens under it
+   runs from edge to edge, and the light crosses all of it. */
+.kit-finished[data-flush='true'] > .kit-light {
+  --kit-light-deep: 1500px;
+}
+.kit-finished:where([data-flush='true'][data-done='true']) > .kit-finished-row {
+  margin: 12px 0;
+}
+.kit-finished:where([data-flush='true']) > .kit-finished-row > .kit-finished-row-in {
+  margin: 0 12px;
+}
+.kit-finished:where([data-flush='true'][data-open='true']) > .kit-finished-body > .kit-finished-in {
+  padding-top: 0;
+}
+.kit-finished:where([data-flush='true']) > .kit-finished-body > .kit-finished-in::before {
+  top: 0;
+}
+@keyframes kit-finished-draw {
+  from {
+    stroke-dashoffset: 14;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-finished-row,
+  .kit-finished-row-in,
+  .kit-finished-tick,
+  .kit-finished-chevron,
+  .kit-finished-body,
+  .kit-finished-in,
+  .kit-finished-in::before,
+  .kit-finished-until {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
   }
 }
 

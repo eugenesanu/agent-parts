@@ -10,7 +10,9 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
-import { Check, ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
+
+import { Finished } from '@/parts/kit/ui';
 
 import './evidence-pane.css';
 
@@ -93,12 +95,8 @@ const WORDS = {
   flagged: (count: number) => `${count} flagged`,
   allClear: 'All clear',
   send: 'Send review',
-  /** What the foot says once the review has gone. */
+  /** The row the card folds into once the review has gone. How many rules were flagged stands after it. */
   sent: 'Review sent',
-  sentBody: (flagged: number) =>
-    flagged === 0
-      ? 'Every rule passed.'
-      : `The supplier sees the ${flagged} flagged ${flagged === 1 ? 'rule' : 'rules'}.`,
   /** Beside the rule's name, once a person has changed the agent's verdict. */
   agentSaid: (verdict: string) => `Agent said ${verdict}`,
   page: (page: number, of: number) => `Page ${page} of ${of}`,
@@ -190,7 +188,7 @@ export function EvidencePane({
   const sheet = useRef<HTMLDivElement>(null);
   const pop = useRef<HTMLDivElement>(null);
   const side = useRef<HTMLDivElement>(null);
-  // Where the keyboard goes when what holds it folds away or is replaced: the done card, or the rule just opened.
+  // Where the keyboard goes when the rule that holds it folds away: the rule just opened.
   const refocus = useRef<string | null>(null);
   // Where the note about the rule in view stands on the sheet: just under the words it rests on.
   const [spot, setSpot] = useState<{ top: number; left: number; width: number; from: number } | null>(null);
@@ -247,13 +245,12 @@ export function EvidencePane({
 
   useEffect(() => {
     const want = refocus.current;
-    const target =
-      want && side.current?.querySelector<HTMLElement>(want === 'done' ? '.ev-done' : `[data-id="${want}"] .ev-row`);
+    const target = want && side.current?.querySelector<HTMLElement>(`[data-id="${want}"] .ev-row`);
     if (!target) return;
     refocus.current = null;
     const now = document.activeElement;
     if (!now || now === document.body || side.current?.contains(now)) target.focus({ preventScroll: true });
-  }, [sent, at]);
+  }, [at]);
 
   useEffect(() => {
     const node = sheet.current;
@@ -404,174 +401,171 @@ export function EvidencePane({
 
   return (
     <div ref={root} className="ev" data-still={still} data-sent={sent}>
-      <div className="ev-in">
-        <div ref={side} className="ev-side" onKeyDown={onKeyDown}>
-          <div className="ev-head">
-            <div className="ev-title">{title}</div>
-            <span className="ev-pill" role="status" data-clear={flagged.length === 0}>
-              <span key={status} className="ev-pill-words">
-                {status}
-              </span>
-            </span>
-          </div>
-          {subtitle && <div className="ev-sub">{subtitle}</div>}
-
-          <ul className="ev-list" aria-label={words.rules}>
-            {checks.map((check, index) => {
-              const verdict = verdictOf(check);
-              const isAt = at === check.id;
-              const bodyId = `${base}-${check.id}`;
-              return (
-                <li
-                  key={check.id}
-                  className="ev-item"
-                  data-id={check.id}
-                  data-at={isAt}
-                  style={{ '--ev-i': index } as CSSProperties}
-                >
-                  <button
-                    type="button"
-                    className="ev-row"
-                    aria-expanded={isAt}
-                    aria-controls={bodyId}
-                    onClick={() => select(isAt ? null : check.id)}
-                  >
-                    <Mark verdict={verdict} yours={check.id in changed} />
-                    <span className="ev-name">{check.name}</span>
-                    {check.source && <span className="ev-ref">{check.source}</span>}
-                  </button>
-                  {/* On a narrow card the document is gone, so the row opens on the clause, quoted. */}
-                  <div className="ev-row-body">
-                    <Fold open={isAt}>
-                      <div id={bodyId} className="ev-find ev-find-inline">
-                        {finding(check, quoteOf(check))}
-                      </div>
-                    </Fold>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-
-          {/* One key. Sent, the house done card takes its place: a check in a circle, a title, one line. */}
-          <div className="ev-foot">
-            {sent ? (
-              <div className="ev-done" role="status" tabIndex={-1}>
-                <span className="ev-done-icon" aria-hidden>
-                  <Check />
+      {/* Sent, the card is one row. A press opens the rules and the document as they went. */}
+      <Finished done={sent} words={words.sent} note={status.toLowerCase()} flush>
+        <div className="ev-in">
+          <div ref={side} className="ev-side" onKeyDown={onKeyDown}>
+            <div className="ev-head">
+              <div className="ev-title">{title}</div>
+              <span className="ev-pill" role="status" data-clear={flagged.length === 0}>
+                <span key={status} className="ev-pill-words">
+                  {status}
                 </span>
-                <p className="ev-done-title">{words.sent}</p>
-                <p className="ev-done-body">{words.sentBody(flagged.length)}</p>
-              </div>
-            ) : (
+              </span>
+            </div>
+            {subtitle && <div className="ev-sub">{subtitle}</div>}
+
+            <ul className="ev-list" aria-label={words.rules}>
+              {checks.map((check, index) => {
+                const verdict = verdictOf(check);
+                const isAt = at === check.id;
+                const bodyId = `${base}-${check.id}`;
+                return (
+                  <li
+                    key={check.id}
+                    className="ev-item"
+                    data-id={check.id}
+                    data-at={isAt}
+                    style={{ '--ev-i': index } as CSSProperties}
+                  >
+                    <button
+                      type="button"
+                      className="ev-row"
+                      aria-expanded={isAt}
+                      aria-controls={bodyId}
+                      onClick={() => select(isAt ? null : check.id)}
+                    >
+                      <Mark verdict={verdict} yours={check.id in changed} />
+                      <span className="ev-name">{check.name}</span>
+                      {check.source && <span className="ev-ref">{check.source}</span>}
+                    </button>
+                    {/* On a narrow card the document is gone, so the row opens on the clause, quoted. */}
+                    <div className="ev-row-body">
+                      <Fold open={isAt}>
+                        <div id={bodyId} className="ev-find ev-find-inline">
+                          {finding(check, quoteOf(check))}
+                        </div>
+                      </Fold>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+
+            <div className="ev-foot kit-finished-until">
               <button
                 type="button"
                 className="ev-key"
-                onClick={() => {
-                  if (side.current?.contains(document.activeElement)) refocus.current = 'done';
-                  onSend?.(Object.fromEntries(checks.map((check) => [check.id, verdictOf(check)])));
-                }}
+                onClick={() => onSend?.(Object.fromEntries(checks.map((check) => [check.id, verdictOf(check)])))}
               >
                 {words.send}
               </button>
+            </div>
+          </div>
+
+          <div className="ev-pane" data-nowhere={Boolean(current && page < 0)}>
+            <div ref={scroller} className="ev-doc">
+              <div ref={sheet} className="ev-sheet">
+                {pages.map((docPage, index) => (
+                  <article key={index} className="ev-page" aria-label={words.page(index + 1, pages.length)}>
+                    {docName && <header className="ev-page-head">{docName}</header>}
+                    {index === 0 && docTitle && <h3 className="ev-doc-title">{docTitle}</h3>}
+                    {index === 0 && docLede && <p className="ev-doc-lede">{docLede}</p>}
+                    {docPage.sections.map((section) => (
+                      <section
+                        key={section.id}
+                        className="ev-section"
+                        data-section={section.id}
+                        data-looked={current?.looked === section.id}
+                      >
+                        <h4 className="ev-section-head">{section.heading}</h4>
+                        {section.clauses.map((clause) => (
+                          <p key={clause.number} className="ev-clause">
+                            <span className="ev-num">{clause.number}</span>
+                            {pieces(clause.text).map((piece, index) => {
+                              if (!piece.check) return piece.text;
+                              const check = checks.find((item) => item.id === piece.check);
+                              const on = at === piece.check;
+                              return (
+                                <mark
+                                  key={index}
+                                  className="ev-hl"
+                                  data-check={piece.check}
+                                  data-on={on}
+                                  data-verdict={check ? verdictOf(check) : 'pass'}
+                                  // The list is the way in for the keyboard. A click on the words picks their rule.
+                                  onClick={() => check && select(check.id)}
+                                >
+                                  {piece.text}
+                                </mark>
+                              );
+                            })}
+                          </p>
+                        ))}
+                      </section>
+                    ))}
+                    <footer className="ev-page-foot">
+                      {index + 1} / {pages.length}
+                    </footer>
+                  </article>
+                ))}
+
+                {current && spot && (
+                  <div
+                    key={current.id}
+                    ref={pop}
+                    className="ev-find ev-pop"
+                    style={{ top: spot.top, left: spot.left, width: spot.width }}
+                  >
+                    {finding(current)}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* A rule that rests on nothing in the document: its note stands over the pages, which step back. */}
+            {current && page < 0 && (
+              <div key={current.id} className="ev-find ev-pop ev-pop-free">
+                {finding(current)}
+              </div>
             )}
-          </div>
-        </div>
 
-        <div className="ev-pane" data-nowhere={Boolean(current && page < 0)}>
-          <div ref={scroller} className="ev-doc">
-            <div ref={sheet} className="ev-sheet">
-              {pages.map((docPage, index) => (
-                <article key={index} className="ev-page" aria-label={words.page(index + 1, pages.length)}>
-                  {docName && <header className="ev-page-head">{docName}</header>}
-                  {index === 0 && docTitle && <h3 className="ev-doc-title">{docTitle}</h3>}
-                  {index === 0 && docLede && <p className="ev-doc-lede">{docLede}</p>}
-                  {docPage.sections.map((section) => (
-                    <section
-                      key={section.id}
-                      className="ev-section"
-                      data-section={section.id}
-                      data-looked={current?.looked === section.id}
-                    >
-                      <h4 className="ev-section-head">{section.heading}</h4>
-                      {section.clauses.map((clause) => (
-                        <p key={clause.number} className="ev-clause">
-                          <span className="ev-num">{clause.number}</span>
-                          {pieces(clause.text).map((piece, index) => {
-                            if (!piece.check) return piece.text;
-                            const check = checks.find((item) => item.id === piece.check);
-                            const on = at === piece.check;
-                            return (
-                              <mark
-                                key={index}
-                                className="ev-hl"
-                                data-check={piece.check}
-                                data-on={on}
-                                data-verdict={check ? verdictOf(check) : 'pass'}
-                                // The list is the way in for the keyboard. A click on the words picks their rule.
-                                onClick={() => check && select(check.id)}
-                              >
-                                {piece.text}
-                              </mark>
-                            );
-                          })}
-                        </p>
-                      ))}
-                    </section>
-                  ))}
-                  <footer className="ev-page-foot">
-                    {index + 1} / {pages.length}
-                  </footer>
-                </article>
-              ))}
-
-              {current && spot && (
-                <div
-                  key={current.id}
-                  ref={pop}
-                  className="ev-find ev-pop"
-                  style={{ top: spot.top, left: spot.left, width: spot.width }}
-                >
-                  {finding(current)}
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* A rule that rests on nothing in the document: its note stands over the pages, which step back. */}
-          {current && page < 0 && (
-            <div key={current.id} className="ev-find ev-pop ev-pop-free">
-              {finding(current)}
-            </div>
-          )}
-
-          <div className="ev-bar">
-            <button
-              type="button"
-              className="ev-step"
-              aria-label={words.previous}
-              data-tip={words.previous}
-              onClick={() => step(-1)}
-            >
-              <ChevronUp aria-hidden />
-            </button>
-            <span className="ev-where" aria-live="polite">
-              <span key={`${at}-${page}`}>
-                {!current ? words.page(1, pages.length) : page < 0 ? words.nowhere : words.page(page + 1, pages.length)}
+            <div className="ev-bar">
+              <button
+                type="button"
+                className="ev-step"
+                aria-label={words.previous}
+                data-tip={words.previous}
+                onClick={() => step(-1)}
+              >
+                <ChevronUp aria-hidden />
+              </button>
+              <span className="ev-where" aria-live="polite">
+                <span key={`${at}-${page}`}>
+                  {!current
+                    ? words.page(1, pages.length)
+                    : page < 0
+                      ? words.nowhere
+                      : words.page(page + 1, pages.length)}
+                </span>
               </span>
-            </span>
-            <button
-              type="button"
-              className="ev-step"
-              aria-label={words.next}
-              data-tip={words.next}
-              onClick={() => step(1)}
-            >
-              <ChevronDown aria-hidden />
-            </button>
+              <button
+                type="button"
+                className="ev-step"
+                aria-label={words.next}
+                data-tip={words.next}
+                onClick={() => step(1)}
+              >
+                <ChevronDown aria-hidden />
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      </Finished>
+
+      <span className="kit-sr" role="status">
+        {sent ? `${words.sent}, ${status.toLowerCase()}` : ''}
+      </span>
     </div>
   );
 }

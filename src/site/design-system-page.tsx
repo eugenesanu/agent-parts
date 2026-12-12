@@ -43,6 +43,7 @@ import {
 import {
   BusyDemo,
   DialogDemo,
+  FinishedDemo,
   LightDemo,
   PickedDemo,
   RevealDemo,
@@ -727,6 +728,16 @@ export function DesignSystemPage({ kit }: { kit: KitValues }) {
       >
         <Stage className="justify-center">
           <LightDemo />
+        </Stage>
+      </Piece>
+
+      <Piece
+        title="Finished card"
+        use="For a card whose work is over: sent, saved, applied. It folds into one row that says what was done, with the light behind it, and its keys go. A press on the row opens what the card held. A key that takes it back, Undo or Change, stands at the row’s end. The keyboard goes to the row, and back to the key that was pressed when it is taken back."
+        name="<Finished done words note action>"
+      >
+        <Stage className="justify-center">
+          <FinishedDemo />
         </Stage>
       </Piece>
 

@@ -17,10 +17,6 @@ export const DIMMED_ON_PURPOSE = [
     why: 'Evidence pane: the rule rests on nothing in the document, so its pages step back',
   },
   {
-    selector: '.ev[data-sent="true"] .ev-list, .ev[data-sent="true"] .ev-doc',
-    why: 'Evidence pane: once sent, the review stays only as a record',
-  },
-  {
     selector: '.ah-side:not([data-holds="true"])',
     why: 'Agent handoff: the side that does not hold the work',
   },

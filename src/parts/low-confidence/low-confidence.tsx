@@ -3,6 +3,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { Check, Pencil, X } from 'lucide-react';
 
+import { Finished } from '@/parts/kit/ui';
+
 import './low-confidence.css';
 
 export interface Field {
@@ -39,7 +41,8 @@ export interface LowConfidenceProps {
 const WORDS = {
   left: (count: number) => `${count} to check`,
   clear: 'All checked',
-  saved: 'Saved',
+  /** The row the card folds into once saved. */
+  saved: (title: string) => `${title} saved`,
   save: 'Save',
   type: 'Type it',
   confirm: 'Use this',
@@ -125,9 +128,6 @@ export function LowConfidence({
   const root = useRef<HTMLDivElement>(null);
   // Where the keyboard goes after a change: the same row, on whatever took the pressed button's place.
   const refocus = useRef<{ id: string; on: 'value' | 'key' | 'input' } | null>(null);
-  // Save folds away once it has done its work, so the keyboard goes to the line that says so.
-  const savedFocus = useRef(false);
-  const pill = useRef<HTMLSpanElement>(null);
   // A settled value stays drawn while it fades, after its field is opened again.
   const last = useRef<Record<string, string>>({});
   const nagTimer = useRef<number | undefined>(undefined);
@@ -149,14 +149,6 @@ export function LowConfidence({
     target?.focus({ preventScroll: true });
     if (want.on === 'input' && target instanceof HTMLInputElement) target.select();
   });
-
-  useEffect(() => {
-    const want = savedFocus.current;
-    savedFocus.current = false;
-    const at = document.activeElement;
-    if (want && saved && (!at || at === document.body || root.current?.contains(at)))
-      pill.current?.focus({ preventScroll: true });
-  }, [saved]);
 
   const answer = (id: string, value: string | null, focus: 'value' | 'key') => {
     if (value !== null) last.current[id] = value;
@@ -206,138 +198,144 @@ export function LowConfidence({
       nagTimer.current = window.setTimeout(() => setNagging(false), 700);
       return;
     }
-    savedFocus.current = Boolean(root.current?.contains(document.activeElement));
     onSave?.(Object.fromEntries(fields.map((field) => [field.id, settled[field.id] ?? field.value])));
   };
 
   return (
     <div ref={root} className="lc" data-still={still}>
-      <div className="lc-head">
-        <div className="lc-title">{title}</div>
-        <span ref={pill} className="lc-pill" data-tone={clear ? 'done' : 'wait'} role="status" tabIndex={-1}>
-          <Swap value={saved ? words.saved : clear ? words.clear : words.left(left)} />
-        </span>
-      </div>
-      {source && <div className="lc-source">{source}</div>}
-
-      <div className="lc-rows">
-        {fields.map((field) => {
-          const doubt = field.doubt;
-          const mine = settled[field.id];
-          const open = Boolean(doubt) && mine === undefined;
-          const typing = open && editing === field.id;
-          const mode = typing ? 'edit' : open ? 'keys' : 'value';
-          return (
-            <div
-              key={field.id}
-              className="lc-row"
-              data-id={field.id}
-              data-doubt={doubt ? (open ? 'open' : 'settled') : 'none'}
-              data-nag={open && nagging}
-            >
-              <div className="lc-label">{field.label}</div>
-              <div className="lc-main">
-                {doubt ? (
-                  <div className="lc-cell" data-mode={mode}>
-                    {/* Settled: the value, with a check. Until it is saved, a click opens the choices again, so a slip is not final. */}
-                    <button
-                      type="button"
-                      className="lc-value lc-value-btn"
-                      inert={mode !== 'value'}
-                      disabled={saved}
-                      aria-label={
-                        saved ? `${field.label}: ${mine ?? ''}` : `${field.label}: ${mine ?? ''}. ${words.change}`
-                      }
-                      onClick={() => answer(field.id, null, 'key')}
-                    >
-                      <span className="lc-value-text">{mine ?? last.current[field.id] ?? field.value}</span>
-                      <svg className="lc-check" viewBox="0 0 12 12" aria-hidden>
-                        <path d="M2.5 6.4l2.3 2.3 4.7-5" pathLength={1} />
-                      </svg>
-                    </button>
-
-                    {/* Open: both readings as keys of the same weight, and a way to type a third.
-                        Only the part where the two differ is lit, so the eye does not have to compare them. */}
-                    <div className="lc-keys" inert={mode !== 'keys'}>
-                      {[field.value, doubt.other].map((option, index) => {
-                        if (!option) return null;
-                        const { before, part, after } = doubtIn(option, index === 0 ? doubt.other : field.value);
-                        return (
-                          <button
-                            key={option}
-                            type="button"
-                            className="lc-key"
-                            onClick={() => answer(field.id, option, 'value')}
-                          >
-                            {before}
-                            <mark className="lc-part">{part}</mark>
-                            {after}
-                          </button>
-                        );
-                      })}
-                      <button
-                        type="button"
-                        className="lc-key lc-key-icon"
-                        aria-label={`${words.type}: ${field.label}`}
-                        data-tip={words.type}
-                        onClick={() => startEdit(field)}
-                      >
-                        <Pencil />
-                      </button>
-                    </div>
-
-                    <form className="lc-edit" inert={mode !== 'edit'} onSubmit={(event) => submitEdit(event, field.id)}>
-                      <input
-                        className="lc-input"
-                        value={typing ? draft : ''}
-                        aria-label={field.label}
-                        onChange={(event) => setDraft(event.target.value)}
-                        onKeyDown={(event) => onEditKey(event, field.id)}
-                      />
-                      <button type="submit" className="lc-mini" aria-label={words.confirm} data-tip={words.confirm}>
-                        <Check />
-                      </button>
-                      <button
-                        type="button"
-                        className="lc-mini"
-                        aria-label={words.cancel}
-                        data-tip={words.cancel}
-                        onClick={() => stopEdit(field.id)}
-                      >
-                        <X />
-                      </button>
-                    </form>
-                  </div>
-                ) : (
-                  <div className="lc-cell">
-                    <div className="lc-value">
-                      <span className="lc-value-text">{field.value}</span>
-                    </div>
-                  </div>
-                )}
-
-                {doubt && (
-                  <div className="lc-fold" data-open={open}>
-                    <div className="lc-fold-in">
-                      <div className="lc-why">{doubt.why}</div>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      <div className="lc-fold" data-open={!saved}>
-        <div className="lc-fold-in" inert={saved}>
-          <div className="lc-foot">
-            <button type="button" className="lc-save" data-ready={clear} onClick={save}>
-              {words.save}
-            </button>
-          </div>
+      {/* Saved, the card is one row. A press opens the fields as they were saved. */}
+      <Finished done={saved} words={words.saved(title)}>
+        <div className="lc-head">
+          <div className="lc-title">{title}</div>
+          <span className="lc-pill" data-tone={clear ? 'done' : 'wait'} role="status">
+            <Swap value={clear ? words.clear : words.left(left)} />
+          </span>
         </div>
-      </div>
+        {source && <div className="lc-source">{source}</div>}
+
+        <div className="lc-rows">
+          {fields.map((field) => {
+            const doubt = field.doubt;
+            const mine = settled[field.id];
+            const open = Boolean(doubt) && mine === undefined;
+            const typing = open && editing === field.id;
+            const mode = typing ? 'edit' : open ? 'keys' : 'value';
+            return (
+              <div
+                key={field.id}
+                className="lc-row"
+                data-id={field.id}
+                data-doubt={doubt ? (open ? 'open' : 'settled') : 'none'}
+                data-nag={open && nagging}
+              >
+                <div className="lc-label">{field.label}</div>
+                <div className="lc-main">
+                  {doubt ? (
+                    <div className="lc-cell" data-mode={mode}>
+                      {/* Settled: the value, with a check. Until it is saved, a click opens the choices again, so a slip is not final. */}
+                      <button
+                        type="button"
+                        className="lc-value lc-value-btn"
+                        inert={mode !== 'value'}
+                        disabled={saved}
+                        aria-label={
+                          saved ? `${field.label}: ${mine ?? ''}` : `${field.label}: ${mine ?? ''}. ${words.change}`
+                        }
+                        onClick={() => answer(field.id, null, 'key')}
+                      >
+                        <span className="lc-value-text">{mine ?? last.current[field.id] ?? field.value}</span>
+                        <svg className="lc-check" viewBox="0 0 12 12" aria-hidden>
+                          <path d="M2.5 6.4l2.3 2.3 4.7-5" pathLength={1} />
+                        </svg>
+                      </button>
+
+                      {/* Open: both readings as keys of the same weight, and a way to type a third.
+                        Only the part where the two differ is lit, so the eye does not have to compare them. */}
+                      <div className="lc-keys" inert={mode !== 'keys'}>
+                        {[field.value, doubt.other].map((option, index) => {
+                          if (!option) return null;
+                          const { before, part, after } = doubtIn(option, index === 0 ? doubt.other : field.value);
+                          return (
+                            <button
+                              key={option}
+                              type="button"
+                              className="lc-key"
+                              onClick={() => answer(field.id, option, 'value')}
+                            >
+                              {before}
+                              <mark className="lc-part">{part}</mark>
+                              {after}
+                            </button>
+                          );
+                        })}
+                        <button
+                          type="button"
+                          className="lc-key lc-key-icon"
+                          aria-label={`${words.type}: ${field.label}`}
+                          data-tip={words.type}
+                          onClick={() => startEdit(field)}
+                        >
+                          <Pencil />
+                        </button>
+                      </div>
+
+                      <form
+                        className="lc-edit"
+                        inert={mode !== 'edit'}
+                        onSubmit={(event) => submitEdit(event, field.id)}
+                      >
+                        <input
+                          className="lc-input"
+                          value={typing ? draft : ''}
+                          aria-label={field.label}
+                          onChange={(event) => setDraft(event.target.value)}
+                          onKeyDown={(event) => onEditKey(event, field.id)}
+                        />
+                        <button type="submit" className="lc-mini" aria-label={words.confirm} data-tip={words.confirm}>
+                          <Check />
+                        </button>
+                        <button
+                          type="button"
+                          className="lc-mini"
+                          aria-label={words.cancel}
+                          data-tip={words.cancel}
+                          onClick={() => stopEdit(field.id)}
+                        >
+                          <X />
+                        </button>
+                      </form>
+                    </div>
+                  ) : (
+                    <div className="lc-cell">
+                      <div className="lc-value">
+                        <span className="lc-value-text">{field.value}</span>
+                      </div>
+                    </div>
+                  )}
+
+                  {doubt && (
+                    <div className="lc-fold" data-open={open}>
+                      <div className="lc-fold-in">
+                        <div className="lc-why">{doubt.why}</div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="lc-foot kit-finished-until">
+          <button type="button" className="lc-save" data-ready={clear} onClick={save}>
+            {words.save}
+          </button>
+        </div>
+      </Finished>
+
+      <span className="kit-sr" role="status">
+        {saved ? words.saved(title) : ''}
+      </span>
     </div>
   );
 }

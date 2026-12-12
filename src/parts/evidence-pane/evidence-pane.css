@@ -3,7 +3,6 @@
   --ev-text: var(--kit-text);
   --ev-soft: var(--kit-soft);
   --ev-faint: var(--kit-faint);
-  --ev-green: var(--kit-green);
   /* The only two colours in the part: a fail and a question. */
   --ev-red: var(--kit-red);
   --ev-amber: var(--kit-amber);
@@ -21,6 +20,8 @@
 
   /* What is inside lays itself out by the width of the card, not of the screen. */
   container-type: inline-size;
+  position: relative;
+  isolation: isolate;
   width: 100%;
   max-width: 820px;
   border-radius: var(--kit-radius-card);
@@ -218,7 +219,7 @@
   padding-top: 12px;
   animation: ev-in var(--kit-arrive) var(--ev-out) 300ms backwards;
 }
-/* A lit white key. Sent, the done card takes its place. */
+/* A lit white key. */
 .ev-key {
   display: inline-flex;
   flex: 1 1 0;
@@ -256,60 +257,6 @@
   outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
-/* Sent: one quiet row in the key's place, a small check in a circle beside a title and one line under it. */
-.ev-done {
-  display: grid;
-  flex: 1 1 0;
-  grid-template-columns: 32px minmax(0, 1fr);
-  column-gap: 12px;
-  align-items: start;
-  padding: 2px 0;
-  outline: none;
-}
-.ev-done-icon {
-  display: inline-flex;
-  grid-row: span 2;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  margin-top: 2px;
-  border-radius: 50%;
-  background-image: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--ev-green) 22%, transparent),
-    color-mix(in srgb, var(--ev-green) 7%, transparent)
-  );
-  color: var(--ev-green);
-  animation: ev-blur-reveal var(--kit-arrive) var(--kit-select) backwards;
-}
-.ev-done-icon svg {
-  width: 16px;
-  height: 16px;
-}
-.ev-done-title,
-.ev-done-body {
-  margin: 0;
-  animation: ev-in var(--kit-change) var(--ev-drawer) 60ms backwards;
-}
-.ev-done-title {
-  font-size: var(--kit-type-row);
-  font-weight: 600;
-  line-height: var(--kit-line-row);
-}
-.ev-done-body {
-  margin-top: 1px;
-  text-wrap: pretty;
-  color: var(--ev-soft);
-  font-size: var(--kit-type-detail);
-  line-height: var(--kit-line-detail);
-}
-.ev[data-sent='true'] .ev-list,
-.ev[data-sent='true'] .ev-doc {
-  opacity: 0.6;
-  transition: opacity var(--kit-arrive) ease;
-}
-
 /* The document ---------------------------------------------------------------- */
 
 .ev-pane {
@@ -849,13 +796,6 @@
   from {
     opacity: 0;
     transform: translateY(6px);
-  }
-}
-@keyframes ev-blur-reveal {
-  from {
-    opacity: 0;
-    filter: blur(8px);
-    transform: translateY(6px) scale(0.94);
   }
 }
 @keyframes ev-pop-in {

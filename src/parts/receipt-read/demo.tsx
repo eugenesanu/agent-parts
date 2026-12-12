@@ -399,6 +399,7 @@ export function ReceiptReadDemo({
       onLitChange={(lit) => put({ ...now.current, lit })}
       dragging={frame.dragging || undefined}
       sent={frame.sent}
+      sentNote={frame.fields.find((field) => field.id === 'total')?.value}
       onSend={() => put({ ...now.current, sent: true })}
       still={Boolean(state) && frozen}
     >

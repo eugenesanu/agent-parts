@@ -14,6 +14,8 @@
 
   /* The card lays itself out by its own width, not by the screen. */
   container-type: inline-size;
+  position: relative;
+  isolation: isolate;
   width: 100%;
   max-width: 420px;
   padding: 20px;
@@ -52,7 +54,6 @@
   line-height: 24px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  outline: none;
   transition:
     background-color var(--kit-change) ease,
     color var(--kit-change) ease;
@@ -466,8 +467,7 @@
 
 /* Save is a quiet key while something waits, and a lit one once nothing does. */
 .lc-foot {
-  padding: 16px 0 6px;
-  margin-bottom: -6px;
+  padding-top: 16px;
 }
 .lc-save {
   width: 100%;

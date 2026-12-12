@@ -19,6 +19,7 @@
   --cd-drawer: var(--kit-drawer);
 
   position: relative;
+  isolation: isolate;
   width: 100%;
   max-width: 440px;
   padding: 20px;
@@ -446,35 +447,6 @@
   stroke-linejoin: round;
   stroke-dasharray: 14;
   animation: cd-draw var(--kit-change) var(--cd-out) 120ms both;
-}
-
-/* Written: the keys give way to one line that says so, with Undo at its end. */
-.cd-line {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 28px;
-  padding-top: 14px;
-}
-.cd-said {
-  display: flex;
-  flex: 1;
-  align-items: baseline;
-  gap: 8px;
-  min-width: 0;
-  outline: none;
-}
-.cd-said-words {
-  flex-shrink: 0;
-  font-weight: 500;
-}
-.cd-said-note {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--cd-soft);
-  font-size: var(--kit-type-detail);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /* Not written: a file moved underneath the change. One red line says which, and that nothing was touched. */

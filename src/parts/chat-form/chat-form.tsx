@@ -3,7 +3,7 @@
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { Minus, Plus } from 'lucide-react';
 
-import { Button, Chip, IconButton, ToolRow } from '@/parts/kit/ui';
+import { Button, Chip, Finished, IconButton, ToolRow } from '@/parts/kit/ui';
 
 import './chat-form.css';
 
@@ -77,8 +77,8 @@ export interface ChatFormProps {
 const WORDS = {
   send: 'Send details',
   change: 'Change',
-  /** The line under the title once sent. */
-  sent: 'Sent. I’ll look with these.',
+  /** The row the card folds into once sent. */
+  sent: 'Details sent',
   optional: '(optional)',
   none: 'None',
   needed: (label: string) => `${label} is needed.`,
@@ -135,14 +135,6 @@ function Digits({ value }: { value: number }) {
         );
       })}
     </span>
-  );
-}
-
-function Tick() {
-  return (
-    <svg className="fc-tick" viewBox="0 0 16 16" aria-hidden>
-      <path d="M3.5 8.4l2.9 2.9 6.1-6.6" />
-    </svg>
   );
 }
 
@@ -387,7 +379,6 @@ export function ChatForm({
     onMissingChange?.(id);
   };
   const root = useRef<HTMLDivElement>(null);
-  const reopen = useRef<HTMLButtonElement>(null);
   const targets = useRef<Record<string, HTMLElement | null>>({});
 
   const change: Change = (field, value) => {
@@ -422,88 +413,80 @@ export function ChatForm({
     setHeard({ state, missing, line });
   }
 
-  // The form folds away once sent: a keyboard in it lands on Change, the next thing to do. Opened again, it lands on
-  // the first field. Focus that is elsewhere on the page stays where it is.
+  // Opened again, the form takes a keyboard in the card to its first field. Focus elsewhere on the page stays there.
   const before = useRef(state);
   const first = fields[0]?.id;
   useLayoutEffect(() => {
     if (before.current === state) return;
     before.current = state;
-    if (!root.current?.contains(document.activeElement)) return;
-    if (state === 'sent') reopen.current?.focus({ preventScroll: true });
-    else if (first) targets.current[first]?.focus({ preventScroll: true });
-  }, [state, first]);
+    if (sent || !root.current?.contains(document.activeElement)) return;
+    if (first) targets.current[first]?.focus({ preventScroll: true });
+  }, [state, sent, first]);
 
   return (
     <div ref={root} className="kit-card fc" data-state={state} data-still={still}>
-      <div className="fc-head">
+      {/* Sent, the card is one row with Change. A press opens the answers. */}
+      <Finished
+        done={sent}
+        words={words.sent}
+        action={
+          <Button size="small" onClick={onReopen}>
+            {words.change}
+          </Button>
+        }
+      >
         <div className="fc-title">{title}</div>
-        {sent ? (
-          <div key="sent" className="fc-detail fc-swap" data-sent="true">
-            <Tick />
-            {words.sent}
-          </div>
-        ) : (
-          detail && (
-            <div key="asking" className="fc-detail fc-swap">
-              {detail}
-            </div>
-          )
-        )}
-        {/* Its room is kept while the form is open, so the title never moves when it comes. */}
-        <Button ref={reopen} size="small" className="fc-reopen" data-shown={sent} inert={!sent} onClick={onReopen}>
-          {words.change}
-        </Button>
-      </div>
+        {detail && <div className="fc-detail kit-finished-until">{detail}</div>}
 
-      {/* The form, and the answers once sent: one folds away as the other opens, at the same pace, so the card's height
+        {/* The form, and the answers once sent: one folds away as the other opens, at the same pace, so the card's height
           only ever moves one way. */}
-      <div className="fc-fold fc-swapper" data-open={!sent} inert={sent}>
-        <div className="fc-fold-in">
-          <form
-            className="fc-form"
-            noValidate
-            onSubmit={(event) => {
-              event.preventDefault();
-              send();
-            }}
-          >
-            <div className="fc-fields">
-              {fields.map((field, index) => (
-                <Field
-                  key={field.id}
-                  field={field}
-                  index={index}
-                  flagged={missing === field.id}
-                  words={words}
-                  change={change}
-                  target={(node) => {
-                    targets.current[field.id] = node;
-                  }}
-                />
-              ))}
-            </div>
-            <div className="fc-actions" style={{ '--fc-i': fields.length } as CSSProperties}>
-              <Button type="submit" variant="primary" className="fc-send">
-                {words.send}
-              </Button>
-            </div>
-          </form>
-        </div>
-      </div>
-
-      <div className="fc-fold fc-swapper" data-open={sent} inert={!sent}>
-        <div className="fc-fold-in">
-          <dl className="fc-answers">
-            {fields.map((field) => (
-              <div key={field.id} className="fc-answer">
-                <dt>{field.label}</dt>
-                <dd>{answerOf(field, words)}</dd>
+        <div className="fc-fold fc-swapper" data-open={!sent} inert={sent}>
+          <div className="fc-fold-in">
+            <form
+              className="fc-form"
+              noValidate
+              onSubmit={(event) => {
+                event.preventDefault();
+                send();
+              }}
+            >
+              <div className="fc-fields">
+                {fields.map((field, index) => (
+                  <Field
+                    key={field.id}
+                    field={field}
+                    index={index}
+                    flagged={missing === field.id}
+                    words={words}
+                    change={change}
+                    target={(node) => {
+                      targets.current[field.id] = node;
+                    }}
+                  />
+                ))}
               </div>
-            ))}
-          </dl>
+              <div className="fc-actions" style={{ '--fc-i': fields.length } as CSSProperties}>
+                <Button type="submit" variant="primary" className="fc-send">
+                  {words.send}
+                </Button>
+              </div>
+            </form>
+          </div>
         </div>
-      </div>
+
+        <div className="fc-fold fc-swapper" data-open={sent} inert={!sent}>
+          <div className="fc-fold-in">
+            <dl className="fc-answers">
+              {fields.map((field) => (
+                <div key={field.id} className="fc-answer">
+                  <dt>{field.label}</dt>
+                  <dd>{answerOf(field, words)}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
+      </Finished>
 
       <span className="fc-sr" role="status">
         {heard.line}

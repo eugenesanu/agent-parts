@@ -13,7 +13,6 @@
   --fm-faint: var(--kit-faint);
   /* The one accent: a value to check before it is used. */
   --fm-amber: var(--kit-amber);
-  --fm-green: var(--kit-green);
   --fm-mono: var(--kit-mono);
   /* What arrives or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
   --fm-out: var(--kit-quint);
@@ -22,6 +21,8 @@
 
   /* What is inside lays itself out by the width of the card, not of the screen. */
   container-type: inline-size;
+  position: relative;
+  isolation: isolate;
   width: 100%;
   max-width: 820px;
   border-radius: var(--kit-radius-card);
@@ -734,19 +735,10 @@
   color: var(--fm-faint);
   font-size: var(--kit-type-detail);
   line-height: var(--kit-line-detail);
-  outline: none;
 }
-.fm-hint .fm-done {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--fm-text);
-  font-weight: 500;
-}
-.fm-done svg {
-  width: 16px;
-  height: 16px;
-  color: var(--fm-green);
+/* Sent, the line and the key are gone: the card keeps its 20px under the form. */
+.fm[data-sent='true'] .fm-body {
+  padding-bottom: 20px;
 }
 /* A lit white key. */
 .fm-key {

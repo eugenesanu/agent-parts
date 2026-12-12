@@ -251,6 +251,7 @@ export function ReadBackDemo({
         talking={frame.talking}
         level={personLevel}
         agentLevel={agentLevel}
+        done="Sent €2,400.00 to Halden Freight"
         when={WHEN}
         onReplay={replay}
         onConfirm={() => decide('sent')}

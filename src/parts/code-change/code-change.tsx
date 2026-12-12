@@ -3,6 +3,8 @@
 import { ChevronDown, Copy, Undo2 } from 'lucide-react';
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent } from 'react';
 
+import { Finished } from '@/parts/kit/ui';
+
 import './code-change.css';
 
 /** One line of a file's diff, as the app reads it. */
@@ -53,8 +55,9 @@ const WORDS = {
   copied: 'Copied',
   apply: (count: number) => `Apply ${count} ${count === 1 ? 'file' : 'files'}`,
   applying: 'Applying…',
+  /** The row the card folds into once written: what happened, and softer, to how much. */
   applied: 'Applied',
-  appliedTo: (names: string[]) => names.join(', '),
+  appliedTo: (names: string[]) => `${names.length} ${names.length === 1 ? 'file' : 'files'}`,
   undo: 'Undo',
   changed: (name: string) => `${name} changed since this was written.`,
   nothingApplied: 'Nothing was applied.',
@@ -88,7 +91,8 @@ type Words = typeof WORDS;
 
 /**
  * A code change the agent proposes: the diff of each file to read, in grey, and one key that writes them all and says
- * how many files it touches. Nothing is written before it is pressed.
+ * how many files it touches. Nothing is written before it is pressed. Written, the card folds into one row with Undo,
+ * and a press opens the diff.
  */
 export function CodeChange({
   title,
@@ -125,7 +129,6 @@ export function CodeChange({
   const root = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const applyKey = useRef<HTMLButtonElement>(null);
-  const said = useRef<HTMLDivElement>(null);
   const showKey = useRef<HTMLButtonElement>(null);
   const held = useRef<Element | null>(null);
   const from = useRef<number | null>(null);
@@ -159,8 +162,8 @@ export function CodeChange({
     if (event.target.isConnected && event.target.closest('[inert]') === null) held.current = null;
   };
 
-  // A control that leaves takes focus to the next thing on the card, never to the page: Apply to the line that says
-  // it was applied, or to the key that shows the new file; Undo back to Apply.
+  // A control that leaves takes focus to the next thing on the card, never to the page: Apply to the key that shows the
+  // new file, and that key back to Apply. Written and undone, the row the card folds into sees to it.
   useLayoutEffect(() => {
     const card = root.current;
     const was = held.current;
@@ -168,7 +171,7 @@ export function CodeChange({
     if (was.isConnected && was.closest('[inert]') === null) return;
     const active = document.activeElement;
     if (active && active !== document.body && !card.contains(active)) return;
-    const target = state === 'applied' ? said.current : state === 'conflict' ? showKey.current : applyKey.current;
+    const target = state === 'conflict' ? showKey.current : applyKey.current;
     target?.focus({ preventScroll: true });
   }, [state, still]);
 
@@ -202,126 +205,121 @@ export function CodeChange({
 
   return (
     <div ref={root} className="cd" data-state={state} data-still={still} onFocus={onFocus} onBlur={onBlur}>
-      <div className="cd-head cd-fill" style={fill(0)}>
-        <div className="cd-title">{title}</div>
-        {detail && <div className="cd-detail">{detail}</div>}
-      </div>
+      <Finished
+        done={state === 'applied'}
+        words={words.applied}
+        note={words.appliedTo(names)}
+        action={
+          <button type="button" className="cd-key" data-size="small" onClick={onUndo}>
+            <Undo2 aria-hidden />
+            {words.undo}
+          </button>
+        }
+      >
+        <div className="cd-head cd-fill" style={fill(0)}>
+          <div className="cd-title">{title}</div>
+          {detail && <div className="cd-detail">{detail}</div>}
+        </div>
 
-      <div className="cd-pane cd-fill" style={fill(1)}>
-        <Tabs files={files} at={at} words={words} onPick={pick} still={still} />
-        <div ref={box} className="cd-view">
-          <div className="cd-view-in">
-            <div
-              key={at}
-              className="cd-diff"
-              role="group"
-              aria-label={file.name}
-              style={{ '--cd-digits': digitsOf(files) } as CSSProperties}
-            >
-              {file.lines.map((line, index) => {
-                if (line.kind !== 'unchanged') return <Line key={index} line={line} words={words} />;
-                const key = `${at}:${index}`;
-                const open = isOpen(key);
-                return (
-                  <div key={index}>
-                    <button
-                      type="button"
-                      className="cd-more"
-                      aria-expanded={open}
-                      aria-controls={`${id}-${key}`}
-                      onClick={() => toggle(key)}
-                    >
-                      <ChevronDown aria-hidden />
-                      {words.unchanged(line.lines.length, open)}
-                    </button>
-                    <div id={`${id}-${key}`} className="cd-lines" data-open={open} inert={!open}>
-                      <div className="cd-lines-in">
-                        {line.lines.map((text, step) => (
-                          <Line key={step} line={{ kind: 'kept', at: line.from + step, text }} words={words} />
-                        ))}
+        <div className="cd-pane cd-fill" style={fill(1)}>
+          <Tabs files={files} at={at} words={words} onPick={pick} still={still} />
+          <div ref={box} className="cd-view">
+            <div className="cd-view-in">
+              <div
+                key={at}
+                className="cd-diff"
+                role="group"
+                aria-label={file.name}
+                style={{ '--cd-digits': digitsOf(files) } as CSSProperties}
+              >
+                {file.lines.map((line, index) => {
+                  if (line.kind !== 'unchanged') return <Line key={index} line={line} words={words} />;
+                  const key = `${at}:${index}`;
+                  const open = isOpen(key);
+                  return (
+                    <div key={index}>
+                      <button
+                        type="button"
+                        className="cd-more"
+                        aria-expanded={open}
+                        aria-controls={`${id}-${key}`}
+                        onClick={() => toggle(key)}
+                      >
+                        <ChevronDown aria-hidden />
+                        {words.unchanged(line.lines.length, open)}
+                      </button>
+                      <div id={`${id}-${key}`} className="cd-lines" data-open={open} inert={!open}>
+                        <div className="cd-lines-in">
+                          {line.lines.map((text, step) => (
+                            <Line key={step} line={{ kind: 'kept', at: line.from + step, text }} words={words} />
+                          ))}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="cd-fill" style={fill(2)}>
-        <div className="cd-fold" data-open={keys} inert={!keys}>
-          <div className="cd-fold-in">
-            <div className="cd-keys">
-              {/* Copy says it happened by turning its mark into a check for a moment. It never greys. */}
-              <button type="button" className="cd-key" onClick={onCopy}>
-                <span key={copied ? 'done' : 'rest'} className="cd-swap">
-                  {copied ? <Tick /> : <Copy aria-hidden />}
-                  {copied ? words.copied : words.copy}
-                </span>
-              </button>
-              {/* Apply names how many files it writes, and says so while it writes them. It is never greyed. */}
-              <button
-                ref={applyKey}
-                type="button"
-                className="cd-key"
-                data-main="true"
-                aria-busy={busy || undefined}
-                onClick={apply}
-              >
-                <span key={busy ? 'busy' : 'rest'} className="cd-swap">
-                  {busy ? words.applying : words.apply(files.length)}
-                </span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Written: one line says so and names the files, with Undo. */}
-        <div className="cd-fold" data-open={state === 'applied'} inert={state !== 'applied'}>
-          <div className="cd-fold-in">
-            <div className="cd-line">
-              <Tick key={state === 'applied' ? 'on' : 'off'} />
-              <div ref={said} className="cd-said" tabIndex={-1}>
-                <span className="cd-said-words">{words.applied}</span>
-                <span className="cd-said-note">{words.appliedTo(names)}</span>
+                  );
+                })}
               </div>
-              <button type="button" className="cd-key" data-size="small" onClick={onUndo}>
-                <Undo2 aria-hidden />
-                {words.undo}
-              </button>
             </div>
           </div>
         </div>
 
-        {/* Refused: a file moved underneath the change. Nothing was written, and one key shows the file as it is now. */}
-        <div className="cd-fold" data-open={state === 'conflict'} inert={state !== 'conflict'}>
-          <div className="cd-fold-in">
-            <p className="cd-note">
-              <svg className="cd-fail" viewBox="0 0 18 18" aria-hidden>
-                <circle className="cd-fail-disc" cx="9" cy="9" r="8" />
-                <path className="cd-fail-ink" d="M9 4.9v4.7" />
-                <path className="cd-fail-ink" d="M8.7 12.4a.3.3 0 1 0 .6 0a.3.3 0 1 0 -.6 0" />
-              </svg>
-              <span>
-                <span className="cd-note-strong">{words.changed(changed)}</span>{' '}
-                <span className="cd-note-after">{words.nothingApplied}</span>
-              </span>
-            </p>
-            <div className="cd-keys" data-one="true">
-              <button
-                ref={showKey}
-                type="button"
-                className="cd-key"
-                data-main="true"
-                onClick={() => onShowFile?.(changed)}
-              >
-                {words.showFile}
-              </button>
+        <div className="cd-fill" style={fill(2)}>
+          <div className="cd-fold" data-open={keys} inert={!keys}>
+            <div className="cd-fold-in">
+              <div className="cd-keys">
+                {/* Copy says it happened by turning its mark into a check for a moment. It never greys. */}
+                <button type="button" className="cd-key" onClick={onCopy}>
+                  <span key={copied ? 'done' : 'rest'} className="cd-swap">
+                    {copied ? <Tick /> : <Copy aria-hidden />}
+                    {copied ? words.copied : words.copy}
+                  </span>
+                </button>
+                {/* Apply names how many files it writes, and says so while it writes them. It is never greyed. */}
+                <button
+                  ref={applyKey}
+                  type="button"
+                  className="cd-key"
+                  data-main="true"
+                  aria-busy={busy || undefined}
+                  onClick={apply}
+                >
+                  <span key={busy ? 'busy' : 'rest'} className="cd-swap">
+                    {busy ? words.applying : words.apply(files.length)}
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Refused: a file moved underneath the change. Nothing was written, and one key shows the file as it is now. */}
+          <div className="cd-fold" data-open={state === 'conflict'} inert={state !== 'conflict'}>
+            <div className="cd-fold-in">
+              <p className="cd-note">
+                <svg className="cd-fail" viewBox="0 0 18 18" aria-hidden>
+                  <circle className="cd-fail-disc" cx="9" cy="9" r="8" />
+                  <path className="cd-fail-ink" d="M9 4.9v4.7" />
+                  <path className="cd-fail-ink" d="M8.7 12.4a.3.3 0 1 0 .6 0a.3.3 0 1 0 -.6 0" />
+                </svg>
+                <span>
+                  <span className="cd-note-strong">{words.changed(changed)}</span>{' '}
+                  <span className="cd-note-after">{words.nothingApplied}</span>
+                </span>
+              </p>
+              <div className="cd-keys" data-one="true">
+                <button
+                  ref={showKey}
+                  type="button"
+                  className="cd-key"
+                  data-main="true"
+                  onClick={() => onShowFile?.(changed)}
+                >
+                  {words.showFile}
+                </button>
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      </Finished>
 
       <span className="cd-sr" role="status">
         {heard.line}

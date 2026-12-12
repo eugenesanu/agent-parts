@@ -12,6 +12,14 @@ interface Source {
 const MOTION =
   'Motion: text, rows and pills fade in with a 6px slide. No scale, no blur, no glow. Honour prefers-reduced-motion.';
 
+/** How a card ends: folded into one row that says what was done. The same words in every prompt whose card does it. */
+const foldsInto = (row: string, opens: string, end = '') =>
+  `the whole card folds into one row, 68px tall with its padding: a green check (#6ee7a0) that draws itself in 320ms, ${row}, and a faint chevron${end ? ` with ${end} after it` : ' at the right end'}. What was in the card fades in 140ms while its room closes in 320ms on cubic-bezier(0.32, 0.72, 0, 1), and the keys go with it. The row is one key, 44px tall: a press opens ${opens} under a hairline (440ms, 320ms to close) and the chevron turns over. The keyboard goes to the row.`;
+
+/** The colour that confirms it, once the row is there. `deep` is how far under the card the wave's middle lies. */
+const lightOf = (when: string, deep = 380) =>
+  `${when}, colour confirms it, once, behind the words; nothing is coloured before. One wide wave of #6f9bff, #a58bff, #ff8fc8, #ffb47a and back, left to right, lifts off the card's foot, rises 120px and sinks, 1.8s easing out. One swell at 50% on its crest, never rings: its front is a long low curve (an arc whose middle lies ${deep}px under the card), soft ahead of the crest, with a tail twice as long behind it. The card at rest has no colour.`;
+
 const SOURCES: Record<string, Source> = {
   'agents-in-parallel': {
     folder: 'parallel-agents',
@@ -124,7 +132,7 @@ An agent is about to hand a customer's message to something outside the product:
 - Point at a cover and a small dark label rises over it, after a short rest: "Send as it is". Press it and the cover leaves to the right: the real words show on an amber wash (amber mixed into the dark at 30%, with a fine amber edge), so what will leave is plain to see. Its label now says "Hide again", and another press draws the cover back.
 - Foot: on the left one line, 13px grey, that counts: "4 details hidden". Once a detail is let through it reads "3 details hidden" and, in amber beside it, "1 sent as it is". With every detail let through: "Nothing hidden", in amber. On the right the white key, 40px tall: "Send".
 - While the agent looks, the key is away but keeps its room, so the line never jumps.
-- Sent: the title becomes "Sent to the translation service", the key goes, and the line becomes a green check that draws itself and "Sent with 4 hidden". The text stays as the record of what left, and its covers take no more presses.
+- Sent: ${foldsInto('"Sent" in medium and "with 4 hidden" in soft', 'the text as it left, headed "To the translation service"')} Its covers take no more presses.
 - Keyboard: Tab goes through the details in reading order, then Send. Each shows a ring, and its label at once. A screen reader hears a detail by its kind while hidden ("Name, hidden") and by its words once let through ("Anna Keller, sent as it is"), and the count line each time it changes.
 - On a card under 300px the key takes the whole row under the line.
 
@@ -132,7 +140,8 @@ Motion:
 - The card rises 6px and fades in (440ms, cubic-bezier(0.23, 1, 0.32, 1)).
 - A cover is drawn by a clip from its left edge in 440ms on the same curve, 150ms after the one before it.
 - Let through, the cover leaves to the right in 200ms (cubic-bezier(0.4, 0, 1, 1)) and the amber wash fades in under it. Hidden again, it is drawn back in 440ms.
-- The count swaps with a 5px rise (320ms). The check draws in 320ms.
+- The count swaps with a 5px rise (320ms).
+- ${lightOf('Sent')}
 - Hover effects only on devices that hover. With prefers-reduced-motion everything changes at once.
 
 Never show a summary of what will be sent: show the text itself, as it will leave.`,
@@ -285,7 +294,7 @@ The usual way is a form that fills itself from a photo and gives the photo back 
 - A value to check has an amber edge, and under it, in grey, why, which opens once the value is all typed. A reading the print left unclear says so and offers each reading as a small raised key: "The print is faded here. It could be the 28th or the 23rd." with "28 Nov 2026" and "23 Nov 2026". A press puts that reading in the field and checks it. A guess says what it is based on, with one key, a check and "Looks right": "Not printed on it. Guessed from what was bought." Once checked the reason folds away and the mark becomes a filled dot. That dot is a key: its name, "Back to check", shows over it, and a press puts the check back.
 - A field the receipt does not have stays empty, with a dashed edge and one faint line under it that says what to add: "Not on the receipt. Who was it with, and why?" Typing in any field makes it the person's: a filled dot.
 - The foot: on the left, once the photo is read, one faint line: "Point at a field to see it on the receipt". On the right a lit white key that counts what still needs the person: "See the 3 left". Each press puts the keyboard in the next field that needs them, in the order of the form. When nothing is left it says what the form does ("Add expense") and sends. It is never disabled. While the agent reads it is away and takes no press, but keeps its room.
-- Sent: the key goes, the line on the left becomes a green check and "Expense added", and the fields take no more typing.
+- Added: ${foldsInto('"Expense added" in medium and the total in soft ("€37.80")', 'the photo and the fields')} The fields take no more typing.
 - Quiet text is still text: the faintest type on the card stands at 4.5 to 1 against what it is on. Every key shows a ring when the keyboard is on it.
 - On a card narrower than 620px, size it by the width of the card with a container query, not by the screen: the photo stands over the form in a pane 340px tall, and under 460px every field takes a whole row. Fields use 16px type there, so a phone does not zoom in.
 
@@ -295,6 +304,7 @@ Motion:
 - The scan line takes 1.7s from the top to the foot on an ease-in-out curve, fades, and starts again 2s after it began. The light crosses a waiting bar every 1.5s. Each value is typed in a little over half a second at most. The four corners on its words close in from 1.3 times their size in 440ms.
 - The dark round lit words fades in 200ms; the opening and the lens glide to the next field in 440ms, and the lens comes in with a 5px rise.
 - A reason opens and closes on the drawer curve (440ms open, 320ms closed).
+- ${lightOf('Added', 1500)}
 - Hover effects only on devices that hover. With prefers-reduced-motion everything changes at once: the photo turns straight in one step and nothing glides.`,
   },
   'fill-from-a-file': {
@@ -318,7 +328,7 @@ The usual way is a button that fills every field at once and leaves a form that 
 - A value to check has an amber edge, and under it, in grey, why ("Not the company's full name. Confirm it with them before the first payment."), with a small raised key at its right: a check and "Looks right". Its words on the page get amber paint. A press folds the reason away and the mark becomes a filled dot. That dot is a key: its name, "Back to check", shows over it, and a press puts the check back.
 - A field the file does not have stays empty, with a dashed edge and one faint line under it: "Not in the file. Add it yourself." Typing in any field makes it the person's: a filled dot.
 - The foot: on the left, once the file is read, one faint line: "Point at a field to see where it came from". On the right a lit white key that counts what still needs the person: "See the 2 left". Each press puts the keyboard in the next field that needs them, in the order of the form. When nothing is left it says what the form does ("Add supplier") and sends. It is never disabled. While the agent reads it is away and takes no press, but keeps its room.
-- Sent: the key goes, the line on the left becomes a green check and "Supplier added", and the fields take no more typing.
+- Added: ${foldsInto('"Supplier added" in medium and its name in soft ("Okapi Print Studio Ltd")', 'the file and the form')} The fields take no more typing.
 - Quiet text is still text: the faintest type on the card stands at 4.5 to 1 against what it is on. Every key shows a ring when the keyboard is on it.
 - On a card narrower than 620px, size it by the width of the card with a container query, not by the screen: the file stands over the form as a strip 232px tall that scrolls, and under 460px every field takes a whole row. Fields use 16px type there, so a phone does not zoom in.
 
@@ -327,6 +337,7 @@ Motion:
 - The card rises in 6px. The page fades in with a 6px rise as the file lands.
 - The line glides to the next words in 620ms. Each value is typed in a little over half a second at most. The paint sweeps across its words in 480ms, the next line of the same words 110ms after.
 - A reason opens and closes on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms open, 320ms closed).
+- ${lightOf('Added', 1500)}
 - Hover effects only on devices that hover. With prefers-reduced-motion everything changes at once and the page jumps instead of gliding.`,
   },
   'show-the-math': {
@@ -394,7 +405,8 @@ The usual way is a list of verdicts with a section number after each, and the do
 - One dark card with large round corners, wide enough for two panes. On the left the rules, on the right the document on a darker sunk pane.
 - The left side: what is checked in white ("Contract check"), what it is under it in grey ("Supply agreement, Halden Freight"), and a quiet grey pill, 22px tall, at the end of the title's line that counts the flags ("2 flagged", "All clear"); 6px of air under that line keeps the pill clear of the grey one. Under them one row per rule: a small ring with the verdict drawn in it (a check, an exclamation mark, a question mark, a dash), the rule's name, and the clause it rests on in faint monospace at the far end ("§9.1"). A fail is red, a question amber, the rest grey and white: the only two colours.
 - The ring is hollow while the verdict is the agent's and fills once a person has changed it.
-- At the foot of the left side one lit white key, "Send review". Sent, the key gives way to one quiet row in its place: a green check in a soft green circle (32px) at the left, "Review sent" in 14px semibold beside it, and one grey line under that, "The supplier sees the 2 flagged rules." ("Every rule passed." when none is flagged). The circle comes in from a blur, the words rise 6px after it. The list and the pages dim, and the four verdict keys of the rule in view become one plain label, its ring and word in the verdict's colour, so nothing is left to press.
+- At the foot of the left side one lit white key, "Send review".
+- Sent: ${foldsInto('"Review sent" in medium and "2 flagged" in soft', 'the rules and the pages')} There the four verdict keys of the rule in view are one plain label, its ring and word in the verdict's colour, so nothing is left to press.
 - The document: real pages, a little lighter than the pane, in a serif, with a faint running head in small capitals and a page number at the foot. Every set of words a rule rests on keeps a faint dotted underline, so the page shows where the agent read.
 - A press on a rule (or on its words in the document) glides the document so those words sit near the top, and paints them in the colour of the verdict, left to right, like a highlighter: white for a pass, red for a fail, amber for a question.
 - Right under the clause a note opens over the text that follows: the rule's name, why in one or two grey lines ("The cap is 3 months of fees. The policy asks for 12."), and the four verdicts as keys in a row (32px, radius 10: Pass, Fail, Ask, N/A), each led by the ring its verdict leaves on the row, in that verdict's colour. The current key is tinted in its colour (white for Pass and N/A, red for Fail, amber for Ask) with its ring filled. A press changes it; the name then says "Agent said Fail" in faint type at the far end. The note is lighter than the page, with a solid edge, so it never melts into it.
@@ -408,6 +420,7 @@ Motion:
 - The card rises in 6px, then the rows fade in with a 6px rise, 36ms apart.
 - The paint sweeps across the words in 560ms, a beat after the document starts to glide. The note fades in with a 4px drop.
 - A row opens on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms) and closes in 320ms.
+- ${lightOf('Sent', 1500)}
 - Hover effects only on devices that hover. With prefers-reduced-motion everything changes at once and the document jumps instead of gliding.`,
   },
   'document-annotations': {
@@ -685,7 +698,8 @@ An agent has checked a document against a list of rules. Every rule gets one of 
 - A press on an empty place moves the mark there. A change to a fail or a question opens the row, on its note. A second press on a mark a person set takes the change back: the agent's verdict returns, hollow again, and the label over that mark says so ("Back to Pass").
 - A small chevron beside the name of the row says the row opens: it points down, is always there, and turns over while the row is open.
 - A press on the name opens the row. Inside, with one even inset on every side: one grey sentence that says why, with the place in the document in faint monospace at its end ("§9.1"), and for a fail or a question one quiet box that holds the label "Note to the supplier" and the text the agent drafted, which can be edited in place. Nothing is open at the start.
-- One button at the foot, white, never greyed out. It says what goes with the review: "Send with 2 notes", or "Send review" when there are none. After sending, everything on the card fades and a success state takes its place: an 80px circle with a soft green tint and a 24px check in it, 24px under it the title "Review sent" in 18px semibold, and under that one grey line ("The supplier gets your 2 notes."). The card eases to its new, shorter height.
+- One button at the foot, white, never greyed out. It says what goes with the review: "Send with 2 notes", or "Send review" when there are none.
+- Sent: ${foldsInto('"Review sent" in medium and "with 2 notes" in soft', 'the grid')} The verdicts and the notes can be read there and not changed.
 - On a card narrower than 420px (a phone, a side panel) there is no room for four columns, and on a touch screen there is no pointer to hover with. On the narrow card the counts become one strip across the top and each row says its own verdict at its end (a check for a pass, the word and the mark for the other three); on both, a press opens the row on four named keys, 40px tall: "Pass", "Fail", "Ask", "N/A", each led by the ring its verdict leaves on the row, in that verdict's colour (red for Fail, amber for Ask). The current key is tinted in its colour with its ring filled. Size it by the width of the card, with a container query, not by the screen.
 - Keys 1 to 4 give the open rule its verdict. The up and down arrows open the rule above or below.
 
@@ -694,7 +708,7 @@ Motion:
 - A row opens and closes on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 320 to 440ms) and its words fade.
 - The band of light slides between columns in 320ms. The label fades in with a 3px rise 40ms after its place lights and leaves at once.
 - A mark that moves fades in a touch small and settles. In the counts, only the digit that changed rolls.
-- Sent: the grid fades in 140ms, the card eases to the new height on the drawer curve, the circle sharpens in from an 8px blur (440ms) and the words rise in 60ms later.
+- ${lightOf('Sent')}
 - A press answers at once. Hover effects only on devices that hover. With prefers-reduced-motion everything changes at once.`,
   },
   'plan-that-ticks-off': {
@@ -733,7 +747,7 @@ Motion, the part that matters here:
 
 An agent has read a document into fields. Most are right. Checking all of them teaches people to check none, so mark only what the agent is not sure of and ask for one click there.
 
-- One dark card. A title ("Invoice"), where it was read from in grey under it ("Read from invoice-0412.pdf"), and a corner pill that counts what is left in amber ("2 to check"), then turns green ("All checked", then "Saved").
+- One dark card. A title ("Invoice"), where it was read from in grey under it ("Read from invoice-0412.pdf"), and a corner pill that counts what is left in amber ("2 to check"), then turns green ("All checked").
 - The fields are rows: a grey label at the left, the value at the right. A field the agent is sure of is plain text and nothing else. No confidence numbers.
 - A field it is not sure of shows, in place of the value, both readings as two raised keys of exactly the same weight and width ("14 Mar 2026", "14 May 2026"), and a small pencil key to type a third, named "Type it" over it under the pointer. The row has no tinted box round it: the rows keep one even rhythm.
 - The highlight is on the part in doubt only. Work out where the two readings differ and mark just that part in each key, as with a highlighter: pale amber letters (a quarter amber, the rest white, so they stand at 7 to 1 on it) on a soft amber mark with 2px corners that spreads 2px past the letters without taking room. Among digits it is the digits that differ ("€1,24" then a marked "0" then ".60", against a marked "8"). Inside a word it is the whole word ("Mar" against "May", not "r" against "y"). The rest of the reading is plain white. With only one reading, the whole value is marked.
@@ -743,6 +757,7 @@ An agent has read a document into fields. Most are right. Checking all of them t
 - A settled value is a quiet button. Until it is saved, a click opens the choices again, so a slip is not final.
 - "Save" is one wide key under the fields: quiet grey while something waits, a lit white key once nothing does. Pressed too early it does not save: the fields that still wait light up once and the keyboard goes to the first of them. Nothing shakes.
 - After a choice the keyboard focus stays on the row, on whatever took the pressed key's place.
+- Saved: ${foldsInto('"Invoice saved" in medium', 'the fields, now plain text')}
 - On a card narrower than 340px (a phone, a side panel) the label goes over its value, so both readings and a long value keep the whole width and nothing is cut short. Size it by the width of the card, with a container query, not by the screen.
 
 Motion, the part that matters here:
@@ -750,6 +765,7 @@ Motion, the part that matters here:
 - What arrives eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1)). Nothing bounces or runs past its place.
 - The reason folds away on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 320ms) after its words have faded.
 - The count in the pill swaps with a 6px slide and the pill eases to the new width.
+- ${lightOf('Saved')}
 - A press answers at once: a key gives 3% and its shadow closes up.
 - Hover tints only on devices that hover. With prefers-reduced-motion everything changes at once.`,
   },
@@ -1627,7 +1643,8 @@ The agent is about to do something that cannot be taken back: send €2,400.00 t
 - 14px under the box, the live row, 28px tall: the voice as a wave, 14 bars 3px wide and 3px apart, radius 1.5, 16px tall at most, a 3px dot when quiet. The agent's voice is soft grey, the person's white. Beside it, 13.5px soft grey, one caption: "Reading it back" while it speaks, "Listening" once it has finished, and when the person answers, their words in quotes in white, each word landing on its own ("“Yes, send it”"). A long answer is cut at its start with an ellipsis, so the newest words stay in view. Once a tap has decided, only the person's words stay, never "Listening". At the right end, a 28px speaker key, "Say it again" as its tip, that reads the whole line again from the first word; the facts stay.
 - Once the line is out, a row opens under it, 16px down: two raised keys of the same width and weight, 40px tall, radius 12, 8px apart: "Don’t send" and "Send €2,400.00". The key names the amount. Neither is ever switched off.
 - A spoken yes turns the Send key white (#ececec, hover #d2d2d2, dark words) over 320ms, and a faint line opens under the keys, 12.5px, centred: "Voice never sends money on its own. Tap to send." A spoken no leaves both keys grey: "Holding it. Nothing goes until you tap Send."
-- A tap decides. The keys fade and their room closes round one 40px line in their place. After Send: "Sending €2,400.00" in soft grey with a band of light passing along it, held back 400ms so a quick answer never flashes it, and once shown kept at least a second; then a green check that draws itself and "Sent at 14:32". After Don’t send: "Nothing was sent." in soft grey. The faint line folds away. The speaker key fades; the facts and the person's quoted words stay, as the record of what was agreed.
+- A tap decides. The keys fade and their room closes round one 40px line in their place. After Send: "Sending €2,400.00" in soft grey with a band of light passing along it, held back 400ms so a quick answer never flashes it, and once shown kept at least a second. After Don’t send: "Nothing was sent." in soft grey, with the facts and the person's quoted words over it. The faint line folds away and the speaker key fades.
+- Sent: ${foldsInto('"Sent €2,400.00 to Halden Freight" in medium', 'the line, the facts and "Sent at 14:32" in soft')}
 - If the send fails, the keys come back, both grey, and under them, in soft grey after a red "!" mark in a red-tinted disc: "The bank turned it down. Nothing was sent." The mark sits in the text, so it stays with the first word when the line wraps. A tap on Send tries again.
 - Under 300px the keys stack, Send under Don’t send.
 - The app hands in how many characters of the line the voice has said, from 0 each time it starts reading a line, and the loudness of either voice as a function read once a frame (0 to 1). Without the loudness, the bars stand in a steady row, never a made-up wave.
@@ -1636,7 +1653,8 @@ The agent is about to do something that cannot be taken back: send €2,400.00 t
 Motion:
 - The card rises 6px and fades in (440ms, cubic-bezier(0.23, 1, 0.32, 1)).
 - The key row opens on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms) with its content rising 6px.
-- After a tap the keys fade in 140ms (cubic-bezier(0.4, 0, 1, 1)) while their room closes on the drawer curve in 320ms; the line in their place rises 5px and fades in over 320ms after a 140ms wait. When the next line takes its place, the old one first fades out in 140ms on the same exit curve; the check draws in 440ms. No key widens or slides.
+- After a tap the keys fade in 140ms (cubic-bezier(0.4, 0, 1, 1)) while their room closes on the drawer curve in 320ms; the line in their place rises 5px and fades in over 320ms after a 140ms wait. When the next line takes its place, the old one first fades out in 140ms on the same exit curve. No key widens or slides.
+- ${lightOf('Sent')}
 - The bars move by transform from script, never a re-render per frame. Nothing glows, nothing bounces.
 - Hover tints only on devices that hover. With prefers-reduced-motion the line appears whole, the wave stands still and everything changes at once.
 
@@ -1990,27 +2008,28 @@ Lighting a column:
 - The column under the pointer, or holding the keyboard, lifts: a 14px-radius tint at 3.5% white with a 3.5% ring runs from the head to the key, fading in 150ms. The eye can read down it. With nothing pointed at, the suggested column rests lifted the same way, so the card has one place to start reading; the tint moves to whichever column the pointer is on.
 
 Pick:
-- Pressing Pick keeps that column and folds the others away: their cells fade out in 140ms and, from 60ms, their columns go from 1fr to 0fr over 440ms (cubic-bezier(0.32, 0.72, 0, 1)), so the picked column takes the room. Nothing is left dimmed beside it.
-- The picked column reads as a plain box of facts: all its values and its price turn white, as nothing is left to compare. The mark stays only if the picked option is the suggested one.
-- Under it the card says what happens next, in 13.5px soft grey, on a fold that opens in 440ms: "Next, I book a pallet slot at the rail depot for Mon 9 Mar."
+- Picked: ${foldsInto('the option in medium and its price in soft ("Rail €356")', 'the picked option alone', 'a small raised "Change" key (28px, radius 8)')}
+- Opened, the other columns are gone and the picked one has their room as a plain box of facts: all its values and its price are white, as nothing is left to compare. The mark stays only if the picked option is the suggested one.
+- Under the facts the card says what happens next, in 13.5px soft grey: "Next, I book a pallet slot at the rail depot for Mon 9 Mar."
 - The reason under the card folds away: it was only for choosing.
-- The key's word turns to "Change" (new words rise 5px and fade in, 320ms). Change puts all the options back exactly as they were. A resting mouse (400ms) or the keyboard shows its name over it: "Back to all three".
+- Change puts all the options back exactly as they were, and the keyboard goes back to the key that was pressed.
 
 Narrow (the card under 480px wide; it reads its own width, not the window's):
 - The three columns stay side by side. Each label becomes a 12px caption over its row, running the full width with its own hairline, and the three values sit under it. The label column goes to nothing.
 - Prices go to 17px on 24px; names to 13.5px; values to 13px. The column tint is off.
 
 Keyboard and screen reader:
-- Tab reaches each Pick key in turn; holding focus lights its column. A key's own word does not say which option it picks, so a screen reader hears "Pick Rail"; once picked, "Rail is picked. Change".
+- Tab reaches each Pick key in turn; holding focus lights its column. A key's own word does not say which option it picks, so a screen reader hears "Pick Rail", and "Rail is picked. Change" on the key in the row.
 - The grid is a table: the option names are column headers, the fact labels row headers. A best value is followed by ", best" for a screen reader, so green is never the only sign.
 - One status line says each change once: "Rail picked. Next, I book a pallet slot at the rail depot for Mon 9 Mar." or "Back to all three options."
-- A key whose column folds away never keeps the focus: it moves to the picked option's key. Folded columns are inert.
+- Folded columns are inert, and so is all of the card's inside while only the row shows.
 
 Motion:
 - The card rises 6px and fades in (440ms, cubic-bezier(0.23, 1, 0.32, 1)), then fills from the top: the heads, each row 72ms after the one above, the keys last, the reason after them.
-- Going back, the columns open in 440ms and their cells fade in 200ms later.
+- ${lightOf('Picked')}
+- Going back, the card opens in 440ms.
 - A press dips the key at once (scale 0.97).
-- With prefers-reduced-motion everything changes at once; Change still waits 400ms for a resting mouse before it shows its name.
+- With prefers-reduced-motion everything changes at once.
 
 The rule never broken: every option looks equally pickable. The agent's suggestion is said, never pre-selected.`,
   },
@@ -2025,7 +2044,7 @@ The rule never broken: every option looks equally pickable. The agent's suggesti
 The agent needs a few details before it can go on (a date, how many people, a budget) and asks for all of them at once in a small form inside the chat, under one line of its own. It fills in what it could find itself. Asking one question at a time takes a dozen turns, and a value the agent guessed that looks like one the person typed gets sent unread: here every guess says where it came from until the person changes it.
 
 - A card up to 440px wide, padding 20px, radius 20, #1b1b1b with a 1px edge at white 6% and a soft shadow under it. Words #f2f2f2, soft rgba(214, 214, 214, 0.62), faint white 50%.
-- Head: the title (15/24, 600), "Room for the team day", and under it in soft 13/18 what the details are for: "I’ll look for rooms near the office with these." Level with the title at the right, the head keeps room for a small "Change" key (28px, radius 8), shown only once sent, so the title never moves; the line under the title runs the card's whole width.
+- Head: the title (15/24, 600), "Room for the team day", and under it in soft 13/18 what the details are for: "I’ll look for rooms near the office with these."
 - Fields, 16px under the head, in two columns 12px apart, rows 16px apart; a field may take the whole row. Each has its label above it (12.5/18, 500, soft), with a faint "(optional)" right after the label, 4px from it, for a field that is not required.
 - A text field: 36px, radius 10, rgba(0, 0, 0, 0.24) with a 1px edge at white 38%, 50% under the pointer, 82% while typing; 13.5px words. It may show a soft prefix inside, before the value ("€").
 - A count: the same box, the number at the left with a soft unit after it ("8 people"), and two quiet icon keys at the right (minus and plus, 28px, radius 8). Only the digit that changes rolls: 60% up and fading in 320ms, the old one leaving 60% the other way in 140ms. At the end of the range a key is dimmed on purpose and its name says why ("At least 1"). The number itself is a spinbutton: arrows move it by one, Page Up and Down by five, Home and End to the ends.
@@ -2033,11 +2052,11 @@ The agent needs a few details before it can go on (a date, how many people, a bu
 - A guess: a field the agent filled carries a soft note under it, 6px down, 12.5/18, saying where the value came from: "From your calendar: the team’s free day", "From your team list". The moment the person changes the value the note folds away. Nothing else marks it: the value itself reads like any other.
 - Then one white key the width of the card, 20px under the fields, 40px, radius 12: "Send details" (#ececec, words #121212, hover #d2d2d2).
 - Sent too early: Send is never switched off. Pressed with a required field empty, that field's edge turns amber at 55% (full amber while the person is in it), a line in amber folds open under it saying what is missing ("Add the most you’d pay."), and the keyboard goes into the field. As soon as it has a value the line folds away.
-- Sent: the fields fold away while the answers fold in, both 440ms on the drawer curve, so the card's height moves one way only. The line under the title swaps (5px rise) to a green check that draws itself and "Sent. I’ll look with these." The answers are label and value rows, 13.5/20, at least 40px tall: the label soft in a fixed 64px column, the answer (500) left-aligned 12px after it, rows divided by hairlines (white 7%); a value nobody gave reads "None". "Change" rises into the head's corner; pressing it opens the form again with every answer in it.
-- Keyboard: Tab goes through the fields in reading order, one stop for a count and one per chip; Enter in a text field sends. Sent with the keyboard in the form, focus lands on Change; opened again, on the first field. A screen reader hears each field's note with it, "Add the most you’d pay." once when Send finds it empty, and the answers once when sent.
+- Sent: ${foldsInto('"Details sent" in medium', 'the answers', 'a small raised "Change" key (28px, radius 8)')} The answers are label and value rows, 13.5/20, at least 40px tall: the label soft in a fixed 64px column, the answer (500) left-aligned 12px after it, rows divided by hairlines (white 7%); a value nobody gave reads "None". Change opens the form again with every answer in it.
+- Keyboard: Tab goes through the fields in reading order, one stop for a count and one per chip; Enter in a text field sends. Opened again with Change, focus lands on the first field. A screen reader hears each field's note with it, "Add the most you’d pay." once when Send finds it empty, and the answers once when sent.
 - A narrow card (under 340px of room): one field to a row.
 
-Motion: the card rises 6px and fades in (440ms, quint), then each field one after another, 72ms apart, the key last. Notes fold open on the grid row (440ms open, 320ms closed, drawer curve), their words fading in 80ms after. With reduced motion everything changes at once.
+Motion: the card rises 6px and fades in (440ms, quint), then each field one after another, 72ms apart, the key last. Notes fold open on the grid row (440ms open, 320ms closed, drawer curve), their words fading in 80ms after. ${lightOf('Sent')} With reduced motion everything changes at once.
 
 Never send a value the agent guessed as if the person had said it: every guess shows where it came from until the person touches it.`,
   },
@@ -2317,7 +2336,7 @@ Copy:
 
 Apply:
 - Pressed, the white key says "Applying…" (the words rise 5px and fade in, 320ms). It stays white, is never greyed, and a second press does nothing.
-- Written, the keys fold away (their words fade in 140ms while the room closes in 320ms) and one line opens in their place, 14px down: a green check that draws itself, "Applied" in medium, the files by name in soft 13px ("invoice.ts, tax.ts"), and at its right end a small raised "Undo" key (28px, radius 8, 13px, with an undo arrow). Undo puts the files back as they were, and the keys come back.
+- Written: ${foldsInto('"Applied" in medium and "2 files" in soft', 'the diff', 'a small raised "Undo" key (28px, radius 8, 13px, with an undo arrow)')} Undo puts the files back as they were, and the card opens with its keys.
 
 Conflict:
 - If a file changed since the diff was written, nothing is written, not even the files that did not change. The keys fold away and, 14px down, a red "!" disc (#ff8a7e on a 17% red disc, 18px) sits beside "invoice.ts changed since this was written." in the text colour, medium, then "Nothing was applied." in soft, 13/18. 16px down, one white key across the card: "Show the new file", which opens the file as it stands now.
@@ -2325,13 +2344,14 @@ Conflict:
 Keyboard and screen reader:
 - Tab reaches each file's name, each folded row, Copy and Apply. The names are buttons with aria-pressed, read with their counts in words: "invoice.ts: 6 added, 2 removed". A folded row says whether it is open; while closed, its lines are inert.
 - A screen reader hears "Added:" or "Removed:" before each changed line; the numbers and signs are hidden from it.
-- When a control leaves, focus goes to the next thing on the card, never to the page: from Apply to the line that says "Applied", or to "Show the new file"; from Undo back to Apply.
+- When a control leaves, focus goes to the next thing on the card, never to the page: from Apply to the row that says "Applied", or to "Show the new file"; from Undo back to Apply.
 - One status line says each change once: "Applying 2 files.", "Applied to invoice.ts and tax.ts.", "Nothing was applied. invoice.ts changed since this was written.", "Undone. invoice.ts and tax.ts are back as they were.", "Showing tax.ts: 1 line added, 1 taken out.", "12 unchanged lines shown.", "Change copied."
 
 Narrow (the card's own width, not the window's): under 340px of room the code steps down to 11px and its columns close up. Under 250px the keys stand one over the other.
 
 Motion:
 - The card rises 6px and fades in (440ms), then fills from the top, 72ms apart: the head, the diff, the keys last.
+- ${lightOf('Applied')}
 - With reduced motion everything changes at once.
 
 Never write a file before the person presses Apply, and never let Apply hide how many files it touches: the key always names the count, and every one of those files is a tab on the card with its whole change.`,
@@ -2560,6 +2580,7 @@ const PIECES_OF: Record<string, string[]> = {
   toast: ['toast', 'button', 'icon-button', 'sr'],
   SortableList: ['sort', 'icon-button', 'sr'],
   PickedBar: ['picked', 'roll', 'icon-button', 'tip', 'sr'],
+  Finished: ['finished', 'light'],
   Card: ['card'],
 };
 const UI_IMPORT = /import \{([^}]+)\} from '@\/parts\/kit\/ui';/;

@@ -783,10 +783,6 @@ export function PlanCheckFlow({
             }}
             words={{
               note: 'Note to the applicant',
-              sentBody: (notes) =>
-                notes === 0
-                  ? 'Nothing was flagged.'
-                  : `The applicant gets your ${notes} ${notes === 1 ? 'note' : 'notes'}.`,
             }}
             still={still}
           />

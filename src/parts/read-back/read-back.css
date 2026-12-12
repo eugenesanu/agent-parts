@@ -4,7 +4,6 @@
   --rb-soft: var(--kit-soft);
   --rb-faint: var(--kit-faint);
   --rb-hair: var(--kit-hair);
-  --rb-green: var(--kit-green);
   --rb-red: var(--kit-red);
   /* What arrives or settles: fast off the mark, then a long soft landing. */
   --rb-out: var(--kit-quint);
@@ -14,6 +13,7 @@
   --rb-leave: var(--kit-exit);
 
   position: relative;
+  isolation: isolate;
   width: 100%;
   max-width: 420px;
   padding: 20px;
@@ -367,6 +367,16 @@
   font-weight: 500;
   pointer-events: none;
 }
+/* Done, only the time is left to say, under the facts. */
+.rb[data-state='sent'] .rb-act {
+  padding-top: 12px;
+}
+.rb[data-state='sent'] .rb-outcome {
+  height: auto;
+}
+.rb[data-state='sent'] .rb-hint-fold {
+  margin-bottom: 0;
+}
 .rb-swap {
   display: flex;
   grid-area: 1 / 1;
@@ -390,23 +400,10 @@
 .rb-swap[data-tone='sending'][data-on='true'] {
   transition-delay: 400ms;
 }
+.rb-swap[data-tone='sent'],
 .rb-swap[data-tone='cancelled'] {
   color: var(--rb-soft);
   font-weight: 400;
-}
-.rb-swap svg {
-  flex-shrink: 0;
-  width: 18px;
-  height: 18px;
-}
-.rb-check {
-  fill: none;
-  stroke: var(--rb-green);
-  stroke-width: 1.9;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 14;
-  animation: rb-draw var(--kit-arrive) var(--rb-out) 300ms both;
 }
 /* Working words: a band of light passes for as long as the app works, and stops once they fade. */
 .rb-working {
@@ -500,15 +497,6 @@
     background-position: -100% 0;
   }
 }
-@keyframes rb-draw {
-  from {
-    stroke-dashoffset: 14;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
 /* A picture: no motion. */
 .rb[data-still='true'],
 .rb[data-still='true'] *,

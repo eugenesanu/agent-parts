@@ -779,8 +779,6 @@ if (tsTexts.has(UI_FILE)) {
 const JS_TWINS = [
   { file: 'src/parts/agent-handoff/agent-handoff.tsx', name: 'LEAVE_MS', is: '--kit-quick' },
   { file: 'src/parts/checklist-review/checklist-review.tsx', name: 'FIT_MS', is: '--kit-change' },
-  { file: 'src/parts/checklist-review/checklist-review.tsx', name: 'LEAVE_MS', is: '--kit-fade' },
-  { file: 'src/parts/checklist-review/checklist-review.tsx', name: 'SETTLE_MS', is: '--kit-arrive' },
   { file: 'src/parts/review-coverage/review-coverage.tsx', name: 'FIT_MS', is: '--kit-change' },
   { file: 'src/parts/review-coverage/review-coverage.tsx', name: 'LEAVE_MS', is: '--kit-fade' },
   { file: 'src/parts/review-coverage/review-coverage.tsx', name: 'SETTLE_MS', is: '--kit-arrive' },
@@ -793,6 +791,7 @@ const JS_TWINS = [
   { file: 'src/parts/data-table/data-table.tsx', name: 'GLIDE', is: '--kit-quick', curve: '--kit-quint' },
   { file: 'src/parts/kit/ui.tsx', name: 'SORT_GLIDE', is: '--kit-quick', curve: '--kit-quint' },
   { file: 'src/parts/kit/ui.tsx', name: 'TOAST_LEAVE', is: '--kit-quick' },
+  { file: 'src/parts/kit/ui.tsx', name: 'FINISHED_FOLD', is: '--kit-change' },
   { file: 'src/parts/pick-time/pick-time.tsx', name: 'LEAVE_MS', is: '--kit-fade' },
   { file: 'src/parts/run-steps/run-steps.tsx', name: 'FOLD_MS', is: '--kit-change' },
   { file: 'src/parts/what-changed/what-changed.tsx', name: 'HIDE_MS', is: '--kit-quick' },

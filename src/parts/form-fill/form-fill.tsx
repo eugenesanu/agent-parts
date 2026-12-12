@@ -21,6 +21,8 @@ import { Check } from 'lucide-react';
 
 import { DocIcon } from '@/parts/kit/icons';
 
+import { Finished } from '@/parts/kit/ui';
+
 import './form-fill.css';
 
 /** Reduced motion: whatever this part moves from code jumps to its end, as in a still picture. */
@@ -75,6 +77,8 @@ export interface FormFillProps {
   /** True once the form was sent. Leave out to let the part keep it. */
   sent?: boolean;
   onSend?: (fields: FormField[]) => void;
+  /** What the row says after its words once the form was sent, softer: the supplier’s name. */
+  sentNote?: ReactNode;
   words?: Partial<typeof WORDS>;
   /** Draws the current state with no motion, for a picture or a docs page. */
   still?: boolean;
@@ -505,6 +509,7 @@ export function FormFill({
   dragging,
   sent: sentProp,
   onSend,
+  sentNote,
   words: wordsProp,
   still = false,
   arrive = true,
@@ -724,13 +729,6 @@ export function FormFill({
       doc.current?.focus({ preventScroll: true });
   }, [file]);
 
-  // Once sent, the key fades and leaves the reading order: a keyboard on it goes to the line that says it was sent.
-  const sendKey = useRef<HTMLButtonElement>(null);
-  const hint = useRef<HTMLParagraphElement>(null);
-  useLayoutEffect(() => {
-    if (sent && document.activeElement === sendKey.current) hint.current?.focus({ preventScroll: true });
-  }, [sent]);
-
   const press = () => {
     if (sent) return;
     if (left.length) {
@@ -788,115 +786,114 @@ export function FormFill({
         take(event.dataTransfer.files[0]);
       }}
     >
-      <div className="fm-head">
-        <div className="fm-head-words">
-          <div className="fm-title">{title}</div>
-          {subtitle && <div className="fm-sub">{subtitle}</div>}
-        </div>
-        {file && (
-          <div className="fm-pill" role="status">
-            {reading ? (
-              <span key="reading" className="fm-shine">
-                {words.reading}
-              </span>
-            ) : (
-              <span key="file" className="fm-swap fm-pill-file">
-                <DocIcon />
-                <span className="fm-pill-name">{file.name}</span>
-              </span>
-            )}
+      {/* Sent, the card is one row. A press opens the file and the form as they went. */}
+      <Finished done={sent} words={words.sent} note={sentNote} flush>
+        <div className="fm-head">
+          <div className="fm-head-words">
+            <div className="fm-title">{title}</div>
+            {subtitle && <div className="fm-sub">{subtitle}</div>}
           </div>
-        )}
-      </div>
-
-      <div className="fm-body">
-        <div className="fm-pane" data-empty={!file}>
-          {file ? (
-            <div ref={doc} className="fm-doc" role="region" aria-label={`${words.file}: ${file.name}`} tabIndex={-1}>
-              <div ref={sheet} className="fm-sheet">
-                <PagesContext.Provider value={pages}>{children}</PagesContext.Provider>
-                <div
-                  className="fm-scan"
-                  data-on={reading}
-                  data-shown={scanning}
-                  style={{ '--fm-at': `${scanAt}px` } as CSSProperties}
-                  aria-hidden
-                />
-              </div>
-            </div>
-          ) : (
-            <div className="fm-drop" data-over={over}>
-              <DocIcon className="fm-drop-icon" />
-              <p className="fm-drop-title">
-                <Swap text={over ? words.dropping : words.drop} />
-              </p>
-              <p className="fm-drop-sub">{words.dropSub}</p>
-              <button type="button" className="fm-choose" onClick={() => chooser.current?.click()}>
-                {words.choose}
-              </button>
-              <input
-                ref={chooser}
-                type="file"
-                accept=".pdf,image/*"
-                hidden
-                onChange={(event) => {
-                  chose.current = true;
-                  take(event.target.files?.[0]);
-                  event.target.value = '';
-                }}
-              />
+          {file && (
+            <div className="fm-pill" role="status">
+              {reading ? (
+                <span key="reading" className="fm-shine">
+                  {words.reading}
+                </span>
+              ) : (
+                <span key="file" className="fm-swap fm-pill-file">
+                  <DocIcon />
+                  <span className="fm-pill-name">{file.name}</span>
+                </span>
+              )}
             </div>
           )}
         </div>
 
-        <div className="fm-form">
-          {list.map((field) => (
-            <Field
-              key={field.id}
-              field={field}
-              status={statuses.get(field.id) ?? 'empty'}
-              lit={lit === field.id}
-              still={still}
-              sent={sent}
-              words={words}
-              inputRef={(node) => {
-                if (node) inputs.current.set(field.id, node);
-                else inputs.current.delete(field.id);
-              }}
-              onLit={(on) =>
-                setHover((now) => (on ? { id: field.id, from: 'form' } : now?.id === field.id ? null : now))
-              }
-              onFocusChange={(on) => setFocus((now) => (on ? field.id : now === field.id ? null : now))}
-              onValue={(value) => update(field.id, { value, by: 'you' })}
-              onChecked={(checked) => update(field.id, { checked })}
-            />
-          ))}
-        </div>
-      </div>
+        <div className="fm-body">
+          <div className="fm-pane" data-empty={!file}>
+            {file ? (
+              <div ref={doc} className="fm-doc" role="region" aria-label={`${words.file}: ${file.name}`} tabIndex={-1}>
+                <div ref={sheet} className="fm-sheet">
+                  <PagesContext.Provider value={pages}>{children}</PagesContext.Provider>
+                  <div
+                    className="fm-scan"
+                    data-on={reading}
+                    data-shown={scanning}
+                    style={{ '--fm-at': `${scanAt}px` } as CSSProperties}
+                    aria-hidden
+                  />
+                </div>
+              </div>
+            ) : (
+              <div className="fm-drop" data-over={over}>
+                <DocIcon className="fm-drop-icon" />
+                <p className="fm-drop-title">
+                  <Swap text={over ? words.dropping : words.drop} />
+                </p>
+                <p className="fm-drop-sub">{words.dropSub}</p>
+                <button type="button" className="fm-choose" onClick={() => chooser.current?.click()}>
+                  {words.choose}
+                </button>
+                <input
+                  ref={chooser}
+                  type="file"
+                  accept=".pdf,image/*"
+                  hidden
+                  onChange={(event) => {
+                    chose.current = true;
+                    take(event.target.files?.[0]);
+                    event.target.value = '';
+                  }}
+                />
+              </div>
+            )}
+          </div>
 
-      <div className="fm-foot">
-        <p ref={hint} className="fm-hint" role="status" tabIndex={-1}>
-          {sent ? (
-            <span className="fm-swap fm-done">
-              <Check aria-hidden strokeWidth={2.5} />
-              {words.sent}
-            </span>
-          ) : read && Object.keys(spots).length ? (
-            <span className="fm-swap">{words.hint}</span>
-          ) : null}
-        </p>
-        <button
-          ref={sendKey}
-          type="button"
-          className="fm-key"
-          data-gone={reading || sent}
-          tabIndex={reading || sent ? -1 : undefined}
-          aria-hidden={reading || sent}
-          onClick={press}
-        >
-          <Swap text={read && left.length ? words.left(left.length) : words.send} />
-        </button>
-      </div>
+          <div className="fm-form">
+            {list.map((field) => (
+              <Field
+                key={field.id}
+                field={field}
+                status={statuses.get(field.id) ?? 'empty'}
+                lit={lit === field.id}
+                still={still}
+                sent={sent}
+                words={words}
+                inputRef={(node) => {
+                  if (node) inputs.current.set(field.id, node);
+                  else inputs.current.delete(field.id);
+                }}
+                onLit={(on) =>
+                  setHover((now) => (on ? { id: field.id, from: 'form' } : now?.id === field.id ? null : now))
+                }
+                onFocusChange={(on) => setFocus((now) => (on ? field.id : now === field.id ? null : now))}
+                onValue={(value) => update(field.id, { value, by: 'you' })}
+                onChecked={(checked) => update(field.id, { checked })}
+              />
+            ))}
+          </div>
+        </div>
+
+        <div className="fm-foot kit-finished-until">
+          <p className="fm-hint">
+            {read && Object.keys(spots).length ? <span className="fm-swap">{words.hint}</span> : null}
+          </p>
+          <button
+            type="button"
+            className="fm-key"
+            data-gone={reading}
+            tabIndex={reading ? -1 : undefined}
+            aria-hidden={reading}
+            onClick={press}
+          >
+            <Swap text={read && left.length ? words.left(left.length) : words.send} />
+          </button>
+        </div>
+      </Finished>
+
+      <span className="kit-sr" role="status">
+        {sent ? words.sent : ''}
+      </span>
     </div>
   );
 }

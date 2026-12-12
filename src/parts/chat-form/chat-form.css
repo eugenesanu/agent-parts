@@ -2,6 +2,8 @@
    where it came from until the person changes it. */
 
 .fc {
+  position: relative;
+  isolation: isolate;
   max-width: 440px;
   line-height: var(--kit-line-row);
   animation: fc-in var(--kit-arrive) var(--kit-quint) backwards;
@@ -9,21 +11,6 @@
 
 /* Head ------------------------------------------------------------------------- */
 
-/* Change sits level with the title; the line under it runs the card's whole width, so a phone does not wrap it early. */
-.fc-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: 12px;
-}
-.fc-head > .fc-detail {
-  grid-column: 1 / -1;
-}
-.fc-head > .fc-reopen {
-  grid-row: 1;
-  grid-column: 2;
-  align-self: center;
-  margin-block: -2px;
-}
 .fc-title {
   font-size: var(--kit-type-title);
   font-weight: 600;
@@ -31,44 +18,11 @@
   line-height: var(--kit-line-title);
 }
 .fc-detail {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
   margin-top: 2px;
   color: var(--kit-soft);
   font-size: var(--kit-type-detail);
   line-height: var(--kit-line-detail);
 }
-.fc-detail .fc-tick {
-  flex-shrink: 0;
-  width: 14px;
-  height: 14px;
-  margin-top: 2px;
-  stroke: var(--kit-green);
-  stroke-dasharray: 14;
-  animation: fc-draw var(--kit-arrive) var(--kit-quint) 160ms backwards;
-}
-.fc-swap {
-  animation: fc-tick var(--kit-change) var(--kit-quint) both;
-}
-
-.fc-reopen {
-  opacity: 0;
-  transform: translateY(4px);
-  transition:
-    opacity var(--kit-fade) ease,
-    transform var(--kit-fade) ease,
-    background-color var(--kit-hover) ease;
-}
-.fc-reopen[data-shown='true'] {
-  opacity: 1;
-  transform: none;
-  transition:
-    opacity var(--kit-change) var(--kit-quint) 220ms,
-    transform var(--kit-arrive) var(--kit-quint) 220ms,
-    background-color var(--kit-hover) ease;
-}
-
 /* The fields ------------------------------------------------------------------- */
 
 .fc-form {
@@ -273,20 +227,6 @@
     transform: translateY(6px);
   }
 }
-@keyframes fc-tick {
-  from {
-    opacity: 0;
-    transform: translateY(5px);
-  }
-}
-@keyframes fc-draw {
-  from {
-    stroke-dashoffset: 14;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
 @keyframes fc-roll-in {
   from {
     opacity: 0;
@@ -298,13 +238,6 @@
     opacity: 0;
     transform: translateY(calc(var(--fc-way, 1) * -60%));
   }
-}
-
-.fc-tick {
-  fill: none;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 /* A picture: no motion. */

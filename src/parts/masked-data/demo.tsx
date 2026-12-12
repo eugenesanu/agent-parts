@@ -119,7 +119,7 @@ export function MaskedDataDemo({
     <MaskedData
       key={shot}
       title="Going to the translation service"
-      sentTitle="Sent to the translation service"
+      sentTitle="To the translation service"
       detail="Personal details stay here"
       paragraphs={TEXT}
       open={frame.open}

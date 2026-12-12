@@ -3195,3 +3195,121 @@ export function PickedBar({ count, onClear, children, words, className }: Picked
     </div>
   );
 }
+
+export interface FinishedProps {
+  /** The work is done: the card folds into one row. Taken back, it opens again. */
+  done: boolean;
+  /** What happened: "Applied". */
+  words: ReactNode;
+  /** What it was, softer, after the words: "2 files". */
+  note?: ReactNode;
+  /** A small key at the end of the row: Undo, Change. */
+  action?: ReactNode;
+  /** A wide card with no padding of its own, split in two panes: the row brings the padding. */
+  flush?: boolean;
+  /** Everything that was in the card. What it needs only until it is done, its keys, gets the class kit-finished-until. */
+  children: ReactNode;
+}
+
+/** How long the card takes to fold into its row, in ms. */
+const FINISHED_FOLD = 320;
+
+/**
+ * Wraps all that is in a card. Once the work is done the card folds into one row that says so, and a press opens what it
+ * was. The card itself needs `position: relative` and `isolation: isolate`, for the light behind it.
+ */
+export function Finished({ done, words, note, action, flush = false, children }: FinishedProps) {
+  const [open, setOpen] = useState(false);
+  const [was, setWas] = useState(done);
+  if (was !== done) {
+    setWas(done);
+    setOpen(false);
+  }
+  const bodyId = useId();
+  const root = useRef<HTMLDivElement>(null);
+  const row = useRef<HTMLButtonElement>(null);
+  const body = useRef<HTMLDivElement>(null);
+  // What holds focus in here, kept when it is folded away, and what held it when the work was done.
+  const held = useRef<HTMLElement | null>(null);
+  const pressed = useRef<HTMLElement | null>(null);
+  // Whether a person pressed last, and not a script: only then may the page be moved.
+  const byHand = useRef(false);
+  const before = useRef(done);
+
+  // Folded, the card takes focus to its row; taken back, to the key that was pressed. Focus elsewhere stays there.
+  useLayoutEffect(() => {
+    if (before.current === done) return;
+    before.current = done;
+    const from = held.current;
+    const active = document.activeElement;
+    if (!from || (active && active !== document.body && !root.current?.contains(active))) return;
+    if (done) {
+      pressed.current = from;
+      row.current?.focus({ preventScroll: true });
+      return;
+    }
+    const back = pressed.current?.isConnected ? pressed.current : body.current?.querySelector<HTMLElement>(FOCUSABLE);
+    back?.focus({ preventScroll: true });
+  }, [done]);
+
+  // On a small screen the top of a long card can be scrolled away, and the row it folds into with it. Once the fold has
+  // closed the row is brought back on screen. Where it shows already, nothing moves.
+  useEffect(() => {
+    if (!done || !byHand.current) return;
+    byHand.current = false;
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const timer = window.setTimeout(
+      () => row.current?.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }),
+      FINISHED_FOLD,
+    );
+    return () => window.clearTimeout(timer);
+  }, [done]);
+
+  return (
+    <div
+      ref={root}
+      className="kit-finished"
+      data-done={done}
+      data-open={open}
+      data-flush={flush || undefined}
+      onClickCapture={(event) => {
+        byHand.current = event.isTrusted;
+      }}
+      onFocus={(event) => {
+        held.current = event.target;
+      }}
+      onBlur={(event) => {
+        if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) return;
+        // A control taken away or folded shut loses focus too: that is not the person leaving the card.
+        if (event.target.isConnected && event.target.closest('[inert]') === null) held.current = null;
+      }}
+    >
+      <span className="kit-light" data-on={done} aria-hidden />
+      <div className="kit-finished-row" inert={!done}>
+        <div className="kit-finished-row-in">
+          <button
+            ref={row}
+            type="button"
+            className="kit-finished-key"
+            aria-expanded={open}
+            aria-controls={bodyId}
+            onClick={() => setOpen(!open)}
+          >
+            <svg className="kit-finished-tick" viewBox="0 0 16 16" aria-hidden>
+              <path d="M3.6 8.3l2.7 2.7 5.6-5.9" />
+            </svg>
+            <span className="kit-finished-words">
+              {words}
+              {note && <span className="kit-finished-note"> {note}</span>}
+            </span>
+            <Chevron className="kit-finished-chevron" />
+          </button>
+          {action && <span className="kit-finished-action">{action}</span>}
+        </div>
+      </div>
+      <div ref={body} id={bodyId} className="kit-finished-body" inert={done && !open}>
+        <div className="kit-finished-in">{children}</div>
+      </div>
+    </div>
+  );
+}

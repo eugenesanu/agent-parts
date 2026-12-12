@@ -4,7 +4,6 @@
   --mk-soft: var(--kit-soft);
   --mk-faint: var(--kit-faint);
   --mk-hair: var(--kit-hair);
-  --mk-green: var(--kit-green);
   --mk-amber: var(--kit-amber);
   --mk-red: var(--kit-red);
   /* What arrives or settles: fast off the mark, then a long soft landing. */
@@ -12,6 +11,8 @@
   /* What leaves is short and starts at once. */
   --mk-leave: var(--kit-exit);
 
+  position: relative;
+  isolation: isolate;
   width: 100%;
   max-width: 440px;
   padding: 20px;
@@ -194,7 +195,6 @@
 }
 .mk-line {
   min-width: 0;
-  outline: none;
   color: var(--mk-soft);
   font-size: var(--kit-type-detail);
   line-height: var(--kit-line-detail);
@@ -209,17 +209,6 @@
 .mk-shown {
   color: var(--mk-amber);
 }
-.mk-done {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--mk-text);
-}
-.mk-done svg {
-  flex-shrink: 0;
-  width: 18px;
-  height: 18px;
-}
 .mk-working {
   background-image: linear-gradient(100deg, var(--mk-soft) 36%, #fff 50%, var(--mk-soft) 64%);
   background-size: 200% 100%;
@@ -228,21 +217,11 @@
   color: transparent;
   animation: mk-shimmer 2200ms linear infinite;
 }
-.mk-check {
-  fill: none;
-  stroke: var(--mk-green);
-  stroke-width: 1.9;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 14;
-  animation: mk-draw var(--kit-change) var(--mk-out) 120ms both;
-}
 .mk-swap {
   display: block;
   animation: mk-tick var(--kit-change) var(--mk-out) both;
 }
-.mk-swap.mk-count,
-.mk-swap.mk-done {
+.mk-swap.mk-count {
   display: flex;
 }
 
@@ -272,7 +251,7 @@
     opacity var(--kit-change) var(--mk-out),
     transform var(--kit-press-time) ease-out;
 }
-/* While the agent looks, and once the text is sent, the key is away but keeps its room, so the line never jumps. */
+/* While the agent looks, the key is away but keeps its room, so the line never jumps. */
 .mk-key[data-away='true'] {
   opacity: 0;
   transition:
@@ -312,14 +291,6 @@
   from {
     opacity: 0;
     transform: translateY(5px);
-  }
-}
-@keyframes mk-draw {
-  from {
-    stroke-dashoffset: 14;
-  }
-  to {
-    stroke-dashoffset: 0;
   }
 }
 @keyframes mk-shimmer {

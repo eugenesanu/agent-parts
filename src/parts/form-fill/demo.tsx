@@ -264,6 +264,7 @@ export function FormFillDemo({
       onLitChange={(lit) => put({ ...now.current, lit })}
       dragging={frame.dragging || undefined}
       sent={frame.sent}
+      sentNote={frame.fields.find((field) => field.id === 'company')?.value}
       onSend={() => put({ ...now.current, sent: true })}
       still={Boolean(state) && frozen}
       arrive={from === undefined}

@@ -20,7 +20,7 @@ import './voice-note.css';
 /**
  * How the note is drawn. chat: a voice bubble in a thread, its bars lit in the voice's colours as they play. pill: a
  * small player with a fine line. wave: a card where soft curves rise with the voice. orb: a card with a turning,
- * grainy orb that breathes with the voice, and the words under it.
+ * soft-edged orb whose edge swells in waves with the voice, a fainter one behind it, and the words under it.
  */
 export type VoiceNoteLook = 'chat' | 'pill' | 'wave' | 'orb';
 
@@ -277,9 +277,20 @@ const ORB_SOFT = 2;
 /** The orb's room, in px: its middle sits at half of it. */
 const ORB_ROOM = 176;
 
-/** One frame of the orb: its edge as a clip, drawn in the px of its room. */
-function drawOrb(node: HTMLElement, voice: number, seconds: number) {
-  node.style.clipPath = `path('${blobPath(ORB_R, ORB_OUT, voice, seconds, ORB_ROOM / 2)}')`;
+/** The fainter orb behind it: a little wider in silence, swelling further, slower and the other way. */
+const BACK_R = ORB_R + 5;
+const BACK_OUT = 13;
+const backAt = (seconds: number) => 7 - seconds * 0.8;
+
+const orbClip = (voice: number, seconds: number) => `path('${blobPath(ORB_R, ORB_OUT, voice, seconds, ORB_ROOM / 2)}')`;
+const backClip = (voice: number, seconds: number) =>
+  `path('${blobPath(BACK_R, BACK_OUT, voice, backAt(seconds), ORB_ROOM / 2)}')`;
+
+/** One frame of the orb and the one behind it: their edges as clips, drawn in the px of their room. */
+function drawOrb(room: HTMLElement, voice: number, seconds: number) {
+  const [back, front] = room.children as unknown as [HTMLElement, HTMLElement];
+  back.style.clipPath = backClip(voice, seconds);
+  front.style.clipPath = orbClip(voice, seconds);
 }
 
 /** The orb's soft edge and its grain, as a filter the page can lay on it. */
@@ -772,12 +783,7 @@ export function VoiceNote({
   } else {
     body = (
       <Card className="vn-card">
-        {(title || chip) && (
-          <div className="vn-top">
-            <div className="vn-title">{title}</div>
-            {chip}
-          </div>
-        )}
+        {title && <div className="vn-title">{title}</div>}
         {look === 'wave' ? (
           <div className="vn-figure" data-figure="wave">
             <Wave svg={svg} />
@@ -785,21 +791,22 @@ export function VoiceNote({
         ) : (
           <div className="vn-figure" data-figure="orb">
             <OrbFilter id={orbFilter} />
-            <span className="vn-orb-room" style={{ filter: `url(#${orbFilter})` }} aria-hidden>
-              <span
-                ref={orb}
-                className="vn-orb"
-                style={{ clipPath: `path('${blobPath(ORB_R, ORB_OUT, 0, SWELL_AT, ORB_ROOM / 2)}')` }}
-              />
+            <span ref={orb} className="vn-orb-room" style={{ filter: `url(#${orbFilter})` }} aria-hidden>
+              <span className="vn-orb-back" style={{ clipPath: backClip(0, SWELL_AT) }} />
+              <span className="vn-orb" style={{ clipPath: orbClip(0, SWELL_AT) }} />
             </span>
           </div>
         )}
         {look === 'orb' && said && said.length > 0 && <Caption words={said} time={at} />}
         {scrubber(<Line />, 'vn-line')}
+        {/* The controls together under the line: where it is and how long, the play key in the middle, the speed. */}
         <div className="vn-row">
-          {clock(copy.clock(whole))}
+          <span className="vn-time" aria-hidden>
+            {copy.clock(whole)}
+            <span className="vn-length">/ {copy.clock(total)}</span>
+          </span>
           {playButton}
-          {clock(copy.clock(total))}
+          {chip}
         </div>
       </Card>
     );

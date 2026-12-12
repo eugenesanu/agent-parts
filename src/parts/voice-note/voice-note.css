@@ -344,13 +344,6 @@
 
 /* The cards: wave and orb ----------------------------------------------------------------------------------- */
 
-.vn-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 32px;
-}
 .vn-title {
   font-size: var(--kit-type-title);
   font-weight: 600;
@@ -380,7 +373,7 @@
 }
 
 /* The orb: the voice's colours turning round a sphere, a second blur of them turning the other way inside it, a soft
-   light on top and a shade at its foot. Its edge is a little out of focus and grained (a filter on its room), and while it
+   light on top and a shade at its foot, and a fainter one behind it, turned half way round. Its edge is a little out of focus and grained (a filter on its room), and while it
    plays the edge swells out in waves with the voice (a clip the frame loop draws). Nothing glows past it. */
 .vn-orb-defs {
   position: absolute;
@@ -397,6 +390,12 @@
   margin-left: -88px;
   opacity: calc(0.55 + 0.45 * var(--vn-on));
   transform: scale(calc(0.97 + 0.03 * var(--vn-on)));
+}
+.vn-orb-back {
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(from calc(180deg + var(--vn-turn)), var(--vn-hues));
+  opacity: 0.4;
 }
 .vn-orb {
   position: absolute;
@@ -452,7 +451,14 @@
   align-items: center;
   margin-top: 4px;
 }
-.vn-row > .vn-time:last-child {
+.vn-row > .vn-time {
+  gap: 4px;
+  justify-self: start;
+}
+.vn-length {
+  color: var(--vn-faint);
+}
+.vn-row > .vn-speed {
   justify-self: end;
 }
 

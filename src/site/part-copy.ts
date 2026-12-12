@@ -1091,7 +1091,7 @@ export const PART_COPY: Record<string, PartCopy> = {
       'Says the time zone with the time, “Every Monday at 09:00 (your time)”, as the app writes it.',
       'Schedule reads “Scheduling…” until the app answers. Then a green check draws “Scheduled”, the switch comes into the corner, and the keys become Run now and Edit.',
       'Confirms it in colour: the moment it is scheduled, one wide wave of blue, violet, pink and peach rises across the card and sinks.',
-      'Once scheduled, folds the facts behind a chevron at the end of its news line, so the card is its name, one line and its keys.',
+      'Once scheduled, folds the facts behind a chevron after its news line, so the card is its name, one line and its keys.',
       'Keeps the first key the next thing to do with the task: Run now, “Running…” while it runs, Run again after a failed run, Resume while paused.',
       'Pauses in one press on the switch: the line reads “Paused” and the next run waits for Resume.',
       'While a run is going, says what it is touching: “Reading Billing”, under a moving band of light.',

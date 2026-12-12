@@ -227,39 +227,39 @@ export function AgentHandoff({
               </svg>
             </span>
             <span className="ah-end-words">
-              <span className="ah-end-title">{outcome.title}</span>
+              <span className="ah-end-head">
+                <span className="ah-end-title">{outcome.title}</span>
+                <button
+                  type="button"
+                  className="ah-icon ah-more"
+                  onKeyDown={noRepeat}
+                  data-tip={expanded ? words.hide : words.details}
+                  aria-label={expanded ? words.hide : words.details}
+                  aria-expanded={expanded}
+                  data-turned={expanded}
+                  onClick={() => {
+                    if (take()) setExpanded(!expanded);
+                  }}
+                >
+                  <ChevronDown aria-hidden />
+                </button>
+              </span>
               <span className="ah-end-body">{outcome.body}</span>
             </span>
-            <span className="ah-end-tools">
+            {onDismiss && (
               <button
                 type="button"
                 className="ah-icon"
                 onKeyDown={noRepeat}
-                data-tip={expanded ? words.hide : words.details}
-                aria-label={expanded ? words.hide : words.details}
-                aria-expanded={expanded}
-                data-turned={expanded}
+                data-tip={words.dismiss}
+                aria-label={words.dismiss}
                 onClick={() => {
-                  if (take()) setExpanded(!expanded);
+                  if (take()) dismiss();
                 }}
               >
-                <ChevronDown aria-hidden />
+                <X aria-hidden />
               </button>
-              {onDismiss && (
-                <button
-                  type="button"
-                  className="ah-icon"
-                  onKeyDown={noRepeat}
-                  data-tip={words.dismiss}
-                  aria-label={words.dismiss}
-                  onClick={() => {
-                    if (take()) dismiss();
-                  }}
-                >
-                  <X aria-hidden />
-                </button>
-              )}
-            </span>
+            )}
           </div>
         )}
       </Fold>

@@ -243,7 +243,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Once scheduled, a small key at the end of the news line opens the facts under it. The chevron turns over while they
+/* Once scheduled, a small key right after the news line's words opens the facts under it. The chevron turns over while they
    are open and, under the pointer, nudges the way it opens. */
 .sk-more {
   position: relative;
@@ -252,7 +252,7 @@
   place-items: center;
   width: 28px;
   height: 28px;
-  margin: 0 -4px 0 6px;
+  margin: 0 0 0 4px;
   padding: 0;
   border: 0;
   border-radius: var(--kit-radius-pill);
@@ -297,12 +297,14 @@
   outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
-/* The line sits in a fold that clips, so the key's name stands at its left, inside the line's own height. */
+/* The line sits in a fold that clips, so the key's name stands beside it, inside the line's own height, on the side the
+   words leave free. */
 .sk-more::after {
   top: 50%;
-  right: calc(100% + 6px);
+  right: auto;
   bottom: auto;
-  transform: translate(3px, -50%);
+  left: calc(100% + 6px);
+  transform: translate(-3px, -50%);
 }
 @media (hover: hover) and (pointer: fine) {
   .sk-more:hover::after {
@@ -352,18 +354,17 @@
 }
 .sk-event {
   display: flex;
-  flex: 1;
   align-items: center;
   gap: 8px;
   min-width: 0;
   font-size: var(--kit-type-detail);
   line-height: var(--kit-line-detail);
 }
-.sk-event[data-new='true'] {
+.sk-event[data-new='true'],
+.sk-view[data-new='true'] {
   animation: sk-tick var(--kit-change) var(--sk-out) both;
 }
 .sk-said {
-  flex: 1;
   min-width: 0;
   font-variant-numeric: tabular-nums;
 }
@@ -380,8 +381,9 @@
 .sk-soft {
   color: var(--sk-soft);
 }
-.sk-event .sk-key {
+.sk-line .sk-view {
   flex-shrink: 0;
+  margin-inline-start: auto;
 }
 
 .sk-mark {

@@ -3087,6 +3087,13 @@ html:has(.kit-dialog[open])[data-kit-gutter] {
     color: var(--kit-text);
   }
 }
+/* With a key at the row's end, the chevron stands 6px after the words it opens, so it never reads as the key's. */
+.kit-finished-key:where(:not(:last-child)) .kit-finished-words {
+  flex: 0 1 auto;
+}
+.kit-finished-key:where(:not(:last-child)) .kit-finished-chevron {
+  margin-inline-start: -4px;
+}
 /* Undo or Change, level with the card's edge. */
 .kit-finished-action {
   display: flex;

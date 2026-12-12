@@ -42,7 +42,7 @@ export interface ScheduledTaskProps {
   /** Opens what the last run made. */
   onView?: () => void;
   /**
-   * Once scheduled, the facts fold behind a chevron at the end of the news line, so the card stays small. Whether they
+   * Once scheduled, the facts fold behind a chevron after the news line's words, so the card stays small. Whether they
    * are open; leave out to let the part keep it.
    */
   details?: boolean;
@@ -114,7 +114,7 @@ const fill = (index: number) => ({ '--sk-i': index }) as CSSProperties;
 
 /**
  * A task the agent will run on a clock. It says when it runs next and what it can touch before it is scheduled; after,
- * those facts fold behind a chevron at the end of its news line, and a switch in its corner pauses it in one press.
+ * those facts fold behind a chevron after its news line's words, and a switch in its corner pauses it in one press.
  */
 export function ScheduledTask({
   title,
@@ -247,20 +247,12 @@ export function ScheduledTask({
         </div>
       </div>
 
-      {/* The latest news about the task. Once it is scheduled, a chevron at its end opens the facts under it. */}
+      {/* The latest news about the task. Once it is scheduled, a chevron right after its words opens the
+          facts under it, and a key that goes with the news stands at the far end. */}
       <div className="sk-fold" data-open={event !== null} inert={event === null}>
         <div className="sk-fold-in">
           <div className="sk-line">
-            {shown && (
-              <Event
-                key={kept.turn}
-                event={shown}
-                fresh={kept.turn > 0}
-                canRead={canRead}
-                words={words}
-                onView={onView}
-              />
-            )}
+            {shown && <Event key={kept.turn} event={shown} fresh={kept.turn > 0} canRead={canRead} words={words} />}
             {live && (
               <button
                 type="button"
@@ -272,6 +264,18 @@ export function ScheduledTask({
                 onClick={toggleDetails}
               >
                 <ChevronDown className="sk-chev" data-open={detailsOpen} aria-hidden />
+              </button>
+            )}
+            {shown?.kind === 'ran' && (
+              <button
+                key={`view-${kept.turn}`}
+                type="button"
+                className="sk-key sk-view"
+                data-size="small"
+                data-new={kept.turn > 0}
+                onClick={onView}
+              >
+                {words.view}
               </button>
             )}
           </div>
@@ -363,19 +367,7 @@ export function ScheduledTask({
 }
 
 /** One line: a mark for how it went, the words, and what can be done about it. */
-function Event({
-  event,
-  fresh,
-  canRead,
-  words,
-  onView,
-}: {
-  event: TaskEvent;
-  fresh: boolean;
-  canRead: string;
-  words: Words;
-  onView?: (() => void) | undefined;
-}) {
+function Event({ event, fresh, canRead, words }: { event: TaskEvent; fresh: boolean; canRead: string; words: Words }) {
   return (
     <div className="sk-event" data-kind={event.kind} data-new={fresh}>
       {event.kind === 'scheduled' || event.kind === 'ran' ? (
@@ -422,15 +414,10 @@ function Event({
         </span>
       )}
       {event.kind === 'ran' && (
-        <>
-          <span className="sk-said">
-            <span className="sk-strong">{words.ran(event.when)}</span>
-            <span className="sk-soft">{`, ${event.result}`}</span>
-          </span>
-          <button type="button" className="sk-key" data-size="small" onClick={onView}>
-            {words.view}
-          </button>
-        </>
+        <span className="sk-said">
+          <span className="sk-strong">{words.ran(event.when)}</span>
+          <span className="sk-soft">{`, ${event.result}`}</span>
+        </span>
       )}
       {event.kind === 'failed' && (
         <span className="sk-said">

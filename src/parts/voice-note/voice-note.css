@@ -1,0 +1,488 @@
+.vn {
+  --vn-text: var(--kit-text);
+  --vn-soft: var(--kit-soft);
+  --vn-faint: var(--kit-faint);
+  --vn-surface: var(--kit-surface);
+  /* What arrives or settles: quick off the mark, then a long soft landing. */
+  --vn-out: var(--kit-quint);
+  /* Room that opens or closes. */
+  --vn-drawer: var(--kit-drawer);
+  /* What leaves is short and starts at once. */
+  --vn-leave: var(--kit-exit);
+  /* The voice's colours, as in Talk to type: one sweep from blue to peach, and once round and back for what turns. */
+  --vn-sweep: #6f9bff, #a58bff, #ff8fc8, #ffb47a;
+  --vn-hues: #6f9bff, #a58bff, #ff8fc8, #ffb47a, #ff8fc8, #a58bff, #6f9bff;
+  /* A fine grain of grey noise, laid into the orb's colour so it reads as light on paper, not as a gradient. */
+  --vn-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  /* Written by the script once a frame: how far the voice is on (0 to 1, eased) and how loud it is now. */
+  --vn-on: 0;
+  --vn-loud: 0;
+
+  width: 100%;
+  max-width: 420px;
+  color: var(--vn-text);
+  font-size: var(--kit-type-row);
+  text-align: left;
+  /* The colours turn while it plays and stand where they are when it stops, so a pause never jumps. */
+  animation: vn-turn 9s linear infinite paused;
+}
+.vn[data-playing='true'] {
+  animation-play-state: running;
+}
+/* The player stands alone, so its column is its own width and it sits in the middle of whatever holds it. */
+.vn[data-look='pill'] {
+  max-width: 360px;
+}
+@property --vn-turn {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 0deg;
+}
+
+/* The play key: the kit's white key, made round. Its face swaps with a small grow. ----------------------------- */
+
+.vn-play-room {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+}
+.vn .vn-play {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+}
+.vn[data-look='pill'] .vn-play {
+  width: 40px;
+  height: 40px;
+}
+.vn-card .vn-play {
+  width: 48px;
+  height: 48px;
+}
+.vn-play-face {
+  display: grid;
+  place-items: center;
+}
+.vn-play-face[data-fresh='true'] {
+  animation: vn-face var(--kit-quick) var(--vn-out) backwards;
+}
+/* A play mark looks off centre when centred by its box: it sits a hair to the right. */
+.vn-play-face[data-face='play'] {
+  translate: 1px 0;
+}
+.vn .vn-play svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+  stroke-width: 2.2;
+}
+.vn .vn-play-face[data-face='again'] svg {
+  fill: none;
+  stroke-width: 2.4;
+}
+.vn[data-look='pill'] .vn-play svg {
+  width: 16px;
+  height: 16px;
+}
+.vn-card .vn-play svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* The pill's ripple: the voice coming off the key as one soft, grainy wavy shape in its colours. It reaches out with
+   the voice and turns slowly; paused, it settles onto the key and fades. */
+.vn-ripple {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 72px;
+  height: 72px;
+  overflow: visible;
+  opacity: var(--vn-on);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* The two looks that fold: a bubble in a thread and a pill. Closed, each folds to its play key. ---------------- */
+
+.vn-bubble,
+.vn-capsule {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  background: var(--vn-surface);
+  box-shadow: var(--kit-shadow-card);
+  transition:
+    max-width var(--kit-change) var(--vn-drawer),
+    gap var(--kit-change) var(--vn-drawer),
+    padding var(--kit-change) var(--vn-drawer);
+}
+/* A bubble from the agent: round but for the corner by its speaker. */
+.vn-bubble {
+  max-width: 360px;
+  gap: 10px;
+  padding: 10px 8px 10px 10px;
+  border-radius: var(--kit-radius-card) var(--kit-radius-card) var(--kit-radius-card) var(--kit-radius-tag);
+}
+.vn-capsule {
+  max-width: 360px;
+  gap: 12px;
+  height: 56px;
+  padding: 0 10px 0 8px;
+  border-radius: 999px;
+}
+.vn[data-closed='true'] .vn-bubble {
+  max-width: 56px;
+  gap: 0;
+  padding-right: 10px;
+}
+.vn[data-closed='true'] .vn-capsule {
+  max-width: 56px;
+  gap: 0;
+  padding-right: 8px;
+}
+.vn-fold {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  /* Opening, it shows once its room has opened. */
+  transition: opacity var(--kit-quick) ease var(--kit-change);
+}
+.vn[data-closed='true'] .vn-fold {
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity var(--kit-fade) var(--vn-leave);
+}
+.vn-capsule .vn-fold {
+  gap: 10px;
+}
+
+/* The chat bubble's bars: one for each stretch of the recording, the played ones in the voice's colours. ------- */
+
+.vn-strip {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 28px;
+  overflow: hidden;
+  /* Painted the bubble's own colour, so the colour laid over it shows on the bars alone. */
+  background: var(--vn-surface);
+  cursor: pointer;
+  isolation: isolate;
+  touch-action: pan-y;
+}
+.vn-bars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.vn-bars i {
+  flex: none;
+  width: 3px;
+  height: calc(4px + 20px * var(--vn-peak));
+  border-radius: 1.5px;
+  background: var(--vn-text);
+  opacity: 0.28;
+  transition: opacity var(--kit-quick) ease;
+}
+.vn-bars i[data-played='true'] {
+  opacity: 1;
+}
+/* The colour: blue at the left through violet and pink to peach at the right, mirrored and drifting slowly left while
+   it plays. It is laid over the bars with darken: every hue is lighter than the bubble in every channel, so the
+   bubble shows through unchanged, a faint bar stays grey and only the played ones, lighter than the hues, take them. */
+/* Under the pointer, a fine mark shows where it is. */
+.vn-strip::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: calc(var(--vn-share) * 100%);
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--vn-text);
+  opacity: 0;
+  transition: opacity var(--kit-hover) ease;
+}
+@media (hover: hover) {
+  .vn-strip:hover::after {
+    opacity: 0.6;
+  }
+}
+.vn-strip[data-held='true']::after {
+  opacity: 1;
+}
+.vn-bars-hue {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 400%;
+  background: linear-gradient(90deg, var(--vn-hues));
+  background-size: 50% 100%;
+  mix-blend-mode: darken;
+  pointer-events: none;
+  animation: vn-drift 64s linear infinite paused;
+}
+.vn[data-playing='true'] .vn-bars-hue {
+  animation-play-state: running;
+}
+
+/* The fine line of the pill and the cards -------------------------------------------------------------------- */
+
+.vn-line {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  min-width: 0;
+  height: 24px;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.vn-track {
+  position: relative;
+  width: 100%;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--kit-key);
+}
+.vn-fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--vn-sweep));
+  clip-path: inset(0 calc((1 - var(--vn-share)) * 100%) 0 0);
+  transition: clip-path var(--kit-quick) linear;
+}
+/* The playhead: a small dot at the end of what has played, growing to a knob under the pointer. */
+.vn-knob {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--vn-share) * 100%);
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background: var(--vn-text);
+  box-shadow: var(--kit-shadow-thumb);
+  transform: scale(0.5);
+  transition:
+    transform var(--kit-quick) var(--vn-out),
+    left var(--kit-quick) linear;
+}
+@media (hover: hover) {
+  .vn-line:hover .vn-knob {
+    transform: none;
+  }
+}
+.vn-line[data-held='true'] .vn-knob,
+.vn-line:focus-visible .vn-knob {
+  transform: none;
+}
+.vn-line[data-held='true'] {
+  cursor: grabbing;
+}
+/* Under the pointer the line follows it exactly. */
+.vn-line[data-held='true'] .vn-fill,
+.vn-line[data-held='true'] .vn-knob {
+  transition-property: transform;
+}
+.vn-strip:focus-visible,
+.vn-line:focus-visible {
+  outline: 2px solid var(--kit-focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.vn-time {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--vn-soft);
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
+  font-variant-numeric: tabular-nums;
+}
+/* The speed keeps its width as its figures change, so nothing beside it moves. */
+.vn .vn-speed {
+  min-width: 48px;
+}
+.vn-bubble .vn-speed,
+.vn-capsule .vn-speed {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--kit-radius-pill);
+}
+
+/* The cards: wave and orb ----------------------------------------------------------------------------------- */
+
+.vn-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 32px;
+}
+.vn-title {
+  font-size: var(--kit-type-title);
+  font-weight: 600;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-title);
+}
+.vn-figure {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.vn-figure[data-figure='wave'] {
+  height: 80px;
+  margin-top: 28px;
+}
+.vn-wave {
+  display: block;
+  width: 100%;
+  height: 80px;
+  /* The crests soften toward the top. */
+  -webkit-mask-image: linear-gradient(0deg, #000 40%, rgba(0, 0, 0, 0.5));
+  mask-image: linear-gradient(0deg, #000 40%, rgba(0, 0, 0, 0.5));
+}
+.vn-figure[data-figure='orb'] {
+  height: 176px;
+  margin-top: 12px;
+}
+
+/* The orb: the voice's colours turning round a grainy sphere, a second blur of them turning the other way inside it,
+   a soft light on top and a blur of light behind. It breathes with the voice while it plays and rests dim. */
+.vn-orb,
+.vn-orb-halo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 132px;
+  height: 132px;
+  margin: -66px 0 0 -66px;
+  border-radius: 50%;
+}
+.vn-orb-halo {
+  background: conic-gradient(from var(--vn-turn), var(--vn-hues));
+  filter: blur(28px);
+  opacity: calc(0.14 + var(--vn-on) * (0.22 + 0.34 * var(--vn-loud)));
+  transform: scale(calc(0.92 + 0.18 * var(--vn-loud)));
+}
+.vn-orb {
+  overflow: hidden;
+  background-image:
+    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0) 44%), var(--vn-grain),
+    conic-gradient(from var(--vn-turn), var(--vn-hues));
+  background-size:
+    auto,
+    160px 160px,
+    auto;
+  background-blend-mode: normal, overlay, normal;
+  box-shadow:
+    inset 0 -18px 32px rgba(0, 0, 0, 0.34),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  opacity: calc(0.55 + 0.45 * var(--vn-on));
+  filter: saturate(calc(0.75 + 0.25 * var(--vn-on)));
+  transform: scale(calc(0.95 + 0.02 * var(--vn-on) + 0.07 * var(--vn-loud)));
+}
+.vn-orb::before {
+  content: '';
+  position: absolute;
+  inset: 14%;
+  border-radius: 50%;
+  background: conic-gradient(from calc(150deg - 2 * var(--vn-turn)), var(--vn-hues));
+  filter: blur(14px);
+  opacity: 0.85;
+}
+
+/* What is said: the sentence being said, its words lit as they come. Three lines of room, so nothing under it moves. */
+.vn-caption {
+  display: grid;
+  align-content: center;
+  height: 66px;
+  margin: 12px 0 0;
+  color: var(--vn-faint);
+  font-size: var(--kit-type-title);
+  line-height: var(--kit-line-read);
+  text-align: center;
+  text-wrap: balance;
+}
+.vn-caption-in[data-fresh='true'] {
+  animation: vn-caption var(--kit-change) var(--vn-out) backwards;
+}
+.vn-word {
+  transition: color var(--kit-quick) ease;
+}
+.vn-word[data-said='true'] {
+  color: var(--vn-text);
+}
+
+.vn-card .vn-line {
+  margin-top: 16px;
+}
+.vn-figure[data-figure='wave'] + .vn-line {
+  margin-top: 12px;
+}
+.vn-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  margin-top: 4px;
+}
+.vn-row > .vn-time:last-child {
+  justify-self: end;
+}
+
+@keyframes vn-turn {
+  to {
+    --vn-turn: 360deg;
+  }
+}
+@keyframes vn-drift {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes vn-face {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes vn-caption {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* A picture: no motion. */
+.vn[data-still='true'],
+.vn[data-still='true'] *,
+.vn[data-still='true'] *::before,
+.vn[data-still='true'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vn,
+  .vn *,
+  .vn *::before,
+  .vn *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}

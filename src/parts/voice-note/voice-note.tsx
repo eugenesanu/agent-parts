@@ -1,0 +1,688 @@
+'use client';
+
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+  type RefObject,
+} from 'react';
+import { Pause, Play, RotateCcw, X } from 'lucide-react';
+
+import { Button, Card, Chip, IconButton, RollingNumber } from '@/parts/kit/ui';
+
+import './voice-note.css';
+
+/**
+ * How the note is drawn. chat: a voice bubble in a thread, its bars lit in the voice's colours as they play. pill: a
+ * small player with a fine line. wave: a card where soft curves rise with the voice. orb: a card with a turning,
+ * grainy orb that breathes with the voice, and the words under it.
+ */
+export type VoiceNoteLook = 'chat' | 'pill' | 'wave' | 'orb';
+
+/** One word of what is said, and the second it starts at. */
+export interface VoiceWord {
+  text: string;
+  at: number;
+}
+
+export interface VoiceNoteProps {
+  look?: VoiceNoteLook;
+  /** How loud each stretch of the recording is, from 0 to 1, oldest first: the chat look draws one bar for each. */
+  peaks?: number[];
+  /** Its length in seconds. */
+  duration: number;
+  /** Where it is now, in seconds. The app moves it as the audio plays. */
+  time: number;
+  playing: boolean;
+  /** How fast it plays: 1, 1.5 or 2. */
+  speed?: number;
+  /** How loud the voice is right now, from 0 to 1, read once a frame while it plays. Without it the voice lies still. */
+  level?: () => number;
+  /** What is said, word by word: the orb look shows the sentence being said and lights each word as it comes. */
+  words?: VoiceWord[];
+  /** What it is: "Today’s summary". Shown at the top of the wave and orb cards. */
+  title?: string;
+  /** Put away: the chat and pill looks fold to their play key. A press on it calls onPlay. */
+  closed?: boolean;
+  /** Draws the line held, as while a pointer drags it, for a picture or a film. */
+  scrubbing?: boolean;
+  /** Draws one moment with no motion, for a picture or a docs page. */
+  still?: boolean;
+  onPlay?: () => void;
+  onPause?: () => void;
+  /** Called with a time in seconds: on a press or a drag of the line, and from the arrow keys, 5 seconds a press. */
+  onSeek?: (seconds: number) => void;
+  /** Called with the next speed. */
+  onSpeed?: (speed: number) => void;
+  /** Give it to show a close key in the chat and pill looks. */
+  onClose?: () => void;
+  copy?: Partial<typeof COPY>;
+}
+
+const COPY = {
+  play: 'Play',
+  pause: 'Pause',
+  again: 'Play again',
+  close: 'Close',
+  line: 'Position',
+  ended: 'Played to the end',
+  /** The time, from whole seconds. */
+  clock: (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`,
+  of: (at: string, all: string) => `${at} of ${all}`,
+  /** The speed as the chip shows it. */
+  rate: (speed: number) => `${speed}×`,
+  speedKey: (speed: number) => `Speed ${speed}×`,
+  speedSaid: (speed: number) => `Playing at ${speed}×`,
+};
+
+const SPEEDS = [1, 1.5, 2];
+/** A press within 400ms of the last one is ignored, so a double tap does not play and pause at once. */
+const REPEAT = 400;
+/** The arrow keys move this many seconds. */
+const STEP_S = 5;
+
+const clamp = (value: number, low: number, high: number) => Math.max(low, Math.min(high, value));
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/**
+ * How much of its room a voice fills. A voice is mostly quiet in level terms: lifted, an ordinary word fills most of
+ * it, and the hush of a room is cut, so a pause lays it down.
+ */
+const lift = (loud: number) => Math.min(1, Math.sqrt(Math.max(0, loud - 0.03)) * 1.45);
+
+/* The wave ------------------------------------------------------------------------------------------------- */
+
+/** The voice's colours, as in Talk to type: blue, violet, pink and peach, and back, twice over. */
+const HUES = [
+  '#6f9bff',
+  '#a58bff',
+  '#ff8fc8',
+  '#ffb47a',
+  '#ff8fc8',
+  '#a58bff',
+  '#6f9bff',
+  '#a58bff',
+  '#ff8fc8',
+  '#ffb47a',
+  '#ff8fc8',
+  '#a58bff',
+  '#6f9bff',
+];
+/** The wave's room and its tallest crest, in px, drawn on a plan this wide. */
+const WAVE_TALL = 80;
+const WAVE_MOST = 66;
+const WAVE_WIDE = 400;
+const WAVE_POINTS = 40;
+/** The three curves, back to front: how strong each is, how tall, how fast it rolls and where it starts. */
+const CURVES = [
+  { strength: 0.35, tall: 1, speed: 0.19, shift: 0 },
+  { strength: 0.55, tall: 0.85, speed: -0.13, shift: 2.1 },
+  { strength: 0.9, tall: 0.7, speed: 0.27, shift: 4.2 },
+];
+/** The colour drifts one width in this many seconds. */
+const DRIFT_S = 32;
+/** Where the swell stands in a still picture. */
+const SWELL_AT = 2.4;
+/** At rest the wave keeps a low swell, so a paused card is not an empty one. */
+const WAVE_REST = 0.07;
+/** How fast the voice comes up and goes down, in ms: about three times this to settle, so it never snaps. */
+const EASE_MS = 110;
+
+/** Where along the width the voice is loudest: two slow swells drifting different ways, so it never repeats. */
+function swell(x: number, t: number) {
+  const slow = Math.sin((x * 1.25 - t * 0.11) * Math.PI * 2);
+  const slower = Math.sin((x * 2.7 + t * 0.07) * Math.PI * 2 + 1.7);
+  return clamp(0.5 + 0.3 * slow + 0.2 * slower, 0, 1);
+}
+
+/** One curve as a closed shape on the foot of the wave, smoothed through the midpoints of its points. */
+function curvePath(voice: number, seconds: number, curve: (typeof CURVES)[number]) {
+  const points: [number, number][] = [];
+  for (let index = 0; index <= WAVE_POINTS; index++) {
+    const x = index / WAVE_POINTS;
+    const roll = 0.55 + 0.45 * Math.sin((x * 2.3 + seconds * curve.speed) * Math.PI * 2 + curve.shift);
+    // The ends stay low, so the wave rises from the middle of the card, not from its sides.
+    const taper = Math.sin(x * Math.PI) ** 0.6;
+    const high = 1 + voice * WAVE_MOST * curve.tall * (0.25 + 0.75 * swell(x, seconds)) * roll * taper;
+    points.push([x * WAVE_WIDE, WAVE_TALL - high]);
+  }
+  const [first, ...rest] = points;
+  let path = `M0 ${WAVE_TALL}L0 ${first![1].toFixed(2)}`;
+  rest.forEach(([x, y], at) => {
+    const next = rest[at + 1];
+    path += next
+      ? `Q${x} ${y.toFixed(2)} ${((x + next[0]) / 2).toFixed(1)} ${((y + next[1]) / 2).toFixed(2)}`
+      : `L${x} ${y.toFixed(2)}`;
+  });
+  return `${path}L${WAVE_WIDE} ${WAVE_TALL}Z`;
+}
+
+function drawWave(svg: SVGSVGElement, voice: number, seconds: number, drift: number) {
+  svg
+    .querySelectorAll('path')
+    .forEach((path, index) => path.setAttribute('d', curvePath(voice, seconds, CURVES[index]!)));
+  // The colours repeat every two widths, so the drift wraps there without a jump.
+  const shift = ((drift / DRIFT_S) % 2) * WAVE_WIDE;
+  const hue = svg.querySelector('linearGradient');
+  hue?.setAttribute('x1', String(-shift));
+  hue?.setAttribute('x2', String(4 * WAVE_WIDE - shift));
+}
+
+function Wave({ svg }: { svg: RefObject<SVGSVGElement | null> }) {
+  const hueId = `vnhue${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+
+  return (
+    <svg ref={svg} className="vn-wave" viewBox={`0 0 ${WAVE_WIDE} ${WAVE_TALL}`} preserveAspectRatio="none" aria-hidden>
+      <defs>
+        <linearGradient id={hueId} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={4 * WAVE_WIDE} y2="0">
+          {HUES.map((hue, at) => (
+            <stop key={at} offset={at / (HUES.length - 1)} stopColor={hue} />
+          ))}
+        </linearGradient>
+      </defs>
+      {CURVES.map((curve, at) => (
+        <path key={at} d={curvePath(WAVE_REST, SWELL_AT, curve)} fill={`url(#${hueId})`} fillOpacity={curve.strength} />
+      ))}
+    </svg>
+  );
+}
+
+/* The pill's ripple ----------------------------------------------------------------------------------------- */
+
+/** The key's radius and the ripple's room round its middle, in px. */
+const KEY_R = 20;
+const RIPPLE_ROOM = 36;
+const RING_POINTS = 48;
+/** How far past the key the ripple reaches at full voice, in px, and how many swells run round it, the second pair a little smaller. */
+const RIPPLE_OUT = 7;
+const RIPPLE_LOBES = [3, 5];
+/** The swells go round once in this many seconds, and the colours once in this many. */
+const ROLL_S = 4.3;
+const TURN_S = 9;
+/** How soft its edge is, in px of blur. */
+const RIPPLE_SOFT = 1.2;
+
+/** The ripple as one closed shape round the key, smoothed through the midpoints of its points. */
+function ripplePath(voice: number, seconds: number) {
+  const turn = (seconds / ROLL_S) * Math.PI * 2;
+  const points: [number, number][] = [];
+  for (let index = 0; index < RING_POINTS; index++) {
+    const angle = (index / RING_POINTS) * Math.PI * 2;
+    const wobble =
+      0.5 +
+      0.28 * Math.sin(RIPPLE_LOBES[0]! * angle + turn) +
+      0.22 * Math.sin(RIPPLE_LOBES[1]! * angle - turn * 1.3 + 1.7);
+    const radius = KEY_R + 1 + RIPPLE_OUT * voice * wobble;
+    points.push([Math.cos(angle) * radius, Math.sin(angle) * radius]);
+  }
+  const middle = (a: [number, number], b: [number, number]) =>
+    `${((a[0] + b[0]) / 2).toFixed(2)} ${((a[1] + b[1]) / 2).toFixed(2)}`;
+  let path = `M${middle(points[RING_POINTS - 1]!, points[0]!)}`;
+  points.forEach((point, at) => {
+    path += `Q${point[0].toFixed(2)} ${point[1].toFixed(2)} ${middle(point, points[(at + 1) % RING_POINTS]!)}`;
+  });
+  return `${path}Z`;
+}
+
+/** One frame of the ripple: its shape, and how far round the colours have turned. */
+function drawRipple(svg: SVGSVGElement, voice: number, seconds: number) {
+  svg.querySelector('path')?.setAttribute('d', ripplePath(voice, seconds));
+  svg
+    .querySelector('linearGradient')
+    ?.setAttribute('gradientTransform', `rotate(${(((seconds / TURN_S) % 1) * 360).toFixed(1)})`);
+}
+
+/** The voice coming off the key: one wavy shape in its colours, a little soft, with a fine grain in it. */
+function Ripple({ svg }: { svg: RefObject<SVGSVGElement | null> }) {
+  const id = useId().replace(/[^a-zA-Z0-9]/g, '');
+  return (
+    <svg
+      ref={svg}
+      className="vn-ripple"
+      viewBox={`${-RIPPLE_ROOM} ${-RIPPLE_ROOM} ${RIPPLE_ROOM * 2} ${RIPPLE_ROOM * 2}`}
+      aria-hidden
+    >
+      <defs>
+        <linearGradient id={`vnring${id}`} gradientUnits="userSpaceOnUse" x1={-KEY_R} y1="0" x2={KEY_R} y2="0">
+          {['#6f9bff', '#a58bff', '#ff8fc8', '#ffb47a'].map((hue, at) => (
+            <stop key={at} offset={at / 3} stopColor={hue} />
+          ))}
+        </linearGradient>
+        {/* Soften the edge, then lay a grey grain over the colour inside it, so it reads as light, not as a flat fill. */}
+        <filter
+          id={`vngrain${id}`}
+          filterUnits="userSpaceOnUse"
+          x={-RIPPLE_ROOM}
+          y={-RIPPLE_ROOM}
+          width={RIPPLE_ROOM * 2}
+          height={RIPPLE_ROOM * 2}
+        >
+          <feGaussianBlur in="SourceGraphic" stdDeviation={RIPPLE_SOFT} result="soft" />
+          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves={2} stitchTiles="stitch" result="noise" />
+          <feColorMatrix
+            in="noise"
+            values="0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0 0 0 0 1"
+            result="grey"
+          />
+          <feComposite in="grey" in2="soft" operator="in" result="grain" />
+          <feBlend in="grain" in2="soft" mode="overlay" />
+        </filter>
+      </defs>
+      <path d={ripplePath(0, 0)} fill={`url(#vnring${id})`} filter={`url(#vngrain${id})`} />
+    </svg>
+  );
+}
+
+/* The line you scrub ---------------------------------------------------------------------------------------- */
+
+interface ScrubberProps {
+  className: string;
+  duration: number;
+  time: number;
+  playing: boolean;
+  held: boolean;
+  label: string;
+  text: (seconds: number) => string;
+  onSeek?: ((seconds: number) => void) | undefined;
+  onToggle: () => void;
+  children: ReactNode;
+}
+
+/**
+ * A slider over whatever draws the recording. A press or a drag moves the time; the arrow keys move it 5 seconds,
+ * Home and End to either end, and Space or Enter plays and pauses.
+ */
+function Scrubber({
+  className,
+  duration,
+  time,
+  playing,
+  held,
+  label,
+  text,
+  onSeek,
+  onToggle,
+  children,
+}: ScrubberProps) {
+  const box = useRef<HTMLDivElement>(null);
+  const [dragging, setDragging] = useState(false);
+  // Its value holds still while it plays, so a screen reader never reads out each second. It moves on a pause and on
+  // every jump.
+  const [readAt, setReadAt] = useState(time);
+  if (!playing && !dragging && readAt !== time) setReadAt(time);
+
+  const seek = (seconds: number) => {
+    const to = clamp(seconds, 0, duration);
+    setReadAt(to);
+    onSeek?.(to);
+  };
+  const seekAt = (clientX: number) => {
+    const rect = box.current?.getBoundingClientRect();
+    if (!rect || rect.width === 0) return;
+    seek(((clientX - rect.left) / rect.width) * duration);
+  };
+
+  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    setDragging(true);
+    seekAt(event.clientX);
+  };
+  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (dragging) seekAt(event.clientX);
+  };
+  const letGo = () => setDragging(false);
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const moves: Record<string, number> = {
+      ArrowLeft: -STEP_S,
+      ArrowDown: -STEP_S,
+      ArrowRight: STEP_S,
+      ArrowUp: STEP_S,
+    };
+    if (event.key === ' ' || event.key === 'Enter') onToggle();
+    else if (event.key in moves) seek(time + moves[event.key]!);
+    else if (event.key === 'Home') seek(0);
+    else if (event.key === 'End') seek(duration);
+    else return;
+    event.preventDefault();
+  };
+
+  return (
+    <div
+      ref={box}
+      className={className}
+      role="slider"
+      tabIndex={0}
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={Math.round(duration)}
+      aria-valuenow={Math.round(readAt)}
+      aria-valuetext={text(readAt)}
+      data-held={dragging || held}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={letGo}
+      onPointerCancel={letGo}
+      onLostPointerCapture={letGo}
+      onKeyDown={onKeyDown}
+    >
+      {children}
+    </div>
+  );
+}
+
+/** A fine line: the played part in the voice's colours, and a playhead that grows under the pointer. */
+function Line() {
+  return (
+    <>
+      <span className="vn-track" aria-hidden>
+        <span className="vn-fill" />
+      </span>
+      <span className="vn-knob" aria-hidden />
+    </>
+  );
+}
+
+/* The words ------------------------------------------------------------------------------------------------- */
+
+/** The sentence being said, each word lit once it has been said. Read once a sentence, never word by word. */
+function Caption({ words, time }: { words: VoiceWord[]; time: number }) {
+  const sentences: VoiceWord[][] = [[]];
+  for (const word of words) {
+    sentences[sentences.length - 1]!.push(word);
+    if (/[.?!]$/.test(word.text)) sentences.push([]);
+  }
+  const lines = sentences.filter((line) => line.length > 0);
+  let at = 0;
+  lines.forEach((line, index) => {
+    if (line[0]!.at <= time) at = index;
+  });
+  const line = lines[at] ?? [];
+  // The first sentence drawn stands still, so a film that picks up from a picture does not jump.
+  const [shown, setShown] = useState({ at, turn: 0 });
+  if (shown.at !== at) setShown({ at, turn: shown.turn + 1 });
+  return (
+    <p className="vn-caption" aria-hidden>
+      <span key={at} className="vn-caption-in" data-fresh={shown.turn > 0}>
+        {line.map((word, index) => (
+          <span key={index} className="vn-word" data-said={word.at <= time}>
+            {index > 0 && ' '}
+            {word.text}
+          </span>
+        ))}
+      </span>
+    </p>
+  );
+}
+
+/* The note -------------------------------------------------------------------------------------------------- */
+
+/**
+ * Something an agent says out loud, to listen to when you like: play and pause, scrub, change the speed, close. The
+ * app owns the audio: it hands in where it is, whether it plays and how loud the voice is now, and the part draws
+ * that. Without a loudness the voice lies still: it never makes one up.
+ */
+export function VoiceNote({
+  look = 'chat',
+  peaks = [],
+  duration,
+  time,
+  playing,
+  speed = 1,
+  level,
+  words: said,
+  title,
+  closed = false,
+  scrubbing = false,
+  still = false,
+  onPlay,
+  onPause,
+  onSeek,
+  onSpeed,
+  onClose,
+  copy: ownCopy,
+}: VoiceNoteProps) {
+  const copy = { ...COPY, ...ownCopy };
+  const length = Math.max(1, duration);
+  const at = clamp(time, 0, length);
+  const ended = !playing && at >= length;
+  const folds = look === 'chat' || look === 'pill';
+  const shut = folds && closed;
+  const share = at / length;
+
+  const root = useRef<HTMLDivElement>(null);
+  const svg = useRef<SVGSVGElement>(null);
+  const ripple = useRef<SVGSVGElement>(null);
+  const playKey = useRef<HTMLButtonElement>(null);
+  const reading = useRef(level);
+  useLayoutEffect(() => {
+    reading.current = level;
+  }, [level]);
+
+  // One animation frame loop writes how far the voice is on (eased in and out) and how loud it is on the note; the
+  // ripple, the orb and the wave follow those two numbers. It stops once the voice has settled after a pause.
+  const strength = useRef({ on: playing ? 1 : 0, loud: playing ? (level?.() ?? 0) : 0, drift: 0, swell: 0 });
+  useLayoutEffect(() => {
+    const node = root.current;
+    if (!node) return;
+    const now = strength.current;
+    const write = () => {
+      node.style.setProperty('--vn-on', now.on.toFixed(3));
+      node.style.setProperty('--vn-loud', lift(now.loud).toFixed(3));
+      if (svg.current) {
+        const voice = lift(now.loud) * now.on + WAVE_REST * (1 - now.on);
+        drawWave(svg.current, voice, SWELL_AT + now.swell, now.drift);
+      }
+      if (ripple.current) drawRipple(ripple.current, lift(now.loud) * now.on, SWELL_AT + now.swell);
+    };
+    if (still) {
+      now.on = playing ? 1 : 0;
+      now.loud = playing ? (level?.() ?? 0) : 0;
+      write();
+      return;
+    }
+    const calm = reducedMotion();
+    let last = performance.now();
+    let frame = 0;
+    const tick = (stamp: number) => {
+      const dt = Math.min(64, stamp - last);
+      last = stamp;
+      const heard = playing ? (reading.current?.() ?? 0) : 0;
+      // Quick to rise with the voice, slower to settle, so a word swells and a pause lays it down.
+      now.loud += (heard - now.loud) * (heard > now.loud ? 0.35 : 0.08);
+      now.on += ((playing ? 1 : 0) - now.on) * (calm ? 1 : 1 - Math.exp(-dt / EASE_MS));
+      if (playing && !calm) {
+        now.swell += dt / 1000;
+        now.drift += dt / 1000;
+      }
+      write();
+      if (!playing && now.on < 0.002) {
+        now.on = 0;
+        now.loud = 0;
+        write();
+        return;
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    write();
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [playing, still, level, look]);
+
+  // A keyboard inside what folds away lands on the play key, the one thing left.
+  useLayoutEffect(() => {
+    if (shut && root.current?.querySelector('.vn-fold')?.contains(document.activeElement)) {
+      playKey.current?.focus({ preventScroll: true });
+    }
+  }, [shut]);
+
+  const pressedAt = useRef(-Infinity);
+  const toggle = () => {
+    const stamp = performance.now();
+    if (stamp - pressedAt.current < REPEAT) return;
+    pressedAt.current = stamp;
+    if (playing && !shut) onPause?.();
+    else onPlay?.();
+  };
+
+  const [heard, setHeard] = useState('');
+  const nextSpeed = () => {
+    const next = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length] ?? 1;
+    setHeard(copy.speedSaid(next));
+    onSpeed?.(next);
+  };
+
+  const whole = Math.floor(at);
+  const total = Math.round(length);
+  const keyLabel = shut ? copy.play : playing ? copy.pause : ended ? copy.again : copy.play;
+  const keyFace = playing && !shut ? 'pause' : ended && !shut ? 'again' : 'play';
+  const [face, setFace] = useState({ now: keyFace, turn: 0 });
+  if (face.now !== keyFace) setFace({ now: keyFace, turn: face.turn + 1 });
+  const playButton = (
+    <span className="vn-play-room">
+      {look === 'pill' && <Ripple svg={ripple} />}
+      <Button
+        ref={playKey}
+        variant="primary"
+        className="vn-play kit-tip"
+        data-tip={keyLabel}
+        aria-label={keyLabel}
+        onClick={toggle}
+      >
+        <span key={keyFace} className="vn-play-face" data-face={keyFace} data-fresh={face.turn > 0}>
+          {keyFace === 'pause' ? <Pause /> : keyFace === 'again' ? <RotateCcw /> : <Play />}
+        </span>
+      </Button>
+    </span>
+  );
+
+  const scrubber = (children: ReactNode, className: string) => (
+    <Scrubber
+      className={className}
+      duration={length}
+      time={at}
+      playing={playing}
+      held={scrubbing}
+      label={copy.line}
+      text={(seconds) => copy.of(copy.clock(Math.floor(seconds)), copy.clock(total))}
+      onSeek={onSeek}
+      onToggle={toggle}
+    >
+      {children}
+    </Scrubber>
+  );
+
+  const chip = onSpeed && (
+    <Chip className="vn-speed" aria-label={copy.speedKey(speed)} onClick={nextSpeed}>
+      <RollingNumber value={copy.rate(speed)} />
+    </Chip>
+  );
+  const close = onClose && (
+    <IconButton label={copy.close} className="vn-close" onClick={onClose}>
+      <X />
+    </IconButton>
+  );
+  // At rest at the start or at the end, the time says how long it is; once it plays, how far it has got.
+  const shown = copy.clock(at > 0 && at < length ? whole : total);
+  const clock = (seconds: string) => (
+    <span className="vn-time" aria-hidden>
+      <RollingNumber value={seconds} />
+    </span>
+  );
+
+  const style = { '--vn-share': share } as CSSProperties;
+  const status = ended ? copy.ended : heard;
+
+  let body: ReactNode;
+  if (look === 'chat') {
+    const lit = Math.round(share * peaks.length);
+    body = (
+      <div className="vn-bubble">
+        {playButton}
+        <div className="vn-fold" inert={shut}>
+          {scrubber(
+            <>
+              <span className="vn-bars" aria-hidden>
+                {peaks.map((peak, index) => (
+                  <i
+                    key={index}
+                    data-played={index < lit}
+                    style={{ '--vn-peak': clamp(peak, 0, 1).toFixed(3) } as CSSProperties}
+                  />
+                ))}
+              </span>
+              <span className="vn-bars-hue" aria-hidden />
+            </>,
+            'vn-strip',
+          )}
+          {clock(shown)}
+          {chip}
+          {close}
+        </div>
+      </div>
+    );
+  } else if (look === 'pill') {
+    body = (
+      <div className="vn-capsule">
+        {playButton}
+        <div className="vn-fold" inert={shut}>
+          {scrubber(<Line />, 'vn-line')}
+          {clock(shown)}
+          {chip}
+          {close}
+        </div>
+      </div>
+    );
+  } else {
+    body = (
+      <Card className="vn-card">
+        {(title || chip) && (
+          <div className="vn-top">
+            <div className="vn-title">{title}</div>
+            {chip}
+          </div>
+        )}
+        {look === 'wave' ? (
+          <div className="vn-figure" data-figure="wave">
+            <Wave svg={svg} />
+          </div>
+        ) : (
+          <div className="vn-figure" data-figure="orb">
+            <span className="vn-orb-halo" aria-hidden />
+            <span className="vn-orb" aria-hidden />
+          </div>
+        )}
+        {look === 'orb' && said && said.length > 0 && <Caption words={said} time={at} />}
+        {scrubber(<Line />, 'vn-line')}
+        <div className="vn-row">
+          {clock(copy.clock(whole))}
+          {playButton}
+          {clock(copy.clock(total))}
+        </div>
+      </Card>
+    );
+  }
+
+  return (
+    <div
+      ref={root}
+      className="vn"
+      data-look={look}
+      data-playing={playing && !shut}
+      data-ended={ended}
+      data-closed={shut}
+      data-still={still}
+      style={style}
+    >
+      {body}
+      <span className="kit-sr" role="status">
+        {status}
+      </span>
+    </div>
+  );
+}

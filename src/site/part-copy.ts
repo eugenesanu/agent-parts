@@ -709,6 +709,21 @@ export const PART_COPY: Record<string, PartCopy> = {
       'Leaves the agent’s own lines to the app: it places the one that asks between the bubble and the key, and can hold the key back until that line is out.',
     ],
   },
+  'voice-note': {
+    blurb:
+      'What an agent says, kept to listen to when you like. Play and pause, drag to any moment, go faster or put it away. It sits in the chat, as a small player, a wave or an orb.',
+    useWhen:
+      'The agent has more to say than a person wants to read: a summary on the drive, a briefing between meetings, a long answer on a phone.',
+    does: [
+      'Sits in the chat as a voice bubble: a play key, the recording as bars that light up in the voice’s colours as it plays, the time and the speed.',
+      'Moves to any moment with a press or a drag along the recording, or 5 seconds at a time with the arrow keys.',
+      'Goes from 1× to 1.5× to 2×, and only the figure that changed rolls.',
+      'Folds to its play key when closed. One press opens it and plays on.',
+      'As a small player, the voice comes off the play key as one soft, grainy wave in its colours while it plays.',
+      'As a wave, soft curves rise and fall with the voice. As an orb, a grainy sphere turns and breathes with it, with the sentence being said under it, each word lit as it comes.',
+      'Takes the time and the loudness from your app. Without a loudness the voice lies still: it never makes one up.',
+    ],
+  },
   'voice-session': {
     blurb:
       'A live voice call with an agent. One figure shows who is talking, one word says whether it listens, thinks or speaks, and Mute and End never leave their place.',

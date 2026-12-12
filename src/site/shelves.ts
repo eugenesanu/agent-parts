@@ -57,6 +57,7 @@ export const SHELVES: Shelf[] = [
       { name: 'Talk to type', slug: 'talk-to-type' },
       { name: 'Heard it right?', slug: 'heard-it-right' },
       { name: 'Voice session', slug: 'voice-session' },
+      { name: 'Voice note', slug: 'voice-note' },
       { name: 'Read back before acting', slug: 'read-back-before-acting' },
       { name: 'Listen in and take over', slug: 'listen-in-and-take-over' },
       { name: 'After the call', slug: 'after-the-call' },

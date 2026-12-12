@@ -292,6 +292,10 @@
     "name": "Undo window",
     "blurb": "The agent acts on its own, tells you, and gives you ten seconds to take it back."
   },
+  "voice-note": {
+    "name": "Voice note",
+    "blurb": "What an agent says, kept to listen to when you like. Play and pause, drag to any moment, go faster or put it away. It sits in the chat, as a small player, a wave or an orb."
+  },
   "voice-session": {
     "name": "Voice session",
     "blurb": "A live voice call with an agent. One figure shows who is talking, one word says whether it listens, thinks or speaks, and Mute and End never leave their place."

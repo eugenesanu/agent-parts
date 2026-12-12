@@ -166,6 +166,9 @@ const TalkToTypeDemo = dynamic(
 const HeardRightDemo = dynamic(
   loader('heard-it-right', () => import('@/parts/heard-right/demo').then((mod) => mod.HeardRightDemo)),
 );
+const VoiceNoteDemo = dynamic(
+  loader('voice-note', () => import('@/parts/voice-note/demo').then((mod) => mod.VoiceNoteDemo)),
+);
 const VoiceSessionDemo = dynamic(
   loader('voice-session', () => import('@/parts/voice-session/demo').then((mod) => mod.VoiceSessionDemo)),
 );
@@ -1025,6 +1028,27 @@ export const PARTS: Record<string, Part> = {
     ],
     autos: ['talk', 'interrupt', 'mute'],
     tile: { view: 'speaking', auto: 'interrupt', scale: 0.8, wide: 420 },
+  },
+  'voice-note': {
+    name: 'Voice note',
+    Demo: VoiceNoteDemo,
+    centered: true,
+    states: [
+      { id: 'paused', label: 'Ready' },
+      { id: 'playing', label: 'Playing' },
+      { id: 'scrubbing', label: 'Scrubbing' },
+      { id: 'fast', label: 'At 1.5×' },
+      { id: 'ended', label: 'Played' },
+      { id: 'closed', label: 'Closed' },
+    ],
+    autos: ['play', 'close'],
+    variants: [
+      { id: 'orb', label: 'Orb' },
+      { id: 'wave', label: 'Wave' },
+      { id: 'pill', label: 'Player' },
+      { id: 'chat', label: 'In the chat' },
+    ],
+    tile: { view: 'playing', auto: 'play' },
   },
   'read-back-before-acting': {
     name: 'Read back before acting',

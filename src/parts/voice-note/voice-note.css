@@ -91,8 +91,8 @@
   height: 18px;
 }
 
-/* The pill's ripple: the voice coming off the key as one soft, grainy wavy shape in its colours. It reaches out with
-   the voice and turns slowly; paused, it settles onto the key and fades. */
+/* The pill's ripple: the voice coming off the key as one wavy shape of coloured light, a little out of focus. It
+   reaches out with the voice and turns slowly; paused, it settles onto the key and fades. */
 .vn-ripple {
   position: absolute;
   top: 50%;
@@ -170,8 +170,10 @@
   min-width: 0;
   height: 28px;
   overflow: hidden;
-  /* Painted the bubble's own colour, so the colour laid over it shows on the bars alone. */
+  /* Painted the bubble's own colour, so the colour laid over it shows on the bars alone. The paint stands 1px past
+     the strip all round, so an edge that falls between pixels never shows a coloured line. */
   background: var(--vn-surface);
+  box-shadow: 0 0 0 1px var(--vn-surface);
   cursor: pointer;
   isolation: isolate;
   touch-action: pan-y;
@@ -182,10 +184,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 1px;
 }
+/* 3px bars, thinner when the strip is too short for them, so every bar always shows with a gap beside it. */
 .vn-bars i {
-  flex: none;
+  flex: 0 1 auto;
   width: 3px;
+  min-width: 1px;
   height: calc(4px + 20px * var(--vn-peak));
   border-radius: 1.5px;
   background: var(--vn-text);
@@ -247,6 +252,7 @@
   height: 24px;
   cursor: pointer;
   touch-action: pan-y;
+  container-type: inline-size;
 }
 .vn-track {
   position: relative;
@@ -256,25 +262,38 @@
   border-radius: 3px;
   background: var(--kit-key);
 }
+/* The played part and the playhead move by the same kind of property on the same clock, so the colour never runs
+   ahead of the knob, even on a busy page. The colours stand still under it at the line's full width. */
 .vn-fill {
   position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, var(--vn-sweep));
-  clip-path: inset(0 calc((1 - var(--vn-share)) * 100%) 0 0);
-  transition: clip-path var(--kit-quick) linear;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(var(--vn-share) * 100%);
+  overflow: hidden;
+  transition: width var(--kit-quick) linear;
 }
-/* The playhead: a small dot at the end of what has played, growing to a knob under the pointer. */
+.vn-fill::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 100cqw;
+  background: linear-gradient(90deg, var(--vn-sweep));
+  content: '';
+}
+/* The playhead: a dot at the end of what has played, growing to a full knob under the pointer. */
 .vn-knob {
   position: absolute;
   top: 50%;
   left: calc(var(--vn-share) * 100%);
-  width: 12px;
-  height: 12px;
-  margin: -6px 0 0 -6px;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
   border-radius: 50%;
   background: var(--vn-text);
   box-shadow: var(--kit-shadow-thumb);
-  transform: scale(0.5);
+  transform: scale(0.75);
   transition:
     transform var(--kit-quick) var(--vn-out),
     left var(--kit-quick) linear;
@@ -312,8 +331,10 @@
   font-variant-numeric: tabular-nums;
 }
 /* The speed keeps its width as its figures change, so nothing beside it moves. */
+/* Wide enough for its longest rate, so a change of speed never moves what is beside it. */
 .vn .vn-speed {
-  min-width: 48px;
+  justify-content: center;
+  min-width: 52px;
 }
 .vn-bubble .vn-speed,
 .vn-capsule .vn-speed {

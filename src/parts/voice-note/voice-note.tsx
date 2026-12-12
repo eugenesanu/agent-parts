@@ -77,10 +77,11 @@ const COPY = {
   /** The speed as the chip shows it. */
   rate: (speed: number) => `${speed}×`,
   speedKey: (speed: number) => `Speed ${speed}×`,
-  speedSaid: (speed: number) => `Playing at ${speed}×`,
+  speedSaid: (speed: number) => `Speed set to ${speed}×`,
 };
 
 const SPEEDS = [1, 1.5, 2];
+const EVEN_PEAKS = Array.from({ length: 40 }, () => 0.3);
 /** A press within 400ms of the last one is ignored, so a double tap does not play and pause at once. */
 const REPEAT = 400;
 /** The arrow keys move this many seconds. */
@@ -201,11 +202,19 @@ const RING_POINTS = 48;
 /** How far past the key the ripple reaches at full voice, in px, and how many swells run round it, the second pair a little smaller. */
 const RIPPLE_OUT = 7;
 const RIPPLE_LOBES = [3, 5];
-/** The swells go round once in this many seconds, and the colours once in this many. */
+/** The swells go round once in this many seconds, the colours once in this many, and the sharp side once in this many, the other way. */
 const ROLL_S = 4.3;
 const TURN_S = 9;
-/** How soft its edge is, in px of blur. */
-const RIPPLE_SOFT = 1.2;
+const FOCUS_S = 13;
+/** Like a light seen a little out of focus: one side of the wave is sharp, the other melts into a glow, in px of blur. */
+const RIPPLE_SHARP = 0.4;
+const RIPPLE_GLOW = 3.2;
+const GLOW_LIFT = 1.6;
+/** How strong the grain is laid in, and the dot screen on the soft side. */
+const GRAIN = 0.5;
+const DOTS = 0.22;
+/** Where the wave is white, right at the key, fading into its colours this many px out. */
+const CORE_FADE = 4;
 
 /** The ripple as one closed shape round the key, smoothed through the midpoints of its points. */
 function ripplePath(voice: number, seconds: number) {
@@ -217,7 +226,7 @@ function ripplePath(voice: number, seconds: number) {
       0.5 +
       0.28 * Math.sin(RIPPLE_LOBES[0]! * angle + turn) +
       0.22 * Math.sin(RIPPLE_LOBES[1]! * angle - turn * 1.3 + 1.7);
-    const radius = KEY_R + 1 + RIPPLE_OUT * voice * wobble;
+    const radius = KEY_R + 2 + RIPPLE_OUT * voice * wobble;
     points.push([Math.cos(angle) * radius, Math.sin(angle) * radius]);
   }
   const middle = (a: [number, number], b: [number, number]) =>
@@ -229,51 +238,118 @@ function ripplePath(voice: number, seconds: number) {
   return `${path}Z`;
 }
 
-/** One frame of the ripple: its shape, and how far round the colours have turned. */
+/** One frame of the ripple: its shape, and how far round the colours and the sharp side have turned. */
 function drawRipple(svg: SVGSVGElement, voice: number, seconds: number) {
-  svg.querySelector('path')?.setAttribute('d', ripplePath(voice, seconds));
+  const shape = ripplePath(voice, seconds);
+  svg.querySelectorAll('[data-wave]').forEach((path) => path.setAttribute('d', shape));
   svg
-    .querySelector('linearGradient')
+    .querySelector('[data-hues]')
     ?.setAttribute('gradientTransform', `rotate(${(((seconds / TURN_S) % 1) * 360).toFixed(1)})`);
+  const focus = `rotate(${(-((seconds / FOCUS_S) % 1) * 360).toFixed(1)})`;
+  svg.querySelectorAll('[data-focus]').forEach((gradient) => gradient.setAttribute('gradientTransform', focus));
 }
 
-/** The voice coming off the key: one wavy shape in its colours, a little soft, with a fine grain in it. */
+/** The grey grain laid into a colour with overlay, so it reads as light on paper, not as a flat fill. */
+function Grain({ soft, lift = 1 }: { soft: number; lift?: number }) {
+  return (
+    <>
+      <feGaussianBlur in="SourceGraphic" stdDeviation={soft} result="blur" />
+      {/* A blur thins the colour out; lifting its cover back up keeps it reading as light, not as haze. */}
+      <feComponentTransfer in="blur" result="soft">
+        <feFuncA type="linear" slope={lift} />
+      </feComponentTransfer>
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves={2} stitchTiles="stitch" result="noise" />
+      <feColorMatrix
+        in="noise"
+        values="0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0 0 0 0 1"
+        result="grey"
+      />
+      <feComposite in="grey" in2="soft" operator="in" result="grain" />
+      <feComponentTransfer in="grain" result="faint">
+        <feFuncA type="linear" slope={GRAIN} />
+      </feComponentTransfer>
+      <feBlend in="faint" in2="soft" mode="overlay" />
+    </>
+  );
+}
+
+/**
+ * The voice coming off the key: one wavy shape, white at the key and in its colours further out, seen as if a little out
+ * of focus. One side is sharp; the other melts into a glow with a fine dot screen in it, and the sharp side turns slowly.
+ */
 function Ripple({ svg }: { svg: RefObject<SVGSVGElement | null> }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const room = { x: -RIPPLE_ROOM, y: -RIPPLE_ROOM, width: RIPPLE_ROOM * 2, height: RIPPLE_ROOM * 2 };
+  const reach = KEY_R + 2 + RIPPLE_OUT;
+  const wave = (
+    <>
+      <path data-wave d={ripplePath(0, 0)} fill={`url(#vnhues${id})`} />
+      <path data-wave d={ripplePath(0, 0)} fill={`url(#vncore${id})`} />
+    </>
+  );
+  const focus = (name: string, sharp: boolean) => (
+    <linearGradient data-focus id={name} gradientUnits="userSpaceOnUse" x1={-KEY_R} y1="0" x2={KEY_R} y2="0">
+      <stop offset="0.2" stopColor={sharp ? '#fff' : '#000'} />
+      <stop offset="0.8" stopColor={sharp ? '#000' : '#fff'} />
+    </linearGradient>
+  );
   return (
-    <svg
-      ref={svg}
-      className="vn-ripple"
-      viewBox={`${-RIPPLE_ROOM} ${-RIPPLE_ROOM} ${RIPPLE_ROOM * 2} ${RIPPLE_ROOM * 2}`}
-      aria-hidden
-    >
+    <svg ref={svg} className="vn-ripple" viewBox={`${room.x} ${room.y} ${room.width} ${room.height}`} aria-hidden>
       <defs>
-        <linearGradient id={`vnring${id}`} gradientUnits="userSpaceOnUse" x1={-KEY_R} y1="0" x2={KEY_R} y2="0">
+        <linearGradient
+          data-hues
+          id={`vnhues${id}`}
+          gradientUnits="userSpaceOnUse"
+          x1={-KEY_R}
+          y1="0"
+          x2={KEY_R}
+          y2="0"
+        >
           {['#6f9bff', '#a58bff', '#ff8fc8', '#ffb47a'].map((hue, at) => (
             <stop key={at} offset={at / 3} stopColor={hue} />
           ))}
         </linearGradient>
-        {/* Soften the edge, then lay a grey grain over the colour inside it, so it reads as light, not as a flat fill. */}
-        <filter
-          id={`vngrain${id}`}
-          filterUnits="userSpaceOnUse"
-          x={-RIPPLE_ROOM}
-          y={-RIPPLE_ROOM}
-          width={RIPPLE_ROOM * 2}
-          height={RIPPLE_ROOM * 2}
-        >
-          <feGaussianBlur in="SourceGraphic" stdDeviation={RIPPLE_SOFT} result="soft" />
-          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves={2} stitchTiles="stitch" result="noise" />
-          <feColorMatrix
-            in="noise"
-            values="0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0 0 0 0 1"
-            result="grey"
-          />
-          <feComposite in="grey" in2="soft" operator="in" result="grain" />
-          <feBlend in="grain" in2="soft" mode="overlay" />
+        <radialGradient id={`vncore${id}`} gradientUnits="userSpaceOnUse" cx="0" cy="0" r={reach}>
+          <stop offset={KEY_R / reach} stopColor="#fff" stopOpacity="0.9" />
+          <stop offset={(KEY_R + CORE_FADE) / reach} stopColor="#fff" stopOpacity="0" />
+        </radialGradient>
+        {focus(`vnsharp${id}`, true)}
+        {focus(`vnsoft${id}`, false)}
+        <mask id={`vnsharpside${id}`} maskUnits="userSpaceOnUse" {...room}>
+          <rect {...room} fill={`url(#vnsharp${id})`} />
+        </mask>
+        <mask id={`vnsoftside${id}`} maskUnits="userSpaceOnUse" {...room}>
+          <rect {...room} fill={`url(#vnsoft${id})`} />
+        </mask>
+        <filter id={`vnglow${id}`} filterUnits="userSpaceOnUse" {...room}>
+          <Grain soft={RIPPLE_GLOW} lift={GLOW_LIFT} />
         </filter>
+        <filter id={`vnsharpen${id}`} filterUnits="userSpaceOnUse" {...room}>
+          <Grain soft={RIPPLE_SHARP} />
+        </filter>
+        {/* The glow's own shape, in white, to hold the dot screen inside it. */}
+        <filter id={`vnwhite${id}`} filterUnits="userSpaceOnUse" {...room}>
+          <feGaussianBlur in="SourceAlpha" stdDeviation={RIPPLE_GLOW} />
+          <feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0" />
+        </filter>
+        <mask id={`vnglowshape${id}`} maskUnits="userSpaceOnUse" {...room}>
+          <g filter={`url(#vnwhite${id})`}>
+            <path data-wave d={ripplePath(0, 0)} />
+          </g>
+        </mask>
+        <pattern id={`vndots${id}`} width="2.5" height="2.5" patternUnits="userSpaceOnUse">
+          <circle cx="1.25" cy="1.25" r="0.45" fill="#fff" />
+        </pattern>
       </defs>
-      <path d={ripplePath(0, 0)} fill={`url(#vnring${id})`} filter={`url(#vngrain${id})`} />
+      <g filter={`url(#vnglow${id})`}>
+        <path data-wave d={ripplePath(0, 0)} fill={`url(#vnhues${id})`} />
+      </g>
+      <g mask={`url(#vnsoftside${id})`} opacity={DOTS}>
+        <rect {...room} fill={`url(#vndots${id})`} mask={`url(#vnglowshape${id})`} />
+      </g>
+      <g mask={`url(#vnsharpside${id})`}>
+        <g filter={`url(#vnsharpen${id})`}>{wave}</g>
+      </g>
     </svg>
   );
 }
@@ -364,6 +440,8 @@ function Scrubber({
       aria-valuenow={Math.round(readAt)}
       aria-valuetext={text(readAt)}
       data-held={dragging || held}
+      // Under a dragging pointer the line shows where the pointer is, not where the playing clock has got since.
+      style={dragging ? ({ '--vn-share': readAt / duration } as CSSProperties) : undefined}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={letGo}
@@ -448,7 +526,7 @@ export function VoiceNote({
   copy: ownCopy,
 }: VoiceNoteProps) {
   const copy = { ...COPY, ...ownCopy };
-  const length = Math.max(1, duration);
+  const length = duration > 0 ? duration : 1;
   const at = clamp(time, 0, length);
   const ended = !playing && at >= length;
   const folds = look === 'chat' || look === 'pill';
@@ -475,18 +553,20 @@ export function VoiceNote({
       node.style.setProperty('--vn-on', now.on.toFixed(3));
       node.style.setProperty('--vn-loud', lift(now.loud).toFixed(3));
       if (svg.current) {
-        const voice = lift(now.loud) * now.on + WAVE_REST * (1 - now.on);
+        // With no loudness handed in, the wave keeps its resting swell while it plays: it never makes a voice up.
+        const sounding = reading.current ? lift(now.loud) : WAVE_REST;
+        const voice = sounding * now.on + WAVE_REST * (1 - now.on);
         drawWave(svg.current, voice, SWELL_AT + now.swell, now.drift);
       }
       if (ripple.current) drawRipple(ripple.current, lift(now.loud) * now.on, SWELL_AT + now.swell);
     };
-    if (still) {
+    // A picture, or reduced motion: the voice is drawn once, at once, and nothing follows it.
+    if (still || reducedMotion()) {
       now.on = playing ? 1 : 0;
       now.loud = playing ? (level?.() ?? 0) : 0;
       write();
       return;
     }
-    const calm = reducedMotion();
     let last = performance.now();
     let frame = 0;
     const tick = (stamp: number) => {
@@ -495,8 +575,8 @@ export function VoiceNote({
       const heard = playing ? (reading.current?.() ?? 0) : 0;
       // Quick to rise with the voice, slower to settle, so a word swells and a pause lays it down.
       now.loud += (heard - now.loud) * (heard > now.loud ? 0.35 : 0.08);
-      now.on += ((playing ? 1 : 0) - now.on) * (calm ? 1 : 1 - Math.exp(-dt / EASE_MS));
-      if (playing && !calm) {
+      now.on += ((playing ? 1 : 0) - now.on) * (1 - Math.exp(-dt / EASE_MS));
+      if (playing) {
         now.swell += dt / 1000;
         now.drift += dt / 1000;
       }
@@ -526,6 +606,7 @@ export function VoiceNote({
     const stamp = performance.now();
     if (stamp - pressedAt.current < REPEAT) return;
     pressedAt.current = stamp;
+    setHeard('');
     if (playing && !shut) onPause?.();
     else onPlay?.();
   };
@@ -537,8 +618,10 @@ export function VoiceNote({
     onSpeed?.(next);
   };
 
-  const whole = Math.floor(at);
-  const total = Math.round(length);
+  const total = Math.max(1, Math.round(length));
+  // The end always reads the full length, so a note that is not a whole number of seconds long ends where it says.
+  const clockAt = (seconds: number) => (seconds >= length ? total : Math.floor(seconds));
+  const whole = clockAt(at);
   const keyLabel = shut ? copy.play : playing ? copy.pause : ended ? copy.again : copy.play;
   const keyFace = playing && !shut ? 'pause' : ended && !shut ? 'again' : 'play';
   const [face, setFace] = useState({ now: keyFace, turn: 0 });
@@ -569,7 +652,7 @@ export function VoiceNote({
       playing={playing}
       held={scrubbing}
       label={copy.line}
-      text={(seconds) => copy.of(copy.clock(Math.floor(seconds)), copy.clock(total))}
+      text={(seconds) => copy.of(copy.clock(clockAt(seconds)), copy.clock(total))}
       onSeek={onSeek}
       onToggle={toggle}
     >
@@ -596,11 +679,13 @@ export function VoiceNote({
   );
 
   const style = { '--vn-share': share } as CSSProperties;
+  // With no peaks handed in, the bubble still shows how far it has got, on even bars.
+  const bars = peaks.length ? peaks : EVEN_PEAKS;
   const status = ended ? copy.ended : heard;
 
   let body: ReactNode;
   if (look === 'chat') {
-    const lit = Math.round(share * peaks.length);
+    const lit = Math.round(share * bars.length);
     body = (
       <div className="vn-bubble">
         {playButton}
@@ -608,7 +693,7 @@ export function VoiceNote({
           {scrubber(
             <>
               <span className="vn-bars" aria-hidden>
-                {peaks.map((peak, index) => (
+                {bars.map((peak, index) => (
                   <i
                     key={index}
                     data-played={index < lit}

@@ -63,6 +63,9 @@ const TITLE = 'Today’s summary';
 const STILL_LEVEL = 0.62;
 /** The clock of the made-up playback moves this often, in ms. */
 const TICK = 100;
+/** The film's drag: this many moves, one a frame or so apart, so it glides like a hand rather than stepping. */
+const DRAG_STEPS = 30;
+const DRAG_EVERY = 16;
 
 interface Frame {
   time: number;
@@ -144,7 +147,8 @@ export function VoiceNoteDemo({
 
   const play = useCallback(() => {
     const at = now.current.time >= DURATION ? 0 : now.current.time;
-    put({ ...now.current, time: at, playing: true, closed: false });
+    // A drag the film was making is over: a pause cancels the timer that would have let go of it.
+    put({ ...now.current, time: at, playing: true, closed: false, scrubbing: false });
   }, [put]);
 
   /** A drag along the line: held, gliding ahead to a later time, then let go. */
@@ -152,11 +156,11 @@ export function VoiceNoteDemo({
     (to: number) => {
       const start = now.current.time;
       put({ ...now.current, scrubbing: true });
-      for (let step = 1; step <= 8; step++) {
-        const ease = 1 - (1 - step / 8) ** 3;
-        later(140 + step * 60, () => put({ ...now.current, time: start + (to - start) * ease }));
+      for (let step = 1; step <= DRAG_STEPS; step++) {
+        const ease = 1 - (1 - step / DRAG_STEPS) ** 3;
+        later(140 + step * DRAG_EVERY, () => put({ ...now.current, time: start + (to - start) * ease }));
       }
-      later(140 + 8 * 60 + 220, () => put({ ...now.current, scrubbing: false }));
+      later(140 + DRAG_STEPS * DRAG_EVERY + 220, () => put({ ...now.current, scrubbing: false }));
     },
     [later, put],
   );
@@ -224,7 +228,7 @@ export function VoiceNoteDemo({
       }}
       onPause={() => {
         clear();
-        put({ ...now.current, playing: false });
+        put({ ...now.current, playing: false, scrubbing: false });
       }}
       onSeek={(seconds) => {
         clear();
@@ -233,7 +237,7 @@ export function VoiceNoteDemo({
       onSpeed={(speed) => put({ ...now.current, speed })}
       onClose={() => {
         clear();
-        put({ ...now.current, playing: false, closed: true });
+        put({ ...now.current, playing: false, closed: true, scrubbing: false });
       }}
     />
   );

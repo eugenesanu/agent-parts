@@ -717,9 +717,9 @@ export const PART_COPY: Record<string, PartCopy> = {
     does: [
       'Sits in the chat as a voice bubble: a play key, the recording as bars that light up in the voice’s colours as it plays, the time and the speed.',
       'Moves to any moment with a press or a drag along the recording, or 5 seconds at a time with the arrow keys.',
-      'Goes from 1× to 1.5× to 2×, and only the figure that changed rolls.',
+      'Goes from 1× to 1.5× to 2×, the figures rolling.',
       'Folds to its play key when closed. One press opens it and plays on.',
-      'As a small player, the voice comes off the play key as one soft, grainy wave in its colours while it plays.',
+      'As a small player, the voice comes off the play key as one wave of coloured light, a little out of focus, while it plays.',
       'As a wave, soft curves rise and fall with the voice. As an orb, a grainy sphere turns and breathes with it, with the sentence being said under it, each word lit as it comes.',
       'Takes the time and the loudness from your app. Without a loudness the voice lies still: it never makes one up.',
     ],

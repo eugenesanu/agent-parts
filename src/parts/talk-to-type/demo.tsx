@@ -203,6 +203,7 @@ export function TalkToTypeDemo({
   auto,
   frozen = false,
   from,
+  variant,
 }: {
   /** "play", or one state: "idle", "listening", "locked", "heard", "sent". */
   view: string;
@@ -218,6 +219,8 @@ export function TalkToTypeDemo({
   frozen?: boolean;
   /** The state a gallery card showed still: the film picks up from it. */
   from?: string;
+  /** How the voice is drawn: "bars", "wave" or "glow". */
+  variant?: string;
 }) {
   const state = STATES[view] ?? null;
   const first = state ?? (from ? STATES[from] : undefined) ?? START;
@@ -459,6 +462,7 @@ export function TalkToTypeDemo({
         onDiscard={discard}
         onSend={send}
         level={still ? stillLevel : (micLevel ?? madeUp)}
+        look={variant === 'wave' || variant === 'glow' ? variant : 'bars'}
         still={still}
         stillAt={still ? frame.seconds : undefined}
         words={lead ? { time: (seconds) => clock(seconds + lead) } : undefined}

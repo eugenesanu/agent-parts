@@ -13,6 +13,10 @@
   --tt-key-hover: #373737;
   --tt-key-lit: #3a3a3a;
   --tt-key-lit-hover: #444444;
+  /* The voice's colours once round, for the glow: blue, violet, pink, peach and back. */
+  --tt-hues: #6f9bff, #a58bff, #ff8fc8, #ffb47a, #ff8fc8, #a58bff, #6f9bff;
+  /* A fine grain of grey noise, laid into the glow's colour so it reads as light on paper, not as a gradient. */
+  --tt-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
 
   width: 100%;
   max-width: 456px;
@@ -589,12 +593,12 @@
   background: #ffffff;
   transform: translateY(14px);
 }
-/* The only colour of many hues in the kit, so it stays calm: soft blue at the left, through violet and pink, to a
-   warm peach at the right, one sweep the width of the box, so every hue shows at once. It drifts left so slowly it
-   reads as light, not as motion, and the sweep mirrors, so it never jumps. It is laid over the bars with darken:
-   every hue is lighter than the box in every channel, so the box shows through unchanged, and only the bars, which
-   are lighter than the hues, take their colour. A quiet bar is grey, so it takes little colour; a loud one takes all
-   of it. No glow, no blur, no filter; it moves by transform alone. */
+/* The voice's colour, the same on the bars, the wave and the glow, so it stays calm: soft blue at the left, through
+   violet and pink, to a warm peach at the right, one sweep the width of the box, so every hue shows at once. It
+   drifts left so slowly it reads as light, not as motion, and the sweep mirrors, so it never jumps. It is laid over
+   the bars with darken: every hue is lighter than the box in every channel, so the box shows through unchanged, and
+   only the bars, which are lighter than the hues, take their colour. A quiet bar is grey, so it takes little colour;
+   a loud one takes all of it. No glow, no blur, no filter; it moves by transform alone. */
 .tt-edge-hue {
   position: absolute;
   bottom: 0;
@@ -625,6 +629,112 @@
 }
 .tt[data-discarding='true'] .tt-ribbon {
   opacity: 0.35;
+}
+
+/* The wave: three blurred curves in the voice's colours along the foot, one over the other, the front one strongest,
+   each with a fine line on its crest and a soft light passing through. It stands 12px taller than the foot, so the
+   blur can spread up, and fades out toward its top. It comes and goes like the bars. */
+.tt-wave {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 34px;
+  opacity: 0;
+  -webkit-mask-image: linear-gradient(0deg, #000 40%, transparent);
+  mask-image: linear-gradient(0deg, #000 40%, transparent);
+  transition: opacity var(--kit-quick) ease;
+}
+.tt-edge[data-on='true'] .tt-wave {
+  opacity: 1;
+  transition: opacity var(--kit-change) ease 120ms;
+}
+.tt[data-discarding='true'] .tt-wave {
+  opacity: 0.35;
+}
+
+/* The glow: the box keeps its usual foot, and the voice's colours turn slowly round its edge while it listens. Two
+   numbers come from the script: --tt-on (0 to 1, eased in and out) and --tt-loud (how loud the voice is now). */
+@property --tt-turn {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 0deg;
+}
+.tt[data-voice='true'][data-look='glow'] .tt-box {
+  --tt-on: 0;
+  --tt-loud: 0;
+  padding-bottom: 10px;
+  animation: tt-turn 9s linear infinite paused;
+}
+.tt[data-look='glow']:not([data-listening='no']) .tt-box {
+  animation-play-state: running;
+}
+/* The words and keys stay over the light. */
+.tt[data-look='glow'] .tt-field,
+.tt[data-look='glow'] .tt-bar,
+.tt[data-look='wave'] .tt-bar {
+  position: relative;
+}
+.tt-halo,
+.tt-glow,
+.tt-glow-edge,
+.tt-glow-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+/* A soft light behind the box, only its rim showing past the edge. */
+.tt-halo {
+  z-index: -1;
+  inset: 6px;
+  background: conic-gradient(from var(--tt-turn), var(--tt-hues));
+  filter: blur(20px);
+  opacity: calc(var(--tt-on) * (0.2 + 0.35 * var(--tt-loud)));
+}
+.tt-glow {
+  opacity: var(--tt-on);
+}
+/* Grainy light that reaches in from every edge: further, and brighter, the louder the voice. */
+.tt-glow-edge {
+  --tt-reach: calc(6px + 14px * var(--tt-loud));
+  background-image: var(--tt-grain), conic-gradient(from var(--tt-turn), var(--tt-hues));
+  background-size:
+    160px 160px,
+    auto;
+  background-blend-mode: overlay, normal;
+  -webkit-mask-image:
+    linear-gradient(90deg, #000, transparent var(--tt-reach)),
+    linear-gradient(270deg, #000, transparent var(--tt-reach)),
+    linear-gradient(180deg, #000, transparent var(--tt-reach)), linear-gradient(0deg, #000, transparent var(--tt-reach));
+  mask-image:
+    linear-gradient(90deg, #000, transparent var(--tt-reach)),
+    linear-gradient(270deg, #000, transparent var(--tt-reach)),
+    linear-gradient(180deg, #000, transparent var(--tt-reach)), linear-gradient(0deg, #000, transparent var(--tt-reach));
+  opacity: calc(0.3 + 0.4 * var(--tt-loud));
+}
+/* The edge itself, a fine line in the same colours. */
+.tt-glow-ring {
+  padding: 1px;
+  background: conic-gradient(from var(--tt-turn), var(--tt-hues));
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: calc(0.6 + 0.4 * var(--tt-loud));
+}
+.tt[data-discarding='true'] .tt-glow {
+  opacity: calc(var(--tt-on) * 0.35);
+}
+
+@keyframes tt-turn {
+  to {
+    --tt-turn: 360deg;
+  }
 }
 
 @keyframes tt-drift {

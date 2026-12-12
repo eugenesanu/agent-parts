@@ -5,6 +5,7 @@ import {
   memo,
   useCallback,
   useEffect,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -36,6 +37,8 @@ const DISCARD_AT = 72;
 const LOCK_AT = 52;
 
 export type Listening = 'held' | 'locked';
+/** How the voice is drawn: bars along the foot of the box, a soft wave along it, or a grainy glow round the edge. */
+export type VoiceLook = 'bars' | 'wave' | 'glow';
 
 export interface TalkToTypeProps {
   /**
@@ -71,6 +74,8 @@ export interface TalkToTypeProps {
   onSend?: (text: string) => void;
   /** How loud the mic is now, 0 to 1: read each frame while it listens, once for a still. Leave out: it lies flat. */
   level?: () => number;
+  /** How the voice is drawn. Bars when left out. */
+  look?: VoiceLook;
   placeholder?: string;
   /** Draws one moment with no motion and no clock, for a picture or a docs page. */
   still?: boolean;
@@ -227,6 +232,298 @@ const Ribbon = memo(function Ribbon({
   );
 });
 
+/** The voice's colours, as on the bars: blue, violet, pink and peach, and back, twice over. */
+const HUES = [
+  '#6f9bff',
+  '#a58bff',
+  '#ff8fc8',
+  '#ffb47a',
+  '#ff8fc8',
+  '#a58bff',
+  '#6f9bff',
+  '#a58bff',
+  '#ff8fc8',
+  '#ffb47a',
+  '#ff8fc8',
+  '#a58bff',
+  '#6f9bff',
+];
+/** The wave's room at the foot of the box and its tallest crest, in px, drawn on a plan this wide. */
+const WAVE_TALL = 22;
+const WAVE_MOST = 16;
+const WAVE_WIDE = 400;
+const WAVE_POINTS = 40;
+/** The picture stands this much taller than the room, so the soft light can spread up past the crests. */
+const WAVE_ROOM = WAVE_TALL + 12;
+/** How soft the wave's body is, in px of blur. Its crests keep a fine line of their own. */
+const WAVE_SOFT = 3;
+/** The wave's three curves, back to front: how strong each is, how tall, how fast it rolls and where it starts. */
+const CURVES = [
+  { strength: 0.35, edge: 0.35, tall: 1, speed: 0.19, shift: 0 },
+  { strength: 0.55, edge: 0.5, tall: 0.85, speed: -0.13, shift: 2.1 },
+  { strength: 0.9, edge: 0.75, tall: 0.7, speed: 0.27, shift: 4.2 },
+];
+/** The colour drifts one box width in this many seconds, as on the bars. */
+const DRIFT_S = 32;
+/**
+ * A soft round light passes through the wave, left to right, once in this many seconds; this wide and tall. Where it
+ * is, the wave stands up to this much taller, and a blurred bloom in the wave's own colour rises over it.
+ */
+const LIGHT_S = 4;
+const LIGHT_WIDE = 64;
+const LIGHT_TALL = 18;
+const LIGHT_LIFT = 0.4;
+/** Where the light stands in a still picture or with reduced motion, as a share of its way across. */
+const LIGHT_STILL = 0.62;
+
+/** One curve of the wave: its crest as a line, and the shape under it, smoothed through the midpoints of its points. */
+function curveShape(voice: number, seconds: number, curve: (typeof CURVES)[number], light: number) {
+  const points: [number, number][] = [];
+  for (let index = 0; index <= WAVE_POINTS; index++) {
+    const x = index / WAVE_POINTS;
+    const roll = 0.55 + 0.45 * Math.sin((x * 2.3 + seconds * curve.speed) * Math.PI * 2 + curve.shift);
+    const near = Math.exp(-(((x * WAVE_WIDE - light) / LIGHT_WIDE) ** 2));
+    const lifted = (1 - LIGHT_LIFT / 2 + LIGHT_LIFT * near) * roll;
+    const high = 1 + voice * WAVE_MOST * curve.tall * (0.25 + 0.75 * swell(x, seconds)) * lifted;
+    points.push([x * WAVE_WIDE, WAVE_ROOM - high]);
+  }
+  let crest = '';
+  points.forEach(([x, y], at) => {
+    const next = points[at + 1];
+    if (at === 0) crest = `M0 ${y.toFixed(2)}`;
+    else if (next) crest += `Q${x} ${y.toFixed(2)} ${((x + next[0]) / 2).toFixed(1)} ${((y + next[1]) / 2).toFixed(2)}`;
+    else crest += `L${x} ${y.toFixed(2)}`;
+  });
+  // The shape runs past the sides and the foot, so the blur never fades them.
+  const below = WAVE_ROOM + 12;
+  const first = points[0]![1].toFixed(2);
+  const last = points[WAVE_POINTS]![1].toFixed(2);
+  const body = `M-12 ${below}L-12 ${first}L${crest.slice(1)}L${WAVE_WIDE + 12} ${last}L${WAVE_WIDE + 12} ${below}Z`;
+  return { crest, body };
+}
+
+const FLAT = CURVES.map((curve) => curveShape(0, 0, curve, -LIGHT_WIDE));
+
+/** One frame of the wave: each curve's shape and crest, where the light has got to, and where the colour has drifted. */
+function drawWave(svg: SVGSVGElement, voice: number, seconds: number, drift: number, light: number) {
+  const at = -LIGHT_WIDE + (WAVE_WIDE + 2 * LIGHT_WIDE) * light;
+  const shapes = CURVES.map((curve) => curveShape(voice, seconds, curve, at));
+  svg
+    .querySelectorAll('[data-body]')
+    .forEach((path, index) => path.setAttribute('d', shapes[index % CURVES.length]!.body));
+  svg
+    .querySelectorAll('[data-crest]')
+    .forEach((path, index) => path.setAttribute('d', shapes[index % CURVES.length]!.crest));
+  const core = svg.querySelector('[data-light]');
+  core?.setAttribute('cx', at.toFixed(1));
+  core?.setAttribute('opacity', (0.35 + 0.65 * voice).toFixed(3));
+  const bloom = svg.querySelector('[data-bloom]');
+  bloom?.setAttribute('cx', at.toFixed(1));
+  bloom?.setAttribute('opacity', (0.6 * voice).toFixed(3));
+  // The colours repeat every two box widths, so the drift wraps there without a jump.
+  const shift = ((drift / DRIFT_S) % 2) * WAVE_WIDE;
+  const hue = svg.querySelector('linearGradient');
+  hue?.setAttribute('x1', String(-shift));
+  hue?.setAttribute('x2', String(4 * WAVE_WIDE - shift));
+}
+
+/**
+ * The voice as a soft wave along the foot of the box: three blurred curves in the voice's colours, one over the other,
+ * each rolling its own way, each with a fine line on its crest, and a soft round light passing through them that lifts
+ * them where it is and blooms over them. How tall they stand is how loud the voice is, times the same wandering swell
+ * the bars follow.
+ */
+const Wave = memo(function Wave({
+  live,
+  still,
+  level,
+}: {
+  live: boolean;
+  still: boolean;
+  level?: (() => number) | undefined;
+}) {
+  const id = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const svg = useRef<SVGSVGElement>(null);
+  const reading = useRef(level);
+  useLayoutEffect(() => {
+    reading.current = level;
+  }, [level]);
+
+  useLayoutEffect(() => {
+    if (!still || !live || !svg.current) return;
+    drawWave(svg.current, lift(level?.() ?? 0), SWELL_AT, 0, LIGHT_STILL);
+  }, [still, live, level]);
+
+  useLayoutEffect(() => {
+    if (!live || still || !svg.current) return;
+    const node = svg.current;
+    const calm = reducedMotion();
+    const started = performance.now();
+    let loud = reading.current?.() ?? 0;
+    let frame = 0;
+    const draw = (now: number) => {
+      const heard = reading.current?.() ?? 0;
+      loud += (heard - loud) * (heard > loud ? 0.35 : 0.08);
+      const seconds = (now - started) / 1000;
+      drawWave(
+        node,
+        lift(loud),
+        calm ? SWELL_AT : SWELL_AT + seconds,
+        calm ? 0 : seconds,
+        calm ? LIGHT_STILL : (seconds / LIGHT_S) % 1,
+      );
+    };
+    const tick = (now: number) => {
+      draw(now);
+      frame = requestAnimationFrame(tick);
+    };
+    draw(started);
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [live, still]);
+
+  const around = { x: -20, y: -20, width: WAVE_WIDE + 40, height: WAVE_ROOM + 40 };
+  return (
+    <svg ref={svg} className="tt-wave" viewBox={`0 0 ${WAVE_WIDE} ${WAVE_ROOM}`} preserveAspectRatio="none">
+      <defs>
+        <linearGradient id={`tthue${id}`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={4 * WAVE_WIDE} y2="0">
+          {HUES.map((hue, at) => (
+            <stop key={at} offset={at / (HUES.length - 1)} stopColor={hue} />
+          ))}
+        </linearGradient>
+        <radialGradient id={`ttlight${id}`}>
+          <stop offset="0" stopColor="#ffffff" stopOpacity="0.95" />
+          <stop offset="0.45" stopColor="#ffffff" stopOpacity="0.4" />
+          <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
+        </radialGradient>
+        <filter id={`ttsoft${id}`} filterUnits="userSpaceOnUse" {...around}>
+          <feGaussianBlur stdDeviation={WAVE_SOFT} />
+        </filter>
+        <filter id={`ttbloom${id}`} filterUnits="userSpaceOnUse" {...around}>
+          <feGaussianBlur stdDeviation={WAVE_SOFT * 3} />
+        </filter>
+        {/* The light only shows inside the wave. */}
+        <mask id={`ttin${id}`} maskUnits="userSpaceOnUse" {...around}>
+          <g filter={`url(#ttsoft${id})`}>
+            {FLAT.map((shape, at) => (
+              <path key={at} data-body d={shape.body} fill="#ffffff" />
+            ))}
+          </g>
+        </mask>
+      </defs>
+      <ellipse
+        data-bloom
+        cx={-LIGHT_WIDE}
+        cy={WAVE_ROOM - LIGHT_TALL / 2}
+        rx={LIGHT_WIDE}
+        ry={LIGHT_TALL}
+        fill={`url(#tthue${id})`}
+        filter={`url(#ttbloom${id})`}
+        opacity={0}
+      />
+      <g filter={`url(#ttsoft${id})`}>
+        {CURVES.map((curve, at) => (
+          <path key={at} data-body d={FLAT[at]!.body} fill={`url(#tthue${id})`} fillOpacity={curve.strength} />
+        ))}
+      </g>
+      <g mask={`url(#ttin${id})`}>
+        <ellipse
+          data-light
+          cx={-LIGHT_WIDE}
+          cy={WAVE_ROOM - LIGHT_TALL / 2}
+          rx={LIGHT_WIDE}
+          ry={LIGHT_TALL}
+          fill={`url(#ttlight${id})`}
+          opacity={0}
+        />
+      </g>
+      {CURVES.map((curve, at) => (
+        <path
+          key={at}
+          data-crest
+          d={FLAT[at]!.crest}
+          fill="none"
+          stroke={`url(#tthue${id})`}
+          strokeOpacity={curve.edge}
+          strokeWidth={1}
+          vectorEffect="non-scaling-stroke"
+        />
+      ))}
+    </svg>
+  );
+});
+
+/** How fast the glow comes up and goes down, in ms: about three times this to settle, so it never snaps on. */
+const GLOW_EASE = 110;
+
+/**
+ * The voice as a glow round the edge of the box: the voice's colours turning slowly round it, a fine line on the edge
+ * itself, a grainy light that reaches in from it, and a soft light behind the box. A louder voice reaches further in
+ * and shines brighter. One animation frame loop writes two numbers on the box; the rest is the stylesheet.
+ */
+const Glow = memo(function Glow({
+  live,
+  still,
+  level,
+}: {
+  live: boolean;
+  still: boolean;
+  level?: (() => number) | undefined;
+}) {
+  const glow = useRef<HTMLSpanElement>(null);
+  const reading = useRef(level);
+  const strength = useRef({ on: 0, loud: 0 });
+  useLayoutEffect(() => {
+    reading.current = level;
+  }, [level]);
+
+  useLayoutEffect(() => {
+    const box = glow.current?.parentElement;
+    if (!box) return;
+    const now = strength.current;
+    const write = () => {
+      box.style.setProperty('--tt-on', now.on.toFixed(3));
+      box.style.setProperty('--tt-loud', lift(now.loud).toFixed(3));
+    };
+    if (still) {
+      now.on = live ? 1 : 0;
+      now.loud = live ? (level?.() ?? 0) : 0;
+      write();
+      return;
+    }
+    const calm = reducedMotion();
+    let last = performance.now();
+    let frame = 0;
+    const tick = (at: number) => {
+      const dt = Math.min(64, at - last);
+      last = at;
+      const heard = live ? (reading.current?.() ?? 0) : 0;
+      now.loud += (heard - now.loud) * (heard > now.loud ? 0.35 : 0.08);
+      now.on += ((live ? 1 : 0) - now.on) * (calm ? 1 : 1 - Math.exp(-dt / GLOW_EASE));
+      if (!live && now.on < 0.002) {
+        now.on = 0;
+        now.loud = 0;
+        write();
+        return;
+      }
+      write();
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [live, still, level]);
+
+  return (
+    <>
+      <span className="tt-halo" aria-hidden />
+      <span ref={glow} className="tt-glow" aria-hidden>
+        <span className="tt-glow-edge" />
+        <span className="tt-glow-ring" />
+      </span>
+    </>
+  );
+});
+
 /** How long it has listened, once a second. Written straight into the page, so nothing else is drawn again. */
 function Clock({
   live,
@@ -317,6 +614,7 @@ export function TalkToType({
   onDiscard,
   onSend,
   level,
+  look = 'bars',
   placeholder,
   still = false,
   stillAt = 0,
@@ -657,6 +955,7 @@ export function TalkToType({
       data-listening={listening ?? 'no'}
       data-drawing={drawing}
       data-voice={voice}
+      data-look={look}
       data-pulling={travel < 0 || locking > 0}
       data-sliding={travel < 0}
       data-discarding={discarding}
@@ -664,10 +963,17 @@ export function TalkToType({
     >
       <div className="tt-box" onClick={onBoxClick}>
         {/* The voice: the foot of the box itself, clipped to its round corners, under everything else in it. */}
-        {voice && (
+        {voice && look === 'glow' && <Glow live={live} still={still} level={level} />}
+        {voice && look !== 'glow' && (
           <div className="tt-edge" data-on={live} aria-hidden>
-            <Ribbon live={live} still={still} level={level} />
-            <span className="tt-edge-hue" />
+            {look === 'wave' ? (
+              <Wave live={live} still={still} level={level} />
+            ) : (
+              <>
+                <Ribbon live={live} still={still} level={level} />
+                <span className="tt-edge-hue" />
+              </>
+            )}
           </div>
         )}
 

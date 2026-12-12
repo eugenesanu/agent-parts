@@ -684,7 +684,7 @@ export const PART_COPY: Record<string, PartCopy> = {
     does: [
       'Hold the mic to talk, let go to stop. A quick tap keeps it listening hands-free until you tap again.',
       'While held, slide left to throw the take away: past the line the hint turns into a bin and the words dim. Slide up to the lock to keep it listening with no hand on it.',
-      'Draws your voice along the box’s bottom edge, in a slow drift of soft colour, from the loudness your app hands it.',
+      'Draws your voice in a slow drift of soft colour, from the loudness your app hands it: as bars along the box’s bottom edge, as a soft wave there, or as a grainy glow that turns round the edge of the box.',
       'Lands the words in the box one by one as they are said. The last few, still being guessed, stay grey and may change before they settle.',
       'Never sends by itself. When you let go, the caret waits at the end of the words, so you can fix one before you send.',
       'Send while it listens stops first and waits for the last words to settle, so it never sends a word speech was still unsure of.',

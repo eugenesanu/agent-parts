@@ -991,6 +991,11 @@ export const PARTS: Record<string, Part> = {
       { id: 'sent', label: 'Sent' },
     ],
     autos: ['talk', 'lock', 'edge', 'slide'],
+    variants: [
+      { id: 'glow', label: 'Glow' },
+      { id: 'wave', label: 'Wave' },
+      { id: 'bars', label: 'Bars' },
+    ],
     tile: { view: 'listening', auto: 'talk' },
   },
   'heard-it-right': {

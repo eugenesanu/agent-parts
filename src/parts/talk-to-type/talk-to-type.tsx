@@ -266,25 +266,25 @@ const CURVES = [
 /** The colour drifts one box width in this many seconds, as on the bars. */
 const DRIFT_S = 32;
 /**
- * A soft round light passes through the wave, left to right, once in this many seconds; this wide and tall. Where it
- * is, the wave stands up to this much taller, and a blurred bloom in the wave's own colour rises over it.
+ * A light passes along the foot, left to right, once in this many seconds: the top of a circle this round, standing
+ * this far out of the edge in silence and this far at full voice, with a fine line on its rim and a glow this wide
+ * hanging under it.
  */
-const LIGHT_S = 4;
-const LIGHT_WIDE = 64;
-const LIGHT_TALL = 18;
-const LIGHT_LIFT = 0.4;
+const CAP_S = 4;
+const CAP_ROUND = 72;
+const CAP_LOW = 8;
+const CAP_HIGH = 20;
+const CAP_GLOW = 12;
 /** Where the light stands in a still picture or with reduced motion, as a share of its way across. */
-const LIGHT_STILL = 0.62;
+const CAP_STILL = 0.62;
 
 /** One curve of the wave: its crest as a line, and the shape under it, smoothed through the midpoints of its points. */
-function curveShape(voice: number, seconds: number, curve: (typeof CURVES)[number], light: number) {
+function curveShape(voice: number, seconds: number, curve: (typeof CURVES)[number]) {
   const points: [number, number][] = [];
   for (let index = 0; index <= WAVE_POINTS; index++) {
     const x = index / WAVE_POINTS;
     const roll = 0.55 + 0.45 * Math.sin((x * 2.3 + seconds * curve.speed) * Math.PI * 2 + curve.shift);
-    const near = Math.exp(-(((x * WAVE_WIDE - light) / LIGHT_WIDE) ** 2));
-    const lifted = (1 - LIGHT_LIFT / 2 + LIGHT_LIFT * near) * roll;
-    const high = 1 + voice * WAVE_MOST * curve.tall * (0.25 + 0.75 * swell(x, seconds)) * lifted;
+    const high = 1 + voice * WAVE_MOST * curve.tall * (0.25 + 0.75 * swell(x, seconds)) * roll;
     points.push([x * WAVE_WIDE, WAVE_ROOM - high]);
   }
   let crest = '';
@@ -302,24 +302,25 @@ function curveShape(voice: number, seconds: number, curve: (typeof CURVES)[numbe
   return { crest, body };
 }
 
-const FLAT = CURVES.map((curve) => curveShape(0, 0, curve, -LIGHT_WIDE));
+const FLAT = CURVES.map((curve) => curveShape(0, 0, curve));
 
 /** One frame of the wave: each curve's shape and crest, where the light has got to, and where the colour has drifted. */
 function drawWave(svg: SVGSVGElement, voice: number, seconds: number, drift: number, light: number) {
-  const at = -LIGHT_WIDE + (WAVE_WIDE + 2 * LIGHT_WIDE) * light;
-  const shapes = CURVES.map((curve) => curveShape(voice, seconds, curve, at));
+  const shapes = CURVES.map((curve) => curveShape(voice, seconds, curve));
   svg
     .querySelectorAll('[data-body]')
     .forEach((path, index) => path.setAttribute('d', shapes[index % CURVES.length]!.body));
   svg
     .querySelectorAll('[data-crest]')
     .forEach((path, index) => path.setAttribute('d', shapes[index % CURVES.length]!.crest));
-  const core = svg.querySelector('[data-light]');
-  core?.setAttribute('cx', at.toFixed(1));
-  core?.setAttribute('opacity', (0.35 + 0.65 * voice).toFixed(3));
-  const bloom = svg.querySelector('[data-bloom]');
-  bloom?.setAttribute('cx', at.toFixed(1));
-  bloom?.setAttribute('opacity', (0.6 * voice).toFixed(3));
+  const out = CAP_LOW + (CAP_HIGH - CAP_LOW) * voice;
+  const x = (-CAP_ROUND + (WAVE_WIDE + 2 * CAP_ROUND) * light).toFixed(1);
+  const y = (WAVE_ROOM + CAP_ROUND - out).toFixed(2);
+  svg.querySelectorAll('[data-cap]').forEach((circle) => {
+    circle.setAttribute('cx', x);
+    circle.setAttribute('cy', y);
+  });
+  svg.querySelector('[data-caps]')?.setAttribute('opacity', (0.25 + 0.75 * voice).toFixed(3));
   // The colours repeat every two box widths, so the drift wraps there without a jump.
   const shift = ((drift / DRIFT_S) % 2) * WAVE_WIDE;
   const hue = svg.querySelector('linearGradient');
@@ -329,9 +330,10 @@ function drawWave(svg: SVGSVGElement, voice: number, seconds: number, drift: num
 
 /**
  * The voice as a soft wave along the foot of the box: three blurred curves in the voice's colours, one over the other,
- * each rolling its own way, each with a fine line on its crest, and a soft round light passing through them that lifts
- * them where it is and blooms over them. How tall they stand is how loud the voice is, times the same wandering swell
- * the bars follow.
+ * each rolling its own way, each with a fine line on its crest. A light passes along the foot through them: the top of
+ * a circle standing out of the edge, a fine line on its rim and a glow hanging under it, cut off at the rim. How tall
+ * the curves stand, and how far the light stands out, is how loud the voice is; the curves also follow the same
+ * wandering swell as the bars.
  */
 const Wave = memo(function Wave({
   live,
@@ -351,7 +353,7 @@ const Wave = memo(function Wave({
 
   useLayoutEffect(() => {
     if (!still || !live || !svg.current) return;
-    drawWave(svg.current, lift(level?.() ?? 0), SWELL_AT, 0, LIGHT_STILL);
+    drawWave(svg.current, lift(level?.() ?? 0), SWELL_AT, 0, CAP_STILL);
   }, [still, live, level]);
 
   useLayoutEffect(() => {
@@ -370,7 +372,7 @@ const Wave = memo(function Wave({
         lift(loud),
         calm ? SWELL_AT : SWELL_AT + seconds,
         calm ? 0 : seconds,
-        calm ? LIGHT_STILL : (seconds / LIGHT_S) % 1,
+        calm ? CAP_STILL : (seconds / CAP_S) % 1,
       );
     };
     const tick = (now: number) => {
@@ -383,6 +385,7 @@ const Wave = memo(function Wave({
   }, [live, still]);
 
   const around = { x: -20, y: -20, width: WAVE_WIDE + 40, height: WAVE_ROOM + 40 };
+  const cap = { cx: -CAP_ROUND, cy: WAVE_ROOM + CAP_ROUND, r: CAP_ROUND };
   return (
     <svg ref={svg} className="tt-wave" viewBox={`0 0 ${WAVE_WIDE} ${WAVE_ROOM}`} preserveAspectRatio="none">
       <defs>
@@ -391,51 +394,18 @@ const Wave = memo(function Wave({
             <stop key={at} offset={at / (HUES.length - 1)} stopColor={hue} />
           ))}
         </linearGradient>
-        <radialGradient id={`ttlight${id}`}>
-          <stop offset="0" stopColor="#ffffff" stopOpacity="0.95" />
-          <stop offset="0.45" stopColor="#ffffff" stopOpacity="0.4" />
-          <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
-        </radialGradient>
         <filter id={`ttsoft${id}`} filterUnits="userSpaceOnUse" {...around}>
           <feGaussianBlur stdDeviation={WAVE_SOFT} />
         </filter>
-        <filter id={`ttbloom${id}`} filterUnits="userSpaceOnUse" {...around}>
-          <feGaussianBlur stdDeviation={WAVE_SOFT * 3} />
-        </filter>
-        {/* The light only shows inside the wave. */}
-        <mask id={`ttin${id}`} maskUnits="userSpaceOnUse" {...around}>
-          <g filter={`url(#ttsoft${id})`}>
-            {FLAT.map((shape, at) => (
-              <path key={at} data-body d={shape.body} fill="#ffffff" />
-            ))}
-          </g>
-        </mask>
+        {/* The light's glow stays inside its circle, so its rim stays sharp. */}
+        <clipPath id={`ttcap${id}`}>
+          <circle data-cap {...cap} />
+        </clipPath>
       </defs>
-      <ellipse
-        data-bloom
-        cx={-LIGHT_WIDE}
-        cy={WAVE_ROOM - LIGHT_TALL / 2}
-        rx={LIGHT_WIDE}
-        ry={LIGHT_TALL}
-        fill={`url(#tthue${id})`}
-        filter={`url(#ttbloom${id})`}
-        opacity={0}
-      />
       <g filter={`url(#ttsoft${id})`}>
         {CURVES.map((curve, at) => (
           <path key={at} data-body d={FLAT[at]!.body} fill={`url(#tthue${id})`} fillOpacity={curve.strength} />
         ))}
-      </g>
-      <g mask={`url(#ttin${id})`}>
-        <ellipse
-          data-light
-          cx={-LIGHT_WIDE}
-          cy={WAVE_ROOM - LIGHT_TALL / 2}
-          rx={LIGHT_WIDE}
-          ry={LIGHT_TALL}
-          fill={`url(#ttlight${id})`}
-          opacity={0}
-        />
       </g>
       {CURVES.map((curve, at) => (
         <path
@@ -449,6 +419,27 @@ const Wave = memo(function Wave({
           vectorEffect="non-scaling-stroke"
         />
       ))}
+      <g data-caps opacity={0}>
+        <g clipPath={`url(#ttcap${id})`}>
+          <circle data-cap {...cap} fill={`url(#tthue${id})`} fillOpacity={0.14} />
+          <circle
+            data-cap
+            {...cap}
+            fill="none"
+            stroke={`url(#tthue${id})`}
+            strokeWidth={CAP_GLOW}
+            filter={`url(#ttsoft${id})`}
+          />
+        </g>
+        <circle
+          data-cap
+          {...cap}
+          fill="none"
+          stroke={`url(#tthue${id})`}
+          strokeWidth={1.25}
+          vectorEffect="non-scaling-stroke"
+        />
+      </g>
     </svg>
   );
 });

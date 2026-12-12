@@ -165,7 +165,9 @@ function useLoop(card: RefObject<HTMLElement | null>, every: number | undefined,
       timers.forEach((timer) => window.clearTimeout(timer));
       timers = [];
     };
+    // Every round, the first one from the still included, fades out and back in, so a film never cuts in hard.
     const next = (wait: number) => {
+      stop();
       timers.push(
         window.setTimeout(() => {
           setLeaving(true);
@@ -180,11 +182,11 @@ function useLoop(card: RefObject<HTMLElement | null>, every: number | undefined,
       );
     };
     // Off screen it stands still and costs nothing; back on screen it starts from its still again.
-    const watch = new IntersectionObserver(([entry]) => {
+    const watch = new IntersectionObserver((entries) => {
+      const entry = entries[entries.length - 1];
       stop();
       if (entry?.isIntersecting) {
-        timers.push(window.setTimeout(() => setRound((value) => value + 1), after));
-        next(after + every);
+        next(after);
       } else {
         setLeaving(false);
         setRound(0);

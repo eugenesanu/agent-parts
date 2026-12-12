@@ -2,6 +2,7 @@
 
 import { ChevronDown, Minus, Pencil, Plus, Undo2, X } from 'lucide-react';
 import {
+  useEffect,
   useId,
   useLayoutEffect,
   useRef,
@@ -9,6 +10,7 @@ import {
   type CSSProperties,
   type FocusEvent,
   type KeyboardEvent,
+  type MouseEvent,
 } from 'react';
 
 import './order-summary.css';
@@ -122,6 +124,8 @@ type Words = typeof WORDS;
 const STEPS: Record<string, number> = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 };
 /** A press on × or Undo this soon after the last one, in ms, is ignored. */
 const REPEAT = 400;
+/** How long the order takes to fold away once paid, in ms. */
+const FOLD_MS = 320;
 
 /**
  * An order the agent put together, to check and pay: the lines with their counts, what it all comes to, where it goes
@@ -166,6 +170,8 @@ export function OrderSummary({
   const mainKey = useRef<HTMLButtonElement>(null);
   const said = useRef<HTMLDivElement>(null);
   const paidRow = useRef<HTMLButtonElement>(null);
+  // Whether a person paid, and not a script: only then may the page be moved.
+  const byHand = useRef(false);
 
   // Said once on a change, never on the first draw.
   const snapshot = `${state}|${lines.map((line) => `${line.id}:${line.quantity}:${line.removed ? 1 : 0}`).join(',')}|${shipTo}|${payWith}`;
@@ -228,7 +234,19 @@ export function OrderSummary({
     target?.focus({ preventScroll: true });
   }, [state, removedNow, locked, still]);
 
-  const pay = () => {
+  // On a small screen the top of a long order can be scrolled away, and the row it folds into with it. Once the fold
+  // has closed the row is brought back on screen. Where it shows already, nothing moves.
+  useEffect(() => {
+    if (state !== 'paid' || !byHand.current) return;
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const timer = window.setTimeout(
+      () => paidRow.current?.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }),
+      FOLD_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [state]);
+
+  const pay = (event: MouseEvent<HTMLButtonElement>) => {
     if (state === 'declined') {
       (onAnotherCard ?? onChangePayWith)?.();
       return;
@@ -242,6 +260,7 @@ export function OrderSummary({
       return;
     }
     setEmpty(false);
+    byHand.current = event.isTrusted;
     onPay?.(totals.total);
   };
 

@@ -9,6 +9,7 @@ import {
   type CSSProperties,
   type FocusEvent,
   type KeyboardEvent,
+  type MouseEvent,
 } from 'react';
 import { Check, ChevronDown, ChevronLeft, ChevronRight, Copy, Square, Undo2 } from 'lucide-react';
 
@@ -104,7 +105,7 @@ const WORDS = {
 /** How long the check stands in for the copy icon, in ms. */
 const COPIED_MS = 1500;
 const TICK_MS = 50;
-/** How long the words' room takes to settle on a new height, in ms. */
+/** How long the words' room takes to settle on a new height, and the email to fold away, in ms. */
 const GLIDE_MS = 320;
 /** How long the key takes to its new size when it turns from Send into Undo, and how long it then lets a press pass. */
 const TURN_MS = 440;
@@ -290,6 +291,8 @@ export function DraftSend({
   const keyLook = useRef({ state, viewing });
   const turning = useRef<Animation | null>(null);
   const turnedAt = useRef(-Infinity);
+  // Whether a person sent it, and not a script: only then may the page be moved.
+  const byHand = useRef(false);
 
   useEffect(
     () => () => {
@@ -393,6 +396,18 @@ export function DraftSend({
     );
   }, [state, viewing, still]);
 
+  // On a small screen the top of a long email can be scrolled away, and the row it folds into with it. Undo is there
+  // for seconds only, so once the fold has closed it is brought back on screen. Where it shows already, nothing moves.
+  useEffect(() => {
+    if (state !== 'sent' || !byHand.current) return;
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const timer = window.setTimeout(
+      () => turnKey.current?.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }),
+      GLIDE_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [state]);
+
   // A control that leaves takes focus with it only to the next thing on the card, never to the page.
   useLayoutEffect(() => {
     const card = root.current;
@@ -422,7 +437,7 @@ export function DraftSend({
     setSaid(words[what]);
   };
 
-  const send = () => {
+  const send = (trusted: boolean) => {
     if (rewriting) {
       sayIt('busy');
       stopKey.current?.focus({ preventScroll: true });
@@ -434,14 +449,15 @@ export function DraftSend({
       return;
     }
     setSay(null);
+    byHand.current = trusted;
     onSend?.();
   };
 
-  const press = () => {
+  const press = (event: MouseEvent<HTMLButtonElement>) => {
     // Undo lands where Send was, and Send where Undo was. The second click of a double-click must not take back
     // what the first one did, or send the email again.
     if (performance.now() - turnedAt.current < TURN_MS) return;
-    if (state === 'draft') send();
+    if (state === 'draft') send(event.isTrusted);
     else if (state === 'sent') onUndo?.();
     else if (state === 'done') setViewing((now) => !now);
   };
@@ -479,7 +495,7 @@ export function DraftSend({
   const onFieldKey = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === 'Enter' && (event.metaKey || event.ctrlKey) && !event.nativeEvent.isComposing) {
       event.preventDefault();
-      send();
+      send(event.isTrusted);
     }
   };
 
@@ -505,7 +521,7 @@ export function DraftSend({
     state === 'draft' ? (rewriting ? 'rewriting' : editing && canEdit ? 'editing' : 'draft') : (state as string);
   const atFirst = shown === 1;
   const atLast = shown === count;
-  const open = state !== 'done';
+  // Gone, the card is one small row: the email folds away at once, and Undo brings it back.
   const away = state === 'sent' || state === 'done';
   const showing = state === 'done' && viewing;
 
@@ -551,7 +567,7 @@ export function DraftSend({
       {/* Sent, one wave of colour rises from where Send was: the confirmation. */}
       <span className="kit-light" data-on={state === 'sent'} aria-hidden />
 
-      <div className="ds-fold" data-open={open} inert={!open}>
+      <div className="ds-fold" data-open={!away} inert={away}>
         <div className="ds-fold-in" data-wide="true">
           <div className="ds-row ds-fill" style={fill(0)}>
             <span className="ds-label">{words.to}</span>
@@ -690,16 +706,11 @@ export function DraftSend({
             </div>
           </div>
 
-          {/* The room above the foot. Once sent, the time left to undo runs along it. */}
-          <div className="ds-gap">
-            <div className="ds-clock" data-on={counting} aria-hidden>
-              <span style={{ '--ds-left': Math.max(0, Math.min(1, left / full)) } as CSSProperties} />
-            </div>
-          </div>
+          <div className="ds-gap" />
         </div>
       </div>
 
-      <div className="ds-foot ds-fill" style={fill(4)} data-alone={!drafting}>
+      <div className="ds-foot ds-fill" style={fill(4)} data-alone={!drafting} data-away={away}>
         <div className="ds-copy" data-on={drafting} inert={!drafting}>
           <button type="button" className="ds-key" data-copied={copied} onClick={copy}>
             {/* Both faces share one spot: the icon and the words change together, and the key keeps its width. */}
@@ -716,13 +727,17 @@ export function DraftSend({
           </button>
         </div>
 
-        <div className="ds-line" data-on={away} inert={!away}>
+        <div className="ds-line" data-on={away} data-counting={counting} inert={!away}>
           <svg className="ds-mark" viewBox="0 0 16 16" aria-hidden>
             <path className="ds-check" d="M3.6 8.3l2.7 2.7 5.6-5.9" />
           </svg>
           <div className="ds-said">
             <span className="ds-said-words">{words.sentTo(to.name)}</span>
             {state === 'done' && sentAt && <span className="ds-when">{sentAt}</span>}
+          </div>
+          {/* The time left to undo, under the words. */}
+          <div className="ds-clock" aria-hidden>
+            <span style={{ '--ds-left': Math.max(0, Math.min(1, left / full)) } as CSSProperties} />
           </div>
         </div>
 

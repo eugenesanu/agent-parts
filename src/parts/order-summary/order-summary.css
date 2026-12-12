@@ -113,6 +113,8 @@
   padding: 0;
 }
 .os-paid {
+  /* Brought on screen, it brings the whole card: its padding and a little air. */
+  scroll-margin: 24px;
   display: flex;
   align-items: center;
   gap: 10px;

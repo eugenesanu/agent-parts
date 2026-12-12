@@ -49,6 +49,7 @@ export function PartCanvas({
   view,
   variant,
   auto,
+  scale,
   playing,
   nonce,
 }: {
@@ -56,6 +57,7 @@ export function PartCanvas({
   view?: string;
   variant?: string;
   auto?: string;
+  scale?: number | undefined;
   playing: boolean;
   nonce: number;
 }) {
@@ -65,7 +67,7 @@ export function PartCanvas({
   const canvas = useRef<HTMLDivElement>(null);
   // How wide the part itself draws inside its column, which is often less than the column.
   const [wide, setWide] = useState(tile.wide ?? PART_WIDE);
-  const size = Math.min((tile.scale ?? 1) * GROW, (CANVAS_WIDE - 2 * MIN_SIDE) / wide);
+  const size = Math.min((scale ?? tile.scale ?? 1) * GROW, (CANVAS_WIDE - 2 * MIN_SIDE) / wide);
   // A part that hangs from the top sits as far from the top as from the sides.
   const side = (CANVAS_WIDE - wide * size) / 2;
 
@@ -193,7 +195,7 @@ function useLoop(card: RefObject<HTMLElement | null>, every: number | undefined,
 
 /**
  * `view` stands a card still in another state than the part's own pick, `variant` stages it another way and `auto`
- * plays another film. Under the pointer it plays the same. With `loop`, the card plays by itself instead, every `loop.every` ms, while it is on screen.
+ * plays another film, and `scale` draws it at another size. Under the pointer it plays the same. With `loop`, the card plays by itself instead, every `loop.every` ms, while it is on screen.
  * `showShelf={false}` leaves out the shelf's name, on a shelf's own page where the heading already says it.
  */
 export function PartCard({
@@ -201,6 +203,7 @@ export function PartCard({
   view,
   variant,
   auto,
+  scale,
   loop,
   showShelf = true,
 }: {
@@ -208,6 +211,7 @@ export function PartCard({
   view?: string;
   variant?: string;
   auto?: string;
+  scale?: number | undefined;
   loop?: { every: number; after: number };
   showShelf?: boolean;
 }) {
@@ -251,6 +255,7 @@ export function PartCard({
               view={view}
               variant={variant}
               auto={auto}
+              scale={scale}
               playing={loop ? layer > 0 : hovered}
               nonce={loop ? layer : nonce}
             />

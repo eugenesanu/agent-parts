@@ -16,7 +16,7 @@ import { REPO_URL } from './site';
  * The home page's own picks, four rows of three, each playing its film over and over: `every` is the film and a short
  * rest after it, in ms. A card may rest in a calmer state, or be staged another way, than on the Parts page.
  */
-const HOME_PARTS: { slug: string; every: number; view?: string; variant?: string; auto?: string }[] = [
+const HOME_PARTS: { slug: string; every: number; view?: string; variant?: string; auto?: string; scale?: number }[] = [
   { slug: 'autonomy-dial', every: 5500 },
   { slug: 'confidence-threshold', every: 8000 },
   { slug: 'tool-permissions', every: 7000, view: 'resting' },
@@ -27,7 +27,7 @@ const HOME_PARTS: { slug: string; every: number; view?: string; variant?: string
   { slug: 'tool-call', every: 5500 },
   { slug: 'checklist-review', every: 7500 },
   { slug: 'autonomy-rail', every: 5500 },
-  { slug: 'fill-from-a-file', every: 11500, view: 'empty', auto: 'fill' },
+  { slug: 'voice-note', every: 8500, variant: 'orb', scale: 0.7 },
   { slug: 'voice-note', every: 8500, variant: 'pill' },
 ];
 /** The cards start one after another, not all on the same beat. */
@@ -67,13 +67,14 @@ export function HomePage() {
 
       {/* Four parts on a phone and a tablet, four rows of three on a laptop. The rest are a press away. */}
       <div className="mx-auto grid max-w-[1240px] gap-x-7 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-        {HOME_PARTS.map(({ slug, every, view, variant, auto }, index) => (
-          <div key={slug} className={index >= 4 ? 'hidden lg:block' : undefined}>
+        {HOME_PARTS.map(({ slug, every, view, variant, auto, scale }, index) => (
+          <div key={`${slug}-${variant ?? ''}`} className={index >= 4 ? 'hidden lg:block' : undefined}>
             <PartCard
               slug={slug}
               view={view}
               variant={variant}
               auto={auto}
+              scale={scale}
               loop={{ every, after: (index % 3) * STAGGER_MS }}
             />
           </div>

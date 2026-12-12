@@ -35,6 +35,8 @@ export interface UnsureWord {
 export type HeardPart = string | UnsureWord;
 
 export type HeardState = 'hearing' | 'checking' | 'done';
+/** Where the voice is drawn while it hears: a small wave under the bubble, or bars along the bubble's own foot. */
+export type HeardBars = 'under' | 'inside';
 
 export interface HeardRightProps {
   /** What it has heard so far. While it hears, hand in more as the words come: each new word lands on its own. */
@@ -46,9 +48,12 @@ export interface HeardRightProps {
   level?: () => number;
   /**
    * The voice so far, one level per bar (0 to 1), newest last. Drawn as it stands whenever the wave does not move: a
-   * still picture, reduced motion, or no `level`. Without it the bars lie flat.
+   * still picture, reduced motion, or no `level`. Without it the bars lie flat. Inside the bubble, where every bar
+   * shows the voice of one moment, they stand at its average.
    */
   wave?: number[];
+  /** Where the voice is drawn. Under the bubble when left out. */
+  bars?: HeardBars;
   /** What the person settled on, by word id. Leave out to let the part keep it. */
   answers?: Record<string, string>;
   onAnswer?: (id: string, value: string) => void;
@@ -181,6 +186,116 @@ function Wave({
   );
 }
 
+/** The bars inside the bubble, as in Talk to type: their strip and the tallest bar's rise over a resting one, in px. */
+const FOOT = 14;
+const REST = 2;
+/** One bar and the gap after it, and the bubble's widest, in px: the swell and the colours are laid out on it. */
+const BAR_STEP = 6;
+const WIDEST = 374;
+/** How often each bar picks a new grain, in ms, and where the swell starts, in seconds. */
+const GRAIN_MS = 75;
+const SWELL_AT = 3.2;
+
+/** How much of the strip a voice fills: an ordinary word fills most of it, and the hush of a room lays it flat. */
+const lift = (loud: number) => Math.min(1, Math.sqrt(Math.max(0, loud - 0.03)) * 1.45);
+
+/** Where along the foot the voice is loudest, at x (0 to 1) and t seconds: two slow swells that drift across. */
+const swell = (x: number, t: number) =>
+  clamp(
+    0.5 +
+      0.3 * Math.sin((x * 1.25 - t * 0.11) * Math.PI * 2) +
+      0.2 * Math.sin((x * 2.7 + t * 0.07) * Math.PI * 2 + 1.7),
+  );
+
+/** A bar's grain before it starts to change: the same on every render, so a still picture never changes. */
+const grainAt = (at: number) => 0.7 + 0.3 * Math.abs((Math.sin(at * 12.9898) * 43758.5453) % 1);
+
+/** One frame of the bars inside the bubble, counted from its right end. A louder bar is taller and brighter. */
+const drawFoot = (box: HTMLElement | null, loud: number, seconds: number, grain: (at: number) => number) => {
+  const bars = box ? (Array.from(box.children) as HTMLElement[]) : [];
+  bars.forEach((bar, at) => {
+    const high = clamp(loud * (0.22 + 0.78 * swell(1 - (at * BAR_STEP) / WIDEST, seconds)) * grain(at));
+    bar.style.transform = `translateY(${(FOOT - REST - high * (FOOT - REST)).toFixed(2)}px)`;
+    bar.style.opacity = (0.42 + high * 0.58).toFixed(3);
+  });
+};
+
+/**
+ * The person's voice inside their bubble: bars along its foot, every one moving at once. The bubble grows to the left as
+ * the words land, so the bars are counted from the right: the ones there stay put and new ones join at the left.
+ */
+function Foot({
+  live,
+  level,
+  shape,
+  still,
+}: {
+  live: boolean;
+  level?: (() => number) | undefined;
+  shape?: number[] | undefined;
+  still: boolean;
+}) {
+  const box = useRef<HTMLSpanElement>(null);
+  const [count, setCount] = useState(Math.ceil(WIDEST / BAR_STEP));
+  const read = useRef(level);
+  useEffect(() => {
+    read.current = level;
+  });
+  const heard = Boolean(level);
+
+  useLayoutEffect(() => {
+    const node = box.current;
+    if (!node) return;
+    const measure = () => setCount(Math.ceil(node.clientWidth / BAR_STEP));
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(node);
+    return () => watch.disconnect();
+  }, []);
+
+  // Nothing to move, or no motion wanted: the average of the voice so far, at the swell's first moment.
+  useLayoutEffect(() => {
+    if (!live || !(still || !heard || reducedMotion())) return;
+    const average = shape?.length ? shape.reduce((sum, value) => sum + value, 0) / shape.length : 0;
+    drawFoot(box.current, lift(average), SWELL_AT, grainAt);
+  }, [live, still, heard, shape, count]);
+
+  useEffect(() => {
+    if (!live || still || !heard || reducedMotion()) return;
+    const grain: number[] = [];
+    const aim: number[] = [];
+    const started = performance.now();
+    let rolled = started;
+    let loud = 0;
+    let frame = 0;
+    const tick = (time: number) => {
+      const now = read.current?.() ?? 0;
+      // Quick to rise with the voice, slower to settle, so a word swells and a pause lays it down.
+      loud += (now - loud) * (now > loud ? 0.35 : 0.08);
+      const roll = time - rolled >= GRAIN_MS;
+      if (roll) rolled = time;
+      drawFoot(box.current, lift(loud), SWELL_AT + (time - started) / 1000, (at) => {
+        if (roll) aim[at] = 0.6 + Math.random() * 0.4;
+        const was = grain[at] ?? grainAt(at);
+        return (grain[at] = was + ((aim[at] ?? was) - was) * 0.25);
+      });
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [live, still, heard]);
+
+  return (
+    <span className="hr-foot" aria-hidden>
+      <span ref={box} className="hr-foot-bars">
+        {Array.from({ length: count }, (_, at) => (
+          <i key={at} style={{ '--hr-at': at } as CSSProperties} />
+        ))}
+      </span>
+    </span>
+  );
+}
+
 /** Swaps one text for the next: the old leaves upward as the new rises in. A rolling number goes the way it counts. */
 function Turn({ value, roll = false }: { value: string; roll?: boolean }) {
   const [now, setNow] = useState({ value, turn: 0, way: 1, gone: null as string | null });
@@ -212,6 +327,7 @@ export function HeardRight({
   duration,
   level,
   wave,
+  bars = 'under',
   answers,
   onAnswer,
   onAct,
@@ -226,6 +342,7 @@ export function HeardRight({
   const hearing = state === 'hearing';
   const checking = state === 'checking';
   const done = state === 'done';
+  const inside = bars === 'inside';
   const keysOpen = checking && !holdKeys;
 
   const [own, setOwn] = useState<Record<string, string>>({});
@@ -480,15 +597,19 @@ export function HeardRight({
   return (
     <div ref={root} className="hr" data-state={state} data-still={still}>
       <div className="hr-you">
-        <p ref={bubble} className="hr-bubble" tabIndex={-1}>
+        <p ref={bubble} className="hr-bubble" data-bars={bars} data-hearing={hearing} tabIndex={-1}>
           {heardWords}
+          {inside && <Foot live={hearing} level={level} shape={wave} still={still} />}
         </p>
         <div className="hr-meta">
-          {/* The wave while it hears, then one word in its place; the time spoken keeps its own place at the end. */}
+          {/* The wave while it hears, unless the bubble holds it, then one word in its place; the time spoken keeps its
+              own place at the end. */}
           <span className="hr-meta-faces">
-            <span className="hr-face" data-on={hearing} aria-hidden>
-              <Wave live={hearing} level={level} shape={wave} still={still} />
-            </span>
+            {!inside && (
+              <span className="hr-face" data-on={hearing} aria-hidden>
+                <Wave live={hearing} level={level} shape={wave} still={still} />
+              </span>
+            )}
             <span className="hr-face" data-on={!hearing} aria-hidden={hearing}>
               {words.spoken}
             </span>

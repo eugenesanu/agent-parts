@@ -3,6 +3,8 @@
   --hr-soft: var(--kit-soft);
   --hr-faint: var(--kit-faint);
   --hr-amber: var(--kit-amber);
+  /* The voice's colours inside the bubble, as in Talk to type: one sweep from blue to peach. */
+  --hr-sweep: #6f9bff, #a58bff, #ff8fc8, #ffb47a;
   /* What arrives or settles: fast off the mark, then a long soft landing. */
   --hr-out: var(--kit-quint);
   /* Room that opens or closes. */
@@ -39,6 +41,54 @@
   overflow-wrap: anywhere;
   /* Focused only to take the keyboard when the key folds away: not a control, so no ring. */
   outline: none;
+}
+/* With the voice inside: the bubble keeps room for the bars under its words while it hears, and is never smaller than a
+   few of them, so it stands there listening before the first word. Once it has heard, the bars fade, then the room closes. */
+.hr-bubble[data-bars='inside'] {
+  position: relative;
+  transition:
+    padding-bottom var(--kit-change) var(--hr-drawer) var(--kit-fade),
+    min-height var(--kit-change) var(--hr-drawer) var(--kit-fade);
+}
+.hr-bubble[data-bars='inside'][data-hearing='true'] {
+  min-width: 72px;
+  min-height: 53px;
+  padding-bottom: 22px;
+}
+/* The bars run along the bubble's foot as if they were its edge, cut to its round corners. */
+.hr-foot {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--kit-fade) ease;
+}
+.hr-bubble[data-hearing='true'] > .hr-foot {
+  opacity: 1;
+}
+/* Counted from the right, where the bubble stays put as it grows. */
+.hr-foot-bars {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: row-reverse;
+  gap: 3px;
+  height: 14px;
+}
+/* Each bar shows its own piece of one sweep as wide as the widest bubble, so a bar never changes colour as more join. */
+.hr-foot-bars i {
+  flex: none;
+  width: 3px;
+  height: 14px;
+  border-radius: 1.5px;
+  background: linear-gradient(90deg, var(--hr-sweep)) min(0px, calc(var(--hr-at) * 6px - 371px)) 0 / 374px 100%
+    no-repeat;
+  opacity: 0.42;
+  transform: translateY(12px);
 }
 /* Each word lands on its own as it is heard. A box of its own, so it can rise. */
 .hr-w {

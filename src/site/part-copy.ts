@@ -699,6 +699,7 @@ export const PART_COPY: Record<string, PartCopy> = {
       'A person speaks a request to an agent and speech to text is unsure of a word that changes what happens: a number, a name, a place. Acting on the wrong one books 50 seats instead of 15.',
     does: [
       'Lands the words in the person’s bubble one by one as they are heard, with their voice as a wave under it.',
+      'Or, with one setting, the voice runs along the bubble’s own foot as bars in soft colour, and their room closes once it has heard.',
       'Marks only the words it is not sure of, with a dotted amber line. Everything it is sure of stays plain.',
       'One press on a marked word opens a small card right under it: the two ways it could have heard it, at the same weight, and a pencil to type another.',
       'When the app can play the recording, the card also holds just that bit of it, lit from left to right as it plays, to hear it again before choosing.',

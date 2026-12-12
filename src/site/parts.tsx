@@ -1012,6 +1012,10 @@ export const PARTS: Record<string, Part> = {
       { id: 'done', label: 'Booked' },
     ],
     autos: ['fix', 'early'],
+    variants: [
+      { id: 'inside', label: 'Bars inside' },
+      { id: 'under', label: 'Bars under' },
+    ],
     tile: { view: 'unsure', auto: 'fix' },
   },
   'voice-session': {

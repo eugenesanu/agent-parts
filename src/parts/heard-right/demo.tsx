@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { HeardRight, type HeardPart, type HeardState } from './heard-right';
+import { HeardRight, type HeardBars, type HeardPart, type HeardState } from './heard-right';
 
 import './demo.css';
 
@@ -146,6 +146,7 @@ export function HeardRightDemo({
   nonce,
   auto,
   frozen = false,
+  variant,
   from,
 }: {
   /** "play", or one state: "hearing", "unsure", "open", "settled", "done". */
@@ -156,14 +157,17 @@ export function HeardRightDemo({
   auto?: string;
   /** True when the state came from ?state=: draw it with no motion, for a picture. A state picked on the stage stays alive. */
   frozen?: boolean;
+  /** Where the voice is drawn: "under" the bubble, or "inside" it. */
+  variant?: string;
   /** The state a gallery card showed still: the film picks up from it. */
   from?: string;
 }) {
+  const bars: HeardBars = variant === 'inside' ? 'inside' : 'under';
   const state = STATES[view] ?? null;
   const first = state ?? (from ? STATES[from] : undefined) ?? START;
   const [frame, setFrame] = useState<Frame>(first);
-  // A new view starts from its own first frame, not from wherever the last one stood.
-  const shot = `${view}-${nonce}-${from ?? ''}`;
+  // A new view or staging starts from its own first frame, not from wherever the last one stood.
+  const shot = `${view}-${bars}-${nonce}-${from ?? ''}`;
   const [drawn, setDrawn] = useState(shot);
   // Whether the agent's line asking for the check is out: the key waits for it.
   const [asked, setAsked] = useState(false);
@@ -230,7 +234,7 @@ export function HeardRightDemo({
       step(() => press('.hr-key'));
     }
     return clear;
-  }, [first, state, nonce, auto, clear, later, put, press]);
+  }, [first, state, bars, nonce, auto, clear, later, put, press]);
 
   const still = Boolean(state) && frozen;
   // A picture, and a gallery card's film that picks up from one, have the agent's line already out.
@@ -246,6 +250,7 @@ export function HeardRightDemo({
         duration={clock(frame.seconds)}
         level={level}
         wave={SO_FAR}
+        bars={bars}
         answers={frame.answers}
         onAnswer={(id, value) => put({ ...now.current, answers: { ...now.current.answers, [id]: value } })}
         onAct={() => put({ ...now.current, state: 'done' })}

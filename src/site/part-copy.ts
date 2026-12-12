@@ -892,6 +892,7 @@ export const PART_COPY: Record<string, PartCopy> = {
       'Offers three quick rewrites under the words: Shorter, Warmer and More formal. The new words are typed in, and a switch steps between the versions.',
       'Keeps the email from going while a rewrite is still arriving: Send then says so in amber and moves focus to Stop. An empty email says “Write something first”.',
       'Stretches Send over Copy’s place while it says “Sending…”, never greyed, then draws the same key back into a small Undo beside a green check and “Sent to Dana Whitlock”. Undo stays for five seconds: a thin line shows the time left and stops while the pointer or the keyboard is on the card.',
+      'Lights up in colour only while the email is on its way: blue, violet, pink and peach come up round the key, and the moment it has gone a small wave of fine dots spreads from it and fades.',
       'Lets a press pass while the key turns, so a double-click never undoes the send or sends again.',
       'Folds to one line with the time it went, and View opens the email that was sent.',
       'Sends with Cmd+Enter or Ctrl+Enter from the words. Copy puts the shown version on the clipboard.',

@@ -1961,7 +1961,8 @@ Motion:
 - A version step: the words rise 5px and fade in, 320ms. When the words' height changes, their room settles on the new height in 320ms on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1)). In the count only the digit that changes rolls: in from 60% below in 320ms, out upward in 140ms.
 - A fold opens its room from 0fr to 1fr in 440ms and closes it in 320ms on the drawer curve; its words fade in after 80ms, and out in 140ms before the room is gone.
 - The key turns in 440ms on the drawer curve, from the size it has on screen to the new one. Its colours change in 150ms. In its middle the old words fade out in 140ms with a 2px blur while the new ones rise 5px in 320ms. Copy and the sent line fade out in 140ms, and come in after 140ms, once the key has drawn back. The check draws in 320ms. A press dips a key at once.
-- With prefers-reduced-motion everything changes at once and there is no band of light; the rewrite is still typed in as it arrives.
+- Colour only while the email is on its way, behind the words: #6f9bff, #a58bff, #ff8fc8, #ffb47a and back, left to right, drifting sideways in 5s. While it sends the light comes up from the card's foot in 440ms at 38%, gone by two thirds of the way up. The moment it has gone, one small ring of light spreads from the key in 1.1s, easing out, gone by the middle of the card, and lights a screen of 2px dots, 6px apart, as it passes. The light sinks to 14% while Undo stands and goes out with it.
+- With prefers-reduced-motion everything changes at once, with no band of light and no wave; the rewrite is still typed in as it arrives.
 
 Nothing is sent until the person presses Send, and they always see exactly who gets it.`,
   },

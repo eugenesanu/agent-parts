@@ -548,6 +548,16 @@ export function DraftSend({
       onFocus={onFocus}
       onBlur={onBlur}
     >
+      {/* Colour only while the email is on its way: it comes up round the key, and leaves as one wave once it has gone. */}
+      <span
+        className="ds-light"
+        data-on={state === 'sending' || state === 'sent'}
+        data-gone={state === 'sent'}
+        aria-hidden
+      >
+        <span className="ds-wave" />
+      </span>
+
       <div className="ds-fold" data-open={open} inert={!open}>
         <div className="ds-fold-in" data-wide="true">
           <div className="ds-row ds-fill" style={fill(0)}>

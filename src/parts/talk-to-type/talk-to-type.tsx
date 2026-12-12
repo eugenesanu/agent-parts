@@ -372,7 +372,8 @@ const Wave = memo(function Wave({
         lift(loud),
         calm ? SWELL_AT : SWELL_AT + seconds,
         calm ? 0 : seconds,
-        calm ? CAP_STILL : (seconds / CAP_S) % 1,
+        // Live, the light carries on from where a still picture showed it, so it never jumps.
+        calm ? CAP_STILL : (CAP_STILL + seconds / CAP_S) % 1,
       );
     };
     const tick = (now: number) => {

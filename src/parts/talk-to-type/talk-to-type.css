@@ -25,6 +25,8 @@
   text-align: left;
   /* The layout answers the box's own width, not the window's. */
   container-type: inline-size;
+  /* The glow's light sits behind the box but in front of whatever holds it, whatever that is painted with. */
+  isolation: isolate;
 }
 
 /* The box: lit a little from above, with a fine edge that brightens while the keyboard is in it. No glow. */
@@ -688,17 +690,17 @@
 /* A soft light behind the box, only its rim showing past the edge. */
 .tt-halo {
   z-index: -1;
-  inset: 6px;
+  inset: 4px;
   background: conic-gradient(from var(--tt-turn), var(--tt-hues));
-  filter: blur(20px);
-  opacity: calc(var(--tt-on) * (0.2 + 0.35 * var(--tt-loud)));
+  filter: blur(6px);
+  opacity: calc(var(--tt-on) * (0.15 + 0.25 * var(--tt-loud)));
 }
 .tt-glow {
   opacity: var(--tt-on);
 }
 /* Grainy light that reaches in from every edge: further, and brighter, the louder the voice. */
 .tt-glow-edge {
-  --tt-reach: calc(6px + 14px * var(--tt-loud));
+  --tt-reach: calc(3px + 6px * var(--tt-loud));
   background-image: var(--tt-grain), conic-gradient(from var(--tt-turn), var(--tt-hues));
   background-size:
     160px 160px,
@@ -729,6 +731,9 @@
 }
 .tt[data-discarding='true'] .tt-glow {
   opacity: calc(var(--tt-on) * 0.35);
+}
+.tt[data-discarding='true'] .tt-halo {
+  opacity: calc(var(--tt-on) * (0.15 + 0.25 * var(--tt-loud)) * 0.35);
 }
 
 @keyframes tt-turn {

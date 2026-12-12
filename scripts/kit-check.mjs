@@ -802,6 +802,7 @@ const JS_TWINS = [
   { file: 'src/parts/heard-right/heard-right.tsx', name: 'LEAVE_MS', is: '--kit-hover' },
   { file: 'src/parts/plan/plan.tsx', name: 'DWELL', is: '--kit-change' },
   { file: 'src/parts/plan/plan.tsx', name: 'FADE', is: '--kit-hover' },
+  { file: 'src/parts/draft-send/draft-send.tsx', name: 'TURN_MS', is: '--kit-arrive' },
   { file: 'src/parts/edit-resend/edit-resend.tsx', name: 'LEAVE_MS', is: '150 + --kit-change' },
   { file: 'src/parts/memory-notice/memory-notice.tsx', name: 'LEAVE_MS', is: '--kit-hover' },
   { file: 'src/parts/prompt-box/prompt-box.tsx', name: 'LEAVE_MS', is: '--kit-quick' },

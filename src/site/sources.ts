@@ -1947,18 +1947,20 @@ The person asked the agent to write to someone. The agent wrote the email, but i
 - Once there are two versions, a switch stands at the right end of the chips' row: a left chevron, "2 of 2" in grey 13px tabular figures, a right chevron. Each step swaps the words. A chevron with nowhere to go stays, dimmed to 22% white, and its name says why: "No earlier version", "No later version". It is never disabled. Left and Right step the versions while the switch has focus.
 - The keys, 16px under the chips, side by side at the same width, 40px tall, radius 12: "Copy" (raised, 8% white) and "Send" in white (#ececec, #d2d2d2 on hover, #121212 text).
 - Send with empty words: "Write something first" in amber (#f5b544, 13px) opens under the words, and the caret goes back in. Send while a rewrite is still arriving: "Still writing: wait, or stop it", and focus moves to Stop. Send is never greyed out.
-- Sending: the key says "Sending…" and stays white. The rest of the card stops taking changes.
-- Sent: the keys give way, in the same 40px row, to a green check (#6ee7a0) drawn in, "Sent to Dana Whitlock" and a small "Undo" key. For 5 seconds a 2px line in the 16px room above runs down from full to empty, on transform only. It stops while the pointer or the keyboard is on the card. Undo puts the draft back as it was.
-- Done: the email folds away and the card is one line: the check, "Sent to Dana Whitlock", "14:02" in faint grey tabular figures, and a small "View" key with a chevron. View opens the sent email under the line, read only; the key then says "Hide" and its chevron turns up.
+- Send, "Sending…", "Undo" and "View" are one button that turns in place, pinned to the right end of the 40px row, never one key swapped for another.
+- Sending: Copy fades and the key stretches over its place to the full row. It says "Sending…" and stays white. The rest of the card stops taking changes.
+- Sent: the same key draws back into a small raised "Undo" (28px tall, radius 8, 8% white, 13px, an undo icon), and in the room it leaves a green check (#6ee7a0) draws in with "Sent to Dana Whitlock". Undo stretches the key back into the white Send. For 5 seconds a 2px line in the 16px room above runs down from full to empty, on transform only. It stops while the pointer or the keyboard is on the card. Undo puts the draft back as it was.
+- Done: the email folds away and the card is one line: the check, "Sent to Dana Whitlock", "14:02" in faint grey tabular figures, and the key now says "View" with a chevron. View opens the sent email under the line, read only; the key then says "Hide" and its chevron turns up.
+- For 440ms after each turn the key lets a press pass, so a double-click never undoes the send or sends again, and Enter held down counts once.
 - Copy puts the shown version on the clipboard; its icon gives way to a green check in the same place for 1.5s.
-- Focus never falls to the page: Send moves it to the line that says it went, Undo back to Send, a chip to Stop, Stop back to the chips. A screen reader hears each change once: "Making it shorter", "Version 2 of 2", "Sent to Dana Whitlock. Undo available for 5 seconds", "Not sent. The draft is back".
+- Focus never falls to the page: it stays on the key as it turns from Send to Undo to View, and goes from a chip to Stop, Stop back to the chips. A screen reader hears each change once: "Making it shorter", "Version 2 of 2", "Sent to Dana Whitlock. Undo available for 5 seconds", "Not sent. The draft is back".
 - Names of the icon buttons show in a small near black label (#0c0c0c, a 1px #3a3a3a ring, 12px) after 400ms under a resting mouse, at once from the keyboard, never under a finger. On a touch screen the chevrons are 36px. When the card's inside is narrower than 240px the keys stand one over the other.
 
 Motion:
 - The card fills top-down: each row rises 6px and fades in, 440ms, cubic-bezier(0.23, 1, 0.32, 1), 72ms apart, the keys last.
 - A version step: the words rise 5px and fade in, 320ms. When the words' height changes, their room settles on the new height in 320ms on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1)). In the count only the digit that changes rolls: in from 60% below in 320ms, out upward in 140ms.
 - A fold opens its room from 0fr to 1fr in 440ms and closes it in 320ms on the drawer curve; its words fade in after 80ms, and out in 140ms before the room is gone.
-- "Sending…", "Sent" and "Undo" rise 5px into the same key or row. The check draws in 320ms. A press dips a key at once.
+- The key turns in 440ms on the drawer curve, from the size it has on screen to the new one. Its colours change in 150ms. In its middle the old words fade out in 140ms with a 2px blur while the new ones rise 5px in 320ms. Copy and the sent line fade out in 140ms, and come in after 140ms, once the key has drawn back. The check draws in 320ms. A press dips a key at once.
 - With prefers-reduced-motion everything changes at once and there is no band of light; the rewrite is still typed in as it arrives.
 
 Nothing is sent until the person presses Send, and they always see exactly who gets it.`,

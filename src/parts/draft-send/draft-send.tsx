@@ -106,6 +106,8 @@ const COPIED_MS = 1500;
 const TICK_MS = 50;
 /** How long the words' room takes to settle on a new height, in ms. */
 const GLIDE_MS = 320;
+/** How long the key takes to its new size when it turns from Send into Undo, and how long it then lets a press pass. */
+const TURN_MS = 440;
 
 /** Copies with the Clipboard API, and the old way where that is not allowed. Says whether it worked. */
 function copyText(text: string): Promise<boolean> {
@@ -215,6 +217,8 @@ export function DraftSend({
   const [lastSay, setLastSay] = useState<'empty' | 'busy'>('empty');
   const [copied, setCopied] = useState(false);
   const [viewing, setViewing] = useState(false);
+  // What the key said before it turned: the old words fade under the new ones.
+  const [gone, setGone] = useState<DraftSendState | null>(null);
   const [arrival, setArrival] = useState<'swap' | undefined>(undefined);
 
   // What the shown version said before a rewrite began: it fades and keeps its room until the new words are out.
@@ -240,6 +244,7 @@ export function DraftSend({
   }
   if (lastState !== state) {
     setLastState(state);
+    setGone(still ? null : lastState);
     setSay(null);
     if (state !== 'done') setViewing(false);
     if (state === 'sending') setSaid(words.sending);
@@ -269,10 +274,10 @@ export function DraftSend({
   const root = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   const bodyBox = useRef<HTMLDivElement>(null);
-  const sendKey = useRef<HTMLButtonElement>(null);
+  // One button all along: Send, Sending…, Undo, then View.
+  const turnKey = useRef<HTMLButtonElement>(null);
   const stopKey = useRef<HTMLButtonElement>(null);
   const firstChip = useRef<HTMLButtonElement>(null);
-  const line = useRef<HTMLDivElement>(null);
   const copyTimer = useRef<number | undefined>(undefined);
   // What held focus, and in which part of the card, kept when the control is taken out from under it.
   const held = useRef<{ el: HTMLElement; zone: string } | null>(null);
@@ -280,6 +285,11 @@ export function DraftSend({
   const writingHeight = useRef<number | null>(null);
   const wasRewriting = useRef(rewriting);
   const endGlide = useRef<() => void>(() => {});
+  // The key's size as last painted, also halfway through a turn, so the next turn starts from what is on screen.
+  const keySize = useRef<{ width: number; height: number } | null>(null);
+  const keyLook = useRef({ state, viewing });
+  const turning = useRef<Animation | null>(null);
+  const turnedAt = useRef(-Infinity);
 
   useEffect(
     () => () => {
@@ -348,6 +358,41 @@ export function DraftSend({
     endGlide.current = end;
   });
 
+  useLayoutEffect(() => {
+    const key = turnKey.current;
+    if (!key || still) return;
+    const watch = new ResizeObserver(() => {
+      keySize.current = { width: key.offsetWidth, height: key.offsetHeight };
+    });
+    watch.observe(key, { box: 'border-box' });
+    return () => {
+      watch.disconnect();
+      turning.current?.cancel();
+    };
+  }, [still]);
+
+  // One key turns into the next thing it can do. CSS gives it its place and size in each state; this only carries it
+  // from the size it had to the one it has. Its margin makes up the difference, so the line beside it never reflows.
+  useLayoutEffect(() => {
+    const key = turnKey.current;
+    const was = keyLook.current;
+    if (was.state === state && was.viewing === viewing) return;
+    keyLook.current = { state, viewing };
+    if (was.state !== state) turnedAt.current = performance.now();
+    const from = keySize.current;
+    turning.current?.cancel();
+    if (!key || !from || still || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const to = { width: key.offsetWidth, height: key.offsetHeight };
+    if (Math.abs(to.width - from.width) < 1 && to.height === from.height) return;
+    turning.current = key.animate(
+      [
+        { width: `${from.width}px`, height: `${from.height}px`, marginInlineStart: `${to.width - from.width}px` },
+        { width: `${to.width}px`, height: `${to.height}px`, marginInlineStart: '0px' },
+      ],
+      { duration: TURN_MS, easing: getComputedStyle(key).getPropertyValue('--ds-drawer').trim() || 'ease-out' },
+    );
+  }, [state, viewing, still]);
+
   // A control that leaves takes focus with it only to the next thing on the card, never to the page.
   useLayoutEffect(() => {
     const card = root.current;
@@ -357,19 +402,14 @@ export function DraftSend({
     const active = document.activeElement;
     // Focus the person has already taken elsewhere stays there.
     if (active && active !== document.body && !card.contains(active)) return;
-    const where = was.zone;
     const target =
-      state === 'sent' || state === 'done'
-        ? line.current
-        : state === 'sending'
-          ? sendKey.current
-          : rewriting
-            ? stopKey.current
-            : where === 'tools'
-              ? firstChip.current
-              : where === 'foot'
-                ? sendKey.current
-                : field.current;
+      state !== 'draft'
+        ? turnKey.current
+        : rewriting
+          ? stopKey.current
+          : was.zone === 'tools'
+            ? firstChip.current
+            : field.current;
     target?.focus({ preventScroll: true });
     if (target === field.current && field.current) {
       field.current.setSelectionRange(field.current.value.length, field.current.value.length);
@@ -383,7 +423,6 @@ export function DraftSend({
   };
 
   const send = () => {
-    if (state !== 'draft') return;
     if (rewriting) {
       sayIt('busy');
       stopKey.current?.focus({ preventScroll: true });
@@ -396,6 +435,15 @@ export function DraftSend({
     }
     setSay(null);
     onSend?.();
+  };
+
+  const press = () => {
+    // Undo lands where Send was, and Send where Undo was. The second click of a double-click must not take back
+    // what the first one did, or send the email again.
+    if (performance.now() - turnedAt.current < TURN_MS) return;
+    if (state === 'draft') send();
+    else if (state === 'sent') onUndo?.();
+    else if (state === 'done') setViewing((now) => !now);
   };
 
   const go = (target: number) => {
@@ -458,7 +506,7 @@ export function DraftSend({
   const atFirst = shown === 1;
   const atLast = shown === count;
   const open = state !== 'done';
-  const keys = state === 'draft' || state === 'sending';
+  const away = state === 'sent' || state === 'done';
   const showing = state === 'done' && viewing;
 
   const who = (
@@ -467,6 +515,25 @@ export function DraftSend({
       <span className="ds-address">{to.address}</span>
     </span>
   );
+
+  const keyWords = (at: DraftSendState) => {
+    if (at === 'draft') return words.send;
+    if (at === 'sending') return words.sending;
+    if (at === 'sent') {
+      return (
+        <>
+          <Undo2 aria-hidden />
+          {words.undo}
+        </>
+      );
+    }
+    return (
+      <>
+        {viewing ? words.hide : words.view}
+        <ChevronDown className="ds-chevron" aria-hidden />
+      </>
+    );
+  };
 
   return (
     <div
@@ -629,70 +696,64 @@ export function DraftSend({
         </div>
       </div>
 
-      <div className="ds-foot ds-fill" style={fill(4)} data-zone="foot">
-        {keys ? (
-          <div className="ds-keys">
-            <button type="button" className="ds-key" data-copied={copied} onClick={copy}>
-              {/* Both faces share one spot: the icon and the words change together, and the key keeps its width. */}
-              <span className="ds-faces">
-                <span className="ds-face" data-on={!copied} aria-hidden={copied || undefined}>
-                  <Copy aria-hidden />
-                  {words.copy}
-                </span>
-                <span className="ds-face ds-done" data-on={copied} aria-hidden={!copied || undefined}>
-                  <Check aria-hidden />
-                  {words.copied}
-                </span>
+      <div className="ds-foot ds-fill" style={fill(4)} data-alone={!drafting}>
+        <div className="ds-copy" data-on={drafting} inert={!drafting}>
+          <button type="button" className="ds-key" data-copied={copied} onClick={copy}>
+            {/* Both faces share one spot: the icon and the words change together, and the key keeps its width. */}
+            <span className="ds-faces">
+              <span className="ds-face" data-on={!copied} aria-hidden={copied || undefined}>
+                <Copy aria-hidden />
+                {words.copy}
               </span>
-            </button>
-            {/* Once pressed, the key says the email is going, and stays white: it is not switched off. */}
-            <button
-              ref={sendKey}
-              type="button"
-              className="ds-key"
-              data-main="true"
-              aria-busy={state === 'sending' || undefined}
-              onClick={send}
+              <span className="ds-face ds-done" data-on={copied} aria-hidden={!copied || undefined}>
+                <Check aria-hidden />
+                {words.copied}
+              </span>
+            </span>
+          </button>
+        </div>
+
+        <div className="ds-line" data-on={away} inert={!away}>
+          <svg className="ds-mark" viewBox="0 0 16 16" aria-hidden>
+            <path className="ds-check" d="M3.6 8.3l2.7 2.7 5.6-5.9" />
+          </svg>
+          <div className="ds-said">
+            <span className="ds-said-words">{words.sentTo(to.name)}</span>
+            {state === 'done' && sentAt && <span className="ds-when">{sentAt}</span>}
+          </div>
+        </div>
+
+        {/* One key all along. Pressed, Send stretches over Copy's place and says the email is going, still white: it is
+            not switched off. Once the email has gone it draws back into a small Undo, and at the end into View. */}
+        <button
+          ref={turnKey}
+          type="button"
+          className="ds-key ds-turn"
+          data-main={!away || undefined}
+          data-size={away ? 'small' : undefined}
+          aria-busy={state === 'sending' || undefined}
+          aria-expanded={state === 'done' ? viewing : undefined}
+          onClick={press}
+          onKeyDown={(event) => {
+            // Enter held down presses a button again and again: once is meant.
+            if (event.key === 'Enter' && event.repeat) event.preventDefault();
+          }}
+        >
+          {gone !== null && (
+            <span
+              key={`gone-${gone}`}
+              className="ds-turn-gone"
+              data-main={gone === 'draft' || gone === 'sending'}
+              aria-hidden
+              onAnimationEnd={() => setGone(null)}
             >
-              <span key={state} className="ds-swap">
-                {state === 'sending' ? words.sending : words.send}
-              </span>
-            </button>
-          </div>
-        ) : (
-          <div className="ds-line">
-            <svg className="ds-mark" viewBox="0 0 16 16" aria-hidden>
-              <path className="ds-check" d="M3.6 8.3l2.7 2.7 5.6-5.9" />
-            </svg>
-            {/* The words the status line has said: focus lands here when the key under the pointer goes. */}
-            <div ref={line} className="ds-said" tabIndex={-1}>
-              <span className="ds-said-words">{words.sentTo(to.name)}</span>
-              {state === 'done' && sentAt && <span className="ds-when">{sentAt}</span>}
-            </div>
-            {state === 'sent' ? (
-              <button key="undo" type="button" className="ds-key" data-size="small" onClick={onUndo}>
-                <span className="ds-swap">
-                  <Undo2 aria-hidden />
-                  {words.undo}
-                </span>
-              </button>
-            ) : (
-              <button
-                key="view"
-                type="button"
-                className="ds-key"
-                data-size="small"
-                aria-expanded={viewing}
-                onClick={() => setViewing((now) => !now)}
-              >
-                <span className="ds-swap">
-                  {viewing ? words.hide : words.view}
-                  <ChevronDown className="ds-chevron" aria-hidden />
-                </span>
-              </button>
-            )}
-          </div>
-        )}
+              {keyWords(gone)}
+            </span>
+          )}
+          <span key={state} className="ds-swap">
+            {keyWords(state)}
+          </span>
+        </button>
       </div>
 
       {/* Once gone, the email opens under the line that says so. */}

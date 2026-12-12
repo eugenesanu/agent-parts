@@ -28,7 +28,7 @@ const HOME_PARTS: { slug: string; every: number; view?: string; variant?: string
   { slug: 'checklist-review', every: 7500 },
   { slug: 'autonomy-rail', every: 5500 },
   { slug: 'fill-from-a-file', every: 11500, view: 'empty', auto: 'fill' },
-  { slug: 'review-findings', every: 12000 },
+  { slug: 'voice-note', every: 8500, variant: 'pill' },
 ];
 /** The cards start one after another, not all on the same beat. */
 const STAGGER_MS = 700;

@@ -299,8 +299,8 @@ const isWhole = (line: VoiceLine) =>
   Boolean(line.cut) || (line.final !== false && (line.said ?? line.text.length) >= line.text.length);
 
 /**
- * A live voice call with an agent. One figure says who is talking (the person in white, the agent in grey, a row of
- * dots while it thinks), one word says it, and a caption shows the line in progress. Mute and End stay in place for
+ * A live voice call with an agent. One figure says who is talking (the voice in colour, the person bright and the
+ * agent softer, a row of dots while it thinks), one word says it, and a caption shows the line in progress. Mute and End stay in place for
  * the whole call. The loudness of each voice comes from the app; without it that voice is drawn as flat bars.
  */
 export function VoiceSession({

@@ -252,7 +252,7 @@
   font-size: var(--kit-type-title);
   line-height: 22px;
 }
-/* What the person says is soft grey, what the agent says is white: the same split as the figure. */
+/* What the person says is soft grey, what the agent says is white, so the line being said reads first. */
 .vs-now[data-from='you'] {
   color: var(--vs-soft);
 }

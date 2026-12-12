@@ -73,8 +73,6 @@ const WORDS = {
   stopped: 'You have it. Paging stopped.',
 };
 
-const RADIUS = 8;
-const ROUND = 2 * Math.PI * RADIUS;
 const TICK_MS = 100;
 /** A press this soon after the last one, in ms, is ignored. */
 const REPEAT = 400;
@@ -325,16 +323,14 @@ export function CriticalAlert({
           : '';
 
   return (
-    <section
-      ref={root}
-      className="al"
-      aria-label={title}
-      data-state={state}
-      data-open={open}
-      data-still={still}
-      style={{ '--al-lines': resolved ? ((outcome ?? ended.current)?.lines.length ?? 0) : 0 } as CSSProperties}
-    >
+    <section ref={root} className="al" aria-label={title} data-state={state} data-open={open} data-still={still}>
       <div className="al-head">
+        <div className="al-heading">
+          <div className="al-title">
+            <Swap value={shownTitle} />
+          </div>
+          {detail && <div className="al-detail">{detail}</div>}
+        </div>
         <span className="al-mark" data-kind={resolved ? 'done' : 'alert'} aria-hidden>
           <i className="al-halo" />
           <svg className="al-bang" viewBox="0 0 18 18">
@@ -345,12 +341,6 @@ export function CriticalAlert({
             <path d="M4.6 9.4l2.9 2.9 5.9-6.3" />
           </svg>
         </span>
-        <div className="al-heading">
-          <div className="al-title">
-            <Swap value={shownTitle} />
-          </div>
-          {detail && <div className="al-detail">{detail}</div>}
-        </div>
       </div>
 
       {/* Why it stopped. Once it is decided this folds into the outcome. */}
@@ -376,20 +366,6 @@ export function CriticalAlert({
       {next && (
         <Fold open={open}>
           <div className="al-next" data-paged={state !== 'raised'}>
-            <span className="al-dial" aria-hidden>
-              <svg className="al-ring" viewBox="0 0 20 20">
-                <circle className="al-track" cx="10" cy="10" r={RADIUS} />
-                <circle
-                  className="al-arc"
-                  cx="10"
-                  cy="10"
-                  r={RADIUS}
-                  strokeDasharray={ROUND}
-                  strokeDashoffset={ROUND * (1 - left / full)}
-                />
-              </svg>
-              <BellRingIcon className="al-bell" />
-            </span>
             <span className="al-next-words">
               {state === 'raised' ? (
                 <span key="in" className="al-rise">
@@ -400,9 +376,13 @@ export function CriticalAlert({
                 </span>
               ) : (
                 <span key="paged" className="al-rise">
+                  <BellRingIcon className="al-bell" aria-hidden />
                   {words.paged(next, pagedAt)}
                 </span>
               )}
+            </span>
+            <span className="al-line" aria-hidden>
+              <i className="al-line-fill" style={{ transform: `scaleX(${left / full})` }} />
             </span>
           </div>
         </Fold>

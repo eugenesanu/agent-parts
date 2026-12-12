@@ -6,7 +6,7 @@
   --al-red: var(--kit-red);
   --al-amber: var(--kit-amber);
   --al-green: var(--kit-green);
-  /* The card has two columns: one for the marks, 36px wide, and one for the words. */
+  /* The mark in the top right corner, and the room between it and the title. */
   --al-marks: 36px;
   --al-gap: 12px;
   /* What arrives or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
@@ -31,7 +31,7 @@
   text-align: left;
   animation: al-in var(--kit-arrive) var(--al-out) backwards;
 }
-/* While nobody has it, the card keeps a fine red edge and a little red light behind its mark.
+/* While nobody has it, the card keeps a fine red edge and a little red light behind its mark, in the top right corner.
    One layer that only fades, so nothing is painted again when it goes. */
 .al::before {
   content: '';
@@ -40,7 +40,7 @@
   z-index: -1;
   border-radius: inherit;
   background: radial-gradient(
-    220px 130px at 38px 38px,
+    220px 130px at calc(100% - 38px) 38px,
     color-mix(in srgb, var(--al-red) 13%, transparent),
     transparent 100%
   );
@@ -101,14 +101,6 @@
 }
 .al-mark[data-kind='done'] {
   background-color: color-mix(in srgb, var(--al-green) 13%, transparent);
-}
-/* Settled, the mark stands level with the middle of all the words beside it, the outcome's lines too, so the card sits
-   even: each outcome line is 22px, so the mark moves down half that per line. */
-.al-mark {
-  transform: translateY(calc(var(--al-lines, 0) * 11px));
-  transition:
-    background-color var(--kit-arrive) ease,
-    transform var(--kit-arrive) var(--al-drawer);
 }
 .al-mark[data-kind='done'] .al-bang {
   opacity: 0;
@@ -226,7 +218,6 @@
   list-style: none;
 }
 .al-why li {
-  padding-left: calc(var(--al-marks) + var(--al-gap));
   line-height: var(--kit-line-row);
   font-variant-numeric: tabular-nums;
   animation: al-in var(--kit-arrive) var(--al-out) backwards;
@@ -237,7 +228,7 @@
 .al-outcome {
   display: grid;
   gap: 2px;
-  padding: 2px 0 0 calc(var(--al-marks) + var(--al-gap));
+  padding: 2px 0 0;
   color: var(--al-soft);
   line-height: var(--kit-line-row);
   font-variant-numeric: tabular-nums;
@@ -247,65 +238,52 @@
   margin: 0;
 }
 .al-owner {
-  padding: 14px 0 0 calc(var(--al-marks) + var(--al-gap));
+  padding: 14px 0 0;
   line-height: var(--kit-line-row);
   font-variant-numeric: tabular-nums;
 }
 
 /* Who is next ------------------------------------------------------------------
-   A small clock that drains, in the marks' column, and the name of the person it pages. */
+   The name of the person it pages and the time left, over a fine line that drains from the right as the time runs. */
 
 .al-next {
-  display: flex;
-  align-items: center;
-  gap: var(--al-gap);
+  display: grid;
   padding: 14px 0 0;
   animation: al-in var(--kit-arrive) var(--al-out) 240ms backwards;
 }
-.al-dial {
+.al-line {
   position: relative;
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: var(--al-marks);
-  height: 20px;
-}
-.al-dial > * {
-  grid-area: 1 / 1;
+  height: 2px;
+  margin-top: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
   transition:
     opacity var(--kit-quick) ease,
-    transform var(--kit-change) var(--al-out);
+    height var(--kit-change) var(--al-drawer),
+    margin-top var(--kit-change) var(--al-drawer);
 }
-.al-ring {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke-width: 2.5;
-  transform: rotate(-90deg);
+.al-line-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--al-text);
+  transform-origin: left center;
+  transition: transform var(--kit-fade) linear;
 }
-.al-track {
-  stroke: rgba(255, 255, 255, 0.12);
+/* Once the next person is paged the line goes, and an amber bell leads the words: now the card waits on them. */
+.al-next[data-paged='true'] .al-line {
+  height: 0;
+  margin-top: 0;
+  opacity: 0;
 }
-.al-arc {
-  stroke: var(--al-text);
-  stroke-linecap: round;
-  transition: stroke-dashoffset var(--kit-fade) linear;
-}
-/* Once the next person is paged the clock becomes a bell, in amber: now the card waits on them. */
 .al-bell {
-  width: 18px;
-  height: 18px;
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: 6px;
   color: var(--al-amber);
-  opacity: 0;
-  transform: scale(0.6);
-}
-.al-next[data-paged='true'] .al-ring {
-  opacity: 0;
-  transform: rotate(-90deg) scale(0.6);
-}
-.al-next[data-paged='true'] .al-bell {
-  opacity: 1;
-  transform: none;
+  vertical-align: -3px;
 }
 .al-next-words {
   flex: 1;

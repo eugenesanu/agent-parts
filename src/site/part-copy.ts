@@ -19,7 +19,7 @@ export const PART_COPY: Record<string, PartCopy> = {
       'Says in the title what the agent already did to make it safe (“Payment held”), so nobody decides in a rush.',
       'Gives the reasons as two or three short facts, the strongest first. Nothing else is on the card.',
       'Keeps a red mark that sends out a slow ring, and a fine red edge, only while nobody has it. Red means one thing here.',
-      'Counts down to the next person: “I page Dana Whitlock in 0:11”. The clock does not stop for a pointer resting on the card.',
+      'Counts down to the next person, over a fine line that drains as the time runs: “I page Dana Whitlock in 0:11”. The clock does not stop for a pointer resting on the card.',
       'One key, “I’m on it”, stops the paging: the red light goes and the clock folds away.',
       'Then the two ways out take its place. The one that can be taken back is a white key, one press. The one that cannot is held down for a second while it fills with red; let go early and it drains.',
       'Once decided the card goes quiet: a green check, what was decided, who decided and when.',

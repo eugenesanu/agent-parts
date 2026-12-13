@@ -3,6 +3,8 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
 
+import { holdOnce, usePress } from '@/parts/kit/ui';
+
 import './review-coverage.css';
 
 /** How much of the list's foot fades while it runs on, in px. The same number is in the CSS. */
@@ -46,8 +48,11 @@ export interface ReviewCoverageProps {
   pick?: (unseen: string[], count: number) => string[];
   /** True once the batch has gone. */
   paid?: boolean;
-  /** Called with the ids to pay, the ids held back, and what the person opened. */
-  onPay?: (pay: string[], hold: string[], coverage: { seen: number; picked: number }) => void;
+  /**
+   * Called with the ids to pay, the ids held back, and what the person opened. It may return a promise: the key waits
+   * until it settles.
+   */
+  onPay?: (pay: string[], hold: string[], coverage: { seen: number; picked: number }) => void | Promise<unknown>;
   words?: Partial<typeof WORDS>;
   /** Draws the current state with no motion, for a picture or a docs page. */
   still?: boolean;
@@ -221,6 +226,11 @@ export function ReviewCoverage({
   const held = items.filter((item) => callOf(item) === 'hold');
   const unseen = items.filter((item) => !seen.has(item.id) && !item.flag);
 
+  // Two guards, as a spot check and a payment are two things. The last spot check gives its room to the main key, so
+  // that counts as a new key under the pointer too.
+  const press = usePress(`${paid}|${pending.length > 0}|${unseen.length === 0}`);
+  const pressSpot = usePress();
+
   const openRows = (ids: string[]) => {
     if (ids.length === 0) return;
     setOpen((now) => new Set([...now, ...ids]));
@@ -281,7 +291,7 @@ export function ReviewCoverage({
       return;
     }
     if (holdsFocus()) refocus.current = 'done';
-    onPay?.(
+    return onPay?.(
       items.filter((item) => callOf(item) === 'pay').map((item) => item.id),
       held.map((item) => item.id),
       { seen: seen.size, picked: picked.size },
@@ -363,6 +373,7 @@ export function ReviewCoverage({
     'data-leaving': paid && !done,
     'data-moving': pin !== undefined,
     style: { '--rc-n': items.length, height: pin } as CSSProperties,
+    onKeyDown: holdOnce,
   };
 
   // Paid: the house empty state. It keeps how much was looked at with the decision.
@@ -507,11 +518,16 @@ export function ReviewCoverage({
           data-gone={unseen.length === 0}
           tabIndex={unseen.length === 0 ? -1 : undefined}
           aria-hidden={unseen.length === 0 || undefined}
-          onClick={spotCheck}
+          onClick={(event) => pressSpot(event, spotCheck)}
         >
           {words.spot(Math.min(sample, Math.max(unseen.length, 1)))}
         </button>
-        <button type="button" className="rc-key rc-key-main" data-kind={mainWords.kind} onClick={main}>
+        <button
+          type="button"
+          className="rc-key rc-key-main"
+          data-kind={mainWords.kind}
+          onClick={(event) => press(event, main)}
+        >
           <Swap value={mainWords.kind} text={mainWords.text}>
             <Digits text={mainWords.text} />
           </Swap>

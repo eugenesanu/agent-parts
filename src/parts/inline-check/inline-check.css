@@ -9,12 +9,25 @@
   --ic-amber: var(--kit-amber);
   --ic-out: var(--kit-quint);
 
+  position: relative;
+  display: grid;
   margin: 0;
   color: var(--ic-text);
   font-size: var(--kit-type-title);
   line-height: 26px;
   text-align: left;
   overflow-wrap: break-word;
+}
+
+/* The line as it stands, over the line with each sentence it may end with: it is as tall as the tallest from the start. */
+.ic-now,
+.ic-room {
+  display: block;
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.ic-room {
+  visibility: hidden;
 }
 
 /* The chip ------------------------------------------------------------------------------------------------------------

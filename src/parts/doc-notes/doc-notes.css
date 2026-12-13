@@ -457,8 +457,7 @@
 .dn-note-foot {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 4px;
   min-height: 28px;
   margin-top: 6px;
 }
@@ -526,7 +525,7 @@
     opacity var(--kit-fade) ease,
     transform var(--kit-fade) ease;
 }
-/* In a note the button is at the far end, so its name hangs from its right edge and stays inside the card. */
+/* In a note the button's name hangs from its right edge, and stays inside the card. */
 .dn-note .dn-icon::after,
 .dn-send::after {
   right: 0;
@@ -911,11 +910,11 @@
     text-wrap: balance;
     white-space: normal;
   }
-  .dn-field textarea {
-    font-size: 16px;
-  }
 }
 @media (pointer: coarse) {
+  .dn-field textarea {
+    font-size: var(--kit-type-touch);
+  }
   .dn-pick-key {
     height: 38px;
     padding: 0 14px 0 12px;

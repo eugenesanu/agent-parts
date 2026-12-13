@@ -108,12 +108,30 @@
 
 /* Words the person can change where they stand: plain text at rest, a sunk box under the pointer and while typing.
    The box's padding is pulled back with a negative margin, so no word moves when the box shows. */
-.ds-subject {
+.ds-subject-box {
+  display: grid;
   flex: 1;
   min-width: 0;
-  height: 32px;
-  margin: 0 -10px;
-  padding: 0 10px;
+  margin: 2px -10px;
+  font-weight: 500;
+}
+.ds-subject-box::after {
+  content: attr(data-value) ' ';
+  visibility: hidden;
+}
+.ds-subject-box::after,
+.ds-subject {
+  grid-area: 1 / 1;
+  min-width: 0;
+  padding: 6px 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ds-subject {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  overflow: hidden;
   border: 0;
   border-radius: var(--kit-radius-field);
   outline: none;
@@ -121,14 +139,20 @@
   box-shadow: inset 0 0 0 1px transparent;
   color: var(--ds-text);
   font: inherit;
-  font-weight: 500;
-  text-overflow: ellipsis;
+  resize: none;
   transition:
     background-color var(--kit-quick) ease,
     box-shadow var(--kit-quick) ease;
 }
 .ds-subject:read-only {
   cursor: default;
+}
+/* Under a finger the words a person can change are 16px, or an iPhone zooms the page when they are tapped. */
+@media (pointer: coarse) {
+  .ds-subject-box,
+  .ds-page[data-edit] {
+    font-size: var(--kit-type-touch);
+  }
 }
 
 .ds-rule {
@@ -163,8 +187,8 @@
   background-color: rgba(0, 0, 0, 0.24);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.62);
 }
-/* The words, and under them in the same cell either a hidden copy that sizes the box while typing, or the version
-   that was there before a rewrite: it fades and keeps its room until the new words are out. */
+/* The words, and in the same cell a hidden copy of every version: the box fits what is typed and is as tall as the
+   tallest, so nothing under it moves between them. While a rewrite arrives, the version before it fades there too. */
 .ds-page > * {
   grid-area: 1 / 1;
   min-width: 0;

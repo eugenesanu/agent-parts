@@ -57,7 +57,15 @@
 
 .ho-thread {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   margin-top: 14px;
+}
+/* A link or an address with no space in it breaks to the next line: nobody's words are cut. */
+.ho-user,
+.ho-agent,
+.ho-bubble,
+.ho-who-name {
+  overflow-wrap: anywhere;
 }
 .ho-user {
   justify-self: end;
@@ -565,7 +573,8 @@
 }
 
 /* The agent's strip ------------------------------------------------------------------------
-   While a person has the job, the agent keeps to one quiet line at the foot of the card. */
+   While a person has the job, the agent keeps to one quiet line: under the offer while it works on, then above the
+   talk, where no new message moves its key. */
 
 .ho-strip {
   position: relative;
@@ -573,7 +582,7 @@
   align-items: center;
   gap: 10px;
   min-height: 44px;
-  margin-top: 16px;
+  margin-top: 12px;
   padding: 6px 6px 6px 14px;
   border-radius: var(--kit-radius-key);
   background: rgba(255, 255, 255, 0.04);
@@ -828,6 +837,9 @@
   .ho-chip,
   .ho-peek {
     height: 36px;
+  }
+  .ho-brief-text {
+    font-size: var(--kit-type-touch);
   }
 }
 

@@ -1,9 +1,10 @@
 'use client';
 
 import { ChevronDown, Download } from 'lucide-react';
-import { useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 
 import { DocIcon, SheetIcon } from '@/parts/kit/icons';
+import { holdOnce, usePress } from '@/parts/kit/ui';
 import './file-made.css';
 
 /** One sheet of the file, or one page of a document: its name and a table of what is on it, as the app writes it. */
@@ -42,10 +43,11 @@ export interface FileMadeProps {
   onToggle?: (open: boolean) => void;
   /** True for a moment once the download has started: the key says so, then the page sets it back. */
   downloaded?: boolean;
-  onDownload?: () => void;
+  /** Return the request, here or from the two below, and the key takes no second press until it has settled. */
+  onDownload?: () => void | Promise<unknown>;
   /** Opens the file in its own app. */
-  onOpen?: () => void;
-  onRetry?: () => void;
+  onOpen?: () => void | Promise<unknown>;
+  onRetry?: () => void | Promise<unknown>;
   /** Draws one moment with no motion, for a picture or a docs page. */
   still?: boolean;
   words?: Partial<typeof WORDS>;
@@ -150,13 +152,17 @@ export function FileMade({
   };
   const fill = (index: number) => ({ '--fl-i': index }) as CSSProperties;
 
+  // Download has its guard and the white key, Open or Try again, has its own: a slow download never holds up Open.
+  const take = usePress(state);
+  const go = usePress(state);
+
   const openFromRows = (event: MouseEvent<HTMLDivElement>) => {
     if (!more || open || (event.target instanceof Element && event.target.closest('button'))) return;
     onToggle?.(true);
   };
 
   return (
-    <div ref={root} className="fl" data-state={state} data-still={still}>
+    <div ref={root} className="fl" data-state={state} data-still={still} onKeyDown={holdOnce}>
       <div className="fl-head fl-fill" style={fill(0)}>
         <span className="fl-mark" aria-hidden>
           <Mark />
@@ -241,7 +247,7 @@ export function FileMade({
 
           <div className="fl-keys fl-fill" style={fill(2)}>
             {/* Download says it happened by turning its arrow into a check for a moment. It never greys. */}
-            <button type="button" className="fl-key" onClick={onDownload}>
+            <button type="button" className="fl-key" onClick={(event) => take(event, () => onDownload?.())}>
               <span key={downloaded ? 'done' : 'rest'} className="fl-swap">
                 {downloaded ? (
                   <svg className="fl-tick" viewBox="0 0 16 16" aria-hidden>
@@ -253,7 +259,7 @@ export function FileMade({
                 {downloaded ? words.downloaded : words.download}
               </span>
             </button>
-            <button type="button" className="fl-key" data-main="true" onClick={onOpen}>
+            <button type="button" className="fl-key" data-main="true" onClick={(event) => go(event, () => onOpen?.())}>
               {words.open}
             </button>
           </div>
@@ -275,7 +281,7 @@ export function FileMade({
             </span>
           </p>
           <div className="fl-keys" data-one="true">
-            <button type="button" className="fl-key" data-main="true" onClick={onRetry}>
+            <button type="button" className="fl-key" data-main="true" onClick={(event) => go(event, () => onRetry?.())}>
               {words.retry}
             </button>
           </div>
@@ -305,21 +311,45 @@ function Tabs({
 }) {
   const track = useRef<HTMLDivElement>(null);
   const [thumb, setThumb] = useState<{ left: number; width: number } | null>(null);
+  // Which edges have more names past them. Each gets a soft fade.
+  const [more, setMore] = useState({ start: false, end: false });
+
+  const read = useCallback(() => {
+    const box = track.current;
+    if (!box) return;
+    const start = box.scrollLeft > 1;
+    const end = box.scrollWidth - box.clientWidth - box.scrollLeft > 1;
+    setMore((old) => (old.start === start && old.end === end ? old : { start, end }));
+  }, []);
 
   // The raised thumb sits under the picked name, measured, since the names are not one width.
+  const names = sheets.map((item) => item.name).join('\n');
   useLayoutEffect(() => {
     const box = track.current;
     if (!box) return;
     const measure = () => {
       const picked = box.querySelectorAll<HTMLElement>('.fl-tab')[at];
       if (picked) setThumb({ left: picked.offsetLeft, width: picked.offsetWidth });
+      read();
     };
     measure();
     if (still) return;
     const watch = new ResizeObserver(measure);
     watch.observe(box);
     return () => watch.disconnect();
-  }, [at, still, sheets.length]);
+  }, [at, still, names, read]);
+
+  // The picked name comes to the middle of the row, so the names on both sides of it can be pressed next.
+  useLayoutEffect(() => {
+    const box = track.current;
+    const picked = box?.querySelectorAll<HTMLElement>('.fl-tab')[at];
+    if (!box || !picked) return;
+    const calm = still || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    box.scrollTo({
+      left: picked.offsetLeft - (box.clientWidth - picked.offsetWidth) / 2,
+      behavior: calm ? 'instant' : 'smooth',
+    });
+  }, [at, still]);
 
   if (sheets.length < 2) {
     return <div className="fl-tabs-one">{sheets[0]?.name}</div>;
@@ -330,7 +360,10 @@ function Tabs({
       ref={track}
       className="fl-tabs"
       data-measured={thumb !== null}
+      data-start={more.start}
+      data-end={more.end}
       style={thumb ? ({ '--fl-x': `${thumb.left}px`, '--fl-w': `${thumb.width}px` } as CSSProperties) : undefined}
+      onScroll={read}
     >
       {sheets.map((item, index) => (
         <button

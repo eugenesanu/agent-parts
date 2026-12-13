@@ -3,6 +3,8 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { ChevronDown, ChevronUp, Undo2, X } from 'lucide-react';
 
+import { holdOnce, usePress } from '@/parts/kit/ui';
+
 import './what-changed.css';
 
 /** Reduced motion: whatever this part moves from code jumps to its end, as in a still picture. */
@@ -44,8 +46,8 @@ export interface WhatChangedProps {
   /** In "applied": the ids that were undone. Leave out to let the part keep them. */
   undone?: string[];
   onUndoneChange?: (ids: string[]) => void;
-  /** In "proposed": called by the main button with the ticked ids. */
-  onApply?: (ids: string[]) => void;
+  /** In "proposed": called by the main button with the ticked ids. It may return a promise: the button waits until it settles. */
+  onApply?: (ids: string[]) => void | Promise<unknown>;
   /** Keeps the panel inside its nearest positioned parent instead of the window: for a frame, a preview, a docs page. */
   contained?: boolean;
   /** Whether the panel takes the keyboard focus when it opens. Turn it off when it opens by itself. */
@@ -146,6 +148,23 @@ function Row({ line }: { line: Line }) {
   );
 }
 
+/** Undo, and Redo once the change is off. Each change has its own, with a guard of its own. */
+function UndoKey({ off, onPress, children }: { off: boolean; onPress: () => void; children: ReactNode }) {
+  const press = usePress(off);
+  return (
+    <button
+      type="button"
+      className="wc-undo"
+      data-undone={off}
+      onClick={(event) => press(event, onPress)}
+      onKeyDown={holdOnce}
+    >
+      <Undo2 aria-hidden />
+      {children}
+    </button>
+  );
+}
+
 export function WhatChanged({
   open,
   onOpenChange,
@@ -181,6 +200,12 @@ export function WhatChanged({
   const opener = useRef<HTMLElement | null>(null);
   const placeNow = useRef(0);
   const refocus = useRef<string | null>(null);
+
+  // The panel comes in over the button that opened it, so the second click of a double click lands on the dim, or on a
+  // key: it never closes what the first one opened. Leaving has a guard of its own, so a panel whose fixes are being
+  // sent can still be closed.
+  const leave = usePress(open);
+  const press = usePress(open);
 
   useEffect(() => {
     if (open) return;
@@ -259,10 +284,10 @@ export function WhatChanged({
       body.current.scrollTo({ top: block.offsetTop - 16, behavior: still || reducedMotion() ? 'auto' : 'smooth' });
   };
 
-  const press = () => {
+  const act = () => {
     if (!open) return;
     if (mode === 'applied') close();
-    else if (counted.length > 0) onApply?.(counted.map((change) => change.id));
+    else if (counted.length > 0) return onApply?.(counted.map((change) => change.id));
     else setNudge((count) => count + 1);
   };
 
@@ -303,7 +328,7 @@ export function WhatChanged({
       data-contained={contained}
       data-still={still}
     >
-      <div className="wc-overlay" onClick={close} />
+      <div className="wc-overlay" onClick={(event) => leave(event, close)} />
       <div
         ref={panel}
         className="wc-panel"
@@ -328,7 +353,14 @@ export function WhatChanged({
             </span>
           </div>
         </div>
-        <button type="button" className="wc-close" aria-label={words.close} data-tip={words.close} onClick={close}>
+        <button
+          type="button"
+          className="wc-close"
+          aria-label={words.close}
+          data-tip={words.close}
+          onClick={(event) => leave(event, close)}
+          onKeyDown={holdOnce}
+        >
           <X aria-hidden />
         </button>
 
@@ -380,10 +412,9 @@ export function WhatChanged({
                       +{change.added} −{change.removed}
                     </span>
                     {mode === 'applied' && (
-                      <button type="button" className="wc-undo" data-undone={off} onClick={() => toggle(change.id)}>
-                        <Undo2 aria-hidden />
+                      <UndoKey off={off} onPress={() => toggle(change.id)}>
                         {off ? words.redo : words.undo}
-                      </button>
+                      </UndoKey>
                     )}
                   </div>
 
@@ -441,7 +472,13 @@ export function WhatChanged({
               <ChevronDown aria-hidden />
             </button>
           </div>
-          <button type="button" className="wc-key" data-lit={lit} onClick={press}>
+          <button
+            type="button"
+            className="wc-key"
+            data-lit={lit}
+            onClick={(event) => press(event, act)}
+            onKeyDown={holdOnce}
+          >
             {mode === 'applied' ? (
               words.done
             ) : counted.length > 0 ? (

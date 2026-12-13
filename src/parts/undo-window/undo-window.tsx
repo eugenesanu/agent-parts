@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Redo2, Undo2 } from 'lucide-react';
 
-import { Button } from '@/parts/kit/ui';
+import { Button, holdOnce, usePress } from '@/parts/kit/ui';
 
 import './undo-window.css';
 
@@ -23,9 +23,10 @@ export interface UndoWindowProps {
   /** Length of the window. */
   seconds?: number;
   state: UndoState;
-  onUndo?: () => void;
-  /** Leave out for no Redo button after an undo. */
-  onRedo?: () => void;
+  /** Return a promise and the key waits until it settles. */
+  onUndo?: () => void | Promise<unknown>;
+  /** Leave out for no Redo button after an undo. Return a promise and the key waits until it settles. */
+  onRedo?: () => void | Promise<unknown>;
   /** The window ran out: the action stays. */
   onKeep?: () => void;
   /** An older action in a stack under the live one: flatter, dimmer, no button. */
@@ -80,6 +81,8 @@ export function UndoWindow({
   useLayoutEffect(() => {
     keep.current = onKeep;
   });
+  // Undo turns into Redo under the pointer: the tail of the press that undid it must not do it again.
+  const press = usePress(state);
   const key = useRef<HTMLButtonElement>(null);
   const status = useRef<HTMLSpanElement>(null);
 
@@ -194,11 +197,12 @@ export function UndoWindow({
               data-redo={redo}
               tabIndex={counting || redo ? 0 : -1}
               onClick={(event) => {
-                // The key turns into Redo under the pointer: the second click of a double-click must not redo.
-                if (gone || event.detail > 1) return;
-                (redo ? onRedo : onUndo)?.();
+                if (!gone) press(event, () => (redo ? onRedo : onUndo)?.());
               }}
-              onKeyDown={() => setFocused(true)}
+              onKeyDown={(event) => {
+                setFocused(true);
+                holdOnce(event);
+              }}
             >
               {redo ? <Redo2 aria-hidden /> : <Undo2 aria-hidden />}
               {redo ? words.redo : words.undo}

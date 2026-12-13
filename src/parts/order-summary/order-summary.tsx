@@ -13,6 +13,8 @@ import {
   type MouseEvent,
 } from 'react';
 
+import { holdOnce, usePress } from '@/parts/kit/ui';
+
 import './order-summary.css';
 
 export interface OrderLine {
@@ -60,13 +62,16 @@ export interface OrderSummaryProps {
   onRestore?: (id: string) => void;
   onChangeShipTo?: () => void;
   onChangePayWith?: () => void;
-  /** Called with the exact total the key showed when it was pressed. */
-  onPay?: (total: string) => void;
+  /**
+   * Called once with the exact total the key showed when it was pressed. Return the request and the key takes no second
+   * press until it has settled.
+   */
+  onPay?: (total: string) => void | Promise<unknown>;
   onCancel?: () => void;
   /** Undoes a cancel: the order comes back as it was. */
   onReopen?: () => void;
   /** The main key once the bank said no. Leave out to use onChangePayWith. */
-  onAnotherCard?: () => void;
+  onAnotherCard?: () => void | Promise<unknown>;
   /** Paid, the order folds into one row that opens on a press. True to start with it open. */
   defaultOpen?: boolean;
   /** Draws one moment with no motion, for a picture or a docs page. */
@@ -122,8 +127,6 @@ const WORDS = {
 type Words = typeof WORDS;
 
 const STEPS: Record<string, number> = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 };
-/** A press on × or Undo this soon after the last one, in ms, is ignored. */
-const REPEAT = 400;
 /** How long the order takes to fold away once paid, in ms. */
 const FOLD_MS = 320;
 
@@ -246,9 +249,12 @@ export function OrderSummary({
     return () => window.clearTimeout(timer);
   }, [state]);
 
+  // The keys under the order stand in one place and change what they do: the second click on Use another card, or on
+  // Undo, must never pay.
+  const press = usePress(state);
   const pay = (event: MouseEvent<HTMLButtonElement>) => {
     if (state === 'declined') {
-      (onAnotherCard ?? onChangePayWith)?.();
+      press(event, () => (onAnotherCard ?? onChangePayWith)?.());
       return;
     }
     if (state !== 'review') return;
@@ -259,9 +265,11 @@ export function OrderSummary({
       back?.[back.length - 1]?.focus({ preventScroll: true });
       return;
     }
-    setEmpty(false);
-    byHand.current = event.isTrusted;
-    onPay?.(totals.total);
+    press(event, () => {
+      setEmpty(false);
+      byHand.current = event.isTrusted;
+      return onPay?.(totals.total);
+    });
   };
 
   const fill = (index: number) => ({ '--os-i': index }) as CSSProperties;
@@ -276,6 +284,7 @@ export function OrderSummary({
       data-still={still}
       onFocus={onFocus}
       onBlur={onBlur}
+      onKeyDown={holdOnce}
     >
       {/* Paid, one wave of colour rises from where Pay was: the confirmation. */}
       <span className="kit-light" data-on={paid} aria-hidden />
@@ -416,7 +425,13 @@ export function OrderSummary({
         {!cancelled ? (
           <div className="os-keys">
             {/* Once the charge has started there is nothing left to cancel: the key goes, it is not left dimmed. */}
-            <button type="button" className="os-key" data-gone={busy || paid} inert={busy || paid} onClick={onCancel}>
+            <button
+              type="button"
+              className="os-key"
+              data-gone={busy || paid}
+              inert={busy || paid}
+              onClick={(event) => press(event, () => onCancel?.())}
+            >
               {words.cancel}
             </button>
             {/* The key names the exact total and turns into the next thing it can do. It is never greyed. */}
@@ -450,7 +465,12 @@ export function OrderSummary({
               <span className="os-said-note">{words.cancelledNote}</span>
             </div>
             {onReopen && (
-              <button type="button" className="os-key" data-size="small" onClick={onReopen}>
+              <button
+                type="button"
+                className="os-key"
+                data-size="small"
+                onClick={(event) => press(event, () => onReopen())}
+              >
                 <Undo2 aria-hidden />
                 {words.undo}
               </button>
@@ -504,13 +524,7 @@ function Line({
     event.preventDefault();
   };
   // × and Undo share one spot: the second press of a double click would take straight back what the first did.
-  const actedAt = useRef(-Infinity);
-  const once = (run: () => void) => {
-    const at = performance.now();
-    if (at - actedAt.current < REPEAT) return;
-    actedAt.current = at;
-    run();
-  };
+  const press = usePress(removed);
 
   return (
     <div
@@ -584,7 +598,7 @@ function Line({
               data-tip={words.remove}
               aria-label={words.removeLabel(line.name)}
               inert={locked}
-              onClick={() => once(() => onRemove(line.id))}
+              onClick={(event) => press(event, () => onRemove(line.id))}
             >
               <X aria-hidden />
             </button>
@@ -600,7 +614,7 @@ function Line({
               className="os-key os-restore"
               data-size="small"
               aria-label={words.restoreLabel(line.name)}
-              onClick={() => once(() => onRestore(line.id))}
+              onClick={(event) => press(event, () => onRestore(line.id))}
             >
               <Undo2 aria-hidden />
               {words.undo}

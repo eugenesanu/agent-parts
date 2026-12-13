@@ -438,6 +438,12 @@
   font: inherit;
   line-height: var(--kit-line-row);
 }
+/* Under 16px a phone zooms the page when the field is tapped. */
+@media (pointer: coarse) {
+  .cq-input {
+    font-size: var(--kit-type-touch);
+  }
+}
 .cq-input::placeholder {
   color: var(--cq-faint);
 }

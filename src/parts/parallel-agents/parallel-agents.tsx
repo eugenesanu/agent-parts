@@ -1,14 +1,8 @@
 'use client';
 
-import {
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type KeyboardEvent,
-  type MouseEvent,
-} from 'react';
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+
+import { holdOnce, PRESS_AGAIN, usePress } from '@/parts/kit/ui';
 
 import './parallel-agents.css';
 
@@ -79,6 +73,8 @@ const WORDS = {
   done: 'Done',
   /** What each mark means, for a screen reader. Not started and skipped are also said where the step would be. */
   hasQuestion: 'Has a question',
+  /** In the row of an agent whose question stays closed while another one is open. A press opens it. */
+  question: '1 question',
   queued: 'Not started',
   isRunning: 'Running',
   failed: 'Failed',
@@ -104,11 +100,31 @@ const WORDS = {
   fails: (name: string, reason: string) => (reason ? `${name} failed: ${reason}` : `${name} failed.`),
 };
 
-/** A press this soon after one that changed what a key does is a second press by mistake, and is ignored. */
-const REPEAT = 400;
-const holdRepeat = (event: KeyboardEvent) => {
-  if (event.repeat) event.preventDefault();
-};
+/** What an agent needs from the person: the box under its row, with a question or with Skip and Retry. */
+interface Need {
+  key: string;
+  open: boolean;
+  /** It came while another one was open, so it came closed, and its row keeps the key that opens it. */
+  waited: boolean;
+}
+
+/**
+ * The boxes after the agents changed. One opens by itself at a time: the first to come, then, once that one is
+ * answered, the one that has waited longest. A box that opened by itself above another would push down the keys a
+ * person is about to press.
+ */
+function nextNeeds(needs: Need[], keys: string[]) {
+  let next = needs.filter((need) => keys.includes(need.key));
+  const answered = needs.some((need) => need.open && !keys.includes(need.key));
+  if (answered && !next.some((need) => need.open))
+    next = next.map((need, at) => (at === 0 ? { ...need, open: true } : need));
+  for (const key of keys) {
+    if (needs.some((need) => need.key === key)) continue;
+    const busy = next.some((need) => need.open);
+    next = [...next, { key, open: !busy, waited: busy }];
+  }
+  return next;
+}
 
 function Mark({ state }: { state: WorkerState }) {
   return (
@@ -161,8 +177,9 @@ function Chevron() {
 /**
  * One job split across several agents that run at the same time, drawn as a fork and a join: the lead at the top,
  * one branch per agent, one merged result at the foot. An agent that gets stuck asks in its own row, one that fails
- * waits there for Skip or Retry, and the others keep going. Once all are back the branches fold away behind the result, and what an answer left out waits
- * in a strip under the card.
+ * waits there for Skip or Retry, and the others keep going. One question is open at a time: another one that comes
+ * meanwhile stays closed in its row until it is pressed or the first is answered. Once all are back the branches fold
+ * away behind the result, and what an answer left out waits in a strip under the card.
  */
 export function ParallelAgents({
   title,
@@ -189,6 +206,11 @@ export function ParallelAgents({
   const recover = state === 'running' && Boolean(onRetry || onSkip);
   // An agent that failed holds the job up as a question does, but only while Skip or Retry is there to press.
   const needs = asking.length + (recover ? failed.length : 0);
+  const keyOf = (worker: Worker) => `${worker.id}-${worker.state}`;
+  const needKeys = [...asking, ...(recover ? failed : [])].map(keyOf);
+  const [boxes, setBoxes] = useState(() => nextNeeds([], needKeys));
+  if (boxes.length !== needKeys.length || boxes.some((need) => !needKeys.includes(need.key)))
+    setBoxes(nextNeeds(boxes, needKeys));
   const showFailed = state === 'running' && needs === 0 && running === 0 && failed.length > 0;
   const pillWord =
     state === 'done'
@@ -247,7 +269,6 @@ export function ParallelAgents({
   // What holds the keyboard in the card. Once it folds away or goes, the keyboard goes to the pill, unless the person
   // has moved on: a late answer must not pull the keyboard out of where they are now.
   const held = useRef<HTMLElement | null>(null);
-  const lastPress = useRef(-Infinity);
   const sentAt = useRef(-Infinity);
 
   useLayoutEffect(() => {
@@ -275,14 +296,8 @@ export function ParallelAgents({
   }
   const rowsId = useId();
 
-  /** A press, unless it is the second click of a double-click or follows the last press too soon. */
-  const press = (event: MouseEvent<HTMLElement>) => {
-    if (event.detail > 1) return false;
-    const now = performance.now();
-    if (now - lastPress.current < REPEAT) return false;
-    lastPress.current = now;
-    return true;
-  };
+  // One guard for the card. As a box opens or goes, every key under it has moved.
+  const press = usePress([state, ...boxes.filter((need) => need.open).map((need) => need.key)].join('\n'));
 
   const join = (
     <>
@@ -311,6 +326,7 @@ export function ParallelAgents({
       data-state={state}
       data-still={still}
       data-under={hasLeft}
+      onKeyDown={holdOnce}
       onFocus={(event) => {
         held.current = event.target;
       }}
@@ -329,7 +345,7 @@ export function ParallelAgents({
             tabIndex={-1}
             onKeyDown={(event) => {
               // A second Space on the key that just went would scroll the page.
-              if (event.key === ' ' && performance.now() - sentAt.current < REPEAT) event.preventDefault();
+              if (event.key === ' ' && performance.now() - sentAt.current < PRESS_AGAIN) event.preventDefault();
             }}
           >
             <span key={pillWord} className="pa-swap">
@@ -348,13 +364,17 @@ export function ParallelAgents({
 
             <ul className="pa-branches">
               {workers.map((worker, index) => {
-                const isAsking = worker.state === 'asking';
-                const isStuck = worker.state === 'failed' && recover;
+                const box = boxes.find((need) => need.key === keyOf(worker));
+                const isAsking = worker.state === 'asking' && Boolean(box?.open);
+                const isStuck = worker.state === 'failed' && Boolean(box?.open);
+                const boxId = `${rowsId}-${index}-${worker.state === 'failed' ? 'fix' : 'ask'}`;
                 const choices = worker.choices ?? [];
                 // An open question says itself in the box under the row, so the row keeps no words of its own.
                 const line =
                   worker.state === 'asking'
-                    ? ''
+                    ? box?.waited
+                      ? words.question
+                      : ''
                     : worker.state === 'queued'
                       ? words.queued
                       : worker.state === 'skipped'
@@ -368,7 +388,29 @@ export function ParallelAgents({
                         {worker.name}
                       </span>
                       {line !== said[worker.state] && <span className="pa-sr">{said[worker.state]}</span>}
-                      {line && (
+                      {line && box?.waited && (
+                        <button
+                          id={`${rowsId}-${index}-line`}
+                          type="button"
+                          className="pa-line pa-call"
+                          aria-expanded={box.open}
+                          aria-controls={boxId}
+                          aria-describedby={`${rowsId}-${index}-name`}
+                          onClick={(event) =>
+                            press(event, () =>
+                              setBoxes((now) =>
+                                now.map((need) => (need.key === box.key ? { ...need, open: !need.open } : need)),
+                              ),
+                            )
+                          }
+                        >
+                          <span key={`${worker.state}-${line}`} className="pa-swap">
+                            {line}
+                          </span>
+                          <Chevron />
+                        </button>
+                      )}
+                      {line && !box?.waited && (
                         <span id={`${rowsId}-${index}-line`} className="pa-line" title={line}>
                           <span
                             key={`${worker.state}-${line}`}
@@ -380,7 +422,7 @@ export function ParallelAgents({
                       )}
                     </div>
                     {/* A stuck agent asks here, in its own branch. Nothing else stops for it. */}
-                    <div className="pa-fold" data-open={isAsking} inert={!isAsking}>
+                    <div id={`${rowsId}-${index}-ask`} className="pa-fold" data-open={isAsking} inert={!isAsking}>
                       <div className="pa-fold-in">
                         <div className="pa-ask">
                           <div className="pa-question">{worker.question}</div>
@@ -392,10 +434,7 @@ export function ParallelAgents({
                                   type="button"
                                   className="pa-key"
                                   data-main={at === choices.length - 1 ? 'true' : undefined}
-                                  onKeyDown={holdRepeat}
-                                  onClick={(event) => {
-                                    if (press(event)) onAnswer?.(worker.id, choice.id);
-                                  }}
+                                  onClick={(event) => press(event, () => void onAnswer?.(worker.id, choice.id))}
                                 >
                                   {choice.label}
                                 </button>
@@ -406,7 +445,7 @@ export function ParallelAgents({
                       </div>
                     </div>
                     {/* An agent that failed waits here for the person: go on without it, or send it again. */}
-                    <div className="pa-fold" data-open={isStuck} inert={!isStuck}>
+                    <div id={`${rowsId}-${index}-fix`} className="pa-fold" data-open={isStuck} inert={!isStuck}>
                       <div className="pa-fold-in">
                         <div className="pa-ask">
                           <div className="pa-actions">
@@ -424,11 +463,7 @@ export function ParallelAgents({
                                   className="pa-key"
                                   data-main={at === keys.length - 1 ? 'true' : undefined}
                                   aria-describedby={`${rowsId}-${index}-name${line ? ` ${rowsId}-${index}-line` : ''}`}
-                                  onKeyDown={holdRepeat}
-                                  onClick={(event) => {
-                                    if (!press(event)) return;
-                                    run?.(worker.id);
-                                  }}
+                                  onClick={(event) => press(event, () => void run?.(worker.id))}
                                 >
                                   {label}
                                 </button>
@@ -452,12 +487,12 @@ export function ParallelAgents({
             data-tone={state === 'done' ? 'done' : undefined}
             aria-expanded={treeOpen}
             aria-controls={treeId}
-            onKeyDown={holdRepeat}
-            onClick={(event) => {
-              if (!press(event)) return;
-              setTouched(true);
-              setSummaryOpen((open) => !open);
-            }}
+            onClick={(event) =>
+              press(event, () => {
+                setTouched(true);
+                setSummaryOpen((open) => !open);
+              })
+            }
           >
             {join}
             <span className="pa-more">
@@ -484,10 +519,7 @@ export function ParallelAgents({
                 className="pa-under-head"
                 aria-expanded={leftOpen}
                 aria-controls={leftId}
-                onKeyDown={holdRepeat}
-                onClick={(event) => {
-                  if (press(event)) setLeftOpen((open) => !open);
-                }}
+                onClick={(event) => press(event, () => setLeftOpen((open) => !open))}
               >
                 <span>{words.leftOut(leftShown.current.length)}</span>
                 <Chevron />
@@ -504,10 +536,7 @@ export function ParallelAgents({
                         type="button"
                         className="pa-key"
                         data-size="small"
-                        onKeyDown={holdRepeat}
-                        onClick={(event) => {
-                          if (press(event)) onBringBack?.(one.id);
-                        }}
+                        onClick={(event) => press(event, () => void onBringBack?.(one.id))}
                       >
                         {words.bringBack}
                       </button>

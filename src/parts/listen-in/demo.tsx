@@ -134,9 +134,11 @@ function speechLevel(seconds: number) {
 
 /** The real microphone, read as a level from 0 to 1. Null when there is none or the person said no. */
 async function openMicrophone() {
+  let stream: MediaStream | undefined;
+  const stop = () => stream?.getTracks().forEach((track) => track.stop());
   try {
     if (!navigator.mediaDevices?.getUserMedia) return null;
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     const context = new AudioContext();
     const analyser = context.createAnalyser();
     analyser.fftSize = 1024;
@@ -153,11 +155,13 @@ async function openMicrophone() {
         return smooth;
       },
       close() {
-        stream.getTracks().forEach((track) => track.stop());
+        stop();
         context.close().catch(() => {});
       },
     };
   } catch {
+    // Opened but not readable: it must not stay on.
+    stop();
     return null;
   }
 }
@@ -196,7 +200,8 @@ export function ListenInDemo({
   const now = useRef(frame);
   const timers = useRef<number[]>([]);
   const microphone = useRef<Microphone | null>(null);
-  const gone = useRef(false);
+  /** Counts each time the microphone was asked for or closed, so a late answer knows it is late. */
+  const asked = useRef(0);
   // What a press asked for, kept until whoever is talking ends their sentence.
   const after = useRef<(() => void) | null>(null);
 
@@ -215,9 +220,20 @@ export function ListenInDemo({
   }, []);
 
   const closeMicrophone = useCallback(() => {
+    asked.current += 1;
     microphone.current?.close();
     microphone.current = null;
   }, []);
+
+  /** Asks for the microphone. The browser may answer long after the person has moved on: then it is closed at once. */
+  const askMicrophone = useCallback(() => {
+    closeMicrophone();
+    const ask = asked.current;
+    openMicrophone().then((opened) => {
+      if (ask === asked.current) microphone.current = opened;
+      else opened?.close();
+    });
+  }, [closeMicrophone]);
 
   /** Adds an item to the transcript, or rewrites the one with its id. */
   const write = useCallback(
@@ -307,17 +323,7 @@ export function ListenInDemo({
       // The key answers at once. The agent ends its sentence and tells the caller a colleague is coming, so they never
       // hear silence, then you are on.
       put({ ...now.current, state: 'yours', waiting: false });
-      if (byHand && !auto) {
-        openMicrophone().then((opened) => {
-          if (!opened) return;
-          if (gone.current || now.current.state !== 'yours') opened.close();
-          else {
-            // A take, hand back and take inside the browser's prompt opens two: only the newest is kept.
-            microphone.current?.close();
-            microphone.current = opened;
-          }
-        });
-      }
+      if (byHand && !auto) askMicrophone();
       whenFree(() =>
         sayAll([A4], () => {
           write(mark(fresh('j'), 'joined', now.current.seconds));
@@ -330,7 +336,7 @@ export function ListenInDemo({
         }),
       );
     },
-    [auto, handBack, later, put, sayAll, whenFree, write],
+    [askMicrophone, auto, handBack, later, put, sayAll, whenFree, write],
   );
 
   useEffect(() => {
@@ -372,13 +378,8 @@ export function ListenInDemo({
     return () => window.clearInterval(timer);
   }, [live, put]);
 
-  useEffect(() => {
-    gone.current = false;
-    return () => {
-      gone.current = true;
-      closeMicrophone();
-    };
-  }, [closeMicrophone]);
+  // Another state, a replay, a film or another page: the microphone never outlives the moment it was opened in.
+  useEffect(() => closeMicrophone, [first, state, nonce, auto, closeMicrophone]);
 
   const level = useCallback(() => {
     const seconds = performance.now() / 1000;

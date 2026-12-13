@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 
+import { holdOnce, usePress } from '@/parts/kit/ui';
+
 import './listen-in.css';
 
 export type ListenState = 'agent' | 'yours' | 'ended';
@@ -40,12 +42,13 @@ export interface ListenInProps {
    */
   level?: () => number;
   /**
-   * Flip `state` to "yours" as soon as this is called. A press within 400ms of the last one is ignored, so a double
-   * click never takes over and hands straight back.
+   * Flip `state` to "yours" as soon as this is called. A press within 400ms of the last one, or of the key turning, is
+   * ignored, and so is a held Enter: one press never takes over and hands straight back. Return a promise and the key
+   * waits until it settles.
    */
-  onTake?: () => void;
-  /** Flip `state` to "agent" as soon as this is called. A press within 400ms of the last one is ignored. */
-  onHandBack?: () => void;
+  onTake?: () => void | Promise<unknown>;
+  /** Flip `state` to "agent" as soon as this is called. Presses are guarded as for onTake. */
+  onHandBack?: () => void | Promise<unknown>;
   /** Draws one moment with no motion, for a picture or a docs page. */
   still?: boolean;
   words?: Partial<typeof WORDS>;
@@ -80,8 +83,6 @@ const WORDS = {
 };
 
 const PHASES: ListenState[] = ['agent', 'yours', 'ended'];
-/** A press this soon after the last one, in ms, is ignored. */
-const REPEAT = 400;
 
 /* The live meter in the pill ------------------------------------------------------------------------------ */
 
@@ -302,14 +303,10 @@ export function ListenIn({
     edges();
   };
 
-  // A second press inside the key's swap is the end of a double click: it would take over and hand straight back.
-  const pressedAt = useRef(-Infinity);
-  const press = () => {
-    const at = performance.now();
-    if (ended || at - pressedAt.current < REPEAT) return;
-    pressedAt.current = at;
-    if (yours) onHandBack?.();
-    else onTake?.();
+  // The key turns under the pointer: the tail of the press that took the call must not hand it straight back.
+  const press = usePress(state);
+  const pass = (event: { detail: number } | null) => {
+    if (!ended) press(event, () => (yours ? onHandBack : onTake)?.());
   };
   // T takes over from anywhere in the card; a click on the card gives it the keyboard.
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -317,7 +314,7 @@ export function ListenIn({
     if (event.metaKey || event.ctrlKey || event.altKey || event.repeat || state !== 'agent') return;
     if ((event.target as HTMLElement).closest('input, textarea, [contenteditable="true"]')) return;
     event.preventDefault();
-    press();
+    pass(null);
   };
 
   const heard = items.filter(
@@ -428,7 +425,8 @@ export function ListenIn({
               data-main={yours || waiting}
               aria-label={yours ? words.back : words.take}
               aria-keyshortcuts={state === 'agent' ? words.shortcut : undefined}
-              onClick={press}
+              onClick={pass}
+              onKeyDown={holdOnce}
             >
               <span className="li-turn" data-on={!yours} aria-hidden>
                 {words.take}

@@ -1,7 +1,19 @@
 'use client';
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent,
+  type ReactNode,
+} from 'react';
 import { Check, ChevronDown, Undo2, X } from 'lucide-react';
+
+import { holdOnce, usePress } from '@/parts/kit/ui';
+
 import './while-away.css';
 
 /** "done": it did these on its own and they stay. "undoable": undo is still open. "waiting": it stopped for a person. */
@@ -41,12 +53,16 @@ export interface WhileAwayProps {
   /** The day the person left, for the calm card: "Friday". */
   since: string;
   tiers: AwayTier[];
-  /** The tier whose list is open. One at a time. */
+  /**
+   * The tier whose list was opened last. Lists stay open until their row is pressed again: a new value opens that one
+   * beside the others, and null closes them all.
+   */
   open: string | null;
   onOpen: (tier: string | null) => void;
-  /** Undo, and Redo on a change already taken back. */
-  onUndo: (change: string) => void;
-  onDecide: (change: string, decision: AwayDecision) => void;
+  /** Undo, and Redo on a change already taken back. It may return a promise: that change's key waits until it settles. */
+  onUndo: (change: string) => void | Promise<unknown>;
+  /** It may return a promise: that change's keys wait until it settles. */
+  onDecide: (change: string, decision: AwayDecision) => void | Promise<unknown>;
   /** Marked as seen. What still waits stays on the card until it is answered. */
   seen: boolean;
   onSeen: () => void;
@@ -169,7 +185,7 @@ interface TierView {
 }
 
 /** What a tier's row says: its name, how many, and the latest change. Taken back or answered, they stop counting. */
-function viewOf(tier: AwayTier, beat: string | null, words: Words): TierView {
+function viewOf(tier: AwayTier, beats: string[], words: Words): TierView {
   const { kind, changes } = tier;
   const latest = changes[0];
   if (kind === 'undoable') {
@@ -182,7 +198,7 @@ function viewOf(tier: AwayTier, beat: string | null, words: Words): TierView {
     };
   }
   if (kind === 'waiting') {
-    const left = changes.filter((change) => !change.decision || change.id === beat);
+    const left = changes.filter((change) => !change.decision || beats.includes(change.id));
     if (left.length) return { name: tier.name, count: left.length, note: left[0]!.what, tone: 'waits' };
     const same = changes.every((change) => change.decision === latest!.decision);
     const decision = latest!.decision ?? 'approved';
@@ -200,7 +216,7 @@ function Answer({
 }: {
   pick: AwayDecision | null;
   words: Words;
-  onPick: (decision: AwayDecision) => void;
+  onPick: (event: MouseEvent, decision: AwayDecision) => void;
 }) {
   return (
     <div className="wa-keys" data-pick={pick ?? 'none'}>
@@ -211,7 +227,7 @@ function Answer({
           data-verdict="approved"
           tabIndex={pick === 'declined' ? -1 : undefined}
           aria-hidden={pick === 'declined' || undefined}
-          onClick={() => onPick('approved')}
+          onClick={(event) => onPick(event, 'approved')}
         >
           {words.approve}
         </button>
@@ -223,7 +239,7 @@ function Answer({
           data-verdict="declined"
           tabIndex={pick === 'approved' ? -1 : undefined}
           aria-hidden={pick === 'approved' || undefined}
-          onClick={() => onPick('declined')}
+          onClick={(event) => onPick(event, 'declined')}
         >
           {words.decline}
         </button>
@@ -238,15 +254,17 @@ interface ChangeRowProps {
   /** More than one change in the tier: an answered one says its answer, since the row's name cannot. */
   shared: boolean;
   line: boolean;
-  beat: string | null;
+  /** Answered just now: the pressed answer still holds the row. */
+  beat: boolean;
   words: Words;
-  onUndo: (change: string) => void;
-  onDecide: (change: string, decision: AwayDecision) => void;
+  onUndo: WhileAwayProps['onUndo'];
+  onDecide: WhileAwayProps['onDecide'];
 }
 
 function ChangeRow({ change, kind, shared, line, beat, words, onUndo, onDecide }: ChangeRowProps) {
   const { id, undone = false, decision } = change;
-  const answered = Boolean(decision) && beat !== id;
+  const press = usePress(decision ?? undone);
+  const answered = Boolean(decision) && !beat;
   const said = answered && shared ? (decision === 'approved' ? words.approved : words.declined) : null;
   return (
     <div role="listitem" className="wa-change" data-line={line} data-undone={undone}>
@@ -266,7 +284,7 @@ function ChangeRow({ change, kind, shared, line, beat, words, onUndo, onDecide }
             className="wa-undo"
             data-undone={undone}
             aria-label={`${undone ? words.redo : words.undo}: ${change.what}`}
-            onClick={() => onUndo(id)}
+            onClick={(event) => press(event, () => onUndo(id))}
           >
             <Undo2 aria-hidden />
             <Line id={undone ? 'redo' : 'undo'}>{undone ? words.redo : words.undo}</Line>
@@ -276,9 +294,9 @@ function ChangeRow({ change, kind, shared, line, beat, words, onUndo, onDecide }
       {kind === 'waiting' && (
         <Fold open={!answered}>
           <Answer
-            pick={beat === id ? (decision ?? null) : null}
+            pick={beat ? (decision ?? null) : null}
             words={words}
-            onPick={(picked) => onDecide(id, picked)}
+            onPick={(event, picked) => press(event, () => onDecide(id, picked))}
           />
         </Fold>
       )}
@@ -293,12 +311,14 @@ interface TierRowProps {
   shown: boolean;
   read: boolean;
   first: number;
-  beat: string | null;
+  beats: string[];
   words: Words;
-  props: WhileAwayProps;
+  onToggle: () => void;
+  onUndo: WhileAwayProps['onUndo'];
+  onDecide: WhileAwayProps['onDecide'];
 }
 
-function TierRow({ tier, view, open, shown, read, first, beat, words, props }: TierRowProps) {
+function TierRow({ tier, view, open, shown, read, first, beats, words, onToggle, onUndo, onDecide }: TierRowProps) {
   const list = useId();
   const [all, setAll] = useState(false);
   const head = tier.changes.slice(0, first);
@@ -311,10 +331,10 @@ function TierRow({ tier, view, open, shown, read, first, beat, words, props }: T
       kind={tier.kind}
       shared={shared}
       line={index > 0}
-      beat={beat}
+      beat={beats.includes(change.id)}
       words={words}
-      onUndo={props.onUndo}
-      onDecide={props.onDecide}
+      onUndo={onUndo}
+      onDecide={onDecide}
     />
   );
   const icon = view.tone === 'approved' ? <Check /> : view.tone === 'declined' ? <X /> : tier.icon;
@@ -328,7 +348,7 @@ function TierRow({ tier, view, open, shown, read, first, beat, words, props }: T
         data-tone={view.tone}
         onKeyDown={(event) => {
           if (event.key !== 'Escape' || !open) return;
-          props.onOpen(null);
+          onToggle();
           event.currentTarget.querySelector<HTMLElement>('.wa-row')?.focus();
         }}
       >
@@ -338,7 +358,7 @@ function TierRow({ tier, view, open, shown, read, first, beat, words, props }: T
           aria-expanded={open}
           aria-controls={list}
           tabIndex={read ? undefined : -1}
-          onClick={() => props.onOpen(open ? null : tier.id)}
+          onClick={onToggle}
         >
           <span className="wa-disc" aria-hidden>
             <Line id={view.tone}>{icon}</Line>
@@ -389,30 +409,49 @@ export function WhileAway(props: WhileAwayProps) {
   const quiet = tiers.length === 0;
   const card = useRef<HTMLElement>(null);
   const engaged = useRef(false);
-  const [beat, setBeat] = useState<string | null>(null);
-  const timer = useRef(0);
+  // The changes answered just now. Each has a beat of its own, so the next answer never waits for the last one's.
+  const [beats, setBeats] = useState<string[]>([]);
+  const timers = useRef<number[]>([]);
   // An answered row folds away, so the keyboard goes on to the next one that waits, or to its tier.
-  const answered = useRef<{ tier: string; decision: AwayDecision } | null>(null);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const answered = useRef<{ tier: string; change: string; decision: AwayDecision } | null>(null);
+  useEffect(() => {
+    const beating = timers.current;
+    return () => beating.forEach((timer) => window.clearTimeout(timer));
+  }, []);
 
-  const views = tiers.map((tier) => viewOf(tier, beat, words));
+  // A list stays open until its row is pressed again: were it to shut as another opens, the row just pressed would jump
+  // up by its height. The list opened last is the one the app hears about.
+  const [opened, setOpened] = useState({ last: open, ids: open === null ? [] : [open] });
+  const others = (id: string) => opened.ids.filter((item) => item !== id);
+  if (opened.last !== open) setOpened({ last: open, ids: open === null ? [] : [...others(open), open] });
+  const toggle = (id: string) => {
+    const rest = others(id);
+    const opens = !opened.ids.includes(id);
+    const next = opens ? id : id === open ? (rest[rest.length - 1] ?? null) : open;
+    setOpened({ last: open, ids: opens ? [...rest, id] : rest });
+    if (next !== open) props.onOpen(next);
+  };
+
+  const views = tiers.map((tier) => viewOf(tier, beats, words));
   const waits = views.some((view) => view.tone === 'waits');
   const caught = seen && !waits && !quiet;
   const shownOf = (index: number) => !seen || views[index]!.tone === 'waits';
 
   const decide = (change: string, decision: AwayDecision) => {
-    if (beat) return;
     const tier = tiers.find((item) => item.changes.some((one) => one.id === change));
-    if (tier && card.current?.contains(document.activeElement)) answered.current = { tier: tier.id, decision };
-    setBeat(change);
-    props.onDecide(change, decision);
-    timer.current = window.setTimeout(() => setBeat(null), still ? 0 : BEAT_MS);
+    if (tier && card.current?.contains(document.activeElement)) answered.current = { tier: tier.id, change, decision };
+    setBeats((now) => [...now, change]);
+    const end = () => setBeats((now) => now.filter((item) => item !== change));
+    timers.current.push(window.setTimeout(end, still ? 0 : BEAT_MS));
+    return props.onDecide(change, decision);
   };
 
+  // Looked at after every draw: the row folds once its beat is over and the app has the answer, whichever comes last.
   useEffect(() => {
     const want = answered.current;
     const node = card.current;
-    if (beat || !want || !node) return;
+    if (beats.length || !want || !node) return;
+    if (!tiers.some((item) => item.changes.some((one) => one.id === want.change && one.decision))) return;
     answered.current = null;
     const active = document.activeElement;
     if (active !== document.body && !node.contains(active)) return;
@@ -427,7 +466,7 @@ export function WhileAway(props: WhileAwayProps) {
       ...rows,
     ].find(free);
     target?.focus({ preventScroll: true });
-  }, [beat]);
+  });
 
   // Marked as seen: a person working in the card lands on what still waits, or on the line that says all is seen.
   const wasSeen = useRef(seen);
@@ -447,6 +486,7 @@ export function WhileAway(props: WhileAwayProps) {
       aria-label={title}
       onPointerDownCapture={() => (engaged.current = true)}
       onKeyDownCapture={() => (engaged.current = true)}
+      onKeyDown={holdOnce}
     >
       <header className="wa-head">
         <div className="wa-title">{title}</div>
@@ -484,13 +524,15 @@ export function WhileAway(props: WhileAwayProps) {
                 key={tier.id}
                 tier={tier}
                 view={views[index]!}
-                open={open === tier.id && shownOf(index)}
+                open={opened.ids.includes(tier.id) && shownOf(index)}
                 shown={shownOf(index)}
                 read={read}
                 first={first}
-                beat={beat}
+                beats={beats}
                 words={words}
-                props={{ ...props, onDecide: decide }}
+                onToggle={() => toggle(tier.id)}
+                onUndo={props.onUndo}
+                onDecide={decide}
               />
             ))}
           </div>

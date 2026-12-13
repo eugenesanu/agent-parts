@@ -690,7 +690,8 @@
   background: currentColor;
 }
 
-/* Under a field: why to check it, or what the receipt did not have. */
+/* Under a field: why to check it, or what the receipt did not have. Once answered, its room stays until the form is
+   sent, so nothing under it moves. */
 .rr-fold {
   display: grid;
   grid-template-rows: 0fr;
@@ -724,19 +725,37 @@
   gap: 8px;
   padding-top: 8px;
 }
-.rr-why p {
+.rr-note {
+  display: grid;
+}
+/* The note and the line that says who answered it share one place: one leaves, then the other comes. */
+.rr-note p {
+  grid-area: 1 / 1;
   margin: 0;
   color: var(--rr-soft);
   font-size: var(--kit-type-note);
   line-height: var(--kit-line-detail);
 }
-.rr-field[data-status='missing'] .rr-why p {
+.rr-field[data-status='missing'] .rr-note p,
+.rr-note p:last-child {
   color: var(--rr-faint);
 }
 .rr-picks {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+}
+.rr-note p,
+.rr-picks {
+  transition: opacity var(--kit-change) var(--rr-out) var(--kit-fade);
+}
+.rr-note p[data-on='false'],
+.rr-picks[data-on='false'] {
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity var(--kit-fade) ease,
+    visibility 0s var(--kit-fade);
 }
 
 /* A small raised key. */
@@ -890,7 +909,7 @@
   }
   .rr-input,
   .rr-typed {
-    font-size: 16px;
+    font-size: var(--kit-type-touch);
   }
   .rr-foot {
     padding-right: 20px;
@@ -916,6 +935,10 @@
   }
 }
 @media (pointer: coarse) {
+  .rr-input,
+  .rr-typed {
+    font-size: var(--kit-type-touch);
+  }
   .rr-ok {
     height: 34px;
   }

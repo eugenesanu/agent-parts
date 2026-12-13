@@ -157,6 +157,7 @@
 }
 .rl-answer p {
   margin: 0;
+  overflow-wrap: anywhere;
 }
 .rl-answer p + p {
   margin-top: 12px;
@@ -336,27 +337,29 @@
     transform var(--kit-arrive) var(--rl-out) var(--kit-room-wait);
 }
 
+/* The words that will go with the message, whole: they wrap, and past three lines they scroll, with half a line showing
+   that there is more. */
 .rl-chip {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 10px;
-  height: 32px;
   margin: 2px 0 6px -4px;
   padding: 0 0 0 4px;
 }
 .rl-chip .rl-rule {
-  align-self: auto;
-  height: 18px;
+  margin: 7px 0;
 }
 .rl-chip-words {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
+  max-height: calc(3.5 * var(--kit-line-detail));
+  margin: 7px 0;
+  overflow-y: auto;
+  scrollbar-width: none;
   color: var(--rl-soft);
   font-size: var(--kit-type-detail);
   line-height: var(--kit-line-detail);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .rl-x {
@@ -414,6 +417,12 @@
   line-height: var(--kit-line-title);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+@media (pointer: coarse) {
+  .rl-mirror,
+  .rl-input {
+    font-size: var(--kit-type-touch);
+  }
 }
 .rl-mirror {
   visibility: hidden;

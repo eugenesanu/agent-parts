@@ -399,6 +399,12 @@
   caret-color: #fff;
   font: inherit;
 }
+/* Under 16px a phone zooms the page when the field is tapped. */
+@media (pointer: coarse) {
+  .pl-input {
+    font-size: var(--kit-type-touch);
+  }
+}
 .pl-input::placeholder {
   color: var(--pl-faint);
 }

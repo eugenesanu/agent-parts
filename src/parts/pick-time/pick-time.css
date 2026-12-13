@@ -229,25 +229,17 @@
 
 /* The times ----------------------------------------------------------------- */
 
-/* The room is as tall as the day's own times; the rows, set on the root, ease when it grows or shrinks. */
+/* As tall as the busiest day's times, whichever day is on show: Book stays where it is. The rows are set on the root. */
 .pt-slots {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: var(--pt-tracks);
-  column-gap: 8px;
+  grid-auto-rows: 56px;
+  align-content: start;
+  gap: 8px;
+  min-height: calc(var(--pt-rows) * 64px - 8px);
   margin-top: 12px;
-  transition: grid-template-rows var(--kit-change) var(--kit-drawer);
-}
-.pt-slots[data-grow='true'] {
-  transition-duration: var(--kit-arrive);
-}
-/* A time past the first row keeps the top 8px of its 64px row empty: that is the gap. */
-.pt-slots > :nth-child(n + 5) {
-  margin-top: 8px;
 }
 .pt-slot {
-  align-self: start;
-  height: 56px;
   animation: pt-tick var(--kit-change) var(--kit-quint) calc(var(--pt-i) * var(--kit-stagger)) backwards;
 }
 /* A time someone else took is drawn picked, and fades where it stands, quick and from the start, before the others
@@ -396,10 +388,7 @@
 @container (max-width: 389px) {
   .pt-slots {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: var(--pt-tracks-narrow);
-  }
-  .pt-slots > :nth-child(n + 4) {
-    margin-top: 8px;
+    min-height: calc(var(--pt-rows-narrow) * 64px - 8px);
   }
 }
 /* A narrow card: the two keys one over the other. */

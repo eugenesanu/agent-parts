@@ -59,20 +59,43 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.ag-key-soft {
-  color: var(--ag-faint);
-}
+/* Where the key is narrow, the effort gives way first, then the sub-agents' model, then the head's name: each shrinks
+   only once the one before it is gone. A word with no room for a few letters drops to a second line, which the key
+   does not show. */
+.ag-key-soft,
 .ag-key-team {
   display: inline-flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  min-width: 0;
+  height: 18px;
+  overflow: hidden;
+}
+.ag-key-soft {
+  flex-shrink: 100000000;
+  color: var(--ag-faint);
+}
+.ag-key-soft::before {
+  content: '';
+  height: 100%;
+}
+.ag-key-team {
+  flex-shrink: 10000;
   align-items: center;
   gap: 5px;
-  min-width: 0;
+  min-width: 14px;
   margin-left: 4px;
+}
+.ag-key-soft > .ag-key-name,
+.ag-key-team > .ag-key-name {
+  flex: 1 1 28px;
+  max-width: max-content;
 }
 .ag-key-team svg {
   flex-shrink: 0;
   width: 14px;
   height: 14px;
+  margin: 2px 0;
   color: var(--ag-soft);
 }
 /* A new pick rises into place; the key's width follows at once, and the buttons at the far end never move. */
@@ -99,22 +122,24 @@
   }
 }
 
-/* The lists. They grow from the corner nearest the key and leave the same way, faster. */
+/* The lists. They grow from the corner nearest the key and leave the same way, faster. Closed they take no room, so
+   the page is never wider than its screen. */
 .ag-float {
   position: absolute;
+  display: none;
   bottom: calc(100% + 10px);
   left: 0;
   z-index: 20;
   width: 284px;
   max-width: calc(100vw - 32px);
   opacity: 0;
-  visibility: hidden;
   transform: scale(0.95);
   transform-origin: left bottom;
   transition:
     opacity var(--kit-fade) ease,
     transform var(--kit-fade) var(--ag-leave),
-    visibility 0s linear var(--kit-fade);
+    display var(--kit-fade);
+  transition-behavior: allow-discrete;
 }
 .ag[data-side='bottom'] .ag-float {
   top: calc(100% + 10px);
@@ -122,13 +147,18 @@
   transform-origin: left top;
 }
 .ag-float[data-open='true'] {
+  display: block;
   opacity: 1;
-  visibility: visible;
   transform: none;
   transition:
     opacity var(--kit-hover) var(--ag-select),
-    transform var(--kit-hover) var(--ag-select),
-    visibility 0s;
+    transform var(--kit-hover) var(--ag-select);
+}
+@starting-style {
+  .ag[data-grow='true'] :is(.ag-float, .ag-sub)[data-open='true'] {
+    opacity: 0;
+    transform: scale(0.95);
+  }
 }
 .ag-menu,
 .ag-sub {
@@ -349,15 +379,16 @@
   position: absolute;
   bottom: 0;
   left: calc(100% + 6px);
+  display: none;
   width: 236px;
   opacity: 0;
-  visibility: hidden;
   transform: scale(0.95);
   transform-origin: left bottom;
   transition:
     opacity var(--kit-fade) ease,
     transform var(--kit-fade) var(--ag-leave),
-    visibility 0s linear var(--kit-fade);
+    display var(--kit-fade);
+  transition-behavior: allow-discrete;
 }
 .ag-sub[data-flip='left'] {
   transform-origin: right bottom;
@@ -366,13 +397,12 @@
   transform-origin: center bottom;
 }
 .ag-sub[data-open='true'] {
+  display: grid;
   opacity: 1;
-  visibility: visible;
   transform: none;
   transition:
     opacity var(--kit-hover) var(--ag-select),
-    transform var(--kit-hover) var(--ag-select),
-    visibility 0s;
+    transform var(--kit-hover) var(--ag-select);
 }
 .ag-note {
   margin: 0;

@@ -13,6 +13,7 @@ import {
 import { ArrowDown, ArrowUp, CornerDownLeft, Plus, Search, X } from 'lucide-react';
 
 import { SearchNoneIcon } from '@/parts/kit/icons';
+import { composing } from '@/parts/kit/ui';
 import './clarifying-question.css';
 
 /** Reduced motion: whatever this part moves from code jumps to its end, as in a still picture. */
@@ -459,6 +460,8 @@ export function ClarifyingQuestion({
                           setByKeys(false);
                         }}
                         onKeyDown={(event) => {
+                          // Escape and the arrows belong to a word still being put together, until it is done.
+                          if (composing(event)) return;
                           if (event.key === 'Escape') back();
                           if (event.key === 'ArrowDown') {
                             event.preventDefault();

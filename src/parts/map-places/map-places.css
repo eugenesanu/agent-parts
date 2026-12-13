@@ -420,7 +420,7 @@
   white-space: nowrap;
 }
 
-/* Every place again: a row under the picked one, its chevron in the numbers' column. */
+/* Every place again: a quiet row at the foot, under the place's own keys, its chevron in the numbers' column. */
 .mp-all {
   display: grid;
   grid-template-columns: 22px minmax(0, 1fr);

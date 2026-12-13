@@ -15,6 +15,8 @@ import {
 } from 'react';
 import { ChevronDown, Undo2 } from 'lucide-react';
 
+import { composing, holdOnce, usePress } from '@/parts/kit/ui';
+
 import './memory-notice.css';
 
 export type MemoryNoticeState = 'saved' | 'edited' | 'forgotten' | 'restored' | 'gone';
@@ -119,6 +121,10 @@ export function MemoryNotice({
   if (!opened && editing) setEditing(false);
   const [draft, setDraft] = useState(defaultDraft ?? fact);
   const [missing, setMissing] = useState(false);
+  // Words the person has changed are only dropped by Cancel or Escape: no press beside the card may lose them.
+  const changed = editing && draft !== fact;
+  // Edit turns into Cancel and Forget into Save under the same finger, and Undo takes the keyboard from Forget.
+  const press = usePress(`${kept}|${editing}`);
 
   // One line for screen readers: each change once, and the notice itself once it has settled in.
   const sayFor = (now: MemoryNoticeState, text: string) =>
@@ -199,12 +205,12 @@ export function MemoryNotice({
     setOpened(null);
   };
 
-  // A press anywhere else closes the card; Escape steps back out of an edit first, then closes.
+  // A press anywhere else closes the card, unless it holds changed words. Escape steps back out of an edit first.
   useEffect(() => {
     if (!opened) return;
     const onDown = (event: globalThis.PointerEvent) => {
       const target = event.target as Node;
-      if (card.current?.contains(target) || notice.current?.contains(target)) return;
+      if (changed || card.current?.contains(target) || notice.current?.contains(target)) return;
       if (card.current?.contains(document.activeElement)) landing.current = 'notice';
       window.clearTimeout(hoverTimer.current);
       setOpened(null);
@@ -228,10 +234,14 @@ export function MemoryNotice({
       document.removeEventListener('pointerdown', onDown);
       window.removeEventListener('keydown', onKey);
     };
-  }, [opened, editing]);
+  }, [opened, editing, changed]);
 
   const onNoticeClick = (event: MouseEvent<HTMLButtonElement>) => {
     window.clearTimeout(hoverTimer.current);
+    if (changed) {
+      field.current?.focus({ preventScroll: true });
+      return;
+    }
     // A card a resting mouse opened is pinned by the press, not closed by it.
     if (opened === 'hover') {
       setOpened('press');
@@ -303,9 +313,9 @@ export function MemoryNotice({
   };
 
   const onFieldKey = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+    if (event.key === 'Enter' && !composing(event)) {
       event.preventDefault();
-      save();
+      if (!event.repeat) press(null, save);
     }
   };
 
@@ -327,7 +337,7 @@ export function MemoryNotice({
   // A keyboard that tabs out of the card closes it; one that tabs into a card a mouse opened pins it.
   const onCardBlur = (event: FocusEvent<HTMLDivElement>) => {
     const next = event.relatedTarget as Node | null;
-    if (next && !card.current?.contains(next) && next !== notice.current) close(false);
+    if (!changed && next && !card.current?.contains(next) && next !== notice.current) close(false);
   };
   const onCardFocus = () => {
     if (opened === 'hover') setOpened('press');
@@ -341,7 +351,7 @@ export function MemoryNotice({
   const phase = kept ? 'kept' : state;
 
   return (
-    <div ref={root} className="mn" data-state={state} data-still={still}>
+    <div ref={root} className="mn" data-state={state} data-still={still} onKeyDown={holdOnce}>
       <div className="mn-fold" data-open={state !== 'gone'} data-arrive={!still}>
         <div className="mn-fold-in" inert={state === 'gone'}>
           <div className="mn-row" data-phase={phase}>
@@ -353,7 +363,7 @@ export function MemoryNotice({
                     <span className="mn-label">{words.forgotten}</span>
                   </span>
                 </span>
-                <button ref={undo} type="button" className="mn-undo" onClick={restore}>
+                <button ref={undo} type="button" className="mn-undo" onClick={(event) => press(event, restore)}>
                   <Undo2 aria-hidden />
                   {words.undo}
                 </button>
@@ -439,14 +449,30 @@ export function MemoryNotice({
               {missing ? words.empty : source}
             </span>
           </div>
-          {/* The same two keys turn into the edit's two, so nothing in the card moves. */}
-          <div className="mn-keys" onKeyDown={onKeysKey}>
-            <button type="button" className="mn-key" onClick={editing ? cancelEdit : startEdit}>
+          {/*
+            The same two keys turn into the edit's two, so nothing in the card moves. The second press of a double click
+            on Edit leaves the caret in the field.
+          */}
+          <div
+            className="mn-keys"
+            onKeyDown={onKeysKey}
+            onMouseDown={(event) => event.detail > 1 && event.preventDefault()}
+          >
+            <button
+              type="button"
+              className="mn-key"
+              onClick={(event) => press(event, editing ? cancelEdit : startEdit)}
+            >
               <span key={editing ? 'cancel' : 'edit'} className="mn-swap">
                 {editing ? words.cancel : words.edit}
               </span>
             </button>
-            <button type="button" className="mn-key" data-main={editing} onClick={editing ? save : forget}>
+            <button
+              type="button"
+              className="mn-key"
+              data-main={editing}
+              onClick={(event) => press(event, editing ? save : forget)}
+            >
               <span key={editing ? 'save' : 'forget'} className="mn-swap">
                 {editing ? words.save : words.forget}
               </span>

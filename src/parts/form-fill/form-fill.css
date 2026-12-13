@@ -618,7 +618,8 @@
   background: currentColor;
 }
 
-/* Under a field: why to check it, or that the file did not have it. */
+/* Under a field: why to check it, or that the file did not have it. Once answered, its room stays until the form is
+   sent, so nothing under it moves. */
 .fm-fold {
   display: grid;
   grid-template-rows: 0fr;
@@ -650,15 +651,22 @@
   gap: 12px;
   padding-top: 8px;
 }
-.fm-why p {
+.fm-note {
+  display: grid;
   flex: 1;
   min-width: 0;
+}
+/* The note and the line that says who answered it share one place: one leaves, then the other comes. */
+.fm-note p {
+  grid-area: 1 / 1;
   margin: 0;
   color: var(--fm-soft);
   font-size: var(--kit-type-note);
   line-height: var(--kit-line-detail);
+  transition: opacity var(--kit-change) var(--fm-out) var(--kit-fade);
 }
-.fm-field[data-status='missing'] .fm-why p {
+.fm-field[data-status='missing'] .fm-note p,
+.fm-note p:last-child {
   color: var(--fm-faint);
 }
 
@@ -691,6 +699,18 @@
 }
 .fm-ok {
   padding-left: 8px;
+  transition:
+    background-color var(--kit-hover) ease,
+    opacity var(--kit-change) var(--fm-out) var(--kit-fade),
+    transform var(--kit-press-time) ease-out;
+}
+.fm-note p[data-on='false'],
+.fm-ok[data-on='false'] {
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity var(--kit-fade) ease,
+    visibility 0s var(--kit-fade);
 }
 .fm-ok svg {
   width: 14px;
@@ -813,7 +833,7 @@
   }
   .fm-input,
   .fm-typed {
-    font-size: 16px;
+    font-size: var(--kit-type-touch);
   }
   .fm-foot {
     padding-right: 20px;
@@ -839,6 +859,10 @@
   }
 }
 @media (pointer: coarse) {
+  .fm-input,
+  .fm-typed {
+    font-size: var(--kit-type-touch);
+  }
   .fm-ok {
     height: 34px;
   }

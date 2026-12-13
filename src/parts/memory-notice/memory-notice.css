@@ -225,8 +225,9 @@
   transform-origin: left center;
   animation: mn-drain var(--mn-window, 8s) linear forwards;
 }
-/* The clock waits while the row is being read or the keyboard is on Undo, so nobody loses the window. */
-.mn-row:focus-within .mn-left-fill {
+/* The clock waits while the row is being read or the keyboard is on Undo, so nobody loses the window. After a click or a
+   tap on Forget the focus is on Undo too, but nobody is holding the clock there: only a visible focus counts. */
+.mn-undo:focus-visible + .mn-left .mn-left-fill {
   animation-play-state: paused;
 }
 
@@ -289,6 +290,13 @@
   line-height: var(--kit-line-row);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+/* Under a finger the field is 16px, or an iPhone zooms the page. So is the fact before it, or its words would move. */
+@media (pointer: coarse) {
+  .mn-text,
+  .mn-field {
+    font-size: var(--kit-type-touch);
+  }
 }
 .mn-box[data-editing='true'] .mn-text {
   visibility: hidden;

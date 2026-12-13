@@ -15,6 +15,8 @@ import {
 } from 'react';
 import { ArrowUp, ChevronLeft, ChevronUp, Lock, Mic, Trash2 } from 'lucide-react';
 
+import { composing, holdOnce, usePress } from '@/parts/kit/ui';
+
 import './talk-to-type.css';
 
 /** Hands-free after a tap: a press shorter than this, in ms, keeps the mic on instead of stopping it. */
@@ -661,10 +663,17 @@ export function TalkToType({
   const pressedAt = useRef<number | null>(null);
   /** The press that stopped a hands-free take: letting it go must start nothing. */
   const swallowUp = useRef(false);
+  /**
+   * The key last pressed on the mic. Stopping a take moves the keyboard to the words while that key may still be down:
+   * until it is let go, it neither sends nor types there.
+   */
+  const micKey = useRef<string | null>(null);
   /** Set when the person stops listening: once the words have settled, the caret goes to their end. */
   const toText = useRef(false);
   /** Send was pressed while speech still had words to settle: it sends once they have. */
   const sendOnSettle = useRef(false);
+  // Enter stops a take and Enter sends: the tail of the press that stopped it must not send words nobody has read.
+  const press = usePress(drawing);
 
   // The drag of a held mic: where it went down, which way it was first moved, and what it does now.
   const origin = useRef<{ x: number; y: number } | null>(null);
@@ -857,6 +866,7 @@ export function TalkToType({
     if (!isPress(event.key)) return;
     event.preventDefault();
     if (event.repeat) return;
+    micKey.current = event.key;
     if (live) {
       swallowUp.current = true;
       stop();
@@ -889,22 +899,24 @@ export function TalkToType({
     if (value === undefined) setOwn('');
     field.current?.focus();
   };
-  const send = () => {
+  const send = (event: { detail: number } | null) => {
     if (!ready) {
       field.current?.focus();
       return;
     }
-    if (!drawing) {
-      deliver();
-      return;
-    }
-    // Speech still has words it is unsure of: stop it, and send once they have settled, never the guess.
-    sendOnSettle.current = true;
-    if (live) {
-      letGo();
-      setTake((now) => ({ ...now, ending: 'send' }));
-      onStop?.();
-    }
+    press(event, () => {
+      if (!drawing) {
+        deliver();
+        return;
+      }
+      // Speech still has words it is unsure of: stop it, and send once they have settled, never the guess.
+      sendOnSettle.current = true;
+      if (live) {
+        letGo();
+        setTake((now) => ({ ...now, ending: 'send' }));
+        onStop?.();
+      }
+    });
   };
   // Before the settled words are painted, so the box never shows them lit for a frame and then empty.
   useLayoutEffect(() => {
@@ -914,10 +926,16 @@ export function TalkToType({
   });
 
   const onFieldKey = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    // Enter that picks a word from an input method (229 in Safari) is not a send.
-    if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing || event.keyCode === 229) return;
+    if (event.key === micKey.current) {
+      if (event.repeat) {
+        event.preventDefault();
+        return;
+      }
+      micKey.current = null;
+    }
+    if (event.key !== 'Enter' || event.shiftKey || composing(event)) return;
     event.preventDefault();
-    send();
+    if (!event.repeat) send(null);
   };
 
   // A click on the box's own surface goes to the text, unless the box is listening.
@@ -1064,6 +1082,7 @@ export function TalkToType({
             aria-label={live ? words.stopAndSend : words.send}
             data-tip={live ? words.stopAndSend : words.send}
             onClick={send}
+            onKeyDown={holdOnce}
           >
             <ArrowUp />
           </button>

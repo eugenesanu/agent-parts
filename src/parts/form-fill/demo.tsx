@@ -24,7 +24,7 @@ const FOUND: Record<string, Partial<FormField>> = {
     value: 'Unit 3, 14 Calder Street, Dublin 8',
     from: { page: 1, quote: 'Unit 3, 14 Calder Street, Dublin 8' },
   },
-  email: { value: 'accounts@okapiprint.ie', from: { page: 1, quote: 'accounts@okapiprint.ie' } },
+  email: { value: 'billing@okapi.example', from: { page: 1, quote: 'billing@okapi.example' } },
   vat: { value: 'IE3341872LH', from: { page: 1, quote: 'IE3341872LH' } },
   terms: { value: '30 days', from: { page: 1, quote: 'within 30 days' } },
   account: {
@@ -32,7 +32,7 @@ const FOUND: Record<string, Partial<FormField>> = {
     from: { page: 1, quote: 'Okapi Print Ltd' },
     check: 'Not the company’s full name. Confirm it with them before the first payment.',
   },
-  iban: { value: 'IE29 AIBK 9311 5212 3456 78', from: { page: 1, quote: 'IE29 AIBK 9311 5212 3456 78' } },
+  iban: { value: 'IE00 OKPB 9900 0112 3456 78', from: { page: 1, quote: 'IE00 OKPB 9900 0112 3456 78' } },
 };
 /** The order the values stand in on the page, so they come in as the agent reads down it. */
 const ORDER = ['company', 'address', 'email', 'vat', 'terms', 'account', 'iban'];
@@ -84,7 +84,7 @@ function Invoice() {
         <div>
           <p className="fm-inv-from">Okapi Print Studio Ltd</p>
           <p>Unit 3, 14 Calder Street, Dublin 8</p>
-          <p>accounts@okapiprint.ie</p>
+          <p>billing@okapi.example</p>
           <p>
             <span className="fm-inv-key">VAT</span>IE3341872LH
           </p>
@@ -140,10 +140,10 @@ function Invoice() {
           <span className="fm-inv-key">Account name</span>Okapi Print Ltd
         </p>
         <p>
-          <span className="fm-inv-key">IBAN</span>IE29 AIBK 9311 5212 3456 78
+          <span className="fm-inv-key">IBAN</span>IE00 OKPB 9900 0112 3456 78
         </p>
         <p>
-          <span className="fm-inv-key">BIC</span>AIBKIE2D
+          <span className="fm-inv-key">BIC</span>OKPBIE00
         </p>
       </div>
     </FilePage>

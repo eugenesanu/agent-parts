@@ -1,10 +1,10 @@
 'use client';
 
-import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 import { ArrowRight, Undo2 } from 'lucide-react';
 
 import { PencilIcon } from '@/parts/kit/icons';
-import { Button, Segmented } from '@/parts/kit/ui';
+import { Button, composing, holdOnce, Segmented, usePress } from '@/parts/kit/ui';
 
 import './teach-rule.css';
 
@@ -35,10 +35,11 @@ export interface TeachRuleProps {
    */
   summary?: string;
   state: RuleState;
-  onSave?: () => void;
-  onDismiss?: () => void;
+  /** May return a promise, as may onDismiss and onUndo: the keys wait until it settles or the state changes. */
+  onSave?: () => void | Promise<unknown>;
+  onDismiss?: () => void | Promise<unknown>;
   /** Takes a saved rule back. Leave out for no Undo. */
-  onUndo?: () => void;
+  onUndo?: () => void | Promise<unknown>;
   /** Opens the question again after "Not now". Leave out for no way back. */
   onReopen?: () => void;
   /** Draws one moment with no motion, for a picture or a docs page. */
@@ -94,13 +95,18 @@ export function TeachRule({
   );
   const [missing, setMissing] = useState(false);
   const fieldId = useId();
-  const field = useRef<HTMLInputElement>(null);
+  const field = useRef<HTMLTextAreaElement>(null);
   const form = useRef<HTMLDivElement>(null);
   const title = useRef<HTMLDivElement>(null);
+  const press = usePress(state);
+  // Where the focus goes once the form is open again.
+  const landing = useRef<HTMLElement | null>(null);
 
   // The form folds away once answered. A keyboard user who was in it lands on the title, which now says what happened.
   useLayoutEffect(() => {
     if (!asking && form.current?.contains(document.activeElement)) title.current?.focus({ preventScroll: true });
+    if (asking) landing.current?.focus({ preventScroll: true });
+    landing.current = null;
   }, [asking]);
 
   const save = () => {
@@ -110,16 +116,27 @@ export function TeachRule({
       field.current?.focus();
       return;
     }
-    onSave?.();
+    return onSave?.();
   };
 
   const headTitle = asking ? words.title : state === 'saved' ? words.saved : words.dismissed;
   const headDetail = asking ? words.ask : state === 'saved' ? summary || rule.trim() : words.dismissedDetail;
   const reach = state === 'saved' && !summary ? scopes[picked]?.label : undefined;
   const back = state === 'saved' ? onUndo : onReopen;
+  // The key goes as the form opens. Pressed from the keyboard it hands the focus to the rule; under a finger or a mouse
+  // to the title, so a phone does not raise its keyboard.
+  const goBack = (event: MouseEvent<HTMLButtonElement>) => {
+    const key = event.currentTarget;
+    const held = key === document.activeElement;
+    const keyed = key.matches(':focus-visible');
+    press(event, () => {
+      if (held) landing.current = keyed ? field.current : title.current;
+      return back?.();
+    });
+  };
 
   return (
-    <div className="kit-card ru" data-state={state} data-still={still}>
+    <div className="kit-card ru" data-state={state} data-still={still} onKeyDown={holdOnce}>
       <div className="ru-head">
         <span className="ru-disc" data-tone={state === 'saved' ? 'done' : undefined} aria-hidden>
           {state === 'saved' ? (
@@ -145,7 +162,7 @@ export function TeachRule({
           {reach && <div className="ru-detail ru-for ru-swap">{reach}</div>}
         </div>
         {!asking && back && (
-          <Button size="small" className="ru-back" onClick={back}>
+          <Button size="small" className="ru-back" onClick={goBack}>
             {state === 'saved' && <Undo2 aria-hidden />}
             {state === 'saved' ? words.undo : words.reopen}
           </Button>
@@ -171,19 +188,27 @@ export function TeachRule({
               </span>
             )}
           </label>
-          <div className="kit-field" data-error={missing}>
-            <input
+          {/* The rule is what the person agrees to, so it wraps and is never cut. An unseen copy of it gives the height. */}
+          <div className="kit-field ru-field" data-error={missing}>
+            <div className="ru-copy" aria-hidden>
+              {rule}
+              {'\u200b'}
+            </div>
+            <textarea
               ref={field}
               id={fieldId}
-              type="text"
+              rows={1}
               value={rule}
               autoComplete="off"
               onChange={(event) => {
                 setMissing(false);
-                onRuleChange(event.target.value);
+                // A rule is one sentence, so a pasted line break becomes a space.
+                onRuleChange(event.target.value.replace(/\s*\n\s*/g, ' '));
               }}
               onKeyDown={(event) => {
-                if (event.key === 'Enter' && !event.nativeEvent.isComposing && event.keyCode !== 229) save();
+                if (event.key !== 'Enter' || composing(event)) return;
+                event.preventDefault();
+                if (!event.repeat) press(null, save);
               }}
             />
           </div>
@@ -212,8 +237,8 @@ export function TeachRule({
           />
 
           <div className="ru-actions">
-            <Button onClick={onDismiss}>{words.skip}</Button>
-            <Button variant="primary" onClick={save}>
+            <Button onClick={(event) => press(event, () => onDismiss?.())}>{words.skip}</Button>
+            <Button variant="primary" onClick={(event) => press(event, save)}>
               {words.save}
             </Button>
           </div>

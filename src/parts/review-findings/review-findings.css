@@ -373,6 +373,8 @@
 }
 .rf-name {
   line-height: var(--kit-line-row);
+  /* A long name out of the code breaks rather than run into the word at the row's end. */
+  overflow-wrap: anywhere;
   transition: color var(--kit-change) ease;
 }
 .rf-file {

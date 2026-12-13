@@ -3,6 +3,8 @@
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ChevronDown } from 'lucide-react';
 
+import { holdOnce, usePress } from '@/parts/kit/ui';
+
 import './scheduled-task.css';
 
 /** The task's latest run: still going, done with what it made, or stopped, with why. */
@@ -32,12 +34,13 @@ export interface ScheduledTaskProps {
   /** Once scheduled: true while it runs on its clock, false while it is paused. */
   on?: boolean;
   run?: TaskRun | null;
-  onSchedule?: () => void;
-  onCancel?: () => void;
+  /** Return the request, here or from the three below, and the key takes no second press until it has settled. */
+  onSchedule?: () => void | Promise<unknown>;
+  onCancel?: () => void | Promise<unknown>;
   /** The switch, or Resume: true to run on the clock again, false to pause. */
-  onToggle?: (on: boolean) => void;
+  onToggle?: (on: boolean) => void | Promise<unknown>;
   /** Run now, or Run again after a failed run. */
-  onRunNow?: () => void;
+  onRunNow?: () => void | Promise<unknown>;
   onEdit?: () => void;
   /** Opens what the last run made. */
   onView?: () => void;
@@ -182,6 +185,10 @@ export function ScheduledTask({
           ? { id: 'again', label: words.runAgain, main: true, press: () => onRunNow?.() }
           : { id: 'run', label: words.runNow, main: false, press: () => onRunNow?.() };
   const leadTurn = useTurn(lead?.id ?? '');
+  // Resume turns into Run now under the pointer, so the press that trails it must not start a run. Edit comes in where
+  // Schedule was, with a guard of its own: a run on its way never holds it up.
+  const press = usePress(`${state}|${lead?.id}`);
+  const edit = usePress(state);
 
   const root = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLDivElement>(null);
@@ -215,7 +222,7 @@ export function ScheduledTask({
   }
 
   return (
-    <div ref={root} className="sk" data-state={state} data-on={on} data-still={still}>
+    <div ref={root} className="sk" data-state={state} data-on={on} data-still={still} onKeyDown={holdOnce}>
       {/* Scheduled, one wave of colour rises from where Schedule was: the confirmation. */}
       <span className="kit-light" data-on={live} aria-hidden />
 
@@ -316,7 +323,13 @@ export function ScheduledTask({
         <div className="sk-fold-in">
           {lead ? (
             <div key="live" className="sk-actions sk-fill" style={fill(4)}>
-              <button type="button" className="sk-key" data-main={lead.main} aria-busy={running} onClick={lead.press}>
+              <button
+                type="button"
+                className="sk-key"
+                data-main={lead.main}
+                aria-busy={running}
+                onClick={(event) => press(event, lead.press)}
+              >
                 <span key={leadTurn} className={leadTurn ? 'sk-key-in sk-swap' : 'sk-key-in'}>
                   {lead.id === 'resume' && (
                     <svg className="sk-play" viewBox="0 0 16 16" aria-hidden>
@@ -326,7 +339,7 @@ export function ScheduledTask({
                   {lead.label}
                 </span>
               </button>
-              <button type="button" className="sk-key" onClick={onEdit}>
+              <button type="button" className="sk-key" onClick={(event) => edit(event, () => onEdit?.())}>
                 {words.edit}
               </button>
             </div>
@@ -335,8 +348,8 @@ export function ScheduledTask({
               <button
                 type="button"
                 className="sk-key"
-                onClick={() => {
-                  if (!busy) onCancel?.();
+                onClick={(event) => {
+                  if (!busy) press(event, () => onCancel?.());
                 }}
               >
                 {words.cancel}
@@ -346,8 +359,8 @@ export function ScheduledTask({
                 className="sk-key"
                 data-main="true"
                 aria-busy={busy}
-                onClick={() => {
-                  if (!busy) onSchedule?.();
+                onClick={(event) => {
+                  if (!busy) press(event, () => onSchedule?.());
                 }}
               >
                 <span key={busy ? 'busy' : 'rest'} className={busy ? 'sk-swap' : undefined}>

@@ -1,9 +1,18 @@
 'use client';
 
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import {
+  Fragment,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type MouseEvent,
+} from 'react';
 
-import { Button, IconButton, Option, Pill, ToolRow } from '@/parts/kit/ui';
+import { Button, holdOnce, IconButton, Option, Pill, ToolRow, usePress } from '@/parts/kit/ui';
 
 import './pick-time.css';
 
@@ -54,7 +63,8 @@ export interface PickTimeProps {
   taken?: string | null;
   /** The booked meeting, shown once `state` is booked. */
   event?: PickEvent;
-  onBook?: (day: string, slot: string) => void;
+  /** Called once with the day and the time. Return the request and Book takes no second press until it has settled. */
+  onBook?: (day: string, slot: string) => void | Promise<unknown>;
   onChange?: () => void;
   onAddToCalendar?: () => void;
   /** Draws one moment with no motion, for a picture or a docs page. */
@@ -105,13 +115,6 @@ const NARROW_COLUMNS = 3;
 /** A taken time fades out in this long; then the others slide over in SLIDE_MS. */
 const LEAVE_MS = 140;
 const SLIDE_MS = 440;
-
-/** The times' rows: the first 56px, each further one 64px (8px of gap above a 56px time), the unused ones 0px. */
-function tracks(count: number, most: number, columns: number) {
-  const rows = Math.max(1, Math.ceil(count / columns));
-  const total = Math.max(rows, Math.ceil(most / columns));
-  return Array.from({ length: total }, (_, row) => (row === 0 ? '56px' : row < rows ? '64px' : '0px')).join(' ');
-}
 
 /** Where each time stands now, by its time. */
 function placesOf(box: HTMLElement | null) {
@@ -182,16 +185,14 @@ export function PickTime({
   const ghostAt = ghost ? times.filter((time) => time < ghost).length : -1;
   const count = times.length + (ghost ? 1 : 0);
 
-  // The times take the height of their own rows, and the room opens or closes on the grid rows. Every row the busiest
-  // day could need is always listed, at 0px when empty, so the row sizes can be eased from one to another.
+  // The times keep the room the busiest day needs, so another day never moves Book. It never shrinks: not for another
+  // week, and not when a time is taken.
   const [most, setMost] = useState(1);
   const busiest = Math.max(1, ...weeks.flat().map((item) => item.slots.length));
   if (busiest > most) setMost(busiest);
-  const [size, setSize] = useState({ count, grow: false });
-  if (size.count !== count) setSize({ count, grow: count > size.count });
   const room = {
-    '--pt-tracks': tracks(count, most, WIDE_COLUMNS),
-    '--pt-tracks-narrow': tracks(count, most, NARROW_COLUMNS),
+    '--pt-rows': Math.ceil(most / WIDE_COLUMNS),
+    '--pt-rows-narrow': Math.ceil(most / NARROW_COLUMNS),
     '--pt-at': Math.max(0, at),
     '--pt-count': Math.max(1, shown.length),
   } as CSSProperties;
@@ -250,7 +251,9 @@ export function PickTime({
     wasBooked.current = booked;
   }, [booked]);
 
-  const book = () => {
+  // Book, then Change and Add to calendar in its place: a press meant for one never lands on the next.
+  const press = usePress(state);
+  const book = (event: MouseEvent) => {
     if (busy) return;
     if (!slot) {
       // Never a key that does nothing: pressed early, it says what is missing and goes there.
@@ -258,14 +261,14 @@ export function PickTime({
       slotsBox.current?.querySelector<HTMLElement>('button')?.focus();
       return;
     }
-    onBook?.(day, slot);
+    press(event, () => onBook?.(day, slot));
   };
 
   // The line under the times: a time someone else took, or what is missing when Book is pressed early.
   const line = taken ? 'taken' : missing && !slot ? 'missing' : null;
 
   return (
-    <div ref={root} className="kit-card pt" data-state={state} data-still={still} style={room}>
+    <div ref={root} className="kit-card pt" data-state={state} data-still={still} style={room} onKeyDown={holdOnce}>
       {/* Booked, one wave of colour rises from where Book was: the confirmation. */}
       <span className="kit-light" data-on={booked} aria-hidden />
 
@@ -324,9 +327,7 @@ export function PickTime({
                 data-empty={item.slots.length === 0}
                 style={{ '--pt-i': index } as CSSProperties}
                 onClick={() => {
-                  if (busy || item.id === day) return;
-                  setMissing(false);
-                  onDay?.(item.id);
+                  if (!busy && item.id !== day) onDay?.(item.id);
                 }}
               >
                 <span className="pt-weekday">{item.today ? words.today : item.weekday}</span>
@@ -342,7 +343,6 @@ export function PickTime({
             role="group"
             aria-label={chosen ? words.slotsLabel(chosen) : undefined}
             className="pt-slots"
-            data-grow={size.grow}
             onKeyDown={arrows}
           >
             {chosen && count === 0 && <p className="pt-nothing">{words.nothing(chosen)}</p>}
@@ -421,8 +421,8 @@ export function PickTime({
                 </div>
               </div>
               <div className="pt-actions pt-pair">
-                <Button onClick={onChange}>{words.change}</Button>
-                <Button onClick={onAddToCalendar}>{words.addToCalendar}</Button>
+                <Button onClick={(event) => press(event, () => onChange?.())}>{words.change}</Button>
+                <Button onClick={(event) => press(event, () => onAddToCalendar?.())}>{words.addToCalendar}</Button>
               </div>
             </>
           )}

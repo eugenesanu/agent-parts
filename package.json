@@ -9,7 +9,7 @@
     "prebuild": "npm run registry && node scripts/kit-check.mjs",
     "build": "next build",
     "registry": "node scripts/registry.mjs",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.install.json",
     "lint": "eslint src scripts && node scripts/kit-check.mjs",
     "format": "prettier --write src scripts",
     "format:check": "prettier --check src scripts",

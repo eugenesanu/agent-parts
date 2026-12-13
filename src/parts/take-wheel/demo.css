@@ -66,6 +66,12 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* An iPhone zooms the page when a field under 16px is tapped. Only its dots grow. */
+@media (pointer: coarse) {
+  input.twd-input {
+    font-size: var(--kit-type-touch);
+  }
+}
 input.twd-input:focus-visible {
   border-color: #1d1d1b;
 }

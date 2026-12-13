@@ -27,7 +27,7 @@
   margin: 0 -6px;
 }
 
-/* A button is its icon. Right after a press it also says what it did, and then goes quiet again. */
+/* A button is its icon. */
 .aa-btn {
   position: relative;
   display: inline-flex;
@@ -61,8 +61,7 @@
   outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
 }
-.aa-btn[aria-pressed='true'],
-.aa-btn[data-said='true'] {
+.aa-btn[aria-pressed='true'] {
   color: var(--aa-text);
 }
 
@@ -131,33 +130,6 @@
   white-space: nowrap;
 }
 
-/* The word a button says. It makes its own room, so the buttons after it glide over instead of jumping. */
-.aa-say {
-  display: grid;
-  grid-template-columns: 0fr;
-  opacity: 0;
-  transition:
-    grid-template-columns var(--kit-change) var(--aa-drawer),
-    opacity var(--kit-fade) var(--kit-exit);
-}
-.aa-say[data-on='true'] {
-  grid-template-columns: 1fr;
-  opacity: 1;
-  transition:
-    grid-template-columns var(--kit-arrive) var(--aa-drawer),
-    opacity var(--kit-change) var(--aa-out) 60ms;
-}
-.aa-say-in {
-  min-width: 0;
-  overflow: hidden;
-  padding-left: 6px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-.aa-say[data-on='false'] .aa-say-in {
-  padding-left: 0;
-}
-
 /* The name of a button, over it. One label serves the whole row. The first time, it waits until the pointer
    has rested a moment, then rises in. After that it is warm: on the next button it shows at once, and glides there.
    Leave the row for a moment and the wait is back. Near black with a solid edge, so it stands clear of what is behind it. */
@@ -179,6 +151,12 @@
   transform: translateX(-50%);
   transition: translate var(--kit-quick) var(--aa-out);
   animation: aa-tip-in var(--kit-quick) var(--aa-out) backwards;
+}
+/* A thumb's thanks, in the same label. Nobody points it away, so it fades by itself at the end of its 1.7 seconds. */
+.aa-tip[data-said='true'] {
+  animation:
+    aa-tip-in var(--kit-quick) var(--aa-out) backwards,
+    aa-tip-out var(--kit-fade) var(--kit-exit) 1560ms forwards;
 }
 
 /* The versions, at the far end: which one is shown, and a way to the others. */
@@ -379,6 +357,11 @@
   font: inherit;
   transition: box-shadow var(--kit-hover) ease;
 }
+@media (pointer: coarse) {
+  .aa-input {
+    font-size: var(--kit-type-touch);
+  }
+}
 .aa-input::placeholder {
   color: var(--aa-faint);
 }
@@ -473,6 +456,11 @@
     transform: translate(-50%, 3px);
   }
 }
+@keyframes aa-tip-out {
+  to {
+    opacity: 0;
+  }
+}
 @keyframes aa-swap-in {
   from {
     opacity: 0;
@@ -518,5 +506,9 @@
     animation-delay: 0ms !important;
     transition-duration: 1ms !important;
     transition-delay: 0ms !important;
+  }
+  /* The thanks stays for its whole time, and then is gone. */
+  .aa .aa-tip[data-said='true'] {
+    animation: none !important;
   }
 }

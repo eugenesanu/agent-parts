@@ -2,7 +2,7 @@
 
 import type { CSSProperties } from 'react';
 
-import { Finished } from '@/parts/kit/ui';
+import { Finished, holdOnce, usePress } from '@/parts/kit/ui';
 
 import './masked-data.css';
 
@@ -30,7 +30,11 @@ export interface MaskedDataProps {
   open: string[];
   onToggle?: (id: string) => void;
   state: MaskedState;
-  onSend?: () => void;
+  /**
+   * Called once: more presses are ignored until `state` changes or the promise it returns settles. Return the request's
+   * promise, so a failed one can be pressed again.
+   */
+  onSend?: () => void | Promise<unknown>;
   /** Draws one moment with no motion, for a picture or a docs page. */
   still?: boolean;
   words?: Partial<typeof WORDS>;
@@ -78,10 +82,13 @@ export function MaskedData({
   const scanning = state === 'scanning';
   const count = [words.hidden(hidden), shown > 0 && words.shown(shown)].filter(Boolean).join(', ');
 
+  // A text that has left does not come back, so it leaves on one press.
+  const press = usePress(state);
+
   let order = 0;
 
   return (
-    <div className="mk" data-state={state} data-still={still}>
+    <div className="mk" data-state={state} data-still={still} onKeyDown={holdOnce}>
       <Finished done={sent} words={words.sent} note={words.sentNote(hidden)}>
         <div className="mk-head">
           <div className="mk-title">
@@ -149,7 +156,7 @@ export function MaskedData({
             data-main="true"
             data-away={scanning}
             inert={scanning}
-            onClick={onSend}
+            onClick={(event) => press(event, () => onSend?.())}
           >
             {words.send}
           </button>

@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Check } from 'lucide-react';
 
+import { holdOnce, usePress } from '@/parts/kit/ui';
+
 import './decide-first.css';
 
 export interface Option {
@@ -48,8 +50,10 @@ export interface DecideFirstProps {
   pick?: string | null;
   /** The call that stands in the end. Leave out to let the part keep it. */
   final?: string | null;
-  onPick?: (id: string) => void;
-  onSettle?: (id: string) => void;
+  /** The person's own call. It may return a promise: the keys wait until it settles. */
+  onPick?: (id: string) => void | Promise<unknown>;
+  /** The call that stands: theirs at once when the agent agrees, else what they keep or switch to. May return a promise. */
+  onSettle?: (id: string) => void | Promise<unknown>;
   /** The line under the outcome when the two calls differed, for each way that can end. */
   notes?: { kept: string; switched: string };
   words?: Partial<typeof WORDS>;
@@ -94,6 +98,10 @@ export function DecideFirst({
   const root = useRef<HTMLDivElement>(null);
   // The pressed key leaves the tab order, so the keyboard moves on to what took its place.
   const refocus = useRef(false);
+  // The row of choices keeps the height it had when one was pressed. The pressed one then has the whole row, and a label
+  // that took two lines needs only one.
+  const row = useRef<HTMLDivElement>(null);
+  const [rowHeight, setRowHeight] = useState<number>();
 
   const mine = pick === undefined ? ownPick : pick;
   const revealed = mine !== null;
@@ -104,6 +112,10 @@ export function DecideFirst({
 
   const labelOf = (id: string | null) => options.find((item) => item.id === id)?.label ?? '';
   const outcome = options.find((item) => item.id === settled);
+
+  // Keep and Switch come in where the keyboard is, and the next request may take this one's place on the card: both are
+  // new keys, so a press that trails the last one never answers them.
+  const press = usePress(`${mine}|${settled}`);
 
   const holdsFocus = () => Boolean(root.current?.contains(document.activeElement));
 
@@ -119,20 +131,20 @@ export function DecideFirst({
   const choose = (id: string) => {
     if (revealed) return;
     refocus.current = holdsFocus();
+    setRowHeight(row.current?.offsetHeight);
     if (pick === undefined) setOwnPick(id);
-    onPick?.(id);
-    if (id === agent.pick) onSettle?.(id);
+    return Promise.all([onPick?.(id), id === agent.pick ? onSettle?.(id) : undefined]);
   };
 
   const settle = (id: string) => {
     if (settled) return;
     refocus.current = holdsFocus();
     if (final === undefined) setOwnFinal(id);
-    onSettle?.(id);
+    return onSettle?.(id);
   };
 
   return (
-    <div ref={root} className="df" data-still={still}>
+    <div ref={root} className="df" data-still={still} onKeyDown={holdOnce}>
       <div className="df-head">
         <span className="df-disc">{icon}</span>
         <div className="df-title">{subject}</div>
@@ -150,7 +162,7 @@ export function DecideFirst({
 
       <section className="df-part">
         <div className="df-label">{words.yours}</div>
-        <div className="df-options">
+        <div ref={row} className="df-options" style={revealed ? { height: rowHeight } : undefined}>
           {options.map((item) => (
             <button
               key={item.id}
@@ -160,7 +172,7 @@ export function DecideFirst({
               aria-pressed={mine === item.id}
               aria-hidden={revealed && mine !== item.id}
               disabled={revealed}
-              onClick={() => choose(item.id)}
+              onClick={(event) => press(event, () => choose(item.id))}
             >
               <Check />
               {item.label}
@@ -199,10 +211,14 @@ export function DecideFirst({
               <div className="df-differ-label">{words.differ}</div>
               <div className="df-differ-text">{words.said(labelOf(mine), labelOf(agent.pick))}</div>
               <div className="df-differ-actions">
-                <button type="button" className="df-equal" onClick={() => mine && settle(mine)}>
+                <button
+                  type="button"
+                  className="df-equal"
+                  onClick={(event) => press(event, () => mine && settle(mine))}
+                >
                   {words.keep(labelOf(mine))}
                 </button>
-                <button type="button" className="df-equal" onClick={() => settle(agent.pick)}>
+                <button type="button" className="df-equal" onClick={(event) => press(event, () => settle(agent.pick))}>
                   {words.switchTo(labelOf(agent.pick))}
                 </button>
               </div>

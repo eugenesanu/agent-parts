@@ -3,7 +3,7 @@
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { Minus, Plus } from 'lucide-react';
 
-import { Button, Chip, Finished, IconButton, ToolRow } from '@/parts/kit/ui';
+import { Button, Chip, Finished, holdOnce, IconButton, ToolRow, usePress } from '@/parts/kit/ui';
 
 import './chat-form.css';
 
@@ -62,8 +62,11 @@ export interface ChatFormProps {
   /** Asking while the form is open; sent once the person sent it. */
   state: 'asking' | 'sent';
   onChange?: (id: string, value: ChatFormValue) => void;
-  /** Called only when every required field has a value. */
-  onSend?: () => void;
+  /**
+   * Called only when every required field has a value. Return the request and Send takes no second press until it has
+   * settled.
+   */
+  onSend?: () => void | Promise<unknown>;
   /** Change, on a sent form: the page opens it again. */
   onReopen?: () => void;
   /** The field Send was pressed without. Leave it out and the part keeps it itself. */
@@ -156,11 +159,13 @@ function Field({ field, index, flagged, words, change, target }: FieldProps) {
   const prefixId = `${id}-prefix`;
   const fromId = `${id}-from`;
   const neededId = `${id}-needed`;
-  const guess = Boolean(field.from);
-  // The note under a field stays in the page for its way out, still saying what it said.
+  const guess = Boolean(field.from) && !flagged;
+  // Where the guess came from stays in the page once the person changes it, unseen: it holds the line's room.
   const [from, setFrom] = useState(field.from);
   if (field.from && field.from !== from) setFrom(field.from);
-  const described = [guess ? fromId : '', flagged ? neededId : ''].filter(Boolean).join(' ') || undefined;
+  // A count always has a number, so nothing is ever said to be missing there.
+  const needed = field.required && field.kind !== 'count';
+  const described = flagged ? neededId : guess ? fromId : undefined;
 
   return (
     <div
@@ -245,22 +250,22 @@ function Field({ field, index, flagged, words, change, target }: FieldProps) {
         </div>
       )}
 
-      {/* Where the agent got its guess, until the person changes it. */}
-      <div className="fc-fold" data-open={guess}>
-        <div className="fc-fold-in">
-          <p id={fromId} className="kit-hint" data-position="below">
-            {from}
-          </p>
+      {/* One line under the field, there from the start, so nothing under it ever moves: where the agent got its guess
+          until the person changes it, and what is missing once Send was pressed without it. */}
+      {(from || needed || flagged) && (
+        <div className="fc-hint">
+          {from && (
+            <p id={fromId} className="kit-hint" data-position="below" data-on={guess}>
+              {from}
+            </p>
+          )}
+          {(needed || flagged) && (
+            <p id={neededId} className="kit-hint" data-position="below" data-tone="error" data-on={flagged}>
+              {field.needed ?? words.needed(field.label)}
+            </p>
+          )}
         </div>
-      </div>
-      {/* What is missing, once Send was pressed without it. */}
-      <div className="fc-fold" data-open={flagged}>
-        <div className="fc-fold-in">
-          <p id={neededId} className="kit-hint" data-position="below" data-tone="error">
-            {field.needed ?? words.needed(field.label)}
-          </p>
-        </div>
-      </div>
+      )}
     </div>
   );
 }
@@ -387,6 +392,7 @@ export function ChatForm({
   };
 
   // Pressed early, Send says what is missing under that field and takes the keyboard there. It is never switched off.
+  const press = usePress(state);
   const send = () => {
     const empty = fields.find((field) => field.required && emptyValue(field.value));
     if (empty) {
@@ -394,8 +400,10 @@ export function ChatForm({
       targets.current[empty.id]?.focus();
       return;
     }
-    setMissing(null);
-    onSend?.();
+    press(null, () => {
+      setMissing(null);
+      return onSend?.();
+    });
   };
 
   // Said once on a change, never on the first draw.
@@ -424,13 +432,13 @@ export function ChatForm({
   }, [state, sent, first]);
 
   return (
-    <div ref={root} className="kit-card fc" data-state={state} data-still={still}>
+    <div ref={root} className="kit-card fc" data-state={state} data-still={still} onKeyDown={holdOnce}>
       {/* Sent, the card is one row with Change. A press opens the answers. */}
       <Finished
         done={sent}
         words={words.sent}
         action={
-          <Button size="small" onClick={onReopen}>
+          <Button size="small" onClick={(event) => press(event, () => onReopen?.())}>
             {words.change}
           </Button>
         }

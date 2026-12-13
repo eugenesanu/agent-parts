@@ -101,9 +101,11 @@ const letters = (upTo: number) => Array.from({ length: upTo }, (_, index) => ind
 
 /** The real microphone, read as a level from 0 to 1. Null when there is none or the person said no. */
 async function openMicrophone() {
+  let stream: MediaStream | undefined;
+  const stop = () => stream?.getTracks().forEach((track) => track.stop());
   try {
     if (!navigator.mediaDevices?.getUserMedia) return null;
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     const context = new AudioContext();
     const analyser = context.createAnalyser();
     analyser.fftSize = 1024;
@@ -120,11 +122,13 @@ async function openMicrophone() {
         return smooth;
       },
       close() {
-        stream.getTracks().forEach((track) => track.stop());
+        stop();
         context.close().catch(() => {});
       },
     };
   } catch {
+    // Opened but not readable: it must not stay on.
+    stop();
     return null;
   }
 }
@@ -165,9 +169,10 @@ export function VoiceSessionDemo({
   // Whether the person is saying something in the script, so their wave moves.
   const talking = useRef(false);
   const microphone = useRef<Microphone | null>(null);
+  /** Counts each time the microphone was asked for or closed, so a late answer knows it is late. */
+  const asked = useRef(0);
   // The real microphone is used only after the person has pressed Mute and then Unmute themself.
   const mutedByHand = useRef(false);
-  const gone = useRef(false);
 
   const put = useCallback((next: Frame) => {
     now.current = next;
@@ -185,9 +190,20 @@ export function VoiceSessionDemo({
   }, []);
 
   const closeMicrophone = useCallback(() => {
+    asked.current += 1;
     microphone.current?.close();
     microphone.current = null;
   }, []);
+
+  /** Asks for the microphone. The browser may answer long after the person has moved on: then it is closed at once. */
+  const askMicrophone = useCallback(() => {
+    closeMicrophone();
+    const ask = asked.current;
+    openMicrophone().then((opened) => {
+      if (ask === asked.current) microphone.current = opened;
+      else opened?.close();
+    });
+  }, [closeMicrophone]);
 
   /** Says a line bit by bit, then does what comes after it. */
   const say = useCallback(
@@ -286,6 +302,7 @@ export function VoiceSessionDemo({
 
   useEffect(() => {
     clear();
+    mutedByHand.current = false;
     put(first);
     if (state) {
       // A state held on the stage stays alive: while the person is mid-sentence, their voice keeps moving.
@@ -304,13 +321,8 @@ export function VoiceSessionDemo({
     return () => window.clearInterval(timer);
   }, [live, put]);
 
-  useEffect(() => {
-    gone.current = false;
-    return () => {
-      gone.current = true;
-      closeMicrophone();
-    };
-  }, [closeMicrophone]);
+  // Another state, a replay, a film or another page: the microphone never outlives the moment it was opened in.
+  useEffect(() => closeMicrophone, [first, state, nonce, auto, closeMicrophone]);
 
   const level = useCallback(() => {
     const seconds = performance.now() / 1000;
@@ -326,12 +338,7 @@ export function VoiceSessionDemo({
       closeMicrophone();
       return;
     }
-    if (!mutedByHand.current || auto || microphone.current) return;
-    openMicrophone().then((opened) => {
-      if (!opened) return;
-      if (gone.current || now.current.muted || now.current.phase === 'ended') opened.close();
-      else microphone.current = opened;
-    });
+    if (mutedByHand.current && !auto) askMicrophone();
   };
 
   const end = () => {

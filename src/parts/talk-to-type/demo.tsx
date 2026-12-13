@@ -161,6 +161,7 @@ function useMic() {
           stream.getTracks().forEach((track) => track.stop());
           return;
         }
+        session.current = { stop: () => stream.getTracks().forEach((track) => track.stop()) };
         const context = new AudioContext();
         const analyser = context.createAnalyser();
         analyser.fftSize = 1024;
@@ -187,8 +188,10 @@ function useMic() {
         };
         setOn(true);
       })
-      // No mic, or no leave to use it: the voice is made up instead.
-      .catch(() => {});
+      // No mic, no leave to use it, or none that can be read: it is off, and the voice is made up instead.
+      .catch(() => {
+        if (ask === asked.current) stop();
+      });
   }, [stop]);
 
   useEffect(() => stop, [stop]);
@@ -371,9 +374,11 @@ export function TalkToTypeDemo({
     clear();
     quiet();
     put(first);
+    // The microphone too: another state, a replay or a film never goes on listening to the room.
     const stopAll = () => {
       clear();
       quiet();
+      micStop();
     };
     if (state || !auto) return stopAll;
     const press = 1500;
@@ -422,7 +427,7 @@ export function TalkToTypeDemo({
       later(letGo + 2600, () => send(now.current.text));
     }
     return stopAll;
-  }, [first, state, nonce, auto, clear, quiet, later, put, listen, lock, stop, drag, finger, send]);
+  }, [first, state, nonce, auto, clear, quiet, later, put, listen, lock, stop, drag, finger, send, micStop]);
 
   const live = !auto && !frozen;
   const box = frame.listening ? spoken(frame) : { value: frame.text, guess: '' };

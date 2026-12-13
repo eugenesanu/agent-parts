@@ -62,12 +62,15 @@
 }
 
 /* The request ---------------------------------------------------------------------
-   Opens at the top while the agent waits: what it wants to do, the thing itself, and three answers.
-   It makes its own room, then rises into it. Leaving, it fades first and the room closes after. */
+   Opens under the list while the agent waits: what it wants to do, the thing itself, and three answers. The card
+   grows at its foot and shrinks back there, so no switch ever moves under the pointer. It makes its own room, then
+   rises into it. Leaving, it fades first and the room closes after. */
 
 .tp-fold {
   display: grid;
   grid-template-rows: 0fr;
+  /* A little wider than the list, so the ring round a key at either end is not cut. */
+  margin: 0 -8px;
   transition: grid-template-rows var(--kit-change) var(--tp-drawer);
 }
 .tp-fold[data-open='true'] {
@@ -91,27 +94,32 @@
     transform var(--kit-arrive) var(--tp-out) var(--kit-room-wait);
 }
 .tp-ask {
-  margin-top: 16px;
-  padding: 14px 14px 12px;
-  border-radius: var(--kit-radius-panel);
-  background: rgba(255, 255, 255, 0.05);
+  margin: 8px 8px 0;
+  padding: 16px 0 10px;
+  border-top: 1px solid var(--kit-hair);
 }
 .tp-ask-head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 9px;
 }
-/* In the request the icon stands bare beside the words, with no tile behind it. */
+/* In the request the icon stands bare beside the first line of the words, with no tile behind it. */
 .tp-ask .tp-icon {
   width: auto;
-  height: auto;
+  height: var(--kit-line-row);
   background: none;
 }
 .tp-ask .tp-icon svg {
   width: 16px;
   height: 16px;
 }
-/* The thing itself, sunk into the request like a field. */
+/* What the person is about to allow is read whole: the words wrap, and a long web address breaks where it must. */
+.tp-ask .tp-name,
+.tp-ask-detail {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+/* The thing itself, sunk into the card like a field. */
 .tp-ask-detail {
   margin-top: 12px;
   padding: 10px 12px;
@@ -121,11 +129,21 @@
   font-size: var(--kit-type-detail);
   line-height: var(--kit-line-detail);
 }
+/* Deny at the left, the two keys at the right. Where they do not all fit, the keys keep the top row and Deny goes under. */
 .tp-ask-keys {
   display: flex;
+  flex-wrap: wrap-reverse;
   align-items: center;
   gap: 8px;
   margin-top: 12px;
+}
+.tp-ask-yes {
+  display: flex;
+  flex: 1 0 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  max-width: 100%;
 }
 /* A text button: no box until the pointer is on it. */
 .tp-deny {
@@ -363,6 +381,15 @@
   }
   .tp-switch button {
     padding: 0 7px;
+  }
+}
+/* The narrowest: the two keys share the whole row, and Deny stands centred under them. */
+@container (max-width: 250px) {
+  .tp-key {
+    flex: 1 0 auto;
+  }
+  .tp-deny {
+    margin: 0 auto;
   }
 }
 

@@ -1,5 +1,17 @@
 /* A file the agent made: what it is, what is in it, a preview that opens in place, and the keys to take it away. */
 
+/* How much of the sheets' names fades out at each edge. Registered, so the fade can ease in and out. */
+@property --fl-fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fl-fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
 .fl {
   --fl-surface: var(--kit-surface);
   --fl-text: var(--kit-text);
@@ -64,13 +76,12 @@
 .fl-words {
   min-width: 0;
 }
+/* A long name wraps and keeps its extension in view: it is how a person knows this is the file they asked for. */
 .fl-name {
-  overflow: hidden;
   outline: none;
   font-weight: 500;
   line-height: var(--kit-line-row);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .fl-detail {
   margin-top: 2px;
@@ -155,19 +166,49 @@
   gap: 8px;
 }
 
-/* The sheets: a raised thumb slides under the one shown, measured, since the names are not one width. */
+/* The sheets: a raised thumb slides under the one shown, measured, since the names are not one width. They keep one
+   row and scroll sideways, with a soft edge where there are more. */
 .fl-tabs {
   position: relative;
   display: flex;
   gap: 2px;
   min-width: 0;
+  /* Room for the thumb's shadow inside the scrolling row. */
+  margin-bottom: -4px;
+  padding-bottom: 4px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--fl-fade-start),
+    #000 calc(100% - var(--fl-fade-end)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--fl-fade-start),
+    #000 calc(100% - var(--fl-fade-end)),
+    transparent 100%
+  );
+  transition:
+    --fl-fade-start var(--kit-quick) ease,
+    --fl-fade-end var(--kit-quick) ease;
+}
+.fl-tabs[data-start='true'] {
+  --fl-fade-start: 28px;
+}
+.fl-tabs[data-end='true'] {
+  --fl-fade-end: 28px;
 }
 .fl-tabs::before {
   content: '';
   position: absolute;
   top: 0;
-  bottom: 0;
   left: 0;
+  height: 26px;
   width: var(--fl-w, 0);
   border-radius: var(--kit-radius-pill);
   background: linear-gradient(180deg, #2f2f2f, #292929);
@@ -186,6 +227,7 @@
 }
 .fl-tab {
   position: relative;
+  flex-shrink: 0;
   height: 26px;
   margin: 0;
   padding: 0 9px;
@@ -585,9 +627,7 @@
   .fl-row {
     grid-template-columns: var(--fl-cols-narrow, var(--fl-cols));
   }
-  .fl-cell[data-col='3'],
-  .fl-cell[data-col='4'],
-  .fl-cell[data-col='5'] {
+  .fl-cell:nth-child(n + 4) {
     display: none;
   }
 }

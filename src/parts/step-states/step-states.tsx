@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from 'react';
 
+import { holdOnce, usePress } from '@/parts/kit/ui';
+
 import './step-states.css';
 
 export type StepState = 'queued' | 'running' | 'waiting' | 'done' | 'failed' | 'skipped';
@@ -17,12 +19,20 @@ export interface Run {
   id: string;
   name: string;
   steps: RunStep[];
-  /** One line on where the run stands: "Paying 14 invoices", "Waits for your approval". */
+  /**
+   * One line on where the run stands: "Paying 14 invoices", "Waits for your approval". While the run waits it wraps
+   * and is never cut. Keep that one under 40 characters: on a phone a longer one needs more room than the run holds.
+   */
   line: string;
   /** Its failed step is being tried again: the corner counts the run as running, not as failed. */
   retrying?: boolean;
   /** A person stopped or declined it: the steps it never took stay not started, and the run counts as through. */
   stopped?: boolean;
+  /**
+   * Whether it may stop for a person. The room for its keys is held from the start, so no run below moves when it asks
+   * or is answered. Left out, every run holds it; give false to a run that never asks, and its row stays low.
+   */
+  asks?: boolean;
 }
 
 export interface StepStatesProps {
@@ -70,8 +80,6 @@ const WORDS = {
   } satisfies Record<StepState, string>,
 };
 
-/** A second press this soon after the last one, on any key of the card, is the same press: a double click, or Enter pressed twice. */
-const REPEAT = 400;
 /** How far a mark's label stays from the card's edge. */
 const EDGE = 16;
 
@@ -188,7 +196,8 @@ function placeTip(dot: HTMLElement) {
 
 /**
  * A list of runs, each run's steps as a row of small marks: not started, running, waits for you, failed, skipped, done.
- * The marks line up in one column, so the list reads at a glance. A run that waits for a person gets an Approve key, and Decline beside it when given.
+ * The marks line up in one column, so the list reads at a glance. A run that waits for a person gets an Approve key, and
+ * Decline beside it when given, in room its row holds from the start.
  */
 export function StepStates({
   title,
@@ -205,26 +214,18 @@ export function StepStates({
   const pill = useRef<HTMLSpanElement>(null);
   // What last held focus in the card, so focus can go to the pill when that folds away or goes.
   const held = useRef<HTMLElement | null>(null);
-  // When any key of the card was last pressed.
-  const pressedAt = useRef(-Infinity);
+  // One guard for every key of the card, so the second press of a double click never answers another run.
+  const press = usePress();
   // The sentence the pill says to a screen reader after a press.
   const [told, setTold] = useState('');
   // The mark of each run that the Tab key lands on, once a person has moved it with the arrows.
   const [picked, setPicked] = useState<Record<string, number>>({});
 
-  const answer = (run: Run, event: MouseEvent<HTMLButtonElement>, said: string, then?: (runId: string) => void) => {
-    if (event.detail > 1) return;
-    const at = performance.now();
-    if (at - pressedAt.current < REPEAT) return;
-    pressedAt.current = at;
-    setTold(said);
-    then?.(run.id);
-  };
-
-  // A held Enter or Space clicks on every repeat.
-  const holdOnce = (event: KeyboardEvent<HTMLButtonElement>) => {
-    if (event.repeat) event.preventDefault();
-  };
+  const answer = (run: Run, event: MouseEvent<HTMLButtonElement>, said: string, then?: (runId: string) => void) =>
+    press(event, () => {
+      setTold(said);
+      then?.(run.id);
+    });
 
   // Each run's chain is one Tab stop; the arrow keys walk its marks.
   const walk = (run: Run, from: number, event: KeyboardEvent<HTMLOListElement>) => {
@@ -261,6 +262,7 @@ export function StepStates({
       ref={root}
       className="sp"
       data-still={still}
+      onKeyDown={holdOnce}
       onFocus={(event) => {
         held.current = event.target;
       }}
@@ -292,73 +294,82 @@ export function StepStates({
       <ul className="sp-runs">
         {runs.map((run, index) => {
           const asks = waits(run);
+          const holds = asking && run.asks !== false;
           const stop = Math.min(picked[run.id] ?? current(run), run.steps.length - 1);
           return (
-            <li key={run.id} className="sp-run" data-asks={asks} style={{ '--sp-i': index } as CSSProperties}>
-              <span className="sp-name" title={run.name}>
-                {run.name}
-              </span>
-              <ol
-                className="sp-steps"
-                aria-label={`${words.steps}: ${run.name}`}
-                onKeyDown={(event) => walk(run, stop, event)}
-              >
-                {run.steps.map((step, at) => {
-                  const said = step.note ?? words.state[step.state];
-                  return (
-                    <li key={at} className="sp-step">
-                      {at > 0 && <span className="sp-link" data-lit={passed(run.steps[at - 1])} aria-hidden />}
-                      <span
-                        className="sp-dot"
-                        data-tip={words.tip(step.name, said)}
-                        tabIndex={at === stop ? 0 : -1}
-                        role="img"
-                        aria-label={`${step.name}: ${said}`}
-                        onPointerEnter={(event) => placeTip(event.currentTarget)}
-                        onFocus={(event) => {
-                          placeTip(event.currentTarget);
-                          if (at !== stop) setPicked((all) => ({ ...all, [run.id]: at }));
-                        }}
-                      >
-                        <Mark state={step.state} />
-                      </span>
-                    </li>
-                  );
-                })}
-              </ol>
-              <span className="sp-line" title={run.line}>
-                <Typed text={run.line} />
-              </span>
-              {asking && (
-                <div className="sp-fold" data-open={asks}>
-                  <div className="sp-fold-in" inert={!asks}>
-                    <div className="sp-keys">
-                      {onApprove && (
-                        <button
-                          type="button"
-                          className="sp-key"
-                          aria-label={words.keyLabel(words.approve, run.name)}
-                          onKeyDown={holdOnce}
-                          onClick={(event) => answer(run, event, words.approved(run.name), onApprove)}
+            <li
+              key={run.id}
+              className="sp-run"
+              data-asks={asks}
+              data-holds={holds}
+              style={{ '--sp-i': index } as CSSProperties}
+            >
+              <div className="sp-what">
+                <span className="sp-name" title={run.name}>
+                  {run.name}
+                </span>
+                <span className="sp-line" title={run.line}>
+                  <Typed text={run.line} />
+                </span>
+              </div>
+              <div className="sp-side">
+                <ol
+                  className="sp-steps"
+                  aria-label={`${words.steps}: ${run.name}`}
+                  onKeyDown={(event) => walk(run, stop, event)}
+                >
+                  {run.steps.map((step, at) => {
+                    const said = step.note ?? words.state[step.state];
+                    return (
+                      <li key={at} className="sp-step">
+                        {at > 0 && <span className="sp-link" data-lit={passed(run.steps[at - 1])} aria-hidden />}
+                        <span
+                          className="sp-dot"
+                          data-tip={words.tip(step.name, said)}
+                          tabIndex={at === stop ? 0 : -1}
+                          role="img"
+                          aria-label={`${step.name}: ${said}`}
+                          onPointerEnter={(event) => placeTip(event.currentTarget)}
+                          onFocus={(event) => {
+                            placeTip(event.currentTarget);
+                            if (at !== stop) setPicked((all) => ({ ...all, [run.id]: at }));
+                          }}
                         >
-                          {words.approve}
-                        </button>
-                      )}
-                      {onDecline && (
-                        <button
-                          type="button"
-                          className="sp-key"
-                          aria-label={words.keyLabel(words.decline, run.name)}
-                          onKeyDown={holdOnce}
-                          onClick={(event) => answer(run, event, words.declined(run.name), onDecline)}
-                        >
-                          {words.decline}
-                        </button>
-                      )}
+                          <Mark state={step.state} />
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ol>
+                {asking && (
+                  <div className="sp-fold" data-open={asks}>
+                    <div className="sp-fold-in" inert={!asks}>
+                      <div className="sp-keys">
+                        {onApprove && (
+                          <button
+                            type="button"
+                            className="sp-key"
+                            aria-label={words.keyLabel(words.approve, run.name)}
+                            onClick={(event) => answer(run, event, words.approved(run.name), onApprove)}
+                          >
+                            {words.approve}
+                          </button>
+                        )}
+                        {onDecline && (
+                          <button
+                            type="button"
+                            className="sp-key"
+                            aria-label={words.keyLabel(words.decline, run.name)}
+                            onClick={(event) => answer(run, event, words.declined(run.name), onDecline)}
+                          >
+                            {words.decline}
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </div>
-                </div>
-              )}
+                )}
+              </div>
             </li>
           );
         })}

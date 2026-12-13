@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent
 import { ArrowUp, CornerDownLeft, Plus, X } from 'lucide-react';
 
 import { DocIcon } from '@/parts/kit/icons';
+import { composing } from '@/parts/kit/ui';
 import './prompt-box.css';
 
 /** Reduced motion: whatever this part moves from code jumps to its end, as in a still picture. */
@@ -155,10 +156,10 @@ export function PromptBox({
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    // Enter sends, Shift and Enter makes a new line. Enter that confirms a typed character (Japanese, Chinese) does neither.
-    if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return;
+    // Enter sends, Shift and Enter makes a new line. Enter that picks a word (Japanese, Chinese) does neither.
+    if (event.key !== 'Enter' || event.shiftKey || composing(event)) return;
     event.preventDefault();
-    send();
+    if (!event.repeat) send();
   };
 
   // A removed file closes up first and leaves the list after.

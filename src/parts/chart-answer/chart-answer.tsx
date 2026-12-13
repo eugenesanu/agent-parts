@@ -77,6 +77,9 @@ function scaleFor(highest: number) {
   return { top, lines: Array.from({ length: Math.round(top / step) }, (_, index) => (index + 1) * step) };
 }
 
+/** The bars grow one after the other. A long chart runs through them in the time of this many, or it would draw for seconds. */
+const STAGGERED = 24;
+
 export function ChartAnswer({
   title,
   range,
@@ -116,6 +119,7 @@ export function ChartAnswer({
 
   const { top, lines } = scaleFor(Math.max(...points.map((point) => point.value)));
   const rows = Math.ceil(points.length / 2);
+  const beat = Math.min(1, STAGGERED / points.length);
   const noteAt = note ? points.findIndex((point) => point.id === note.before) : -1;
 
   const pick = (id: string | null) => {
@@ -220,7 +224,7 @@ export function ChartAnswer({
                   data-lit={!focus || focus.includes(point.id)}
                   data-active={picked?.id === point.id}
                   data-partial={Boolean(point.partial)}
-                  style={{ '--ca-i': index, '--ca-tall': point.value / top } as CSSProperties}
+                  style={{ '--ca-i': index * beat, '--ca-tall': point.value / top } as CSSProperties}
                   onPointerEnter={(event) => {
                     if (event.pointerType === 'mouse') pick(point.id);
                   }}

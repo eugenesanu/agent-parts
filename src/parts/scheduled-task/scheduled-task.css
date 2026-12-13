@@ -236,11 +236,13 @@
   width: 88px;
   color: var(--sk-soft);
 }
+/* Where it goes and what it reads is what the person agrees to: a long address breaks where it must, never cut. */
 .sk-value {
   min-width: 0;
   margin: 0;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 
 /* Once scheduled, a small key right after the news line's words opens the facts under it. The chevron turns over while they

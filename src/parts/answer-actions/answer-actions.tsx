@@ -75,7 +75,7 @@ const TIP_GRACE = 90;
 /** Once the pointer has left the row, names show at once again for this long, in ms. After that the wait is back. */
 const TIP_COOL = 300;
 
-type Said = 'up' | 'down' | null;
+type Thumb = 'up' | 'down';
 type TipId = 'copy' | 'retry' | 'up' | 'down' | 'earlier' | 'later';
 
 /** Copies with the Clipboard API, and the old way where that is not allowed. Says whether it worked. */
@@ -150,15 +150,6 @@ function IconSwap({ swapKey, children }: { swapKey: unknown; children: ReactNode
   );
 }
 
-/** The word a thumb says right after it was pressed. It makes its own room, and the buttons after it glide over. */
-function Say({ on, children }: { on: boolean; children: string }) {
-  return (
-    <span className="aa-say" data-on={on} aria-hidden={!on}>
-      <span className="aa-say-in">{children}</span>
-    </span>
-  );
-}
-
 export function AnswerActions({
   text,
   onCopy,
@@ -177,7 +168,8 @@ export function AnswerActions({
 }: AnswerActionsProps) {
   const words = { ...WORDS, ...ownWords };
   const [ownVote, setOwnVote] = useState<Vote>(defaultVote);
-  const [said, setSaid] = useState<Said>(null);
+  // The thumb that has just been pressed, and where its middle is in the row: its thanks stands there.
+  const [said, setSaid] = useState<{ id: Thumb; x: number } | null>(null);
   const [copied, setCopied] = useState(false);
   const [asking, setAsking] = useState(defaultAsking);
   const [writing, setWriting] = useState(false);
@@ -186,6 +178,7 @@ export function AnswerActions({
   const copyTimer = useRef<number | undefined>(undefined);
   const panelId = useId();
   const panel = useRef<HTMLDivElement>(null);
+  const upButton = useRef<HTMLButtonElement>(null);
   const downButton = useRef<HTMLButtonElement>(null);
   // Set when the question closes from inside it: the thumbs down takes the focus back once it has folded.
   const backToDown = useRef(false);
@@ -259,11 +252,16 @@ export function AnswerActions({
     onBlur: unpoint,
   });
 
-  /** One thumb at a time says what it did, for a moment. */
-  const say = (which: Said) => {
+  /** One thumb at a time says what it did, for a moment. Then its name stays away until it is pointed at anew. */
+  const say = (id: Thumb) => {
     window.clearTimeout(timer.current);
-    setSaid(which);
-    timer.current = window.setTimeout(() => setSaid(null), SAY_MS);
+    const thumb = (id === 'up' ? upButton : downButton).current;
+    if (!thumb) return;
+    setSaid({ id, x: thumb.offsetLeft + thumb.offsetWidth / 2 });
+    timer.current = window.setTimeout(() => {
+      setSaid(null);
+      setPointed((on) => (on?.id === id ? null : on));
+    }, SAY_MS);
   };
 
   /** The icon turns into a check for a moment. Nothing changes when the copy fails. */
@@ -282,7 +280,7 @@ export function AnswerActions({
     }
   };
 
-  const choose = (next: 'up' | 'down') => {
+  const choose = (next: Thumb) => {
     const result = now === next ? null : next;
     if (vote === undefined) setOwnVote(result);
     onVote?.(result);
@@ -291,7 +289,10 @@ export function AnswerActions({
     setWriting(false);
     setNote('');
     if (result === 'up') say('up');
-    else setSaid(null);
+    else {
+      window.clearTimeout(timer.current);
+      setSaid(null);
+    }
   };
 
   const give = (reason: string) => {
@@ -309,16 +310,20 @@ export function AnswerActions({
 
   const step = (by: number) => onVersion?.(((version - 1 + by + versions) % versions) + 1);
 
-  // A button that is saying something, or has its question open, needs no name over it.
+  // A thumb with its question open needs no name over it.
   const names: Record<TipId, string | undefined> = {
     copy: copied ? words.copied : words.copy,
     retry: words.retry,
-    up: said === 'up' ? undefined : words.up,
-    down: said === 'down' || asking ? undefined : words.down,
+    up: words.up,
+    down: asking ? undefined : words.down,
     earlier: words.earlier,
     later: words.later,
   };
-  const tip = warm && pointed ? names[pointed.id] : undefined;
+  const name = warm && pointed ? names[pointed.id] : undefined;
+  // One label serves the row: the thanks of the thumb just pressed, until the pointer asks for another name.
+  const thanks = said && (!name || pointed?.id === said.id) ? said : null;
+  const tip = thanks ? (thanks.id === 'up' ? words.thanks : words.noted) : name;
+  const tipX = (thanks ?? pointed)?.x ?? 0;
 
   return (
     <div className="aa" data-still={still}>
@@ -354,9 +359,9 @@ export function AnswerActions({
 
         <button
           type="button"
+          ref={upButton}
           className="aa-btn"
           {...tipOn('up')}
-          data-said={said === 'up'}
           aria-label={words.up}
           aria-pressed={now === 'up'}
           onClick={() => choose('up')}
@@ -364,7 +369,6 @@ export function AnswerActions({
           <span className="aa-icon">
             <ThumbsUp />
           </span>
-          <Say on={said === 'up'}>{words.thanks}</Say>
         </button>
 
         <button
@@ -372,7 +376,6 @@ export function AnswerActions({
           ref={downButton}
           className="aa-btn"
           {...tipOn('down')}
-          data-said={said === 'down'}
           aria-label={words.down}
           aria-pressed={now === 'down'}
           aria-expanded={asking}
@@ -382,7 +385,6 @@ export function AnswerActions({
           <span className="aa-icon">
             <ThumbsDown />
           </span>
-          <Say on={said === 'down'}>{words.noted}</Say>
         </button>
 
         {versions > 1 && (
@@ -413,9 +415,12 @@ export function AnswerActions({
           </span>
         )}
 
-        {/* One label for the whole row. It rises in over the first button, then glides to whichever comes next. */}
-        {tip && pointed && (
-          <span className="aa-tip" style={{ translate: `${pointed.x}px 0` }} aria-hidden>
+        {/*
+          One label for the whole row. It rises in over the first button, then glides to whichever comes next. A thumb
+          says its thanks in it too, so the word takes no room and no button moves.
+        */}
+        {tip && (
+          <span className="aa-tip" data-said={thanks !== null} style={{ translate: `${tipX}px 0` }} aria-hidden>
             {tip}
           </span>
         )}

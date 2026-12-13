@@ -2,6 +2,8 @@
 
 import { useLayoutEffect, useRef, type CSSProperties } from 'react';
 
+import { holdOnce, usePress } from '@/parts/kit/ui';
+
 import './spend-limit.css';
 
 export type SpendState = 'running' | 'asking' | 'stopped' | 'done';
@@ -26,9 +28,13 @@ export interface SpendLimitProps {
   doing?: string;
   /** What came of it once done, for example "42 suppliers compared". */
   outcome?: string;
-  /** Called with the picked limit. The limit in force means: this one step, and the limit stays. */
-  onAllow?: (limit: number) => void;
-  onStop?: () => void;
+  /**
+   * Called with the picked limit. The limit in force means: this one step, and the limit stays. Called once: more
+   * presses, on either key, are ignored until `state` changes or the promise it returns settles. Return the request's
+   * promise, so a failed one can be pressed again. So does onStop.
+   */
+  onAllow?: (limit: number) => void | Promise<unknown>;
+  onStop?: () => void | Promise<unknown>;
   /** Draws one moment with no motion, for a picture or a docs page. */
   still?: boolean;
   words?: Partial<typeof WORDS>;
@@ -106,8 +112,11 @@ export function SpendLimit({
     if (!asking && keys.current?.contains(document.activeElement)) pill.current?.focus({ preventScroll: true });
   }, [asking]);
 
+  // Money goes out on one press. Another step or another limit in force makes the keys new ones.
+  const press = usePress([state, next, limit].join('\n'));
+
   return (
-    <div className="sl" data-state={state} data-still={still}>
+    <div className="sl" data-state={state} data-still={still} onKeyDown={holdOnce}>
       <div className="sl-head">
         <div>
           <div className="sl-title">{title}</div>
@@ -177,10 +186,15 @@ export function SpendLimit({
             </div>
           )}
           <div className="sl-actions">
-            <button type="button" className="sl-key" onClick={onStop}>
+            <button type="button" className="sl-key" onClick={(event) => press(event, () => onStop?.())}>
               {words.stop}
             </button>
-            <button type="button" className="sl-key" data-main="true" onClick={() => onAllow?.(picked)}>
+            <button
+              type="button"
+              className="sl-key"
+              data-main="true"
+              onClick={(event) => press(event, () => onAllow?.(picked))}
+            >
               <span key={picked} className="sl-swap">
                 {picked === limit ? words.once : words.raise(words.money(picked))}
               </span>

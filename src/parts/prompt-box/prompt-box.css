@@ -69,6 +69,13 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+/* The copy takes the field's size, so it still gives the height. */
+@media (pointer: coarse) {
+  .pb-mirror,
+  .pb-input {
+    font-size: var(--kit-type-touch);
+  }
+}
 .pb-mirror {
   visibility: hidden;
   pointer-events: none;

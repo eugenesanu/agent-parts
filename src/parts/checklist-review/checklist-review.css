@@ -55,6 +55,16 @@
   color: var(--cr-soft);
   line-height: var(--kit-line-row);
 }
+.cr-sub[data-live='true'] {
+  display: grid;
+}
+.cr-sub[data-live='true'] > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.cr-sub-room {
+  visibility: hidden;
+}
 /* The corner says how many rules are flagged. */
 .cr-pill {
   flex-shrink: 0;
@@ -94,6 +104,12 @@
 }
 .cr-swap-now {
   display: inline-block;
+}
+/* A line of its own has nothing beside it to make room for, so long words wrap instead of running off the card. */
+.cr-swap[data-wraps='true'] {
+  display: block;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .cr-swap-now[data-fresh='true'] {
   animation: cr-in var(--kit-change) var(--cr-out) 60ms backwards;
@@ -268,11 +284,15 @@
 }
 .cr-item {
   border-radius: var(--kit-radius-key);
-  transition: background-color var(--kit-hover) ease;
+  transition:
+    background-color var(--kit-hover) ease,
+    margin-bottom var(--kit-change) var(--cr-drawer);
   animation: cr-in var(--kit-arrive) var(--cr-out) backwards;
   animation-delay: calc(var(--cr-i) * var(--kit-stagger) + 100ms);
 }
+/* The gap sets two open rows apart. It stands under the open one, so opening a row never moves that row itself. */
 .cr-item[data-open='true'] {
+  margin-bottom: 4px;
   background-color: rgba(255, 255, 255, 0.045);
 }
 /* The row the light is on: set once the pointer slows down on it, so rows it only crosses do not blink. */
@@ -713,6 +733,14 @@ button.cr-source {
 }
 .cr-note textarea::placeholder {
   color: var(--cr-faint);
+}
+/* Under a finger the note is 16px, or an iPhone zooms the page when it is tapped. Two lines of it stand from the start. */
+@media (pointer: coarse) {
+  .cr-note textarea {
+    min-height: 44px;
+    font-size: var(--kit-type-touch);
+    line-height: var(--kit-line-read);
+  }
 }
 
 /* The key --------------------------------------------------------------------

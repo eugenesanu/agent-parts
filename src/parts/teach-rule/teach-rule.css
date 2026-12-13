@@ -148,6 +148,45 @@
   font-size: var(--kit-type-note);
   line-height: var(--kit-line-detail);
 }
+/* One line in the field's own height, and as many more as the rule takes. */
+.ru-field {
+  display: grid;
+  align-items: stretch;
+  height: auto;
+  min-height: 36px;
+}
+.ru-field > textarea,
+.ru-copy {
+  grid-area: 1 / 1;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 11px;
+  border: 0;
+  font: inherit;
+  font-size: var(--kit-type-control);
+  line-height: var(--kit-line-row);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ru-copy {
+  visibility: hidden;
+}
+.ru-field > textarea {
+  overflow: hidden;
+  border-radius: inherit;
+  outline: none;
+  background: transparent;
+  color: var(--kit-text);
+  resize: none;
+}
+@media (pointer: coarse) {
+  .ru-field > textarea,
+  .ru-copy {
+    font-size: var(--kit-type-touch);
+  }
+}
 .ru-reach {
   color: var(--kit-faint);
   font-variant-numeric: tabular-nums;

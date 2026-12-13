@@ -3,6 +3,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Mic, MicOff, Phone } from 'lucide-react';
 
+import { holdOnce, usePress } from '@/parts/kit/ui';
+
 import './voice-session.css';
 
 export type VoicePhase = 'listening' | 'thinking' | 'speaking' | 'interrupted' | 'ended';
@@ -44,9 +46,13 @@ export interface VoiceSessionProps {
   /** How loud the agent's voice is right now, from 0 to 1, read once a frame. Without it its voice is flat bars. */
   agentLevel?: () => number;
   onMute?: (muted: boolean) => void;
-  onEnd?: () => void;
-  /** Give it to offer a new call once this one has ended. Without it the keys fade and their row folds away. */
-  onRestart?: () => void;
+  /** Return a promise and the key waits until it settles, so a slow hang-up is never asked for twice. */
+  onEnd?: () => void | Promise<unknown>;
+  /**
+   * Give it to offer a new call once this one has ended. Without it the keys fade and their row folds away. Return a
+   * promise and the key waits until it settles.
+   */
+  onRestart?: () => void | Promise<unknown>;
   /** Draws one moment with no motion, for a picture or a docs page. */
   still?: boolean;
   /** The bars a still picture draws, oldest first, each from 0 to 1. Without them its voice is flat bars. */
@@ -335,6 +341,9 @@ export function VoiceSession({
   // Said aloud only what the call does not already make heard: the agent's own voice tells that it speaks.
   const aloud = ended ? words.ended : muted ? words.muted : phase === 'interrupted' ? words.interrupted : '';
 
+  // End turns into Call again under the pointer: the tail of the press that hung up must not call back.
+  const press = usePress(ended);
+
   const keys = useRef<HTMLDivElement>(null);
   const endKey = useRef<HTMLButtonElement>(null);
   const word = useRef<HTMLSpanElement>(null);
@@ -414,7 +423,7 @@ export function VoiceSession({
 
       {/* Both keys stay where they are for the whole call. Once it ends, End takes the row as the way to call again. */}
       <div className="vs-foot" data-gone={ended && !again} inert={ended && !again}>
-        <div ref={keys} className="vs-keys" data-ended={ended} data-again={again}>
+        <div ref={keys} className="vs-keys" data-ended={ended} data-again={again} onKeyDown={holdOnce}>
           <div className="vs-slot" inert={ended}>
             <button type="button" className="vs-key" data-muted={muted} onClick={() => onMute?.(!muted)}>
               <span key={String(muted)} className="vs-icon">
@@ -428,11 +437,7 @@ export function VoiceSession({
               ref={endKey}
               type="button"
               className="vs-key"
-              onClick={(event) => {
-                // End turns into Call again under the pointer: the second click of a double-click must not call back.
-                if (event.detail > 1) return;
-                (ended ? onRestart : onEnd)?.();
-              }}
+              onClick={(event) => press(event, () => (ended ? onRestart : onEnd)?.())}
             >
               <span key={String(ended)} className="vs-icon">
                 {ended ? <Phone /> : <i className="vs-square" />}

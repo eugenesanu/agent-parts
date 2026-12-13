@@ -112,6 +112,12 @@
 .tt-input::placeholder {
   color: var(--tt-faint);
 }
+@media (pointer: coarse) {
+  .tt-mirror,
+  .tt-input {
+    font-size: var(--kit-type-touch);
+  }
+}
 /* A word picked to fix: white on the kit's picked grey, 7.2 to 1. */
 .tt-input::selection {
   background: #575757;

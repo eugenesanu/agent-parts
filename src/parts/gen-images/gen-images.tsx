@@ -12,6 +12,8 @@ import {
   type ReactNode,
 } from 'react';
 
+import { holdOnce, usePress } from '@/parts/kit/ui';
+
 import './gen-images.css';
 
 export interface GenImage {
@@ -71,16 +73,17 @@ export interface GenImagesProps {
   reveal?: string | null;
   /** How an image shows it is being made, and how it arrives. Halftone dots unless you pick another. */
   making?: GenMaking;
-  onUse?: (id: string) => void;
-  onVary?: (id: string) => void;
+  /** Return the request, here, from onVary, onDownload or onUseThis, and the key takes no second press until it has settled. */
+  onUse?: (id: string) => void | Promise<unknown>;
+  onVary?: (id: string) => void | Promise<unknown>;
   onCompare?: () => void;
   onCancel?: () => void;
   onMark?: (ids: string[]) => void;
   onAll?: () => void;
   onStrength?: (strength: GenStrength) => void;
   onChoose?: (id: string) => void;
-  onDownload?: (id: string) => void;
-  onUseThis?: (id: string) => void;
+  onDownload?: (id: string) => void | Promise<unknown>;
+  onUseThis?: (id: string) => void | Promise<unknown>;
   /** Draws one moment with no motion, for a picture or a docs page. */
   still?: boolean;
   words?: Partial<typeof WORDS>;
@@ -316,6 +319,12 @@ export function GenImages({
     if (target === 'head' || stranded) head.current?.focus({ preventScroll: true });
   }, [view, expanded, keysOpen]);
 
+  // One guard for what changes the view or makes images: each view puts other keys where the last ones were. The closer
+  // look has its own, and so has Download: they work while the app is still busy with the rest.
+  const press = usePress(view);
+  const zoom = usePress(view);
+  const take = usePress(`${view}|${bigId}`);
+
   const open = (id: string) => {
     move.current = 'shrink';
     setLeaving(null);
@@ -329,11 +338,11 @@ export function GenImages({
   };
   const use = (id: string) => {
     move.current = 'head';
-    onUse?.(id);
+    return onUse?.(id);
   };
   const vary = (id: string) => {
     move.current = 'head';
-    onVary?.(id);
+    return onVary?.(id);
   };
   const mark = (id: string) => {
     onMark?.(marked.includes(id) ? marked.filter((item) => item !== id) : [...marked, id].slice(-2));
@@ -369,7 +378,8 @@ export function GenImages({
     setAt(to[event.key]!, true);
   };
 
-  const escape = (event: KeyboardEvent<HTMLDivElement>) => {
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    holdOnce(event);
     if (event.key !== 'Escape') return;
     if (closer) {
       event.preventDefault();
@@ -405,7 +415,7 @@ export function GenImages({
   const bigTag = chosenAt >= 0 && source ? words.from(source.label) : (source?.label ?? '');
 
   return (
-    <div ref={root} className="gi" data-view={view} data-making={making} data-still={still} onKeyDown={escape}>
+    <div ref={root} className="gi" data-view={view} data-making={making} data-still={still} onKeyDown={onKeyDown}>
       <div className="gi-head">
         <div ref={head} className="gi-heading" tabIndex={-1}>
           <div className="gi-title">{title}</div>
@@ -421,11 +431,8 @@ export function GenImages({
               type="button"
               className="gi-key"
               data-size="small"
-              onClick={(event) => {
-                // The key turns into the next thing it can do: the second click of a double click would press that.
-                if (event.detail > 1) return;
-                corner.press();
-              }}
+              // The key turns into the next thing it can do: the second click of a double click would press that.
+              onClick={(event) => press(event, corner.press)}
             >
               <span key={corner.id} className="gi-swap gi-corner-words">
                 {corner.back && <ChevronLeft aria-hidden />}
@@ -488,7 +495,7 @@ export function GenImages({
                   </button>
                 ) : (
                   <>
-                    <div className="gi-face" data-look="closer" onClick={() => open(item.id)}>
+                    <div className="gi-face" data-look="closer" onClick={(event) => zoom(event, () => open(item.id))}>
                       <Picture image={item.image} alt={item.alt} />
                     </div>
                     <span className="gi-tag">{item.label}</span>
@@ -498,7 +505,7 @@ export function GenImages({
                         className="gi-act"
                         data-act="use"
                         aria-label={words.useLabel(item.label)}
-                        onClick={() => use(item.id)}
+                        onClick={(event) => press(event, () => use(item.id))}
                       >
                         {words.use}
                       </button>
@@ -507,7 +514,7 @@ export function GenImages({
                         className="gi-act"
                         data-act="vary"
                         aria-label={words.varyLabel(item.label)}
-                        onClick={() => vary(item.id)}
+                        onClick={(event) => press(event, () => vary(item.id))}
                       >
                         {words.vary}
                       </button>
@@ -517,7 +524,7 @@ export function GenImages({
                       className="gi-act gi-closer"
                       data-tip={words.closer}
                       aria-label={words.closerLabel(item.label)}
-                      onClick={() => open(item.id)}
+                      onClick={(event) => zoom(event, () => open(item.id))}
                     >
                       <Maximize2 aria-hidden />
                     </button>
@@ -538,7 +545,7 @@ export function GenImages({
               if (!closer && event.target === event.currentTarget) setLeaving(null);
             }}
           >
-            <div className="gi-face" data-look="smaller" onClick={shrink}>
+            <div className="gi-face" data-look="smaller" onClick={(event) => zoom(event, shrink)}>
               <Picture image={look.image} alt={look.alt} />
             </div>
             <span className="gi-tag">{look.label}</span>
@@ -548,7 +555,7 @@ export function GenImages({
                 className="gi-act"
                 data-act="use"
                 aria-label={words.useLabel(look.label)}
-                onClick={() => use(look.id)}
+                onClick={(event) => press(event, () => use(look.id))}
               >
                 {words.use}
               </button>
@@ -557,7 +564,7 @@ export function GenImages({
                 className="gi-act"
                 data-act="vary"
                 aria-label={words.varyLabel(look.label)}
-                onClick={() => vary(look.id)}
+                onClick={(event) => press(event, () => vary(look.id))}
               >
                 {words.vary}
               </button>
@@ -569,7 +576,7 @@ export function GenImages({
               data-on="true"
               data-tip={words.smaller}
               aria-label={words.smaller}
-              onClick={shrink}
+              onClick={(event) => zoom(event, shrink)}
             >
               <Minimize2 aria-hidden />
             </button>
@@ -672,7 +679,8 @@ export function GenImages({
                       key={value}
                       type="button"
                       aria-pressed={strength === value}
-                      onClick={() => strength !== value && onStrength?.(value)}
+                      // It comes in under the pointer that pressed Use, and each change makes the images again.
+                      onClick={(event) => strength !== value && press(event, () => onStrength?.(value))}
                     >
                       {words[value]}
                     </button>
@@ -719,10 +727,10 @@ export function GenImages({
           <div className="gi-actions">
             {keysFor === 'compare' && left && right ? (
               <>
-                <button type="button" className="gi-key" onClick={() => use(left.id)}>
+                <button type="button" className="gi-key" onClick={(event) => press(event, () => use(left.id))}>
                   {words.useOne(left.label)}
                 </button>
-                <button type="button" className="gi-key" onClick={() => use(right.id)}>
+                <button type="button" className="gi-key" onClick={(event) => press(event, () => use(right.id))}>
                   {words.useOne(right.label)}
                 </button>
               </>
@@ -731,10 +739,12 @@ export function GenImages({
                 <button
                   type="button"
                   className="gi-key"
-                  onClick={() => {
+                  onClick={(event) => {
                     if (!bigId) return;
-                    setDownloaded(true);
-                    onDownload?.(bigId);
+                    take(event, () => {
+                      setDownloaded(true);
+                      return onDownload?.(bigId);
+                    });
                   }}
                 >
                   <span key={downloaded ? 'done' : 'ready'} className="gi-key-icon">
@@ -752,10 +762,12 @@ export function GenImages({
                   type="button"
                   className="gi-key"
                   data-main="true"
-                  onClick={() => {
+                  onClick={(event) => {
                     if (!bigId) return;
-                    move.current = 'head';
-                    onUseThis?.(bigId);
+                    press(event, () => {
+                      move.current = 'head';
+                      return onUseThis?.(bigId);
+                    });
                   }}
                 >
                   {words.useThis}

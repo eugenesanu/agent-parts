@@ -2,6 +2,8 @@
 
 import { useLayoutEffect, useRef, type CSSProperties } from 'react';
 
+import { holdOnce, usePress } from '@/parts/kit/ui';
+
 import './sample-first.css';
 
 export type SampleState = 'sampling' | 'review' | 'running' | 'done' | 'stopped';
@@ -30,11 +32,14 @@ export interface SampleFirstProps {
   state: SampleState;
   /** The step in hand, for example "Sending the first 5" or "Sending the other 1,195". */
   doing?: string;
-  /** Carries on with everything that is left. */
-  onRun?: () => void;
+  /**
+   * Carries on with everything that is left. Return the request, here or from the two below, and the keys take no
+   * second press until it has settled.
+   */
+  onRun?: () => void | Promise<unknown>;
   /** Asked for when something in the sample was wrong: fix it and take a new sample. */
-  onAgain?: () => void;
-  onStop?: () => void;
+  onAgain?: () => void | Promise<unknown>;
+  onStop?: () => void | Promise<unknown>;
   /** Draws one moment with no motion, for a picture or a docs page. */
   still?: boolean;
   words?: Partial<typeof WORDS>;
@@ -90,6 +95,9 @@ export function SampleFirst({
   const flagged = items.filter((item) => wrong.includes(item.id)).length;
   const over = state === 'done' || state === 'stopped';
   const listed = state === 'sampling' || review;
+  // Stop here and the main key answer the same question, so they share one guard. Marking a row changes what the main
+  // key does.
+  const press = usePress(`${state}|${flagged > 0}`);
   const keys = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const pill = useRef<HTMLSpanElement>(null);
@@ -114,7 +122,7 @@ export function SampleFirst({
           : words.stoppedLine(words.number(total - count), words.verb);
 
   return (
-    <div className="sb" data-state={state} data-still={still}>
+    <div className="sb" data-state={state} data-still={still} onKeyDown={holdOnce}>
       <div className="sb-head">
         <div>
           <div className="sb-title">{title}</div>
@@ -207,11 +215,16 @@ export function SampleFirst({
       <div className="sb-fold" data-open={review} inert={!review}>
         <div ref={keys} className="sb-fold-in">
           <div className="sb-actions">
-            <button type="button" className="sb-key" onClick={onStop}>
+            <button type="button" className="sb-key" onClick={(event) => press(event, () => onStop?.())}>
               {words.stop}
             </button>
             {/* With something marked wrong, the rest must not run: the main key takes a new sample instead. */}
-            <button type="button" className="sb-key" data-main="true" onClick={flagged > 0 ? onAgain : onRun}>
+            <button
+              type="button"
+              className="sb-key"
+              data-main="true"
+              onClick={(event) => press(event, () => (flagged > 0 ? onAgain?.() : onRun?.()))}
+            >
               <span key={flagged > 0 ? 'again' : 'run'} className="sb-swap">
                 {flagged > 0 ? words.again(sample) : words.run(words.number(rest))}
               </span>

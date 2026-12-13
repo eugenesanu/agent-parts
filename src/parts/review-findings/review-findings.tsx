@@ -3,6 +3,8 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ChevronDown } from 'lucide-react';
 
+import { holdOnce, usePress } from '@/parts/kit/ui';
+
 import './review-findings.css';
 
 export type Phase = 'choosing' | 'fixing' | 'stopping' | 'stopped' | 'done';
@@ -47,9 +49,13 @@ export interface ReviewFindingsProps {
   onSelectedChange?: (ids: string[]) => void;
   /** The id of the finding whose detail starts open. */
   defaultOpen?: string;
-  /** Called with the ids to fix: the picked ones at first, the ones still waiting after a stop. */
-  onApply?: (ids: string[]) => void;
-  onStop?: () => void;
+  /**
+   * Called with the ids to fix: the picked ones at first, the ones still waiting after a stop. It may return a promise:
+   * the key waits until it settles, or until the phase changes.
+   */
+  onApply?: (ids: string[]) => void | Promise<unknown>;
+  /** It may return a promise, as onApply does. */
+  onStop?: () => void | Promise<unknown>;
   /** Give it to show the second button, which opens the findings or the changes in your own diff view. */
   onReview?: () => void;
   words?: Partial<typeof WORDS>;
@@ -281,15 +287,17 @@ export function ReviewFindings({
     )?.focus({ preventScroll: true });
   }, [phase]);
 
-  const press = () => {
+  // Fix turns into Stop under the pointer, so a press that trails the first never stops what it has just begun.
+  const press = usePress(phase);
+  const act = () => {
     if (choosing) {
       if (picked.length > 0)
-        onApply?.(listed.filter((finding) => picked.includes(finding.id)).map((finding) => finding.id));
-      else setNudge((count) => count + 1);
+        return onApply?.(listed.filter((finding) => picked.includes(finding.id)).map((finding) => finding.id));
+      setNudge((count) => count + 1);
     } else if (phase === 'fixing') {
-      onStop?.();
+      return onStop?.();
     } else if (phase === 'stopped') {
-      onApply?.(waiting.map((finding) => finding.id));
+      return onApply?.(waiting.map((finding) => finding.id));
     }
   };
 
@@ -298,6 +306,7 @@ export function ReviewFindings({
       ref={root}
       className="rf"
       data-phase={phase}
+      onKeyDown={holdOnce}
       data-still={still}
       style={{ '--rf-n': listed.length } as CSSProperties}
     >
@@ -443,7 +452,7 @@ export function ReviewFindings({
           data-gone={phase === 'done'}
           aria-disabled={phase === 'stopping'}
           inert={phase === 'done'}
-          onClick={press}
+          onClick={(event) => press(event, act)}
         >
           <i className="rf-key-icon" data-on={working} />
           <Swap value={shown.kind} text={shown.text}>

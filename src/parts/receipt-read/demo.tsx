@@ -253,7 +253,7 @@ const Receipt = memo(function Receipt() {
 
       <Line x={W / 2} y={44} size={18} at="middle" bold text="CAFÉ LUMEN" />
       <Line x={W / 2} y={64} size={10.5} at="middle" text="12 Harbour Row, Dublin 2" />
-      <Line x={W / 2} y={79} size={10.5} at="middle" text="VAT IE 6388047V" />
+      <Line x={W / 2} y={79} size={10.5} at="middle" text="VAT IE 0000000X" />
       <Rule y={94} />
       <Line x={LEFT} y={114} text="Date 28/11/2026">
         Date <tspan className="rr-r-faded">28</tspan>

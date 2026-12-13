@@ -12,7 +12,7 @@ import {
 } from 'react';
 import { ChevronDown } from 'lucide-react';
 
-import { Finished } from '@/parts/kit/ui';
+import { Finished, holdOnce, usePress } from '@/parts/kit/ui';
 
 import './checklist-review.css';
 
@@ -47,7 +47,10 @@ export interface ChecklistReviewProps {
   verdicts?: Record<string, ChecklistVerdict>;
   defaultVerdicts?: Record<string, ChecklistVerdict>;
   onVerdictsChange?: (verdicts: Record<string, ChecklistVerdict>) => void;
-  /** The id of the open rule. Leave out to let the part keep it. */
+  /**
+   * The id of the open rule. Leave out to let the part keep it. Several rules can be open: this is the one opened last,
+   * and null closes them all.
+   */
   open?: string | null;
   /** The id of the rule that starts open. Left out, none is. */
   defaultOpen?: string | null;
@@ -56,8 +59,11 @@ export interface ChecklistReviewProps {
   onLight?: (id: string | null) => void;
   /** True once the review has been sent. */
   sent?: boolean;
-  /** Called with the verdict of every rule and the notes that go with a fail or a question. */
-  onSend?: (verdicts: Record<string, ChecklistVerdict>, notes: Record<string, string>) => void;
+  /**
+   * Called with the verdict of every rule and the notes that go with a fail or a question. It may return a promise: the
+   * button waits until it settles.
+   */
+  onSend?: (verdicts: Record<string, ChecklistVerdict>, notes: Record<string, string>) => void | Promise<unknown>;
   /** Give it to make the place in the document a link: it gets the id of the check. */
   onSource?: (id: string) => void;
   words?: Partial<typeof WORDS>;
@@ -123,16 +129,19 @@ const GONE_MS = 140;
  * and the box eases to the new width so nothing beside it jumps.
  * `value` names the kind. While it stays the same nothing swaps, so a number inside can roll by itself.
  * With `shine` a band of light crosses the words: the agent is on it right now.
+ * With `wraps` it is a line of its own, as wide as the card lets it be: long words go on to a second line.
  */
 function Swap({
   value,
   text,
   shine = false,
+  wraps = false,
   children,
 }: {
   value: string;
   text?: string;
   shine?: boolean;
+  wraps?: boolean;
   children?: ReactNode;
 }) {
   const said = text ?? value;
@@ -167,7 +176,11 @@ function Swap({
   }, [fitting, now.turn]);
 
   return (
-    <span className="cr-swap" style={fitting && wide !== undefined ? { width: wide } : undefined}>
+    <span
+      className="cr-swap"
+      data-wraps={wraps}
+      style={fitting && wide !== undefined && !wraps ? { width: wide } : undefined}
+    >
       {gone !== null && (
         <span
           key={`gone-${now.turn}`}
@@ -277,6 +290,16 @@ export function ChecklistReview({
     if (openProp === undefined) setOwnOpen(id);
     onOpenChange?.(id);
   };
+  // A rule stays open until its row is pressed again. Were it to fold as another opens, the mark just pressed would
+  // jump up by the height of the one above it.
+  const [opened, setOpened] = useState({ last: open, ids: open === null ? [] : [open] });
+  const others = (id: string) => opened.ids.filter((item) => item !== id && checks.some((check) => check.id === item));
+  if (opened.last !== open) setOpened({ last: open, ids: open === null ? [] : [...others(open), open] });
+  // The rule the keyboard speaks to: the one opened last, or another open one that focus has gone back to.
+  const hand = useRef(open);
+  useLayoutEffect(() => {
+    hand.current = open;
+  }, [open]);
   // The place under the pointer: its row and its column light up together, so a mark reads without tracing the column.
   const [at, setAt] = useState<Spot | null>(null);
   // The column stays where it was while its light fades out.
@@ -284,7 +307,7 @@ export function ChecklistReview({
   if (at) lastAt.current = at.verdict;
   // The light follows only the hand: a place or a row lights once the pointer has moved onto it and slowed down,
   // so a sweep across the card does not make rows and dots blink or the light hop from column to column. Rows that
-  // move under a still pointer (one opens, another closes) and focus that moves to the note change nothing.
+  // move under a still pointer (one opens or closes) and focus that moves to the note change nothing.
   // The keyboard lights a place at once.
   const pointer = useRef({ x: 0, y: 0 });
   const shown = useRef(at);
@@ -357,26 +380,27 @@ export function ChecklistReview({
   latest.current = changed;
 
   const card = useRef<HTMLDivElement>(null);
-  // Where the keyboard goes when the rule that holds it folds away: the rule just opened.
-  const refocus = useRef<string | null>(null);
-
-  useEffect(() => {
-    const want = refocus.current;
-    const node = card.current;
-    if (!want || !node) return;
-    const target = node.querySelector<HTMLElement>(`[data-rule="${want}"] .cr-name`);
-    if (!target) return;
-    refocus.current = null;
-    const focused = document.activeElement;
-    if (focused && focused !== document.body && !node.contains(focused)) return;
-    target.focus({ preventScroll: true });
-  }, [open]);
+  const press = usePress(sent);
 
   const verdictOf = (check: ChecklistItem) => changed[check.id] ?? check.verdict;
   const noteOf = (check: ChecklistItem) => notes[check.id] ?? check.note ?? '';
   const count = (verdict: ChecklistVerdict) => checks.filter((check) => verdictOf(check) === verdict).length;
   const flagged = checks.filter((check) => flags(verdictOf(check)));
   const noted = flagged.filter((check) => noteOf(check).trim() !== '');
+
+  const openRule = (id: string) => {
+    setOpened({ last: open, ids: [...others(id), id] });
+    hand.current = id;
+    setOpen(id);
+  };
+  const closeRule = (id: string) => {
+    const rest = others(id);
+    // The rule opened last gives way to the one opened before it that is still open.
+    const next = id === open ? (rest[rest.length - 1] ?? null) : open;
+    setOpened({ last: open, ids: rest });
+    hand.current = next;
+    if (next !== open) setOpen(next);
+  };
 
   const give = (check: ChecklistItem, verdict: ChecklistVerdict) => {
     if (sent) return;
@@ -389,12 +413,12 @@ export function ChecklistReview({
     if (verdicts === undefined) setOwn(next);
     onVerdictsChange?.(next);
     // A fail or a question has something to say, so its row opens on the note.
-    if (flags(next[check.id] ?? check.verdict)) setOpen(check.id);
+    if (flags(next[check.id] ?? check.verdict)) openRule(check.id);
   };
 
   const send = () => {
     if (sent || live) return;
-    onSend?.(
+    return onSend?.(
       Object.fromEntries(checks.map((check) => [check.id, verdictOf(check)])),
       Object.fromEntries(noted.map((check) => [check.id, noteOf(check)])),
     );
@@ -404,7 +428,7 @@ export function ChecklistReview({
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if ((event.target as HTMLElement).tagName === 'TEXTAREA') return;
     if (event.metaKey || event.ctrlKey || event.altKey) return;
-    const index = checks.findIndex((check) => check.id === open);
+    const index = checks.findIndex((check) => check.id === hand.current);
     const number = Number(event.key);
     if (index >= 0 && number >= 1 && number <= 4) {
       event.preventDefault();
@@ -416,8 +440,11 @@ export function ChecklistReview({
         index < 0 ? (event.key === 'ArrowDown' ? 0 : checks.length - 1) : index + (event.key === 'ArrowDown' ? 1 : -1);
       if (to < 0 || to >= checks.length) return;
       event.preventDefault();
-      if ((event.target as HTMLElement).closest('.cr-body')) refocus.current = checks[to]!.id;
-      setOpen(checks[to]!.id);
+      const id = checks[to]!.id;
+      openRule(id);
+      // From inside an open rule the keyboard goes along to the one that opens.
+      if ((event.target as HTMLElement).closest('.cr-body'))
+        card.current?.querySelector<HTMLElement>(`[data-rule="${id}"] .cr-name`)?.focus({ preventScroll: true });
     }
   };
 
@@ -437,6 +464,10 @@ export function ChecklistReview({
       data-sent={sent}
       style={{ '--cr-n': checks.length } as CSSProperties}
       onKeyDown={onKeyDown}
+      onFocus={(event) => {
+        const id = event.target.closest<HTMLElement>('[data-rule]')?.dataset.rule;
+        if (id && opened.ids.includes(id)) hand.current = id;
+      }}
     >
       {/* Sent, the card is one row. A press opens the verdicts and the notes as they went. */}
       <Finished done={sent} words={words.sent} note={words.sentNote(noted.length)}>
@@ -446,8 +477,14 @@ export function ChecklistReview({
             {checking === undefined
               ? subtitle && <div className="cr-sub">{subtitle}</div>
               : (live || subtitle) && (
-                  <div className="cr-sub" role={live ? 'status' : undefined}>
-                    <Swap value={live ?? subtitle ?? ''} shine={Boolean(live)} />
+                  <div className="cr-sub" role={live ? 'status' : undefined} data-live={Boolean(live)}>
+                    {/* The subtitle's room is kept from the start, so a long one moves nothing as it comes back in. */}
+                    {live && subtitle && (
+                      <span className="cr-sub-room" aria-hidden>
+                        {subtitle}
+                      </span>
+                    )}
+                    <Swap value={live ?? subtitle ?? ''} shine={Boolean(live)} wraps />
                   </div>
                 )}
           </div>
@@ -512,7 +549,7 @@ export function ChecklistReview({
           <ul className="cr-list">
             {checks.map((check, index) => {
               const verdict = verdictOf(check);
-              const isOpen = open === check.id;
+              const isOpen = opened.ids.includes(check.id);
               const bodyId = `${base}-${check.id}`;
               return (
                 <li
@@ -529,7 +566,7 @@ export function ChecklistReview({
                       className="cr-name"
                       aria-expanded={isOpen}
                       aria-controls={bodyId}
-                      onClick={() => setOpen(isOpen ? null : check.id)}
+                      onClick={() => (isOpen ? closeRule(check.id) : openRule(check.id))}
                     >
                       {check.name}
                       {/* Shows under the pointer, to say the row opens. It stays while the row is open, turned up. */}
@@ -637,7 +674,7 @@ export function ChecklistReview({
 
         {/* One key. The agent's verdicts stand unless changed, so it can always send, and it says what goes with it. */}
         <div className="cr-keys kit-finished-until" inert={Boolean(live)}>
-          <button type="button" className="cr-key" onClick={send}>
+          <button type="button" className="cr-key" onClick={(event) => press(event, send)} onKeyDown={holdOnce}>
             <Swap value={main.kind} text={main.text}>
               <Digits text={main.text} />
             </Swap>

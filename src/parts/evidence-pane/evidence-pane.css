@@ -760,6 +760,15 @@
   .ev-row-body {
     display: block;
   }
+  /* The gap sets two open rows apart. It stands under the open one, so opening a row never moves that row itself. */
+  .ev-item {
+    transition:
+      background-color var(--kit-hover) ease,
+      margin-bottom var(--kit-change) var(--ev-drawer);
+  }
+  .ev-item[data-at='true'] {
+    margin-bottom: 4px;
+  }
   .ev-find-inline {
     padding: 2px 9px 10px 37px;
   }

@@ -307,7 +307,8 @@
   font-size: var(--kit-type-note);
   line-height: var(--kit-line-detail);
 }
-.ho-brief-head .ho-line-now {
+.ho-brief-head .ho-line-now,
+.ho-brief-head .ho-line-gone {
   white-space: normal;
 }
 .ho-peek {
@@ -592,8 +593,6 @@
 .ho-strip-words {
   flex: 1;
   min-width: 0;
-}
-.ho-strip-words {
   outline: none;
 }
 /* The meanwhile line wraps rather than lose its end, inside a word too long for the line. */

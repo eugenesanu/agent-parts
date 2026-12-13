@@ -53,7 +53,7 @@
   grid-template-areas:
     '. lane .'
     'play strip now';
-  grid-template-columns: 28px 1fr 34px;
+  grid-template-columns: 28px 1fr minmax(34px, max-content);
   align-items: center;
   column-gap: 10px;
   row-gap: 4px;
@@ -282,14 +282,23 @@
 }
 
 .ac-now {
+  display: grid;
   grid-area: now;
+  justify-items: end;
   overflow: hidden;
   color: var(--ac-faint);
   font-size: var(--kit-type-note);
   font-variant-numeric: tabular-nums;
   line-height: var(--kit-line-detail);
-  text-align: right;
   white-space: nowrap;
+}
+.ac-now > * {
+  grid-area: 1 / 1;
+}
+/* The call's whole length holds the clock's room, so a call of 100 minutes or more keeps every digit, and the strip
+   keeps its width while the time counts up. */
+.ac-now-room {
+  visibility: hidden;
 }
 
 /* Sections: what waits, what it did, what was said --------------------------------------------------------------- */
@@ -481,8 +490,9 @@
   display: flex;
   min-width: 0;
   flex-direction: column;
+  overflow-wrap: anywhere;
 }
-/* A summary line is never cut short: it wraps. */
+/* A summary line is never cut short: it wraps, and an address with no space in it breaks where it must. */
 .ac-what {
   font-size: var(--kit-type-row);
   font-weight: 500;
@@ -661,6 +671,7 @@
   column-gap: 0;
 }
 .ac-slot {
+  display: grid;
   min-width: 0;
   margin: -6px;
   padding: 6px;
@@ -671,6 +682,8 @@
 .ac-keys[data-pick='declined'] > .ac-slot:nth-child(2) {
   opacity: 0;
   pointer-events: none;
+  /* On one line, so its words do not pile up as it narrows. */
+  white-space: nowrap;
 }
 
 .ac-key {
@@ -678,9 +691,9 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: 40px;
+  min-height: 40px;
   margin: 0;
-  padding: 0 12px;
+  padding: 9px 12px;
   border: 0;
   border-radius: var(--kit-radius-key);
   background-color: var(--kit-key);
@@ -688,19 +701,27 @@
   box-shadow: var(--kit-shadow-key);
   color: var(--ac-text);
   font-weight: 500;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  /* A long answer takes a second line, so a person reads the whole amount they press. */
+  text-wrap: balance;
   cursor: pointer;
   transition:
     background-color var(--kit-hover) ease,
     box-shadow var(--kit-hover) ease,
     transform var(--kit-press-time) ease-out;
 }
+/* `.ac button` resets the whole font, its line height with it, and outranks `.ac-key`: the line is set here. */
+.ac .ac-key {
+  line-height: var(--kit-line-row);
+}
 .ac-key[data-size='small'] {
   width: auto;
   height: 28px;
+  min-height: 0;
   padding: 0 10px;
   border-radius: var(--kit-radius-pill);
   font-size: var(--kit-type-detail);
+  white-space: nowrap;
 }
 /* A key beside a record: words only, so the two answers above stay the only raised keys on the card. */
 .ac-key[data-quiet='true'] {
@@ -819,6 +840,7 @@
   color: var(--ac-soft);
   font-size: var(--kit-type-control);
   line-height: var(--kit-line-row);
+  overflow-wrap: anywhere;
 }
 .ac-said > span {
   transition: color var(--kit-quick) ease;
@@ -980,18 +1002,17 @@
 
 /* A narrow card: the two answers stack, in the same order as side by side. */
 @container (max-width: 340px) {
-  .ac-keys {
-    grid-template-columns: 1fr;
-    row-gap: 8px;
-  }
+  .ac-keys,
   .ac-keys[data-pick='approved'],
   .ac-keys[data-pick='declined'] {
     grid-template-columns: 1fr;
-    row-gap: 0;
+    row-gap: 8px;
   }
+  /* Stacked, the key that loses fades where it stands, at its own height, so the pressed one stays under the finger
+     until the pair folds. */
   .ac-keys[data-pick='approved'] > .ac-slot:nth-child(1),
   .ac-keys[data-pick='declined'] > .ac-slot:nth-child(2) {
-    display: none;
+    white-space: normal;
   }
   .ac-quote {
     grid-template-columns: minmax(0, 1fr) 34px;

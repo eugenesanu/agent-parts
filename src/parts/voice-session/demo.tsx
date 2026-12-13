@@ -102,11 +102,15 @@ const letters = (upTo: number) => Array.from({ length: upTo }, (_, index) => ind
 /** The real microphone, read as a level from 0 to 1. Null when there is none or the person said no. */
 async function openMicrophone() {
   let stream: MediaStream | undefined;
-  const stop = () => stream?.getTracks().forEach((track) => track.stop());
+  let context: AudioContext | undefined;
+  const close = () => {
+    stream?.getTracks().forEach((track) => track.stop());
+    context?.close().catch(() => {});
+  };
   try {
     if (!navigator.mediaDevices?.getUserMedia) return null;
     stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    const context = new AudioContext();
+    context = new AudioContext();
     const analyser = context.createAnalyser();
     analyser.fftSize = 1024;
     context.createMediaStreamSource(stream).connect(analyser);
@@ -121,14 +125,11 @@ async function openMicrophone() {
         smooth = smooth * 0.55 + loud * 0.45;
         return smooth;
       },
-      close() {
-        stop();
-        context.close().catch(() => {});
-      },
+      close,
     };
   } catch {
     // Opened but not readable: it must not stay on.
-    stop();
+    close();
     return null;
   }
 }
@@ -321,8 +322,15 @@ export function VoiceSessionDemo({
     return () => window.clearInterval(timer);
   }, [live, put]);
 
-  // Another state, a replay, a film or another page: the microphone never outlives the moment it was opened in.
-  useEffect(() => closeMicrophone, [first, state, nonce, auto, closeMicrophone]);
+  // Another state, a replay, a film, another page or a page put away: the microphone never outlives the moment it was
+  // opened in.
+  useEffect(() => {
+    window.addEventListener('pagehide', closeMicrophone);
+    return () => {
+      window.removeEventListener('pagehide', closeMicrophone);
+      closeMicrophone();
+    };
+  }, [first, state, nonce, auto, closeMicrophone]);
 
   const level = useCallback(() => {
     const seconds = performance.now() / 1000;

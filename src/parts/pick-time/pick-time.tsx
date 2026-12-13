@@ -3,7 +3,6 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import {
   Fragment,
-  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -112,9 +111,9 @@ const WORDS = {
 /** How many times fit a row: four on a wide card, three on a narrow one (the CSS switches between the two). */
 const WIDE_COLUMNS = 4;
 const NARROW_COLUMNS = 3;
-/** A taken time fades out in this long; then the others slide over in SLIDE_MS. */
+/** A taken time fades out in this long; then the others slide over to their new places. */
 const LEAVE_MS = 140;
-const SLIDE_MS = 440;
+const SLIDE = { duration: 440, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' };
 
 /** Where each time stands now, by its time. */
 function placesOf(box: HTMLElement | null) {
@@ -126,7 +125,7 @@ function placesOf(box: HTMLElement | null) {
 }
 
 function reducedMotion() {
-  return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
 /** A time someone else just took, fading where it stood. Not a key: nothing can press it. */
@@ -178,7 +177,7 @@ export function PickTime({
   const [gone, setGone] = useState<{ day: string; time: string } | null>(null);
   if (taken !== seenTaken) {
     setSeenTaken(taken);
-    setGone(taken && !still && !reducedMotion() ? { day, time: taken } : null);
+    setGone(taken && !still ? { day, time: taken } : null);
   }
   const times = chosen?.slots ?? [];
   const ghost = gone && gone.day === day && !times.includes(gone.time) ? gone.time : null;
@@ -187,8 +186,8 @@ export function PickTime({
 
   // The times keep the room the busiest day needs, so another day never moves Book. It never shrinks: not for another
   // week, and not when a time is taken.
-  const [most, setMost] = useState(1);
   const busiest = Math.max(1, ...weeks.flat().map((item) => item.slots.length));
+  const [most, setMost] = useState(busiest);
   if (busiest > most) setMost(busiest);
   const room = {
     '--pt-rows': Math.ceil(most / WIDE_COLUMNS),
@@ -197,10 +196,15 @@ export function PickTime({
     '--pt-count': Math.max(1, shown.length),
   } as CSSProperties;
 
-  // The ghost leaves, then the times after it slide over to their new places.
+  // The ghost leaves, then the times after it slide over to their new places. With less motion wanted, it is gone
+  // before it is painted, and nothing slides.
   const before = useRef<Map<string, DOMRect> | null>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!gone) return;
+    if (reducedMotion()) {
+      setGone(null);
+      return;
+    }
     const timer = window.setTimeout(() => {
       before.current = placesOf(slotsBox.current);
       setGone(null);
@@ -217,7 +221,7 @@ export function PickTime({
       if (!from || !element || (from.left === now.left && from.top === now.top)) return;
       element.animate(
         [{ transform: `translate(${from.left - now.left}px, ${from.top - now.top}px)` }, { transform: 'none' }],
-        { duration: SLIDE_MS, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' },
+        SLIDE,
       );
     });
   }, [gone]);
@@ -253,6 +257,8 @@ export function PickTime({
 
   // Book, then Change and Add to calendar in its place: a press meant for one never lands on the next.
   const press = usePress(state);
+  // A picked time unpicks when pressed again, so the second click of a double click must not take it back.
+  const pressSlot = usePress(slot);
   const book = (event: MouseEvent) => {
     if (busy) return;
     if (!slot) {
@@ -264,7 +270,7 @@ export function PickTime({
     press(event, () => onBook?.(day, slot));
   };
 
-  // The line under the times: a time someone else took, or what is missing when Book is pressed early.
+  // The line under Book: a time someone else took, or what is missing when Book is pressed early.
   const line = taken ? 'taken' : missing && !slot ? 'missing' : null;
 
   return (
@@ -357,10 +363,12 @@ export function PickTime({
                     data-time={time}
                     data-tip={mine ? words.unpick : undefined}
                     style={{ '--pt-i': index } as CSSProperties}
-                    onClick={() => {
+                    onClick={(event) => {
                       if (busy) return;
-                      setMissing(false);
-                      onSlot?.(mine ? null : time);
+                      pressSlot(event, () => {
+                        setMissing(false);
+                        onSlot?.(mine ? null : time);
+                      });
                     }}
                   >
                     {time}
@@ -371,6 +379,15 @@ export function PickTime({
             {ghostAt === times.length && <Ghost time={ghost} />}
           </div>
 
+          <div className="pt-actions">
+            <Button variant="primary" className="pt-book" aria-busy={busy} onClick={book}>
+              <span key={busy ? 'busy' : (slot ?? 'none')} className="pt-swap">
+                {busy ? words.booking : slot ? words.bookAt(slot) : words.book}
+              </span>
+            </Button>
+          </div>
+
+          {/* Under Book, never over it: it opens when a time is taken or Book is pressed early, and Book stays put. */}
           <div className="pt-line-fold" data-open={Boolean(line)}>
             <div className="pt-line-in">
               {line === 'taken' && taken && (
@@ -389,14 +406,6 @@ export function PickTime({
                 </p>
               )}
             </div>
-          </div>
-
-          <div className="pt-actions">
-            <Button variant="primary" className="pt-book" aria-busy={busy} onClick={book}>
-              <span key={busy ? 'busy' : (slot ?? 'none')} className="pt-swap">
-                {busy ? words.booking : slot ? words.bookAt(slot) : words.book}
-              </span>
-            </Button>
           </div>
         </div>
       </div>

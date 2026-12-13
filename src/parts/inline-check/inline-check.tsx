@@ -39,6 +39,8 @@ const WORDS = {
   unsure: 'Can’t tell',
 };
 
+const VERDICTS: Verdict[] = ['ok', 'bad', 'unsure'];
+
 const MARKS: Record<Verdict, string[]> = {
   ok: ['M2.6 6.4l2.2 2.2 4.6-5'],
   bad: ['M6 2.6v4.6', 'M5.75 9.5a.25.25 0 1 0 .5 0a.25.25 0 1 0 -.5 0'],
@@ -173,7 +175,7 @@ export function CheckLine({ says, ...chip }: CheckLineProps) {
   const verdict = status === 'checking' ? null : status;
   const said = verdict ? says[verdict] : undefined;
   const typed = Boolean(said) && !still && moved;
-  const held = verdict === null || moved ? Object.values(says) : [];
+  const held = verdict === null || moved ? VERDICTS.filter((each) => says[each]) : [];
 
   return (
     <p className="ic-line" data-still={still}>
@@ -181,8 +183,8 @@ export function CheckLine({ says, ...chip }: CheckLineProps) {
         <CheckChip {...chip} />
         {said && <span className="ic-says">{typed ? <Keys key={status} text={` ${said}`} /> : ` ${said}`}</span>}
       </span>
-      {held.map((text) => (
-        <Room key={text} value={value} text={text} />
+      {held.map((each) => (
+        <Room key={each} value={value} text={says[each] ?? ''} />
       ))}
       {/* Said when the check starts and again when it is back. */}
       <span className="ic-sr" role="status">

@@ -33,14 +33,13 @@
 
 /* Head ---------------------------------------------------------------------- */
 
+/* Never cut short: a long title takes a second line. */
 .mp-title {
-  overflow: hidden;
   font-size: var(--kit-type-title);
   font-weight: 600;
   letter-spacing: var(--kit-track-title);
   line-height: var(--kit-line-title);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .mp-detail {
   margin-top: 2px;
@@ -366,12 +365,11 @@
   background-color: var(--mp-text);
   color: var(--kit-on-main);
 }
+/* Never cut short: the name is what is picked, so a long one wraps. */
 .mp-name {
   min-width: 0;
-  overflow: hidden;
   font-weight: 500;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .mp-walk {
   font-size: var(--kit-type-detail);

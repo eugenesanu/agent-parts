@@ -459,9 +459,10 @@
   min-height: 0;
   overflow: hidden;
 }
+/* Undo keeps its place at the top of the line, however many lines the decision takes. */
 .ap-last {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
   padding: 14px 4px 8px;
@@ -475,11 +476,11 @@
   opacity: 1;
   transition: opacity var(--kit-change) var(--ap-out) var(--kit-room-wait);
 }
+/* What was decided is read whole, so the person knows what Undo takes back. One line stands as tall as Undo. */
 .ap-last-text {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  padding: 4px 0;
+  overflow-wrap: anywhere;
   animation: ap-in var(--kit-change) var(--ap-out) backwards;
 }
 .ap-last-text b {

@@ -8,10 +8,13 @@ import {
   useState,
   type FocusEvent,
   type FormEvent,
+  type MouseEvent,
   type PointerEvent,
   type ReactNode,
 } from 'react';
 import { ArrowUp, Check, ChevronLeft, ChevronRight, Copy, RotateCw, ThumbsDown, ThumbsUp, X } from 'lucide-react';
+
+import { composing, holdOnce, usePress } from '@/parts/kit/ui';
 
 import './answer-actions.css';
 
@@ -22,8 +25,11 @@ export interface AnswerActionsProps {
   text?: string;
   /** Give it to do the copying yourself. */
   onCopy?: () => void;
-  /** Give it to offer another try. Leave out and the button is not drawn. */
-  onRetry?: () => void;
+  /**
+   * Give it to offer another try. Leave out and the button is not drawn. Return the request and the button takes no
+   * second press until it has settled.
+   */
+  onRetry?: () => void | Promise<unknown>;
   /** The person's verdict. Leave out to let the part keep it. */
   vote?: Vote;
   defaultVote?: Vote;
@@ -189,6 +195,11 @@ export function AnswerActions({
   const tipTimers = useRef<{ warm?: number | undefined; hide?: number | undefined; cool?: number | undefined }>({});
 
   const now = vote === undefined ? ownVote : vote;
+  // One guard for each thing the row answers: the thumbs, the reasons, the copy key, and Try again.
+  const pressThumb = usePress(now);
+  const pressReason = usePress(`${asking}|${writing}`);
+  const pressCopy = usePress(copied);
+  const pressRetry = usePress(versions);
 
   useEffect(() => {
     if (asking || !backToDown.current) return;
@@ -265,29 +276,28 @@ export function AnswerActions({
   };
 
   /** The icon turns into a check for a moment. Nothing changes when the copy fails. */
-  const copy = () => {
-    if (copied) return;
-    const show = (worked: boolean) => {
-      if (!worked) return;
-      setCopied(true);
-      copyTimer.current = window.setTimeout(() => setCopied(false), COPIED_MS);
-    };
-    if (onCopy) {
+  const copy = (event: MouseEvent) =>
+    pressCopy(event, () => {
+      if (copied) return;
+      const show = (worked: boolean) => {
+        if (!worked) return;
+        window.clearTimeout(copyTimer.current);
+        setCopied(true);
+        copyTimer.current = window.setTimeout(() => setCopied(false), COPIED_MS);
+      };
+      if (!onCopy) return copyText(text ?? '').then(show);
       onCopy();
       show(true);
-    } else {
-      copyText(text ?? '').then(show);
-    }
-  };
+    });
 
   const choose = (next: Thumb) => {
     const result = now === next ? null : next;
     if (vote === undefined) setOwnVote(result);
     onVote?.(result);
-    // A thumbs down asks why, right under the row. Anything else closes the question.
+    // A thumbs down asks why, right under the row. Anything else closes the question, and what was being written in
+    // it waits there for the next time it opens.
     setAsking(result === 'down');
-    setWriting(false);
-    setNote('');
+    if (!note.trim()) setWriting(false);
     if (result === 'up') say('up');
     else {
       window.clearTimeout(timer.current);
@@ -305,7 +315,8 @@ export function AnswerActions({
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (note.trim()) give(note.trim());
+    const reason = note.trim();
+    if (reason) pressReason(null, () => give(reason));
   };
 
   const step = (by: number) => onVersion?.(((version - 1 + by + versions) % versions) + 1);
@@ -326,7 +337,7 @@ export function AnswerActions({
   const tipX = (thanks ?? pointed)?.x ?? 0;
 
   return (
-    <div className="aa" data-still={still}>
+    <div className="aa" data-still={still} onKeyDown={holdOnce}>
       <div className="aa-row" role="toolbar" aria-label={words.label}>
         <button
           type="button"
@@ -348,7 +359,7 @@ export function AnswerActions({
             type="button"
             className="aa-btn aa-retry"
             aria-label={words.retry}
-            onClick={onRetry}
+            onClick={(event) => pressRetry(event, () => onRetry?.())}
             {...tipOn('retry')}
           >
             <span className="aa-icon">
@@ -364,7 +375,7 @@ export function AnswerActions({
           {...tipOn('up')}
           aria-label={words.up}
           aria-pressed={now === 'up'}
-          onClick={() => choose('up')}
+          onClick={(event) => pressThumb(event, () => choose('up'))}
         >
           <span className="aa-icon">
             <ThumbsUp />
@@ -380,7 +391,7 @@ export function AnswerActions({
           aria-pressed={now === 'down'}
           aria-expanded={asking}
           aria-controls={panelId}
-          onClick={() => choose('down')}
+          onClick={(event) => pressThumb(event, () => choose('down'))}
         >
           <span className="aa-icon">
             <ThumbsDown />
@@ -445,6 +456,10 @@ export function AnswerActions({
                   aria-label={words.other}
                   autoFocus
                   onChange={(event) => setNote(event.target.value)}
+                  onKeyDown={(event) => {
+                    // Enter that picks a word in Japanese, Chinese or Korean, or one held down, does not send.
+                    if (event.key === 'Enter' && (composing(event) || event.repeat)) event.preventDefault();
+                  }}
                 />
                 <button
                   type="submit"
@@ -459,7 +474,12 @@ export function AnswerActions({
             ) : (
               <div className="aa-chips">
                 {reasons.map((reason) => (
-                  <button key={reason} type="button" className="aa-chip" onClick={() => give(reason)}>
+                  <button
+                    key={reason}
+                    type="button"
+                    className="aa-chip"
+                    onClick={(event) => pressReason(event, () => give(reason))}
+                  >
                     {reason}
                   </button>
                 ))}

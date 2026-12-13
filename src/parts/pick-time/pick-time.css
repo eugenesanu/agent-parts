@@ -275,7 +275,7 @@
   animation: pt-tick var(--kit-change) var(--kit-quint) backwards;
 }
 
-/* One line under the times: a time someone else took, or what is missing. */
+/* One line under Book: a time someone else took, or what is missing. */
 .pt-line-fold {
   display: grid;
   grid-template-rows: 0fr;
@@ -351,11 +351,14 @@
 .pt-facts {
   margin-top: 12px;
 }
+/* A long value takes more lines, its label beside the first: who it is with and where it is are read whole. */
 .pt-fact {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 12px;
   min-height: 40px;
+  padding: 10px 0;
+  box-sizing: border-box;
   font-size: var(--kit-type-control);
 }
 .pt-fact + .pt-fact {
@@ -368,11 +371,9 @@
 }
 .pt-value {
   min-width: 0;
-  overflow: hidden;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .pt-sr {

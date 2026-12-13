@@ -148,7 +148,8 @@
 /* The line under the meter --------------------------------------------------------------------------------- */
 
 .sl-line {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
   min-height: 36px;
   margin-top: 12px;
@@ -173,11 +174,17 @@
 .sl-line[data-tone='done'] {
   color: var(--sl-text);
 }
+.sl-line > * {
+  grid-area: 1 / 1;
+}
 .sl-line-in {
   display: flex;
   align-items: center;
   gap: 8px;
   min-width: 0;
+}
+.sl-line-room {
+  visibility: hidden;
 }
 .sl-line-in svg {
   flex-shrink: 0;
@@ -327,9 +334,9 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 40px;
+  min-height: 40px;
   margin: 0;
-  padding: 0 12px;
+  padding: 10px 12px;
   border: 0;
   border-radius: var(--kit-radius-key);
   background-color: var(--kit-key);
@@ -338,7 +345,10 @@
   color: var(--sl-text);
   font: inherit;
   font-weight: 500;
-  white-space: nowrap;
+  /* The limit it raises to is read whole: in a narrow key it takes a second line, never past the key's edge. */
+  line-height: var(--kit-line-row);
+  text-align: center;
+  overflow-wrap: anywhere;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:

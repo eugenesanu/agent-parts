@@ -240,9 +240,9 @@
   background: currentColor;
 }
 
-/* What is missing before a send, said under the words, in the room a fold opens. */
+/* What is missing before a send, said under the keys, in the room a fold opens. */
 .ds-say {
-  padding-top: 6px;
+  padding-top: 8px;
   color: var(--ds-amber);
   font-size: var(--kit-type-detail);
   line-height: var(--kit-line-detail);
@@ -259,11 +259,22 @@
   padding-top: 6px;
   transition: --kit-tip-wait 0s 300ms;
 }
+/* The tweaks and the rewrite that takes their place share one cell, as big as the tweaks. */
+.ds-mode {
+  display: grid;
+  min-width: 0;
+}
+.ds-mode > * {
+  grid-area: 1 / 1;
+}
 .ds-tweaks {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   animation: ds-tick var(--kit-change) var(--ds-out) backwards;
+}
+.ds-hold {
+  visibility: hidden;
 }
 .ds-chip {
   height: 28px;
@@ -298,6 +309,7 @@
 /* While a rewrite arrives, the tweaks give way to what is being done, and the way to stop it. */
 .ds-busy {
   display: flex;
+  align-self: start;
   align-items: center;
   gap: 10px;
   min-width: 0;
@@ -434,16 +446,17 @@
   height: 16px;
 }
 
+/* Its height is a floor: the line that says who the email went to may wrap, and the foot grows to hold it. */
 .ds-foot {
   position: relative;
   display: flex;
   align-items: center;
-  height: 40px;
-  transition: height var(--kit-arrive) var(--ds-drawer);
+  min-height: 40px;
+  transition: min-height var(--kit-arrive) var(--ds-drawer);
 }
 /* Gone, the foot is all there is, as tall as its small key. */
 .ds-foot[data-away='true'] {
-  height: 28px;
+  min-height: 28px;
 }
 /* Two keys at the same size; Send is the white one. Copy fades as Send stretches over its place. */
 .ds-copy {
@@ -459,20 +472,25 @@
   opacity: 1;
   transition: opacity var(--kit-change) var(--ds-out) var(--kit-fade);
 }
-/* The line that says it went. It waits until the key has drawn back from over it. */
+/* The line that says it went. It waits until the key has drawn back from over it. Hidden, it takes no more room than
+   Undo; shown, the name in it is read whole and wraps where the card is narrow. */
 .ds-line {
   position: relative;
   display: flex;
   flex: 1 1 0;
-  align-items: center;
+  align-items: flex-start;
   gap: 10px;
+  box-sizing: border-box;
   height: 28px;
   min-width: 0;
+  padding-block: 4px;
   overflow: hidden;
   opacity: 0;
   transition: opacity var(--kit-fade) ease;
 }
 .ds-line[data-on='true'] {
+  height: auto;
+  min-height: 28px;
   opacity: 1;
   transition: none;
   animation: ds-tick var(--kit-change) var(--ds-out) var(--kit-fade) backwards;
@@ -520,12 +538,9 @@
   margin-inline-end: 12px;
 }
 .ds-said-words {
-  overflow: hidden;
+  min-width: 0;
   font-weight: 500;
-  white-space: nowrap;
-}
-.ds-line[data-on='true'] .ds-said-words {
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 .ds-when {
   flex-shrink: 0;
@@ -538,6 +553,7 @@
   flex-shrink: 0;
   width: 16px;
   height: 16px;
+  margin-top: 2px;
 }
 .ds-check {
   fill: none;
@@ -819,14 +835,14 @@
 @container (max-width: 240px) {
   .ds-foot {
     align-items: flex-end;
-    height: 88px;
+    min-height: 88px;
   }
   .ds-foot[data-alone='true'] {
-    height: 40px;
+    min-height: 40px;
     transition-duration: var(--kit-change);
   }
   .ds-foot[data-away='true'] {
-    height: 28px;
+    min-height: 28px;
   }
   .ds-line,
   .ds-foot[data-alone='true'] .ds-turn[data-size='small'] {

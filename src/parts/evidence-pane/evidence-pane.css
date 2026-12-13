@@ -120,7 +120,7 @@
   width: 100%;
   min-height: 38px;
   margin: 0;
-  padding: 0 10px 0 9px;
+  padding: 9px 10px 9px 9px;
   border: 0;
   border-radius: var(--kit-radius-key);
   background: none;
@@ -135,12 +135,11 @@
   outline: 2px solid var(--kit-focus);
   outline-offset: -2px;
 }
+/* A long name takes a second line rather than being cut: it is what the verdict is given to. */
 .ev-name {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 /* The clause, in faint type at the end of the row. It lights with its row. */
 .ev-ref {
@@ -629,6 +628,8 @@
   }
 }
 .ev-where {
+  display: grid;
+  justify-items: center;
   min-width: 112px;
   padding: 0 6px;
   overflow: hidden;
@@ -639,6 +640,12 @@
   white-space: nowrap;
 }
 .ev-where > span {
+  grid-area: 1 / 1;
+}
+.ev-where-room {
+  visibility: hidden;
+}
+.ev-where-now {
   display: inline-block;
   animation: ev-in var(--kit-change) var(--ev-out) backwards;
 }
@@ -770,6 +777,8 @@
     margin-bottom: 4px;
   }
   .ev-find-inline {
+    display: flex;
+    flex-direction: column;
     padding: 2px 9px 10px 37px;
   }
   .ev-quote {
@@ -785,8 +794,14 @@
   .ev-find-inline .ev-find-name {
     display: none;
   }
+  /* With the name gone, "Agent said" would come in as a line of its own over the verdicts and push them down under the
+     finger that just pressed one. It comes in under them instead. */
   .ev-find-inline .ev-find-head {
+    order: 1;
     justify-content: flex-start;
+  }
+  .ev-find-inline .ev-find-was {
+    margin-top: 6px;
   }
   .ev-find-inline .ev-find-why {
     margin-top: 0;

@@ -67,10 +67,12 @@
   width: 18px;
   height: 18px;
 }
+/* The task and when it runs are what the person agrees to, so a long word breaks rather than running under the switch. */
 .sk-heading {
   flex: 1;
   min-width: 0;
   outline: none;
+  overflow-wrap: anywhere;
 }
 .sk-title {
   font-size: var(--kit-type-title);
@@ -369,6 +371,7 @@
 .sk-said {
   min-width: 0;
   font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 .sk-said[data-tone='done'] {
   color: var(--sk-green);
@@ -582,10 +585,14 @@
   white-space: nowrap;
 }
 
-/* A narrow card: the label column gives up room, then the keys stand one over the other. */
+/* A narrow card: the label column gives up room, then the keys stand one over the other. The news line holds two lines
+   from the start, so the keys under it stay put when a run ends or fails and its words take a second line. */
 @container (max-width: 340px) {
   .sk-label {
     width: 80px;
+  }
+  .sk-line {
+    min-height: calc(2 * var(--kit-line-detail) + 10px);
   }
 }
 @container (max-width: 260px) {

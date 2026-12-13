@@ -22,6 +22,9 @@ const STILLS: Record<string, { state: UndoState; at?: number }> = {
 /** When a film that starts mid-count presses Undo. */
 const UNDO_AFTER = 1500;
 
+const TITLE = 'Refund sent to Anna Keller';
+const DETAIL = '€48.00 to Visa ending 4421';
+
 export function UndoWindowDemo({
   view,
   nonce,
@@ -79,11 +82,17 @@ export function UndoWindowDemo({
   return (
     <div className="uwd">
       <div className="uwd-slot">
+        {!shown && (
+          // Unseen, the bar as it will arrive holds its room: its words may take two lines on a phone.
+          <div className="uwd-room" aria-hidden inert>
+            <UndoWindow title={TITLE} detail={DETAIL} state="counting" still />
+          </div>
+        )}
         {shown && (
           <UndoWindow
             key={`${view}-${nonce}`}
-            title="Refund sent to Anna Keller"
-            detail="€48.00 to Visa ending 4421"
+            title={TITLE}
+            detail={DETAIL}
             undoneTitle="Refund undone"
             undoneDetail="Nothing left the account"
             keptNote="Just now"

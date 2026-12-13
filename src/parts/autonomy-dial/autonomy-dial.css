@@ -512,6 +512,7 @@
   place-items: start center;
 }
 .au-say {
+  grid-area: 1 / 1;
   max-width: 320px;
   margin: 0;
   color: var(--ad-soft);
@@ -524,6 +525,10 @@
 .au-say b {
   color: var(--ad-text);
   font-weight: 500;
+}
+.au-say-room {
+  visibility: hidden;
+  animation: none;
 }
 
 .au-rows {
@@ -573,14 +578,15 @@
   width: 15px;
   height: 15px;
 }
+/* An action's name wraps rather than losing its end: it may carry an amount. Balanced, so it never leaves one word
+   alone. */
 .au-name {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
   font-weight: 500;
   line-height: var(--kit-line-row);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 .au-row:has(.au-menu) {
   z-index: 3;
@@ -598,6 +604,10 @@
   line-height: var(--kit-line-row);
   white-space: nowrap;
   animation: au-tick var(--kit-change) var(--ad-ease) both;
+}
+.au-yours[data-shown='false'] {
+  visibility: hidden;
+  animation: none;
 }
 /* The words at the end of a row are a button: one action can be set by hand. */
 .au-mode {
@@ -638,6 +648,17 @@
   display: block;
   width: 13px;
   height: 13px;
+}
+.au-mode-box {
+  display: grid;
+  justify-items: end;
+}
+.au-mode-box > .au-mode-words {
+  grid-area: 1 / 1;
+}
+.au-mode-room {
+  visibility: hidden;
+  animation: none;
 }
 .au-mode[data-mode='you'] .au-mode-words {
   color: var(--ad-faint);
@@ -806,6 +827,10 @@
   }
   .au-mode {
     margin: 0 0 0 -8px;
+  }
+  /* Under the name, the key's width moves nothing: it hugs its own words, which stand at its start. */
+  .au-mode-room {
+    display: none;
   }
   .au-menu {
     right: auto;

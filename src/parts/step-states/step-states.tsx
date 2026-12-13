@@ -40,10 +40,14 @@ export interface StepStatesProps {
   /** The grey line under the title. */
   subtitle?: string;
   runs: Run[];
-  /** Give it to put an Approve key on every run that waits for a person. */
-  onApprove?: (runId: string) => void;
-  /** Give it to put a Decline key beside Approve, at the same weight. */
-  onDecline?: (runId: string) => void;
+  /**
+   * Give it to put an Approve key on every run that waits for a person. It may return the request's promise: until it
+   * settles, or until the runs that ask change, the card's keys take no other press, and a failed one can be pressed
+   * again.
+   */
+  onApprove?: (runId: string) => void | Promise<unknown>;
+  /** Give it to put a Decline key beside Approve, at the same weight. It may return a promise, as onApprove does. */
+  onDecline?: (runId: string) => void | Promise<unknown>;
   /** Any word, or any one state's word, on its own. */
   words?: Partial<Omit<typeof WORDS, 'state'>> & { state?: Partial<typeof WORDS.state> };
   /** Draws the current state with no motion, for a picture or a docs page. */
@@ -214,17 +218,28 @@ export function StepStates({
   const pill = useRef<HTMLSpanElement>(null);
   // What last held focus in the card, so focus can go to the pill when that folds away or goes.
   const held = useRef<HTMLElement | null>(null);
-  // One guard for every key of the card, so the second press of a double click never answers another run.
-  const press = usePress();
+  // One guard for every key of the card, so the second press of a double click never answers another run. When a run
+  // starts or stops asking, the keys are new ones.
+  const press = usePress(
+    runs
+      .filter(waits)
+      .map((run) => run.id)
+      .join('\n'),
+  );
   // The sentence the pill says to a screen reader after a press.
   const [told, setTold] = useState('');
   // The mark of each run that the Tab key lands on, once a person has moved it with the arrows.
   const [picked, setPicked] = useState<Record<string, number>>({});
 
-  const answer = (run: Run, event: MouseEvent<HTMLButtonElement>, said: string, then?: (runId: string) => void) =>
+  const answer = (
+    run: Run,
+    event: MouseEvent<HTMLButtonElement>,
+    said: string,
+    then?: (runId: string) => void | Promise<unknown>,
+  ) =>
     press(event, () => {
       setTold(said);
-      then?.(run.id);
+      return then?.(run.id);
     });
 
   // Each run's chain is one Tab stop; the arrow keys walk its marks.

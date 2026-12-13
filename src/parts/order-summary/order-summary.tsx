@@ -250,8 +250,8 @@ export function OrderSummary({
   }, [state]);
 
   // The keys under the order stand in one place and change what they do: the second click on Use another card, or on
-  // Undo, must never pay.
-  const press = usePress(state);
+  // Undo, must never pay. Pay names the total, so a new total makes it a new key too.
+  const press = usePress(`${state} ${totals.total}`);
   const pay = (event: MouseEvent<HTMLButtonElement>) => {
     if (state === 'declined') {
       press(event, () => (onAnotherCard ?? onChangePayWith)?.());
@@ -395,29 +395,6 @@ export function OrderSummary({
               </div>
             )}
           </div>
-
-          {/* One line over the keys: the bank said no, or there is nothing left to pay for. */}
-          <div className="os-note-fold" data-open={Boolean(note)}>
-            <div className="os-note-in">
-              {note === 'declined' && (
-                <p className="os-note">
-                  <svg className="os-mark" viewBox="0 0 18 18" aria-hidden>
-                    <circle className="os-mark-disc" cx="9" cy="9" r="8" />
-                    <path className="os-mark-ink" d="M9 4.9v4.7" />
-                    <path className="os-mark-ink" d="M8.7 12.4a.3.3 0 1 0 .6 0a.3.3 0 1 0 -.6 0" />
-                  </svg>
-                  <span>
-                    <span className="os-note-strong">{words.declined}</span> {words.nothingCharged}
-                  </span>
-                </p>
-              )}
-              {note === 'empty' && (
-                <p className="os-note" data-tone="missing" role="alert">
-                  {words.empty}
-                </p>
-              )}
-            </div>
-          </div>
         </div>
       </div>
 
@@ -477,6 +454,29 @@ export function OrderSummary({
             )}
           </div>
         )}
+      </div>
+
+      {/* One line under the keys, so they stay where they are: the bank said no, or there is nothing left to pay for. */}
+      <div className="os-note-fold" data-open={Boolean(note)}>
+        <div className="os-note-in">
+          {note === 'declined' && (
+            <p className="os-note">
+              <svg className="os-mark" viewBox="0 0 18 18" aria-hidden>
+                <circle className="os-mark-disc" cx="9" cy="9" r="8" />
+                <path className="os-mark-ink" d="M9 4.9v4.7" />
+                <path className="os-mark-ink" d="M8.7 12.4a.3.3 0 1 0 .6 0a.3.3 0 1 0 -.6 0" />
+              </svg>
+              <span>
+                <span className="os-note-strong">{words.declined}</span> {words.nothingCharged}
+              </span>
+            </p>
+          )}
+          {note === 'empty' && (
+            <p className="os-note" data-tone="missing" role="alert">
+              {words.empty}
+            </p>
+          )}
+        </div>
       </div>
 
       <span className="os-sr" role="status">

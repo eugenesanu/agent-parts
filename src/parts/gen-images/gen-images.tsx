@@ -8,6 +8,7 @@ import {
   useState,
   type CSSProperties,
   type KeyboardEvent,
+  type MouseEvent,
   type PointerEvent,
   type ReactNode,
 } from 'react';
@@ -324,6 +325,8 @@ export function GenImages({
   const press = usePress(view);
   const zoom = usePress(view);
   const take = usePress(`${view}|${bigId}`);
+  // A marked image, and a chosen variation, take the next press as a way back: a double press must not undo itself.
+  const pick = usePress(`${view}|${strength}`);
 
   const open = (id: string) => {
     move.current = 'shrink';
@@ -487,7 +490,7 @@ export function GenImages({
                     aria-pressed={on}
                     aria-label={words.markLabel(item.label, item.alt)}
                     data-tip={on ? words.unmark : undefined}
-                    onClick={() => mark(item.id)}
+                    onClick={(event) => pick(event, () => mark(item.id))}
                   >
                     <Picture image={item.image} />
                     <span className="gi-tag">{item.label}</span>
@@ -693,7 +696,7 @@ export function GenImages({
                   on={chosenAt < 0}
                   image={source.image}
                   alt={source.alt}
-                  onPress={() => choose(source.id)}
+                  onPress={(event) => pick(event, () => choose(source.id))}
                 />
                 {variations.map((item) =>
                   item.ready ? (
@@ -705,7 +708,7 @@ export function GenImages({
                       image={item.image}
                       alt={item.alt}
                       fresh
-                      onPress={() => choose(item.id)}
+                      onPress={(event) => pick(event, () => choose(item.id))}
                     />
                   ) : (
                     <div key={item.id} className="gi-cell">
@@ -801,7 +804,7 @@ function Thumb({
   alt: string;
   /** Just made: it fades in where its shimmer was. */
   fresh?: boolean;
-  onPress: () => void;
+  onPress: (event: MouseEvent<HTMLButtonElement>) => void;
 }) {
   return (
     <div className="gi-cell" data-on={on}>

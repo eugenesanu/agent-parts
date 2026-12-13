@@ -80,6 +80,8 @@ type Words = typeof WORDS;
 
 /** Rows the closed preview shows: enough to tell what the sheet holds, few enough to stay a glance. */
 const FIRST = 3;
+/** How wide the soft edge of the sheets' names is, in px: the same as --fl-fade-start and --fl-fade-end. */
+const EDGE = 28;
 
 /**
  * A file the agent made, handed over: what it is and what is in it before anyone opens it, a preview that opens in
@@ -153,8 +155,10 @@ export function FileMade({
   const fill = (index: number) => ({ '--fl-i': index }) as CSSProperties;
 
   // Download has its guard and the white key, Open or Try again, has its own: a slow download never holds up Open.
-  const take = usePress(state);
+  // Download turns into Downloaded and back, and the preview's key into Close preview and back: each turn is a new key.
+  const take = usePress(`${state}|${downloaded}`);
   const go = usePress(state);
+  const fold = usePress(showing);
 
   const openFromRows = (event: MouseEvent<HTMLDivElement>) => {
     if (!more || open || (event.target instanceof Element && event.target.closest('button'))) return;
@@ -203,7 +207,7 @@ export function FileMade({
                 data-tip={showing ? words.closePreview : words.preview}
                 aria-label={showing ? words.closePreview : words.preview}
                 aria-expanded={showing}
-                onClick={() => onToggle?.(!open)}
+                onClick={(event) => fold(event, () => onToggle?.(!open))}
               >
                 <ChevronDown aria-hidden />
               </button>
@@ -339,16 +343,20 @@ function Tabs({
     return () => watch.disconnect();
   }, [at, still, names, read]);
 
-  // The picked name comes to the middle of the row, so the names on both sides of it can be pressed next.
+  // A picked name half under a soft edge comes clear of it. One already in full view stays where it is, so the names
+  // next to it are still where the person saw them.
   useLayoutEffect(() => {
     const box = track.current;
     const picked = box?.querySelectorAll<HTMLElement>('.fl-tab')[at];
     if (!box || !picked) return;
+    const from = box.scrollLeft;
+    const most = box.scrollWidth - box.clientWidth;
+    const start = picked.offsetLeft - EDGE;
+    const end = picked.offsetLeft + picked.offsetWidth + EDGE - box.clientWidth;
+    const to = Math.round(Math.min(most, Math.max(0, start < from ? start : end > from ? end : from)));
+    if (Math.abs(to - from) < 1) return;
     const calm = still || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    box.scrollTo({
-      left: picked.offsetLeft - (box.clientWidth - picked.offsetWidth) / 2,
-      behavior: calm ? 'instant' : 'smooth',
-    });
+    box.scrollTo({ left: to, behavior: calm ? 'instant' : 'smooth' });
   }, [at, still]);
 
   if (sheets.length < 2) {

@@ -13,7 +13,7 @@ import {
 } from 'react';
 import { ArrowUp, CornerDownLeft, TextQuote, X } from 'lucide-react';
 
-import { composing } from '@/parts/kit/ui';
+import { composing, holdOnce, usePress } from '@/parts/kit/ui';
 
 import './reply-line.css';
 
@@ -438,6 +438,10 @@ export function ReplyLine({
     field.current?.focus({ preventScroll: true });
   };
 
+  // One press sends once. Just after the quote in the box changed, a press does not send: it was meant for the message
+  // as it stood.
+  const press = usePress(quote);
+
   const jump = (to: ReplyLineQuote) => {
     pinned.current = false;
     count.current += 1;
@@ -597,7 +601,7 @@ export function ReplyLine({
     if (event.key !== 'Enter' || event.shiftKey || composing(event)) return;
     event.preventDefault();
     // One still held from picking a sentence is not a send.
-    if (!event.repeat) send();
+    if (!event.repeat) press(null, send);
   };
 
   const arriving = turns.some((turn) => turn.answer !== undefined && !isWhole(turn));
@@ -707,7 +711,8 @@ export function ReplyLine({
             data-ready={ready}
             aria-label={words.send}
             data-tip={words.send}
-            onClick={send}
+            onClick={(event) => press(event, send)}
+            onKeyDown={holdOnce}
           >
             <ArrowUp aria-hidden />
           </button>

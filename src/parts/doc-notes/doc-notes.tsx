@@ -808,18 +808,21 @@ export function DocumentNotes({
         live.current.setPick(null);
       }
     };
+    let rest = 0;
     const onDown = () => {
       down = true;
     };
     const onUp = () => {
       down = false;
-      window.setTimeout(settle, 0);
+      window.clearTimeout(rest);
+      rest = window.setTimeout(settle, 0);
     };
     document.addEventListener('selectionchange', settle);
     window.addEventListener('pointerdown', onDown, true);
     window.addEventListener('pointerup', onUp, true);
     window.addEventListener('pointercancel', onUp, true);
     return () => {
+      window.clearTimeout(rest);
       document.removeEventListener('selectionchange', settle);
       window.removeEventListener('pointerdown', onDown, true);
       window.removeEventListener('pointerup', onUp, true);
@@ -924,8 +927,14 @@ export function DocumentNotes({
 
   // The notes -----------------------------------------------------------------------
 
-  // What is being written or open is what the keys of a note act on: the press that saved one must not act on the next.
-  const press = usePress(writing ? DRAFT : (at ?? gone?.note.id));
+  // What is being written or open is what the keys of a note act on: the press that saved one must not act on the next,
+  // nor the press that moved the note being written to other words act on it there.
+  const press = usePress(
+    writing ? [DRAFT, writing.kind, writing.at.page, writing.at.nth ?? 0, writing.at.quote].join('\n') : at,
+  );
+  // Undo and the keys that walk the notes take turns in one place under the pages, so a press on one must not land on
+  // the other.
+  const pressBar = usePress(gone?.note.id);
 
   const begin = (kind: NoteDraft['kind']) => {
     const anchor = live.current.pick;
@@ -1190,7 +1199,7 @@ export function DocumentNotes({
                                 className="dn-icon"
                                 aria-label={words.cancel}
                                 data-tip={words.cancel}
-                                onClick={cancel}
+                                onClick={(event) => press(event, cancel)}
                               >
                                 <X aria-hidden />
                               </button>
@@ -1354,7 +1363,7 @@ export function DocumentNotes({
             {gone ? (
               <div key="gone" className="dn-bar-in" data-gone="true">
                 <span className="dn-where">{words.removed}</span>
-                <button type="button" className="dn-undo" onClick={(event) => press(event, undo)}>
+                <button type="button" className="dn-undo" onClick={(event) => pressBar(event, undo)}>
                   {words.undo}
                 </button>
               </div>
@@ -1365,7 +1374,7 @@ export function DocumentNotes({
                   className="dn-icon"
                   aria-label={words.previous}
                   data-tip={words.previous}
-                  onClick={() => step(-1)}
+                  onClick={(event) => pressBar(event, () => step(-1))}
                 >
                   <ChevronUp aria-hidden />
                 </button>
@@ -1377,7 +1386,7 @@ export function DocumentNotes({
                   className="dn-icon"
                   aria-label={words.next}
                   data-tip={words.next}
-                  onClick={() => step(1)}
+                  onClick={(event) => pressBar(event, () => step(1))}
                 >
                   <ChevronDown aria-hidden />
                 </button>

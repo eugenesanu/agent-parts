@@ -365,6 +365,7 @@
   color: rgba(226, 226, 226, 0.8);
   font-size: var(--kit-type-detail);
   line-height: var(--kit-line-row);
+  overflow-wrap: anywhere;
   opacity: 0;
   transition: opacity var(--kit-fade) ease;
 }

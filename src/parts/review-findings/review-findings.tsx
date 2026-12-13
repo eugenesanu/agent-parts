@@ -207,7 +207,8 @@ export function ReviewFindings({
 }: ReviewFindingsProps) {
   const words = { ...WORDS, ...ownWords };
   const [own, setOwn] = useState(() => defaultSelected ?? findings.map((finding) => finding.id));
-  const [open, setOpen] = useState(defaultOpen);
+  // The findings whose detail is open. Opening one leaves the others as they are, so no row above it shuts and moves it.
+  const [open, setOpen] = useState<string[]>(() => (defaultOpen ? [defaultOpen] : []));
   // Whether the findings that were left out are open to read.
   const [leftOpen, setLeftOpen] = useState(false);
   // A press on the main button with nothing picked lights the boxes once, to show where to go.
@@ -289,6 +290,8 @@ export function ReviewFindings({
 
   // Fix turns into Stop under the pointer, so a press that trails the first never stops what it has just begun.
   const press = usePress(phase);
+  // Once all is fixed the main key leaves and this one widens into its place: a press meant for Stop does not open it.
+  const look = usePress(phase);
   const act = () => {
     if (choosing) {
       if (picked.length > 0)
@@ -337,9 +340,9 @@ export function ReviewFindings({
           // Before the fixes start, the mark is a box to tick. After, it is the state of the fix.
           const mark = choosing ? (isPicked ? 'on' : 'off') : (finding.state ?? 'skipped');
           const gone = mark === 'skipped';
-          const isOpen = open === finding.id && !gone;
+          const isOpen = open.includes(finding.id) && !gone;
           const detailId = `${base}-${finding.id}`;
-          const showDetail = () => setOpen(isOpen ? undefined : finding.id);
+          const showDetail = () => setOpen((ids) => flip(ids, finding.id));
           const at = rank(finding);
           const level = levels[at];
           const tone = level?.tone ?? (at === 0 ? 'red' : at === levels.length - 1 ? 'plain' : 'amber');
@@ -471,7 +474,13 @@ export function ReviewFindings({
           </Swap>
         </button>
         {onReview && (
-          <button type="button" className="rf-key" data-gone={working} inert={working} onClick={onReview}>
+          <button
+            type="button"
+            className="rf-key"
+            data-gone={working}
+            inert={working}
+            onClick={(event) => look(event, onReview)}
+          >
             <Swap value={choosing ? words.walk : words.review} />
           </button>
         )}

@@ -823,11 +823,12 @@
   height: 0;
   transition: height var(--kit-quick) var(--dt-drawer);
 }
+/* The bar's own height (a question that wraps makes it taller), with 16px under it and 8px over it. */
 .dt-room[data-open='true'] {
-  height: 76px;
+  height: calc(var(--dt-bar-h, 52px) + 24px);
 }
 .dt-scroll:has(.dt-room[data-open='true']) {
-  scroll-padding-bottom: 84px;
+  scroll-padding-bottom: calc(var(--dt-bar-h, 52px) + 32px);
 }
 .dt-dock {
   position: sticky;
@@ -835,13 +836,15 @@
   left: 0;
   z-index: 4;
   height: 0;
+  /* The bar's widest is read from here, so a long question wraps inside the box rather than past it. */
+  container-type: inline-size;
 }
 .dt-band {
   position: absolute;
   right: 0;
   bottom: 0;
   left: 0;
-  height: 92px;
+  height: calc(var(--dt-bar-h, 52px) + 40px);
   pointer-events: none;
 }
 .dt-band > span {
@@ -862,8 +865,8 @@
   display: flex;
   align-items: center;
   max-width: calc(100% - 24px);
-  height: 52px;
-  padding: 0 8px 0 16px;
+  min-height: 52px;
+  padding: 8px 8px 8px 16px;
   box-sizing: border-box;
   border-radius: var(--kit-radius-panel);
   background: #252525;
@@ -899,6 +902,8 @@
   flex-shrink: 0;
   align-items: center;
   gap: 16px;
+  /* The bar's own widest, less its padding. */
+  max-width: calc(100cqw - 48px);
   animation: dt-face-in var(--kit-change) var(--dt-out) backwards;
 }
 .dt-count {
@@ -909,15 +914,20 @@
 }
 .dt-bar-keys {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 6px;
 }
 .dt-bar .dt-key {
   height: 36px;
 }
+/* What a person reads before they answer is never cut: on a narrow box the question and its note wrap. */
 .dt-ask {
   display: grid;
+  min-width: 0;
   line-height: var(--kit-line-detail);
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 .dt-ask-question {
   color: var(--dt-text);

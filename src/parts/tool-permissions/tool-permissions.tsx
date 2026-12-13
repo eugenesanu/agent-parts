@@ -44,7 +44,7 @@ export interface ToolPermissionsProps {
    */
   onAnswer?: (answer: Answer) => void | Promise<unknown>;
   /** A tool whose row lights up for a moment, after Always allow has changed it. */
-  lit?: string;
+  lit?: string | undefined;
   words?: Partial<typeof WORDS>;
   /** Draws the current state with no motion, for a picture or a docs page. */
   still?: boolean;

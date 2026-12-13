@@ -185,8 +185,9 @@ export function ScheduledTask({
           ? { id: 'again', label: words.runAgain, main: true, press: () => onRunNow?.() }
           : { id: 'run', label: words.runNow, main: false, press: () => onRunNow?.() };
   const leadTurn = useTurn(lead?.id ?? '');
-  // Resume turns into Run now under the pointer, so the press that trails it must not start a run. Edit comes in where
-  // Schedule was, with a guard of its own: a run on its way never holds it up.
+  // Resume turns into Run now under the pointer, so the press that trails it must not start a run. The switch shares the
+  // guard: it pauses and resumes the same task, so a double click on it never pauses and resumes again. Edit comes in
+  // where Schedule was, with a guard of its own: a run on its way never holds it up.
   const press = usePress(`${state}|${lead?.id}`);
   const edit = usePress(state);
 
@@ -245,7 +246,7 @@ export function ScheduledTask({
             aria-checked={on}
             aria-label={words.switchName}
             data-tip={on ? words.pause : words.resume}
-            onClick={() => onToggle?.(!on)}
+            onClick={(event) => press(event, () => onToggle?.(!on))}
           >
             <span className="sk-track" aria-hidden>
               <span className="sk-knob" />

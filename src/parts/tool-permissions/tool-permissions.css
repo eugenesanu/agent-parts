@@ -290,11 +290,12 @@
   flex: 1;
   min-width: 0;
 }
+/* A tool's name and reach are what the person sets its switch by, so a long one takes another line rather than being
+   cut. Balanced, so "Post in team chat" breaks as "Post in / team chat", never leaving one word alone. */
 .tp-name,
 .tp-line {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 .tp-name {
   font-weight: 500;
@@ -369,15 +370,10 @@
   transform: var(--kit-press-chip);
 }
 
-/* A narrow card, as on a phone: the icons go, the switch tightens, and a long name takes a second line rather than being cut. */
+/* A narrow card, as on a phone: the icons go and the switch tightens. */
 @container (max-width: 340px) {
   .tp-icon {
     display: none;
-  }
-  /* Balanced, so "Post in team chat" breaks as "Post in / team chat", never leaving one word alone. */
-  .tp-name {
-    white-space: normal;
-    text-wrap: balance;
   }
   .tp-switch button {
     padding: 0 7px;

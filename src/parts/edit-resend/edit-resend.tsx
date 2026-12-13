@@ -256,6 +256,7 @@ export function EditResend({
       if (!worked) return;
       setCopied(true);
       setSaid(words.copied);
+      window.clearTimeout(copyTimer.current);
       copyTimer.current = window.setTimeout(() => setCopied(false), COPIED_MS);
     };
     if (onCopy) {

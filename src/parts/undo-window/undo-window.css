@@ -14,9 +14,12 @@
   animation: uw-rise var(--kit-arrive) var(--kit-quint) both;
 }
 
+/* The dial and the key keep to the top when the words take more lines, so the key does not move under the pointer when
+   Undo turns into Redo and the words change. While the words fit beside the dial, both sit where centring puts them. */
 .uw-dial {
   position: relative;
   flex-shrink: 0;
+  align-self: flex-start;
   width: 40px;
   height: 40px;
 }
@@ -89,29 +92,23 @@
   animation: uw-draw var(--kit-change) var(--kit-quint) 120ms both;
 }
 
+/* What was done, to whom and for how much is read whole before Undo: a long line wraps, and the bar grows. */
 .uw-words {
   flex: 1;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 .uw-title {
-  overflow: hidden;
   font-weight: 500;
   line-height: var(--kit-line-row);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .uw-detail {
-  overflow: hidden;
   color: var(--kit-soft);
   font-size: var(--kit-type-detail);
   line-height: var(--kit-line-detail);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .uw-swap {
   display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
   animation: uw-tick var(--kit-change) var(--kit-quint) both;
 }
 
@@ -119,7 +116,10 @@
 .uw-act {
   display: grid;
   flex-shrink: 0;
+  align-self: flex-start;
   grid-template-columns: 1fr;
+  /* Half of what the dial is taller than the small key, so the two stand on one middle line. */
+  margin-top: 6px;
   transition:
     grid-template-columns var(--kit-arrive) var(--kit-quint),
     opacity var(--kit-quick) ease,

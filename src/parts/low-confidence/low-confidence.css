@@ -34,6 +34,8 @@
   gap: 12px;
 }
 .lc-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: var(--kit-type-title);
   font-weight: 600;
   letter-spacing: var(--kit-track-title);
@@ -64,6 +66,7 @@
   margin-top: 2px;
   color: var(--lc-soft);
   line-height: var(--kit-line-row);
+  overflow-wrap: anywhere;
 }
 
 .lc-swap {
@@ -267,6 +270,8 @@
 /* The reading on one line, unseen and with no height: it tells the key how wide it has to be before it may wrap. */
 .lc-key[data-reading]::before {
   content: attr(data-reading);
+  /* A screen reader reads the key's own text, once. */
+  content: attr(data-reading) / '';
   display: block;
   height: 0;
   overflow: hidden;
@@ -466,6 +471,7 @@
   color: var(--lc-amber);
   font-size: var(--kit-type-detail);
   line-height: var(--kit-line-detail);
+  overflow-wrap: anywhere;
   transition: color var(--kit-change) ease;
 }
 /* Settled, it asks for nothing any more. It keeps its place, so the fields under it and Save stay where they are. */

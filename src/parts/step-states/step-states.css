@@ -113,6 +113,12 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+/* A run that may ask names what Approve answers for, so its name wraps and is read in full. It is the same before and
+   after the run asks, so the room it takes is there from the start. */
+.sp-run[data-holds='true'] .sp-name {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
 
 /* The marks, level with the middle of the name and its line, and the run's keys under them. */
 .sp-what {
@@ -236,6 +242,8 @@
   display: block;
   overflow-wrap: anywhere;
   white-space: normal;
+  -webkit-line-clamp: none;
+  line-clamp: none;
 }
 .sp-letter {
   animation: sp-letter 1ms linear backwards;

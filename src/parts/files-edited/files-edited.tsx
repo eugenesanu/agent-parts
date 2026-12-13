@@ -1,7 +1,16 @@
 'use client';
 
 import { ChevronDown, Redo2, Undo2 } from 'lucide-react';
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent } from 'react';
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type FocusEvent,
+  type MouseEvent,
+} from 'react';
 
 import { CodeFileIcon, DocIcon } from '@/parts/kit/icons';
 import { Button, holdOnce, RollingNumber, Spinner, usePress } from '@/parts/kit/ui';
@@ -155,9 +164,11 @@ export function FilesEdited({
       return { ...now, at };
     });
 
-  // Undo all and Redo stand in one place, so a press that trails the first never takes back what it did.
+  // Undo all and Redo stand in one place, so a press that trails the first never takes back what it did. The Redo under
+  // the list stands for the files it names: when one more goes back, it is a new key.
+  const backSaid = back.map(fileKey).join('|');
   const press = usePress(allBack);
-  const pressLine = usePress();
+  const pressLine = usePress(backSaid);
 
   // Each run of unchanged lines opens on its own.
   const [runs, setRuns] = useState<Record<string, boolean>>({});
@@ -174,7 +185,6 @@ export function FilesEdited({
 
   // Said once on a change, never on the first draw. Undo and redo are said as they start, then once as they end: the
   // files put back or written again since the start, not one line per file.
-  const backKeys = back.map(fileKey);
   const undoneKeys = files.filter((file) => file.undone).map(fileKey);
   const workKeys = working.map((file) => `${fileKey(file)}:${file.work}`);
   const snapshot = `${state}|${files.length}|${undoneKeys.join('|')}|${workKeys.join('|')}`;
@@ -216,7 +226,6 @@ export function FilesEdited({
   };
 
   // A control that folds away takes focus to the line that says what happened, never to the page.
-  const backSaid = backKeys.join('|');
   useLayoutEffect(() => {
     const card = root.current;
     const was = held.current;
@@ -390,18 +399,15 @@ export function FilesEdited({
                     />
                     {file !== inHand && !file.work && !file.undone && (
                       <div className="fe-file-keys">
-                        <Button
-                          size="small"
-                          onClick={(event) => {
+                        <UndoFile
+                          label={words.undoFile}
+                          onUndo={(event) => {
                             // The key folds away with the lines; the row it sits under keeps focus while the file goes back.
                             event.currentTarget.closest('.fe-item')?.querySelector<HTMLElement>('.fe-row')?.focus();
                             toggle(key);
-                            onUndo?.([file]);
+                            return onUndo?.([file]);
                           }}
-                        >
-                          <Undo2 aria-hidden />
-                          {words.undoFile}
-                        </Button>
+                        />
                       </div>
                     )}
                   </div>
@@ -431,6 +437,23 @@ export function FilesEdited({
         {heard.line}
       </span>
     </div>
+  );
+}
+
+/** The key under a file's lines. Each file has its own, so putting back one never waits on another. */
+function UndoFile({
+  label,
+  onUndo,
+}: {
+  label: string;
+  onUndo: (event: MouseEvent<HTMLButtonElement>) => void | Promise<unknown>;
+}) {
+  const press = usePress();
+  return (
+    <Button size="small" onClick={(event) => press(event, () => onUndo(event))}>
+      <Undo2 aria-hidden />
+      {label}
+    </Button>
   );
 }
 

@@ -1,16 +1,9 @@
 'use client';
 
-import {
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type KeyboardEvent,
-  type MouseEvent,
-  type PointerEvent,
-} from 'react';
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { ChevronDown } from 'lucide-react';
+
+import { holdOnce, usePress } from '@/parts/kit/ui';
 
 import './run-timeline.css';
 
@@ -48,7 +41,11 @@ export interface RunTimelineProps {
   elapsed: number;
   /** How long a run like this takes, in seconds. The axis is at least this long, so it does not stretch every few seconds. */
   expected?: number;
-  /** The id of the open row, or null. Leave out to let the part keep it. */
+  /**
+   * The id of the row opened last, or null. A row stays open until it is pressed again, so opening one never moves the
+   * row just pressed: a new value opens that one beside the others, and null closes them all. Leave out to let the part
+   * keep it.
+   */
   open?: string | null;
   defaultOpen?: string | null;
   onOpenChange?: (id: string | null) => void;
@@ -104,8 +101,6 @@ function axisFor(seconds: number) {
 
 /** Two marks on the axis keep at least this many pixels between them. */
 const MARK_GAP = 8;
-/** A press this soon after the one that opened or closed a row is a double press, not a second wish. */
-const REPEAT = 400;
 const ENDED: Status[] = ['done', 'failed', 'stopped'];
 
 export function RunTimeline({
@@ -127,12 +122,16 @@ export function RunTimeline({
   // Every how many marks one is shown: 1 shows them all, 2 every other one, counted back from the end.
   const [stride, setStride] = useState(1);
   const axis = useRef<HTMLDivElement>(null);
-  // One for the whole card: a second press within REPEAT is ignored, on whichever row it lands.
-  const pressedAt = useRef(-Infinity);
+  // One for the whole card: the second press of a double press is ignored, on whichever row it lands.
+  const press = usePress();
   const id = useId();
 
   const over = ENDED.includes(status);
   const openId = open === undefined ? ownOpen : open;
+  // Were a row to shut as another opens, the row just pressed would jump up by the height of the one above it.
+  const [opened, setOpened] = useState({ at: openId, ids: openId === null ? [] : [openId] });
+  if (opened.at !== openId)
+    setOpened({ at: openId, ids: openId === null ? [] : [...opened.ids.filter((item) => item !== openId), openId] });
   const { end, marks } = axisFor(Math.max(elapsed, expected));
   const labels = marks.map((seconds) => (seconds === 0 ? '0' : words.time(seconds)));
   const share = (seconds: number) => `${((seconds / end) * 100).toFixed(3)}%`;
@@ -151,16 +150,16 @@ export function RunTimeline({
       const items = Array.from(box.querySelectorAll<HTMLElement>('.rt-mark'));
       const last = items.length - 1;
       const room = (index: number) => {
-        const size = items[index].offsetWidth;
-        if (index === 0) return [0, size];
-        if (index === last) return [width - size, width];
-        const x = (marks[index] / end) * width;
-        return [x - size / 2, x + size / 2];
+        const size = items[index]?.offsetWidth ?? 0;
+        if (index === 0) return { from: 0, to: size };
+        if (index === last) return { from: width - size, to: width };
+        const x = ((marks[index] ?? 0) / end) * width;
+        return { from: x - size / 2, to: x + size / 2 };
       };
       for (let every = 1; every < last; every += 1) {
         const shown = items.map((_, index) => index).filter((index) => index === 0 || (last - index) % every === 0);
         const clear = shown.every(
-          (index, place) => place === 0 || room(shown[place - 1])[1] + MARK_GAP <= room(index)[0],
+          (index, place) => place === 0 || room(shown[place - 1] ?? 0).to + MARK_GAP <= room(index).from,
         );
         if (clear) return setStride(every);
       }
@@ -174,14 +173,19 @@ export function RunTimeline({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [labelKey, end]);
 
-  const toggle = (stepId: string) => {
-    const now = performance.now();
-    if (now - pressedAt.current < REPEAT) return;
-    pressedAt.current = now;
-    const next = openId === stepId ? null : stepId;
-    if (open === undefined) setOwnOpen(next);
-    onOpenChange?.(next);
-  };
+  const toggle = (event: { detail: number }, stepId: string) =>
+    press(event, () => {
+      const rest = opened.ids.filter(
+        (item) => item !== stepId && steps.some((step) => step.id === item && step.detail),
+      );
+      const opens = !opened.ids.includes(stepId);
+      // Shut, the row opened last gives way to the one opened before it that is still open.
+      const next = opens ? stepId : stepId === openId ? (rest.at(-1) ?? null) : openId;
+      setOpened({ at: next, ids: opens ? [...rest, stepId] : rest });
+      if (next === openId) return;
+      if (open === undefined) setOwnOpen(next);
+      onOpenChange?.(next);
+    });
 
   // A tick follows the pointer on every lane, and the axis says the moment it stands on.
   const onMove = (event: PointerEvent<HTMLDivElement>) => {
@@ -288,7 +292,7 @@ export function RunTimeline({
             const began = step.stretches.length > 0;
             const took = step.stretches.reduce((sum, stretch) => sum + lengthOf(stretch), 0);
             const opens = Boolean(step.detail);
-            const isOpen = opens && openId === step.id;
+            const isOpen = opens && opened.ids.includes(step.id);
             const row = (
               <>
                 <span className="rt-name" title={step.name}>
@@ -329,13 +333,8 @@ export function RunTimeline({
                     aria-expanded={isOpen}
                     aria-controls={`${id}-${step.id}`}
                     data-opens
-                    onClick={(event: MouseEvent) => {
-                      if (event.detail > 1) return;
-                      toggle(step.id);
-                    }}
-                    onKeyDown={(event: KeyboardEvent) => {
-                      if (event.repeat) event.preventDefault();
-                    }}
+                    onClick={(event) => toggle(event, step.id)}
+                    onKeyDown={holdOnce}
                   >
                     {row}
                   </button>

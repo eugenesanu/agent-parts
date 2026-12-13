@@ -763,14 +763,14 @@ button.ff-source::before {
   --kit-press-time: 75ms;
   transform: var(--kit-press-row);
 }
+/* The name a person points the agent to is read whole: a long one takes another line. */
 .ff-result-name {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
   font-size: var(--kit-type-control);
   font-weight: 500;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  line-height: var(--kit-line-detail);
+  overflow-wrap: anywhere;
 }
 .ff-result-place {
   flex-shrink: 0;
@@ -800,6 +800,17 @@ button.ff-source::before {
   flex: 1;
   min-width: 0;
   line-height: var(--kit-line-detail);
+}
+/* The doc's name, under its words and on the settled line, is read whole at any width: a long one breaks onto
+   another line rather than being cut. */
+.ff-settled-words :is(.ff-line-now, .ff-line-gone),
+.ff-source-words :is(.ff-line-now, .ff-line-gone) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.ff-settled-words :is(.ff-line-now, .ff-line-gone) {
+  padding: 8px 0;
 }
 .ff-settled-kind {
   color: var(--ff-text);
@@ -965,19 +976,11 @@ button.ff-source::before {
   animation: ff-roll-out var(--kit-fade) var(--ff-leave) forwards;
 }
 
-/* A phone, or any narrow card: smaller tiles, and long lines break rather than being cut. */
+/* A phone, or any narrow card: smaller words in the quote, and a result keeps its name and lets its place go. */
 @container (max-width: 340px) {
   .ff-quote {
     font-size: var(--kit-type-control);
     line-height: var(--kit-line-row);
-  }
-  .ff-settled-words .ff-line-now,
-  .ff-source-words .ff-line-now {
-    white-space: normal;
-    text-wrap: pretty;
-  }
-  .ff-settled-words .ff-line-now {
-    padding: 8px 0;
   }
   .ff-result-place {
     display: none;

@@ -14,6 +14,7 @@ import {
 import { Check, ChevronDown, Lock } from 'lucide-react';
 
 import { AskIcon, BellIcon, BoltIcon, HandIcon } from '@/parts/kit/icons';
+import { holdOnce, usePress } from '@/parts/kit/ui';
 import './autonomy-dial.css';
 
 /** Reduced motion: whatever this part moves from code jumps to its end, as in a still picture. */
@@ -208,7 +209,15 @@ function ModePicker({
     setActive(to);
   };
 
+  // The second click of a double click on a choice lands on whatever stood under the menu, often the next row's key.
+  const press = usePress(mode);
+
   const onKey = (event: KeyboardEvent<HTMLButtonElement>) => {
+    // Held down, Enter or Space counts once: each repeat would open the menu again, or shut it.
+    if (event.repeat && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault();
+      return;
+    }
     if (!open) {
       if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(event.key)) {
         event.preventDefault();
@@ -260,7 +269,11 @@ function ModePicker({
 
   return (
     <span ref={wrap} className="au-end">
-      {picked && <span className="au-yours">{words.yours}</span>}
+      {/* Its room is held from the start, and every mode's words hold theirs in the key, so the action's name
+          beside them keeps its lines when the dial turns or the row is set by hand. */}
+      <span key={String(picked)} className="au-yours" data-shown={picked} aria-hidden={picked ? undefined : true}>
+        {words.yours}
+      </span>
       <button
         type="button"
         className="au-mode"
@@ -272,16 +285,24 @@ function ModePicker({
         aria-controls={present ? `${id}-list` : undefined}
         aria-activedescendant={open ? `${id}-${active}` : undefined}
         aria-label={action.name}
-        onClick={() => (open ? hide() : show())}
+        onClick={(event) => press(event, () => (open ? hide() : show()))}
         onKeyDown={onKey}
         // Space clicks a button on key up: the key down already did the work.
         onKeyUp={(event) => {
           if (event.key === ' ') event.preventDefault();
         }}
       >
-        <span key={mode} className="au-mode-words">
-          {MODE_ICONS[mode]}
-          {names[mode]}
+        <span className="au-mode-box">
+          {MODES.map((item) => (
+            <span key={item} className="au-mode-words au-mode-room" aria-hidden>
+              {MODE_ICONS[item]}
+              {names[item]}
+            </span>
+          ))}
+          <span key={mode} className="au-mode-words">
+            {MODE_ICONS[mode]}
+            {names[mode]}
+          </span>
         </span>
         <ChevronDown className="au-chevron" />
       </button>
@@ -498,6 +519,7 @@ export function AutonomyDial({
   };
 
   const level = levels[current]!;
+  const pressStop = usePress(current);
 
   const pick = (action: Action, mode: Mode) => {
     // Picking what the dial gives hands the action back to the dial, also when it was pinned to that same choice.
@@ -544,7 +566,7 @@ export function AutonomyDial({
   );
 
   return (
-    <div className="au" data-shape={shape} data-still={still} data-entering={entering}>
+    <div className="au" data-shape={shape} data-still={still} data-entering={entering} onKeyDown={holdOnce}>
       <div className="au-head">
         <div className="au-title">{title}</div>
         {note && <div className="au-head-note">{note}</div>}
@@ -595,7 +617,7 @@ export function AutonomyDial({
                 data-on={index === current}
                 data-rail={index === 0 ? 'start' : index === last ? 'end' : 'middle'}
                 style={{ '--ad-spot': index / Math.max(last, 1) } as CSSProperties}
-                onClick={() => choose(index)}
+                onClick={(event) => pressStop(event, () => choose(index))}
               >
                 {item.name}
               </button>
@@ -665,7 +687,7 @@ export function AutonomyDial({
                 data-side={lean < -0.25 ? 'left' : lean > 0.25 ? 'right' : 'top'}
                 data-low={y > 0}
                 style={{ left: `calc(50% + ${x.toFixed(1)}px)`, top: `${(100 + y).toFixed(1)}px` }}
-                onClick={() => choose(index)}
+                onClick={(event) => pressStop(event, () => choose(index))}
               >
                 {item.name}
               </button>
@@ -677,6 +699,12 @@ export function AutonomyDial({
       {/* Round the knob the sentence starts with the level's name. Under a rail the names stand right over it,
           so it only leads the sentence on a card too narrow to show them. */}
       <div className="au-say-box">
+        {/* Every level's sentence holds its room, so the rows under it stay put as the dial turns. */}
+        {levels.map((item) => (
+          <p key={item.id} className="au-say au-say-room" aria-hidden>
+            <b>{item.name}.</b> {item.text}
+          </p>
+        ))}
         <p key={level.id} className="au-say">
           <b>{level.name}.</b> {level.text}
         </p>

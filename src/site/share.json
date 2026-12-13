@@ -230,7 +230,7 @@
   },
   "scheduled-task": {
     "name": "Scheduled task",
-    "blurb": "The agent set up a task that runs on a clock and shows it before it is scheduled. Before and after, the card says when it runs next and what it can touch, and a switch in its corner pauses it in one press."
+    "blurb": "The agent set up a task that runs on a clock and shows it before it is scheduled: when it runs next and what it can touch. Once scheduled the card folds small, those facts one press away behind a chevron, and a switch in its corner pauses it in one press."
   },
   "show-the-math": {
     "name": "Show the math",

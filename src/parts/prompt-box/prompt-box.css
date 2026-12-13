@@ -419,7 +419,7 @@
   align-items: center;
   gap: 6px;
   min-width: 0;
-  height: 32px;
+  min-height: 32px;
   padding: 0 5px 0 9px;
   border-radius: var(--kit-radius-field);
   background: var(--kit-chip);
@@ -442,11 +442,18 @@
   width: 14px;
   height: 14px;
 }
+/* The whole name, so the person knows which file goes: a long one wraps and its chip grows. One line is 32px tall. */
 .pb-file-name {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  padding: 7px 0;
   font-weight: 500;
+  line-height: var(--kit-line-detail);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* Closing sideways, it keeps to one line, so it never grows taller on its way out. */
+.pb-file[data-leaving='true'] .pb-file-name {
+  white-space: nowrap;
 }
 .pb-file-meta {
   flex-shrink: 0;
@@ -524,25 +531,30 @@
   padding: 0 8px 8px 16px;
   list-style: none;
 }
+/* A message that waits is read whole before it goes: a long one wraps, and its x stays on its first line. */
 .pb-queued {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
-  height: 30px;
+  min-height: 30px;
   color: var(--pb-soft);
   font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
   animation: pb-in var(--kit-change) var(--pb-out) backwards;
 }
 .pb-queued-label {
   flex-shrink: 0;
+  padding: 6px 0;
   color: var(--pb-faint);
 }
 .pb-queued-text {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  padding: 6px 0;
+  overflow-wrap: anywhere;
+}
+.pb-queued .pb-x {
+  margin: 3px 0;
 }
 
 @keyframes pb-in {

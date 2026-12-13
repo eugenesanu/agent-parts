@@ -86,7 +86,10 @@ export interface ReceiptReadProps {
   dragging?: boolean;
   /** True once the form was sent. Leave out to let the part keep it. */
   sent?: boolean;
-  /** Called once with every field. Return the request and the key takes no second press until it has settled. */
+  /**
+   * Called once with every field. Return the request and the key takes no second press until it has settled; left to
+   * the part, the card folds once it went through.
+   */
   onSend?: (fields: ReceiptField[]) => void | Promise<unknown>;
   /** What the row says after its words once the form was sent, softer: the total. */
   sentNote?: ReactNode;
@@ -300,11 +303,12 @@ function Mark({
 }: {
   status: Status;
   label: string;
-  onUncheck: (event: MouseEvent) => void;
+  /** Left out once the form is sent: a check can no longer be put back. */
+  onUncheck?: ((event: MouseEvent) => void) | undefined;
   ref?: Ref<HTMLButtonElement>;
 }) {
   if (status === 'empty') return null;
-  if (status === 'checked') {
+  if (status === 'checked' && onUncheck) {
     return (
       <button ref={ref} type="button" className="rr-mark-key" data-tip={label} aria-label={label} onClick={onUncheck}>
         <span className="rr-dot" data-kind="you" />
@@ -319,7 +323,7 @@ function Mark({
       </svg>
     );
   }
-  return <span className="rr-dot" data-kind={status} aria-hidden />;
+  return <span className="rr-dot" data-kind={status === 'checked' ? 'you' : status} aria-hidden />;
 }
 
 function Field({
@@ -407,7 +411,9 @@ function Field({
     (status === 'checked' ? backKey.current : keys.current?.querySelector('button'))?.focus({ preventScroll: true });
   }, [status]);
   const asks = status === 'check' && !sent;
+  // The keys stay in the page, unseen, once answered: a click that reaches one then does nothing.
   const answer = (event: MouseEvent, run: () => void) =>
+    asks &&
     press(event, () => {
       handOn.current = Boolean(keys.current?.contains(document.activeElement));
       run();
@@ -430,11 +436,14 @@ function Field({
           ref={backKey}
           status={status}
           label={words.uncheck}
-          onUncheck={(event) =>
-            press(event, () => {
-              handOn.current = backKey.current === document.activeElement;
-              onChecked(false);
-            })
+          onUncheck={
+            sent
+              ? undefined
+              : (event) =>
+                  press(event, () => {
+                    handOn.current = backKey.current === document.activeElement;
+                    onChecked(false);
+                  })
           }
         />
       </div>
@@ -662,21 +671,26 @@ export function ReceiptRead({
 
   // Once nothing is left the same key sends, so it takes no press that was meant for what it said before.
   const press = usePress(`${sent}|${left.length > 0}`);
-  const go = (event: MouseEvent) => {
-    if (sent) return;
-    if (left.length) {
-      // Goes to the next field that needs a person, after the one it went to last.
-      const order = list.map((field) => field.id);
-      const next = left.find((field) => order.indexOf(field.id) > walked.current) ?? left[0]!;
-      walked.current = order.indexOf(next.id);
-      inputs.current.get(next.id)?.focus({ preventScroll: true });
-      return;
-    }
+  const go = (event: MouseEvent) =>
     press(event, () => {
-      setSentOwn(true);
-      return onSend?.(list);
+      if (sent) return;
+      if (left.length) {
+        // Goes to the next field that needs a person, after the one it went to last.
+        const order = list.map((field) => field.id);
+        const next = left.find((field) => order.indexOf(field.id) > walked.current) ?? left[0]!;
+        walked.current = order.indexOf(next.id);
+        inputs.current.get(next.id)?.focus({ preventScroll: true });
+        return;
+      }
+      const asked = onSend?.(list);
+      if (!(asked instanceof Promise)) {
+        setSentOwn(true);
+        return;
+      }
+      // The card folds once the request went through. A failed one leaves the form as it was, to be sent again.
+      return asked.then(() => setSentOwn(true));
     });
-  };
+  const keyWords = read && left.length ? words.left(left.length) : words.send;
 
   // While the agent reads, a fine line sweeps down the receipt, again and again, until its first value comes.
   const scanOn = reading && squared && !list.some((field) => field.value && field.box && field.by !== 'you');
@@ -916,7 +930,11 @@ export function ReceiptRead({
             aria-hidden={reading}
             onClick={go}
           >
-            <Swap text={read && left.length ? words.left(left.length) : words.send} />
+            <Swap text={keyWords} />
+            {/* Room for the other words, so the key keeps its width when they take turns. */}
+            <span className="rr-room" aria-hidden>
+              {keyWords === words.send ? words.left(Math.max(left.length, 1)) : words.send}
+            </span>
           </button>
         </div>
       </Finished>

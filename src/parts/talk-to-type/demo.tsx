@@ -161,13 +161,21 @@ function useMic() {
           stream.getTracks().forEach((track) => track.stop());
           return;
         }
+        // Held from here, so a mic that opened but can't be read is still let go.
         session.current = { stop: () => stream.getTracks().forEach((track) => track.stop()) };
         const context = new AudioContext();
+        let frame = 0;
+        session.current = {
+          stop: () => {
+            cancelAnimationFrame(frame);
+            stream.getTracks().forEach((track) => track.stop());
+            context.close().catch(() => {});
+          },
+        };
         const analyser = context.createAnalyser();
         analyser.fftSize = 1024;
         context.createMediaStreamSource(stream).connect(analyser);
         const samples = new Float32Array(analyser.fftSize);
-        let frame = 0;
         const read = () => {
           analyser.getFloatTimeDomainData(samples);
           let sum = 0;
@@ -179,13 +187,6 @@ function useMic() {
           frame = requestAnimationFrame(read);
         };
         frame = requestAnimationFrame(read);
-        session.current = {
-          stop: () => {
-            cancelAnimationFrame(frame);
-            stream.getTracks().forEach((track) => track.stop());
-            context.close().catch(() => {});
-          },
-        };
         setOn(true);
       })
       // No mic, no leave to use it, or none that can be read: it is off, and the voice is made up instead.
@@ -194,7 +195,14 @@ function useMic() {
       });
   }, [stop]);
 
-  useEffect(() => stop, [stop]);
+  // Gone from the page, or the page put away: the mic is let go.
+  useEffect(() => {
+    window.addEventListener('pagehide', stop);
+    return () => {
+      window.removeEventListener('pagehide', stop);
+      stop();
+    };
+  }, [stop]);
 
   const level = useCallback(() => loud.current, []);
   return { start, stop, level: on ? level : undefined };

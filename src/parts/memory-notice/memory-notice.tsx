@@ -125,6 +125,9 @@ export function MemoryNotice({
   const changed = editing && draft !== fact;
   // Edit turns into Cancel and Forget into Save under the same finger, and Undo takes the keyboard from Forget.
   const press = usePress(`${kept}|${editing}`);
+  // The notice comes back where Undo stood, so the second click of a double click on Undo must not open the card, and
+  // one on the notice must not open it and shut it again.
+  const toggle = usePress(state);
 
   // One line for screen readers: each change once, and the notice itself once it has settled in.
   const sayFor = (now: MemoryNoticeState, text: string) =>
@@ -238,23 +241,25 @@ export function MemoryNotice({
 
   const onNoticeClick = (event: MouseEvent<HTMLButtonElement>) => {
     window.clearTimeout(hoverTimer.current);
-    if (changed) {
-      field.current?.focus({ preventScroll: true });
-      return;
-    }
-    // A card a resting mouse opened is pinned by the press, not closed by it.
-    if (opened === 'hover') {
+    toggle(event, () => {
+      if (changed) {
+        field.current?.focus({ preventScroll: true });
+        return;
+      }
+      // A card a resting mouse opened is pinned by the press, not closed by it.
+      if (opened === 'hover') {
+        setOpened('press');
+        return;
+      }
+      if (opened === 'press') {
+        close(false);
+        return;
+      }
+      setMissing(false);
       setOpened('press');
-      return;
-    }
-    if (opened === 'press') {
-      close(false);
-      return;
-    }
-    setMissing(false);
-    setOpened('press');
-    // From the keyboard, the keyboard goes into the card; a click leaves focus be.
-    if (event.detail === 0 && document.activeElement === event.currentTarget) landing.current = 'first';
+      // From the keyboard, the keyboard goes into the card; a click leaves focus be.
+      if (event.detail === 0 && document.activeElement === event.currentTarget) landing.current = 'first';
+    });
   };
 
   const restCloses = () => {

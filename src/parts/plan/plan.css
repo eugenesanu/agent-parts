@@ -109,6 +109,7 @@
   min-width: 0;
   color: var(--pl-faint);
   line-height: var(--kit-line-row);
+  overflow-wrap: anywhere;
   transition: color var(--kit-change) ease;
 }
 .pl-step[data-state='done'] .pl-step-text {
@@ -228,6 +229,7 @@
   color: var(--pl-faint);
   font-size: var(--kit-type-detail);
   line-height: var(--kit-line-detail);
+  overflow-wrap: anywhere;
 }
 
 /* The question ---------------------------------------------------------------
@@ -300,10 +302,12 @@
   align-items: center;
   gap: 8px;
 }
+/* It can hold what the person typed, a long link or path among it: that wraps too, and is never cut. */
 .pl-choice-label {
   min-width: 0;
   font-weight: 500;
   line-height: var(--kit-line-row);
+  overflow-wrap: anywhere;
 }
 /* The last way out: an outline only, in grey, so it waits behind the agent's own choices. */
 .pl-choice-quiet {
@@ -485,8 +489,8 @@
   transform: var(--kit-press-icon);
 }
 
-/* Under the choices: "Back" at the left once there is a question to go back to, the skip at the right. On the first
-   question the skip stands alone at the left. Their words line up with the choices' edges. */
+/* Under the choices: "Back" at the left once there is a question to go back to, the skip at the right on every
+   question, so a Back pressed once too often never lands on it. Their words line up with the choices' edges. */
 .pl-ask-foot {
   display: flex;
   align-items: center;
@@ -519,6 +523,9 @@
   border-radius: var(--kit-radius-pill);
   color: var(--pl-soft);
   line-height: var(--kit-line-row);
+}
+.pl-skip {
+  margin-left: auto;
 }
 .pl-back:active,
 .pl-skip:active {

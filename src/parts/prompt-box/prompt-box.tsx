@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent
 import { ArrowUp, CornerDownLeft, Plus, X } from 'lucide-react';
 
 import { DocIcon } from '@/parts/kit/icons';
-import { composing } from '@/parts/kit/ui';
+import { composing, holdOnce, usePress } from '@/parts/kit/ui';
 import './prompt-box.css';
 
 /** Reduced motion: whatever this part moves from code jumps to its end, as in a still picture. */
@@ -43,9 +43,12 @@ export interface PromptBoxProps {
   /** Your own controls in the bar, after the plus: an agent picker, a mode switch. */
   tools?: ReactNode;
   onRemove?: (id: string) => void;
-  /** Called with the text. While `running` is true, put it in `queued` instead of sending it. */
-  onSend?: (text: string) => void;
-  onStop?: () => void;
+  /**
+   * Called with the text. While `running` is true, put it in `queued` instead of sending it. It may return a promise,
+   * as may onStop: Send and Stop wait until it settles.
+   */
+  onSend?: (text: string) => void | Promise<unknown>;
+  onStop?: () => void | Promise<unknown>;
   /** Messages sent while the agent was busy, in the order they will go. */
   queued?: Queued[];
   onUnqueue?: (id: string) => void;
@@ -109,6 +112,19 @@ export function PromptBox({
   const beside = stopStyle === 'beside';
   // In Send's place: while the agent works and there is nothing to send, the one button is Stop.
   const halts = !beside && running && !ready;
+  // Send turns into Stop under the pointer, and Stop comes and goes beside it: one press, one answer.
+  const press = usePress(halts ? 'stop' : running ? 'later' : 'send');
+  // Enter has a guard of its own. The round key changes as the first letter is typed, and a quick "yes" and Enter must
+  // still send.
+  const enter = usePress();
+  // An x that is pressed takes its file or message away, and the next one's x comes under the pointer.
+  const unqueue = usePress(queued.map((item) => item.id).join('\n'));
+  const unattach = usePress(
+    attachments
+      .filter((file) => !leaving.includes(file.id))
+      .map((file) => file.id)
+      .join('\n'),
+  );
 
   // Stop and Send flow apart and back together like two drops. The filter that joins them is on only while they move.
   const gooId = `pb-goo-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
@@ -150,16 +166,17 @@ export function PromptBox({
       field.current?.focus();
       return;
     }
-    onSend?.(text.trim());
+    const answer = onSend?.(text.trim());
     if (value === undefined) setOwn('');
     field.current?.focus();
+    return answer;
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     // Enter sends, Shift and Enter makes a new line. Enter that picks a word (Japanese, Chinese) does neither.
     if (event.key !== 'Enter' || event.shiftKey || composing(event)) return;
     event.preventDefault();
-    if (!event.repeat) send();
+    if (!event.repeat && ready) enter(null, send);
   };
 
   // A removed file closes up first and leaves the list after.
@@ -201,12 +218,15 @@ export function PromptBox({
                     className="pb-x"
                     aria-label={`${words.unqueue}: ${item.text}`}
                     data-tip={words.unqueue}
-                    onClick={(event) => {
-                      if (keyed(event.currentTarget)) {
-                        refocus.current = { id: item.id, list: 'queue', at: queued.indexOf(item) };
-                      }
-                      onUnqueue(item.id);
-                    }}
+                    onKeyDown={holdOnce}
+                    onClick={(event) =>
+                      unqueue(event, () => {
+                        if (keyed(event.currentTarget)) {
+                          refocus.current = { id: item.id, list: 'queue', at: queued.indexOf(item) };
+                        }
+                        onUnqueue(item.id);
+                      })
+                    }
                   >
                     <X />
                   </button>
@@ -233,7 +253,8 @@ export function PromptBox({
                         className="pb-x"
                         aria-label={`${words.remove}: ${file.name}`}
                         data-tip={words.remove}
-                        onClick={(event) => remove(file.id, event.currentTarget)}
+                        onKeyDown={holdOnce}
+                        onClick={(event) => unattach(event, () => remove(file.id, event.currentTarget))}
                       >
                         <X />
                       </button>
@@ -293,7 +314,8 @@ export function PromptBox({
                 data-tip={words.stop}
                 aria-hidden={!running}
                 tabIndex={running ? 0 : -1}
-                onClick={onStop}
+                onKeyDown={holdOnce}
+                onClick={(event) => press(event, () => onStop?.())}
               >
                 <i />
               </button>
@@ -306,11 +328,8 @@ export function PromptBox({
               data-kind={halts ? 'stop' : 'send'}
               aria-label={halts ? words.stop : running ? words.sendLater : words.send}
               data-tip={halts ? words.stop : running ? words.sendLater : words.send}
-              onClick={(event) => {
-                if (!halts) send();
-                // Send turns into Stop under the pointer: the second click of a double-click must not stop the run.
-                else if (event.detail < 2) onStop?.();
-              }}
+              onKeyDown={holdOnce}
+              onClick={(event) => press(event, halts ? () => onStop?.() : send)}
             >
               <ArrowUp />
               <i />

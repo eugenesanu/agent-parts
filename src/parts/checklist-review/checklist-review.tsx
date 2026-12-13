@@ -240,6 +240,17 @@ function Digits({ text }: { text: string }) {
   );
 }
 
+type Press = ReturnType<typeof usePress>;
+
+/**
+ * One guard for the verdict keys of one rule. A second press on a mark takes the change back, so the second click of a
+ * double click, or a press just after the mark moved, would undo the first. Other rules keep guards of their own.
+ */
+function RuleKeys({ verdict, children }: { verdict: ChecklistVerdict; children: (press: Press) => ReactNode }) {
+  const press = usePress(verdict);
+  return <>{children(press)}</>;
+}
+
 function Fold({ open, children }: { open: boolean; children: ReactNode }) {
   return (
     <div className="cr-fold" data-open={open}>
@@ -380,7 +391,6 @@ export function ChecklistReview({
   latest.current = changed;
 
   const card = useRef<HTMLDivElement>(null);
-  const press = usePress(sent);
 
   const verdictOf = (check: ChecklistItem) => changed[check.id] ?? check.verdict;
   const noteOf = (check: ChecklistItem) => notes[check.id] ?? check.note ?? '';
@@ -426,13 +436,15 @@ export function ChecklistReview({
 
   // 1 to 4 give the open rule its verdict. The arrows open the rule above or below.
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    holdOnce(event);
     if ((event.target as HTMLElement).tagName === 'TEXTAREA') return;
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     const index = checks.findIndex((check) => check.id === hand.current);
     const number = Number(event.key);
     if (index >= 0 && number >= 1 && number <= 4) {
       event.preventDefault();
-      give(checks[index]!, VERDICTS[number - 1]!);
+      // A held number would give the verdict and take it back again and again.
+      if (!event.repeat) give(checks[index]!, VERDICTS[number - 1]!);
       return;
     }
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
@@ -454,6 +466,9 @@ export function ChecklistReview({
       : { kind: 'clear', text: words.allClear };
   const main =
     noted.length > 0 ? { kind: 'with', text: words.sendWith(noted.length) } : { kind: 'plain', text: words.send };
+  // The key is a new one once the check is done. Its words are left out: a note changed while the review is on its way
+  // must not free the key for a second send.
+  const press = usePress(`${sent}|${Boolean(live)}`);
 
   return (
     <div
@@ -552,121 +567,124 @@ export function ChecklistReview({
               const isOpen = opened.ids.includes(check.id);
               const bodyId = `${base}-${check.id}`;
               return (
-                <li
-                  key={check.id}
-                  className="cr-item"
-                  data-open={isOpen}
-                  data-lit={at?.id === check.id}
-                  data-rule={check.id}
-                  style={{ '--cr-i': index } as CSSProperties}
-                >
-                  <div className="cr-line">
-                    <button
-                      type="button"
-                      className="cr-name"
-                      aria-expanded={isOpen}
-                      aria-controls={bodyId}
-                      onClick={() => (isOpen ? closeRule(check.id) : openRule(check.id))}
+                <RuleKeys key={check.id} verdict={verdict}>
+                  {(press) => (
+                    <li
+                      className="cr-item"
+                      data-open={isOpen}
+                      data-lit={at?.id === check.id}
+                      data-rule={check.id}
+                      style={{ '--cr-i': index } as CSSProperties}
                     >
-                      {check.name}
-                      {/* Shows under the pointer, to say the row opens. It stays while the row is open, turned up. */}
-                      <ChevronDown className="cr-chev" data-open={isOpen} aria-hidden />
-                      {/* On a narrow card the columns are gone, so the row says its own verdict at its end. */}
-                      <span className="cr-now" data-verdict={verdict}>
-                        <span>{words[verdict]}</span>
-                        <Mark verdict={verdict} yours={check.id in changed} />
-                      </span>
-                    </button>
-                    <div className="cr-cells" role="group" aria-label={`${words.verdict}: ${check.name}`}>
-                      {VERDICTS.map((option) => (
+                      <div className="cr-line">
                         <button
-                          key={option}
                           type="button"
-                          className="cr-cell"
-                          aria-pressed={option === verdict}
-                          aria-label={words[option]}
-                          disabled={sent}
-                          data-at={at?.place === true && at.id === check.id && at.verdict === option}
-                          data-option={option}
-                          data-tip={
-                            sent
-                              ? undefined
-                              : option !== verdict
-                                ? words.change(words[option])
-                                : check.id in changed
-                                  ? words.back(words[check.verdict])
-                                  : words[option]
-                          }
-                          onFocus={(event) => {
-                            if (!event.currentTarget.matches(':focus-visible')) return;
-                            keyed.current = true;
-                            point({ id: check.id, verdict: option, place: true });
-                          }}
-                          onBlur={() => {
-                            if (!keyed.current) return;
-                            keyed.current = false;
-                            point(null);
-                          }}
-                          onClick={() => give(check, option)}
+                          className="cr-name"
+                          aria-expanded={isOpen}
+                          aria-controls={bodyId}
+                          onClick={() => (isOpen ? closeRule(check.id) : openRule(check.id))}
                         >
-                          {option === verdict ? <Mark verdict={option} yours={check.id in changed} /> : <i />}
+                          {check.name}
+                          {/* Shows under the pointer, to say the row opens. It stays while the row is open, turned up. */}
+                          <ChevronDown className="cr-chev" data-open={isOpen} aria-hidden />
+                          {/* On a narrow card the columns are gone, so the row says its own verdict at its end. */}
+                          <span className="cr-now" data-verdict={verdict}>
+                            <span>{words[verdict]}</span>
+                            <Mark verdict={verdict} yours={check.id in changed} />
+                          </span>
                         </button>
-                      ))}
-                    </div>
-                  </div>
-                  <Fold open={isOpen}>
-                    <div id={bodyId} className="cr-body">
-                      <p className="cr-reason">
-                        {check.reason}
-                        {check.source &&
-                          (onSource ? (
-                            <button type="button" className="cr-source" onClick={() => onSource(check.id)}>
-                              {check.source}
+                        <div className="cr-cells" role="group" aria-label={`${words.verdict}: ${check.name}`}>
+                          {VERDICTS.map((option) => (
+                            <button
+                              key={option}
+                              type="button"
+                              className="cr-cell"
+                              aria-pressed={option === verdict}
+                              aria-label={words[option]}
+                              disabled={sent}
+                              data-at={at?.place === true && at.id === check.id && at.verdict === option}
+                              data-option={option}
+                              data-tip={
+                                sent
+                                  ? undefined
+                                  : option !== verdict
+                                    ? words.change(words[option])
+                                    : check.id in changed
+                                      ? words.back(words[check.verdict])
+                                      : words[option]
+                              }
+                              onFocus={(event) => {
+                                if (!event.currentTarget.matches(':focus-visible')) return;
+                                keyed.current = true;
+                                point({ id: check.id, verdict: option, place: true });
+                              }}
+                              onBlur={() => {
+                                if (!keyed.current) return;
+                                keyed.current = false;
+                                point(null);
+                              }}
+                              onClick={(event) => press(event, () => give(check, option))}
+                            >
+                              {option === verdict ? <Mark verdict={option} yours={check.id in changed} /> : <i />}
                             </button>
-                          ) : (
-                            <span className="cr-source">{check.source}</span>
                           ))}
-                      </p>
-                      {/* The four verdicts as named keys. Shown on a narrow card and on touch screens,
-                        where there are no columns to press and no pointer to hover with. */}
-                      <div className="cr-choices" role="group" aria-label={`${words.verdict}: ${check.name}`}>
-                        {VERDICTS.map((option) => (
-                          <button
-                            key={option}
-                            type="button"
-                            className="cr-choice"
-                            data-verdict={option}
-                            aria-pressed={option === verdict}
-                            disabled={sent}
-                            onClick={() => give(check, option)}
-                          >
-                            <span className="cr-choice-mark" aria-hidden>
-                              <svg viewBox="0 0 12 12">
-                                <path d={ICONS[option]} />
-                              </svg>
-                            </span>
-                            {words[option]}
-                          </button>
-                        ))}
+                        </div>
                       </div>
-                      {/* The note the agent drafted for the other side. It can be edited in place. */}
-                      <Fold open={flags(verdict)}>
-                        <div className="cr-note-room">
-                          <label className="cr-note">
-                            <span>{words.note}</span>
-                            <textarea
-                              rows={2}
-                              value={noteOf(check)}
-                              placeholder={words.notePlaceholder}
-                              readOnly={sent}
-                              onChange={(event) => setNotes((all) => ({ ...all, [check.id]: event.target.value }))}
-                            />
-                          </label>
+                      <Fold open={isOpen}>
+                        <div id={bodyId} className="cr-body">
+                          <p className="cr-reason">
+                            {check.reason}
+                            {check.source &&
+                              (onSource ? (
+                                <button type="button" className="cr-source" onClick={() => onSource(check.id)}>
+                                  {check.source}
+                                </button>
+                              ) : (
+                                <span className="cr-source">{check.source}</span>
+                              ))}
+                          </p>
+                          {/* The four verdicts as named keys. Shown on a narrow card and on touch screens,
+                            where there are no columns to press and no pointer to hover with. */}
+                          <div className="cr-choices" role="group" aria-label={`${words.verdict}: ${check.name}`}>
+                            {VERDICTS.map((option) => (
+                              <button
+                                key={option}
+                                type="button"
+                                className="cr-choice"
+                                data-verdict={option}
+                                aria-pressed={option === verdict}
+                                disabled={sent}
+                                onClick={(event) => press(event, () => give(check, option))}
+                              >
+                                <span className="cr-choice-mark" aria-hidden>
+                                  <svg viewBox="0 0 12 12">
+                                    <path d={ICONS[option]} />
+                                  </svg>
+                                </span>
+                                {words[option]}
+                              </button>
+                            ))}
+                          </div>
+                          {/* The note the agent drafted for the other side. It can be edited in place. */}
+                          <Fold open={flags(verdict)}>
+                            <div className="cr-note-room">
+                              <label className="cr-note">
+                                <span>{words.note}</span>
+                                <textarea
+                                  rows={2}
+                                  value={noteOf(check)}
+                                  placeholder={words.notePlaceholder}
+                                  readOnly={sent}
+                                  onChange={(event) => setNotes((all) => ({ ...all, [check.id]: event.target.value }))}
+                                />
+                              </label>
+                            </div>
+                          </Fold>
                         </div>
                       </Fold>
-                    </div>
-                  </Fold>
-                </li>
+                    </li>
+                  )}
+                </RuleKeys>
               );
             })}
           </ul>
@@ -674,7 +692,7 @@ export function ChecklistReview({
 
         {/* One key. The agent's verdicts stand unless changed, so it can always send, and it says what goes with it. */}
         <div className="cr-keys kit-finished-until" inert={Boolean(live)}>
-          <button type="button" className="cr-key" onClick={(event) => press(event, send)} onKeyDown={holdOnce}>
+          <button type="button" className="cr-key" onClick={(event) => press(event, send)}>
             <Swap value={main.kind} text={main.text}>
               <Digits text={main.text} />
             </Swap>

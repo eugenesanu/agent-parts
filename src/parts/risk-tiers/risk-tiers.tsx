@@ -143,8 +143,8 @@ export function RiskTiers({
   // The amber box says what waits, so the pill steps aside until it is answered.
   const pill = decision ? words.done : words.running;
 
-  // The keys fold away once pressed, so a keyboard user who pressed one lands on the answer.
   const press = usePress(waiting && ask && [ask.title, ask.why].join('\n'));
+  // The keys fold away once pressed, so a keyboard user who pressed one lands on the answer.
   const answer = (act?: () => void | Promise<unknown>) => (event: MouseEvent) => {
     if (!waiting) return;
     press(event, () => {
@@ -219,7 +219,7 @@ export function RiskTiers({
       <div className="ra-fold" data-open={Boolean(decision)}>
         <div className="ra-fold-in">
           {decision && (
-            <div ref={decided} className="ra-row" data-line tabIndex={-1}>
+            <div ref={decided} className="ra-row" data-line data-answer tabIndex={-1}>
               <span className="ra-disc" data-tone={decision}>
                 {decision === 'approved' ? <Check /> : <X />}
               </span>

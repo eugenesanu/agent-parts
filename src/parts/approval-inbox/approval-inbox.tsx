@@ -199,8 +199,18 @@ export function ApprovalInbox({
 
   const holdsFocus = () => Boolean(root.current?.contains(document.activeElement));
 
-  // In the stack the keys stand for the card in front. In the list each card keeps its own.
-  const press = usePress(spread ? 'list' : waiting[0]?.id);
+  // In the stack the keys stand for the card in front, in the list for the cards where they stand, and Undo for the
+  // latest decision. Any of them changing, by a press or from elsewhere in the app, makes the keys new ones.
+  const press = usePress(
+    [
+      spread ? placed.map((request) => request.id).join(' ') : waiting[0]?.id,
+      history.length,
+      last?.id,
+      last?.verdict,
+    ].join('\n'),
+  );
+  // The toggle says the opposite once pressed: the second click of a double click must not take it back.
+  const flip = usePress(spread);
   const decide = (event: { detail: number }, id: string, verdict: ApprovalVerdict) =>
     press(event, () => {
       if (holdsFocus()) refocus.current = { place: placeOf(id), verdict };
@@ -286,7 +296,7 @@ export function ApprovalInbox({
           aria-expanded={spread}
           aria-hidden={placed.length < 2}
           tabIndex={placed.length > 1 ? 0 : -1}
-          onClick={toggle}
+          onClick={(event) => flip(event, toggle)}
         >
           {spread ? words.stack : words.all}
           <ChevronDown />
@@ -384,7 +394,7 @@ export function ApprovalInbox({
           })}
         </ul>
 
-        <div className="ap-empty" aria-hidden={waiting.length > 0} tabIndex={-1}>
+        <div className="ap-empty" aria-hidden={placed.length > 0} tabIndex={-1}>
           <span className="ap-empty-disc">
             <svg viewBox="0 0 16 16" aria-hidden>
               <path d="M3.5 8.5l3 3 6-6.5" pathLength={1} />

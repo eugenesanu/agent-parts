@@ -289,18 +289,19 @@
 }
 
 /* The keys -------------------------------------------------------------------
-   One key while it runs. Once it has stopped, that key gives half the row to Undo.
-   Whichever is pressed takes the row back and the other folds away under it. */
+   One key while it runs. Once it has stopped by itself, that key keeps its place and its width, so Resume is where
+   the pointer left Stop, and Undo opens under it. Whichever is pressed stays, and the other folds away. */
 
 .ss-keys {
   display: flex;
+  flex-direction: column;
   /* Room for the keys' shadow inside the fold. */
   margin: 0 -4px -6px;
   padding: 16px 0 6px;
 }
 .ss-key {
   display: inline-flex;
-  flex: 1 1 0;
+  flex: none;
   align-items: center;
   justify-content: center;
   gap: 7px;
@@ -327,7 +328,6 @@
     color var(--kit-hover) ease,
     opacity var(--kit-fade) ease,
     transform var(--kit-press-time) ease-out,
-    flex-grow var(--kit-arrive) var(--ss-out),
     height var(--kit-arrive) var(--ss-out),
     margin var(--kit-arrive) var(--ss-out),
     padding var(--kit-arrive) var(--ss-out);
@@ -347,50 +347,30 @@
 .ss-key[data-held='true'] {
   cursor: default;
 }
+.ss-key + .ss-key {
+  margin-top: 8px;
+}
 .ss-key[data-gone='true'] {
-  flex-grow: 0;
-  margin: 0;
+  height: 0;
   padding: 0;
+  margin: 0 4px;
   opacity: 0;
   pointer-events: none;
 }
+.ss-key[data-gone='true'] + .ss-key {
+  margin-top: 0;
+}
 /* A label too long for its key ends in "…" and the mark keeps its place. The room is the key's, worked out from
-   the card: a key alone in its row, or one of two side by side. */
+   the card: each key has the whole row. */
 .ss-key .ss-swap > span {
   max-width: calc(100cqw - 45px);
   overflow: hidden;
   text-overflow: ellipsis;
   vertical-align: top;
 }
-.ss[data-phase='stopped'] .ss-key .ss-swap > span {
-  max-width: calc(50cqw - 49px);
-}
 .ss-key:focus-visible {
   outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
-}
-
-/* Under 300px of room the keys stand one over another, full width, so a count on Undo is never cut. */
-@container (max-width: 299px) {
-  .ss-keys {
-    flex-direction: column;
-  }
-  .ss-key {
-    flex: none;
-  }
-  .ss-key + .ss-key {
-    margin-top: 8px;
-  }
-  .ss[data-phase='stopped'] .ss-key .ss-swap > span {
-    max-width: calc(100cqw - 45px);
-  }
-  .ss-key[data-gone='true'] {
-    height: 0;
-    margin: 0 4px;
-  }
-  .ss-key[data-gone='true'] + .ss-key {
-    margin-top: 0;
-  }
 }
 
 /* The mark on the key: a square for Stop that turns into a triangle for Resume. */

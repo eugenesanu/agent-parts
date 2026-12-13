@@ -77,6 +77,10 @@
   white-space: nowrap;
   transition: width var(--kit-change) var(--dr-out);
 }
+.dr-swap[data-wraps='true'] {
+  display: block;
+  white-space: normal;
+}
 .dr-swap-now {
   display: inline-block;
 }
@@ -267,13 +271,17 @@
 .dr-sample[data-state='ready'] .dr-bone {
   animation-play-state: paused;
 }
+/* A record's name is read whole: a long one wraps, and its row grows. One line keeps the skeleton's 36px. */
 .dr-item {
   position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 36px;
+  box-sizing: border-box;
+  min-height: 36px;
+  padding: 9px 0;
   font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
 }
 .dr-item + .dr-item::before {
   content: '';
@@ -287,9 +295,7 @@
 .dr-name {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .dr-before {
   flex-shrink: 0;

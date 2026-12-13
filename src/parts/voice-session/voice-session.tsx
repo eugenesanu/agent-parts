@@ -341,8 +341,10 @@ export function VoiceSession({
   // Said aloud only what the call does not already make heard: the agent's own voice tells that it speaks.
   const aloud = ended ? words.ended : muted ? words.muted : phase === 'interrupted' ? words.interrupted : '';
 
-  // End turns into Call again under the pointer: the tail of the press that hung up must not call back.
+  // End turns into Call again under the pointer: the tail of the press that hung up must not call back. Mute has its
+  // own guard, so a double press neither mutes and unmutes at once nor holds End back.
   const press = usePress(ended);
+  const hush = usePress(muted);
 
   const keys = useRef<HTMLDivElement>(null);
   const endKey = useRef<HTMLButtonElement>(null);
@@ -425,7 +427,12 @@ export function VoiceSession({
       <div className="vs-foot" data-gone={ended && !again} inert={ended && !again}>
         <div ref={keys} className="vs-keys" data-ended={ended} data-again={again} onKeyDown={holdOnce}>
           <div className="vs-slot" inert={ended}>
-            <button type="button" className="vs-key" data-muted={muted} onClick={() => onMute?.(!muted)}>
+            <button
+              type="button"
+              className="vs-key"
+              data-muted={muted}
+              onClick={(event) => hush(event, () => onMute?.(!muted))}
+            >
               <span key={String(muted)} className="vs-icon">
                 {muted ? <MicOff /> : <Mic />}
               </span>

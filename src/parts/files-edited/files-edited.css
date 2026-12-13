@@ -182,9 +182,10 @@
   align-items: center;
   column-gap: 12px;
   width: 100%;
+  box-sizing: border-box;
   min-height: 36px;
   margin: 1px 0;
-  padding: 0 10px;
+  padding: 8px 10px;
   border: 0;
   border-radius: var(--kit-radius-field);
   background: transparent;
@@ -238,20 +239,19 @@
   opacity: 0.4;
 }
 
-/* The name first; the folder after it gives way first when room runs short. */
+/* The name first; the folder after it gives way when room runs short. A name longer than the row then wraps rather
+   than being cut: it is how a person knows which file Undo puts back. */
 .fe-name {
   display: flex;
   align-items: baseline;
   gap: 8px;
   min-width: 0;
-  white-space: nowrap;
 }
 .fe-file {
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
+  flex: 0 0 auto;
+  max-width: 100%;
   font-weight: 500;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 .fe-folder {
   flex: 0 100 auto;
@@ -260,6 +260,7 @@
   color: var(--fe-faint);
   font-size: var(--kit-type-note);
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Each column of counts is as wide as its widest entry (measured by the part), so the figures line up down the list. */

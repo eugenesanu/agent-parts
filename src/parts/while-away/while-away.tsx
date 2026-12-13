@@ -94,6 +94,8 @@ type Words = typeof WORDS;
 
 /** How long the pressed answer holds the row before it settles. */
 const BEAT_MS = 620;
+/** How long a fold that opens waits before its words come in, so the keyboard lands on them as they do. */
+const ROOM_WAIT_MS = 80;
 
 /** Types the words in, one letter after the other, in half a second at most. Screen readers get them whole. */
 function Typed({ text, wait = 0 }: { text: string; wait?: number }) {
@@ -296,7 +298,10 @@ function ChangeRow({ change, kind, shared, line, beat, words, onUndo, onDecide }
           <Answer
             pick={beat ? (decision ?? null) : null}
             words={words}
-            onPick={(event, picked) => press(event, () => onDecide(id, picked))}
+            onPick={(event, picked) => {
+              // Answered, the pressed key only holds the row for its beat: there is nothing more to send.
+              if (!decision) press(event, () => onDecide(id, picked));
+            }}
           />
         </Fold>
       )}
@@ -422,7 +427,7 @@ export function WhileAway(props: WhileAwayProps) {
   // A list stays open until its row is pressed again: were it to shut as another opens, the row just pressed would jump
   // up by its height. The list opened last is the one the app hears about.
   const [opened, setOpened] = useState({ last: open, ids: open === null ? [] : [open] });
-  const others = (id: string) => opened.ids.filter((item) => item !== id);
+  const others = (id: string) => opened.ids.filter((item) => item !== id && tiers.some((tier) => tier.id === item));
   if (opened.last !== open) setOpened({ last: open, ids: open === null ? [] : [...others(open), open] });
   const toggle = (id: string) => {
     const rest = others(id);
@@ -431,6 +436,8 @@ export function WhileAway(props: WhileAwayProps) {
     setOpened({ last: open, ids: opens ? [...rest, id] : rest });
     if (next !== open) props.onOpen(next);
   };
+
+  const pressSeen = usePress(seen);
 
   const views = tiers.map((tier) => viewOf(tier, beats, words));
   const waits = views.some((view) => view.tone === 'waits');
@@ -475,7 +482,11 @@ export function WhileAway(props: WhileAwayProps) {
     wasSeen.current = seen;
     if (before || !seen || quiet || !engaged.current || still) return;
     const target = waits ? '.wa-tier[data-tone="waits"] .wa-row' : '.wa-caught';
-    window.setTimeout(() => card.current?.querySelector<HTMLElement>(target)?.focus({ preventScroll: true }), 80);
+    const timer = window.setTimeout(
+      () => card.current?.querySelector<HTMLElement>(target)?.focus({ preventScroll: true }),
+      ROOM_WAIT_MS,
+    );
+    return () => window.clearTimeout(timer);
   }, [seen, waits, quiet, still]);
 
   return (
@@ -539,7 +550,7 @@ export function WhileAway(props: WhileAwayProps) {
 
           <Fold open={read && !seen}>
             <div className="wa-foot">
-              <button type="button" className="wa-seen" onClick={props.onSeen}>
+              <button type="button" className="wa-seen" onClick={(event) => pressSeen(event, props.onSeen)}>
                 {words.seen}
               </button>
             </div>

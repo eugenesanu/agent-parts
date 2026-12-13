@@ -17,7 +17,7 @@ import {
   type SyntheticEvent,
 } from 'react';
 
-import { composing, usePress } from '@/parts/kit/ui';
+import { composing, holdOnce, usePress } from '@/parts/kit/ui';
 import './mention-menu.css';
 
 export type MentionKind = 'command' | 'person' | 'file';
@@ -316,6 +316,11 @@ function CommandChip({ id, command, label }: { id: string; command: MentionComma
   const place = ({ currentTarget: chip }: SyntheticEvent<HTMLElement>) => {
     const card = chip.querySelector<HTMLElement>('.mm-peek');
     if (!card) return;
+    // Shut, the card has no width: it is measured shown for a moment, before anything is drawn.
+    const shut = card.offsetWidth === 0;
+    if (shut) card.style.display = 'flex';
+    const wide = card.offsetWidth;
+    if (shut) card.style.removeProperty('display');
     let low = 0;
     let high = document.documentElement.clientWidth;
     for (let box = chip.parentElement; box && box !== document.body; box = box.parentElement) {
@@ -325,7 +330,7 @@ function CommandChip({ id, command, label }: { id: string; command: MentionComma
       high = Math.min(high, edges.right);
     }
     const left = chip.getBoundingClientRect().left - 6;
-    const over = left + card.offsetWidth - (high - EDGE);
+    const over = left + wide - (high - EDGE);
     const back = Math.max(0, Math.min(over, left - (low + EDGE)));
     card.style.setProperty('--mm-back', `${Math.round(back)}px`);
   };
@@ -801,6 +806,7 @@ export function MentionMenu({
               data-tip={words.send}
               aria-label={words.send}
               onClick={send}
+              onKeyDown={holdOnce}
             >
               <ArrowUp aria-hidden />
             </button>

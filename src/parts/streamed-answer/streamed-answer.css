@@ -30,6 +30,8 @@
   /* Close enough that the eye finds the next line without a search. */
   line-height: var(--kit-line-read);
   text-align: left;
+  /* A long link or file path goes on to the next line, so the column never cuts it. */
+  overflow-wrap: anywhere;
 }
 .st p,
 .st ul,

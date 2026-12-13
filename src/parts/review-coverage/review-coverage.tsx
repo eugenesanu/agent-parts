@@ -24,9 +24,9 @@ export interface CoverageItem {
   /** What the agent matched it to, as labels and values. Shown when the row is opened. */
   detail: { label: string; value: string }[];
   /** What the agent was not sure of. A flagged item waits for a person's call: it is not paid by default. */
-  flag?: string;
+  flag?: string | undefined;
   /** The flag in a few words, under the name in the label over its cell: "€40.00 over the order". */
-  reason?: string;
+  reason?: string | undefined;
 }
 
 export interface ReviewCoverageProps {
@@ -226,10 +226,13 @@ export function ReviewCoverage({
   const held = items.filter((item) => callOf(item) === 'hold');
   const unseen = items.filter((item) => !seen.has(item.id) && !item.flag);
 
-  // Two guards, as a spot check and a payment are two things. The last spot check gives its room to the main key, so
-  // that counts as a new key under the pointer too.
-  const press = usePress(`${paid}|${pending.length > 0}|${unseen.length === 0}`);
-  const pressSpot = usePress();
+  // Two guards, as a spot check and a payment are two things. Each key is a new one when its count changes, as "Pay 27"
+  // and "Pay 26" pay for different things. The last spot check gives its room to the main key, so that counts as a new
+  // key under the pointer too.
+  const press = usePress([paid, items.length, pending.length, held.length, unseen.length === 0].join('|'));
+  const pressSpot = usePress(Math.min(sample, unseen.length));
+  // While the payment is on its way, the calls it was sent with stand: one changed now would not be in it.
+  const paying = useRef<Promise<unknown> | null>(null);
 
   const openRows = (ids: string[]) => {
     if (ids.length === 0) return;
@@ -270,7 +273,7 @@ export function ReviewCoverage({
   };
 
   const decide = (item: CoverageItem, call: Call) => {
-    if (paid) return;
+    if (paid || paying.current) return;
     setCalls((now) => ({ ...now, [item.id]: call }));
   };
 
@@ -291,11 +294,20 @@ export function ReviewCoverage({
       return;
     }
     if (holdsFocus()) refocus.current = 'done';
-    return onPay?.(
+    const answer = onPay?.(
       items.filter((item) => callOf(item) === 'pay').map((item) => item.id),
       held.map((item) => item.id),
       { seen: seen.size, picked: picked.size },
     );
+    if (answer instanceof Promise) {
+      paying.current = answer;
+      // A payment that failed hands the calls back, so they can be changed before it is tried again.
+      const free = () => {
+        if (paying.current === answer) paying.current = null;
+      };
+      answer.then(free, free);
+    }
+    return answer;
   };
 
   // The rows open on a drawer curve, so the list glides to the first of them while they grow.

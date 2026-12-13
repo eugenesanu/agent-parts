@@ -49,8 +49,8 @@ export interface Finding {
   /** False while the agent still reads the doc: the skeleton holds the place of what it will say. */
   read?: boolean;
   /** The doc it uses, once picked. */
-  use?: string;
-  sync?: Sync;
+  use?: string | undefined;
+  sync?: Sync | undefined;
   /** Settled without a doc: "Not this", or "Skip for now" when nothing was found. */
   skipped?: boolean;
 }
@@ -656,12 +656,18 @@ function Item({ finding, props, words, still, fresh, engaged }: ItemProps) {
     const active = document.activeElement;
     const held = active === document.body || Boolean(item.current?.closest('.ff')?.contains(active));
     if (before === status || !engaged.current || !held || still) return;
-    const into = (selector: string) =>
-      window.setTimeout(() => item.current?.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true }), 60);
+    let timer = 0;
+    const into = (selector: string) => {
+      timer = window.setTimeout(
+        () => item.current?.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true }),
+        60,
+      );
+    };
     if (status === 'asking') into('.ff-choice');
     else if (status === 'searching') into('.ff-search input');
     else if (status === 'open') into('.ff-key, .ff-pick');
     else if (status === 'done') into('.ff-redo');
+    return () => window.clearTimeout(timer);
   }, [status, engaged, still]);
 
   return (
@@ -733,12 +739,13 @@ export function FoundForYou(props: FoundForYouProps) {
     if (count <= before || !engaged.current || still) return;
     const items = card.current?.querySelectorAll('.ff-item');
     const last = items?.[items.length - 1];
-    window.setTimeout(() => {
+    const timer = window.setTimeout(() => {
       const at = document.activeElement;
       if (!at || at === document.body || card.current?.contains(at)) {
         last?.querySelector<HTMLElement>('.ff-key, .ff-pick')?.focus({ preventScroll: true });
       }
     }, 80);
+    return () => window.clearTimeout(timer);
   }, [count, still]);
 
   return (

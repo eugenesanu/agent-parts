@@ -1,15 +1,9 @@
 'use client';
 
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type KeyboardEvent,
-  type MouseEvent,
-} from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { RotateCw } from 'lucide-react';
+
+import { holdOnce, usePress } from '@/parts/kit/ui';
 
 import './run-steps.css';
 
@@ -44,10 +38,10 @@ export interface RunStepsProps {
   status: RunStatus;
   /** Words in the corner pill, for example "Step 2 of 4". */
   summary: string;
-  /** Leave it out and the Retry key is not drawn. */
-  onRetry?: (stepId: string) => void;
-  /** Leave it out and the Skip key is not drawn. */
-  onSkip?: (stepId: string) => void;
+  /** Leave it out and the Retry key is not drawn. It may return a promise: the keys wait until it settles. */
+  onRetry?: (stepId: string) => void | Promise<unknown>;
+  /** Leave it out and the Skip key is not drawn. It may return a promise: the keys wait until it settles. */
+  onSkip?: (stepId: string) => void | Promise<unknown>;
   words?: Partial<typeof WORDS>;
   /** Draws the current state with no motion, for a picture or a docs page. */
   still?: boolean;
@@ -72,8 +66,6 @@ const WORDS = {
 
 const FOLD_MS = 320;
 const TYPE_MS = 15;
-/** A second press this soon after the first is the same press: a double-click, Enter twice, a held key. */
-const REPEAT = 400;
 
 function StepIcon({ status }: { status: StepStatus }) {
   return (
@@ -150,11 +142,8 @@ function Typed({ text, instant, onDone }: { text: string; instant: boolean; onDo
 }
 
 type Press = (event: MouseEvent<HTMLButtonElement>) => void;
-
-/** A held Enter repeats; only its first press counts. */
-const holdOnce = (event: KeyboardEvent<HTMLButtonElement>) => {
-  if (event.repeat) event.preventDefault();
-};
+type Act = (stepId: string) => void | Promise<unknown>;
+type Take = (event: MouseEvent<HTMLButtonElement>, act: () => void | Promise<unknown>) => void;
 
 function Issue({
   step,
@@ -169,8 +158,8 @@ function Issue({
   still: boolean;
   instant: boolean;
   words: typeof WORDS;
-  onRetry?: Press;
-  onSkip?: Press;
+  onRetry?: Press | undefined;
+  onSkip?: Press | undefined;
   onKeysFocus: () => void;
 }) {
   const [ready, setReady] = useState(still || instant || !step.reason);
@@ -216,7 +205,7 @@ function Step({
   still,
   instant,
   words,
-  accept,
+  take,
   onRetry,
   onSkip,
 }: {
@@ -226,9 +215,9 @@ function Step({
   still: boolean;
   instant: boolean;
   words: typeof WORDS;
-  accept: () => boolean;
-  onRetry?: ((stepId: string) => void) | undefined;
-  onSkip?: ((stepId: string) => void) | undefined;
+  take: Take;
+  onRetry?: Act | undefined;
+  onSkip?: Act | undefined;
 }) {
   const failed = step.status === 'failed';
   const row = useRef<HTMLLIElement>(null);
@@ -260,11 +249,10 @@ function Step({
     if (!at || at === document.body || row.current?.contains(at)) row.current?.focus({ preventScroll: true });
   }, [keysLive]);
 
-  const press = (act?: (stepId: string) => void): Press | undefined =>
+  const press = (act?: Act): Press | undefined =>
     act &&
     ((event) => {
-      if (event.detail > 1 || step.status !== 'failed' || !accept()) return;
-      act(step.id);
+      if (step.status === 'failed') take(event, () => act(step.id));
     });
 
   return (
@@ -333,27 +321,28 @@ export function RunSteps({
 }: RunStepsProps) {
   const words = { ...WORDS, ...ownWords };
   const over = status === 'failed' || status === 'stopped';
-  const pressedAt = useRef(-Infinity);
+  // One guard for every key of the card. The keys stand for the steps that failed: when another one fails, or the
+  // same one fails again, they are new keys.
+  const failing = steps.filter((step) => step.status === 'failed').map((step) => step.id);
+  const press = usePress([status, ...failing].join('\n'));
   const releaseHold = useRef<() => void>(undefined);
   useEffect(() => () => releaseHold.current?.(), []);
 
-  const accept = () => {
-    const now = performance.now();
-    if (now - pressedAt.current < REPEAT) return false;
-    pressedAt.current = now;
-    // The pressed key folds away and the card gets shorter, so the rest of a double-click can land on the next step or below the card: anywhere on the page it must not select words or take focus. The next single press ends the hold.
-    releaseHold.current?.();
-    const hold = (event: globalThis.MouseEvent) => {
-      if (event.detail > 1) event.preventDefault();
-      else releaseHold.current?.();
-    };
-    document.addEventListener('mousedown', hold, true);
-    releaseHold.current = () => {
-      document.removeEventListener('mousedown', hold, true);
-      releaseHold.current = undefined;
-    };
-    return true;
-  };
+  const take: Take = (event, act) =>
+    press(event, () => {
+      // The pressed key folds away and the card gets shorter, so the rest of a double-click can land on the next step or below the card: anywhere on the page it must not select words or take focus. The next single press ends the hold.
+      releaseHold.current?.();
+      const hold = (down: globalThis.MouseEvent) => {
+        if (down.detail > 1) down.preventDefault();
+        else releaseHold.current?.();
+      };
+      document.addEventListener('mousedown', hold, true);
+      releaseHold.current = () => {
+        document.removeEventListener('mousedown', hold, true);
+        releaseHold.current = undefined;
+      };
+      return act();
+    });
 
   return (
     <section className="rs" data-still={still} aria-label={title}>
@@ -375,7 +364,7 @@ export function RunSteps({
             still={still}
             instant={instant}
             words={words}
-            accept={accept}
+            take={take}
             onRetry={onRetry}
             onSkip={onSkip}
           />

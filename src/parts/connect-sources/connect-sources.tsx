@@ -17,20 +17,20 @@ export interface Source {
   /** What the agent will look for there, in a few words: "Personas, roadmaps, strategy". */
   lookFor: string;
   /** What it can read once connected: "Read only, 214 pages". Leave it out while it is being counted: a skeleton holds its place. */
-  reach?: string;
+  reach?: string | undefined;
   /** What it reads there, one short line each. */
   reads: string[];
   /** What it never does there: "Edits or posts". */
   never: string[];
   /** Only an admin can connect it: its key asks one instead. */
-  admin?: boolean;
+  admin?: boolean | undefined;
   /** What the person misses while it is not connected, shown once an admin was asked. */
-  missing?: string;
+  missing?: string | undefined;
   status: SourceStatus;
   /** While connected: what the agent is looking for there right now ("personas"). Said in place of `reach`. */
-  looking?: string;
+  looking?: string | undefined;
   /** Why the last try failed, in one line. */
-  error?: string;
+  error?: string | undefined;
 }
 
 export interface Admin {
@@ -47,7 +47,10 @@ export interface ConnectSourcesProps {
   admin: Admin;
   /** The agent's ready request to the admin. It types itself into the box, and the person can change it before it goes. */
   request: string;
-  /** The source whose details are open, if any. */
+  /**
+   * The source whose details were opened last, if any. Several can be open: a row's details stay open until its name is
+   * pressed again, and null closes them all.
+   */
   open: string | null;
   onOpen: (id: string | null) => void;
   /** May return a promise, as may the five under it: the row's keys wait until it settles or its status changes. */
@@ -192,6 +195,8 @@ interface RowProps {
   admin: Admin;
   request: string;
   open: boolean;
+  /** Opens or closes this row's details, and only this row's. */
+  onDetails: (open: boolean) => void;
   nudge: number;
   index: number;
   props: ConnectSourcesProps;
@@ -199,7 +204,7 @@ interface RowProps {
   still: boolean;
 }
 
-function Row({ source, admin, request, open, nudge, index, props, words, still }: RowProps) {
+function Row({ source, admin, request, open, onDetails, nudge, index, props, words, still }: RowProps) {
   const { id, status } = source;
   const first = admin.name.split(' ')[0]!;
   const about = useId();
@@ -210,6 +215,8 @@ function Row({ source, admin, request, open, nudge, index, props, words, still }
   const typer = useRef<number | undefined>(undefined);
   const [draft, setDraft] = useState(request);
   const [typing, setTyping] = useState(false);
+  // Once the person has changed the request it is theirs: closed and opened again, it is as they left it.
+  const edited = useRef(false);
   const was = useRef(status);
   // Disconnect leaves with its row's details, so it says it held the keyboard before it goes.
   const held = useRef(false);
@@ -222,9 +229,10 @@ function Row({ source, admin, request, open, nudge, index, props, words, still }
   const [shownMissing, setShownMissing] = useState(missing);
   if (missing && missing !== shownMissing) setShownMissing(missing);
 
-  // The request types itself in whenever the box opens. A press in the field before it is done shows it whole.
+  // The request types itself in whenever the box opens, until the person changes it. A press in the field before it is
+  // done shows it whole.
   useEffect(() => {
-    if (status !== 'asking') return;
+    if (status !== 'asking' || edited.current) return;
     if (still || reducedMotion()) {
       setDraft(request);
       return;
@@ -273,8 +281,9 @@ function Row({ source, admin, request, open, nudge, index, props, words, still }
     connected: words.connect,
   }[status];
   const act = () => {
-    // Acting on a row closes the details, so the card never holds a box of facts and a box of work at once.
-    if (props.open !== null) props.onOpen(null);
+    // Acting on a row closes its own details, so it never holds a box of facts and a box of work at once. The details of
+    // other rows stay open: were a box above to shut, the key just pressed would jump up.
+    if (open) onDetails(false);
     if (status === 'idle') return (source.admin ? props.onAsk : props.onConnect)(id);
     if (status === 'connecting' || status === 'asking') return props.onCancel(id);
     if (status === 'failed') return props.onConnect(id);
@@ -322,7 +331,7 @@ function Row({ source, admin, request, open, nudge, index, props, words, still }
             className="cs-open"
             aria-expanded={open}
             aria-controls={about}
-            onClick={() => props.onOpen(open ? null : id)}
+            onClick={() => onDetails(!open)}
           >
             <span className="cs-name">{source.name}</span>
             <ChevronDown className="cs-chev" aria-hidden />
@@ -386,7 +395,10 @@ function Row({ source, admin, request, open, nudge, index, props, words, still }
                 aria-label={words.request(admin.name)}
                 onPointerDown={finishTyping}
                 onFocus={finishTyping}
-                onChange={(event) => setDraft(event.target.value)}
+                onChange={(event) => {
+                  edited.current = true;
+                  setDraft(event.target.value);
+                }}
                 onKeyDown={(event) => {
                   if (event.key !== 'Enter' || event.shiftKey || composing(event)) return;
                   event.preventDefault();
@@ -432,6 +444,7 @@ function Row({ source, admin, request, open, nudge, index, props, words, still }
               onClick={(event) =>
                 press(event, () => {
                   held.current = row.current?.parentElement?.contains(document.activeElement) ?? false;
+                  onDetails(false);
                   return props.onDisconnect(id);
                 })
               }
@@ -460,9 +473,30 @@ export function ConnectSources(props: ConnectSourcesProps) {
   // Continue gives way to the line that names the start, so the keyboard goes there.
   const started = useRef<HTMLDivElement>(null);
   const startFocus = useRef(false);
-  const press = usePress(continued);
+
+  // A row's details stay open until its name is pressed again: were they to shut as another opens, the name just pressed
+  // would jump up by the height of the box above it.
+  const [opened, setOpened] = useState({ last: open, ids: open === null ? [] : [open] });
+  const others = (id: string) =>
+    opened.ids.filter((item) => item !== id && sources.some((source) => source.id === item));
+  if (opened.last !== open) setOpened({ last: open, ids: open === null ? [] : [...others(open), open] });
+  const details = (id: string, show: boolean) => {
+    if (show) {
+      setOpened({ last: open, ids: [...others(id), id] });
+      props.onOpen(id);
+      return;
+    }
+    const rest = others(id);
+    // The box opened last gives way to the one opened before it that is still open.
+    const next = id === open ? (rest[rest.length - 1] ?? null) : open;
+    setOpened({ last: open, ids: rest });
+    if (next !== open) props.onOpen(next);
+  };
 
   const connected = sources.filter((source) => source.status === 'connected');
+  // Continue lights the rows while nothing is connected and goes on once something is, so it is a new key when the
+  // first source comes in.
+  const press = usePress(continued ? 'started' : connected.length ? 'ready' : 'none');
   const pill = words.connected(connected.length, sources.length);
 
   const go = () => {
@@ -505,7 +539,8 @@ export function ConnectSources(props: ConnectSourcesProps) {
             source={source}
             admin={admin}
             request={request}
-            open={open === source.id}
+            open={opened.ids.includes(source.id)}
+            onDetails={(show) => details(source.id, show)}
             nudge={nudge}
             index={index}
             props={props}

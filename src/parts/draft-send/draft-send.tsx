@@ -13,7 +13,7 @@ import {
 } from 'react';
 import { Check, ChevronDown, ChevronLeft, ChevronRight, Copy, Square, Undo2 } from 'lucide-react';
 
-import { composing } from '@/parts/kit/ui';
+import { composing, holdOnce, usePress } from '@/parts/kit/ui';
 
 import './draft-send.css';
 
@@ -63,10 +63,12 @@ export interface DraftSendProps {
   state: DraftSendState;
   /**
    * Called with the email to send, word for word as it stands on the card: send these words, not the ones you passed in.
-   * There is nothing to check: the part has already made sure there are words and no rewrite is running.
+   * There is nothing to check: the part has already made sure there are words and no rewrite is running. Return the
+   * request and Send takes no second press until it has settled.
    */
-  onSend?: (email: DraftSendEmail) => void;
-  onUndo?: () => void;
+  onSend?: (email: DraftSendEmail) => void | Promise<unknown>;
+  /** Return the request and Undo takes no second press until it has settled. */
+  onUndo?: () => void | Promise<unknown>;
   /** The undo window ran out: the email has gone for good. */
   onKeep?: () => void;
   /** Give it to do the copying yourself. */
@@ -120,7 +122,7 @@ const COPIED_MS = 1500;
 const TICK_MS = 50;
 /** How long the email takes to fold away, in ms. */
 const GLIDE_MS = 320;
-/** How long the key takes to its new size when it turns from Send into Undo, and how long it then lets a press pass. */
+/** How long the key takes to its new size when it turns from Send into Undo, in ms. */
 const TURN_MS = 440;
 
 /** Copies with the Clipboard API, and the old way where that is not allowed. Says whether it worked. */
@@ -299,7 +301,6 @@ export function DraftSend({
   const keySize = useRef<{ width: number; height: number } | null>(null);
   const keyLook = useRef({ state, viewing });
   const turning = useRef<Animation | null>(null);
-  const turnedAt = useRef(-Infinity);
   // Whether a person sent it, and not a script: only then may the page be moved.
   const byHand = useRef(false);
 
@@ -352,7 +353,6 @@ export function DraftSend({
     const was = keyLook.current;
     if (was.state === state && was.viewing === viewing) return;
     keyLook.current = { state, viewing };
-    if (was.state !== state) turnedAt.current = performance.now();
     const from = keySize.current;
     turning.current?.cancel();
     if (!key || !from || still || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -421,16 +421,21 @@ export function DraftSend({
     }
     setSay(null);
     byHand.current = trusted;
-    onSend?.({ subject: subjectShown, body: text, version: shown });
+    return onSend?.({ subject: subjectShown, body: text, version: shown });
   };
 
+  // Undo lands where Send was, and Send where Undo was. The second click of a double click must not take back what the
+  // first one did, or send the email again.
+  const pressTurn = usePress(state);
+  // Stop stands where a tweak stood: a double click must not start a rewrite and stop it, or stop one and start another.
+  const pressTools = usePress(rewriting);
+
   const press = (event: MouseEvent<HTMLButtonElement>) => {
-    // Undo lands where Send was, and Send where Undo was. The second click of a double-click must not take back
-    // what the first one did, or send the email again.
-    if (performance.now() - turnedAt.current < TURN_MS) return;
-    if (state === 'draft') send(event.isTrusted);
-    else if (state === 'sent') onUndo?.();
-    else if (state === 'done') setViewing((now) => !now);
+    pressTurn(event, () => {
+      if (state === 'draft') return send(event.isTrusted);
+      if (state === 'sent') return onUndo?.();
+      if (state === 'done') setViewing((now) => !now);
+    });
   };
 
   const go = (target: number) => {
@@ -452,6 +457,7 @@ export function DraftSend({
       if (!worked) return;
       setCopied(true);
       setSaid(words.copied);
+      window.clearTimeout(copyTimer.current);
       copyTimer.current = window.setTimeout(() => setCopied(false), COPIED_MS);
     };
     if (onCopy) {
@@ -465,7 +471,7 @@ export function DraftSend({
   const onFieldKey = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === 'Enter' && (event.metaKey || event.ctrlKey) && !composing(event)) {
       event.preventDefault();
-      if (!event.repeat) send(event.isTrusted);
+      if (!event.repeat) pressTurn(null, () => send(event.isTrusted));
     }
   };
 
@@ -533,6 +539,7 @@ export function DraftSend({
       onPointerLeave={() => setHovered(false)}
       onFocus={onFocus}
       onBlur={onBlur}
+      onKeyDown={holdOnce}
     >
       {/* Sent, one wave of colour rises from where Send was: the confirmation. */}
       <span className="kit-light" data-on={state === 'sent'} aria-hidden />
@@ -602,38 +609,56 @@ export function DraftSend({
 
           <div className="ds-fold" data-open={drafting} inert={!drafting}>
             <div className="ds-fold-in">
-              <div className="ds-fold" data-open={say !== null}>
-                <div className="ds-fold-in">
-                  <div className="ds-say">{words[lastSay]}</div>
-                </div>
-              </div>
               <div className="ds-tools ds-fill" style={fill(3)} data-zone="tools">
-                {rewriting ? (
-                  <div key="busy" className="ds-busy">
-                    <span className="ds-working">{working}</span>
-                    <button ref={stopKey} type="button" className="ds-key ds-stop" data-size="small" onClick={onStop}>
-                      <Square aria-hidden />
-                      {words.stop}
-                    </button>
-                  </div>
-                ) : (
-                  <div key="tweaks" className="ds-tweaks">
-                    {tweakList.map((tweak, index) => (
-                      <button
-                        key={tweak.id}
-                        ref={index === 0 ? firstChip : undefined}
-                        type="button"
-                        className="ds-chip"
-                        onClick={() => {
-                          setSay(null);
-                          onTweak?.(tweak.id);
-                        }}
-                      >
-                        {tweak.label}
-                      </button>
-                    ))}
-                  </div>
-                )}
+                {/*
+                  While a rewrite runs, the tweaks stay unseen under it and keep their room: on a narrow card the
+                  versions do not move up a line, and Send with them, when it starts or ends.
+                */}
+                <div className="ds-mode">
+                  {rewriting ? (
+                    <>
+                      <div key="hold" className="ds-tweaks ds-hold" aria-hidden>
+                        {tweakList.map((tweak) => (
+                          <span key={tweak.id} className="ds-chip">
+                            {tweak.label}
+                          </span>
+                        ))}
+                      </div>
+                      <div key="busy" className="ds-busy">
+                        <span className="ds-working">{working}</span>
+                        <button
+                          ref={stopKey}
+                          type="button"
+                          className="ds-key ds-stop"
+                          data-size="small"
+                          onClick={(event) => pressTools(event, () => onStop?.())}
+                        >
+                          <Square aria-hidden />
+                          {words.stop}
+                        </button>
+                      </div>
+                    </>
+                  ) : (
+                    <div key="tweaks" className="ds-tweaks">
+                      {tweakList.map((tweak, index) => (
+                        <button
+                          key={tweak.id}
+                          ref={index === 0 ? firstChip : undefined}
+                          type="button"
+                          className="ds-chip"
+                          onClick={(event) =>
+                            pressTools(event, () => {
+                              setSay(null);
+                              onTweak?.(tweak.id);
+                            })
+                          }
+                        >
+                          {tweak.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
 
                 {count > 1 && (
                   <span
@@ -720,10 +745,6 @@ export function DraftSend({
           aria-busy={state === 'sending' || undefined}
           aria-expanded={state === 'done' ? viewing : undefined}
           onClick={press}
-          onKeyDown={(event) => {
-            // Enter held down presses a button again and again: once is meant.
-            if (event.key === 'Enter' && event.repeat) event.preventDefault();
-          }}
         >
           {gone !== null && (
             <span
@@ -740,6 +761,13 @@ export function DraftSend({
             {keyWords(state)}
           </span>
         </button>
+      </div>
+
+      {/* What is missing before a send is said under the keys, so neither Send nor Stop moves when it opens. */}
+      <div className="ds-fold" data-open={say !== null}>
+        <div className="ds-fold-in">
+          <div className="ds-say">{words[lastSay]}</div>
+        </div>
       </div>
 
       {/* Once gone, the email opens under the line that says so. */}

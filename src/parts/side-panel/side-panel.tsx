@@ -16,6 +16,8 @@ import {
 import { ArrowLeft, Check, ChevronLeft, ChevronRight, Copy, X } from 'lucide-react';
 
 import { DocIcon } from '@/parts/kit/icons';
+import { holdOnce, usePress } from '@/parts/kit/ui';
+
 import './side-panel.css';
 
 export type SidePanelState = 'closed' | 'open' | 'writing' | 'older';
@@ -158,7 +160,7 @@ interface Shared {
   writing: boolean;
   panelId: string;
   words: typeof WORDS;
-  press: (version: number) => void;
+  press: (event: { detail: number }, version: number) => void;
 }
 
 const PanelContext = createContext<Shared | null>(null);
@@ -184,7 +186,8 @@ export function PanelCard({ version }: { version: number }) {
       aria-controls={panelId}
       // The card that is open shuts the panel when pressed again, and its name says so.
       data-tip={isOpen ? words.close : undefined}
-      onClick={() => press(version)}
+      onClick={(event) => press(event, version)}
+      onKeyDown={holdOnce}
     >
       <span className="pn-sr">{isOpen ? words.close : words.open} </span>
       <span className="pn-card-mark" aria-hidden>
@@ -338,17 +341,21 @@ export function SidePanel({
     onClose?.();
   };
 
-  const press = (to: number) => {
-    if (isOpen && to === shown) {
-      close();
-      return;
-    }
-    show(to);
-    if (isOpen) return;
-    pressed.current = true;
-    if (open === undefined) setOwnOpen(true);
-    onOpen?.(to);
-  };
+  // The cards and the close key share one guard. A card opens the panel and, open, shuts it: the second click of a
+  // double click, or a press just after the panel came, went or turned to another version, would undo the first.
+  const guard = usePress(`${isOpen}|${shown}`);
+  const press = (event: { detail: number }, to: number) =>
+    guard(event, () => {
+      if (isOpen && to === shown) {
+        close();
+        return;
+      }
+      show(to);
+      if (isOpen) return;
+      pressed.current = true;
+      if (open === undefined) setOwnOpen(true);
+      onOpen?.(to);
+    });
 
   const copy = () => {
     if (copied) return;
@@ -397,7 +404,8 @@ export function SidePanel({
       data-act={narrow ? 'back' : 'close'}
       aria-label={narrow ? words.back : words.close}
       data-tip={narrow ? words.back : words.close}
-      onClick={close}
+      onClick={(event) => guard(event, close)}
+      onKeyDown={holdOnce}
     >
       {narrow ? <ArrowLeft /> : <X />}
     </button>

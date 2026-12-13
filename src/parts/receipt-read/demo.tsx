@@ -360,9 +360,9 @@ export function ReceiptReadDemo({
       readFrom(2000);
     } else {
       later(700, () => put({ ...now.current, lit: 'date' }));
-      later(2600, () => press('.rr-pick'));
+      later(2600, () => press('.rr-picks[data-on="true"] .rr-pick'));
       later(3300, () => put({ ...now.current, lit: 'category' }));
-      later(4700, () => press('.rr-ok'));
+      later(4700, () => press('.rr-picks[data-on="true"] .rr-ok'));
       later(5400, () => put({ ...now.current, lit: 'purpose' }));
       [...PURPOSE].forEach((_, index) => {
         later(5800 + index * 45, () =>

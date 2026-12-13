@@ -518,11 +518,14 @@
   font-weight: 600;
   letter-spacing: 0.02em;
 }
+/* Who the request goes to is read whole: the role gives way first, and only then does a long name take another line. */
 .cs-to-name {
+  min-width: 0;
   font-weight: 500;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .cs-to-role {
+  flex-shrink: 1000;
   overflow: hidden;
   color: var(--cs-faint);
   white-space: nowrap;

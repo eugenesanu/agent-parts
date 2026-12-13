@@ -14,6 +14,7 @@ import {
 } from 'react';
 
 import { FlowIcon } from '@/parts/kit/icons';
+import { holdOnce, usePress } from '@/parts/kit/ui';
 import './agent-picker.css';
 
 export interface PickerModel {
@@ -301,12 +302,19 @@ export function AgentPicker({
     show(null, 'key');
   };
 
+  // The key opens and shuts the lists, and a row beside the models opens and shuts its own: the second click of a
+  // double click does not undo the first. A row's list the pointer opened by resting there is not shut by the press
+  // that came for it.
+  const keyPress = usePress(open === null);
+  const sidePress = usePress(open);
+
   // A key pressed from the keyboard clicks with no pointer behind it (detail 0): the head's model takes the focus.
   // Opened with a pointer, the list itself holds it, so no row looks lit.
-  const onKeyClick = (event: MouseEvent<HTMLButtonElement>) => {
-    if (open !== null) show(null, null);
-    else show('models', event.detail === 0 ? 'model' : 'menu');
-  };
+  const onKeyClick = (event: MouseEvent<HTMLButtonElement>) =>
+    keyPress(event, () => {
+      if (open !== null) show(null, null);
+      else show('models', event.detail === 0 ? 'model' : 'menu');
+    });
 
   const onKeyKey = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
@@ -416,12 +424,12 @@ export function AgentPicker({
     tabIndex: -1,
     className: 'ag-row ag-opener',
     'data-lit': point === which,
-    onClick: (event: MouseEvent) => openSide(which, event.detail === 0),
+    onClick: (event: MouseEvent) => sidePress(event, () => openSide(which, event.detail === 0)),
     onPointerEnter: (event: PointerEvent) => rest(event, which),
   });
 
   return (
-    <div ref={root} className="ag" data-still={still} data-side={side} data-grow={grow.on}>
+    <div ref={root} className="ag" data-still={still} data-side={side} data-grow={grow.on} onKeyDown={holdOnce}>
       <button
         ref={key}
         type="button"

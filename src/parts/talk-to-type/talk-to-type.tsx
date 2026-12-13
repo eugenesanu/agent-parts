@@ -674,6 +674,9 @@ export function TalkToType({
   const sendOnSettle = useRef(false);
   // Enter stops a take and Enter sends: the tail of the press that stopped it must not send words nobody has read.
   const press = usePress(drawing);
+  // The mic turns from Hold to talk into Stop listening under the finger, and Discard opens beside it: the second tap
+  // of a double tap, or a tap just as a take begins or ends, must not start or stop another one.
+  const tap = usePress(listening);
 
   // The drag of a held mic: where it went down, which way it was first moved, and what it does now.
   const origin = useRef<{ x: number; y: number } | null>(null);
@@ -818,14 +821,16 @@ export function TalkToType({
     event.preventDefault();
     mic.current?.focus({ preventScroll: true });
     if (live) {
-      swallowUp.current = true;
-      stop();
+      if (tap(null, stop)) swallowUp.current = true;
       return;
     }
-    event.currentTarget.setPointerCapture(event.pointerId);
-    pressedAt.current = performance.now();
-    origin.current = { x: event.clientX, y: event.clientY };
-    start(false);
+    const key = event.currentTarget;
+    tap(null, () => {
+      key.setPointerCapture(event.pointerId);
+      pressedAt.current = performance.now();
+      origin.current = { x: event.clientX, y: event.clientY };
+      start(false);
+    });
   };
   const onMicMove = (event: PointerEvent<HTMLButtonElement>) => {
     if (pressedAt.current === null || !origin.current) return;
@@ -868,12 +873,13 @@ export function TalkToType({
     if (event.repeat) return;
     micKey.current = event.key;
     if (live) {
-      swallowUp.current = true;
-      stop();
+      if (tap(null, stop)) swallowUp.current = true;
       return;
     }
-    pressedAt.current = performance.now();
-    start(true);
+    tap(null, () => {
+      pressedAt.current = performance.now();
+      start(true);
+    });
   };
   const onMicKeyUp = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (!isPress(event.key)) return;
@@ -884,11 +890,13 @@ export function TalkToType({
   // there one press turns listening on, hands-free, and the next turns it off.
   const onMicClick = (event: MouseEvent<HTMLButtonElement>) => {
     if (event.detail !== 0 || pressedAt.current !== null) return;
-    if (live) stop();
-    else {
-      start(true);
-      lock();
-    }
+    tap(null, () => {
+      if (live) stop();
+      else {
+        start(true);
+        lock();
+      }
+    });
   };
 
   const deliver = () => {
@@ -1032,7 +1040,13 @@ export function TalkToType({
             </span>
             <span className="tt-end" data-on={listening === 'locked'} inert={listening !== 'locked'}>
               <span className="tt-end-in">
-                <button type="button" className="tt-discard" aria-label={words.discardTake} onClick={discard}>
+                <button
+                  type="button"
+                  className="tt-discard"
+                  aria-label={words.discardTake}
+                  onClick={(event) => tap(event, discard)}
+                  onKeyDown={holdOnce}
+                >
                   {words.discard}
                 </button>
               </span>

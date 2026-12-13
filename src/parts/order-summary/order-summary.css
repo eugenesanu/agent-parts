@@ -568,7 +568,7 @@
   overflow-wrap: anywhere;
 }
 
-/* One line over the keys: the bank said no, or nothing is left to pay for. */
+/* One line under the keys: the bank said no, or nothing is left to pay for. */
 .os-note-fold {
   display: grid;
   grid-template-rows: 0fr;
@@ -746,8 +746,9 @@
 .os-said {
   display: flex;
   flex: 1;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 8px;
+  gap: 0 8px;
   min-width: 0;
   outline: none;
 }
@@ -755,13 +756,16 @@
   flex-shrink: 0;
   font-weight: 500;
 }
+/* Never cut short: on a narrow card it goes under the words, and the row grows to hold it. */
 .os-said-note {
   min-width: 0;
-  overflow: hidden;
   color: var(--os-soft);
   font-size: var(--kit-type-detail);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: var(--kit-line-detail);
+  overflow-wrap: anywhere;
+}
+.os-foot:has(> .os-line) {
+  grid-template-rows: 16px minmax(40px, auto);
 }
 .os-tick {
   flex-shrink: 0;

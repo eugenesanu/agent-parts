@@ -788,6 +788,16 @@
 .rr-ok:not(.rr-pick) {
   padding-left: 8px;
 }
+/* A reading is a value a person takes: a long one wraps on its key and is never cut. */
+.rr-pick {
+  max-width: 100%;
+  height: auto;
+  min-height: 26px;
+  padding-block: 4px;
+  line-height: var(--kit-line-detail);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .rr-ok svg {
   width: 14px;
   height: 14px;
@@ -838,7 +848,10 @@
 }
 /* A lit white key. */
 .rr-key {
+  display: inline-grid;
   flex-shrink: 0;
+  align-items: center;
+  justify-items: center;
   height: 40px;
   padding: 0 16px;
   overflow: hidden;
@@ -857,6 +870,13 @@
     background-color var(--kit-hover) ease,
     opacity var(--kit-quick) ease,
     transform var(--kit-press-time) ease-out;
+}
+/* Its two words take turns in one place, and the key keeps the width of the longer. */
+.rr-key > * {
+  grid-area: 1 / 1;
+}
+.rr-room {
+  visibility: hidden;
 }
 .rr-key:active {
   --kit-press-time: 75ms;
@@ -941,6 +961,10 @@
   }
   .rr-ok {
     height: 34px;
+  }
+  .rr-pick {
+    height: auto;
+    min-height: 34px;
   }
   .rr-mark-key {
     width: 30px;

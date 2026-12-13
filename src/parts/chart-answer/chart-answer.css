@@ -73,14 +73,17 @@
   line-height: 36px;
   font-variant-numeric: tabular-nums;
 }
+/* A bar's name is what its figure is read by: a long one wraps, and is never cut. */
 .ca-figure-label {
   min-width: 0;
-  overflow: hidden;
   color: var(--ca-soft);
   font-size: var(--kit-type-detail);
   line-height: var(--kit-line-row);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.ca-read-line[data-room] {
+  visibility: hidden;
 }
 
 /* The chart and the table ----------------------------------------------------- */

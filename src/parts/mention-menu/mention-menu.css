@@ -405,13 +405,14 @@
   line-height: var(--kit-line-tiny);
 }
 
+/* A long name or place takes another line, so two rows never read alike. */
 .mm-opt {
   display: flex;
   align-items: center;
   gap: 10px;
   box-sizing: border-box;
-  height: 40px;
-  padding: 0 8px 0 6px;
+  min-height: 40px;
+  padding: 6px 8px 6px 6px;
   border-radius: var(--kit-radius-pill);
   cursor: pointer;
   transition: background-color var(--kit-hover) ease;
@@ -455,12 +456,10 @@
 }
 .mm-name {
   min-width: 0;
-  overflow: hidden;
   color: var(--mm-soft);
   font-weight: 500;
   line-height: var(--kit-line-row);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 /* The letters typed so far, lit in each name. */
 .mm-name b {
@@ -478,17 +477,16 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* Where it lives gives way to its name: at most half the row, and cut before the name is. */
+/* Where it lives gives way to its name: at most half the row. */
 .mm-aside {
   flex-shrink: 0;
   max-width: 50%;
   margin-left: auto;
-  overflow: hidden;
   color: var(--mm-faint);
   font-size: var(--kit-type-note);
   line-height: var(--kit-line-row);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  text-align: right;
+  overflow-wrap: anywhere;
 }
 /* On the highlight the words brighten, so they stand at 7 to 1 on it. */
 .mm-opt[aria-selected='true'] .mm-name,

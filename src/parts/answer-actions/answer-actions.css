@@ -152,11 +152,12 @@
   transition: translate var(--kit-quick) var(--aa-out);
   animation: aa-tip-in var(--kit-quick) var(--aa-out) backwards;
 }
-/* A thumb's thanks, in the same label. Nobody points it away, so it fades by itself at the end of its 1.7 seconds. */
+/* A thumb's thanks, in the same label. Nobody points it away, so it fades by itself and is gone at the end of its 1.7
+   seconds, SAY_MS in the code, when the label is taken away. */
 .aa-tip[data-said='true'] {
   animation:
     aa-tip-in var(--kit-quick) var(--aa-out) backwards,
-    aa-tip-out var(--kit-fade) var(--kit-exit) 1560ms forwards;
+    aa-tip-out var(--kit-fade) var(--kit-exit) calc(1700ms - var(--kit-fade)) forwards;
 }
 
 /* The versions, at the far end: which one is shown, and a way to the others. */

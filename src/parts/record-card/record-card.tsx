@@ -157,6 +157,8 @@ export function RecordCard({
 
   // Log a call and Save are steps of one thing: the tail of the press that opened the note must not save it empty.
   const press = usePress(state);
+  // A double click on Refresh reads the record once, even in an app that does not set reading.
+  const again = usePress(reading);
   const save = () => {
     if (!saving) press(null, () => onSave?.(note.trim()));
   };
@@ -230,8 +232,8 @@ export function RecordCard({
           data-tip={suggest ? undefined : words.refreshName(system)}
           aria-label={suggest ? undefined : words.refreshName(system)}
           aria-busy={reading}
-          onClick={() => {
-            if (!reading) onRefresh?.();
+          onClick={(event) => {
+            if (!reading) again(event, () => onRefresh?.());
           }}
         >
           <RotateCw className="rd-turn" data-turning={reading} aria-hidden />
@@ -256,7 +258,7 @@ export function RecordCard({
             if (saving) return;
             press(event, () => {
               if (!open && noteSaved) {
-                if (ownNote === undefined) setKeptNote('');
+                setNote('');
                 setNoteSaved(false);
               }
               wantField.current = !open;
@@ -290,6 +292,8 @@ export function RecordCard({
                 readOnly={saving}
                 onChange={(event) => setNote(event.target.value)}
                 onKeyDown={(event) => {
+                  // Enter that picks a word, or a held one, sends nothing.
+                  if (event.key === 'Enter' && (composing(event) || event.repeat)) event.preventDefault();
                   // Escape first drops a word still being put together, and only then closes the note.
                   if (event.key !== 'Escape' || saving || composing(event)) return;
                   event.preventDefault();

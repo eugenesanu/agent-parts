@@ -99,13 +99,19 @@ export function DecideFirst({
   // The pressed key leaves the tab order, so the keyboard moves on to what took its place.
   const refocus = useRef(false);
   // The row of choices keeps the height it had when one was pressed. The pressed one then has the whole row, and a label
-  // that took two lines needs only one.
+  // that took two lines needs only one. It may still grow, should the card narrow later.
   const row = useRef<HTMLDivElement>(null);
   const [rowHeight, setRowHeight] = useState<number>();
 
   const mine = pick === undefined ? ownPick : pick;
   const revealed = mine !== null;
   const agreed = revealed && mine === agent.pick;
+  // A call taken back, or the next request in this one's place: the row measures itself again at the next press.
+  const [wasRevealed, setWasRevealed] = useState(revealed);
+  if (wasRevealed !== revealed) {
+    setWasRevealed(revealed);
+    if (!revealed) setRowHeight(undefined);
+  }
   const differs = revealed && !agreed;
   // Agreeing settles it at once. A difference waits for one more answer.
   const settled = agreed ? mine : final === undefined ? ownFinal : final;
@@ -162,7 +168,7 @@ export function DecideFirst({
 
       <section className="df-part">
         <div className="df-label">{words.yours}</div>
-        <div ref={row} className="df-options" style={revealed ? { height: rowHeight } : undefined}>
+        <div ref={row} className="df-options" style={revealed ? { minHeight: rowHeight } : undefined}>
           {options.map((item) => (
             <button
               key={item.id}

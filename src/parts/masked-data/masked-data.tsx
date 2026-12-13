@@ -84,6 +84,8 @@ export function MaskedData({
 
   // A text that has left does not come back, so it leaves on one press.
   const press = usePress(state);
+  // A double click on an open detail would cover it and open it again, and send what the person meant to hide.
+  const flip = usePress(state);
 
   let order = 0;
 
@@ -117,7 +119,7 @@ export function MaskedData({
                     aria-label={words.piece(run.kind, run.text, isOpen)}
                     disabled={scanning || sent}
                     style={style}
-                    onClick={() => onToggle?.(run.id)}
+                    onClick={(event) => flip(event, () => onToggle?.(run.id))}
                   >
                     <span className="mk-real" aria-hidden>
                       {run.text}

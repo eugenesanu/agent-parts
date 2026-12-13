@@ -25,7 +25,7 @@ const FOUND: Record<string, Partial<FormField>> = {
     from: { page: 1, quote: 'Unit 3, 14 Calder Street, Dublin 8' },
   },
   email: { value: 'billing@okapi.example', from: { page: 1, quote: 'billing@okapi.example' } },
-  vat: { value: 'IE3341872LH', from: { page: 1, quote: 'IE3341872LH' } },
+  vat: { value: 'IE 0000000X', from: { page: 1, quote: 'IE 0000000X' } },
   terms: { value: '30 days', from: { page: 1, quote: 'within 30 days' } },
   account: {
     value: 'Okapi Print Ltd',
@@ -39,6 +39,10 @@ const ORDER = ['company', 'address', 'email', 'vat', 'terms', 'account', 'iban']
 
 const filled = (ids: string[]) =>
   BLANK.map((field) => (ids.includes(field.id) ? { ...field, ...FOUND[field.id], by: 'agent' as const } : field));
+
+/** The agent's values so far, over what a person has typed while it reads: what they typed stays theirs. */
+const fillOver = (ids: string[], typed: FormField[]) =>
+  filled(ids).map((field) => typed.find((mine) => mine.id === field.id && mine.by === 'you') ?? field);
 
 const FULL = filled(ORDER);
 const PHONE = '+353 1 555 0142';
@@ -86,7 +90,7 @@ function Invoice() {
           <p>Unit 3, 14 Calder Street, Dublin 8</p>
           <p>billing@okapi.example</p>
           <p>
-            <span className="fm-inv-key">VAT</span>IE3341872LH
+            <span className="fm-inv-key">VAT</span>IE 0000000X
           </p>
         </div>
         <div className="fm-inv-meta">
@@ -207,9 +211,20 @@ export function FormFillDemo({
    *  so any file a person drops is read as this one. */
   const readFrom = useCallback(
     (at: number) => {
-      later(at, () => put({ ...now.current, file: FILE, dragging: false, reading: true, fields: BLANK }));
+      // A first file keeps what a person typed before it came. Another file is another supplier: the form starts over.
+      later(at, () =>
+        put({
+          ...now.current,
+          file: FILE,
+          dragging: false,
+          reading: true,
+          fields: now.current.file ? BLANK : fillOver([], now.current.fields),
+        }),
+      );
       ORDER.forEach((_, index) => {
-        later(at + 700 + index * 620, () => put({ ...now.current, fields: filled(ORDER.slice(0, index + 1)) }));
+        later(at + 700 + index * 620, () =>
+          put({ ...now.current, fields: fillOver(ORDER.slice(0, index + 1), now.current.fields) }),
+        );
       });
       later(at + 700 + ORDER.length * 620 + 300, () => put({ ...now.current, reading: false }));
     },

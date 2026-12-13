@@ -351,12 +351,13 @@ export function EvidencePane({
 
   // Up and down walk the rules. 1 to 4 give the rule in view its verdict.
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    holdOnce(event);
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     const number = Number(event.key);
     const inHand = checks.find((check) => check.id === hand.current);
     if (inHand && number >= 1 && number <= 4) {
       event.preventDefault();
-      give(inHand, VERDICTS[number - 1]!);
+      if (!event.repeat) give(inHand, VERDICTS[number - 1]!);
       return;
     }
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
@@ -510,7 +511,6 @@ export function EvidencePane({
                 onClick={(event) =>
                   press(event, () => onSend?.(Object.fromEntries(checks.map((check) => [check.id, verdictOf(check)]))))
                 }
-                onKeyDown={holdOnce}
               >
                 {words.send}
               </button>
@@ -595,7 +595,14 @@ export function EvidencePane({
                 <ChevronUp aria-hidden />
               </button>
               <span className="ev-where" aria-live="polite">
-                <span key={`${at}-${page}`}>
+                {/* The longest of what it can say holds its room, so the arrows either side never shift. */}
+                <span className="ev-where-room" aria-hidden>
+                  {words.nowhere}
+                </span>
+                <span className="ev-where-room" aria-hidden>
+                  {words.page(pages.length, pages.length)}
+                </span>
+                <span key={`${at}-${page}`} className="ev-where-now">
                   {!current
                     ? words.page(1, pages.length)
                     : page < 0

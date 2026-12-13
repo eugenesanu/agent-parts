@@ -90,16 +90,19 @@ export function SpendLimit({
   // While it asks, the meter also draws the step that waits, and makes room for it past the limit.
   const reach = spent + (asking ? next : 0);
   const scale = Math.max(picked, reach, 0.01);
-  const over = reach - picked;
-  const isOver = over > 0.004;
+  const isOver = reach - picked > 0.004;
+
+  /** What the line says while it asks, with this limit to carry on under. */
+  const asks = (at: number) => {
+    const by = reach - at;
+    return by > 0.004 ? words.over(words.money(next), words.money(by)) : words.fits(words.money(next), words.money(at));
+  };
 
   const line =
     state === 'running'
       ? doing
       : asking
-        ? isOver
-          ? words.over(words.money(next), words.money(over))
-          : words.fits(words.money(next), words.money(picked))
+        ? asks(picked)
         : state === 'stopped'
           ? words.stoppedLine(words.money(spent))
           : outcome;
@@ -112,8 +115,8 @@ export function SpendLimit({
     if (!asking && keys.current?.contains(document.activeElement)) pill.current?.focus({ preventScroll: true });
   }, [asking]);
 
-  // Money goes out on one press. Another step or another limit in force makes the keys new ones.
-  const press = usePress([state, next, limit].join('\n'));
+  // Money goes out on one press. Another step, another limit in force or another one picked makes the keys new ones.
+  const press = usePress([state, next, limit, picked].join('\n'));
 
   return (
     <div className="sl" data-state={state} data-still={still} onKeyDown={holdOnce}>
@@ -153,6 +156,13 @@ export function SpendLimit({
 
       {/* One line says where things stand. A step that would go over the limit is the only thing tinted. */}
       <div className="sl-line" data-tone={asking ? (isOver ? 'ask' : 'quiet') : state === 'done' ? 'done' : undefined}>
+        {/* While it asks, the line holds the room of the longest thing it can say, so a pick never moves the keys. */}
+        {asking &&
+          options.map((option) => (
+            <span key={option} className="sl-line-room" aria-hidden>
+              {asks(option)}
+            </span>
+          ))}
         <span key={`${state}-${line}`} className="sl-swap sl-line-in">
           {state === 'done' && (
             <svg viewBox="0 0 18 18" aria-hidden>

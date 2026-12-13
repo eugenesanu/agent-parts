@@ -54,6 +54,10 @@
    inline (a label column, then 1fr per option), and a pick takes the others to 0fr: the picked one takes their room. */
 .op-grid {
   --op-label: 104px;
+  /* The width a column's words settle at: the grid less the labels, shared by the columns that stay (--op-n), less a
+     cell's padding. They are laid out at it from the start of a fold, so no row grows or shrinks while the columns
+     glide. */
+  --op-room: calc((100cqw - 40px - var(--op-label)) / var(--op-n) - 20px);
   display: grid;
   margin-top: 14px;
   transition: grid-template-columns var(--kit-arrive) var(--op-drawer) 60ms;
@@ -78,9 +82,11 @@
     opacity var(--kit-change) var(--op-out) 200ms,
     padding var(--kit-arrive) var(--op-drawer);
 }
-/* A column that folds away is gone before its room is, its padding with it, so nothing is left beside the pick. */
+/* A column that folds away is gone before its room is, its padding with it, so nothing is left beside the pick. Its
+   words keep to one line, so a row is never taller than the pick's own facts. */
 .op-cell[data-gone='true'] {
   overflow: hidden;
+  white-space: nowrap;
   padding-right: 0;
   padding-left: 0;
   opacity: 0;
@@ -143,16 +149,22 @@
   line-height: 24px;
   white-space: nowrap;
 }
+.op-name,
+.op-price {
+  width: var(--op-room);
+  overflow-wrap: anywhere;
+}
+/* A long name wraps, its mark level with the first line. */
 .op-name {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 7px;
   font-weight: 500;
-  white-space: nowrap;
 }
 .op-icon {
   display: grid;
   flex-shrink: 0;
+  margin-top: 2px;
   color: var(--op-soft);
 }
 .op-icon svg {
@@ -167,11 +179,11 @@
   letter-spacing: -0.02em;
   line-height: 28px;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
   transition: color var(--kit-change) ease;
 }
 
-/* A fact: its label in the first column, one value per option. Rows are divided by a hairline. */
+/* A fact: its label in the first column, one value per option. Rows are divided by a hairline. A long label or value
+   wraps, and its row grows: what the person compares is read whole. */
 .op-label,
 .op-value {
   display: flex;
@@ -179,11 +191,11 @@
   min-height: 40px;
   border-top: 1px solid var(--op-hair);
   font-size: var(--kit-type-control);
-  white-space: nowrap;
 }
 .op-label {
   padding: 0 12px 0 0;
   color: var(--op-soft);
+  overflow-wrap: anywhere;
 }
 .op-value {
   color: var(--op-soft);
@@ -194,9 +206,9 @@
     padding var(--kit-arrive) var(--op-drawer);
 }
 .op-value-words {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  flex: none;
+  width: var(--op-room);
+  overflow-wrap: anywhere;
 }
 /* The best in each row reads first: green and a shade heavier. A screen reader hears "best" after it. */
 .op-value[data-best='true'],
@@ -322,6 +334,7 @@
 @container (max-width: 479px) {
   .op-grid {
     --op-label: 0px;
+    --op-room: calc((100cqw - 28px) / var(--op-n) - 12px);
     margin: 12px -6px 0;
   }
   .op-cell {

@@ -128,7 +128,7 @@ function Row({
 }: {
   field: Field;
   /** What the person settled on. */
-  mine?: string;
+  mine?: string | undefined;
   typing: boolean;
   draft: string;
   nag: boolean;
@@ -147,6 +147,10 @@ function Row({
   if (mine !== undefined && mine !== last) setLast(mine);
   // The keys and the value they settle on share one place, so a second press must not land on what came in.
   const press = usePress(mode);
+  const submit = () => {
+    const value = draft.trim();
+    if (value) press(null, () => onAnswer(value));
+  };
 
   return (
     <div className="lc-row" data-id={field.id} data-doubt={doubt ? (open ? 'open' : 'settled') : 'none'} data-nag={nag}>
@@ -178,7 +182,7 @@ function Row({
                   const { before, part, after } = doubtIn(option, index === 0 ? doubt.other : field.value);
                   return (
                     <button
-                      key={option}
+                      key={index}
                       type="button"
                       className="lc-key"
                       data-reading={option}
@@ -207,17 +211,22 @@ function Row({
               inert={mode !== 'edit'}
               onSubmit={(event) => {
                 event.preventDefault();
-                const value = draft.trim();
-                if (value) press(null, () => onAnswer(value));
+                submit();
               }}
             >
               <input
                 className="lc-input"
-                value={typing ? draft : ''}
+                value={draft}
                 aria-label={field.label}
                 onChange={(event) => onDraft(event.target.value)}
                 onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
-                  if (event.key !== 'Escape' || composing(event)) return;
+                  // Enter and Escape belong to a word still being put together, until it is done.
+                  if (composing(event)) return;
+                  if (event.key === 'Enter') {
+                    event.preventDefault();
+                    if (!event.repeat) submit();
+                  }
+                  if (event.key !== 'Escape') return;
                   event.stopPropagation();
                   onStop();
                 }}
@@ -264,8 +273,9 @@ export function LowConfidence({
 }: LowConfidenceProps) {
   const words = { ...WORDS, ...ownWords };
   const [own, setOwn] = useState<Record<string, string>>({});
-  const [editing, setEditing] = useState<string | null>(null);
-  const [draft, setDraft] = useState('');
+  // Every field being typed in, and what was typed in each, so opening one does not close another or lose its words.
+  const [editing, setEditing] = useState<ReadonlySet<string>>(() => new Set());
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [nagging, setNagging] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   // Where the keyboard goes after a change: the same row, on whatever took the pressed button's place.
@@ -275,20 +285,38 @@ export function LowConfidence({
   const settled = answers ?? own;
   const left = fields.filter((field) => field.doubt && settled[field.id] === undefined).length;
   const clear = left === 0;
+  // A field the app settles while it is being typed in closes its editor, so opening it again shows the choices.
+  if ([...editing].some((id) => settled[id] !== undefined))
+    setEditing(new Set([...editing].filter((id) => settled[id] === undefined)));
 
   useEffect(() => () => window.clearTimeout(nagTimer.current), []);
 
-  useEffect(() => {
-    const want = refocus.current;
-    refocus.current = null;
-    if (!want) return;
-    const row = root.current?.querySelector(`[data-id="${want.id}"]`);
+  const focusOn = (want: { id: string; on: 'value' | 'key' | 'input' }) => {
+    const row = root.current?.querySelector(`[data-id="${CSS.escape(want.id)}"]`);
     const target = row?.querySelector<HTMLElement>(
       want.on === 'value' ? '.lc-value-btn' : want.on === 'input' ? '.lc-input' : '.lc-key',
     );
     target?.focus({ preventScroll: true });
-    if (want.on === 'input' && target instanceof HTMLInputElement) target.select();
+    if (!(want.on === 'input' && target instanceof HTMLInputElement)) return;
+    // The agent's reading is there to be typed over. What the person typed before is there to go on with.
+    const field = fields.find((each) => each.id === want.id);
+    if (target.value === field?.value) target.select();
+    else target.setSelectionRange(target.value.length, target.value.length);
+  };
+
+  useEffect(() => {
+    const want = refocus.current;
+    refocus.current = null;
+    if (want) focusOn(want);
   });
+
+  const editOff = (id: string) =>
+    setEditing((current) => {
+      if (!current.has(id)) return current;
+      const next = new Set(current);
+      next.delete(id);
+      return next;
+    });
 
   const answer = (id: string, value: string | null, focus: 'value' | 'key') => {
     if (root.current?.contains(document.activeElement)) refocus.current = { id, on: focus };
@@ -300,18 +328,18 @@ export function LowConfidence({
         return next;
       });
     }
-    setEditing(null);
+    editOff(id);
     onAnswer?.(id, value);
   };
 
   const startEdit = (field: Field) => {
-    setDraft(field.value);
-    setEditing(field.id);
+    setDrafts((current) => (field.id in current ? current : { ...current, [field.id]: field.value }));
+    setEditing((current) => new Set(current).add(field.id));
     refocus.current = { id: field.id, on: 'input' };
   };
 
   const stopEdit = (id: string) => {
-    setEditing(null);
+    editOff(id);
     refocus.current = { id, on: 'key' };
   };
 
@@ -320,7 +348,8 @@ export function LowConfidence({
     // With something left to check, Save points at it instead of doing nothing.
     if (!clear) {
       const first = fields.find((field) => field.doubt && settled[field.id] === undefined);
-      if (first) refocus.current = { id: first.id, on: 'key' };
+      // Focused here and now: a second early press changes no state, so no render would come to do it.
+      if (first) focusOn({ id: first.id, on: editing.has(first.id) ? 'input' : 'key' });
       setNagging(true);
       window.clearTimeout(nagTimer.current);
       nagTimer.current = window.setTimeout(() => setNagging(false), 700);
@@ -351,12 +380,12 @@ export function LowConfidence({
                 key={field.id}
                 field={field}
                 mine={settled[field.id]}
-                typing={open && editing === field.id}
-                draft={draft}
+                typing={open && editing.has(field.id)}
+                draft={drafts[field.id] ?? field.value}
                 nag={open && nagging}
                 saved={saved}
                 words={words}
-                onDraft={setDraft}
+                onDraft={(value) => setDrafts((current) => ({ ...current, [field.id]: value }))}
                 onEdit={() => startEdit(field)}
                 onStop={() => stopEdit(field.id)}
                 onAnswer={(value) => answer(field.id, value, value === null ? 'key' : 'value')}

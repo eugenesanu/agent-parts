@@ -107,20 +107,17 @@
   display: grid;
   min-width: 0;
 }
+/* Who it is with, and who it can go to, are read before it is signed or passed on: a long name wraps, never cut. */
 .nr-name {
-  overflow: hidden;
   font-weight: 500;
   line-height: var(--kit-line-row);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .nr-role {
-  overflow: hidden;
   color: var(--nr-soft);
   font-size: var(--kit-type-detail);
   line-height: var(--kit-line-detail);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 /* Since when it is theirs, and once signed, when: the end of the row is where the record is read. */
 .nr-mark {
@@ -229,9 +226,9 @@
   align-items: center;
   justify-content: center;
   min-width: 0;
-  height: 40px;
+  min-height: 40px;
   margin: 0;
-  padding: 0 16px;
+  padding: 10px 16px;
   border: 0;
   border-radius: var(--kit-radius-key);
   background-color: var(--kit-key);
@@ -240,6 +237,7 @@
   color: var(--nr-text);
   font: inherit;
   font-weight: 500;
+  line-height: var(--kit-line-row);
   white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -250,10 +248,11 @@
 }
 .nr-small {
   flex-shrink: 0;
-  height: 28px;
-  padding: 0 10px;
+  min-height: 28px;
+  padding: 5px 10px;
   border-radius: var(--kit-radius-pill);
   font-size: var(--kit-type-note);
+  line-height: var(--kit-line-detail);
 }
 .nr-key[data-main='true'] {
   background-color: var(--kit-main);
@@ -272,11 +271,13 @@
 .nr-room {
   visibility: hidden;
 }
-/* A long name on the key is cut with an ellipsis, never wrapped. */
+/* The name on the key is the signature: a long one takes a second line, and the key grows with it. */
 .nr-key-words {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 @media (hover: hover) {
   .nr-key:hover,
@@ -321,9 +322,9 @@
   align-items: center;
   gap: 10px;
   min-width: 0;
-  height: 44px;
+  min-height: 44px;
   margin: 0;
-  padding: 0 12px;
+  padding: 4px 12px;
   border: 0;
   border-radius: var(--kit-radius-key);
   background: none;
@@ -342,9 +343,6 @@
   left: 12px;
   height: 1px;
   background: var(--nr-hair);
-}
-.nr-person .nr-name {
-  flex-shrink: 0;
 }
 .nr-person .nr-role {
   margin-left: auto;
@@ -398,7 +396,6 @@
     display: grid;
     grid-template-columns: 26px minmax(0, 1fr);
     gap: 0 10px;
-    height: auto;
     padding: 8px 12px;
   }
   .nr-person .nr-disc {

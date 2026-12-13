@@ -230,15 +230,14 @@ button.wc-pick {
   line-height: var(--kit-line-row);
   transition: color var(--kit-change) ease;
 }
+/* Never cut short: a long path wraps, so the file is read whole. */
 .wc-file {
   margin-top: 1px;
-  overflow: hidden;
   color: var(--wc-faint);
   font-family: var(--wc-mono);
   font-size: var(--kit-type-small);
   line-height: var(--kit-line-detail);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .wc-count {
   flex-shrink: 0;

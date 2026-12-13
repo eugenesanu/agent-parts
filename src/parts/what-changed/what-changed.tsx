@@ -201,11 +201,16 @@ export function WhatChanged({
   const placeNow = useRef(0);
   const refocus = useRef<string | null>(null);
 
+  const pickedIds = picked ?? ownPicked;
+  const undoneIds = undone ?? ownUndone;
+  const isOff = (id: string) => (mode === 'proposed' ? !pickedIds.includes(id) : undoneIds.includes(id));
+  const counted = changes.filter((change) => !isOff(change.id));
+
   // The panel comes in over the button that opened it, so the second click of a double click lands on the dim, or on a
   // key: it never closes what the first one opened. Leaving has a guard of its own, so a panel whose fixes are being
-  // sent can still be closed.
+  // sent can still be closed. The main key is a new one whenever its words change: Fix 3, Fix 2, Done.
   const leave = usePress(open);
-  const press = usePress(open);
+  const press = usePress(`${open}|${mode === 'applied' ? 'done' : counted.length}`);
 
   useEffect(() => {
     if (open) return;
@@ -249,10 +254,6 @@ export function WhatChanged({
 
   if (!mounted) return null;
 
-  const pickedIds = picked ?? ownPicked;
-  const undoneIds = undone ?? ownUndone;
-  const isOff = (id: string) => (mode === 'proposed' ? !pickedIds.includes(id) : undoneIds.includes(id));
-  const counted = changes.filter((change) => !isOff(change.id));
   const added = counted.reduce((sum, change) => sum + change.added, 0);
   const removed = counted.reduce((sum, change) => sum + change.removed, 0);
   const place = Math.min(at, Math.max(0, changes.length - 1));

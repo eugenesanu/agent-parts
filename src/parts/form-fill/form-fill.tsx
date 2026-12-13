@@ -446,7 +446,8 @@ function Field({
       <Fold open={kept.open}>
         <div className="fm-why">
           <div className="fm-note">
-            <p id={`${id}-why`} data-on={Boolean(why) || !kept.open}>
+            {/* A note answered by typing and then emptied again says its words once more, so its room is never blank. */}
+            <p id={`${id}-why`} data-on={!answered}>
               {kept.why}
             </p>
             <p data-on={answered} aria-hidden>
@@ -778,6 +779,8 @@ export function FormFill({
     });
   };
 
+  const keyWords = read && left.length ? words.left(left.length) : words.send;
+
   const scanAt = (() => {
     if (!reading) return tall;
     const bottoms = list.filter((field) => field.value && spots[field.id]).map((field) => spots[field.id]!.bottom);
@@ -923,7 +926,11 @@ export function FormFill({
             aria-hidden={reading}
             onClick={go}
           >
-            <Swap text={read && left.length ? words.left(left.length) : words.send} />
+            <Swap text={keyWords} />
+            {/* Room for the other words, so the key keeps its width when they take turns. */}
+            <span className="fm-room" aria-hidden>
+              {keyWords === words.send ? words.left(Math.max(left.length, 1)) : words.send}
+            </span>
           </button>
         </div>
       </Finished>

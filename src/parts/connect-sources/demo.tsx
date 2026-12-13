@@ -200,21 +200,6 @@ export function ConnectSourcesDemo({
     [row, stop],
   );
 
-  const disconnect = useCallback(
-    (id: string) => {
-      stop(id);
-      put({
-        ...now.current,
-        open: null,
-        rows: {
-          ...now.current.rows,
-          [id]: { ...now.current.rows[id], status: 'idle', counted: false, look: undefined },
-        },
-      });
-    },
-    [put, stop],
-  );
-
   useEffect(() => {
     stop();
     put(state ?? START);
@@ -269,7 +254,7 @@ export function ConnectSourcesDemo({
       onAsk={(id) => row(id, { status: 'asking' })}
       onSend={(id) => row(id, { status: 'asked' })}
       onRemind={(id) => row(id, { status: 'reminded' })}
-      onDisconnect={disconnect}
+      onDisconnect={cancel}
       onContinue={() => put({ ...now.current, continued: true })}
       continued={frame.continued}
       still={Boolean(state) && frozen}

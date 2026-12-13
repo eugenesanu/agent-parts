@@ -131,7 +131,8 @@ export function Plan({
   // The row just picked. It keeps its check for a moment, so the click is seen to land before the next question comes.
   const [picked, setPicked] = useState<string | null>(null);
   const [typing, setTyping] = useState(false);
-  const [draft, setDraft] = useState('');
+  // What the person typed for each question. It stays when they close the field, or go back and forth.
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [fading, setFading] = useState(false);
   const [tall, setTall] = useState<number>();
   const timers = useRef<number[]>([]);
@@ -160,7 +161,7 @@ export function Plan({
       setIndex(0);
       setPicked(null);
       setTyping(false);
-      setDraft('');
+      setDrafts({});
       setFading(false);
     }
   }
@@ -169,24 +170,28 @@ export function Plan({
   const [had, setHad] = useState(ids);
   if (ids.join() !== had.join()) {
     setHad(ids);
-    if (waiting && asksNow === askFor && (ids[index] !== had[index] || answers[had[index]])) {
+    const shown = had[index];
+    if (waiting && asksNow === askFor && (ids[index] !== shown || (shown !== undefined && answers[shown]))) {
       const kept = Object.fromEntries(Object.entries(answers).filter(([id]) => ids.includes(id)));
       setAnswers(kept);
       setIndex(openAt(questions, kept));
       setPicked(null);
       setTyping(false);
-      setDraft('');
       setFading(false);
     }
   }
   const asks = ids.join();
   const asking = Boolean(waiting) && questions.length > 0;
   const question = questions[index];
+  const draft = (question && drafts[question.id]) ?? '';
+  const write = (text: string) => {
+    if (question) setDrafts((all) => ({ ...all, [question.id]: text }));
+  };
   const allDone = steps.every((step) => step.state === 'done');
   const at = Math.max(1, steps.findIndex((step) => step.state === 'running' || step.state === 'waiting') + 1);
   const status = allDone ? words.done : waiting ? words.waiting : words.step(at, steps.length);
 
-  // One guard for the choices, Skip and Answer: they all answer, and each question makes them new keys.
+  // One guard for the choices, Back, Skip and Answer: they all answer, and each question makes them new keys.
   const press = usePress(`${askFor}|${asks}|${index}`);
 
   useEffect(() => () => timers.current.forEach((timer) => window.clearTimeout(timer)), []);
@@ -270,7 +275,6 @@ export function Plan({
           setIndex(index + 1);
           setPicked(null);
           setTyping(false);
-          setDraft('');
           setFading(false);
           if (hadFocus) refocus.current = 'choice';
           settle(null);
@@ -309,8 +313,12 @@ export function Plan({
   };
 
   const onOtherKey = (event: KeyboardEvent<HTMLInputElement>) => {
-    // While a word is being put together, Escape belongs to it.
-    if (event.key !== 'Escape' || composing(event)) return;
+    // While a word is being put together, Enter and Escape belong to it: that Enter picks the word and must not send.
+    if (composing(event)) {
+      if (event.key === 'Enter') event.preventDefault();
+      return;
+    }
+    if (event.key !== 'Escape') return;
     event.stopPropagation();
     setTyping(false);
     refocus.current = 'choice';
@@ -399,7 +407,7 @@ export function Plan({
                                   value={draft}
                                   placeholder={words.otherHint}
                                   aria-label={words.other}
-                                  onChange={(event) => setDraft(event.target.value)}
+                                  onChange={(event) => write(event.target.value)}
                                   onKeyDown={onOtherKey}
                                 />
                                 <button
@@ -419,7 +427,7 @@ export function Plan({
                                 data-on={picked ? picked === 'other' : typedOwn}
                                 onClick={(event) =>
                                   press(event, () => {
-                                    setDraft(typedOwn && mine ? mine : '');
+                                    if (!draft && typedOwn && mine) write(mine);
                                     setTyping(true);
                                     refocus.current = 'input';
                                   })
@@ -439,7 +447,7 @@ export function Plan({
 
                     <div className="pl-ask-foot">
                       {index > 0 && (
-                        <button type="button" className="pl-back" onClick={back}>
+                        <button type="button" className="pl-back" onClick={(event) => press(event, back)}>
                           {words.back}
                         </button>
                       )}

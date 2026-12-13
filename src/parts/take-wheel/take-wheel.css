@@ -87,12 +87,14 @@
   opacity: 1;
   transition: opacity var(--kit-change) var(--tw-out);
 }
+/* A long address wraps, never cut: before a person takes over and types into the page, they read whose page it is. */
 .tw-bar {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 6px;
-  height: 30px;
-  padding: 0 10px;
+  box-sizing: border-box;
+  min-height: 30px;
+  padding: 6px 10px;
   color: var(--tw-soft);
   font-family: var(--tw-mono);
   font-size: var(--kit-type-small);
@@ -102,11 +104,11 @@
   flex-shrink: 0;
   width: 14px;
   height: 14px;
+  margin-top: 2px;
 }
 .tw-site {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 /* The screen measures itself, so the pointer's place and the page inside it hold at any width. */
 .tw-screen {

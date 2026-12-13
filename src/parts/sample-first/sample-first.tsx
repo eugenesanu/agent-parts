@@ -158,41 +158,17 @@ export function SampleFirst({
       <div className="sb-fold" data-open={listed} inert={!listed}>
         <div ref={list} className="sb-fold-in sb-fold-rows">
           <div className="sb-list">
-            {items.map((item, index) => {
-              const isWrong = wrong.includes(item.id);
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  className="sb-row"
-                  data-wrong={isWrong}
-                  data-tip={isWrong ? words.markRight : words.markWrong}
-                  aria-pressed={isWrong}
-                  disabled={!review}
-                  style={{ '--sb-i': index } as CSSProperties}
-                  onClick={() => onToggle?.(item.id)}
-                >
-                  <span className="sb-name">{item.name}</span>
-                  {item.detail && <span className="sb-what">{item.detail}</span>}
-                  <span className="sb-mark" aria-hidden>
-                    {!item.done ? (
-                      <svg className="sb-spin" viewBox="0 0 18 18">
-                        <circle cx="9" cy="9" r="6" />
-                      </svg>
-                    ) : isWrong ? (
-                      <svg className="sb-flag" viewBox="0 0 18 18">
-                        <circle cx="9" cy="9" r="6" />
-                        <circle className="sb-point" cx="9" cy="9" r="2" />
-                      </svg>
-                    ) : (
-                      <svg viewBox="0 0 18 18">
-                        <path className="sb-check" d="M4.6 9.4l2.9 2.9 5.9-6.3" />
-                      </svg>
-                    )}
-                  </span>
-                </button>
-              );
-            })}
+            {items.map((item, index) => (
+              <Row
+                key={item.id}
+                item={item}
+                index={index}
+                wrong={wrong.includes(item.id)}
+                open={review}
+                words={words}
+                onToggle={() => onToggle?.(item.id)}
+              />
+            ))}
           </div>
         </div>
       </div>
@@ -233,5 +209,56 @@ export function SampleFirst({
         </div>
       </div>
     </div>
+  );
+}
+
+/** One of the sample. A press marks it wrong and the next takes that back, so each row has its own guard. */
+function Row({
+  item,
+  index,
+  wrong,
+  open,
+  words,
+  onToggle,
+}: {
+  item: SampleItem;
+  index: number;
+  wrong: boolean;
+  /** True while the sample waits for the person. */
+  open: boolean;
+  words: typeof WORDS;
+  onToggle: () => void;
+}) {
+  const press = usePress(wrong);
+  return (
+    <button
+      type="button"
+      className="sb-row"
+      data-wrong={wrong}
+      data-tip={wrong ? words.markRight : words.markWrong}
+      aria-pressed={wrong}
+      disabled={!open}
+      style={{ '--sb-i': index } as CSSProperties}
+      onClick={(event) => press(event, onToggle)}
+    >
+      <span className="sb-name">{item.name}</span>
+      {item.detail && <span className="sb-what">{item.detail}</span>}
+      <span className="sb-mark" aria-hidden>
+        {!item.done ? (
+          <svg className="sb-spin" viewBox="0 0 18 18">
+            <circle cx="9" cy="9" r="6" />
+          </svg>
+        ) : wrong ? (
+          <svg className="sb-flag" viewBox="0 0 18 18">
+            <circle cx="9" cy="9" r="6" />
+            <circle className="sb-point" cx="9" cy="9" r="2" />
+          </svg>
+        ) : (
+          <svg viewBox="0 0 18 18">
+            <path className="sb-check" d="M4.6 9.4l2.9 2.9 5.9-6.3" />
+          </svg>
+        )}
+      </span>
+    </button>
   );
 }

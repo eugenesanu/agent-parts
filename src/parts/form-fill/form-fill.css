@@ -762,7 +762,10 @@
 }
 /* A lit white key. */
 .fm-key {
+  display: inline-grid;
   flex-shrink: 0;
+  align-items: center;
+  justify-items: center;
   height: 40px;
   padding: 0 16px;
   overflow: hidden;
@@ -781,6 +784,13 @@
     background-color var(--kit-hover) ease,
     opacity var(--kit-quick) ease,
     transform var(--kit-press-time) ease-out;
+}
+/* Its two words take turns in one place, and the key keeps the width of the longer. */
+.fm-key > * {
+  grid-area: 1 / 1;
+}
+.fm-room {
+  visibility: hidden;
 }
 .fm-key:active {
   --kit-press-time: 75ms;

@@ -132,6 +132,8 @@
   z-index: 20;
   width: 284px;
   max-width: calc(100vw - 32px);
+  /* The lists wrap their words even inside a toolbar that keeps its own on one line. */
+  white-space: normal;
   opacity: 0;
   transform: scale(0.95);
   transform-origin: left bottom;
@@ -269,19 +271,17 @@
   flex: 1;
   min-width: 0;
 }
+/* A long name takes another line in its row, so two models never read alike. */
 .ag-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .ag-role {
-  overflow: hidden;
   color: var(--ag-soft);
   font-size: var(--kit-type-note);
   font-weight: 400;
   line-height: var(--kit-line-detail);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 /* One mark at the end of a row: its number, or the check once it is the one picked. A 16px column whose centre
@@ -339,12 +339,11 @@
   background: var(--kit-hair);
 }
 .ag-value {
-  overflow: hidden;
   min-width: 0;
   margin-left: auto;
   color: var(--ag-soft);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  text-align: right;
+  overflow-wrap: anywhere;
 }
 .ag-opener > .ag-name {
   flex-shrink: 0;

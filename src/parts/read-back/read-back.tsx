@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Volume2 } from 'lucide-react';
 
-import { Finished } from '@/parts/kit/ui';
+import { Finished, holdOnce, usePress } from '@/parts/kit/ui';
 
 import './read-back.css';
 
@@ -42,7 +42,7 @@ export interface ReadBackProps {
    * Set it to 0 in the same update that hands in a new line or sets `reading`, and leave it out once all of it is said.
    * Take it back to 0 to say it again: the facts keep their values.
    */
-  said?: number;
+  said?: number | undefined;
   /** What the person said aloud in answer. Hand in more as the words come: each new word lands on its own. */
   heard?: string;
   /** True while the person is speaking. */
@@ -57,9 +57,12 @@ export interface ReadBackProps {
   when?: string;
   /** Called by "Say it again": play the line again and take `said` back to 0. Without it, there is no such key. */
   onReplay?: () => void;
-  /** Set `sending` at once: the keys give way, so a second tap cannot do it twice. */
-  onConfirm?: () => void;
-  onCancel?: () => void;
+  /**
+   * Set `sending` at once: the keys give way, so a second tap cannot do it twice. Return the request and the keys take
+   * no other press until it has settled.
+   */
+  onConfirm?: () => void | Promise<unknown>;
+  onCancel?: () => void | Promise<unknown>;
   /** Draws one moment with no motion, for a picture or a docs page. */
   still?: boolean;
   words?: Partial<typeof WORDS>;
@@ -264,6 +267,9 @@ export function ReadBack({
   const status = useRef<HTMLSpanElement>(null);
   const root = useRef<HTMLDivElement>(null);
   const shut = reading || gone;
+  // One tap, one answer. A corrected line, or keys that come back after a fail, are new keys: the tail of the last tap
+  // does not reach them.
+  const press = usePress(`${line}\n${act}\n${shut}`);
   // Keys that give way take the keyboard to the status line, which says what happened, never to the page. When a send
   // fails and the keys come back, it returns to the key that tries again; once it is done, to the row that says so.
   useLayoutEffect(() => {
@@ -325,7 +331,7 @@ export function ReadBack({
                 : words.failed;
 
   return (
-    <div ref={root} className="rb" data-state={shown} data-still={still}>
+    <div ref={root} className="rb" data-state={shown} data-still={still} onKeyDown={holdOnce}>
       {/* Done, the card is one row. A press opens what was said, the facts and the time. */}
       <Finished done={shown === 'sent'} words={row}>
         {/* The agent's words, typed in step with its voice. The words still to come hold their room, so nothing jumps. */}
@@ -361,7 +367,7 @@ export function ReadBack({
               data-tip={words.again}
               data-gone={gone}
               inert={gone}
-              onClick={again}
+              onClick={(event) => press(event, again)}
             >
               <Volume2 />
             </button>
@@ -375,7 +381,7 @@ export function ReadBack({
               {/* Two answers at the same weight. A voice yes lights the act key, and still only a tap does it. */}
               <div className="rb-keys-fold" data-open={!gone}>
                 <div ref={keys} className="rb-keys" inert={gone}>
-                  <button type="button" className="rb-key" onClick={onCancel}>
+                  <button type="button" className="rb-key" onClick={(event) => press(event, () => onCancel?.())}>
                     {words.cancel}
                   </button>
                   <button
@@ -383,7 +389,7 @@ export function ReadBack({
                     type="button"
                     className="rb-key"
                     data-main={shown === 'heard-yes'}
-                    onClick={onConfirm}
+                    onClick={(event) => press(event, () => onConfirm?.())}
                   >
                     {act}
                   </button>

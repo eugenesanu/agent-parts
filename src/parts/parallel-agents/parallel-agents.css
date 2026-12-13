@@ -310,6 +310,14 @@ button.pa-join:focus-visible {
   text-overflow: ellipsis;
   vertical-align: top;
 }
+/*
+  What the agents brought back, once all of them are, and why one failed while its keys wait under it, are read to
+  decide: they wrap instead. While agents run, a line keeps to one, so no row grows over the keys of another.
+*/
+.pa:not([data-state='running']) .pa-line,
+.pa-worker[data-open='true'] .pa-line {
+  white-space: normal;
+}
 /* An agent that needs the person while another one is already asking: its row says so, and a press opens it. */
 .pa-call {
   position: relative;

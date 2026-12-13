@@ -698,22 +698,31 @@
 .tt-glow {
   opacity: var(--tt-on);
 }
-/* Grainy light that reaches in from every edge: further, and brighter, the louder the voice. */
+/* Grainy light that reaches in from every edge: further, and brighter, the louder the voice. It fades by the distance
+   from the edge, round each corner as along each side, so its inner side is as round as the box. */
 .tt-glow-edge {
   --tt-reach: calc(3px + 6px * var(--tt-loud));
+  /* The corner of the box, or the longest reach if the box is squarer than that. */
+  --tt-corner: max(var(--kit-radius-card), 9px);
+  --tt-side: calc(100% - 2 * var(--tt-corner));
+  --tt-round: transparent calc(var(--tt-corner) - var(--tt-reach)), #000 var(--tt-corner);
+  --tt-fade: #000, transparent var(--tt-reach);
+  --tt-mask:
+    radial-gradient(circle at 100% 100%, var(--tt-round)) 0 0 / var(--tt-corner) var(--tt-corner) no-repeat,
+    radial-gradient(circle at 0 100%, var(--tt-round)) 100% 0 / var(--tt-corner) var(--tt-corner) no-repeat,
+    radial-gradient(circle at 100% 0, var(--tt-round)) 0 100% / var(--tt-corner) var(--tt-corner) no-repeat,
+    radial-gradient(circle at 0 0, var(--tt-round)) 100% 100% / var(--tt-corner) var(--tt-corner) no-repeat,
+    linear-gradient(180deg, var(--tt-fade)) 50% 0 / var(--tt-side) var(--tt-corner) no-repeat,
+    linear-gradient(0deg, var(--tt-fade)) 50% 100% / var(--tt-side) var(--tt-corner) no-repeat,
+    linear-gradient(90deg, var(--tt-fade)) 0 50% / var(--tt-corner) var(--tt-side) no-repeat,
+    linear-gradient(270deg, var(--tt-fade)) 100% 50% / var(--tt-corner) var(--tt-side) no-repeat;
   background-image: var(--tt-grain), conic-gradient(from var(--tt-turn), var(--tt-hues));
   background-size:
     160px 160px,
     auto;
   background-blend-mode: overlay, normal;
-  -webkit-mask-image:
-    linear-gradient(90deg, #000, transparent var(--tt-reach)),
-    linear-gradient(270deg, #000, transparent var(--tt-reach)),
-    linear-gradient(180deg, #000, transparent var(--tt-reach)), linear-gradient(0deg, #000, transparent var(--tt-reach));
-  mask-image:
-    linear-gradient(90deg, #000, transparent var(--tt-reach)),
-    linear-gradient(270deg, #000, transparent var(--tt-reach)),
-    linear-gradient(180deg, #000, transparent var(--tt-reach)), linear-gradient(0deg, #000, transparent var(--tt-reach));
+  -webkit-mask: var(--tt-mask);
+  mask: var(--tt-mask);
   opacity: calc(0.3 + 0.4 * var(--tt-loud));
 }
 /* The edge itself, a fine line in the same colours. */

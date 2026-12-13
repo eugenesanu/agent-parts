@@ -696,34 +696,41 @@
   opacity: calc(var(--tt-on) * (0.15 + 0.25 * var(--tt-loud)));
 }
 .tt-glow {
-  opacity: var(--tt-on);
+  /* How much of the light shows. It stands on each layer, not here: an opacity here would cut the light off from the box. */
+  --tt-shown: var(--tt-on);
 }
-/* Grainy light that reaches in from every edge: further, and brighter, the louder the voice. It fades by the distance
-   from the edge, round each corner as along each side, so its inner side is as round as the box. */
+/* Grainy light that reaches in from every edge: further, and brighter, the louder the voice. Its shape is one ring
+   round the box, blurred: its inner side is as round as the box, with no joint at any zoom. (An inset shadow is drawn in
+   nine pieces, and Safari shows a hairline where they meet.) The ring is white on black, the colours are laid over it,
+   and the whole is added to the box as light: black adds nothing. */
 .tt-glow-edge {
   --tt-reach: calc(3px + 6px * var(--tt-loud));
-  /* The corner of the box, or the longest reach if the box is squarer than that. */
-  --tt-corner: max(var(--kit-radius-card), 9px);
-  --tt-side: calc(100% - 2 * var(--tt-corner));
-  --tt-round: transparent calc(var(--tt-corner) - var(--tt-reach)), #000 var(--tt-corner);
-  --tt-fade: #000, transparent var(--tt-reach);
-  --tt-mask:
-    radial-gradient(circle at 100% 100%, var(--tt-round)) 0 0 / var(--tt-corner) var(--tt-corner) no-repeat,
-    radial-gradient(circle at 0 100%, var(--tt-round)) 100% 0 / var(--tt-corner) var(--tt-corner) no-repeat,
-    radial-gradient(circle at 100% 0, var(--tt-round)) 0 100% / var(--tt-corner) var(--tt-corner) no-repeat,
-    radial-gradient(circle at 0 0, var(--tt-round)) 100% 100% / var(--tt-corner) var(--tt-corner) no-repeat,
-    linear-gradient(180deg, var(--tt-fade)) 50% 0 / var(--tt-side) var(--tt-corner) no-repeat,
-    linear-gradient(0deg, var(--tt-fade)) 50% 100% / var(--tt-side) var(--tt-corner) no-repeat,
-    linear-gradient(90deg, var(--tt-fade)) 0 50% / var(--tt-corner) var(--tt-side) no-repeat,
-    linear-gradient(270deg, var(--tt-fade)) 100% 50% / var(--tt-corner) var(--tt-side) no-repeat;
+  isolation: isolate;
+  overflow: hidden;
+  background: #000;
+  mix-blend-mode: screen;
+  opacity: calc(var(--tt-shown) * (0.3 + 0.4 * var(--tt-loud)));
+}
+.tt-glow-edge::before,
+.tt-glow-edge::after {
+  content: '';
+  position: absolute;
+}
+/* Wider than the box by the reach, so the blur has ink to spread on both sides of the edge. */
+.tt-glow-edge::before {
+  inset: calc(var(--tt-reach) * -1);
+  border: calc(var(--tt-reach) * 1.4) solid #fff;
+  border-radius: calc(var(--kit-radius-card) + var(--tt-reach));
+  filter: blur(calc(var(--tt-reach) * 0.3));
+}
+.tt-glow-edge::after {
+  inset: 0;
   background-image: var(--tt-grain), conic-gradient(from var(--tt-turn), var(--tt-hues));
   background-size:
     160px 160px,
     auto;
   background-blend-mode: overlay, normal;
-  -webkit-mask: var(--tt-mask);
-  mask: var(--tt-mask);
-  opacity: calc(0.3 + 0.4 * var(--tt-loud));
+  mix-blend-mode: multiply;
 }
 /* The edge itself, a fine line in the same colours. */
 .tt-glow-ring {
@@ -736,10 +743,10 @@
   mask:
     linear-gradient(#000 0 0) content-box exclude,
     linear-gradient(#000 0 0);
-  opacity: calc(0.6 + 0.4 * var(--tt-loud));
+  opacity: calc(var(--tt-shown) * (0.6 + 0.4 * var(--tt-loud)));
 }
 .tt[data-discarding='true'] .tt-glow {
-  opacity: calc(var(--tt-on) * 0.35);
+  --tt-shown: calc(var(--tt-on) * 0.35);
 }
 .tt[data-discarding='true'] .tt-halo {
   opacity: calc(var(--tt-on) * (0.15 + 0.25 * var(--tt-loud)) * 0.35);

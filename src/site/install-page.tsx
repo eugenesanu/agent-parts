@@ -99,6 +99,10 @@ export async function InstallPage() {
         the React file imports <Mono>lucide-react</Mono>, install it:
       </p>
       <CodeLine line="npm install lucide-react" label="Command to install lucide-react" className="mt-4" />
+      <p className={`mt-4 ${TEXT}`}>
+        Each CSS tab opens with a block shared by every part. With two parts or more, move those blocks into one file
+        and load it before the parts. Loaded last, a shared block can undo a part’s own sizes.
+      </p>
 
       <h2 className={HEADING}>Use a part</h2>
       <p className={`mt-3 ${TEXT}`}>

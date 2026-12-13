@@ -32,6 +32,71 @@ function cx(...names: (string | false | null | undefined)[]) {
   return names.filter(Boolean).join(' ');
 }
 
+/** A press this soon after the last one, or after the keys changed their meaning, is the tail of the press before it. */
+export const PRESS_AGAIN = 400;
+
+/**
+ * One guard for the keys of a card that act: pay, send, approve, undo. It takes the first press and drops what trails
+ * it: the second click of a double click, a press within PRESS_AGAIN of the last one or of a change in `meaning`, and
+ * any press while the app is still answering (the promise the handler returned has not settled).
+ *
+ * `meaning` is whatever the keys stand for now, such as the card's state or the id of the request in it. When it
+ * changes, the keys are new ones and the last press is over. A card with several things to answer at once takes one
+ * guard per thing. Use it with holdOnce on the same keys.
+ *
+ *   const press = usePress(state);
+ *   <button onClick={(event) => press(event, () => onSend?.())} onKeyDown={holdOnce}>
+ *
+ * It gives back whether the press was taken.
+ */
+export function usePress(meaning?: unknown) {
+  const last = useRef(-Infinity);
+  const asked = useRef<Promise<unknown> | null>(null);
+  const before = useRef(meaning);
+  useLayoutEffect(() => {
+    if (Object.is(before.current, meaning)) return;
+    before.current = meaning;
+    last.current = performance.now();
+    asked.current = null;
+  }, [meaning]);
+
+  return useCallback((event: { detail: number } | null, run: () => unknown) => {
+    const now = performance.now();
+    if ((event && event.detail > 1) || asked.current || now - last.current < PRESS_AGAIN) return false;
+    last.current = now;
+    const answer = run();
+    if (answer instanceof Promise) {
+      asked.current = answer;
+      // Settled either way, the keys work again: a request that failed can be tried once more.
+      const free = () => {
+        if (asked.current !== answer) return;
+        asked.current = null;
+        last.current = performance.now();
+      };
+      answer.then(free, free);
+    }
+    return true;
+  }, []);
+}
+
+/**
+ * A held Enter clicks a key again and again. On a key, or on a card around its keys, only the first one counts. A text
+ * area keeps its own Enter.
+ */
+export function holdOnce(event: KeyboardEvent<HTMLElement>) {
+  if (!event.repeat || event.key !== 'Enter') return;
+  if (event.target instanceof HTMLTextAreaElement) return;
+  event.preventDefault();
+}
+
+/**
+ * Whether this key belongs to a word still being put together, in Japanese, Chinese or Korean: its Enter picks the
+ * word and must not send the message. Safari ends the word before it sends the key, and only the code 229 tells.
+ */
+export function composing(event: KeyboardEvent<HTMLElement>) {
+  return event.nativeEvent.isComposing || event.keyCode === 229;
+}
+
 export type ButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'danger';
 export type ButtonSize = 'small' | 'medium' | 'large';
 
@@ -1546,7 +1611,9 @@ export function CopyButton({
   className,
   ...rest
 }: CopyButtonProps) {
-  const [copied, setCopied] = useState(false);
+  // What was copied last, so a key given other text says Copy again at once.
+  const [taken, setTaken] = useState<string | null>(null);
+  const copied = taken === text;
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -1554,9 +1621,10 @@ export function CopyButton({
     if (copied) return;
     void copyText(text).then((done) => {
       if (!done) return;
-      setCopied(true);
+      setTaken(text);
       onCopied?.();
-      timer.current = setTimeout(() => setCopied(false), COPIED_FOR);
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => setTaken(null), COPIED_FOR);
     });
   };
   const status = (
@@ -3294,6 +3362,7 @@ export function Finished({ done, words, note, action, flush = false, children }:
             aria-expanded={open}
             aria-controls={bodyId}
             onClick={() => setOpen(!open)}
+            onKeyDown={holdOnce}
           >
             <svg className="kit-finished-tick" viewBox="0 0 16 16" aria-hidden>
               <path d="M3.6 8.3l2.7 2.7 5.6-5.9" />

@@ -17,7 +17,7 @@ export function Segmented({
   tabs = false,
   panel,
   small = false,
-  fill = false,
+  bleed = false,
 }: {
   label: string;
   items: { id: string; label: string }[];
@@ -28,12 +28,11 @@ export function Segmented({
   /** With tabs: the id of the panel they switch, which takes role="tabpanel" and aria-labelledby={tabId(panel, value)}. */
   panel?: string;
   small?: boolean;
-  /** On a phone the track takes the full width and the choices share it evenly. */
-  fill?: boolean;
+  /** The row of a whole page: a track too long for a phone runs past the page's sides and scrolls, never squeezed. */
+  bleed?: boolean;
 }) {
   const track = useRef<HTMLDivElement>(null);
-  // Six choices only fit the width of a phone with less air round each.
-  const tight = fill && items.length > 5;
+  const runway = useRef<HTMLDivElement>(null);
   const [pill, setPill] = useState<{ left: number; width: number } | null>(null);
   // The pill is put in place first and only moves with a transition after that.
   const [ready, setReady] = useState(false);
@@ -55,6 +54,22 @@ export function Segmented({
 
   useEffect(() => setReady(true), []);
 
+  // In a row that scrolls, the choice that is on comes to the middle, so its neighbours show. The page never moves.
+  const placed = useRef(false);
+  useEffect(() => {
+    const first = !placed.current;
+    placed.current = true;
+    const box = runway.current;
+    const on = track.current?.querySelector<HTMLElement>('[data-on="true"]');
+    if (!box || !on || box.scrollWidth <= box.clientWidth) return;
+    const [at, around] = [on.getBoundingClientRect(), box.getBoundingClientRect()];
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    box.scrollTo({
+      left: box.scrollLeft + at.left - around.left - (around.width - at.width) / 2,
+      behavior: first || calm ? 'auto' : 'smooth',
+    });
+  }, [value]);
+
   // Tabs move with the arrow keys, Home and End, and only the one that is on takes a Tab stop.
   const current = Math.max(
     items.findIndex((item) => item.id === value),
@@ -75,14 +90,14 @@ export function Segmented({
     track.current?.querySelectorAll<HTMLElement>('[role="tab"]')[next]?.focus();
   };
 
-  return (
+  const row = (
     <div
       ref={track}
       role={tabs ? 'tablist' : 'group'}
       aria-label={label}
       onKeyDown={tabs ? move : undefined}
       data-ready={ready && pill !== null}
-      className={`site-seg relative flex ${tight ? 'gap-0.5 sm:gap-1' : 'gap-1'} p-1 ${small ? 'rounded-key' : 'rounded-panel'} ${fill ? 'w-full sm:w-auto' : ''}`}
+      className={`site-seg relative flex gap-1 p-1 ${small ? 'rounded-key' : 'rounded-panel'}`}
     >
       {pill && (
         <span
@@ -108,15 +123,21 @@ export function Segmented({
             data-on={on}
             onClick={() => onChange(item.id)}
             className={`site-seg-item relative z-[1] font-medium transition-colors ${
-              small
-                ? 'h-7 rounded-pill px-2.5 text-note'
-                : `h-8 rounded-field text-detail ${tight ? 'px-1 sm:px-3.5' : fill ? 'px-2 sm:px-3.5' : 'px-3.5'}`
-            } ${fill ? 'flex-1 sm:flex-none' : ''} ${on ? 'text-ink' : 'text-soft hover:text-ink'}`}
+              small ? 'h-7 rounded-pill px-2.5 text-note' : 'h-8 rounded-field px-3.5 text-detail'
+            } ${on ? 'text-ink' : 'text-soft hover:text-ink'}`}
           >
             {item.label}
           </button>
         );
       })}
     </div>
+  );
+
+  return bleed ? (
+    <div ref={runway} className="site-seg-run">
+      {row}
+    </div>
+  ) : (
+    row
   );
 }

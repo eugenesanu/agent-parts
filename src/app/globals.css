@@ -108,6 +108,32 @@ body {
   background: rgba(0, 0, 0, 0.18);
   box-shadow: var(--kit-shadow-track);
 }
+/*
+  A row too long for the page scrolls. Up to the width where the sidebar stands beside it, it runs to both edges of the
+  screen: 28px is the page's own margin. The 4px above and below leave room for the focus ring and the track's edge.
+*/
+.site-seg-run {
+  min-width: 0;
+  max-width: calc(100% + 56px);
+  margin: -4px -28px;
+  padding: 4px 28px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.site-seg-run::-webkit-scrollbar {
+  display: none;
+}
+.site-seg-run > .site-seg {
+  width: max-content;
+}
+@media (min-width: 1024px) {
+  .site-seg-run {
+    max-width: calc(100% + 8px);
+    margin: -4px;
+    padding: 4px;
+  }
+}
 .site-seg-pill,
 .site-seg:not([data-ready='true']) .site-seg-item[data-on='true'] {
   background: linear-gradient(180deg, #343434, #2d2d2d);

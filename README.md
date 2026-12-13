@@ -14,10 +14,10 @@ Free parts for AI agent products. Small, finished pieces for the moments an agen
   <img src=".github/readme/board-shelves.webp" width="100%" alt="Eight shelves of parts, each a tile with its own drawing: Chat, Voice, Working, Answers, Results, Checks, Workflows and Control, under the heading Browse by moment">
 </a>
 
-74 parts on nine shelves, free and MIT licensed:
+75 parts on nine shelves, free and MIT licensed:
 
 - **Chat**: prompt box, agent picker, suggestion chips, clarifying question, streamed answer, answer actions, edit and resend, failed answer, commands and mentions, reply to a line, memory notice, side panel.
-- **Voice**: talk to type, heard it right, voice session, read back before acting, listen in and take over, after the call.
+- **Voice**: talk to type, heard it right, voice session, read back before acting, listen in and take over, after the call, voice note.
 - **Working**: thinking line, plan that ticks off, tool call, inline check, long-run progress.
 - **Answers**: source-linked claims, low-confidence highlight, decide first then reveal, chart answer, show the math, found for you.
 - **Results**: draft to send, options side by side, small form in chat, pick a time, order summary, record card, generated images, file made, code change, files edited, map and places, scheduled task.
@@ -45,7 +45,7 @@ Open a part on the site and try it. Then take it one of three ways:
    It copies the part's React file and CSS file into `components/agent-parts` (inside `src` if your project has one), with three shared files, `kit.css`, `ui.tsx` and `icons.tsx`. The line uses the shadcn CLI only to copy files: your project does not need shadcn or Tailwind.
 
 2. **Prompt**: copy the prompt and paste it into your coding agent. It describes the part in plain words, with every state and how it moves, so the agent can build it in your own stack.
-3. **Code**: copy every code tab into your project and import the part. That is the React file, the CSS file and, for some parts, the kit file (`ui.tsx`) and the icons file (`icons.tsx`).
+3. **Code**: copy every code tab into your project and import the part. That is the React file, the CSS file and, for most parts, the kit file (`ui.tsx`) and the icons file (`icons.tsx`). Each CSS file opens with a block every part shares: with two parts or more, keep it once, in a file loaded before them.
 
 Then import the part and pass in your data as props:
 

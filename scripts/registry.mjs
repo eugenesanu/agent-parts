@@ -62,6 +62,7 @@ const parts = entriesOf(list, 'PARTS').map(([slug, body]) => ({
   slug,
   name: text(body.match(/^ {4}name:\s*(.+)$/m)?.[1]),
   blurb: text(copy.get(slug)?.match(/^ {4}blurb:\s*([\s\S]+?),\n {4}\w+:/m)?.[1]),
+  setup: copy.get(slug)?.match(/^ {4}setup: \{ line: '([^']+)', does: '([^']+)' \},$/m),
 }));
 
 for (const slug of folders.keys()) {
@@ -93,7 +94,7 @@ const file = (folder, name, content) => ({
   content,
 });
 
-function partItem({ slug, name, blurb }) {
+function partItem({ slug, name, blurb, setup }) {
   const folder = folders.get(slug);
   if (!folder) return fail(`${slug}: no demo import to tell its folder`);
   if (!name || !blurb) return fail(`${slug}: its name or blurb could not be read`);
@@ -129,6 +130,8 @@ function partItem({ slug, name, blurb }) {
     ...(packages.length ? { dependencies: packages } : {}),
     ...(usesKit ? { registryDependencies: [address(KIT)] } : {}),
     files: [file(folder, react, code), file(folder, styles, css)],
+    // Said in the terminal once the files are in.
+    ...(setup ? { docs: `The prop ${setup[1]} ${setup[2]}` } : {}),
   };
 }
 

@@ -5,6 +5,8 @@ export interface PartCopy {
   blurb: string;
   /** A word from the author, under the description on the part's own page only. */
   note?: string;
+  /** On the Install tab, for a page whose component draws something else until a prop says so. */
+  setup?: { line: string; does: string };
   useWhen: string;
   does: string[];
 }
@@ -389,6 +391,7 @@ export const PART_COPY: Record<string, PartCopy> = {
   },
   'autonomy-rail': {
     blurb: 'A knob rolls along a rail to set how much the agent does alone. The list under it shows what that means.',
+    setup: { line: 'shape="rail"', does: 'draws the rail. Without it you get the autonomy dial.' },
     useWhen: 'The same choice as the autonomy dial, in a panel or a sidebar with little height to spare.',
     does: [
       'Puts every level on one rail, from suggesting to acting alone, in a third of the dial’s height.',

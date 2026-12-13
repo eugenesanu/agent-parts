@@ -21,7 +21,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     const name = SHELVES.flatMap((shelf) => shelf.items).find((item) => item.slug === slug)?.name;
     return shareMeta({ title: name, description: PART_COPY[slug]?.blurb ?? SITE_BLURB, path: `/${slug}/` });
   }
-  return shareMeta({ title: card.name, description: card.blurb ?? SITE_BLURB, path: `/${slug}/`, card: slug });
+  // The words are the page's own, so they stay true when a part's words change and its picture is not drawn again.
+  const description = PART_COPY[slug]?.blurb ?? card.blurb ?? SITE_BLURB;
+  return shareMeta({ title: card.name, description, path: `/${slug}/`, card: slug });
 }
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {

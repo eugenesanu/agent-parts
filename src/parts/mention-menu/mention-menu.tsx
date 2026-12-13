@@ -14,8 +14,10 @@ import {
   type PointerEvent,
   type ReactNode,
   type Ref,
+  type SyntheticEvent,
 } from 'react';
 
+import { composing, holdOnce, usePress } from '@/parts/kit/ui';
 import './mention-menu.css';
 
 export type MentionKind = 'command' | 'person' | 'file';
@@ -306,6 +308,50 @@ function CommandCard({ command }: { command: MentionCommand }) {
   );
 }
 
+/** How far a card stays from the edge of what crops it. */
+const EDGE = 8;
+
+/** A sent command. Its card opens over it, moved left where it would hang past the window or a box that crops it. */
+function CommandChip({ id, command, label }: { id: string; command: MentionCommand; label: string }) {
+  const place = ({ currentTarget: chip }: SyntheticEvent<HTMLElement>) => {
+    const card = chip.querySelector<HTMLElement>('.mm-peek');
+    if (!card) return;
+    // Shut, the card has no width: it is measured shown for a moment, before anything is drawn.
+    const shut = card.offsetWidth === 0;
+    if (shut) card.style.display = 'flex';
+    const wide = card.offsetWidth;
+    if (shut) card.style.removeProperty('display');
+    let low = 0;
+    let high = document.documentElement.clientWidth;
+    for (let box = chip.parentElement; box && box !== document.body; box = box.parentElement) {
+      if (getComputedStyle(box).overflowX === 'visible') continue;
+      const edges = box.getBoundingClientRect();
+      low = Math.max(low, edges.left);
+      high = Math.min(high, edges.right);
+    }
+    const left = chip.getBoundingClientRect().left - 6;
+    const over = left + wide - (high - EDGE);
+    const back = Math.max(0, Math.min(over, left - (low + EDGE)));
+    card.style.setProperty('--mm-back', `${Math.round(back)}px`);
+  };
+  return (
+    <span
+      className="mm-chip"
+      data-kind="command"
+      tabIndex={0}
+      aria-describedby={id}
+      onPointerEnter={place}
+      onFocus={place}
+    >
+      {label}
+      {/* Out of the reading order, so a message reads as written. The chip's description still names it. */}
+      <span id={id} className="mm-peek" role="tooltip" aria-hidden>
+        <CommandCard command={command} />
+      </span>
+    </span>
+  );
+}
+
 /**
  * A sent message, its chips drawn as they were in the box. A command's chip takes the keyboard, and the pointer or
  * the keyboard on it opens what the command does.
@@ -320,13 +366,7 @@ export function MentionText({ value, commands = [] }: { value: MentionValue; com
     const command = token.kind === 'command' ? commands.find((item) => item.id === token.id) : undefined;
     out.push(
       command ? (
-        <span key={index} className="mm-chip" data-kind="command" tabIndex={0} aria-describedby={`${base}${index}`}>
-          {label}
-          {/* Out of the reading order, so a message reads as written. The chip's description still names it. */}
-          <span id={`${base}${index}`} className="mm-peek" role="tooltip" aria-hidden>
-            <CommandCard command={command} />
-          </span>
-        </span>
+        <CommandChip key={index} id={`${base}${index}`} command={command} label={label} />
       ) : (
         <span key={index} className="mm-chip" data-kind={token.kind}>
           {label}
@@ -457,9 +497,11 @@ export function MentionMenu({
     commit(splice(value, query.at, query.caret, label + space, added), chipEnd + 1);
   };
 
-  const send = () => {
-    if (text.trim()) onSend?.(value);
-    else field.current?.focus();
+  // Right after a pick, Enter stands for something new: a second press meant for the menu does not send the message.
+  const press = usePress(tokens.length);
+  const send = (event: { detail: number } | null) => {
+    if (!text.trim()) field.current?.focus();
+    else press(event, () => void onSend?.(value));
   };
 
   /** What a key does, from the keyboard or from a recording. True when it was used. */
@@ -496,7 +538,7 @@ export function MentionMenu({
       }
     }
     if (key === 'Enter' && !shift && onSend) {
-      send();
+      send(null);
       return true;
     }
     return false;
@@ -512,7 +554,12 @@ export function MentionMenu({
   }));
 
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.nativeEvent.isComposing) return;
+    if (composing(event)) return;
+    // A held Enter picks once, and never sends what the pick left half written.
+    if (event.key === 'Enter' && event.repeat && !event.shiftKey && (open || onSend)) {
+      event.preventDefault();
+      return;
+    }
     if (!act(event.key, event.shiftKey)) return;
     event.preventDefault();
     // Escape closed the menu; a dialog round the box stays open.
@@ -759,6 +806,7 @@ export function MentionMenu({
               data-tip={words.send}
               aria-label={words.send}
               onClick={send}
+              onKeyDown={holdOnce}
             >
               <ArrowUp aria-hidden />
             </button>

@@ -11,8 +11,9 @@
   /* What leaves: short, and it starts at once. */
   --ap-leave: var(--kit-exit);
 
-  /* Every card has the same height, so the stack and the list can be laid out without measuring. */
-  --ap-h: 124px;
+  /* A card without its words: the room around them and the two keys. The part measures the words (--ap-words for a
+     card's own, --ap-front for the front card's, --ap-over for all those above a card, --ap-all for every one). */
+  --ap-bare: 86px;
   /* How much of each card behind shows under the one in front. */
   --ap-peek: 10px;
   --ap-gap: 8px;
@@ -144,14 +145,14 @@
 
 /* The stack --------------------------------------------------------------- */
 
-/* As tall as one card and the slivers of two more. Spread, as tall as all of them in a list. */
+/* As tall as the front card and the slivers of two more. Spread, as tall as all of them in a list. */
 .ap-area {
   position: relative;
-  height: calc(var(--ap-h) + min(max(var(--ap-n) - 1, 0), 2) * var(--ap-peek));
+  height: calc(var(--ap-bare) + var(--ap-front) + min(max(var(--ap-n) - 1, 0), 2) * var(--ap-peek));
   transition: height var(--kit-arrive) var(--ap-drawer);
 }
 .ap[data-open='true'] .ap-area {
-  height: calc(max(var(--ap-n), 1) * var(--ap-h) + max(var(--ap-n) - 1, 0) * var(--ap-gap));
+  height: calc(var(--ap-n) * var(--ap-bare) + var(--ap-all) + (var(--ap-n) - 1) * var(--ap-gap));
 }
 .ap-cards {
   position: absolute;
@@ -159,17 +160,19 @@
   margin: 0;
   padding: 0;
   list-style: none;
+  /* The cards' layers stay inside the list, however many there are. */
+  isolation: isolate;
 }
 
-/* A card's place comes from one number: how many still wait before it. In the stack each one sits
+/* A card's place comes from one number: how many stand before it. In the stack each one sits
    a little lower and smaller than the one in front. In the list each one has a row of its own. */
 .ap-card {
   position: absolute;
   top: 0;
   right: 0;
   left: 0;
-  z-index: calc(10 - var(--ap-i));
-  height: var(--ap-h);
+  z-index: calc(var(--ap-n) - var(--ap-i) + 1);
+  height: calc(var(--ap-bare) + var(--ap-front));
   border-radius: var(--kit-radius-card);
   background-color: #1d1d1d;
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0) 45%);
@@ -184,11 +187,17 @@
     transform var(--kit-arrive) var(--ap-out),
     translate var(--kit-arrive) var(--ap-out),
     scale var(--kit-arrive) var(--ap-out),
+    height var(--kit-arrive) var(--ap-out),
     opacity var(--kit-change) ease,
     visibility 0s;
 }
 .ap[data-open='true'] .ap-card {
-  transform: translateY(calc(var(--ap-i) * (var(--ap-h) + var(--ap-gap)))) scale(1);
+  height: calc(var(--ap-bare) + var(--ap-words));
+  transform: translateY(calc(var(--ap-i) * (var(--ap-bare) + var(--ap-gap)) + var(--ap-over))) scale(1);
+}
+/* The first measure of the words is no move. */
+.ap[data-measured='false'] :is(.ap-area, .ap-card) {
+  transition: none;
 }
 /* The stack shows three cards. The ones further back wait unseen until there is room. */
 .ap:not([data-open='true']) .ap-card[data-deep='true'] {
@@ -211,8 +220,9 @@
 
 /* A decided card is lifted off the pile. It stays in the page, unseen, so an undo can put it back
    the way it left. */
-.ap-card:not([data-state='waiting']) {
-  z-index: 20;
+.ap-card:not([data-state='waiting'], [data-row='true']) {
+  z-index: calc(var(--ap-n) + 2);
+  height: calc(var(--ap-bare) + var(--ap-words));
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -226,8 +236,19 @@
     visibility 0s linear var(--kit-change);
 }
 
+/* In the list a decided card keeps its place as a quiet row: its surface sinks into the page, what was decided stays
+   to be read, and the two keys make way for the verdict and Undo. */
+.ap[data-open='true'] .ap-card[data-row='true']::after {
+  opacity: 0.7;
+}
+.ap-card[data-row='true'] .ap-name {
+  color: var(--ap-soft);
+}
+
 /* Only the card in front shows its words. The one behind gets them as it moves up. */
 .ap-in {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -247,7 +268,7 @@
 
 .ap-what {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 12px;
 }
 .ap-disc {
@@ -256,6 +277,8 @@
   place-items: center;
   width: 36px;
   height: 36px;
+  /* Centred on a title and a reason of one line each. */
+  margin-top: 1px;
   border-radius: 50%;
   background: var(--kit-chip);
   color: var(--ap-soft);
@@ -265,19 +288,16 @@
   width: 16px;
   height: 16px;
 }
+/* What the person decides on is read whole: a long title wraps, and its card grows. */
 .ap-words {
   flex: 1;
   min-width: 0;
-}
-.ap-name,
-.ap-detail {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .ap-name {
   font-weight: 500;
   line-height: var(--kit-line-row);
+  transition: color var(--kit-change) ease;
 }
 .ap-detail {
   color: var(--ap-soft);
@@ -287,9 +307,37 @@
 
 /* Approve and Decline weigh the same. Each is a raised key: lit from above, with a soft shadow under it. */
 .ap-actions {
+  position: relative;
+}
+.ap-keys {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
+  transition: opacity var(--kit-change) ease;
+}
+/* The verdict and the way back, over the room the two keys had. */
+.ap-done {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: var(--kit-type-detail);
+  font-weight: 500;
+  opacity: 0;
+}
+/* A decided card that is not a row is on its way off the pile: it leaves with what it shows, keys or verdict. */
+.ap-card:not([data-state='waiting'], [data-row='true']) :is(.ap-keys, .ap-done) {
+  transition: opacity 0s linear var(--kit-change);
+}
+.ap-card[data-row='true'] .ap-keys {
+  opacity: 0;
+  transition: opacity var(--kit-fade) ease;
+}
+.ap-card[data-row='true'] .ap-done {
+  opacity: 1;
+  transition: opacity var(--kit-change) var(--ap-out) var(--kit-room-wait);
 }
 .ap-btn {
   height: 40px;
@@ -411,9 +459,10 @@
   min-height: 0;
   overflow: hidden;
 }
+/* Undo keeps its place at the top of the line, however many lines the decision takes. */
 .ap-last {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
   padding: 14px 4px 8px;
@@ -427,11 +476,11 @@
   opacity: 1;
   transition: opacity var(--kit-change) var(--ap-out) var(--kit-room-wait);
 }
+/* What was decided is read whole, so the person knows what Undo takes back. One line stands as tall as Undo. */
 .ap-last-text {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  padding: 4px 0;
+  overflow-wrap: anywhere;
   animation: ap-in var(--kit-change) var(--ap-out) backwards;
 }
 .ap-last-text b {

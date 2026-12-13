@@ -5,6 +5,8 @@ export interface PartCopy {
   blurb: string;
   /** A word from the author, under the description on the part's own page only. */
   note?: string;
+  /** On the Install tab, for a page whose component draws something else until a prop says so. */
+  setup?: { line: string; does: string };
   useWhen: string;
   does: string[];
 }
@@ -54,7 +56,7 @@ export const PART_COPY: Record<string, PartCopy> = {
       'Takes a file dropped anywhere on the card, or chosen. Held over the card, the place to drop it lights up.',
       'Shows the file beside the form while the agent reads it. A fine line goes down the page, and each value is typed into its field as the line passes the words it came from.',
       'Every value keeps a dotted line under its words on the page. Point at a field and its words are painted, in white on a dark mark; point at words and their field lights. A press on the words goes to the field.',
-      'A value to check gets an amber edge and says why under it, with one key: “Looks right”. A second press on its mark puts the check back.',
+      'A value to check gets an amber edge and says why under it, with one key: “Looks right”. The line then says you checked it, in the same room, and a press on its mark puts the check back.',
       'A field the file does not have stays empty, with a dashed edge and one line: “Not in the file. Add it yourself.”',
       'A mark beside each label says where the value came from, not by colour alone: a ring for the file, an amber ring with a point to check, a dashed ring for not found, a filled dot for you.',
       'The main key counts what is left (“See the 2 left”) and goes to the next one with each press. When nothing is left it sends.',
@@ -116,7 +118,7 @@ export const PART_COPY: Record<string, PartCopy> = {
       'A note lands as the agent passes its words. The words turn white on a solid dark mark, painted like a highlighter goes over a line, and the note stands in the margin, level with them.',
       'At rest a note is one quiet line. Open, it is a card with why, and the notes round it give way. A ring is the agent’s, a filled dot is yours, an amber ring with a point in it is the one to read first.',
       'Note and words light each other up under the pointer. A press on either opens the note.',
-      'Select any words and two keys appear over them: “Add note” and “Ask”. The note is written in the margin, beside the words, not in a box over the page.',
+      'Select any words and two keys appear over them: “Add note” and “Ask”. The note is written in the margin, beside the words, not in a box over the page. Pick other words half-way and the text comes along.',
       'The same without a pointer: with the keyboard on the pages, Up and Down pick a paragraph and Enter goes to the two keys. The keyboard always lands somewhere: the new note, the pages, or Undo.',
       'Checked for contrast: white words on a mark stand at 7 to 1 or more, and the quietest text at 4.5 to 1.',
       'A question stays where it was asked. The agent’s answer is typed under it, next to the clause it is about.',
@@ -299,7 +301,7 @@ export const PART_COPY: Record<string, PartCopy> = {
       'Leaves what it is sure of as plain text, so the eye goes only where it is needed.',
       'Offers both readings as keys of the same weight, and a way to type a third.',
       'Lights only what is in doubt: the one digit or the one word where the two readings differ. Nobody has to compare them letter by letter.',
-      'Says why it is not sure in a few grey words under the keys. No tinted box round the row.',
+      'Says why it is not sure in a few words under the keys, amber until you settle it. Nothing under them moves.',
       'Counts what is left in the corner, and lights Save once nothing is.',
       'Until it is saved, a settled value can be opened again with a click, so a slip is not final.',
       'Saved, the card folds into one row, “Invoice saved”, that opens on a press.',
@@ -352,7 +354,8 @@ export const PART_COPY: Record<string, PartCopy> = {
       'Shows one at a time: what it is, and why it waits.',
       'Gives Approve and Decline the same weight. No swipe: a risky action should take a deliberate click.',
       'Lifts a decided card off the pile and moves the next one up.',
-      'Spreads into a list to decide in any order, and keeps the last decision in a line with Undo.',
+      'Spreads into a list to decide in any order. A decided card keeps its place there until you leave the list, so nothing slides under the pointer.',
+      'Keeps the last decision in a line with Undo.',
     ],
   },
   'thinking-line': {
@@ -389,6 +392,7 @@ export const PART_COPY: Record<string, PartCopy> = {
   },
   'autonomy-rail': {
     blurb: 'A knob rolls along a rail to set how much the agent does alone. The list under it shows what that means.',
+    setup: { line: 'shape="rail"', does: 'draws the rail. Without it you get the autonomy dial.' },
     useWhen: 'The same choice as the autonomy dial, in a panel or a sidebar with little height to spare.',
     does: [
       'Puts every level on one rail, from suggesting to acting alone, in a third of the dial’s height.',
@@ -457,7 +461,8 @@ export const PART_COPY: Record<string, PartCopy> = {
       'Gives each state its own mark: not started, running, waits for you, failed, skipped, done.',
       'Lines the marks up in one column, so the eye reads down the list, not across each row.',
       'Says where each run stands in one line under its name, typed in as it changes.',
-      "Keeps amber for the one step a person must do, and puts Approve and Decline under that run's line.",
+      "Keeps amber for the one step a person must do, and puts Approve and Decline under that run's marks.",
+      'Holds the room for those keys from the start, so no other run moves when one asks or is answered.',
       'Counts the runs that need you in the corner, says when one failed, and turns green when every run is done, or counts the ones a person stopped.',
     ],
   },
@@ -499,7 +504,7 @@ export const PART_COPY: Record<string, PartCopy> = {
     does: [
       'Groups the tools by what they touch: looking up, changing, talking to people.',
       'Gives every tool the same three-way switch, so the panel reads down one column.',
-      "Opens the agent's request in the panel itself, with the thing it wants to send.",
+      "Opens the agent's request under the list, with the thing it wants to send, so no switch moves.",
       'Makes Allow once the light key, the safe pick, and keeps Always allow one step away.',
       "Shows what Always allow changed: the row's switch slides and the row lights up for a moment.",
     ],
@@ -582,6 +587,7 @@ export const PART_COPY: Record<string, PartCopy> = {
       'Gives each agent a row: a mark, its share of the job, and the step in hand, lit by a band of light while it runs.',
       'An agent that gets stuck turns its mark into an amber ring and asks right in its own row, with two keys.',
       'The others never wait for it. They finish and say what they brought back.',
+      'Opens one question at a time. Another that comes meanwhile waits in its row as “1 question”, so no key moves.',
       'An agent that fails says why beside a red “!”, and waits for Skip or Retry.',
       'Counts in the corner what needs you first, then what still runs.',
       'Merges nothing until every agent is back, and says how many it still waits for.',
@@ -599,7 +605,7 @@ export const PART_COPY: Record<string, PartCopy> = {
       'Names one person as the reviewer, with what they are and since when it is theirs.',
       'Puts their name on the white key: “Sign off as Ingrid Solheim”. A signature is a name, not a click.',
       'Says in one line what the signature sets off.',
-      'Pass on opens the people it can go to, in place. One press moves it: there is never a second reviewer.',
+      'Pass on opens the people it can go to, under keys that stay put. One press moves it: there is never a second reviewer.',
       'Someone who is away is listed with the reason and cannot be picked.',
       'Once passed on, the keys are gone, the card names the new reviewer, and it can be taken back.',
       'Signed, the reviewer’s row is the record: who, what they are, and when.',
@@ -804,7 +810,7 @@ export const PART_COPY: Record<string, PartCopy> = {
       'Turns the message into a box in the same place, at the same width, so nothing else in the thread moves. It grows with the text.',
       'Sends with Enter or the white key, cancels with Escape. Shift+Enter starts a new line.',
       'Lets the old answer fade and give up its room, then types the new one in.',
-      'Keeps every try. A switch under the message steps through the versions, and the message and its answer change together.',
+      'Keeps every try. A switch under the message steps through the versions without moving from under the pointer, and the message and its answer change together.',
       'Leaves a chevron with nowhere to go in place, dimmed, and its name says why.',
       'Makes a new version at the end when an older one is edited, so nothing is overwritten.',
       'Steps the versions with Left and Right from the keyboard, and says “Version 2 of 3” once to a screen reader.',
@@ -846,7 +852,7 @@ export const PART_COPY: Record<string, PartCopy> = {
     does: [
       'Hangs a small Reply key just over the end of words selected in an answer, growing from the corner nearest them. A selection anywhere else gets no key.',
       'Turns the picked words into a quiet grey wash that stays in the answer while the quote waits in the box.',
-      'Puts the words in the box as a quote line, with a fine rule and an × to take it out, and the caret under it.',
+      'Puts the words in the box as a quote, whole, with a fine rule and an × to take it out, and the caret under it.',
       'Carries the quote into the sent message, two lines at most, above the question.',
       'Scrolls the answer back to the quoted words when the quote in a sent message is pressed, and lights them for a moment.',
       'Picks a sentence at a time from the keyboard: Tab to an answer, arrows to step, Enter to reply.',
@@ -862,7 +868,7 @@ export const PART_COPY: Record<string, PartCopy> = {
     does: [
       'Settles in under the answer once it is out: a small bookmark, “Saved to memory” and the fact, as the words that are kept.',
       'Has no colour: keeping a fact is neither done nor waiting on anyone.',
-      'Opens a small card from the notice on a press, a resting mouse or Enter: the fact, where and when it was kept, and two keys of equal weight, “Edit” and “Forget”. No close button; Escape or a press elsewhere closes it.',
+      'Opens a small card from the notice on a press, a resting mouse or Enter: the fact, where and when it was kept, and two keys of equal weight, “Edit” and “Forget”. No close button; Escape or a press elsewhere closes it, but a press elsewhere never loses words being changed.',
       'Edit draws a field round the words where they stand, so nothing moves, and the keys turn into “Cancel” and a white “Save”. Enter saves.',
       'Forget turns the line into “Forgotten” with Undo for 8 seconds. A thin line drains under it, and waits while the pointer or the keyboard is on the row. Then the line folds away.',
       'Undo puts the fact back exactly, as “Back in memory”.',
@@ -894,7 +900,7 @@ export const PART_COPY: Record<string, PartCopy> = {
     does: [
       'Shows who gets it, name and address, on the first row. The address is never hidden behind a hover.',
       'Lets the person type into the subject and the words where they stand: they sink into a box under the pointer and while the caret is in them.',
-      'Offers three quick rewrites under the words: Shorter, Warmer and More formal. The new words are typed in, and a switch steps between the versions.',
+      'Offers three quick rewrites under the words: Shorter, Warmer and More formal. The new words are typed in, and a switch steps between the versions, with Send in one place the whole time.',
       'Keeps the email from going while a rewrite is still arriving: Send then says so in amber and moves focus to Stop. An empty email says “Write something first”.',
       'Stretches Send over Copy’s place while it says “Sending…”, never greyed, then folds the whole email into one small row: a green check, “Sent to Dana Whitlock” and the same key as a small Undo, which brings it back. Undo stays for five seconds: a thin line under the words shows the time left and stops while the pointer or the keyboard is on the card.',
       'Confirms it in colour: the moment the email has gone, one wide wave of blue, violet, pink and peach rises across the row and sinks.',
@@ -1057,7 +1063,7 @@ export const PART_COPY: Record<string, PartCopy> = {
       'Counts the files while the agent writes them, “Editing 3 files”: the file in hand turns and its counts tick up. Done, the title says “Edited 4 files”.',
       'Gives each file one row: a mark for code or text, its name, its folder in faint, and what it gained and lost in two columns that line up down the list, “+6 −1”.',
       'Says “New” for a file the agent made, where the lines taken out would be.',
-      'Opens a file’s lines under its row, one file at a time: lines added on a green wash, lines taken out struck through on a red one, and the lines left alone folded behind “Show 2 unchanged lines”.',
+      'Opens a file’s lines under its row: lines added on a green wash, lines taken out struck through on a red one, and the lines left alone folded behind “Show 2 unchanged lines”.',
       'Under the lines, “Undo this file” puts back that file alone: its mark turns while it goes back, then its row folds away, the title counts one less, and one line under the list says what is back, with Redo.',
       '“Undo all” stays pinned to the end of the head. With every file back the card says so, and the same key turns into Redo.',
       'Undo and Redo take a moment, and the card shows the work file by file: the file in work turns, the marks of the files waiting their turn stand back, the title shimmers and counts what is left, “Undoing 3 files”, and the head key holds a spinner until the last one is done.',
@@ -1077,7 +1083,7 @@ export const PART_COPY: Record<string, PartCopy> = {
       'Picking a place folds the others away, and their pins with them; the walk there draws in on the map as a dashed line.',
       'Under the picked place, Directions opens the walk in the person’s maps, and the white Book a table is the main thing to do.',
       'Book a table turns into the booking itself, each step on the way to a yes; booked, the whole card folds down to when and where, and the way there.',
-      'All places, in the head, brings every place back; pressing the picked place again does the same.',
+      'Show the other places, at the foot, brings every place back; pressing the picked place again does the same.',
       'The arrow keys move along the places; a screen reader hears each pick once, with its walk.',
     ],
   },

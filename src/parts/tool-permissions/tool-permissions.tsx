@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
+import { holdOnce, usePress } from '@/parts/kit/ui';
+
 import './tool-permissions.css';
 
 export type Level = 'allow' | 'ask' | 'off';
@@ -36,9 +38,13 @@ export interface ToolPermissionsProps {
   onChange: (toolId: string, level: Level) => void;
   /** The agent's request, while it waits for an answer. Always allow also sets that tool to Allow. */
   ask?: ToolAsk | null;
-  onAnswer?: (answer: Answer) => void;
+  /**
+   * Called once for each request: the second press of a double click, a held Enter and a press in the first moment of
+   * a new request are ignored. Return the request's promise, and presses are ignored until it settles.
+   */
+  onAnswer?: (answer: Answer) => void | Promise<unknown>;
   /** A tool whose row lights up for a moment, after Always allow has changed it. */
-  lit?: string;
+  lit?: string | undefined;
   words?: Partial<typeof WORDS>;
   /** Draws the current state with no motion, for a picture or a docs page. */
   still?: boolean;
@@ -68,7 +74,8 @@ function Fold({ open, children }: { open: boolean; children: ReactNode }) {
 
 /**
  * What an agent may do, one row per tool, each set to Allow, Ask or Off. When the agent asks to use a tool that is
- * set to Ask, the request opens at the top: allow it once, always allow it (which slides that row to Allow), or deny it.
+ * set to Ask, the request opens under the list, so no switch moves: allow it once, always allow it (which slides that
+ * row to Allow), or deny it.
  */
 export function ToolPermissions({
   title,
@@ -88,10 +95,14 @@ export function ToolPermissions({
   // An answer folds its keys away, so the keyboard goes to the switch of the tool that asked.
   const refocus = useRef<string | null>(null);
 
-  const reply = (answer: Answer) => {
-    if (shown && root.current?.contains(document.activeElement)) refocus.current = shown.tool;
-    onAnswer?.(answer);
-  };
+  // Told apart by its words: an app may hand in the same request as a new object each time it draws.
+  const press = usePress(ask && [ask.tool, ask.title, ask.detail].join('\n'));
+
+  const reply = (event: { detail: number }, answer: Answer) =>
+    press(event, () => {
+      if (shown && root.current?.contains(document.activeElement)) refocus.current = shown.tool;
+      return onAnswer?.(answer);
+    });
 
   useEffect(() => {
     const want = refocus.current;
@@ -110,7 +121,7 @@ export function ToolPermissions({
   const asked = tools.find((tool) => tool.id === shown?.tool);
 
   return (
-    <div ref={root} className="tp" data-still={still}>
+    <div ref={root} className="tp" data-still={still} onKeyDown={holdOnce}>
       <div className="tp-head">
         <div className="tp-title">{title}</div>
         <span className="tp-pill" role="status" data-asking={Boolean(ask)}>
@@ -119,36 +130,6 @@ export function ToolPermissions({
           </span>
         </span>
       </div>
-
-      {onAnswer && (
-        <Fold open={Boolean(ask)}>
-          <div className="tp-ask" role="group" aria-label={words.asks}>
-            {/* Drawn like the tool's own row, so it is plain which one is asking. */}
-            <div className="tp-ask-head">
-              {asked && (
-                <span className="tp-icon" aria-hidden>
-                  {asked.icon}
-                </span>
-              )}
-              <span className="tp-words">
-                <span className="tp-name">{shown?.title}</span>
-              </span>
-            </div>
-            {shown?.detail && <div className="tp-ask-detail">{shown.detail}</div>}
-            <div className="tp-ask-keys">
-              <button type="button" className="tp-deny" onClick={() => reply('deny')}>
-                {words.deny}
-              </button>
-              <button type="button" className="tp-key" onClick={() => reply('always')}>
-                {words.always}
-              </button>
-              <button type="button" className="tp-key" data-lit="true" onClick={() => reply('once')}>
-                {words.once}
-              </button>
-            </div>
-          </div>
-        </Fold>
-      )}
 
       {groups.map((group) => (
         <section key={group.name} className="tp-group" aria-label={group.name}>
@@ -180,6 +161,38 @@ export function ToolPermissions({
           ))}
         </section>
       ))}
+
+      {onAnswer && (
+        <Fold open={Boolean(ask)}>
+          <div className="tp-ask" role="group" aria-label={words.asks}>
+            {/* Starts like the tool's own row, so it is plain which one is asking. */}
+            <div className="tp-ask-head">
+              {asked && (
+                <span className="tp-icon" aria-hidden>
+                  {asked.icon}
+                </span>
+              )}
+              <span className="tp-words">
+                <span className="tp-name">{shown?.title}</span>
+              </span>
+            </div>
+            {shown?.detail && <div className="tp-ask-detail">{shown.detail}</div>}
+            <div className="tp-ask-keys">
+              <button type="button" className="tp-deny" onClick={(event) => reply(event, 'deny')}>
+                {words.deny}
+              </button>
+              <div className="tp-ask-yes">
+                <button type="button" className="tp-key" onClick={(event) => reply(event, 'always')}>
+                  {words.always}
+                </button>
+                <button type="button" className="tp-key" data-lit="true" onClick={(event) => reply(event, 'once')}>
+                  {words.once}
+                </button>
+              </div>
+            </div>
+          </div>
+        </Fold>
+      )}
     </div>
   );
 }

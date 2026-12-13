@@ -162,6 +162,11 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* The answer's line may hold the amount that left, so it wraps and is read in full. */
+.ra-row[data-answer='true'] .ra-note {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
 .ra-count {
   flex-shrink: 0;
   min-width: 26px;
@@ -186,10 +191,12 @@
   overflow: hidden;
 }
 
-/* The shell: the box that asks, and under it a strip of the same shape that hangs from it and says what is at stake. */
+/* The shell: the box that asks, and under it a strip of the same shape that hangs from it and says what is at stake.
+   What it asks is read in full: a long name or number breaks onto the next line rather than run out of the box. */
 .ra-ask-shell {
   margin: 6px 0 10px;
   border-radius: var(--kit-radius-panel);
+  overflow-wrap: anywhere;
 }
 .ra-ask-shell[data-warn='true'] {
   background: color-mix(in srgb, var(--ra-red) 11%, transparent);

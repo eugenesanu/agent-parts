@@ -17,6 +17,8 @@ import {
 } from 'react';
 import { ArrowUp, ChevronDown, ChevronUp, MessageCircleQuestionMark, Pencil, Trash2, X } from 'lucide-react';
 
+import { composing, holdOnce, usePress } from '@/parts/kit/ui';
+
 import './doc-notes.css';
 
 /** Reduced motion: whatever this part moves from code jumps to its end, as in a still picture. */
@@ -806,18 +808,21 @@ export function DocumentNotes({
         live.current.setPick(null);
       }
     };
+    let rest = 0;
     const onDown = () => {
       down = true;
     };
     const onUp = () => {
       down = false;
-      window.setTimeout(settle, 0);
+      window.clearTimeout(rest);
+      rest = window.setTimeout(settle, 0);
     };
     document.addEventListener('selectionchange', settle);
     window.addEventListener('pointerdown', onDown, true);
     window.addEventListener('pointerup', onUp, true);
     window.addEventListener('pointercancel', onUp, true);
     return () => {
+      window.clearTimeout(rest);
       document.removeEventListener('selectionchange', settle);
       window.removeEventListener('pointerdown', onDown, true);
       window.removeEventListener('pointerup', onUp, true);
@@ -922,6 +927,15 @@ export function DocumentNotes({
 
   // The notes -----------------------------------------------------------------------
 
+  // What is being written or open is what the keys of a note act on: the press that saved one must not act on the next,
+  // nor the press that moved the note being written to other words act on it there.
+  const press = usePress(
+    writing ? [DRAFT, writing.kind, writing.at.page, writing.at.nth ?? 0, writing.at.quote].join('\n') : at,
+  );
+  // Undo and the keys that walk the notes take turns in one place under the pages, so a press on one must not land on
+  // the other.
+  const pressBar = usePress(gone?.note.id);
+
   const begin = (kind: NoteDraft['kind']) => {
     const anchor = live.current.pick;
     if (!anchor) return;
@@ -930,7 +944,8 @@ export function DocumentNotes({
     refocus.current = 'field';
     setPick(null);
     setOpen(null);
-    setWriting({ at: anchor, kind, text: '' });
+    // A note left half written moves to the new words with its text, so nothing a person typed is lost.
+    setWriting({ at: anchor, kind, text: live.current.writing?.text ?? '' });
   };
 
   const cancel = () => {
@@ -991,6 +1006,7 @@ export function DocumentNotes({
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    holdOnce(event);
     if (event.key !== 'Escape' || event.metaKey || event.ctrlKey || event.altKey) return;
     setHush(true);
     // One layer at a time: the picked words, then the note being written, then the open note.
@@ -1183,7 +1199,7 @@ export function DocumentNotes({
                                 className="dn-icon"
                                 aria-label={words.cancel}
                                 data-tip={words.cancel}
-                                onClick={cancel}
+                                onClick={(event) => press(event, cancel)}
                               >
                                 <X aria-hidden />
                               </button>
@@ -1197,9 +1213,9 @@ export function DocumentNotes({
                                 aria-label={ask ? words.newAsk : words.newNote}
                                 onChange={(event) => setWriting({ ...writing, text: event.target.value })}
                                 onKeyDown={(event) => {
-                                  if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return;
+                                  if (event.key !== 'Enter' || event.shiftKey || composing(event)) return;
                                   event.preventDefault();
-                                  commit();
+                                  if (!event.repeat) press(null, commit);
                                 }}
                               />
                               <button
@@ -1208,7 +1224,7 @@ export function DocumentNotes({
                                 data-ready={Boolean(writing.text.trim())}
                                 aria-label={ask ? words.send : words.save}
                                 data-tip={ask ? words.send : words.save}
-                                onClick={commit}
+                                onClick={(event) => press(event, commit)}
                               >
                                 <ArrowUp aria-hidden />
                               </button>
@@ -1264,6 +1280,7 @@ export function DocumentNotes({
                                 <Answer text={note.answer ?? null} asking={words.asking} />
                               </p>
                             )}
+                            {/* Remove stands by the name, not at the far end: Send was there a moment ago. */}
                             <div className="dn-note-foot">
                               <span className="dn-who">
                                 {question ? words.asked : note.by === 'agent' ? words.agent : words.you}
@@ -1273,7 +1290,7 @@ export function DocumentNotes({
                                 className="dn-icon"
                                 aria-label={words.remove}
                                 data-tip={words.remove}
-                                onClick={() => remove(note)}
+                                onClick={(event) => press(event, () => remove(note))}
                               >
                                 <Trash2 aria-hidden />
                               </button>
@@ -1346,7 +1363,7 @@ export function DocumentNotes({
             {gone ? (
               <div key="gone" className="dn-bar-in" data-gone="true">
                 <span className="dn-where">{words.removed}</span>
-                <button type="button" className="dn-undo" onClick={undo}>
+                <button type="button" className="dn-undo" onClick={(event) => pressBar(event, undo)}>
                   {words.undo}
                 </button>
               </div>
@@ -1357,7 +1374,7 @@ export function DocumentNotes({
                   className="dn-icon"
                   aria-label={words.previous}
                   data-tip={words.previous}
-                  onClick={() => step(-1)}
+                  onClick={(event) => pressBar(event, () => step(-1))}
                 >
                   <ChevronUp aria-hidden />
                 </button>
@@ -1369,7 +1386,7 @@ export function DocumentNotes({
                   className="dn-icon"
                   aria-label={words.next}
                   data-tip={words.next}
-                  onClick={() => step(1)}
+                  onClick={(event) => pressBar(event, () => step(1))}
                 >
                   <ChevronDown aria-hidden />
                 </button>

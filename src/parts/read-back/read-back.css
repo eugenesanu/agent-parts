@@ -51,10 +51,12 @@
 .rb-fact {
   position: relative;
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: 12px;
   min-height: 36px;
+  padding: 8px 0;
+  box-sizing: border-box;
 }
 .rb-fact + .rb-fact::before {
   content: '';
@@ -70,15 +72,16 @@
   font-size: var(--kit-type-detail);
   line-height: var(--kit-line-detail);
 }
+/* A value is read whole before the tap: a long one wraps, and its row is that tall from the start, so nothing moves as
+   the value lands. */
 .rb-fact dd {
   min-width: 0;
   margin: 0;
-  overflow: hidden;
   font-weight: 500;
   line-height: var(--kit-line-row);
   font-variant-numeric: tabular-nums;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  text-align: right;
+  overflow-wrap: anywhere;
   transition:
     opacity var(--kit-change) var(--rb-out),
     transform var(--kit-change) var(--rb-out);
@@ -308,9 +311,9 @@
   align-items: center;
   justify-content: center;
   min-width: 0;
-  height: 40px;
-  padding: 0 12px;
-  overflow: hidden;
+  min-height: 40px;
+  padding: 10px 12px;
+  box-sizing: border-box;
   border: 0;
   border-radius: var(--kit-radius-key);
   background-color: var(--kit-key);
@@ -319,7 +322,11 @@
   color: var(--rb-text);
   font: inherit;
   font-weight: 500;
-  white-space: nowrap;
+  line-height: var(--kit-line-row);
+  text-align: center;
+  /* The act key names what it does: a long one takes a second line, so the whole of it is read before the tap. */
+  text-wrap: balance;
+  overflow-wrap: anywhere;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   /* Hover answers fast; lighting up white once a yes is heard takes a little longer. */
@@ -363,7 +370,7 @@
   display: grid;
   align-items: center;
   min-width: 0;
-  height: 40px;
+  min-height: 40px;
   font-weight: 500;
   pointer-events: none;
 }
@@ -372,7 +379,7 @@
   padding-top: 12px;
 }
 .rb[data-state='sent'] .rb-outcome {
-  height: auto;
+  min-height: 0;
 }
 .rb[data-state='sent'] .rb-hint-fold {
   margin-bottom: 0;

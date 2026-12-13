@@ -11,6 +11,9 @@
 .uwd-slot {
   min-height: 64px;
 }
+.uwd-room {
+  visibility: hidden;
+}
 
 .uwd-older {
   animation: uwd-in var(--kit-arrive) var(--kit-quint) both;

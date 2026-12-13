@@ -3,6 +3,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ArrowRight } from 'lucide-react';
 
+import { holdOnce, usePress } from '@/parts/kit/ui';
+
 import './dry-run.css';
 
 /** Reduced motion: whatever this part moves from code jumps to its end, as in a still picture. */
@@ -36,8 +38,9 @@ export interface DryRunProps {
   caution?: string;
   /** The same, said after the run. */
   aftermath?: string;
-  onRun?: () => void;
-  onCancel?: () => void;
+  /** Return the request and the keys take no second press until it has settled. */
+  onRun?: () => void | Promise<unknown>;
+  onCancel?: () => void | Promise<unknown>;
   words?: Partial<typeof WORDS>;
   /** Draws the current state with no motion, for a picture or a docs page. */
   still?: boolean;
@@ -58,6 +61,7 @@ const WORDS = {
  * Swaps one piece of text for the next: the old one leaves upward as the new one rises in,
  * and the box eases to the new width so nothing beside it jumps.
  * With `typed` the new words type in, one letter after the other, and the old ones go at once: an agent's status line.
+ * Nothing stands beside a status line, so it wraps when it is long instead of easing to a width.
  */
 function Swap({ value, shine = false, typed = false }: { value: string; shine?: boolean; typed?: boolean }) {
   const [now, setNow] = useState({ value, shine, turn: 0 });
@@ -74,18 +78,18 @@ function Swap({ value, shine = false, typed = false }: { value: string; shine?: 
 
   useLayoutEffect(() => {
     const element = node.current;
-    if (!element) return;
+    if (!element || typed) return;
     const measure = () => setWide(element.offsetWidth);
     measure();
     const watch = new ResizeObserver(measure);
     watch.observe(element);
     return () => watch.disconnect();
-  }, [now.turn]);
+  }, [now.turn, typed]);
 
   const typing = typed && now.turn > 0;
 
   return (
-    <span className="dr-swap" style={wide !== undefined ? { width: wide } : undefined}>
+    <span className="dr-swap" data-wraps={typed} style={wide !== undefined && !typed ? { width: wide } : undefined}>
       {gone !== null && !typing && (
         <span key={`gone-${now.turn}`} className="dr-swap-gone" aria-hidden>
           {gone}
@@ -196,10 +200,14 @@ export function DryRun({
       pill.current?.focus({ preventScroll: true });
     }
   }, [phase]);
-  const press = (then?: () => void) => {
-    refocus.current = Boolean(root.current?.contains(document.activeElement));
-    then?.();
-  };
+  // Run and Cancel stand for this phase only: the second click of a double click, or a press while the app answers,
+  // never runs or cancels twice.
+  const press = usePress(phase);
+  const answer = (event: { detail: number }, then?: () => unknown) =>
+    press(event, () => {
+      refocus.current = Boolean(root.current?.contains(document.activeElement));
+      return then?.();
+    });
 
   // While the agent rehearses, the records are a skeleton. It is there from the moment the number starts to count.
   const loading = phase === 'rehearsing';
@@ -214,7 +222,7 @@ export function DryRun({
   const ratio = count ? Math.min(1, progress / count) : 0;
 
   return (
-    <div ref={root} className="dr" data-phase={phase} data-still={still}>
+    <div ref={root} className="dr" data-phase={phase} data-still={still} onKeyDown={holdOnce}>
       <div className="dr-head">
         <div className="dr-title">{title}</div>
         <span ref={pill} className="dr-pill" role="status" tabIndex={-1}>
@@ -289,10 +297,10 @@ export function DryRun({
 
       <Fold open={phase === 'ready'}>
         <div className="dr-actions">
-          <button type="button" className="dr-btn" onClick={() => press(onRun)}>
+          <button type="button" className="dr-btn" onClick={(event) => answer(event, onRun)}>
             {words.run}
           </button>
-          <button type="button" className="dr-btn" onClick={() => press(onCancel)}>
+          <button type="button" className="dr-btn" onClick={(event) => answer(event, onCancel)}>
             {words.cancel}
           </button>
         </div>

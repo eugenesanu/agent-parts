@@ -6,7 +6,7 @@ Rules for anyone, person or agent, who changes Agent Parts. `CLAUDE.md` points h
 
 A size, line height, corner, timing or kit colour in a part, a flow or the site comes from the kit's `--kit-*` values in `src/parts/kit/kit.css`, never a typed number. The kit is the one place these live: change a value there and every part follows.
 
-- **Type**: `--kit-type-tiny` 11, `small` 12, `note` 12.5, `detail` 13, `control` 13.5, `row` 14, `title` 15, with the lines `--kit-line-tiny` 16, `detail` 18, `row` 20, `read` 22, `title` 24, `--kit-track-title`, `--kit-mono` and `--kit-serif`.
+- **Type**: `--kit-type-tiny` 11, `small` 12, `note` 12.5, `detail` 13, `control` 13.5, `row` 14, `title` 15 (and `touch` 16, for text fields on touch screens only), with the lines `--kit-line-tiny` 16, `detail` 18, `row` 20, `read` 22, `title` 24, `--kit-track-title`, `--kit-mono` and `--kit-serif`.
 - **Corners**: `--kit-radius-card` 20, `panel` 14, `key` 12, `field` 10, `pill` 8, `tag` 6. A corner inside a track or a list is the outer one less the gap, so the steps land on one another.
 - **Timing**: `--kit-hover` 150, `--kit-fade` 140, `--kit-quick` 200, `--kit-change` 320, `--kit-arrive` 440, `--kit-room-wait` 80, `--kit-stagger` 36 (twice it for a slower list), the press values and the kit's curves. A delay that waits for another move to end is written as that move (`var(--kit-fade)`, `calc(150ms + var(--kit-fade))`). A key presses like a kit key: `transform var(--kit-press-time) ease-out`, and `--kit-press-time: 75ms` with its `--kit-press-*` scale while `:active`.
 - **Colour**: no new colour tokens. A colour is a kit colour (`var(--kit-text)`, `var(--kit-hair)`…), picked by its role and not only its number, or a part's own accent, declared once at the top of its CSS file. A part's top variables stay, as the hook a reader overrides, and read the kit: `--pl-text: var(--kit-text)`.
@@ -16,6 +16,18 @@ A size, line height, corner, timing or kit colour in a part, a flow or the site 
 - **Site**: Tailwind's theme reads the kit (`text-row`, `rounded-card`, `duration-quick`, `text-soft`). Headings above the kit's steps use the theme's ladder: `lead` 17, `subhead` 20, `heading` 24, `big` 30, `display` 36 and `hero`, each with its line, tracking `title` up to 24px and `display` above. No arbitrary `text-[…]`, `leading-[…]`, `rounded-[…]`, `tracking-[…]`, `duration-[…]` or `ease-[…]`.
 
 `scripts/kit-check.mjs` holds this rule: it runs in `npm run lint` and before every build, and fails on a typed value or a JS timer that has left its CSS. A deliberate exception goes in its `KIT_EXCEPTIONS` list, with its reason. `node scripts/kit-check.mjs --report` lists everything without failing.
+
+## Keys and fields (strict)
+
+Three faults kept coming back in part after part. The kit holds the cure for each, in `src/parts/kit/ui.tsx`, so a part never writes its own.
+
+- **One press, one answer.** A key that pays, sends, approves, undoes or changes what it stands for goes through `usePress(meaning)`, with `onKeyDown={holdOnce}` on it or on the card. It drops the second click of a double click, a held Enter, a press within `PRESS_AGAIN` of the keys changing, and a press while the promise the handler gave back is still open.
+- **Enter that picks a word.** A field that sends on Enter returns early on `composing(event)`, or Japanese, Chinese and Korean messages leave half written. It also ignores `event.repeat`.
+- **Text fields at 16px on touch.** Every text field takes `font-size: var(--kit-type-touch)` under `@media (pointer: coarse)`, with its mirror or placeholder, or an iPhone zooms the page when it is tapped.
+
+## Nothing moves by itself (strict)
+
+What a person is about to press stays where it is. Room that will be needed is held from the start, a new thing opens below the keys and never above them, and a row opened by hand does not shut another one above it. A card may fold once its work is done, or because the person asked. Text a person approves wraps and is never cut.
 
 ## Before a push
 

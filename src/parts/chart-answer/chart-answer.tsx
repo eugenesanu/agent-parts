@@ -77,6 +77,9 @@ function scaleFor(highest: number) {
   return { top, lines: Array.from({ length: Math.round(top / step) }, (_, index) => (index + 1) * step) };
 }
 
+/** The bars grow one after the other. A long chart runs through them in the time of this many, or it would draw for seconds. */
+const STAGGERED = 24;
+
 export function ChartAnswer({
   title,
   range,
@@ -114,8 +117,10 @@ export function ChartAnswer({
   if (picked && picked.id !== keptId) setKeptId(picked.id);
   const kept = points.find((point) => point.id === keptId) ?? points[0];
 
-  const { top, lines } = scaleFor(Math.max(...points.map((point) => point.value)));
+  const highest = Math.max(...points.map((point) => point.value));
+  const { top, lines } = scaleFor(highest);
   const rows = Math.ceil(points.length / 2);
+  const beat = Math.min(1, STAGGERED / points.length);
   const noteAt = note ? points.findIndex((point) => point.id === note.before) : -1;
 
   const pick = (id: string | null) => {
@@ -163,6 +168,8 @@ export function ChartAnswer({
   };
 
   const nameOf = (point: Point) => (point.partial ? `${point.name}, ${words.partial}` : point.name);
+  // The longest name, unseen, holds the readout's room from the start, so a long one that wraps moves nothing under it.
+  const longest = points.map(nameOf).reduce((most, name) => (name.length > most.length ? name : most), '');
 
   return (
     <div className="ca" data-still={still}>
@@ -187,6 +194,12 @@ export function ChartAnswer({
           <span className="ca-figure">{kept ? format(kept.value) : ''}</span>
           <span className="ca-figure-label">{kept ? nameOf(kept) : ''}</span>
         </div>
+        {longest && (
+          <div className="ca-read-line" data-room aria-hidden>
+            <span className="ca-figure">{format(highest)}</span>
+            <span className="ca-figure-label">{longest}</span>
+          </div>
+        )}
       </div>
 
       <div className="ca-views">
@@ -220,7 +233,7 @@ export function ChartAnswer({
                   data-lit={!focus || focus.includes(point.id)}
                   data-active={picked?.id === point.id}
                   data-partial={Boolean(point.partial)}
-                  style={{ '--ca-i': index, '--ca-tall': point.value / top } as CSSProperties}
+                  style={{ '--ca-i': index * beat, '--ca-tall': point.value / top } as CSSProperties}
                   onPointerEnter={(event) => {
                     if (event.pointerType === 'mouse') pick(point.id);
                   }}

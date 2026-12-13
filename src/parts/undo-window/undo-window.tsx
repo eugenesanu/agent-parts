@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Redo2, Undo2 } from 'lucide-react';
 
-import { Button } from '@/parts/kit/ui';
+import { Button, holdOnce, usePress } from '@/parts/kit/ui';
 
 import './undo-window.css';
 
@@ -23,9 +23,10 @@ export interface UndoWindowProps {
   /** Length of the window. */
   seconds?: number;
   state: UndoState;
-  onUndo?: () => void;
-  /** Leave out for no Redo button after an undo. */
-  onRedo?: () => void;
+  /** Return a promise and the key waits until it settles. The window does not run out while it is open. */
+  onUndo?: () => void | Promise<unknown>;
+  /** Leave out for no Redo button after an undo. Return a promise and the key waits until it settles. */
+  onRedo?: () => void | Promise<unknown>;
   /** The window ran out: the action stays. */
   onKeep?: () => void;
   /** An older action in a stack under the live one: flatter, dimmer, no button. */
@@ -33,9 +34,9 @@ export interface UndoWindowProps {
   /** Draws one moment with no motion and no clock, for a picture or a docs page. */
   still?: boolean;
   /** Seconds left in a still picture. */
-  stillAt?: number;
+  stillAt?: number | undefined;
   /** Seconds left when the first window opens, for a demo that picks up part way through. A Redo still opens it full. */
-  startAt?: number;
+  startAt?: number | undefined;
   words?: Partial<typeof WORDS>;
 }
 
@@ -76,15 +77,19 @@ export function UndoWindow({
   );
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
+  // An undo the app is still carrying out: the window must not run out under it and keep what is being undone.
+  const [undoing, setUndoing] = useState(false);
   const keep = useRef(onKeep);
   useLayoutEffect(() => {
     keep.current = onKeep;
   });
+  // Undo turns into Redo under the pointer: the tail of the press that undid it must not do it again.
+  const press = usePress(state);
   const key = useRef<HTMLButtonElement>(null);
   const status = useRef<HTMLSpanElement>(null);
 
   const counting = state === 'counting';
-  const paused = hovered || focused;
+  const paused = hovered || focused || undoing;
   const redo = state === 'undone' && Boolean(onRedo);
   const gone = state === 'kept' || (state === 'undone' && !onRedo);
 
@@ -117,8 +122,19 @@ export function UndoWindow({
   }, [counting, paused, still]);
 
   useEffect(() => {
-    if (counting && !still && left <= 0) keep.current?.();
-  }, [counting, still, left]);
+    if (counting && !still && !undoing && left <= 0) keep.current?.();
+  }, [counting, still, undoing, left]);
+
+  const answer = () => {
+    if (redo) return onRedo?.();
+    const asked = onUndo?.();
+    if (asked instanceof Promise) {
+      setUndoing(true);
+      const free = () => setUndoing(false);
+      asked.then(free, free);
+    }
+    return asked;
+  };
 
   const number = Math.max(1, Math.ceil(left / 1000));
   const shownTitle = state === 'undone' ? (undoneTitle ?? words.undone) : title;
@@ -194,11 +210,12 @@ export function UndoWindow({
               data-redo={redo}
               tabIndex={counting || redo ? 0 : -1}
               onClick={(event) => {
-                // The key turns into Redo under the pointer: the second click of a double-click must not redo.
-                if (gone || event.detail > 1) return;
-                (redo ? onRedo : onUndo)?.();
+                if (!gone) press(event, answer);
               }}
-              onKeyDown={() => setFocused(true)}
+              onKeyDown={(event) => {
+                setFocused(true);
+                holdOnce(event);
+              }}
             >
               {redo ? <Redo2 aria-hidden /> : <Undo2 aria-hidden />}
               {redo ? words.redo : words.undo}

@@ -3,6 +3,8 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
 
+import { holdOnce, usePress } from '@/parts/kit/ui';
+
 import './review-coverage.css';
 
 /** How much of the list's foot fades while it runs on, in px. The same number is in the CSS. */
@@ -22,9 +24,9 @@ export interface CoverageItem {
   /** What the agent matched it to, as labels and values. Shown when the row is opened. */
   detail: { label: string; value: string }[];
   /** What the agent was not sure of. A flagged item waits for a person's call: it is not paid by default. */
-  flag?: string;
+  flag?: string | undefined;
   /** The flag in a few words, under the name in the label over its cell: "€40.00 over the order". */
-  reason?: string;
+  reason?: string | undefined;
 }
 
 export interface ReviewCoverageProps {
@@ -46,8 +48,11 @@ export interface ReviewCoverageProps {
   pick?: (unseen: string[], count: number) => string[];
   /** True once the batch has gone. */
   paid?: boolean;
-  /** Called with the ids to pay, the ids held back, and what the person opened. */
-  onPay?: (pay: string[], hold: string[], coverage: { seen: number; picked: number }) => void;
+  /**
+   * Called with the ids to pay, the ids held back, and what the person opened. It may return a promise: the key waits
+   * until it settles.
+   */
+  onPay?: (pay: string[], hold: string[], coverage: { seen: number; picked: number }) => void | Promise<unknown>;
   words?: Partial<typeof WORDS>;
   /** Draws the current state with no motion, for a picture or a docs page. */
   still?: boolean;
@@ -221,6 +226,14 @@ export function ReviewCoverage({
   const held = items.filter((item) => callOf(item) === 'hold');
   const unseen = items.filter((item) => !seen.has(item.id) && !item.flag);
 
+  // Two guards, as a spot check and a payment are two things. Each key is a new one when its count changes, as "Pay 27"
+  // and "Pay 26" pay for different things. The last spot check gives its room to the main key, so that counts as a new
+  // key under the pointer too.
+  const press = usePress([paid, items.length, pending.length, held.length, unseen.length === 0].join('|'));
+  const pressSpot = usePress(Math.min(sample, unseen.length));
+  // While the payment is on its way, the calls it was sent with stand: one changed now would not be in it.
+  const paying = useRef<Promise<unknown> | null>(null);
+
   const openRows = (ids: string[]) => {
     if (ids.length === 0) return;
     setOpen((now) => new Set([...now, ...ids]));
@@ -260,7 +273,7 @@ export function ReviewCoverage({
   };
 
   const decide = (item: CoverageItem, call: Call) => {
-    if (paid) return;
+    if (paid || paying.current) return;
     setCalls((now) => ({ ...now, [item.id]: call }));
   };
 
@@ -281,11 +294,20 @@ export function ReviewCoverage({
       return;
     }
     if (holdsFocus()) refocus.current = 'done';
-    onPay?.(
+    const answer = onPay?.(
       items.filter((item) => callOf(item) === 'pay').map((item) => item.id),
       held.map((item) => item.id),
       { seen: seen.size, picked: picked.size },
     );
+    if (answer instanceof Promise) {
+      paying.current = answer;
+      // A payment that failed hands the calls back, so they can be changed before it is tried again.
+      const free = () => {
+        if (paying.current === answer) paying.current = null;
+      };
+      answer.then(free, free);
+    }
+    return answer;
   };
 
   // The rows open on a drawer curve, so the list glides to the first of them while they grow.
@@ -363,6 +385,7 @@ export function ReviewCoverage({
     'data-leaving': paid && !done,
     'data-moving': pin !== undefined,
     style: { '--rc-n': items.length, height: pin } as CSSProperties,
+    onKeyDown: holdOnce,
   };
 
   // Paid: the house empty state. It keeps how much was looked at with the decision.
@@ -507,11 +530,16 @@ export function ReviewCoverage({
           data-gone={unseen.length === 0}
           tabIndex={unseen.length === 0 ? -1 : undefined}
           aria-hidden={unseen.length === 0 || undefined}
-          onClick={spotCheck}
+          onClick={(event) => pressSpot(event, spotCheck)}
         >
           {words.spot(Math.min(sample, Math.max(unseen.length, 1)))}
         </button>
-        <button type="button" className="rc-key rc-key-main" data-kind={mainWords.kind} onClick={main}>
+        <button
+          type="button"
+          className="rc-key rc-key-main"
+          data-kind={mainWords.kind}
+          onClick={(event) => press(event, main)}
+        >
           <Swap value={mainWords.kind} text={mainWords.text}>
             <Digits text={mainWords.text} />
           </Swap>

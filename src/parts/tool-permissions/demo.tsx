@@ -60,6 +60,7 @@ export function ToolPermissionsDemo({
   auto,
   frozen = false,
   from,
+  variant,
 }: {
   /** "play", or one state: "resting", "asking", "allowed". */
   view: string;
@@ -71,6 +72,8 @@ export function ToolPermissionsDemo({
   frozen?: boolean;
   /** The state a gallery card showed still: the film picks up from it. */
   from?: string;
+  /** "tile" draws the last group only, for a gallery card: the request and the row it changes both fit. */
+  variant?: string;
 }) {
   const state = STATES[view] ?? null;
   const film = auto === 'always' || auto === 'once' || auto === 'deny' ? auto : null;
@@ -133,7 +136,7 @@ export function ToolPermissionsDemo({
     <ToolPermissions
       key={shot}
       title="What the agent may do"
-      groups={groups(frame.levels)}
+      groups={groups(frame.levels).slice(variant === 'tile' ? -1 : 0)}
       onChange={change}
       ask={frame.asking ? ASK : null}
       onAnswer={answer}

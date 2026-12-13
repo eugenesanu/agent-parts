@@ -13,6 +13,7 @@ import {
 import { ArrowDown, ArrowUp, CornerDownLeft, Plus, Search, X } from 'lucide-react';
 
 import { SearchNoneIcon } from '@/parts/kit/icons';
+import { composing, holdOnce, usePress } from '@/parts/kit/ui';
 import './clarifying-question.css';
 
 /** Reduced motion: whatever this part moves from code jumps to its end, as in a still picture. */
@@ -75,6 +76,8 @@ const WORDS = {
 };
 
 const TYPE_MS = 15;
+/** How long the search panel takes to leave, in ms: its way out in the CSS. */
+const DROP_LEAVE_MS = 150;
 const MAX_RESULTS = 4;
 const OTHER = 'other';
 
@@ -279,7 +282,7 @@ export function ClarifyingQuestion({
   const pool = options ? options.filter((item) => !shown.some((choice) => choice.id === item.id)) : [];
   const results = options ? search(pool, text) : [];
   const dropOpen = searching && Boolean(options) && text.trim().length > 0;
-  // The panel stays in the page for its 150ms way out, still showing what it last held.
+  // The panel stays in the page for its way out, still showing what it last held.
   const [dropShown, setDropShown] = useState(dropOpen);
   const held = useRef({ results, text, active, byKeys });
   if (dropOpen) held.current = { results, text, active, byKeys };
@@ -291,6 +294,10 @@ export function ClarifyingQuestion({
       : null;
 
   const holdsFocus = () => Boolean(root.current?.contains(document.activeElement));
+
+  // The rows stand for the choices until one is picked, and the third row turns into a field with its x in place of
+  // the key: one press is one answer, and the second click of a double click does not close what the first opened.
+  const press = usePress(`${asked} ${typing} ${picked?.id ?? ''}`);
 
   const choose = (choice: Picked) => {
     if (holdsFocus()) {
@@ -310,12 +317,14 @@ export function ClarifyingQuestion({
 
   // The number keys answer only while the keyboard is in the question, not from anywhere on the page.
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    holdOnce(event);
     if (!open || typing || event.metaKey || event.ctrlKey || event.altKey) return;
     const index = Number(event.key) - 1;
     if (!Number.isInteger(index) || index < 0) return;
-    if (index < shown.length) {
+    const choice = shown[index];
+    if (choice) {
       event.preventDefault();
-      choose(shown[index]!);
+      if (!event.repeat) press(null, () => choose(choice));
     } else if (other && index === shown.length) {
       event.preventDefault();
       setTyping(true);
@@ -338,16 +347,16 @@ export function ClarifyingQuestion({
       setDropShown(true);
       return;
     }
-    const timer = window.setTimeout(() => setDropShown(false), 150);
+    const timer = window.setTimeout(() => setDropShown(false), DROP_LEAVE_MS);
     return () => window.clearTimeout(timer);
   }, [dropOpen]);
 
   useEffect(() => {
     if (!searching) return;
     const onDown = (event: MouseEvent) => {
+      // A press elsewhere closes the search and keeps what was typed in it, for when the row opens again.
       if (root.current && !root.current.contains(event.target as Node)) {
         setTyping(false);
-        setText('');
         setActive(0);
       }
     };
@@ -387,8 +396,8 @@ export function ClarifyingQuestion({
                       className="cq-row"
                       tabIndex={picked ? -1 : 0}
                       aria-pressed={chosen}
-                      onClick={() => {
-                        if (!picked) choose(choice);
+                      onClick={(event) => {
+                        if (!picked) press(event, () => choose(choice));
                       }}
                       onPointerEnter={(event) => event.pointerType !== 'touch' && setPointed(choice.id)}
                       onPointerLeave={() => setPointed(null)}
@@ -432,11 +441,11 @@ export function ClarifyingQuestion({
                         event.preventDefault();
                         if (options) {
                           const hit = results[active];
-                          if (hit) choose(hit);
+                          if (hit) press(null, () => choose(hit));
                           return;
                         }
                         const value = text.trim();
-                        if (value) choose({ id: OTHER, title: value });
+                        if (value) press(null, () => choose({ id: OTHER, title: value }));
                       }}
                     >
                       <span className="cq-mark cq-mark-plus">{options ? <Search /> : <Plus />}</span>
@@ -459,6 +468,11 @@ export function ClarifyingQuestion({
                           setByKeys(false);
                         }}
                         onKeyDown={(event) => {
+                          // Enter, Escape and the arrows belong to a word still being put together, until it is done.
+                          if (composing(event)) {
+                            if (event.key === 'Enter') event.preventDefault();
+                            return;
+                          }
                           if (event.key === 'Escape') back();
                           if (event.key === 'ArrowDown') {
                             event.preventDefault();
@@ -479,7 +493,7 @@ export function ClarifyingQuestion({
                         className="cq-close"
                         aria-label={words.close}
                         data-tip={words.close}
-                        onClick={back}
+                        onClick={(event) => press(event, back)}
                       >
                         <X />
                       </button>
@@ -490,8 +504,8 @@ export function ClarifyingQuestion({
                       className="cq-row"
                       tabIndex={picked ? -1 : 0}
                       aria-pressed={Boolean(third)}
-                      onClick={() => {
-                        if (!picked) setTyping(true);
+                      onClick={(event) => {
+                        if (!picked) press(event, () => setTyping(true));
                       }}
                     >
                       {third ? (
@@ -528,7 +542,7 @@ export function ClarifyingQuestion({
                         setByKeys(false);
                       }}
                       onMouseDown={(event) => event.preventDefault()}
-                      onClick={() => choose(item)}
+                      onClick={(event) => press(event, () => choose(item))}
                     >
                       <Mark choice={item} />
                       <span className="cq-opt-title">

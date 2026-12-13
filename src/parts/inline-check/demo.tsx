@@ -6,16 +6,16 @@ import { CheckLine, type CheckStatus, type Verdict } from './inline-check';
 
 import './demo.css';
 
-const QUESTION = 'Which of Maya’s emails is deliverable, maya@ferngrove.co or m.okafor@ferngrove.co?';
+const QUESTION = 'Which of Maya’s emails is deliverable, maya@ferngrove.example or m.okafor@ferngrove.example?';
 const LEAD = 'Let me check both on Leadwell.';
 
 const ITEMS: { value: string; says: Partial<Record<Verdict, string>> }[] = [
-  { value: 'maya@ferngrove.co', says: { ok: 'is deliverable. Send it here.' } },
+  { value: 'maya@ferngrove.example', says: { ok: 'is deliverable. Send it here.' } },
   {
-    value: 'm.okafor@ferngrove.co',
+    value: 'm.okafor@ferngrove.example',
     says: {
       bad: 'is not deliverable: no mailbox by that name.',
-      unsure: 'can’t be confirmed: ferngrove.co accepts any address.',
+      unsure: 'can’t be confirmed: ferngrove.example accepts any address.',
     },
   },
 ];

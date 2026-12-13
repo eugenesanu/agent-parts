@@ -13,7 +13,7 @@ import {
 } from 'react';
 import { Pause, Play, RotateCcw, X } from 'lucide-react';
 
-import { Button, Card, Chip, IconButton, RollingNumber } from '@/parts/kit/ui';
+import { Button, Card, Chip, holdOnce, IconButton, RollingNumber, usePress } from '@/parts/kit/ui';
 
 import './voice-note.css';
 
@@ -82,8 +82,6 @@ const COPY = {
 
 const SPEEDS = [1, 1.5, 2];
 const EVEN_PEAKS = Array.from({ length: 40 }, () => 0.3);
-/** A press within 400ms of the last one is ignored, so a double tap does not play and pause at once. */
-const REPEAT = 400;
 /** The arrow keys move this many seconds. */
 const STEP_S = 5;
 
@@ -474,8 +472,10 @@ function Scrubber({
       ArrowRight: STEP_S,
       ArrowUp: STEP_S,
     };
-    if (event.key === ' ' || event.key === 'Enter') onToggle();
-    else if (event.key in moves) seek(time + moves[event.key]!);
+    if (event.key === ' ' || event.key === 'Enter') {
+      // Held down, either one counts once.
+      if (!event.repeat) onToggle();
+    } else if (event.key in moves) seek(time + moves[event.key]!);
     else if (event.key === 'Home') seek(0);
     else if (event.key === 'End') seek(duration);
     else return;
@@ -658,15 +658,16 @@ export function VoiceNote({
     }
   }, [shut]);
 
-  const pressedAt = useRef(-Infinity);
-  const toggle = () => {
-    const stamp = performance.now();
-    if (stamp - pressedAt.current < REPEAT) return;
-    pressedAt.current = stamp;
-    setHeard('');
-    if (playing && !shut) onPause?.();
-    else onPlay?.();
-  };
+  const keyFace = playing && !shut ? 'pause' : ended && !shut ? 'again' : 'play';
+  // Play turns into Pause under the finger: the tail of a double tap must not stop what it started.
+  const press = usePress(keyFace);
+  const toggle = (event: { detail: number } | null) =>
+    press(event, () => {
+      setHeard('');
+      // Nothing is handed on: the promise an audio element gives for play would hold Pause while it loads.
+      if (playing && !shut) onPause?.();
+      else onPlay?.();
+    });
 
   const [heard, setHeard] = useState('');
   const nextSpeed = () => {
@@ -680,7 +681,6 @@ export function VoiceNote({
   const clockAt = (seconds: number) => (seconds >= length ? total : Math.floor(seconds));
   const whole = clockAt(at);
   const keyLabel = shut ? copy.play : playing ? copy.pause : ended ? copy.again : copy.play;
-  const keyFace = playing && !shut ? 'pause' : ended && !shut ? 'again' : 'play';
   const [face, setFace] = useState({ now: keyFace, turn: 0 });
   if (face.now !== keyFace) setFace({ now: keyFace, turn: face.turn + 1 });
   const playButton = (
@@ -693,6 +693,7 @@ export function VoiceNote({
         data-tip={keyLabel}
         aria-label={keyLabel}
         onClick={toggle}
+        onKeyDown={holdOnce}
       >
         <span key={keyFace} className="vn-play-face" data-face={keyFace} data-fresh={face.turn > 0}>
           {keyFace === 'pause' ? <Pause /> : keyFace === 'again' ? <RotateCcw /> : <Play />}
@@ -711,7 +712,7 @@ export function VoiceNote({
       label={copy.line}
       text={(seconds) => copy.of(copy.clock(clockAt(seconds)), copy.clock(total))}
       onSeek={onSeek}
-      onToggle={toggle}
+      onToggle={() => toggle(null)}
     >
       {children}
     </Scrubber>

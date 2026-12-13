@@ -13,6 +13,8 @@ import {
 } from 'react';
 import { ChevronDown } from 'lucide-react';
 
+import { holdOnce, usePress } from '@/parts/kit/ui';
+
 import './hand-over.css';
 
 /**
@@ -78,16 +80,17 @@ export interface HandOverProps {
   messages: PersonMessage[];
   /** The agent's one line on what the person did, once it has the job back. */
   outcome?: string;
-  onBring: () => void;
-  onKeep: () => void;
+  /** Return a promise from any of the keys' handlers and no key answers again until it settles or the step changes. */
+  onBring: () => void | Promise<unknown>;
+  onKeep: () => void | Promise<unknown>;
   onBrief: (id: string, text: string) => void;
   /** Sends the brief; also what the key does in Unsent. */
-  onSend: () => void;
+  onSend: () => void | Promise<unknown>;
   /** Unset, there is no Cancel while the person is on the way. */
-  onCancel?: () => void;
+  onCancel?: () => void | Promise<unknown>;
   /** Unset, there is no Leave key when nobody is online. */
-  onLeave?: () => void;
-  onHandBack: () => void;
+  onLeave?: () => void | Promise<unknown>;
+  onHandBack: () => void | Promise<unknown>;
   words?: Partial<typeof WORDS>;
   /** Draws the current state with no motion, for a picture or a docs page. */
   still?: boolean;
@@ -127,14 +130,8 @@ const WORDS = {
 };
 type Words = typeof WORDS;
 
-/**
- * A press this soon after the last one, on any key of the card, or after the white key changed what it does, is
- * ignored, so a double click or Enter, Enter undoes nothing.
- */
-const REPEAT = 400;
-
-/** Wraps a key's action in the card's one guard; `changed` is when that key last changed what it does. */
-type Guard = (run?: () => void, changed?: { current: number }) => (event: MouseEvent) => void;
+/** Wraps a key's action in the card's one guard. */
+type Guard = (run?: () => unknown) => (event: MouseEvent) => void;
 
 /** Types the words in, one letter after the other, in half a second at most. Screen readers get them whole. */
 function Typed({ text, wait = 0 }: { text: string; wait?: number }) {
@@ -374,12 +371,6 @@ function Box({ props, words, guard }: { props: HandOverProps; words: Words; guar
   // Once sent, the brief folds behind one line; it opens again on a press.
   const showBrief = !waiting || peek;
 
-  // The key turns into the next thing it can do in place, so a second press must not undo the first.
-  const changedAt = useRef(0);
-  useLayoutEffect(() => {
-    changedAt.current = performance.now();
-  }, [key]);
-
   return (
     <div className="ho-box-in">
       <div className="ho-brief">
@@ -413,7 +404,7 @@ function Box({ props, words, guard }: { props: HandOverProps; words: Words; guar
         </Fold>
       </div>
       <Fold open={ready}>
-        <button type="button" className="ho-key ho-send" data-lit={!waiting} onClick={guard(press, changedAt)}>
+        <button type="button" className="ho-key ho-send" data-lit={!waiting} onClick={guard(press)}>
           <Line id={key}>{key}</Line>
         </button>
       </Fold>
@@ -500,12 +491,12 @@ function Offer({ props: given, words, guard }: { props: HandOverProps; words: Wo
 
 /** Consecutive messages by the same writer, drawn as one group. */
 function runsOf(messages: PersonMessage[]) {
-  const runs: { from: 'person' | 'user'; list: PersonMessage[] }[] = [];
+  const runs: { id: string; from: 'person' | 'user'; list: PersonMessage[] }[] = [];
   for (const message of messages) {
     const from = message.from ?? 'person';
     const last = runs[runs.length - 1];
     if (last && last.from === from) last.list.push(message);
-    else runs.push({ from, list: [message] });
+    else runs.push({ id: message.id, from, list: [message] });
   }
   return runs;
 }
@@ -550,16 +541,10 @@ export function HandOver(props: HandOverProps) {
     step === 'offline';
   const inChat = step === 'joined' || step === 'back';
   const strip = step === 'waiting' || step === 'joined';
-  // One guard for every key of the card: the second click of a double click, and any press within REPEAT of the last
-  // one taken, wherever it lands.
-  const pressedAt = useRef(-Infinity);
-  const guard: Guard = (run, changed) => (event) => {
-    if (event.detail > 1) return;
-    const at = performance.now();
-    if (at - pressedAt.current < REPEAT || (changed && at - changed.current < REPEAT)) return;
-    pressedAt.current = at;
-    run?.();
-  };
+  // One guard for every key of the card. Each turns into the next thing it can do where it stands, so the tail of one
+  // press must not undo it.
+  const press = usePress(`${step} ${person?.name}`);
+  const guard: Guard = (run) => (event) => press(event, () => run?.());
 
   // When the key that held focus goes away or folds shut, focus moves to the line that says what happened, never onto
   // a key. Only when a person works in the card and the keyboard was still in it; a recording never moves it.
@@ -611,13 +596,11 @@ export function HandOver(props: HandOverProps) {
           ? (props.outcome ?? '')
           : '';
 
-  // A held Enter or Space presses a key once. Space on a line that focus was moved to does nothing, rather than scroll
-  // the page.
+  // Space on a line that focus was moved to does nothing, rather than scroll the page.
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     engaged.current = true;
     const target = event.target as HTMLElement;
-    if (event.repeat && target.matches('button') && (event.key === 'Enter' || event.key === ' '))
-      event.preventDefault();
+    holdOnce(event);
     if (event.key === ' ' && target.tabIndex === -1 && !target.matches('button, textarea')) event.preventDefault();
   };
 
@@ -669,13 +652,48 @@ export function HandOver(props: HandOverProps) {
         </Fold>
 
         <Fold open={inChat}>
+          {person && (
+            <div className="ho-joined">
+              <Mark person={person} size="small" />
+              {words.joined(person.name)}
+            </div>
+          )}
+        </Fold>
+
+        {/* The agent's own line while a person has the job: what it does meanwhile, then that it is listening. It stands
+            above the talk, so Hand back keeps its place while the messages come in under it. */}
+        <Fold open={strip}>
+          <div className="ho-strip" data-busy={step === 'waiting' && !props.worked}>
+            <Line id={step === 'joined' ? 'listening' : (props.working ?? '')} className="ho-strip-words" tabIndex={-1}>
+              {step === 'joined' ? (
+                <span className="ho-listening">
+                  <span className="ho-ear" aria-hidden>
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                  {words.listening}
+                </span>
+              ) : (
+                <span className="ho-working">{props.working}</span>
+              )}
+            </Line>
+            <span className="ho-strip-key" data-shown={step === 'joined'}>
+              <button
+                type="button"
+                className="ho-chip"
+                onClick={guard(props.onHandBack)}
+                tabIndex={step === 'joined' ? undefined : -1}
+                aria-hidden={step === 'joined' ? undefined : true}
+              >
+                {words.handBack}
+              </button>
+            </span>
+          </div>
+        </Fold>
+
+        <Fold open={inChat}>
           <div className="ho-chat">
-            {person && (
-              <div className="ho-joined">
-                <Mark person={person} size="small" />
-                {words.joined(person.name)}
-              </div>
-            )}
             <div className="ho-log" role="log" aria-live="polite">
               {runsOf(live || still ? messages : []).map((run) =>
                 run.from === 'user' ? (
@@ -685,7 +703,7 @@ export function HandOver(props: HandOverProps) {
                     </div>
                   ))
                 ) : (
-                  <div key={run.list[0].id} className="ho-person">
+                  <div key={run.id} className="ho-person">
                     {person && <Mark person={person} />}
                     <div className="ho-person-words">
                       {person && (
@@ -718,37 +736,6 @@ export function HandOver(props: HandOverProps) {
           </div>
         </Fold>
       </div>
-
-      {/* The agent's own corner while a person has the job: what it does meanwhile, then that it is listening. */}
-      <Fold open={strip}>
-        <div className="ho-strip" data-busy={step === 'waiting' && !props.worked}>
-          <Line id={step === 'joined' ? 'listening' : (props.working ?? '')} className="ho-strip-words" tabIndex={-1}>
-            {step === 'joined' ? (
-              <span className="ho-listening">
-                <span className="ho-ear" aria-hidden>
-                  <i />
-                  <i />
-                  <i />
-                </span>
-                {words.listening}
-              </span>
-            ) : (
-              <span className="ho-working">{props.working}</span>
-            )}
-          </Line>
-          <span className="ho-strip-key" data-shown={step === 'joined'}>
-            <button
-              type="button"
-              className="ho-chip"
-              onClick={guard(props.onHandBack)}
-              tabIndex={step === 'joined' ? undefined : -1}
-              aria-hidden={step === 'joined' ? undefined : true}
-            >
-              {words.handBack}
-            </button>
-          </span>
-        </div>
-      </Fold>
 
       <span className="ho-sr" role="status">
         <span>{said}</span> <span>{progress}</span>

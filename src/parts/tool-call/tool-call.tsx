@@ -13,6 +13,8 @@ import {
 import { ChevronDown } from 'lucide-react';
 
 import { WrenchIcon } from '@/parts/kit/icons';
+import { holdOnce, usePress } from '@/parts/kit/ui';
+
 import './tool-call.css';
 
 export type Status = 'running' | 'done' | 'failed';
@@ -44,8 +46,11 @@ export interface ToolCallProps {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
-  /** Give it to offer one more try on a failed call. */
-  onRetry?: () => void;
+  /**
+   * Give it to offer one more try on a failed call. Return the request and the key takes no other press until it has
+   * settled.
+   */
+  onRetry?: () => void | Promise<unknown>;
   /** The words on the open row and on the button. */
   words?: Partial<typeof WORDS>;
   /** Draws the current state with no motion, for a picture or a docs page. */
@@ -180,19 +185,25 @@ export function ToolCall({
   const opens = hasSent || hasGot;
   const isOpen = (open ?? ownOpen) && opens;
 
-  const toggle = () => {
-    const next = !isOpen;
-    if (open === undefined) setOwnOpen(next);
-    onOpenChange?.(next);
-  };
+  // Try again leaves once pressed and the row grows into its place, so the second click of a double click lands on the
+  // row, or on the next call's row: the row has a guard of its own, and it does not open on that click.
+  const flip = usePress();
+  const toggle = (event: MouseEvent<HTMLButtonElement>) =>
+    flip(event, () => {
+      const next = !isOpen;
+      if (open === undefined) setOwnOpen(next);
+      onOpenChange?.(next);
+    });
 
   const root = useRef<HTMLDivElement>(null);
   // Try again leaves once it has worked, so a keyboard press hands focus to the line.
   const refocus = useRef(false);
-  const retry = (event: MouseEvent<HTMLButtonElement>) => {
-    if (document.activeElement === event.currentTarget) refocus.current = true;
-    onRetry?.();
-  };
+  const press = usePress(status);
+  const retry = (event: MouseEvent<HTMLButtonElement>) =>
+    press(event, () => {
+      if (document.activeElement === event.currentTarget) refocus.current = true;
+      return onRetry?.();
+    });
 
   useEffect(() => {
     if (failed || !refocus.current) return;
@@ -207,7 +218,7 @@ export function ToolCall({
   }, [failed]);
 
   return (
-    <div ref={root} className="tc" data-status={status} data-still={still}>
+    <div ref={root} className="tc" data-status={status} data-still={still} onKeyDown={holdOnce}>
       <div className="tc-grid">
         <button
           type="button"

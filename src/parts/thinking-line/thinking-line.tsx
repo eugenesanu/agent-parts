@@ -1,7 +1,9 @@
 'use client';
 
-import { useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { ChevronDown } from 'lucide-react';
+
+import { holdOnce, usePress } from '@/parts/kit/ui';
 
 import './thinking-line.css';
 
@@ -27,8 +29,11 @@ export interface ThinkingLineProps {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
-  /** Give it to show a stop button while the agent thinks. */
-  onStop?: () => void;
+  /**
+   * Give it to show a stop button while the agent thinks. Return the request and Stop takes no other press until it has
+   * settled.
+   */
+  onStop?: () => void | Promise<unknown>;
   /** How many finished steps stay in view while it thinks. The older ones tuck away behind one row. */
   keep?: number;
   /** The line once it has ended, for each way it can end, and the words on the buttons. */
@@ -207,10 +212,14 @@ export function ThinkingLine({
   const root = useRef<HTMLDivElement>(null);
   // Stop leaves once it has worked, and so does the earlier steps row once it ends: focus on either goes to the line.
   const refocus = useRef(false);
-  const stop = () => {
-    if (root.current?.querySelector('.tl-stop') === document.activeElement) refocus.current = true;
-    onStop?.();
-  };
+  // Stop takes one press. The focus then goes to the line, where the rest of a held Enter must not open and shut the
+  // trail: the card holds it.
+  const press = usePress(status);
+  const stop = (event: MouseEvent<HTMLButtonElement>) =>
+    press(event, () => {
+      if (event.currentTarget === document.activeElement) refocus.current = true;
+      return onStop?.();
+    });
 
   useLayoutEffect(() => {
     const node = root.current;
@@ -226,7 +235,7 @@ export function ThinkingLine({
   }, [thinking]);
 
   return (
-    <div ref={root} className="tl" data-status={status} data-still={still}>
+    <div ref={root} className="tl" data-status={status} data-still={still} onKeyDown={holdOnce}>
       <div className="tl-row">
         <button
           type="button"

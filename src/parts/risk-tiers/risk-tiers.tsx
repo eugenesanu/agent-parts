@@ -1,7 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import { Check, X } from 'lucide-react';
+
+import { holdOnce, usePress } from '@/parts/kit/ui';
 
 import './risk-tiers.css';
 
@@ -36,8 +38,12 @@ export interface RiskTiersProps {
   decision?: RiskDecision | null;
   /** The line under "Approved by you" or "Declined by you". */
   decidedNote?: string;
-  onApprove?: () => void;
-  onDecline?: () => void;
+  /**
+   * Called once: more presses, on either key, are ignored until `decision` or `ask` changes or the promise it returns
+   * settles. Return the request's promise, so a failed one can be pressed again. So does onDecline.
+   */
+  onApprove?: () => void | Promise<unknown>;
+  onDecline?: () => void | Promise<unknown>;
   words?: Partial<typeof WORDS>;
   /** Draws the current state with no motion, for a picture or a docs page. */
   still?: boolean;
@@ -137,11 +143,14 @@ export function RiskTiers({
   // The amber box says what waits, so the pill steps aside until it is answered.
   const pill = decision ? words.done : words.running;
 
+  const press = usePress(waiting && ask && [ask.title, ask.why].join('\n'));
   // The keys fold away once pressed, so a keyboard user who pressed one lands on the answer.
-  const answer = (act?: () => void) => () => {
+  const answer = (act?: () => void | Promise<unknown>) => (event: MouseEvent) => {
     if (!waiting) return;
-    refocus.current = Boolean(root.current?.contains(document.activeElement));
-    act?.();
+    press(event, () => {
+      refocus.current = Boolean(root.current?.contains(document.activeElement));
+      return act?.();
+    });
   };
 
   useEffect(() => {
@@ -152,7 +161,13 @@ export function RiskTiers({
   }, [decision]);
 
   return (
-    <section ref={root} className="ra" data-still={still} aria-label={`${heading}, ${total} ${words.actions}`}>
+    <section
+      ref={root}
+      className="ra"
+      data-still={still}
+      aria-label={`${heading}, ${total} ${words.actions}`}
+      onKeyDown={holdOnce}
+    >
       <header className="ra-head">
         <div className="ra-title">
           {heading}, <Count value={total} />
@@ -204,7 +219,7 @@ export function RiskTiers({
       <div className="ra-fold" data-open={Boolean(decision)}>
         <div className="ra-fold-in">
           {decision && (
-            <div ref={decided} className="ra-row" data-line tabIndex={-1}>
+            <div ref={decided} className="ra-row" data-line data-answer tabIndex={-1}>
               <span className="ra-disc" data-tone={decision}>
                 {decision === 'approved' ? <Check /> : <X />}
               </span>

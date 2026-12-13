@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, ty
 import { ChevronDown, X } from 'lucide-react';
 
 import { BotIcon } from '@/parts/kit/icons';
+import { holdOnce, usePress } from '@/parts/kit/ui';
 import './agent-handoff.css';
 
 /** Waiting: handed over, nobody has it yet. Picked: the person has it. Back: the agent carries out what they chose. */
@@ -42,9 +43,13 @@ export interface AgentHandoffProps {
   working?: string;
   /** Once the agent is through, the whole card folds into this one line. */
   outcome?: HandoffOutcome;
-  onPickUp: () => void;
-  onApprove: () => void;
-  onDecline: () => void;
+  /**
+   * Called once: more presses, on any key of the card, are ignored until `phase` changes or the promise it returns
+   * settles. Return the request's promise, so a failed one can be pressed again. So do the two below.
+   */
+  onPickUp: () => void | Promise<unknown>;
+  onApprove: () => void | Promise<unknown>;
+  onDecline: () => void | Promise<unknown>;
   /** Give it to put a dismiss button on the finished card. Called once the card has left. If you then remove it, move the keyboard focus first: it may sit on that button. */
   onDismiss?: () => void;
   words?: Partial<typeof WORDS>;
@@ -68,8 +73,6 @@ const WORDS = {
 
 /** How long the card takes to leave before onDismiss is called. */
 const LEAVE_MS = 200;
-/** A press on any key of the card this soon after the last one it took, in ms, is ignored. */
-const REPEAT = 400;
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -146,12 +149,8 @@ export function AgentHandoff({
   const first = person.name.split(' ')[0]!;
   const deciding = phase === 'waiting' || phase === 'picked';
   const done = phase === 'done' && Boolean(outcome);
-  const pill = {
-    waiting: words.waiting(first),
-    picked: words.picked(first),
-    back: words.back,
-    done: words.back,
-  }[phase];
+  const pills = { waiting: words.waiting(first), picked: words.picked(first), back: words.back };
+  const pill = pills[phase === 'done' ? 'back' : phase];
   // What the agent is doing once it has the job back, while there is no outcome yet. The pill says it to a screen reader.
   const doing = phase === 'back' || (phase === 'done' && !outcome) ? working || undefined : undefined;
 
@@ -163,28 +162,13 @@ export function AgentHandoff({
     if (want) (done ? endRef.current : pillRef.current)?.focus({ preventScroll: true });
   }, [deciding, done]);
 
-  const decide = (then: () => void) => {
+  const decide = (then: () => void | Promise<unknown>) => {
     refocus.current = Boolean(root.current?.contains(document.activeElement));
-    then();
+    return then();
   };
-  // The light key turns from Pick it up into Approve and Decline grows in under the pointer: a second click, a second
-  // Enter or a held key this soon after the last press the card took must not press any key.
-  const pressedAt = useRef(-Infinity);
-  const shown = useRef(phase);
-  useEffect(() => {
-    if (phase === 'picked' && shown.current === 'waiting')
-      pressedAt.current = Math.max(pressedAt.current, performance.now());
-    shown.current = phase;
-  }, [phase]);
-  const take = () => {
-    const now = performance.now();
-    if (now - pressedAt.current < REPEAT) return false;
-    pressedAt.current = now;
-    return true;
-  };
-  const noRepeat = (event: KeyboardEvent<HTMLButtonElement>) => {
-    if (event.repeat) event.preventDefault();
-  };
+  // The light key turns from Pick it up into Approve and Decline grows in under the pointer: the tail of a double
+  // click, or a press just after the keys changed, must not press any key.
+  const press = usePress(phase);
   // Focus lands on a line that does nothing; a Space still held from the key that left must not scroll the page.
   const quietSpace = (event: KeyboardEvent<HTMLElement>) => {
     if (event.key === ' ' && event.target === event.currentTarget) event.preventDefault();
@@ -205,6 +189,7 @@ export function AgentHandoff({
       data-done={done}
       data-leaving={leaving}
       data-still={still}
+      onKeyDown={holdOnce}
     >
       <Fold open={done}>
         {outcome && (
@@ -232,14 +217,11 @@ export function AgentHandoff({
                 <button
                   type="button"
                   className="ah-icon ah-more"
-                  onKeyDown={noRepeat}
                   data-tip={expanded ? words.hide : words.details}
                   aria-label={expanded ? words.hide : words.details}
                   aria-expanded={expanded}
                   data-turned={expanded}
-                  onClick={() => {
-                    if (take()) setExpanded(!expanded);
-                  }}
+                  onClick={(event) => press(event, () => setExpanded(!expanded))}
                 >
                   <ChevronDown aria-hidden />
                 </button>
@@ -250,12 +232,9 @@ export function AgentHandoff({
               <button
                 type="button"
                 className="ah-icon"
-                onKeyDown={noRepeat}
                 data-tip={words.dismiss}
                 aria-label={words.dismiss}
-                onClick={() => {
-                  if (take()) dismiss();
-                }}
+                onClick={(event) => press(event, dismiss)}
               >
                 <X aria-hidden />
               </button>
@@ -274,6 +253,13 @@ export function AgentHandoff({
             tabIndex={-1}
             onKeyDown={quietSpace}
           >
+            {/* The pill keeps the width of its longest words, so the title beside it never wraps anew and moves the
+                keys under it as the job changes hands. */}
+            {[...new Set(Object.values(pills))].map((text) => (
+              <span key={text} className="ah-pill-words ah-pill-room" aria-hidden>
+                {text}
+              </span>
+            ))}
             <span key={pill} className="ah-pill-words" title={pill} aria-hidden={doing ? true : undefined}>
               {pill}
             </span>
@@ -334,10 +320,7 @@ export function AgentHandoff({
             data-gone={phase !== 'picked'}
             tabIndex={phase === 'picked' ? undefined : -1}
             aria-hidden={phase === 'picked' ? undefined : true}
-            onKeyDown={noRepeat}
-            onClick={() => {
-              if (take()) decide(onDecline);
-            }}
+            onClick={(event) => press(event, () => decide(onDecline))}
           >
             <Label text={decline ?? words.decline} />
           </button>
@@ -345,12 +328,7 @@ export function AgentHandoff({
             type="button"
             className="ah-key"
             data-lit="true"
-            onKeyDown={noRepeat}
-            onClick={(event) => {
-              if (event.detail > 1 || !take()) return;
-              if (phase === 'picked') decide(onApprove);
-              else onPickUp();
-            }}
+            onClick={(event) => press(event, () => (phase === 'picked' ? decide(onApprove) : onPickUp()))}
           >
             <Label text={phase === 'picked' ? approve : words.pickUp} />
           </button>

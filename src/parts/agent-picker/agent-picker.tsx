@@ -14,6 +14,7 @@ import {
 } from 'react';
 
 import { FlowIcon } from '@/parts/kit/icons';
+import { holdOnce, usePress } from '@/parts/kit/ui';
 import './agent-picker.css';
 
 export interface PickerModel {
@@ -93,6 +94,12 @@ const OPEN_MS = 50;
 const CLOSE_MS = 120;
 
 type Side = 'effort' | 'subagents';
+
+interface Place {
+  left: number;
+  bottom: number;
+  flip: 'right' | 'left' | 'over';
+}
 
 /** A check that draws itself, as a tick being made. */
 function Tick() {
@@ -175,12 +182,16 @@ export function AgentPicker({
   const focusTo = useRef<'menu' | 'model' | 'first' | 'last' | 'side' | 'opener' | 'key' | null>(null);
   const backTo = useRef<Side>('effort');
   const [said, setSaid] = useState('');
-  const [place, setPlace] = useState<{ left: number; bottom: number; flip: 'right' | 'left' | 'over' } | null>(null);
+  // Where each list beside the models sits. A list that closes keeps its place while it fades.
+  const [places, setPlaces] = useState<Partial<Record<Side, Place>>>({});
 
   // The words on the key rise in when they change, never when the part first draws.
   const shown = `${model}|${effort}|${subagents}`;
   const [swap, setSwap] = useState({ shown, on: false });
   if (swap.shown !== shown) setSwap({ shown, on: true });
+  // The same for the lists: one that stands open from the start does not grow in.
+  const [grow, setGrow] = useState({ open, on: false });
+  if (grow.open !== open) setGrow({ open, on: true });
 
   const ids = useId();
   const menuId = `${ids}-menu`;
@@ -229,9 +240,11 @@ export function AgentPicker({
     const subWide = sub.offsetWidth;
     // The list's last row lines up with the row that opened it.
     const bottom = Math.max(0, float.current.offsetHeight - (opener.offsetTop + opener.offsetHeight) - GAP);
-    if (start + wide + GAP + subWide <= high) setPlace({ left: wide + GAP, bottom, flip: 'right' });
-    else if (start - GAP - subWide >= low) setPlace({ left: -subWide - GAP, bottom, flip: 'left' });
-    else setPlace({ left: Math.max(low, high - subWide) - start, bottom, flip: 'over' });
+    const put = (left: number, flip: Place['flip']) =>
+      setPlaces((now) => ({ ...now, [open]: { left, bottom, flip } satisfies Place }));
+    if (start + wide + GAP + subWide <= high) put(wide + GAP, 'right');
+    else if (start - GAP - subWide >= low) put(-subWide - GAP, 'left');
+    else put(Math.max(low, high - subWide) - start, 'over');
   }, [open]);
 
   // Before the browser drops focus from a list that turned inert, and after one opened, put it where it belongs.
@@ -289,12 +302,19 @@ export function AgentPicker({
     show(null, 'key');
   };
 
+  // The key opens and shuts the lists, and a row beside the models opens and shuts its own: the second click of a
+  // double click does not undo the first. A row's list the pointer opened by resting there is not shut by the press
+  // that came for it.
+  const keyPress = usePress(open === null);
+  const sidePress = usePress(open);
+
   // A key pressed from the keyboard clicks with no pointer behind it (detail 0): the head's model takes the focus.
   // Opened with a pointer, the list itself holds it, so no row looks lit.
-  const onKeyClick = (event: MouseEvent<HTMLButtonElement>) => {
-    if (open !== null) show(null, null);
-    else show('models', event.detail === 0 ? 'model' : 'menu');
-  };
+  const onKeyClick = (event: MouseEvent<HTMLButtonElement>) =>
+    keyPress(event, () => {
+      if (open !== null) show(null, null);
+      else show('models', event.detail === 0 ? 'model' : 'menu');
+    });
 
   const onKeyKey = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
@@ -333,10 +353,10 @@ export function AgentPicker({
       return;
     }
     // A number picks the model it stands beside.
-    const number = Number(event.key);
-    if (Number.isInteger(number) && number >= 1 && number <= Math.min(models.length, 9)) {
+    const named = /^[1-9]$/.test(event.key) ? models[Number(event.key) - 1] : undefined;
+    if (named) {
       event.preventDefault();
-      pickModel(models[number - 1]);
+      pickModel(named);
       return;
     }
     if (event.key === 'ArrowRight') {
@@ -385,8 +405,8 @@ export function AgentPicker({
     tabIndex: -1,
     className: 'ag-sub',
     'data-open': open === which,
-    'data-flip': open === which ? (place?.flip ?? 'right') : 'right',
-    style: open === which && place ? { left: place.left, bottom: place.bottom } : undefined,
+    'data-flip': places[which]?.flip ?? 'right',
+    style: places[which] && { left: places[which].left, bottom: places[which].bottom },
     inert: open !== which,
     'aria-label': which === 'effort' ? words.effort : words.subagents,
     'aria-describedby': `${ids}-${which}-note`,
@@ -404,12 +424,12 @@ export function AgentPicker({
     tabIndex: -1,
     className: 'ag-row ag-opener',
     'data-lit': point === which,
-    onClick: (event: MouseEvent) => openSide(which, event.detail === 0),
+    onClick: (event: MouseEvent) => sidePress(event, () => openSide(which, event.detail === 0)),
     onPointerEnter: (event: PointerEvent) => rest(event, which),
   });
 
   return (
-    <div ref={root} className="ag" data-still={still} data-side={side}>
+    <div ref={root} className="ag" data-still={still} data-side={side} data-grow={grow.on} onKeyDown={holdOnce}>
       <button
         ref={key}
         type="button"
@@ -427,7 +447,7 @@ export function AgentPicker({
         </span>
         {level && (
           <span key={`e-${level.id}`} className="ag-key-soft">
-            {level.name}
+            <span className="ag-key-name">{level.name}</span>
           </span>
         )}
         {helper && (

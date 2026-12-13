@@ -253,7 +253,7 @@ const Receipt = memo(function Receipt() {
 
       <Line x={W / 2} y={44} size={18} at="middle" bold text="CAFÉ LUMEN" />
       <Line x={W / 2} y={64} size={10.5} at="middle" text="12 Harbour Row, Dublin 2" />
-      <Line x={W / 2} y={79} size={10.5} at="middle" text="VAT IE 6388047V" />
+      <Line x={W / 2} y={79} size={10.5} at="middle" text="VAT IE 0000000X" />
       <Rule y={94} />
       <Line x={LEFT} y={114} text="Date 28/11/2026">
         Date <tspan className="rr-r-faded">28</tspan>
@@ -360,9 +360,9 @@ export function ReceiptReadDemo({
       readFrom(2000);
     } else {
       later(700, () => put({ ...now.current, lit: 'date' }));
-      later(2600, () => press('.rr-pick'));
+      later(2600, () => press('.rr-picks[data-on="true"] .rr-pick'));
       later(3300, () => put({ ...now.current, lit: 'category' }));
-      later(4700, () => press('.rr-ok'));
+      later(4700, () => press('.rr-picks[data-on="true"] .rr-ok'));
       later(5400, () => put({ ...now.current, lit: 'purpose' }));
       [...PURPOSE].forEach((_, index) => {
         later(5800 + index * 45, () =>

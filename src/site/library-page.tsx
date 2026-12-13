@@ -146,18 +146,17 @@ export function LibraryPage() {
         </button>
       </div>
 
-      {/* The shelves are tabs over the grid. On a phone the track runs past the edge and scrolls sideways. */}
-      <div className="-mx-5 mt-3 overflow-x-auto px-5 sm:mx-0 sm:px-0" style={{ scrollbarWidth: 'none' }}>
-        <div className="w-max py-0.5">
-          <Segmented
-            tabs
-            panel={panel}
-            label="Shelf"
-            items={shelves.map((name) => ({ id: name, label: name }))}
-            value={shelf}
-            onChange={setShelf}
-          />
-        </div>
+      {/* The shelves are tabs over the grid. */}
+      <div className="mt-3 py-0.5">
+        <Segmented
+          tabs
+          panel={panel}
+          bleed
+          label="Shelf"
+          items={shelves.map((name) => ({ id: name, label: name }))}
+          value={shelf}
+          onChange={setShelf}
+        />
       </div>
 
       {/* How many a search found. Read out as it changes; the empty page below says the rest. */}

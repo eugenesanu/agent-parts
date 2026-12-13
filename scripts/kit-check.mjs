@@ -784,6 +784,7 @@ const JS_TWINS = [
   { file: 'src/parts/review-coverage/review-coverage.tsx', name: 'SETTLE_MS', is: '--kit-arrive' },
   { file: 'src/parts/review-findings/review-findings.tsx', name: 'FIT_MS', is: '--kit-change' },
   { file: 'src/parts/connect-sources/connect-sources.tsx', name: 'NUDGE_STEP', is: '2 * --kit-stagger' },
+  { file: 'src/parts/found-for-you/found-for-you.tsx', name: 'ROOM_GLIDE', is: '--kit-arrive', curve: '--kit-drawer' },
   { file: 'src/parts/data-table/data-table.tsx', name: 'LEAVE_MS', is: '--kit-change' },
   { file: 'src/parts/data-table/data-table.tsx', name: 'BAR_EXIT_MS', is: '--kit-quick' },
   { file: 'src/parts/data-table/data-table.tsx', name: 'PANEL_EXIT_MS', is: '--kit-quick' },

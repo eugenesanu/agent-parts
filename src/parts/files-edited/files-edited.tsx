@@ -1,10 +1,19 @@
 'use client';
 
 import { ChevronDown, Redo2, Undo2 } from 'lucide-react';
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent } from 'react';
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type FocusEvent,
+  type MouseEvent,
+} from 'react';
 
 import { CodeFileIcon, DocIcon } from '@/parts/kit/icons';
-import { Button, RollingNumber, Spinner } from '@/parts/kit/ui';
+import { Button, holdOnce, RollingNumber, Spinner, usePress } from '@/parts/kit/ui';
 
 import './files-edited.css';
 
@@ -45,15 +54,21 @@ export interface FilesEditedProps {
   state: FilesEditedState;
   /** Where the files are, as the app names it: "calder-sites on main". */
   detail?: string;
-  /** The file open when the card is drawn, by folder and name ("src/lib/domain-check.ts"). A new value opens it. */
+  /**
+   * The file open when the card is drawn, by folder and name ("src/lib/domain-check.ts"). A new value opens that one
+   * beside any others a person has opened, and null closes them all.
+   */
   open?: string | null;
   /**
    * Puts these files back as they were: one from its own key, or every one still changed from Undo all. Mark each with
-   * `work` while it runs.
+   * `work` while it runs. It may return a promise: the key waits until it settles.
    */
-  onUndo?: (files: EditedFile[]) => void;
-  /** Writes these files again, as the agent had them. Mark each with `work` while it runs. */
-  onRedo?: (files: EditedFile[]) => void;
+  onUndo?: (files: EditedFile[]) => void | Promise<unknown>;
+  /**
+   * Writes these files again, as the agent had them. Mark each with `work` while it runs. It may return a promise: the
+   * key waits until it settles.
+   */
+  onRedo?: (files: EditedFile[]) => void | Promise<unknown>;
   /** Draws one moment with no motion, for a picture or a docs page. */
   still?: boolean;
   words?: Partial<typeof WORDS>;
@@ -138,10 +153,22 @@ export function FilesEdited({
   const allBack = !writing && files.length > 0 && shown.length === 0;
   const inHand = writing ? files[files.length - 1] : undefined;
 
-  // One file open at a time. A new `open` opens that one; a file put back closes.
-  const [opened, setOpened] = useState({ from: open, at: open });
-  if (opened.from !== open) setOpened({ from: open, at: open });
-  const openAt = shown.some((file) => fileKey(file) === opened.at) ? opened.at : null;
+  // A file stays open until its row is pressed again: were it to shut as another opens, the row just pressed would jump
+  // up by the height of its lines. A new `open` opens that one as well; a file put back closes.
+  const [opened, setOpened] = useState(() => ({ from: open, at: new Set(open === null ? [] : [open]) }));
+  if (opened.from !== open) setOpened({ from: open, at: new Set(open === null ? [] : [...opened.at, open]) });
+  const toggle = (key: string) =>
+    setOpened((now) => {
+      const at = new Set(now.at);
+      if (!at.delete(key)) at.add(key);
+      return { ...now, at };
+    });
+
+  // Undo all and Redo stand in one place, so a press that trails the first never takes back what it did. The Redo under
+  // the list stands for the files it names: when one more goes back, it is a new key.
+  const backSaid = back.map(fileKey).join('|');
+  const press = usePress(allBack);
+  const pressLine = usePress(backSaid);
 
   // Each run of unchanged lines opens on its own.
   const [runs, setRuns] = useState<Record<string, boolean>>({});
@@ -158,7 +185,6 @@ export function FilesEdited({
 
   // Said once on a change, never on the first draw. Undo and redo are said as they start, then once as they end: the
   // files put back or written again since the start, not one line per file.
-  const backKeys = back.map(fileKey);
   const undoneKeys = files.filter((file) => file.undone).map(fileKey);
   const workKeys = working.map((file) => `${fileKey(file)}:${file.work}`);
   const snapshot = `${state}|${files.length}|${undoneKeys.join('|')}|${workKeys.join('|')}`;
@@ -200,7 +226,6 @@ export function FilesEdited({
   };
 
   // A control that folds away takes focus to the line that says what happened, never to the page.
-  const backSaid = backKeys.join('|');
   useLayoutEffect(() => {
     const card = root.current;
     const was = held.current;
@@ -244,6 +269,7 @@ export function FilesEdited({
       data-still={still}
       onFocus={onFocus}
       onBlur={onBlur}
+      onKeyDown={holdOnce}
     >
       <div className="fe-head">
         <div ref={said} className="fe-said" tabIndex={-1}>
@@ -295,7 +321,9 @@ export function FilesEdited({
             size="small"
             busy={working.length > 0}
             busyLabel=""
-            onClick={() => (allBack ? onRedo?.(files) : onUndo?.(live.filter((file) => !file.work)))}
+            onClick={(event) =>
+              press(event, () => (allBack ? onRedo?.(files) : onUndo?.(live.filter((file) => !file.work))))
+            }
           >
             <span key={allBack ? 'redo' : 'undo'} className="kit-button-face fe-swap">
               {allBack ? <Redo2 aria-hidden /> : <Undo2 aria-hidden />}
@@ -315,11 +343,11 @@ export function FilesEdited({
       >
         {files.map((file, index) => {
           const key = fileKey(file);
-          const isOpen = openAt === key;
           const [plus, minus] = countsOf(file);
           const panel = `${id}-${index}`;
           const busy = file === inHand || file.work === 'now';
           const gone = Boolean(file.undone) && !file.work;
+          const isOpen = opened.at.has(key) && !gone;
           return (
             <li
               key={key}
@@ -337,7 +365,7 @@ export function FilesEdited({
                   aria-label={words.fileLabel(file.name, file.folder ?? '', plus, minus, Boolean(file.made))}
                   data-open={isOpen}
                   data-work={file.work}
-                  onClick={() => setOpened({ from: open, at: isOpen ? null : key })}
+                  onClick={() => toggle(key)}
                 >
                   <span className="fe-mark" data-busy={busy}>
                     {busy ? <Spinner size={16} /> : isText(file) ? <DocIcon /> : <CodeFileIcon />}
@@ -371,18 +399,15 @@ export function FilesEdited({
                     />
                     {file !== inHand && !file.work && !file.undone && (
                       <div className="fe-file-keys">
-                        <Button
-                          size="small"
-                          onClick={(event) => {
+                        <UndoFile
+                          label={words.undoFile}
+                          onUndo={(event) => {
                             // The key folds away with the lines; the row it sits under keeps focus while the file goes back.
                             event.currentTarget.closest('.fe-item')?.querySelector<HTMLElement>('.fe-row')?.focus();
-                            setOpened({ from: open, at: null });
-                            onUndo?.([file]);
+                            toggle(key);
+                            return onUndo?.([file]);
                           }}
-                        >
-                          <Undo2 aria-hidden />
-                          {words.undoFile}
-                        </Button>
+                        />
                       </div>
                     )}
                   </div>
@@ -400,7 +425,7 @@ export function FilesEdited({
             <div ref={backLine} className="fe-back-said" tabIndex={-1}>
               {lastBack.length > 0 && words.back(lastBack)}
             </div>
-            <Button size="small" onClick={() => onRedo?.(back)}>
+            <Button size="small" onClick={(event) => pressLine(event, () => onRedo?.(back))}>
               <Redo2 aria-hidden />
               {words.redo}
             </Button>
@@ -412,6 +437,23 @@ export function FilesEdited({
         {heard.line}
       </span>
     </div>
+  );
+}
+
+/** The key under a file's lines. Each file has its own, so putting back one never waits on another. */
+function UndoFile({
+  label,
+  onUndo,
+}: {
+  label: string;
+  onUndo: (event: MouseEvent<HTMLButtonElement>) => void | Promise<unknown>;
+}) {
+  const press = usePress();
+  return (
+    <Button size="small" onClick={(event) => press(event, () => onUndo(event))}>
+      <Undo2 aria-hidden />
+      {label}
+    </Button>
   );
 }
 

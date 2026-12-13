@@ -1,14 +1,8 @@
 'use client';
 
-import {
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type KeyboardEvent,
-  type MouseEvent,
-} from 'react';
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+
+import { holdOnce, PRESS_AGAIN, usePress } from '@/parts/kit/ui';
 
 import './parallel-agents.css';
 
@@ -54,13 +48,17 @@ export interface ParallelAgentsProps {
   merging?: string;
   /** What came of it all, for example "Shortlist of 3 suppliers ready". */
   outcome?: string;
-  onAnswer?: (workerId: string, choiceId: string) => void;
+  /**
+   * Return a promise from any of the four handlers and the keys it came from answer no press until it settles or the
+   * keys change. Each agent's keys wait on their own, so a second one can be answered meanwhile.
+   */
+  onAnswer?: (workerId: string, choiceId: string) => void | Promise<unknown>;
   /** An agent that failed: with either one set, Skip and Retry open under its row while the job runs. */
-  onRetry?: (workerId: string) => void;
-  onSkip?: (workerId: string) => void;
+  onRetry?: (workerId: string) => void | Promise<unknown>;
+  onSkip?: (workerId: string) => void | Promise<unknown>;
   /** What an answer left out of the job. It waits in a strip under the card, where it can be brought back. */
   leftOut?: LeftOut[];
-  onBringBack?: (id: string) => void;
+  onBringBack?: (id: string) => void | Promise<unknown>;
   /** Starts with each agent's result open, once the job is merging or done. */
   defaultSummaryOpen?: boolean;
   /** Starts with the strip under the card open. */
@@ -79,6 +77,8 @@ const WORDS = {
   done: 'Done',
   /** What each mark means, for a screen reader. Not started and skipped are also said where the step would be. */
   hasQuestion: 'Has a question',
+  /** In the row of an agent whose question stays closed while another one is open. A press opens it. */
+  question: '1 question',
   queued: 'Not started',
   isRunning: 'Running',
   failed: 'Failed',
@@ -104,11 +104,31 @@ const WORDS = {
   fails: (name: string, reason: string) => (reason ? `${name} failed: ${reason}` : `${name} failed.`),
 };
 
-/** A press this soon after one that changed what a key does is a second press by mistake, and is ignored. */
-const REPEAT = 400;
-const holdRepeat = (event: KeyboardEvent) => {
-  if (event.repeat) event.preventDefault();
-};
+/** What an agent needs from the person: the box under its row, with a question or with Skip and Retry. */
+interface Need {
+  key: string;
+  open: boolean;
+  /** It came while another one was open, so it came closed, and its row keeps the key that opens it. */
+  waited: boolean;
+}
+
+/**
+ * The boxes after the agents changed. One opens by itself at a time: the first to come, then, once that one is
+ * answered, the one that has waited longest. A box that opened by itself above another would push down the keys a
+ * person is about to press.
+ */
+function nextNeeds(needs: Need[], keys: string[]) {
+  let next = needs.filter((need) => keys.includes(need.key));
+  const answered = needs.some((need) => need.open && !keys.includes(need.key));
+  if (answered && !next.some((need) => need.open))
+    next = next.map((need, at) => (at === 0 ? { ...need, open: true } : need));
+  for (const key of keys) {
+    if (needs.some((need) => need.key === key)) continue;
+    const busy = next.some((need) => need.open);
+    next = [...next, { key, open: !busy, waited: busy }];
+  }
+  return next;
+}
 
 function Mark({ state }: { state: WorkerState }) {
   return (
@@ -158,11 +178,157 @@ function Chevron() {
   );
 }
 
+interface BranchProps {
+  worker: Worker;
+  index: number;
+  /** The box under the row, while the agent needs the person. */
+  box: Need | undefined;
+  /** What the card's keys stand for now. When it changes, every key in the row is a new one. */
+  meaning: string;
+  rowsId: string;
+  words: typeof WORDS;
+  /** What the agent's mark means, for a screen reader. */
+  said: string;
+  onAnswer: ParallelAgentsProps['onAnswer'];
+  onRetry: ParallelAgentsProps['onRetry'];
+  onSkip: ParallelAgentsProps['onSkip'];
+  onToggle: () => void;
+}
+
+/**
+ * One agent: its row, and under it the box where it asks, or waits for Skip or Retry. Each row has its own guard, so
+ * one agent's keys still answer while the app is busy with another's.
+ */
+function Branch({
+  worker,
+  index,
+  box,
+  meaning,
+  rowsId,
+  words,
+  said,
+  onAnswer,
+  onRetry,
+  onSkip,
+  onToggle,
+}: BranchProps) {
+  const press = usePress(meaning);
+  const isAsking = worker.state === 'asking' && Boolean(box?.open);
+  const isStuck = worker.state === 'failed' && Boolean(box?.open);
+  const nameId = `${rowsId}-${index}-name`;
+  const lineId = `${rowsId}-${index}-line`;
+  const boxId = `${rowsId}-${index}-${worker.state === 'failed' ? 'fix' : 'ask'}`;
+  const choices = worker.choices ?? [];
+  // An open question says itself in the box under the row, so the row keeps no words of its own. A box that waits
+  // keeps words in the row, as the key that opens it.
+  const line =
+    worker.state === 'asking'
+      ? box?.waited
+        ? words.question
+        : ''
+      : worker.state === 'queued'
+        ? words.queued
+        : worker.state === 'skipped'
+          ? (worker.line ?? words.skipped)
+          : worker.state === 'failed' && box?.waited
+            ? worker.line || words.failed
+            : worker.line;
+  return (
+    <li className="pa-worker" data-open={isAsking || isStuck} style={{ '--pa-i': index } as CSSProperties}>
+      <div className="pa-row">
+        <Mark key={worker.state} state={worker.state} />
+        <span id={nameId} className="pa-name" title={worker.name}>
+          {worker.name}
+        </span>
+        {line !== said && <span className="pa-sr">{said}</span>}
+        {line && box?.waited && (
+          <button
+            id={lineId}
+            type="button"
+            className="pa-line pa-call"
+            aria-expanded={box.open}
+            aria-controls={boxId}
+            aria-describedby={nameId}
+            onClick={(event) => press(event, onToggle)}
+          >
+            <span key={`${worker.state}-${line}`} className="pa-swap">
+              {line}
+            </span>
+            <Chevron />
+          </button>
+        )}
+        {line && !box?.waited && (
+          <span id={lineId} className="pa-line" title={line}>
+            <span
+              key={`${worker.state}-${line}`}
+              className={worker.state === 'running' ? 'pa-swap pa-working' : 'pa-swap'}
+            >
+              {line}
+            </span>
+          </span>
+        )}
+      </div>
+      {/* A stuck agent asks here, in its own branch. Nothing else stops for it. */}
+      <div id={`${rowsId}-${index}-ask`} className="pa-fold" data-open={isAsking} inert={!isAsking}>
+        <div className="pa-fold-in">
+          <div className="pa-ask">
+            <div className="pa-question">{worker.question}</div>
+            {choices.length > 0 && (
+              <div className="pa-actions">
+                {choices.map((choice, at) => (
+                  <button
+                    key={choice.id}
+                    type="button"
+                    className="pa-key"
+                    data-main={at === choices.length - 1 ? 'true' : undefined}
+                    onClick={(event) => press(event, () => onAnswer?.(worker.id, choice.id))}
+                  >
+                    {choice.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+      {/* An agent that failed waits here for the person: go on without it, or send it again. */}
+      <div id={`${rowsId}-${index}-fix`} className="pa-fold" data-open={isStuck} inert={!isStuck}>
+        <div className="pa-fold-in">
+          <div className="pa-ask">
+            <div className="pa-actions">
+              {(
+                [
+                  ['skip', words.skip, onSkip],
+                  ['retry', words.retry, onRetry],
+                ] as const
+              )
+                .filter(([, , run]) => run)
+                .map(([id, label, run], at, keys) => (
+                  <button
+                    key={id}
+                    type="button"
+                    className="pa-key"
+                    data-main={at === keys.length - 1 ? 'true' : undefined}
+                    aria-describedby={line ? `${nameId} ${lineId}` : nameId}
+                    onClick={(event) => press(event, () => run?.(worker.id))}
+                  >
+                    {label}
+                  </button>
+                ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </li>
+  );
+}
+
 /**
  * One job split across several agents that run at the same time, drawn as a fork and a join: the lead at the top,
  * one branch per agent, one merged result at the foot. An agent that gets stuck asks in its own row, one that fails
- * waits there for Skip or Retry, and the others keep going. Once all are back the branches fold away behind the result, and what an answer left out waits
- * in a strip under the card.
+ * waits there for Skip or Retry, and the others keep going. One question is open at a time: another one that comes
+ * meanwhile stays closed in its row until it is pressed or the first is answered. Once all are back the branches fold
+ * away behind the result, and what an answer left out waits in a strip under the card.
  */
 export function ParallelAgents({
   title,
@@ -189,6 +355,11 @@ export function ParallelAgents({
   const recover = state === 'running' && Boolean(onRetry || onSkip);
   // An agent that failed holds the job up as a question does, but only while Skip or Retry is there to press.
   const needs = asking.length + (recover ? failed.length : 0);
+  const keyOf = (worker: Worker) => `${worker.id}-${worker.state}`;
+  const needKeys = [...asking, ...(recover ? failed : [])].map(keyOf);
+  const [boxes, setBoxes] = useState(() => nextNeeds([], needKeys));
+  if (boxes.length !== needKeys.length || boxes.some((need) => !needKeys.includes(need.key)))
+    setBoxes(nextNeeds(boxes, needKeys));
   const showFailed = state === 'running' && needs === 0 && running === 0 && failed.length > 0;
   const pillWord =
     state === 'done'
@@ -247,7 +418,6 @@ export function ParallelAgents({
   // What holds the keyboard in the card. Once it folds away or goes, the keyboard goes to the pill, unless the person
   // has moved on: a late answer must not pull the keyboard out of where they are now.
   const held = useRef<HTMLElement | null>(null);
-  const lastPress = useRef(-Infinity);
   const sentAt = useRef(-Infinity);
 
   useLayoutEffect(() => {
@@ -275,14 +445,11 @@ export function ParallelAgents({
   }
   const rowsId = useId();
 
-  /** A press, unless it is the second click of a double-click or follows the last press too soon. */
-  const press = (event: MouseEvent<HTMLElement>) => {
-    if (event.detail > 1) return false;
-    const now = performance.now();
-    if (now - lastPress.current < REPEAT) return false;
-    lastPress.current = now;
-    return true;
-  };
+  // As a box opens or goes, every key under it has moved: the keys are new ones. The keys that open and shut have a
+  // guard of their own, so they still answer while the app is busy bringing something back.
+  const meaning = [state, ...boxes.filter((need) => need.open).map((need) => need.key)].join('\n');
+  const flip = usePress(meaning);
+  const bring = usePress(meaning);
 
   const join = (
     <>
@@ -311,6 +478,7 @@ export function ParallelAgents({
       data-state={state}
       data-still={still}
       data-under={hasLeft}
+      onKeyDown={holdOnce}
       onFocus={(event) => {
         held.current = event.target;
       }}
@@ -329,7 +497,7 @@ export function ParallelAgents({
             tabIndex={-1}
             onKeyDown={(event) => {
               // A second Space on the key that just went would scroll the page.
-              if (event.key === ' ' && performance.now() - sentAt.current < REPEAT) event.preventDefault();
+              if (event.key === ' ' && performance.now() - sentAt.current < PRESS_AGAIN) event.preventDefault();
             }}
           >
             <span key={pillWord} className="pa-swap">
@@ -348,96 +516,26 @@ export function ParallelAgents({
 
             <ul className="pa-branches">
               {workers.map((worker, index) => {
-                const isAsking = worker.state === 'asking';
-                const isStuck = worker.state === 'failed' && recover;
-                const choices = worker.choices ?? [];
-                // An open question says itself in the box under the row, so the row keeps no words of its own.
-                const line =
-                  worker.state === 'asking'
-                    ? ''
-                    : worker.state === 'queued'
-                      ? words.queued
-                      : worker.state === 'skipped'
-                        ? (worker.line ?? words.skipped)
-                        : worker.line;
+                const box = boxes.find((need) => need.key === keyOf(worker));
                 return (
-                  <li key={worker.id} className="pa-worker" style={{ '--pa-i': index } as CSSProperties}>
-                    <div className="pa-row">
-                      <Mark key={worker.state} state={worker.state} />
-                      <span id={`${rowsId}-${index}-name`} className="pa-name" title={worker.name}>
-                        {worker.name}
-                      </span>
-                      {line !== said[worker.state] && <span className="pa-sr">{said[worker.state]}</span>}
-                      {line && (
-                        <span id={`${rowsId}-${index}-line`} className="pa-line" title={line}>
-                          <span
-                            key={`${worker.state}-${line}`}
-                            className={worker.state === 'running' ? 'pa-swap pa-working' : 'pa-swap'}
-                          >
-                            {line}
-                          </span>
-                        </span>
-                      )}
-                    </div>
-                    {/* A stuck agent asks here, in its own branch. Nothing else stops for it. */}
-                    <div className="pa-fold" data-open={isAsking} inert={!isAsking}>
-                      <div className="pa-fold-in">
-                        <div className="pa-ask">
-                          <div className="pa-question">{worker.question}</div>
-                          {choices.length > 0 && (
-                            <div className="pa-actions">
-                              {choices.map((choice, at) => (
-                                <button
-                                  key={choice.id}
-                                  type="button"
-                                  className="pa-key"
-                                  data-main={at === choices.length - 1 ? 'true' : undefined}
-                                  onKeyDown={holdRepeat}
-                                  onClick={(event) => {
-                                    if (press(event)) onAnswer?.(worker.id, choice.id);
-                                  }}
-                                >
-                                  {choice.label}
-                                </button>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                    {/* An agent that failed waits here for the person: go on without it, or send it again. */}
-                    <div className="pa-fold" data-open={isStuck} inert={!isStuck}>
-                      <div className="pa-fold-in">
-                        <div className="pa-ask">
-                          <div className="pa-actions">
-                            {(
-                              [
-                                ['skip', words.skip, onSkip],
-                                ['retry', words.retry, onRetry],
-                              ] as const
-                            )
-                              .filter(([, , run]) => run)
-                              .map(([id, label, run], at, keys) => (
-                                <button
-                                  key={id}
-                                  type="button"
-                                  className="pa-key"
-                                  data-main={at === keys.length - 1 ? 'true' : undefined}
-                                  aria-describedby={`${rowsId}-${index}-name${line ? ` ${rowsId}-${index}-line` : ''}`}
-                                  onKeyDown={holdRepeat}
-                                  onClick={(event) => {
-                                    if (!press(event)) return;
-                                    run?.(worker.id);
-                                  }}
-                                >
-                                  {label}
-                                </button>
-                              ))}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </li>
+                  <Branch
+                    key={worker.id}
+                    worker={worker}
+                    index={index}
+                    box={box}
+                    meaning={meaning}
+                    rowsId={rowsId}
+                    words={words}
+                    said={said[worker.state]}
+                    onAnswer={onAnswer}
+                    onRetry={onRetry}
+                    onSkip={onSkip}
+                    onToggle={() =>
+                      setBoxes((now) =>
+                        now.map((need) => (need.key === box?.key ? { ...need, open: !need.open } : need)),
+                      )
+                    }
+                  />
                 );
               })}
             </ul>
@@ -452,12 +550,12 @@ export function ParallelAgents({
             data-tone={state === 'done' ? 'done' : undefined}
             aria-expanded={treeOpen}
             aria-controls={treeId}
-            onKeyDown={holdRepeat}
-            onClick={(event) => {
-              if (!press(event)) return;
-              setTouched(true);
-              setSummaryOpen((open) => !open);
-            }}
+            onClick={(event) =>
+              flip(event, () => {
+                setTouched(true);
+                setSummaryOpen((open) => !open);
+              })
+            }
           >
             {join}
             <span className="pa-more">
@@ -484,10 +582,7 @@ export function ParallelAgents({
                 className="pa-under-head"
                 aria-expanded={leftOpen}
                 aria-controls={leftId}
-                onKeyDown={holdRepeat}
-                onClick={(event) => {
-                  if (press(event)) setLeftOpen((open) => !open);
-                }}
+                onClick={(event) => flip(event, () => setLeftOpen((open) => !open))}
               >
                 <span>{words.leftOut(leftShown.current.length)}</span>
                 <Chevron />
@@ -504,10 +599,7 @@ export function ParallelAgents({
                         type="button"
                         className="pa-key"
                         data-size="small"
-                        onKeyDown={holdRepeat}
-                        onClick={(event) => {
-                          if (press(event)) onBringBack?.(one.id);
-                        }}
+                        onClick={(event) => bring(event, () => onBringBack?.(one.id))}
                       >
                         {words.bringBack}
                       </button>

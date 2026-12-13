@@ -69,10 +69,13 @@ const REQUEST = 'Hi Dana, could you connect our CRM for the research agent? Read
 const FAILS = 'tickets';
 const ERROR = 'The sign-in window was closed.';
 
-/** How long a connection takes, how long the reach is counted under the skeleton, and how long each look lasts. */
+/**
+ * How long a connection takes, how long the reach is counted under the skeleton, when the first look takes its line,
+ * late enough for the reach to be read, and how long each look lasts.
+ */
 const CONNECT_MS = 1600;
 const COUNT_MS = 750;
-const LOOK_AT = 1100;
+const LOOK_AT = 2200;
 const LOOK_MS = 2400;
 
 interface Row {
@@ -197,21 +200,6 @@ export function ConnectSourcesDemo({
     [row, stop],
   );
 
-  const disconnect = useCallback(
-    (id: string) => {
-      stop(id);
-      put({
-        ...now.current,
-        open: null,
-        rows: {
-          ...now.current.rows,
-          [id]: { ...now.current.rows[id], status: 'idle', counted: false, look: undefined },
-        },
-      });
-    },
-    [put, stop],
-  );
-
   useEffect(() => {
     stop();
     put(state ?? START);
@@ -266,7 +254,7 @@ export function ConnectSourcesDemo({
       onAsk={(id) => row(id, { status: 'asking' })}
       onSend={(id) => row(id, { status: 'asked' })}
       onRemind={(id) => row(id, { status: 'reminded' })}
-      onDisconnect={disconnect}
+      onDisconnect={cancel}
       onContinue={() => put({ ...now.current, continued: true })}
       continued={frame.continued}
       still={Boolean(state) && frozen}

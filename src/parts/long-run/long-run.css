@@ -140,9 +140,15 @@
   white-space: nowrap;
   transition: color var(--kit-change) ease;
 }
-/* Done, the line is a step brighter than while it ran, and still a step under the title. */
+/* Done, the line is a step brighter than while it ran, and still a step under the title. It says what there is now,
+   so on a narrow card it takes a second line instead of losing its end. */
 .lr[data-status='done'] .lr-now-text {
   color: rgba(226, 226, 226, 0.78);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.lr[data-status='done'] .lr-now-text .lr-swap {
+  white-space: normal;
 }
 /* The chevron says the line opens. It is always there, points down, and turns over while the phases are open. */
 .lr-chev {

@@ -19,7 +19,7 @@ const FIELDS: Field[] = [
     value: '14 Mar 2026',
     doubt: { why: 'The month is smudged in the scan.', other: '14 May 2026' },
   },
-  { id: 'account', label: 'Pay to', value: 'DE89 3704 0044 0532 0130 00' },
+  { id: 'account', label: 'Pay to', value: 'DE00 9900 0044 0532 0130 00' },
 ];
 
 interface Frame {

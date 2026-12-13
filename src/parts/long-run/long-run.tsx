@@ -4,6 +4,8 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties
 import { ChevronDown } from 'lucide-react';
 
 import { BellIcon, BellRingIcon } from '@/parts/kit/icons';
+import { holdOnce, usePress } from '@/parts/kit/ui';
+
 import './long-run.css';
 
 /** Reduced motion: whatever this part moves from code jumps to its end, as in a still picture. */
@@ -38,8 +40,8 @@ export interface LongRunProps {
   left?: number;
   /** What there is now, once it is done: "86 articles translated and saved as drafts". */
   result?: string;
-  /** Give it to offer a way to the result once it is done. */
-  onOpenResult?: () => void;
+  /** Give it to offer a way to the result once it is done. It may return a promise: the key waits until it settles. */
+  onOpenResult?: () => void | Promise<unknown>;
   /** Whether the person asked to be told at the end. Leave out to let the part keep it. */
   notify?: boolean;
   defaultNotify?: boolean;
@@ -261,6 +263,10 @@ export function LongRun({
     onNotify?.(next);
   };
 
+  // The same key asks to be told while the run goes and opens the result once it is done. A press that comes just as
+  // the run ends was meant for the bell, so it must not open the result.
+  const press = usePress(done);
+
   return (
     <div ref={root} className="lr" data-status={status} data-still={still}>
       <div className="lr-card">
@@ -276,7 +282,8 @@ export function LongRun({
         <div className="lr-now-row">
           <button type="button" className="lr-now" aria-expanded={isOpen} aria-controls={listId} onClick={toggle}>
             <span className="lr-now-text">
-              <Swap value={now} shine={!done} fit typed />
+              {/* Done, the line may take two lines on a narrow card, so its box no longer eases to the width of one. */}
+              <Swap value={now} shine={!done} fit={!done} typed />
             </span>
             <ChevronDown className="lr-chev" data-open={isOpen} />
           </button>
@@ -354,7 +361,8 @@ export function LongRun({
                 data-lit={done}
                 data-held={!done && told}
                 aria-pressed={done ? undefined : told}
-                onClick={done ? onOpenResult : tell}
+                onClick={(event) => press(event, done ? () => onOpenResult?.() : tell)}
+                onKeyDown={holdOnce}
               >
                 <span className="lr-key-icon" data-on={!done} aria-hidden>
                   {told ? <BellRingIcon /> : <BellIcon />}

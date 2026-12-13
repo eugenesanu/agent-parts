@@ -2,7 +2,7 @@
 
 import { useState, type CSSProperties, type ReactNode } from 'react';
 
-import { Button, Finished } from '@/parts/kit/ui';
+import { Button, Finished, holdOnce, usePress } from '@/parts/kit/ui';
 
 import './side-options.css';
 
@@ -97,6 +97,8 @@ export function SideOptions({
     onLitChange?.(id);
   };
   const chosen = options.find((option) => option.id === picked) ?? null;
+  // Pick and Change swap places: the second click of a double click, or a press just after the swap, takes it back.
+  const press = usePress(picked);
 
   // Said once on a change, never on the first draw.
   const [heard, setHeard] = useState({ picked, line: '' });
@@ -119,7 +121,7 @@ export function SideOptions({
 
   return (
     <div className="op" data-state={picked ? 'picked' : 'compare'} data-tags={tags} data-still={still}>
-      <div className="op-card">
+      <div className="op-card" onKeyDown={holdOnce}>
         {/* Picked, the card is one row with Change, which puts all the options back. A press opens the pick's own facts. */}
         <Finished
           done={Boolean(picked)}
@@ -129,7 +131,7 @@ export function SideOptions({
             <Button
               size="small"
               aria-label={last ? words.changeLabel(last.name) : undefined}
-              onClick={() => onPick?.(null)}
+              onClick={(event) => press(event, () => onPick?.(null))}
             >
               {words.change}
             </Button>
@@ -142,7 +144,12 @@ export function SideOptions({
             role="table"
             aria-label={title}
             className="op-grid"
-            style={{ gridTemplateColumns: `var(--op-label) ${columns}` }}
+            style={
+              {
+                gridTemplateColumns: `var(--op-label) ${columns}`,
+                '--op-n': picked ? 1 : options.length,
+              } as CSSProperties
+            }
             onPointerOver={(event) => {
               if (picked) return;
               const column = (event.target as HTMLElement).closest<HTMLElement>('[data-col]');
@@ -245,7 +252,7 @@ export function SideOptions({
                       className="op-key"
                       data-id={option.id}
                       aria-label={words.pickLabel(option.name)}
-                      onClick={() => onPick?.(option.id)}
+                      onClick={(event) => press(event, () => onPick?.(option.id))}
                       onFocus={() => setLit(option.id)}
                       onBlur={() => setLit(null)}
                     >

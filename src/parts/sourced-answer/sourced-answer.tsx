@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ArrowUpRight, CircleDashed } from 'lucide-react';
 
+import { holdOnce, usePress } from '@/parts/kit/ui';
+
 import './sourced-answer.css';
 
 /** Reduced motion: whatever this part moves from code jumps to its end, as in a still picture. */
@@ -183,6 +185,13 @@ export function SourcedAnswer({
     setOpenId(id);
   };
 
+  // A press on a claim pins its card and a second one unpins it, so the second click of a double click is dropped. This
+  // guard follows no state: the card a pointer opens on its way in must not swallow the click that pins it.
+  const press = usePress();
+  // The card's own key asks the agent to check, so it waits until the card has stood a moment: a card that drops in
+  // under a moving pointer takes no click meant for the line beneath.
+  const ask = usePress(openId);
+
   // The card hangs right under its chip and never leaves the answer's width.
   // Offsets, not screen boxes: a scaled or not yet shown frame (a card on the home page) reports shrunk boxes.
   useLayoutEffect(() => {
@@ -205,9 +214,12 @@ export function SourcedAnswer({
 
   useEffect(() => {
     if (!pinned) return;
+    // A press on a claim is left to the claim, which pins or unpins it. Shut here as well, a pinned card would close and
+    // open again under one press.
     const onDown = (event: MouseEvent) => {
       const target = event.target as Element;
-      if (!(root.current?.contains(target) && target.closest('.sa-card, .sa-chip, .sa-foot-guess'))) close();
+      const kept = target.closest('.sa-card, .sa-claim[data-ready="true"], .sa-foot-guess');
+      if (!(root.current?.contains(target) && kept)) close();
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') close();
@@ -225,7 +237,7 @@ export function SourcedAnswer({
   let start = 0;
 
   return (
-    <div ref={root} className="sa" data-still={still}>
+    <div ref={root} className="sa" data-still={still} onKeyDown={holdOnce}>
       <p className="sa-text">
         {parts.map((part, index) => {
           const from = start;
@@ -256,8 +268,8 @@ export function SourcedAnswer({
                 if (ready) peek(part.id);
               }}
               onMouseLeave={leave}
-              onClick={() => {
-                if (ready) pin(part.id);
+              onClick={(event) => {
+                if (ready) press(event, () => pin(part.id));
               }}
             >
               <span className="sa-words">{typed}</span>
@@ -281,16 +293,15 @@ export function SourcedAnswer({
         })}
       </p>
 
-      {done && (
-        <div className="sa-foot">
-          <span>{words.checked(order.length)}</span>
-          {guesses.length > 0 && (
-            <button type="button" className="sa-foot-guess" onClick={() => pin(guesses[0]!.id)}>
-              {words.unsourced(guesses.length)}
-            </button>
-          )}
-        </div>
-      )}
+      {/* There, unseen, from the first word, so nothing under the answer moves once it is written. */}
+      <div className="sa-foot" data-on={done}>
+        <span>{words.checked(order.length)}</span>
+        {guesses.length > 0 && (
+          <button type="button" className="sa-foot-guess" onClick={(event) => press(event, () => pin(guesses[0]!.id))}>
+            {words.unsourced(guesses.length)}
+          </button>
+        )}
+      </div>
 
       {openClaim && place && (
         <div
@@ -331,10 +342,12 @@ export function SourcedAnswer({
             <button
               type="button"
               className="sa-card-link"
-              onClick={() => {
-                onCheck(openClaim.id);
-                close();
-              }}
+              onClick={(event) =>
+                ask(event, () => {
+                  onCheck(openClaim.id);
+                  close();
+                })
+              }
             >
               {words.check}
               <ArrowUpRight />

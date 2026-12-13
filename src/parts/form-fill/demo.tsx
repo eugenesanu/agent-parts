@@ -24,21 +24,25 @@ const FOUND: Record<string, Partial<FormField>> = {
     value: 'Unit 3, 14 Calder Street, Dublin 8',
     from: { page: 1, quote: 'Unit 3, 14 Calder Street, Dublin 8' },
   },
-  email: { value: 'accounts@okapiprint.ie', from: { page: 1, quote: 'accounts@okapiprint.ie' } },
-  vat: { value: 'IE3341872LH', from: { page: 1, quote: 'IE3341872LH' } },
+  email: { value: 'billing@okapi.example', from: { page: 1, quote: 'billing@okapi.example' } },
+  vat: { value: 'IE 0000000X', from: { page: 1, quote: 'IE 0000000X' } },
   terms: { value: '30 days', from: { page: 1, quote: 'within 30 days' } },
   account: {
     value: 'Okapi Print Ltd',
     from: { page: 1, quote: 'Okapi Print Ltd' },
     check: 'Not the company’s full name. Confirm it with them before the first payment.',
   },
-  iban: { value: 'IE29 AIBK 9311 5212 3456 78', from: { page: 1, quote: 'IE29 AIBK 9311 5212 3456 78' } },
+  iban: { value: 'IE00 OKPB 9900 0112 3456 78', from: { page: 1, quote: 'IE00 OKPB 9900 0112 3456 78' } },
 };
 /** The order the values stand in on the page, so they come in as the agent reads down it. */
 const ORDER = ['company', 'address', 'email', 'vat', 'terms', 'account', 'iban'];
 
 const filled = (ids: string[]) =>
   BLANK.map((field) => (ids.includes(field.id) ? { ...field, ...FOUND[field.id], by: 'agent' as const } : field));
+
+/** The agent's values so far, over what a person has typed while it reads: what they typed stays theirs. */
+const fillOver = (ids: string[], typed: FormField[]) =>
+  filled(ids).map((field) => typed.find((mine) => mine.id === field.id && mine.by === 'you') ?? field);
 
 const FULL = filled(ORDER);
 const PHONE = '+353 1 555 0142';
@@ -84,9 +88,9 @@ function Invoice() {
         <div>
           <p className="fm-inv-from">Okapi Print Studio Ltd</p>
           <p>Unit 3, 14 Calder Street, Dublin 8</p>
-          <p>accounts@okapiprint.ie</p>
+          <p>billing@okapi.example</p>
           <p>
-            <span className="fm-inv-key">VAT</span>IE3341872LH
+            <span className="fm-inv-key">VAT</span>IE 0000000X
           </p>
         </div>
         <div className="fm-inv-meta">
@@ -140,10 +144,10 @@ function Invoice() {
           <span className="fm-inv-key">Account name</span>Okapi Print Ltd
         </p>
         <p>
-          <span className="fm-inv-key">IBAN</span>IE29 AIBK 9311 5212 3456 78
+          <span className="fm-inv-key">IBAN</span>IE00 OKPB 9900 0112 3456 78
         </p>
         <p>
-          <span className="fm-inv-key">BIC</span>AIBKIE2D
+          <span className="fm-inv-key">BIC</span>OKPBIE00
         </p>
       </div>
     </FilePage>
@@ -207,9 +211,20 @@ export function FormFillDemo({
    *  so any file a person drops is read as this one. */
   const readFrom = useCallback(
     (at: number) => {
-      later(at, () => put({ ...now.current, file: FILE, dragging: false, reading: true, fields: BLANK }));
+      // A first file keeps what a person typed before it came. Another file is another supplier: the form starts over.
+      later(at, () =>
+        put({
+          ...now.current,
+          file: FILE,
+          dragging: false,
+          reading: true,
+          fields: now.current.file ? BLANK : fillOver([], now.current.fields),
+        }),
+      );
       ORDER.forEach((_, index) => {
-        later(at + 700 + index * 620, () => put({ ...now.current, fields: filled(ORDER.slice(0, index + 1)) }));
+        later(at + 700 + index * 620, () =>
+          put({ ...now.current, fields: fillOver(ORDER.slice(0, index + 1), now.current.fields) }),
+        );
       });
       later(at + 700 + ORDER.length * 620 + 300, () => put({ ...now.current, reading: false }));
     },

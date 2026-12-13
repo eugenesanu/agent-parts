@@ -3,6 +3,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ArrowUp, ChevronDown } from 'lucide-react';
 
+import { composing, holdOnce, usePress } from '@/parts/kit/ui';
 import './connect-sources.css';
 
 /** Asking: the request to an admin is open in the row. Asked and reminded: it went, and the row waits for them. */
@@ -16,20 +17,20 @@ export interface Source {
   /** What the agent will look for there, in a few words: "Personas, roadmaps, strategy". */
   lookFor: string;
   /** What it can read once connected: "Read only, 214 pages". Leave it out while it is being counted: a skeleton holds its place. */
-  reach?: string;
+  reach?: string | undefined;
   /** What it reads there, one short line each. */
   reads: string[];
   /** What it never does there: "Edits or posts". */
   never: string[];
   /** Only an admin can connect it: its key asks one instead. */
-  admin?: boolean;
+  admin?: boolean | undefined;
   /** What the person misses while it is not connected, shown once an admin was asked. */
-  missing?: string;
+  missing?: string | undefined;
   status: SourceStatus;
-  /** While connected: what the agent is looking for there right now ("personas"). */
-  looking?: string;
+  /** While connected: what the agent is looking for there right now ("personas"). Said in place of `reach`. */
+  looking?: string | undefined;
   /** Why the last try failed, in one line. */
-  error?: string;
+  error?: string | undefined;
 }
 
 export interface Admin {
@@ -46,18 +47,22 @@ export interface ConnectSourcesProps {
   admin: Admin;
   /** The agent's ready request to the admin. It types itself into the box, and the person can change it before it goes. */
   request: string;
-  /** The source whose details are open, if any. */
+  /**
+   * The source whose details were opened last, if any. Several can be open: a row's details stay open until its name is
+   * pressed again, and null closes them all.
+   */
   open: string | null;
   onOpen: (id: string | null) => void;
-  onConnect: (id: string) => void;
+  /** May return a promise, as may the five under it: the row's keys wait until it settles or its status changes. */
+  onConnect: (id: string) => void | Promise<unknown>;
   /** Stops a connection on its way, or closes the request to the admin. */
-  onCancel: (id: string) => void;
-  onAsk: (id: string) => void;
-  onSend: (id: string, message: string) => void;
-  onRemind: (id: string) => void;
-  onDisconnect: (id: string) => void;
+  onCancel: (id: string) => void | Promise<unknown>;
+  onAsk: (id: string) => void | Promise<unknown>;
+  onSend: (id: string, message: string) => void | Promise<unknown>;
+  onRemind: (id: string) => void | Promise<unknown>;
+  onDisconnect: (id: string) => void | Promise<unknown>;
   /** Called by Continue once a source is connected. With none, Continue lights the rows instead. */
-  onContinue: () => void;
+  onContinue: () => void | Promise<unknown>;
   /** Continue was pressed: its key gives way to a line that names what the agent starts with. */
   continued?: boolean;
   words?: Partial<typeof WORDS>;
@@ -134,7 +139,13 @@ function Line({ id, children }: { id: string; children: ReactNode }) {
   return (
     <span className="cs-line">
       {gone !== null && (
-        <span key={`gone-${now.turn}`} className="cs-line-gone" aria-hidden>
+        <span
+          key={`gone-${now.turn}`}
+          className="cs-line-gone"
+          aria-hidden
+          // Let go once it has faded, so a hidden shimmer does not run on.
+          onAnimationEnd={(event) => event.target === event.currentTarget && setGone(null)}
+        >
           {gone}
         </span>
       )}
@@ -184,6 +195,8 @@ interface RowProps {
   admin: Admin;
   request: string;
   open: boolean;
+  /** Opens or closes this row's details, and only this row's. */
+  onDetails: (open: boolean) => void;
   nudge: number;
   index: number;
   props: ConnectSourcesProps;
@@ -191,7 +204,7 @@ interface RowProps {
   still: boolean;
 }
 
-function Row({ source, admin, request, open, nudge, index, props, words, still }: RowProps) {
+function Row({ source, admin, request, open, onDetails, nudge, index, props, words, still }: RowProps) {
   const { id, status } = source;
   const first = admin.name.split(' ')[0]!;
   const about = useId();
@@ -202,30 +215,24 @@ function Row({ source, admin, request, open, nudge, index, props, words, still }
   const typer = useRef<number | undefined>(undefined);
   const [draft, setDraft] = useState(request);
   const [typing, setTyping] = useState(false);
+  // Once the person has changed the request it is theirs: closed and opened again, it is as they left it.
+  const edited = useRef(false);
   const was = useRef(status);
   // Disconnect leaves with its row's details, so it says it held the keyboard before it goes.
   const held = useRef(false);
 
-  // What the third line said, kept while it folds away.
-  const third =
-    status === 'connected' && source.looking
-      ? { id: `look-${source.looking}`, node: <Typed text={words.looking(source.looking)} shine /> }
-      : (status === 'asked' || status === 'reminded') && source.missing
-        ? { id: 'missing', node: source.missing }
-        : null;
-  const [shownThird, setShownThird] = useState(third);
-  if (third && third.id !== shownThird?.id) setShownThird(third);
-  const hasThird = third !== null;
-  // Let go of it once the fold has closed (320ms), so a hidden shimmer does not run on.
-  useEffect(() => {
-    if (hasThird) return;
-    const timer = window.setTimeout(() => setShownThird(null), 320);
-    return () => window.clearTimeout(timer);
-  }, [hasThird]);
+  // The row's keys change with its status, and one press gives one answer.
+  const press = usePress(status);
 
-  // The request types itself in whenever the box opens. A press in the field before it is done shows it whole.
+  // What is missed until the admin answers, kept while it folds away.
+  const missing = (status === 'asked' || status === 'reminded') && source.missing;
+  const [shownMissing, setShownMissing] = useState(missing);
+  if (missing && missing !== shownMissing) setShownMissing(missing);
+
+  // The request types itself in whenever the box opens, until the person changes it. A press in the field before it is
+  // done shows it whole.
   useEffect(() => {
-    if (status !== 'asking') return;
+    if (status !== 'asking' || edited.current) return;
     if (still || reducedMotion()) {
       setDraft(request);
       return;
@@ -273,21 +280,28 @@ function Row({ source, admin, request, open, nudge, index, props, words, still }
     reminded: words.remind,
     connected: words.connect,
   }[status];
-  const press = () => {
-    // Acting on a row closes the details, so the card never holds a box of facts and a box of work at once.
-    if (props.open !== null) props.onOpen(null);
-    if (status === 'idle') (source.admin ? props.onAsk : props.onConnect)(id);
-    else if (status === 'connecting' || status === 'asking') props.onCancel(id);
-    else if (status === 'failed') props.onConnect(id);
-    else if (status === 'asked') props.onRemind(id);
+  const act = () => {
+    // Acting on a row closes its own details, so it never holds a box of facts and a box of work at once. The details of
+    // other rows stay open: were a box above to shut, the key just pressed would jump up.
+    if (open) onDetails(false);
+    if (status === 'idle') return (source.admin ? props.onAsk : props.onConnect)(id);
+    if (status === 'connecting' || status === 'asking') return props.onCancel(id);
+    if (status === 'failed') return props.onConnect(id);
+    if (status === 'asked') return props.onRemind(id);
   };
   const keyGone = status === 'connected' || status === 'reminded';
 
+  // One line under the name says where the row stands. What the agent looks for now takes that line too, so nothing
+  // under the row moves when it starts and when it is done.
   const line = {
     idle: { id: 'look', node: source.lookFor },
     connecting: { id: 'look', node: source.lookFor },
     asking: { id: 'look', node: source.lookFor },
-    connected: source.reach ? { id: 'reach', node: source.reach } : { id: 'bone', node: <Bone width={128} /> },
+    connected: source.looking
+      ? { id: `looking ${source.looking}`, node: <Typed text={words.looking(source.looking)} shine /> }
+      : source.reach
+        ? { id: 'reach', node: source.reach }
+        : { id: 'bone', node: <Bone width={128} /> },
     failed: { id: 'error', node: source.error },
     asked: { id: 'asked', node: <span className="cs-waits">{words.asked(first)}</span> },
     reminded: { id: 'reminded', node: <span className="cs-waits">{words.reminded(first)}</span> },
@@ -297,8 +311,8 @@ function Row({ source, admin, request, open, nudge, index, props, words, still }
     // A send while it still types itself in sends the whole request, never the letters typed so far.
     const message = (typing ? request : draft).trim();
     finishTyping();
-    if (message) props.onSend(id, message);
-    else field.current?.focus();
+    if (message) return props.onSend(id, message);
+    field.current?.focus();
   };
 
   return (
@@ -317,14 +331,14 @@ function Row({ source, admin, request, open, nudge, index, props, words, still }
             className="cs-open"
             aria-expanded={open}
             aria-controls={about}
-            onClick={() => props.onOpen(open ? null : id)}
+            onClick={() => onDetails(!open)}
           >
             <span className="cs-name">{source.name}</span>
             <ChevronDown className="cs-chev" aria-hidden />
           </button>
           <Line id={line.id}>{line.node}</Line>
-          <Fold open={Boolean(third)}>
-            <div className="cs-third">{shownThird?.node}</div>
+          <Fold open={Boolean(missing)}>
+            <div className="cs-third">{shownMissing}</div>
           </Fold>
         </div>
         <div className="cs-end">
@@ -337,7 +351,7 @@ function Row({ source, admin, request, open, nudge, index, props, words, still }
             tabIndex={keyGone ? -1 : undefined}
             aria-hidden={keyGone || undefined}
             aria-label={label === words.ask ? undefined : `${label}: ${source.name}`}
-            onClick={press}
+            onClick={(event) => press(event, act)}
           >
             <KeyWords text={label} gone={keyGone} />
           </button>
@@ -362,7 +376,7 @@ function Row({ source, admin, request, open, nudge, index, props, words, still }
             role="group"
             aria-label={words.request(admin.name)}
             onKeyDown={(event) => {
-              if (event.key === 'Escape') props.onCancel(id);
+              if (event.key === 'Escape' && !composing(event)) props.onCancel(id);
             }}
           >
             <div className="cs-to">
@@ -381,12 +395,15 @@ function Row({ source, admin, request, open, nudge, index, props, words, still }
                 aria-label={words.request(admin.name)}
                 onPointerDown={finishTyping}
                 onFocus={finishTyping}
-                onChange={(event) => setDraft(event.target.value)}
+                onChange={(event) => {
+                  edited.current = true;
+                  setDraft(event.target.value);
+                }}
                 onKeyDown={(event) => {
-                  if (event.key === 'Enter' && !event.shiftKey) {
-                    event.preventDefault();
-                    send();
-                  }
+                  if (event.key !== 'Enter' || event.shiftKey || composing(event)) return;
+                  event.preventDefault();
+                  // A held Enter is the one that opened the request, not the one that sends it.
+                  if (!event.repeat) press(null, send);
                 }}
               />
               <button
@@ -395,7 +412,7 @@ function Row({ source, admin, request, open, nudge, index, props, words, still }
                 data-lit={draft.trim() !== ''}
                 aria-label={words.send}
                 data-tip={words.send}
-                onClick={send}
+                onClick={(event) => press(event, send)}
               >
                 <ArrowUp aria-hidden />
               </button>
@@ -424,10 +441,13 @@ function Row({ source, admin, request, open, nudge, index, props, words, still }
             <button
               type="button"
               className="cs-quiet"
-              onClick={() => {
-                held.current = row.current?.parentElement?.contains(document.activeElement) ?? false;
-                props.onDisconnect(id);
-              }}
+              onClick={(event) =>
+                press(event, () => {
+                  held.current = row.current?.parentElement?.contains(document.activeElement) ?? false;
+                  onDetails(false);
+                  return props.onDisconnect(id);
+                })
+              }
             >
               {words.disconnect}
             </button>
@@ -440,8 +460,8 @@ function Row({ source, admin, request, open, nudge, index, props, words, still }
 
 /**
  * The first step of an agent that reads a team's tools: connect the places it should look in. One row per tool says
- * what the agent will look for there; connecting turns the key into Cancel, then a drawn check, and the row says what
- * it can read and starts looking. A tool only an admin may connect asks one, with a ready request to edit and send.
+ * what the agent will look for there; connecting turns the key into Cancel, then a drawn check, and the same line says
+ * what it can read and what it looks for. A tool only an admin may connect asks one, with a ready request to edit and send.
  * Continue works from one source on; pressed with none, it lights the rows.
  */
 export function ConnectSources(props: ConnectSourcesProps) {
@@ -454,14 +474,35 @@ export function ConnectSources(props: ConnectSourcesProps) {
   const started = useRef<HTMLDivElement>(null);
   const startFocus = useRef(false);
 
+  // A row's details stay open until its name is pressed again: were they to shut as another opens, the name just pressed
+  // would jump up by the height of the box above it.
+  const [opened, setOpened] = useState({ last: open, ids: open === null ? [] : [open] });
+  const others = (id: string) =>
+    opened.ids.filter((item) => item !== id && sources.some((source) => source.id === item));
+  if (opened.last !== open) setOpened({ last: open, ids: open === null ? [] : [...others(open), open] });
+  const details = (id: string, show: boolean) => {
+    if (show) {
+      setOpened({ last: open, ids: [...others(id), id] });
+      props.onOpen(id);
+      return;
+    }
+    const rest = others(id);
+    // The box opened last gives way to the one opened before it that is still open.
+    const next = id === open ? (rest[rest.length - 1] ?? null) : open;
+    setOpened({ last: open, ids: rest });
+    if (next !== open) props.onOpen(next);
+  };
+
   const connected = sources.filter((source) => source.status === 'connected');
+  // Continue lights the rows while nothing is connected and goes on once something is, so it is a new key when the
+  // first source comes in.
+  const press = usePress(continued ? 'started' : connected.length ? 'ready' : 'none');
   const pill = words.connected(connected.length, sources.length);
 
   const go = () => {
     if (connected.length) {
       startFocus.current = started.current?.parentElement?.contains(document.activeElement) ?? false;
-      props.onContinue();
-      return;
+      return props.onContinue();
     }
     setNudge((value) => value + 1);
     setTold(words.first);
@@ -482,7 +523,7 @@ export function ConnectSources(props: ConnectSourcesProps) {
   }, [continued]);
 
   return (
-    <div className="cs" data-still={still}>
+    <div className="cs" data-still={still} onKeyDown={holdOnce}>
       <div className="cs-head">
         <div className="cs-title">{title}</div>
         <span className="cs-pill" role="status">
@@ -498,7 +539,8 @@ export function ConnectSources(props: ConnectSourcesProps) {
             source={source}
             admin={admin}
             request={request}
-            open={open === source.id}
+            open={opened.ids.includes(source.id)}
+            onDetails={(show) => details(source.id, show)}
             nudge={nudge}
             index={index}
             props={props}
@@ -514,7 +556,7 @@ export function ConnectSources(props: ConnectSourcesProps) {
           className="cs-go"
           tabIndex={continued ? -1 : undefined}
           aria-hidden={continued || undefined}
-          onClick={go}
+          onClick={(event) => press(event, go)}
         >
           {words.go}
         </button>

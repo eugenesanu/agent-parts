@@ -99,7 +99,8 @@
   /*
     Type: a size for what the words are, and the line they sit on. Lines climb in 2px steps, so a row keeps its height
     whichever size sits in it. A line that centres words in a box of its own height (a pill, a field, a tab) keeps that
-    box's number.
+    box's number. touch is for text fields alone, under (pointer: coarse): an iPhone zooms the whole page when a field
+    smaller than 16px is tapped.
   */
   --kit-type-tiny: 11px;
   --kit-type-small: 12px;
@@ -108,6 +109,7 @@
   --kit-type-control: 13.5px;
   --kit-type-row: 14px;
   --kit-type-title: 15px;
+  --kit-type-touch: 16px;
   --kit-line-tiny: 16px;
   --kit-line-detail: 18px;
   --kit-line-row: 20px;
@@ -1146,6 +1148,11 @@
   font-size: var(--kit-type-control);
   line-height: 34px;
   text-overflow: ellipsis;
+}
+@media (pointer: coarse) {
+  .kit-field > input {
+    font-size: var(--kit-type-touch);
+  }
 }
 .kit-field > input::placeholder {
   color: var(--kit-faint);

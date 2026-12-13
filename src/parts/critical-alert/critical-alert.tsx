@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 
 import { BellRingIcon } from '@/parts/kit/icons';
+import { holdOnce, usePress } from '@/parts/kit/ui';
 
 import './critical-alert.css';
 
@@ -74,8 +75,8 @@ const WORDS = {
 };
 
 const TICK_MS = 100;
-/** A press this soon after the last one, in ms, is ignored. */
-const REPEAT = 400;
+/** Until the next person is paged the time of it is not known: a time of five characters holds its room. */
+const SOME_TIME = '00:00';
 
 const clockOf = (ms: number) => {
   const seconds = Math.max(0, Math.ceil(ms / 1000));
@@ -284,13 +285,12 @@ export function CriticalAlert({
   if (open) keys.current = 'ask';
   if (mine) keys.current = 'decide';
   // "I'm on it" and the safe key share one spot: the end of a double click would press a key not yet shown.
-  const pressedAt = useRef(-Infinity);
-  const press = (run?: () => void) => {
-    const at = performance.now();
-    if (at - pressedAt.current < REPEAT) return;
-    pressedAt.current = at;
-    run?.();
-  };
+  const press = usePress(open ? 'ask' : state);
+  // The line under the reasons that was last shown stays drawn while its room closes.
+  const line = useRef<'in' | 'paged' | 'mine'>('in');
+  if (state === 'raised') line.current = 'in';
+  if (state === 'paged') line.current = 'paged';
+  if (mine) line.current = 'mine';
   // What the outcome said stays drawn the same way.
   const ended = useRef(outcome);
   if (outcome) ended.current = outcome;
@@ -323,7 +323,15 @@ export function CriticalAlert({
           : '';
 
   return (
-    <section ref={root} className="al" aria-label={title} data-state={state} data-open={open} data-still={still}>
+    <section
+      ref={root}
+      className="al"
+      aria-label={title}
+      data-state={state}
+      data-open={open}
+      data-still={still}
+      onKeyDown={holdOnce}
+    >
       <div className="al-head">
         <div className="al-heading">
           <div className="al-title">
@@ -362,22 +370,40 @@ export function CriticalAlert({
         </div>
       </Fold>
 
-      {/* Who is next if nobody answers. The clock is not read out as it ticks. */}
+      {/* Who is next if nobody answers. The clock is not read out as it ticks. Once you have it the row stays, with one
+          quiet line, so the two ways out stand where "I'm on it" was until it is decided. */}
       {next && (
-        <Fold open={open}>
-          <div className="al-next" data-paged={state !== 'raised'}>
+        <Fold open={open || mine}>
+          <div className="al-next" data-paged={line.current !== 'in'}>
             <span className="al-next-words">
-              {state === 'raised' ? (
+              {/* Each of the row's lines stands unseen in one place, so the row is as tall as the longest from the
+                  start. */}
+              <span className="al-next-room" aria-hidden>
+                <span>
+                  {words.pageIn(next)} <span className="al-clock">{clockOf(full)}</span>
+                </span>
+                <span>
+                  <BellRingIcon className="al-bell" />
+                  {words.paged(next, pagedAt ?? SOME_TIME)}
+                </span>
+                <span>{words.stopped}</span>
+              </span>
+              {line.current === 'in' ? (
                 <span key="in" className="al-rise">
                   <span aria-hidden>
                     {words.pageIn(next)} <span className="al-clock">{clockOf(left)}</span>
                   </span>
                   <span className="al-sr">{words.clock(next, seconds)}</span>
                 </span>
-              ) : (
+              ) : line.current === 'paged' ? (
                 <span key="paged" className="al-rise">
                   <BellRingIcon className="al-bell" aria-hidden />
                   {words.paged(next, pagedAt)}
+                </span>
+              ) : (
+                // The status line says it to a screen reader.
+                <span key="mine" className="al-rise" aria-hidden>
+                  {words.stopped}
                 </span>
               )}
             </span>
@@ -404,12 +430,12 @@ export function CriticalAlert({
       <Fold open={open || mine} wide>
         <div className="al-keys">
           <div className="al-set" data-on={keys.current === 'ask'} inert={!open}>
-            <button type="button" className="al-key al-key-lit" onClick={() => press(onTake)}>
+            <button type="button" className="al-key al-key-lit" onClick={(event) => press(event, () => onTake?.())}>
               {words.take}
             </button>
           </div>
           <div className="al-set" data-on={keys.current === 'decide'} inert={!mine}>
-            <button type="button" className="al-key al-key-lit" onClick={() => press(onSafe)}>
+            <button type="button" className="al-key al-key-lit" onClick={(event) => press(event, () => onSafe?.())}>
               {safe}
             </button>
             <HoldKey

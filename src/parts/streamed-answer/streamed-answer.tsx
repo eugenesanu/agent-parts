@@ -13,6 +13,8 @@ import {
 } from 'react';
 import { ArrowDown } from 'lucide-react';
 
+import { holdOnce, usePress } from '@/parts/kit/ui';
+
 import './streamed-answer.css';
 
 /** Reduced motion: whatever this part moves from code jumps to its end, as in a still picture. */
@@ -24,10 +26,13 @@ export interface StreamedAnswerProps {
   /** Everything that has arrived so far, as markdown. Give it again each time more arrives. */
   text: string;
   status: Status;
-  /** Give it to offer "Continue" under an answer that was stopped. */
-  onContinue?: () => void;
+  /**
+   * Give it to offer "Continue" under an answer that was stopped. Return the request and the key takes no other press
+   * until it has settled. So does onRetry.
+   */
+  onContinue?: () => void | Promise<unknown>;
   /** Give it to offer "Try again" under an answer whose connection dropped. */
-  onRetry?: () => void;
+  onRetry?: () => void | Promise<unknown>;
   /** Called once the last word that arrived is on screen. Keep your Stop button up until then. */
   onSettled?: () => void;
   /** The words under an answer that did not finish, and on the buttons. */
@@ -279,16 +284,19 @@ export function StreamedAnswer({
   const [lastEnd, setLastEnd] = useState(end);
   if (end && end !== lastEnd) setLastEnd(end);
   const foot = end ?? lastEnd;
-  const press = foot === 'stopped' ? onContinue : onRetry;
+  const act = foot === 'stopped' ? onContinue : onRetry;
 
   const root = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
   // The key folds away once the answer runs again, so a keyboard press hands focus to the answer.
   const refocus = useRef(false);
-  const onPress = (event: MouseEvent<HTMLButtonElement>) => {
-    if (document.activeElement === event.currentTarget) refocus.current = true;
-    press?.();
-  };
+  // A second press, or the tail of a double click, would ask for the rest of the answer twice.
+  const press = usePress(end);
+  const onPress = (event: MouseEvent<HTMLButtonElement>) =>
+    press(event, () => {
+      if (document.activeElement === event.currentTarget) refocus.current = true;
+      return act?.();
+    });
 
   useEffect(() => {
     if (end || !refocus.current) return;
@@ -310,8 +318,8 @@ export function StreamedAnswer({
         <div className="st-fold-in" inert={!end}>
           <div className="st-foot">
             <span>{foot === 'stopped' ? words.stopped : words.failed}</span>
-            {press && (
-              <button type="button" className="st-key" onClick={onPress}>
+            {act && (
+              <button type="button" className="st-key" onClick={onPress} onKeyDown={holdOnce}>
                 {foot === 'stopped' ? words.continue : words.retry}
               </button>
             )}

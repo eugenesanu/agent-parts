@@ -131,6 +131,14 @@
   flex: 1;
   min-width: 0;
 }
+/* What a person reads to decide wraps, however long a name or a number in it. */
+.al-heading,
+.al-why,
+.al-outcome,
+.al-owner,
+.al-next-words {
+  overflow-wrap: anywhere;
+}
 .al-title {
   font-size: var(--kit-type-title);
   font-weight: 600;
@@ -153,6 +161,11 @@
 }
 .al-swap-now {
   display: inline-block;
+}
+/* The title has a line of its own, so a long one goes on to a second line instead of running under the mark. */
+.al-title .al-swap {
+  display: block;
+  white-space: normal;
 }
 .al-swap-now[data-fresh='true'],
 .al-rise {
@@ -281,11 +294,22 @@
   color: var(--al-amber);
   vertical-align: -3px;
 }
+/* The row's lines share one place, and the longest holds its room from the start, unseen: the key under them stays put
+   as the clock gives way to the page, or to the line that says you have it. */
 .al-next-words {
-  flex: 1;
+  display: grid;
   min-width: 0;
   color: var(--al-soft);
   line-height: var(--kit-line-row);
+}
+.al-next-words > *,
+.al-next-room > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.al-next-room {
+  display: grid;
+  visibility: hidden;
 }
 .al-clock {
   color: var(--al-text);
@@ -337,14 +361,18 @@
   align-items: center;
   justify-content: center;
   min-width: 0;
-  height: 40px;
-  padding: 0 12px;
+  min-height: 40px;
+  padding: 9px 12px;
   overflow: hidden;
   border: 0;
   border-radius: var(--kit-radius-key);
   font: inherit;
   font-weight: 500;
-  white-space: nowrap;
+  line-height: var(--kit-line-row);
+  text-align: center;
+  /* A long label takes a second line, so a person reads the whole of what they press. */
+  text-wrap: balance;
+  overflow-wrap: anywhere;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
@@ -398,6 +426,9 @@
 .al-hold-words {
   position: relative;
 }
+.al-hold .al-swap {
+  white-space: normal;
+}
 .al-key:focus-visible {
   outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
@@ -415,7 +446,7 @@
 @container (max-width: 319px) {
   .al-key {
     flex: 1 1 auto;
-    padding: 0 10px;
+    padding-inline: 10px;
   }
 }
 /* Narrower still: the two ways out stand one over the other, the one that can be taken back first. */

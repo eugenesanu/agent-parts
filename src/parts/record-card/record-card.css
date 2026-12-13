@@ -58,14 +58,13 @@
   flex: 1;
   min-width: 0;
 }
+/* A long name takes a second line: it says whose record this is, so it is never cut. */
 .rd-title {
-  overflow: hidden;
   font-size: var(--kit-type-title);
   font-weight: 600;
   letter-spacing: var(--kit-track-title);
   line-height: var(--kit-line-title);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .rd-detail {
   color: var(--rd-soft);
@@ -95,7 +94,8 @@
   width: 88px;
   color: var(--rd-soft);
 }
-/* When the value and its mark do not fit one line, the mark goes under the value: money is never cut. */
+/* When the value and its mark do not fit one line, the mark goes under the value. A value too long for the line wraps:
+   money, a date or an address is never cut. */
 .rd-value {
   display: flex;
   flex-wrap: wrap;
@@ -108,9 +108,7 @@
 }
 .rd-words {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .rd-words > span {
   display: inline-block;
@@ -383,6 +381,7 @@
   flex-shrink: 0;
   align-items: center;
   gap: 4px;
+  max-width: 55%;
   height: 32px;
   margin: 0 -8px 0 0;
   padding: 0 8px 0 10px;
@@ -409,6 +408,12 @@
 .rd-open:focus-visible {
   outline: 2px solid var(--kit-focus);
   outline-offset: 2px;
+}
+/* The key stops a little past half the row, or a long system name would leave no room for the record's own. That name is
+   whole in the line under the facts. */
+.rd-open-words {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .rd-out {
   flex-shrink: 0;
@@ -527,6 +532,11 @@
   font-size: var(--kit-type-control);
   line-height: 38px;
   text-overflow: ellipsis;
+}
+@media (pointer: coarse) {
+  .rd-field input {
+    font-size: var(--kit-type-touch);
+  }
 }
 .rd-field input::placeholder {
   color: var(--rd-faint);

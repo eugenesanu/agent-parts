@@ -43,6 +43,10 @@
 
 /* Head: what the change does, and where it would be written ---------------------------------------------------- */
 
+/* What the change does and where it would be written are read before Apply: a long name wraps, and is never cut. */
+.cd-head {
+  overflow-wrap: anywhere;
+}
 .cd-title {
   font-size: var(--kit-type-title);
   font-weight: 600;
@@ -51,12 +55,9 @@
 }
 .cd-detail {
   margin-top: 2px;
-  overflow: hidden;
   color: var(--cd-soft);
   font-size: var(--kit-type-detail);
   line-height: var(--kit-line-detail);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /* The diff's box ------------------------------------------------------------------------------------------------ */
@@ -359,10 +360,10 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 40px;
   min-width: 0;
+  min-height: 40px;
   margin: 0;
-  padding: 0 12px;
+  padding: 9px 12px;
   border: 0;
   border-radius: var(--kit-radius-key);
   background-color: var(--kit-key);
@@ -371,7 +372,11 @@
   color: var(--cd-text);
   font: inherit;
   font-weight: 500;
-  white-space: nowrap;
+  line-height: var(--kit-line-row);
+  text-align: center;
+  /* A long label takes a second line, so a person reads the whole of what they press. */
+  text-wrap: balance;
+  overflow-wrap: anywhere;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
@@ -386,11 +391,13 @@
 }
 .cd-key[data-size='small'] {
   flex-shrink: 0;
+  min-height: 0;
   height: 28px;
   padding: 0 11px 0 9px;
   border-radius: var(--kit-radius-pill);
   font-size: var(--kit-type-detail);
   line-height: var(--kit-line-detail);
+  white-space: nowrap;
 }
 .cd-key[data-size='small'] svg {
   width: 14px;
@@ -459,6 +466,11 @@
   color: var(--cd-soft);
   font-size: var(--kit-type-detail);
   line-height: var(--kit-line-detail);
+}
+/* The file that changed is named whole, however long its path. */
+.cd-note > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .cd-note-strong {
   color: var(--cd-text);

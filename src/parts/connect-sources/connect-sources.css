@@ -261,6 +261,10 @@
   user-select: none;
   animation: cs-conceal var(--kit-quick) ease-in-out forwards;
 }
+/* Words on their way out stand whole: only words that arrive are typed. */
+.cs-line-gone .cs-letter {
+  animation: none;
+}
 .cs-row[data-status='connected'] .cs-line,
 .cs-row[data-status='failed'] .cs-line {
   color: var(--cs-soft);
@@ -285,7 +289,7 @@
   animation: cs-bone 2.4s ease-in-out infinite;
 }
 
-/* The third line: what the agent looks for right now, or what is missed while the admin has not answered. */
+/* The third line: what is missed while the admin has not answered. */
 .cs-third {
   padding-top: 2px;
   color: var(--cs-faint);
@@ -514,11 +518,14 @@
   font-weight: 600;
   letter-spacing: 0.02em;
 }
+/* Who the request goes to is read whole: the role gives way first, and only then does a long name take another line. */
 .cs-to-name {
+  min-width: 0;
   font-weight: 500;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .cs-to-role {
+  flex-shrink: 1000;
   overflow: hidden;
   color: var(--cs-faint);
   white-space: nowrap;
@@ -765,7 +772,8 @@
   animation: cs-roll-out var(--kit-fade) var(--cs-leave) forwards;
 }
 
-/* A phone, or any narrow card: a smaller tile, and a long line breaks rather than being cut. */
+/* A phone, or any narrow card: a smaller tile, and a long line breaks rather than being cut. Every row holds two lines
+   from the start, so nothing under it moves when its words change. */
 @container (max-width: 340px) {
   .cs-row {
     gap: 10px;
@@ -778,7 +786,11 @@
   .cs-tile::before {
     border-radius: var(--kit-radius-field);
   }
-  .cs-line-now {
+  .cs-line {
+    min-height: 36px;
+  }
+  .cs-line-now,
+  .cs-line-gone {
     white-space: normal;
     text-wrap: balance;
   }
@@ -796,6 +808,10 @@
   .cs-send {
     width: 31px;
     height: 31px;
+  }
+  .cs-field textarea {
+    font-size: var(--kit-type-touch);
+    line-height: var(--kit-line-read);
   }
 }
 

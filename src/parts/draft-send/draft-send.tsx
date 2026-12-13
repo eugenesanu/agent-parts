@@ -13,7 +13,17 @@ import {
 } from 'react';
 import { Check, ChevronDown, ChevronLeft, ChevronRight, Copy, Square, Undo2 } from 'lucide-react';
 
+import { composing, holdOnce, usePress } from '@/parts/kit/ui';
+
 import './draft-send.css';
+
+/** The email as it stands on the card, with every change the person made. */
+export interface DraftSendEmail {
+  subject: string;
+  body: string;
+  /** Which version the words come from, counted from 1. */
+  version: number;
+}
 
 /** Where the email stands. `sending` while the app hands it over, `sent` while it can still be undone. */
 export type DraftSendState = 'draft' | 'sending' | 'sent' | 'done';
@@ -51,9 +61,14 @@ export interface DraftSendProps {
   rewriting?: string | null;
   onStop?: () => void;
   state: DraftSendState;
-  /** Called with nothing to check: the part has already made sure there are words and no rewrite is running. */
-  onSend?: () => void;
-  onUndo?: () => void;
+  /**
+   * Called with the email to send, word for word as it stands on the card: send these words, not the ones you passed in.
+   * There is nothing to check: the part has already made sure there are words and no rewrite is running. Return the
+   * request and Send takes no second press until it has settled.
+   */
+  onSend?: (email: DraftSendEmail) => void | Promise<unknown>;
+  /** Return the request and Undo takes no second press until it has settled. */
+  onUndo?: () => void | Promise<unknown>;
   /** The undo window ran out: the email has gone for good. */
   onKeep?: () => void;
   /** Give it to do the copying yourself. */
@@ -105,9 +120,9 @@ const WORDS = {
 /** How long the check stands in for the copy icon, in ms. */
 const COPIED_MS = 1500;
 const TICK_MS = 50;
-/** How long the words' room takes to settle on a new height, and the email to fold away, in ms. */
+/** How long the email takes to fold away, in ms. */
 const GLIDE_MS = 320;
-/** How long the key takes to its new size when it turns from Send into Undo, and how long it then lets a press pass. */
+/** How long the key takes to its new size when it turns from Send into Undo, in ms. */
 const TURN_MS = 440;
 
 /** Copies with the Clipboard API, and the old way where that is not allowed. Says whether it worked. */
@@ -203,7 +218,8 @@ export function DraftSend({
 
   const [edits, setEdits] = useState<Record<number, string>>({});
   const [ownSubject, setOwnSubject] = useState(subject);
-  const text = onBodyChange ? (versions[shown - 1] ?? '') : (edits[shown] ?? versions[shown - 1] ?? '');
+  const bodyOf = (at: number) => (onBodyChange ? undefined : edits[at]) ?? versions[at - 1] ?? '';
+  const text = bodyOf(shown);
   const subjectShown = onSubjectChange ? subject : ownSubject;
 
   const drafting = state === 'draft';
@@ -274,7 +290,6 @@ export function DraftSend({
 
   const root = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
-  const bodyBox = useRef<HTMLDivElement>(null);
   // One button all along: Send, Sending…, Undo, then View.
   const turnKey = useRef<HTMLButtonElement>(null);
   const stopKey = useRef<HTMLButtonElement>(null);
@@ -282,25 +297,14 @@ export function DraftSend({
   const copyTimer = useRef<number | undefined>(undefined);
   // What held focus, and in which part of the card, kept when the control is taken out from under it.
   const held = useRef<{ el: HTMLElement; zone: string } | null>(null);
-  const glideFrom = useRef<number | null>(null);
-  const writingHeight = useRef<number | null>(null);
-  const wasRewriting = useRef(rewriting);
-  const endGlide = useRef<() => void>(() => {});
   // The key's size as last painted, also halfway through a turn, so the next turn starts from what is on screen.
   const keySize = useRef<{ width: number; height: number } | null>(null);
   const keyLook = useRef({ state, viewing });
   const turning = useRef<Animation | null>(null);
-  const turnedAt = useRef(-Infinity);
   // Whether a person sent it, and not a script: only then may the page be moved.
   const byHand = useRef(false);
 
-  useEffect(
-    () => () => {
-      window.clearTimeout(copyTimer.current);
-      endGlide.current();
-    },
-    [],
-  );
+  useEffect(() => () => window.clearTimeout(copyTimer.current), []);
 
   useLayoutEffect(() => {
     if (defaultEditing && !still && field.current) {
@@ -329,38 +333,6 @@ export function DraftSend({
     if (counting && !still && left <= 0) keep.current?.();
   }, [counting, still, left]);
 
-  // The words' room settles on its new height when a version is swapped in or a rewrite ends shorter, instead of
-  // jumping. The two heights are only known once drawn, so this is the one height the part animates by hand.
-  useLayoutEffect(() => {
-    const box = bodyBox.current;
-    const ended = Boolean(wasRewriting.current) && !rewriting;
-    wasRewriting.current = rewriting;
-    if (!box) return;
-    let from = glideFrom.current;
-    glideFrom.current = null;
-    if (ended && shown === count && from === null) from = writingHeight.current;
-    if (writing) writingHeight.current = box.offsetHeight;
-    if (from === null || still) return;
-    endGlide.current();
-    const to = box.offsetHeight;
-    if (Math.abs(to - from) < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    box.style.height = `${from}px`;
-    box.style.overflow = 'clip';
-    void box.offsetHeight;
-    box.style.transition = `height ${GLIDE_MS}ms var(--ds-drawer)`;
-    box.style.height = `${to}px`;
-    let timer = 0;
-    const end = () => {
-      window.clearTimeout(timer);
-      box.style.removeProperty('height');
-      box.style.removeProperty('overflow');
-      box.style.removeProperty('transition');
-      endGlide.current = () => {};
-    };
-    timer = window.setTimeout(end, GLIDE_MS + 40);
-    endGlide.current = end;
-  });
-
   useLayoutEffect(() => {
     const key = turnKey.current;
     if (!key || still) return;
@@ -381,7 +353,6 @@ export function DraftSend({
     const was = keyLook.current;
     if (was.state === state && was.viewing === viewing) return;
     keyLook.current = { state, viewing };
-    if (was.state !== state) turnedAt.current = performance.now();
     const from = keySize.current;
     turning.current?.cancel();
     if (!key || !from || still || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -450,21 +421,25 @@ export function DraftSend({
     }
     setSay(null);
     byHand.current = trusted;
-    onSend?.();
+    return onSend?.({ subject: subjectShown, body: text, version: shown });
   };
 
+  // Undo lands where Send was, and Send where Undo was. The second click of a double click must not take back what the
+  // first one did, or send the email again.
+  const pressTurn = usePress(state);
+  // Stop stands where a tweak stood: a double click must not start a rewrite and stop it, or stop one and start another.
+  const pressTools = usePress(rewriting);
+
   const press = (event: MouseEvent<HTMLButtonElement>) => {
-    // Undo lands where Send was, and Send where Undo was. The second click of a double-click must not take back
-    // what the first one did, or send the email again.
-    if (performance.now() - turnedAt.current < TURN_MS) return;
-    if (state === 'draft') send(event.isTrusted);
-    else if (state === 'sent') onUndo?.();
-    else if (state === 'done') setViewing((now) => !now);
+    pressTurn(event, () => {
+      if (state === 'draft') return send(event.isTrusted);
+      if (state === 'sent') return onUndo?.();
+      if (state === 'done') setViewing((now) => !now);
+    });
   };
 
   const go = (target: number) => {
     if (target < 1 || target > count || target === shown) return;
-    glideFrom.current = bodyBox.current?.offsetHeight ?? null;
     setArrival('swap');
     if (version === undefined) setOwn(target);
     onVersion?.(target);
@@ -482,6 +457,7 @@ export function DraftSend({
       if (!worked) return;
       setCopied(true);
       setSaid(words.copied);
+      window.clearTimeout(copyTimer.current);
       copyTimer.current = window.setTimeout(() => setCopied(false), COPIED_MS);
     };
     if (onCopy) {
@@ -493,9 +469,9 @@ export function DraftSend({
   };
 
   const onFieldKey = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key === 'Enter' && (event.metaKey || event.ctrlKey) && !event.nativeEvent.isComposing) {
+    if (event.key === 'Enter' && (event.metaKey || event.ctrlKey) && !composing(event)) {
       event.preventDefault();
-      send(event.isTrusted);
+      if (!event.repeat) pressTurn(null, () => send(event.isTrusted));
     }
   };
 
@@ -563,6 +539,7 @@ export function DraftSend({
       onPointerLeave={() => setHovered(false)}
       onFocus={onFocus}
       onBlur={onBlur}
+      onKeyDown={holdOnce}
     >
       {/* Sent, one wave of colour rises from where Send was: the confirmation. */}
       <span className="kit-light" data-on={state === 'sent'} aria-hidden />
@@ -581,13 +558,7 @@ export function DraftSend({
           />
           <div className="ds-rule ds-fill" style={fill(1)} />
 
-          <div
-            ref={bodyBox}
-            className="ds-body ds-fill"
-            style={fill(2)}
-            aria-busy={writing || undefined}
-            data-zone="body"
-          >
+          <div className="ds-body ds-fill" style={fill(2)} aria-busy={writing || undefined} data-zone="body">
             <div
               className="ds-page"
               data-edit={canEdit}
@@ -596,26 +567,30 @@ export function DraftSend({
                 if (event.target === event.currentTarget) field.current?.focus();
               }}
             >
+              {/*
+                Every version's words stand unseen in the same cell: the box is as tall as the tallest, so Send and the
+                chevrons stay where they are when a rewrite ends or a version is stepped to.
+              */}
+              {Array.from({ length: count }, (_, index) => (
+                <span key={`size-${index}`} className="ds-size" aria-hidden>
+                  {`${bodyOf(index + 1)} `}
+                </span>
+              ))}
               {canEdit ? (
-                <>
-                  <span className="ds-size" aria-hidden>
-                    {`${text} `}
-                  </span>
-                  <textarea
-                    key={shown}
-                    ref={field}
-                    className="ds-field ds-text"
-                    data-arrival={arrival}
-                    value={text}
-                    rows={1}
-                    aria-label={words.body}
-                    aria-invalid={say === 'empty' || undefined}
-                    onChange={(event) => change(event.target.value)}
-                    onKeyDown={onFieldKey}
-                    onFocus={() => setEditing(true)}
-                    onBlur={() => setEditing(false)}
-                  />
-                </>
+                <textarea
+                  key={shown}
+                  ref={field}
+                  className="ds-field ds-text"
+                  data-arrival={arrival}
+                  value={text}
+                  rows={1}
+                  aria-label={words.body}
+                  aria-invalid={say === 'empty' || undefined}
+                  onChange={(event) => change(event.target.value)}
+                  onKeyDown={onFieldKey}
+                  onFocus={() => setEditing(true)}
+                  onBlur={() => setEditing(false)}
+                />
               ) : (
                 <>
                   {ghost !== null && (
@@ -634,38 +609,56 @@ export function DraftSend({
 
           <div className="ds-fold" data-open={drafting} inert={!drafting}>
             <div className="ds-fold-in">
-              <div className="ds-fold" data-open={say !== null}>
-                <div className="ds-fold-in">
-                  <div className="ds-say">{words[lastSay]}</div>
-                </div>
-              </div>
               <div className="ds-tools ds-fill" style={fill(3)} data-zone="tools">
-                {rewriting ? (
-                  <div key="busy" className="ds-busy">
-                    <span className="ds-working">{working}</span>
-                    <button ref={stopKey} type="button" className="ds-key ds-stop" data-size="small" onClick={onStop}>
-                      <Square aria-hidden />
-                      {words.stop}
-                    </button>
-                  </div>
-                ) : (
-                  <div key="tweaks" className="ds-tweaks">
-                    {tweakList.map((tweak, index) => (
-                      <button
-                        key={tweak.id}
-                        ref={index === 0 ? firstChip : undefined}
-                        type="button"
-                        className="ds-chip"
-                        onClick={() => {
-                          setSay(null);
-                          onTweak?.(tweak.id);
-                        }}
-                      >
-                        {tweak.label}
-                      </button>
-                    ))}
-                  </div>
-                )}
+                {/*
+                  While a rewrite runs, the tweaks stay unseen under it and keep their room: on a narrow card the
+                  versions do not move up a line, and Send with them, when it starts or ends.
+                */}
+                <div className="ds-mode">
+                  {rewriting ? (
+                    <>
+                      <div key="hold" className="ds-tweaks ds-hold" aria-hidden>
+                        {tweakList.map((tweak) => (
+                          <span key={tweak.id} className="ds-chip">
+                            {tweak.label}
+                          </span>
+                        ))}
+                      </div>
+                      <div key="busy" className="ds-busy">
+                        <span className="ds-working">{working}</span>
+                        <button
+                          ref={stopKey}
+                          type="button"
+                          className="ds-key ds-stop"
+                          data-size="small"
+                          onClick={(event) => pressTools(event, () => onStop?.())}
+                        >
+                          <Square aria-hidden />
+                          {words.stop}
+                        </button>
+                      </div>
+                    </>
+                  ) : (
+                    <div key="tweaks" className="ds-tweaks">
+                      {tweakList.map((tweak, index) => (
+                        <button
+                          key={tweak.id}
+                          ref={index === 0 ? firstChip : undefined}
+                          type="button"
+                          className="ds-chip"
+                          onClick={(event) =>
+                            pressTools(event, () => {
+                              setSay(null);
+                              onTweak?.(tweak.id);
+                            })
+                          }
+                        >
+                          {tweak.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
 
                 {count > 1 && (
                   <span
@@ -752,10 +745,6 @@ export function DraftSend({
           aria-busy={state === 'sending' || undefined}
           aria-expanded={state === 'done' ? viewing : undefined}
           onClick={press}
-          onKeyDown={(event) => {
-            // Enter held down presses a button again and again: once is meant.
-            if (event.key === 'Enter' && event.repeat) event.preventDefault();
-          }}
         >
           {gone !== null && (
             <span
@@ -772,6 +761,13 @@ export function DraftSend({
             {keyWords(state)}
           </span>
         </button>
+      </div>
+
+      {/* What is missing before a send is said under the keys, so neither Send nor Stop moves when it opens. */}
+      <div className="ds-fold" data-open={say !== null}>
+        <div className="ds-fold-in">
+          <div className="ds-say">{words[lastSay]}</div>
+        </div>
       </div>
 
       {/* Once gone, the email opens under the line that says so. */}
@@ -821,13 +817,20 @@ function SubjectRow({
       <label className="ds-label" htmlFor={id}>
         {label}
       </label>
-      <input
-        id={id}
-        className="ds-subject"
-        value={value}
-        readOnly={!editable}
-        onChange={(event) => onChange(event.target.value)}
-      />
+      {/* One line of words that wraps where the card is narrow, so the whole subject can be read before it goes. */}
+      <div className="ds-subject-box" data-value={value}>
+        <textarea
+          id={id}
+          className="ds-subject"
+          value={value}
+          rows={1}
+          readOnly={!editable}
+          onChange={(event) => onChange(event.target.value.replace(/\s*\n\s*/g, ' '))}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' && !composing(event)) event.preventDefault();
+          }}
+        />
+      </div>
     </div>
   );
 }

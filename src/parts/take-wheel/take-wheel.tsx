@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 
 import { GlobeIcon } from '@/parts/kit/icons';
+import { holdOnce, usePress } from '@/parts/kit/ui';
 
 import './take-wheel.css';
 
@@ -28,8 +29,9 @@ export interface TakeTheWheelProps {
   clicks?: number;
   /** Width of the screen divided by its height. */
   ratio?: number;
-  onTake?: () => void;
-  onHandBack?: () => void;
+  /** Return a promise, here and from onHandBack, and the key waits until it settles. */
+  onTake?: () => void | Promise<unknown>;
+  onHandBack?: () => void | Promise<unknown>;
   /** Draws one moment with no motion, for a picture or a docs page. */
   still?: boolean;
   words?: Partial<typeof WORDS>;
@@ -83,6 +85,8 @@ export function TakeTheWheel({
   const yours = state === 'yours';
   const done = state === 'done';
   const line = state === 'agent' ? doing : state === 'asking' ? reason : yours ? words.waits : outcome;
+  // The key turns under the pointer: the tail of the press that took the wheel must not hand it straight back.
+  const press = usePress(yours);
   const keys = useRef<HTMLDivElement>(null);
   const pill = useRef<HTMLSpanElement>(null);
 
@@ -131,8 +135,14 @@ export function TakeTheWheel({
         </div>
       </div>
 
-      {/* One line under the screen says where things stand; only a stop that needs the person is tinted. */}
+      {/* One line under the screen says where things stand; only a stop that needs the person is tinted. The longest
+          thing it may say holds its room, unseen, so the key under it stays put when the agent stops and asks. */}
       <div className="tw-line" data-tone={state === 'asking' ? 'ask' : done ? 'done' : undefined}>
+        {[reason, words.waits].map((hold, index) => (
+          <span key={index} className="tw-hold" aria-hidden>
+            {hold}
+          </span>
+        ))}
         <span key={`${state}-${line}`} className="tw-swap tw-line-in">
           {done && (
             <svg viewBox="0 0 18 18" aria-hidden>
@@ -151,11 +161,8 @@ export function TakeTheWheel({
               type="button"
               className="tw-key"
               data-main={state !== 'agent'}
-              onClick={(event) => {
-                // The key turns under the pointer: the second click of a double-click must not hand the wheel back.
-                if (event.detail > 1) return;
-                (yours ? onHandBack : onTake)?.();
-              }}
+              onClick={(event) => press(event, () => (yours ? onHandBack : onTake)?.())}
+              onKeyDown={holdOnce}
             >
               <span key={yours ? 'back' : 'take'} className="tw-swap">
                 {yours ? words.back : words.take}

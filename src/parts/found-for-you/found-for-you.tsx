@@ -7,11 +7,13 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type MouseEvent,
   type ReactNode,
   type RefObject,
 } from 'react';
 import { Check as CheckMark, ChevronDown, ChevronsRight, Search, X } from 'lucide-react';
 import { SearchNoneIcon } from '@/parts/kit/icons';
+import { composing, holdOnce, usePress } from '@/parts/kit/ui';
 import './found-for-you.css';
 
 /** Asking: "Use this" was pressed and the sync question is open. Closing: the choice is made and shows for a moment before it folds. */
@@ -47,8 +49,8 @@ export interface Finding {
   /** False while the agent still reads the doc: the skeleton holds the place of what it will say. */
   read?: boolean;
   /** The doc it uses, once picked. */
-  use?: string;
-  sync?: Sync;
+  use?: string | undefined;
+  sync?: Sync | undefined;
   /** Settled without a doc: "Not this", or "Skip for now" when nothing was found. */
   skipped?: boolean;
 }
@@ -61,15 +63,16 @@ export interface FoundForYouProps {
   total: number;
   /** Docs a person can point the agent to when it found nothing. */
   library: FoundDoc[];
-  onUse: (id: string) => void;
+  /** May return a promise, as may onSkip, onSync, onPick and onPoint: the finding's keys wait until it settles. */
+  onUse: (id: string) => void | Promise<unknown>;
   /** "Not this", or "Skip for now". */
-  onSkip: (id: string) => void;
-  onSync: (id: string, sync: Sync) => void;
+  onSkip: (id: string) => void | Promise<unknown>;
+  onSync: (id: string, sync: Sync) => void | Promise<unknown>;
   /** Picks the source of truth when two docs disagree. */
-  onPick: (id: string, doc: string) => void;
+  onPick: (id: string, doc: string) => void | Promise<unknown>;
   /** "Point me to it": opens a search in place. */
   onSearch: (id: string) => void;
-  onPoint: (id: string, doc: FoundDoc) => void;
+  onPoint: (id: string, doc: FoundDoc) => void | Promise<unknown>;
   /** Escape, or the cross in the search: back to the choice before. */
   onBack: (id: string) => void;
   /** "Change" on a settled line: the finding opens again as it first stood. */
@@ -106,6 +109,10 @@ const WORDS = {
   change: 'Change',
 };
 type Words = typeof WORDS;
+type Press = ReturnType<typeof usePress>;
+
+/** How the room eases when one kind of finding takes the place of another. */
+const ROOM_GLIDE = { duration: 440, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' };
 
 /** Types the words in, one letter after the other, in half a second at most. Screen readers get them whole. */
 function Typed({ text, wait = 0 }: { text: string; wait?: number }) {
@@ -142,7 +149,7 @@ function Line({ id, className, children }: { id: string; className?: string; chi
   return (
     <span className={`ff-line ${className ?? ''}`}>
       {gone !== null && (
-        <span key={`gone-${now.turn}`} className="ff-line-gone" aria-hidden>
+        <span key={`gone-${now.turn}`} className="ff-line-gone" aria-hidden inert>
           {gone}
         </span>
       )}
@@ -153,12 +160,55 @@ function Line({ id, className, children }: { id: string; className?: string; chi
   );
 }
 
-function Fold({ open, children, className }: { open: boolean; children: ReactNode; className?: string }) {
+function Fold({ open, fresh, children }: { open: boolean; fresh?: boolean; children: ReactNode }) {
   return (
-    <div className={`ff-fold ${className ?? ''}`} data-open={open}>
+    <div className="ff-fold" data-open={open} data-fresh={fresh}>
       <div className="ff-fold-in" inert={!open}>
         {children}
       </div>
+    </div>
+  );
+}
+
+/**
+ * A search that finds its doc turns into that doc in place: the one fades, the other rises in, and the room eases from
+ * the one height to the other.
+ */
+function Body({ type, still, children }: { type: string; still: boolean; children: ReactNode }) {
+  const [now, setNow] = useState({ type, fresh: false });
+  const [gone, setGone] = useState<{ type: string; body: ReactNode } | null>(null);
+  const last = useRef<ReactNode>(children);
+  const room = useRef<HTMLDivElement>(null);
+  if (type !== now.type) {
+    setGone({ type: now.type, body: last.current });
+    setNow({ type, fresh: true });
+  }
+  useLayoutEffect(() => {
+    last.current = children;
+  });
+  const left = gone?.type;
+  useLayoutEffect(() => {
+    const [to, from] = room.current?.children ?? [];
+    if (!(to instanceof HTMLElement) || !(from instanceof HTMLElement)) return;
+    if (still || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    room.current?.animate([{ height: `${from.offsetHeight}px` }, { height: `${to.offsetHeight}px` }], ROOM_GLIDE);
+  }, [left, still]);
+  return (
+    <div ref={room} className="ff-room">
+      <div key={now.type} className="ff-body" data-fresh={now.fresh}>
+        {children}
+      </div>
+      {gone && (
+        <div
+          key={gone.type}
+          className="ff-body ff-body-gone"
+          aria-hidden
+          inert
+          onAnimationEnd={(event) => event.target === event.currentTarget && setGone(null)}
+        >
+          {gone.body}
+        </div>
+      )}
     </div>
   );
 }
@@ -279,6 +329,8 @@ function Excerpt({ doc, read, words }: { doc: FoundDoc; read: boolean; words: Wo
       <button
         type="button"
         className="ff-source"
+        // The bars that hold the words' place have no name to read out.
+        aria-label={read ? undefined : doc.name}
         aria-expanded={open}
         aria-controls={details}
         onClick={() => setOpen(!open)}
@@ -296,7 +348,17 @@ function Excerpt({ doc, read, words }: { doc: FoundDoc; read: boolean; words: Wo
   );
 }
 
-function Choice({ label, note, on, onPress }: { label: string; note?: string; on: boolean; onPress: () => void }) {
+function Choice({
+  label,
+  note,
+  on,
+  onPress,
+}: {
+  label: string;
+  note?: string;
+  on: boolean;
+  onPress: (event: MouseEvent) => void;
+}) {
   return (
     <button type="button" className="ff-choice" aria-pressed={on} onClick={onPress}>
       <span className="ff-choice-words">
@@ -310,7 +372,8 @@ function Choice({ label, note, on, onPress }: { label: string; note?: string; on
 
 /**
  * Two equal keys. The pressed one takes the whole row; "Use this" then opens into the box with what comes next, in
- * the place where it stood. `first` is what the first key becomes once pressed.
+ * the place where it stood. `first` is what the first key becomes once pressed. With no head, the key stays and the
+ * box comes in over it.
  */
 function Keys({
   labels,
@@ -326,18 +389,24 @@ function Keys({
   icons: [ReactNode, ReactNode];
   pick: 'none' | 'first' | 'second';
   boxed: boolean;
-  first: { head: ReactNode; body: ReactNode };
-  onFirst: () => void;
-  onSecond: () => void;
+  first: { head?: ReactNode; body: ReactNode };
+  onFirst: (event: MouseEvent) => void;
+  onSecond: (event: MouseEvent) => void;
 }) {
   return (
     <div className="ff-keys" data-pick={pick}>
       <div className="ff-slot">
-        <div className="ff-slab" data-box={boxed}>
-          {boxed ? (
+        <div className="ff-slab" data-box={boxed} data-over={!first.head}>
+          {boxed && first.head ? (
             <div className="ff-slab-head">{first.head}</div>
           ) : (
-            <button type="button" className="ff-key" onClick={onFirst} tabIndex={pick === 'second' ? -1 : undefined}>
+            <button
+              type="button"
+              className="ff-key"
+              onClick={onFirst}
+              tabIndex={pick === 'second' ? -1 : undefined}
+              inert={boxed}
+            >
               {icons[0]}
               <span className="ff-key-label">{labels[0]}</span>
             </button>
@@ -366,10 +435,20 @@ interface ItemProps {
   props: FoundForYouProps;
   words: Words;
   still: boolean;
+  /** It came after the card did, so it opens its own room. */
+  fresh: boolean;
   engaged: RefObject<boolean>;
 }
 
-function SyncChoices({ finding, props, words }: { finding: Finding; props: FoundForYouProps; words: Words }) {
+/** What a finding shows while it is open. Its keys share one guard, so one press gives one answer. */
+interface BodyProps {
+  finding: Finding;
+  props: FoundForYouProps;
+  words: Words;
+  press: Press;
+}
+
+function SyncChoices({ finding, props, words, press }: BodyProps) {
   const { id, sync, status } = finding;
   const settled = status === 'closing' || status === 'done';
   return (
@@ -378,21 +457,28 @@ function SyncChoices({ finding, props, words }: { finding: Finding; props: Found
         label={words.follow}
         note={words.followNote}
         on={settled && !finding.skipped && sync === 'follow'}
-        onPress={() => props.onSync(id, 'follow')}
+        onPress={(event) => press(event, () => props.onSync(id, 'follow'))}
       />
       <Choice
         label={words.copy}
         note={words.copyNote}
         on={settled && !finding.skipped && sync === 'copy'}
-        onPress={() => props.onSync(id, 'copy')}
+        onPress={(event) => press(event, () => props.onSync(id, 'copy'))}
       />
     </div>
   );
 }
 
-function Finder({ finding, props, words }: { finding: Finding; props: FoundForYouProps; words: Words }) {
+function Finder({ finding, props, words, press }: BodyProps) {
+  const { id } = finding;
+  const open = finding.status === 'searching';
   const [query, setQuery] = useState('');
-  const field = useRef<HTMLInputElement>(null);
+  // It stays in its closed fold, so each time it opens it starts empty.
+  const [was, setWas] = useState(open);
+  if (open !== was) {
+    setWas(open);
+    if (open) setQuery('');
+  }
   const wanted = query.trim().toLowerCase();
   const matches = props.library.filter((doc) => doc.name.toLowerCase().includes(wanted)).slice(0, 3);
   return (
@@ -400,16 +486,22 @@ function Finder({ finding, props, words }: { finding: Finding; props: FoundForYo
       <div className="ff-search">
         <Search className="ff-search-glyph" aria-hidden />
         <input
-          ref={field}
           value={query}
           placeholder={words.search}
           aria-label={words.search}
           onChange={(event) => setQuery(event.target.value)}
           onKeyDown={(event) => {
-            if (event.key === 'Enter' && matches[0]) props.onPoint(finding.id, matches[0]);
+            const doc = matches[0];
+            if (event.key !== 'Enter' || event.repeat || composing(event) || !doc) return;
+            press(null, () => props.onPoint(id, doc));
           }}
         />
-        <button type="button" className="ff-close" aria-label={words.close} onClick={() => props.onBack(finding.id)}>
+        <button
+          type="button"
+          className="ff-close"
+          aria-label={words.close}
+          onClick={(event) => press(event, () => props.onBack(id))}
+        >
           <X aria-hidden />
         </button>
       </div>
@@ -418,7 +510,11 @@ function Finder({ finding, props, words }: { finding: Finding; props: FoundForYo
           {matches.length ? (
             matches.map((doc) => (
               <span key={doc.id} role="listitem" className="ff-result-item">
-                <button type="button" className="ff-result" onClick={() => props.onPoint(finding.id, doc)}>
+                <button
+                  type="button"
+                  className="ff-result"
+                  onClick={(event) => press(event, () => props.onPoint(id, doc))}
+                >
                   <span className="ff-tile ff-tile-small" aria-hidden>
                     {doc.icon}
                   </span>
@@ -436,7 +532,7 @@ function Finder({ finding, props, words }: { finding: Finding; props: FoundForYo
   );
 }
 
-function Found({ finding, props, words }: { finding: Finding; props: FoundForYouProps; words: Words }) {
+function Found({ finding, props, words, press }: BodyProps) {
   const { id, status, skipped } = finding;
   const doc = finding.docs[0]!;
   const read = finding.read !== false;
@@ -459,16 +555,16 @@ function Found({ finding, props, words }: { finding: Finding; props: FoundForYou
         boxed={usePicked}
         first={{
           head: <Typed text={words.sync} wait={180} />,
-          body: <SyncChoices finding={finding} props={props} words={words} />,
+          body: <SyncChoices finding={finding} props={props} words={words} press={press} />,
         }}
-        onFirst={() => props.onUse(id)}
-        onSecond={() => props.onSkip(id)}
+        onFirst={(event) => press(event, () => props.onUse(id))}
+        onSecond={(event) => press(event, () => props.onSkip(id))}
       />
     </div>
   );
 }
 
-function Conflict({ finding, props, words }: { finding: Finding; props: FoundForYouProps; words: Words }) {
+function Conflict({ finding, props, words, press }: BodyProps) {
   const read = finding.read !== false;
   return (
     <div className="ff-find">
@@ -485,8 +581,9 @@ function Conflict({ finding, props, words }: { finding: Finding; props: FoundFor
               className="ff-pick"
               data-on={on}
               data-off={off}
+              aria-label={read ? undefined : doc.name}
               aria-pressed={on}
-              onClick={() => props.onPick(finding.id, doc.id)}
+              onClick={(event) => press(event, () => props.onPick(finding.id, doc.id))}
             >
               <QuoteText doc={doc} read={read} />
               <span className="ff-source ff-pick-source">
@@ -503,7 +600,7 @@ function Conflict({ finding, props, words }: { finding: Finding; props: FoundFor
   );
 }
 
-function Nothing({ finding, props, words }: { finding: Finding; props: FoundForYouProps; words: Words }) {
+function Nothing({ finding, props, words, press }: BodyProps) {
   const searching = finding.status === 'searching';
   const pick = searching ? 'first' : finding.status === 'closing' ? 'second' : 'none';
   return (
@@ -519,12 +616,9 @@ function Nothing({ finding, props, words }: { finding: Finding; props: FoundForY
         icons={[<Search key="point" aria-hidden />, <ChevronsRight key="later" aria-hidden />]}
         pick={pick}
         boxed={searching}
-        first={{
-          head: searching ? <Finder finding={finding} props={props} words={words} /> : null,
-          body: null,
-        }}
-        onFirst={() => props.onSearch(finding.id)}
-        onSecond={() => props.onSkip(finding.id)}
+        first={{ body: <Finder finding={finding} props={props} words={words} press={press} /> }}
+        onFirst={(event) => press(event, () => props.onSearch(finding.id))}
+        onSecond={(event) => press(event, () => props.onSkip(finding.id))}
       />
     </div>
   );
@@ -541,7 +635,7 @@ function settledWords(finding: Finding, words: Words) {
   return finding.sync === 'copy' ? words.copied(used.name) : words.synced(used.name);
 }
 
-function Item({ finding, props, words, still, engaged }: ItemProps) {
+function Item({ finding, props, words, still, fresh, engaged }: ItemProps) {
   const { id, status } = finding;
   const done = status === 'done';
   // The line only says something once a choice is made, so it never hands over from a guess.
@@ -549,6 +643,8 @@ function Item({ finding, props, words, still, engaged }: ItemProps) {
   const item = useRef<HTMLDivElement>(null);
   const was = useRef(status);
   const type = finding.docs.length === 0 ? 'none' : finding.docs.length > 1 ? 'conflict' : 'found';
+  const press = usePress(`${type} ${status}`);
+  const body = { finding, props, words, press };
   const rest = settledWords(finding, words);
   const icon = finding.docs.find((doc) => doc.id === finding.use)?.icon ?? finding.docs[0]?.icon ?? <SearchNoneIcon />;
 
@@ -560,12 +656,18 @@ function Item({ finding, props, words, still, engaged }: ItemProps) {
     const active = document.activeElement;
     const held = active === document.body || Boolean(item.current?.closest('.ff')?.contains(active));
     if (before === status || !engaged.current || !held || still) return;
-    const into = (selector: string) =>
-      window.setTimeout(() => item.current?.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true }), 60);
+    let timer = 0;
+    const into = (selector: string) => {
+      timer = window.setTimeout(
+        () => item.current?.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true }),
+        60,
+      );
+    };
     if (status === 'asking') into('.ff-choice');
     else if (status === 'searching') into('.ff-search input');
     else if (status === 'open') into('.ff-key, .ff-pick');
     else if (status === 'done') into('.ff-redo');
+    return () => window.clearTimeout(timer);
   }, [status, engaged, still]);
 
   return (
@@ -574,15 +676,16 @@ function Item({ finding, props, words, still, engaged }: ItemProps) {
       className="ff-item"
       data-status={status}
       onKeyDown={(event) => {
-        if (event.key === 'Escape' && (status === 'asking' || status === 'searching')) props.onBack(id);
+        if (event.key !== 'Escape' || composing(event)) return;
+        if (status === 'asking' || status === 'searching') props.onBack(id);
       }}
     >
-      <Fold open={!done}>
-        <div key={type} className="ff-body">
-          {type === 'found' && <Found finding={finding} props={props} words={words} />}
-          {type === 'conflict' && <Conflict finding={finding} props={props} words={words} />}
-          {type === 'none' && <Nothing finding={finding} props={props} words={words} />}
-        </div>
+      <Fold open={!done} fresh={fresh}>
+        <Body type={type} still={still}>
+          {type === 'found' && <Found {...body} />}
+          {type === 'conflict' && <Conflict {...body} />}
+          {type === 'none' && <Nothing {...body} />}
+        </Body>
       </Fold>
       {/* Settled: one line that says what happened, and one key that brings the finding back as it first stood. */}
       <Fold open={done}>
@@ -602,7 +705,7 @@ function Item({ finding, props, words, still, engaged }: ItemProps) {
             type="button"
             className="ff-redo"
             aria-label={`${words.change} ${finding.kind.toLowerCase()}`}
-            onClick={() => props.onChange(id)}
+            onClick={(event) => press(event, () => props.onChange(id))}
           >
             {words.change}
           </button>
@@ -625,6 +728,8 @@ export function FoundForYou(props: FoundForYouProps) {
   const engaged = useRef(false);
   const card = useRef<HTMLDivElement>(null);
   const count = findings.length;
+  // The findings the card came with stand there at once.
+  const [first] = useState(() => new Set(findings.map((finding) => finding.id)));
 
   // A new finding rises in after one settles: a person still working in the card gets its first key.
   const seen = useRef(count);
@@ -634,12 +739,13 @@ export function FoundForYou(props: FoundForYouProps) {
     if (count <= before || !engaged.current || still) return;
     const items = card.current?.querySelectorAll('.ff-item');
     const last = items?.[items.length - 1];
-    window.setTimeout(() => {
+    const timer = window.setTimeout(() => {
       const at = document.activeElement;
       if (!at || at === document.body || card.current?.contains(at)) {
         last?.querySelector<HTMLElement>('.ff-key, .ff-pick')?.focus({ preventScroll: true });
       }
     }, 80);
+    return () => window.clearTimeout(timer);
   }, [count, still]);
 
   return (
@@ -649,6 +755,7 @@ export function FoundForYou(props: FoundForYouProps) {
       data-still={still}
       onPointerDownCapture={() => (engaged.current = true)}
       onKeyDownCapture={() => (engaged.current = true)}
+      onKeyDown={holdOnce}
     >
       <div className="ff-head">
         <div className="ff-title">{title}</div>
@@ -658,7 +765,15 @@ export function FoundForYou(props: FoundForYouProps) {
       </div>
       <div className="ff-list">
         {findings.map((finding) => (
-          <Item key={finding.id} finding={finding} props={props} words={words} still={still} engaged={engaged} />
+          <Item
+            key={finding.id}
+            finding={finding}
+            props={props}
+            words={words}
+            still={still}
+            fresh={!first.has(finding.id)}
+            engaged={engaged}
+          />
         ))}
       </div>
     </div>

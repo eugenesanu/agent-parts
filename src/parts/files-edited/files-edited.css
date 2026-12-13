@@ -91,6 +91,11 @@
   line-height: var(--kit-line-detail);
   white-space: nowrap;
 }
+/* Every file put back: the line has the head to itself, so it wraps before it would run under the key. */
+.fe[data-state='undone'] .fe-detail {
+  white-space: normal;
+  text-wrap: balance;
+}
 .fe-totals {
   display: inline-flex;
   flex-shrink: 0;
@@ -177,9 +182,10 @@
   align-items: center;
   column-gap: 12px;
   width: 100%;
+  box-sizing: border-box;
   min-height: 36px;
   margin: 1px 0;
-  padding: 0 10px;
+  padding: 8px 10px;
   border: 0;
   border-radius: var(--kit-radius-field);
   background: transparent;
@@ -233,20 +239,19 @@
   opacity: 0.4;
 }
 
-/* The name first; the folder after it gives way first when room runs short. */
+/* The name first; the folder after it gives way when room runs short. A name longer than the row then wraps rather
+   than being cut: it is how a person knows which file Undo puts back. */
 .fe-name {
   display: flex;
   align-items: baseline;
   gap: 8px;
   min-width: 0;
-  white-space: nowrap;
 }
 .fe-file {
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
+  flex: 0 0 auto;
+  max-width: 100%;
   font-weight: 500;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 .fe-folder {
   flex: 0 100 auto;
@@ -255,6 +260,7 @@
   color: var(--fe-faint);
   font-size: var(--kit-type-note);
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Each column of counts is as wide as its widest entry (measured by the part), so the figures line up down the list. */
@@ -554,12 +560,12 @@
 .fe-back-said {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
   color: var(--fe-soft);
   font-size: var(--kit-type-detail);
   line-height: var(--kit-line-detail);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  /* On a narrow card it takes a second line, so it always says which file Redo would write again. */
+  overflow-wrap: anywhere;
+  text-wrap: balance;
   outline: none;
 }
 

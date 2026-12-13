@@ -174,19 +174,20 @@
   height: 1px;
   background: var(--sb-hair);
 }
+/* Both are what the person checks, so neither is cut: out of room, each wraps in its own share of the row. */
 .sb-name {
-  flex-shrink: 0;
+  min-width: 0;
   font-weight: 500;
+  overflow-wrap: anywhere;
 }
 .sb-what {
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
-  overflow: hidden;
   color: var(--sb-soft);
   font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
   text-align: right;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  text-wrap: balance;
 }
 .sb-mark {
   display: grid;

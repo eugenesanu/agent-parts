@@ -3,6 +3,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { ArrowUp } from 'lucide-react';
 
+import { composing, holdOnce, usePress } from '@/parts/kit/ui';
+
 import './plan.css';
 
 /** Reduced motion: whatever this part moves from code jumps to its end, as in a still picture. */
@@ -38,12 +40,18 @@ export interface Question {
 export interface PlanProps {
   title?: string;
   steps: Step[];
-  /** What the waiting step needs to know before it can go on. They open inside that step, one at a time. */
+  /**
+   * What the waiting step needs to know before it can go on. They open inside that step, one at a time. A step that has
+   * a follow-up gives a new list: the answers to questions still on it stand, and the first open one is shown.
+   */
   questions?: Question[];
   /** Answers already given, by question id. The first question without one is shown. */
   defaultAnswers?: Record<string, string>;
-  /** Called once every question has an answer: the label of the choice, or what the person typed. */
-  onAnswered?: (answers: Record<string, string>) => void;
+  /**
+   * Called once every question has an answer: the label of the choice, or what the person typed. Return the request and
+   * the keys wait until it has settled. Keep the step waiting when it failed, and the person can answer again.
+   */
+  onAnswered?: (answers: Record<string, string>) => void | Promise<unknown>;
   words?: Partial<typeof WORDS>;
   /** Draws the current state with no motion, for a picture or a docs page. */
   still?: boolean;
@@ -65,6 +73,12 @@ const WORDS = {
 /** How long a picked row shows its check before the next question comes, and how long the old one takes to fade, in ms. */
 const DWELL = 320;
 const FADE = 150;
+
+/** The question to show: the first without an answer, or the last one when each has its answer. */
+const openAt = (questions: Question[], answers: Record<string, string>) => {
+  const first = questions.findIndex((question) => !answers[question.id]);
+  return first < 0 ? Math.max(0, questions.length - 1) : first;
+};
 
 /** Swaps one piece of text for the next, and eases its box to the new width. */
 function Swap({ value }: { value: string }) {
@@ -113,14 +127,12 @@ export function Plan({
 }: PlanProps) {
   const words = { ...WORDS, ...ownWords };
   const [answers, setAnswers] = useState<Record<string, string>>(defaultAnswers ?? {});
-  const [index, setIndex] = useState(() => {
-    const first = questions.findIndex((question) => !(defaultAnswers ?? {})[question.id]);
-    return first < 0 ? Math.max(0, questions.length - 1) : first;
-  });
+  const [index, setIndex] = useState(() => openAt(questions, defaultAnswers ?? {}));
   // The row just picked. It keeps its check for a moment, so the click is seen to land before the next question comes.
   const [picked, setPicked] = useState<string | null>(null);
   const [typing, setTyping] = useState(false);
-  const [draft, setDraft] = useState('');
+  // What the person typed for each question. It stays when they close the field, or go back and forth.
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [fading, setFading] = useState(false);
   const [tall, setTall] = useState<number>();
   const timers = useRef<number[]>([]);
@@ -130,6 +142,8 @@ export function Plan({
   const pill = useRef<HTMLSpanElement>(null);
   // Set when the last answer is given from the keyboard: the status line takes focus once the questions fold away.
   const handOff = useRef(false);
+  // The request the app gave back for the answers, while it is open.
+  const saving = useRef<Promise<unknown> | null>(null);
 
   const waiting = steps.find((step) => step.state === 'waiting');
   // The step the questions belong to. It keeps them while they fold away after the last answer.
@@ -147,15 +161,38 @@ export function Plan({
       setIndex(0);
       setPicked(null);
       setTyping(false);
-      setDraft('');
+      setDrafts({});
       setFading(false);
     }
   }
+  // The step asks something more while it still waits. A question the person has not answered yet stays in front of them.
+  const ids = questions.map((question) => question.id);
+  const [had, setHad] = useState(ids);
+  if (ids.join() !== had.join()) {
+    setHad(ids);
+    const shown = had[index];
+    if (waiting && asksNow === askFor && (ids[index] !== shown || (shown !== undefined && answers[shown]))) {
+      const kept = Object.fromEntries(Object.entries(answers).filter(([id]) => ids.includes(id)));
+      setAnswers(kept);
+      setIndex(openAt(questions, kept));
+      setPicked(null);
+      setTyping(false);
+      setFading(false);
+    }
+  }
+  const asks = ids.join();
   const asking = Boolean(waiting) && questions.length > 0;
   const question = questions[index];
+  const draft = (question && drafts[question.id]) ?? '';
+  const write = (text: string) => {
+    if (question) setDrafts((all) => ({ ...all, [question.id]: text }));
+  };
   const allDone = steps.every((step) => step.state === 'done');
   const at = Math.max(1, steps.findIndex((step) => step.state === 'running' || step.state === 'waiting') + 1);
   const status = allDone ? words.done : waiting ? words.waiting : words.step(at, steps.length);
+
+  // One guard for the choices, Back, Skip and Answer: they all answer, and each question makes them new keys.
+  const press = usePress(`${askFor}|${asks}|${index}`);
 
   useEffect(() => () => timers.current.forEach((timer) => window.clearTimeout(timer)), []);
 
@@ -164,7 +201,8 @@ export function Plan({
     if (!askFor) return;
     timers.current.forEach((timer) => window.clearTimeout(timer));
     timers.current = [];
-  }, [askFor]);
+    saving.current = null;
+  }, [askFor, asks]);
 
   // The question's room follows its height, so a longer question opens the card smoothly instead of jumping.
   useLayoutEffect(() => {
@@ -187,51 +225,67 @@ export function Plan({
       ?.focus({ preventScroll: true });
   });
 
+  // The questions folded away, or the step asks something more: then the keyboard goes to its first choice.
   useEffect(() => {
-    if (asking || !handOff.current) return;
+    if (!handOff.current) return;
     handOff.current = false;
     const focused = document.activeElement;
     if (focused && focused !== document.body && !root.current?.contains(focused)) return;
-    pill.current?.focus({ preventScroll: true });
-  }, [asking]);
+    const next = asking ? root.current?.querySelector<HTMLElement>('.pl-choice') : pill.current;
+    next?.focus({ preventScroll: true });
+  }, [asking, asks]);
 
   const later = (ms: number, run: () => void) => {
     if (still || ms === 0 || reducedMotion()) run();
     else timers.current.push(window.setTimeout(run, ms));
   };
 
-  const finish = (all: Record<string, string>) => onAnswered?.(all);
+  const finish = (all: Record<string, string>) => {
+    const answer = onAnswered?.(all);
+    if (!(answer instanceof Promise)) return;
+    saving.current = answer;
+    const free = () => {
+      if (saving.current === answer) saving.current = null;
+    };
+    answer.then(free, free);
+    return answer;
+  };
 
   const stop = () => {
     timers.current.forEach((timer) => window.clearTimeout(timer));
     timers.current = [];
   };
 
+  /** Settles once the next question is there, or once the app has taken the answers. */
   const choose = (value: string, mark: string) => {
-    if (!question || picked) return;
+    if (!question) return;
     const next = { ...answers, [question.id]: value };
     const hadFocus = Boolean(root.current?.contains(document.activeElement));
     setAnswers(next);
     setPicked(mark);
-    later(DWELL, () => {
-      if (index >= questions.length - 1) {
-        if (hadFocus) handOff.current = true;
-        finish(next);
-        return;
-      }
-      setFading(true);
-      later(FADE, () => {
-        setIndex(index + 1);
-        setPicked(null);
-        setTyping(false);
-        setDraft('');
-        setFading(false);
-        if (hadFocus) refocus.current = 'choice';
+    return new Promise<unknown>((settle) => {
+      later(DWELL, () => {
+        if (index >= questions.length - 1) {
+          if (hadFocus) handOff.current = true;
+          settle(finish(next));
+          return;
+        }
+        setFading(true);
+        later(FADE, () => {
+          setIndex(index + 1);
+          setPicked(null);
+          setTyping(false);
+          setFading(false);
+          if (hadFocus) refocus.current = 'choice';
+          settle(null);
+        });
       });
     });
   };
 
   const back = () => {
+    // The answers are with the app: changing one now would send them twice.
+    if (saving.current) return;
     stop();
     setPicked(null);
     setFading(false);
@@ -240,26 +294,30 @@ export function Plan({
     refocus.current = 'choice';
   };
 
-  // Skipping answers what is left with the agent's own picks, and says so in the step's note.
+  // Skipping answers what is left with the agent's own picks. What the person answered before going back stands.
   const skip = () => {
-    // A picked row is already on its way to the next question or to the end.
-    if (picked) return;
     if (root.current?.contains(document.activeElement)) handOff.current = true;
     const next = { ...answers };
-    for (const item of questions.slice(index)) {
+    for (const item of questions) {
+      if (next[item.id]) continue;
       next[item.id] = (item.choices.find((choice) => choice.recommended) ?? item.choices[0])?.label ?? '';
     }
     setAnswers(next);
-    finish(next);
+    return finish(next);
   };
 
   const submitOther = (event: FormEvent) => {
     event.preventDefault();
     const value = draft.trim();
-    if (value) choose(value, 'other');
+    if (value) press(null, () => choose(value, 'other'));
   };
 
   const onOtherKey = (event: KeyboardEvent<HTMLInputElement>) => {
+    // While a word is being put together, Enter and Escape belong to it: that Enter picks the word and must not send.
+    if (composing(event)) {
+      if (event.key === 'Enter') event.preventDefault();
+      return;
+    }
     if (event.key !== 'Escape') return;
     event.stopPropagation();
     setTyping(false);
@@ -270,7 +328,7 @@ export function Plan({
   const typedOwn = Boolean(question && mine && !question.choices.some((choice) => choice.label === mine));
 
   return (
-    <div ref={root} className="pl" data-still={still}>
+    <div ref={root} className="pl" data-still={still} onKeyDown={holdOnce}>
       <div className="pl-head">
         <div className="pl-title">{title}</div>
         <span
@@ -328,7 +386,7 @@ export function Plan({
                                 className="pl-choice"
                                 data-on={on}
                                 aria-pressed={on}
-                                onClick={() => choose(choice.label, choice.id)}
+                                onClick={(event) => press(event, () => choose(choice.label, choice.id))}
                               >
                                 <span className="pl-choice-top">
                                   <span className="pl-choice-label">{choice.label}</span>
@@ -349,7 +407,7 @@ export function Plan({
                                   value={draft}
                                   placeholder={words.otherHint}
                                   aria-label={words.other}
-                                  onChange={(event) => setDraft(event.target.value)}
+                                  onChange={(event) => write(event.target.value)}
                                   onKeyDown={onOtherKey}
                                 />
                                 <button
@@ -367,11 +425,13 @@ export function Plan({
                                 type="button"
                                 className="pl-choice pl-choice-quiet"
                                 data-on={picked ? picked === 'other' : typedOwn}
-                                onClick={() => {
-                                  setDraft(typedOwn && mine ? mine : '');
-                                  setTyping(true);
-                                  refocus.current = 'input';
-                                }}
+                                onClick={(event) =>
+                                  press(event, () => {
+                                    if (!draft && typedOwn && mine) write(mine);
+                                    setTyping(true);
+                                    refocus.current = 'input';
+                                  })
+                                }
                               >
                                 <span className="pl-choice-top">
                                   <span className="pl-choice-label">{typedOwn && mine ? mine : words.other}</span>
@@ -387,11 +447,11 @@ export function Plan({
 
                     <div className="pl-ask-foot">
                       {index > 0 && (
-                        <button type="button" className="pl-back" onClick={back}>
+                        <button type="button" className="pl-back" onClick={(event) => press(event, back)}>
                           {words.back}
                         </button>
                       )}
-                      <button type="button" className="pl-skip" onClick={skip}>
+                      <button type="button" className="pl-skip" onClick={(event) => press(event, skip)}>
                         {words.skip}
                       </button>
                     </div>

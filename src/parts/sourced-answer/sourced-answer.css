@@ -136,6 +136,11 @@
   color: var(--sa-soft);
   font-size: var(--kit-type-detail);
   line-height: var(--kit-line-row);
+}
+.sa-foot[data-on='false'] {
+  visibility: hidden;
+}
+.sa-foot[data-on='true'] {
   animation: sa-rise var(--kit-arrive) var(--sa-ease) both;
 }
 .sa-foot-guess {
@@ -200,21 +205,18 @@
   flex: 1;
   min-width: 0;
 }
+/* Which file, and where in it: what a person goes by to trust the line, so a long one wraps. */
 .sa-card-name {
-  overflow: hidden;
   font-size: var(--kit-type-control);
   font-weight: 500;
   line-height: var(--kit-line-detail);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .sa-card-where {
-  overflow: hidden;
   color: var(--sa-soft);
   font-size: var(--kit-type-note);
   line-height: var(--kit-line-detail);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .sa-quote {
   margin: 10px 0 0;

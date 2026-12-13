@@ -3,7 +3,7 @@
 import { ChevronDown, Copy, Undo2 } from 'lucide-react';
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent } from 'react';
 
-import { Finished } from '@/parts/kit/ui';
+import { Finished, holdOnce, usePress } from '@/parts/kit/ui';
 
 import './code-change.css';
 
@@ -88,6 +88,9 @@ function listOf(names: string[]) {
 }
 
 type Words = typeof WORDS;
+
+/** How long the box takes to ease from one file's height to the next, in ms. */
+const GLIDE_MS = 320;
 
 /**
  * A code change the agent proposes: the diff of each file to read, in grey, and one key that writes them all and says
@@ -191,26 +194,41 @@ export function CodeChange({
     const end = view.offsetHeight;
     if (Math.abs(end - start) < 1) return;
     const easing = getComputedStyle(view).getPropertyValue('--cd-drawer').trim() || 'ease-out';
-    const run = view.animate({ gridTemplateRows: [`${start}px`, `${end}px`] }, { duration: 320, easing });
+    const run = view.animate({ gridTemplateRows: [`${start}px`, `${end}px`] }, { duration: GLIDE_MS, easing });
     return () => run.cancel();
   }, [at]);
 
-  const apply = () => {
-    if (state === 'proposed') onApply?.();
-  };
+  const press = usePress(state);
+  const apply = (event: { detail: number }) =>
+    press(event, () => {
+      if (state === 'proposed') onApply?.();
+    });
 
   const fill = (index: number) => ({ '--cd-i': index }) as CSSProperties;
   const busy = state === 'applying';
   const keys = state === 'proposed' || busy;
 
   return (
-    <div ref={root} className="cd" data-state={state} data-still={still} onFocus={onFocus} onBlur={onBlur}>
+    <div
+      ref={root}
+      className="cd"
+      data-state={state}
+      data-still={still}
+      onFocus={onFocus}
+      onBlur={onBlur}
+      onKeyDown={holdOnce}
+    >
       <Finished
         done={state === 'applied'}
         words={words.applied}
         note={words.appliedTo(names)}
         action={
-          <button type="button" className="cd-key" data-size="small" onClick={onUndo}>
+          <button
+            type="button"
+            className="cd-key"
+            data-size="small"
+            onClick={(event) => press(event, () => onUndo?.())}
+          >
             <Undo2 aria-hidden />
             {words.undo}
           </button>
@@ -311,7 +329,7 @@ export function CodeChange({
                   type="button"
                   className="cd-key"
                   data-main="true"
-                  onClick={() => onShowFile?.(changed)}
+                  onClick={(event) => press(event, () => onShowFile?.(changed))}
                 >
                   {words.showFile}
                 </button>

@@ -173,6 +173,8 @@
   overflow-y: auto;
   padding: 14px 24px 20px;
   overscroll-behavior: contain;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+  scrollbar-width: thin;
 }
 .wc-list {
   display: flex;
@@ -228,15 +230,14 @@ button.wc-pick {
   line-height: var(--kit-line-row);
   transition: color var(--kit-change) ease;
 }
+/* Never cut short: a long path wraps, so the file is read whole. */
 .wc-file {
   margin-top: 1px;
-  overflow: hidden;
   color: var(--wc-faint);
   font-family: var(--wc-mono);
   font-size: var(--kit-type-small);
   line-height: var(--kit-line-detail);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .wc-count {
   flex-shrink: 0;
@@ -341,6 +342,8 @@ button.wc-pick {
 .wc-code {
   margin-top: 10px;
   overflow-x: auto;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+  scrollbar-width: thin;
   border-radius: var(--kit-radius-field);
   background: rgba(255, 255, 255, 0.04);
   font-family: var(--wc-mono);

@@ -810,7 +810,7 @@ export const PARTS: Record<string, Part> = {
       { id: 'allowed', label: 'Always allowed' },
     ],
     autos: ['always', 'once', 'deny'],
-    tile: { view: 'asking', auto: 'always', top: true, scale: 0.88, wide: 420 },
+    tile: { view: 'asking', auto: 'always', variant: 'tile', scale: 0.88, wide: 420 },
   },
   'confidence-threshold': {
     name: 'Confidence threshold',
@@ -906,7 +906,6 @@ export const PARTS: Record<string, Part> = {
   'named-reviewer': {
     name: 'Named reviewer',
     Demo: NamedReviewerDemo,
-    centered: true,
     states: [
       { id: 'yours', label: 'Yours to sign' },
       { id: 'passing', label: 'Passing it on' },

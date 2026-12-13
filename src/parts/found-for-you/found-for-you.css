@@ -60,11 +60,32 @@
 .ff-body {
   animation: ff-in var(--kit-arrive) var(--ff-out) backwards;
 }
+/* One finding folds to its line while the next one opens: the three run on one clock, so the card goes straight from
+   the one height to the other. */
+.ff-item > .ff-fold {
+  transition-duration: var(--kit-arrive);
+}
+.ff-fold[data-fresh='true'] {
+  animation: ff-room var(--kit-arrive) var(--ff-drawer) backwards;
+}
+.ff-room {
+  position: relative;
+}
 .ff-body {
   padding: 6px 0 2px;
 }
 .ff-item:not(:first-child) .ff-body {
   padding-top: 12px;
+}
+/* The search that found its doc fades where it stood, and the doc rises in once it has. */
+.ff-body[data-fresh='true'] {
+  animation-delay: var(--kit-fade);
+}
+.ff-body.ff-body-gone {
+  position: absolute;
+  inset: 0 0 auto;
+  pointer-events: none;
+  animation: ff-fade var(--kit-fade) ease forwards;
 }
 
 /* A tool's icon on a soft square. */
@@ -372,8 +393,28 @@ button.ff-source::before {
   padding: 0 16px;
   font-weight: 500;
 }
-.ff-slab-head:has(.ff-search-box) {
-  padding: 0;
+/* The search comes in over its key, in the same place. The key's room closes as the search's opens, on one clock, so
+   the box grows from the one height to the other and back. */
+.ff-slab[data-over='true'] {
+  position: relative;
+}
+.ff-slab[data-over='true']::after {
+  content: '';
+  display: block;
+  height: 40px;
+  transition: height var(--kit-change) var(--ff-drawer);
+}
+.ff-slab[data-over='true'][data-box='true']::after {
+  height: 0;
+  transition: height var(--kit-arrive) var(--ff-drawer) 160ms;
+}
+.ff-slab[data-over='true'] > .ff-key {
+  position: absolute;
+  inset: 0 0 auto;
+  transition: opacity var(--kit-fade) ease;
+}
+.ff-slab[data-over='true'][data-box='true'] > .ff-key {
+  opacity: 0;
 }
 
 /* Rows to press: a word on top, a quiet line under it, and a check that draws itself at the far end. */
@@ -604,7 +645,6 @@ button.ff-source::before {
 }
 /* "Point me to it" opens into a search, in the key's place. */
 .ff-search-box {
-  width: 100%;
   padding: 6px;
 }
 .ff-search {
@@ -723,14 +763,14 @@ button.ff-source::before {
   --kit-press-time: 75ms;
   transform: var(--kit-press-row);
 }
+/* The name a person points the agent to is read whole: a long one takes another line. */
 .ff-result-name {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
   font-size: var(--kit-type-control);
   font-weight: 500;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  line-height: var(--kit-line-detail);
+  overflow-wrap: anywhere;
 }
 .ff-result-place {
   flex-shrink: 0;
@@ -760,6 +800,17 @@ button.ff-source::before {
   flex: 1;
   min-width: 0;
   line-height: var(--kit-line-detail);
+}
+/* The doc's name, under its words and on the settled line, is read whole at any width: a long one breaks onto
+   another line rather than being cut. */
+.ff-settled-words :is(.ff-line-now, .ff-line-gone),
+.ff-source-words :is(.ff-line-now, .ff-line-gone) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.ff-settled-words :is(.ff-line-now, .ff-line-gone) {
+  padding: 8px 0;
 }
 .ff-settled-kind {
   color: var(--ff-text);
@@ -925,21 +976,22 @@ button.ff-source::before {
   animation: ff-roll-out var(--kit-fade) var(--ff-leave) forwards;
 }
 
-/* A phone, or any narrow card: smaller tiles, and long lines break rather than being cut. */
+/* A phone, or any narrow card: smaller words in the quote, and a result keeps its name and lets its place go. */
 @container (max-width: 340px) {
   .ff-quote {
     font-size: var(--kit-type-control);
     line-height: var(--kit-line-row);
   }
-  .ff-settled-words .ff-line-now,
-  .ff-source-words .ff-line-now {
-    white-space: normal;
-    text-wrap: pretty;
-  }
-  .ff-settled-words .ff-line-now {
-    padding: 8px 0;
-  }
   .ff-result-place {
+    display: none;
+  }
+}
+/* Narrower still, a key keeps its words whole and lets its icon go. */
+@container (max-width: 300px) {
+  .ff-key {
+    padding: 0 8px;
+  }
+  .ff-key > svg {
     display: none;
   }
 }
@@ -949,8 +1001,14 @@ button.ff-source::before {
   .ff-source {
     min-height: 44px;
   }
+  .ff-slab[data-over='true'][data-box='false']::after {
+    height: 44px;
+  }
   .ff-redo {
     height: 36px;
+  }
+  .ff-search input {
+    font-size: var(--kit-type-touch);
   }
 }
 
@@ -958,6 +1016,16 @@ button.ff-source::before {
   from {
     opacity: 0;
     transform: translateY(6px);
+  }
+}
+@keyframes ff-fade {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes ff-room {
+  from {
+    grid-template-rows: 0fr;
   }
 }
 @keyframes ff-reveal {
@@ -1006,6 +1074,7 @@ button.ff-source::before {
   animation: none !important;
   transition: none !important;
 }
+.ff[data-still='true'] .ff-body-gone,
 .ff[data-still='true'] .ff-line-gone,
 .ff[data-still='true'] .ff-roll-gone {
   display: none;

@@ -3,6 +3,8 @@
 import { ArrowUpRight, RotateCw } from 'lucide-react';
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 
+import { composing, holdOnce, usePress } from '@/parts/kit/ui';
+
 import './record-card.css';
 
 export interface RecordFact {
@@ -43,8 +45,11 @@ export interface RecordCardProps {
   /** Give it to keep the note yourself. Without it the part keeps what the person types. */
   note?: string;
   onNoteChange?: (note: string) => void;
-  /** The call goes to the system, with its note, which may be empty. */
-  onSave?: (note: string) => void;
+  /**
+   * The call goes to the system, with its note, which may be empty. Return a promise and Save waits until it settles, so
+   * one call is never written twice.
+   */
+  onSave?: (note: string) => void | Promise<unknown>;
   onEmail?: () => void;
   /** The record in the system. With it, Open is a link that opens in a new tab. */
   href?: string;
@@ -150,20 +155,25 @@ export function RecordCard({
     setHeard({ change, line });
   }
 
+  // Log a call and Save are steps of one thing: the tail of the press that opened the note must not save it empty.
+  const press = usePress(state);
+  // A double click on Refresh reads the record once, even in an app that does not set reading.
+  const again = usePress(reading);
   const save = () => {
-    if (!saving) onSave?.(note.trim());
+    if (!saving) press(null, () => onSave?.(note.trim()));
   };
 
   const openWords = (
     <>
-      <span>{words.open(system)}</span>
+      <span className="rd-open-words">{words.open(system)}</span>
       <ArrowUpRight className="rd-out" aria-hidden />
       {href && <span className="rd-sr">{` ${words.newTab}`}</span>}
     </>
   );
 
   return (
-    <div className="rd" data-state={state} data-reading={reading} data-still={still}>
+    // Most keys here reach another system, so a held Enter counts once on every one of them.
+    <div className="rd" data-state={state} data-reading={reading} data-still={still} onKeyDown={holdOnce}>
       <div className="rd-head rd-fill" style={fill(0)}>
         {icon && <span className="rd-tile">{icon}</span>}
         <div className="rd-heading">
@@ -222,8 +232,8 @@ export function RecordCard({
           data-tip={suggest ? undefined : words.refreshName(system)}
           aria-label={suggest ? undefined : words.refreshName(system)}
           aria-busy={reading}
-          onClick={() => {
-            if (!reading) onRefresh?.();
+          onClick={(event) => {
+            if (!reading) again(event, () => onRefresh?.());
           }}
         >
           <RotateCw className="rd-turn" data-turning={reading} aria-hidden />
@@ -244,14 +254,16 @@ export function RecordCard({
           data-act="log"
           aria-expanded={open}
           aria-controls={fieldId}
-          onClick={() => {
+          onClick={(event) => {
             if (saving) return;
-            if (!open && noteSaved) {
-              if (ownNote === undefined) setKeptNote('');
-              setNoteSaved(false);
-            }
-            wantField.current = !open;
-            onLog?.(!open);
+            press(event, () => {
+              if (!open && noteSaved) {
+                setNote('');
+                setNoteSaved(false);
+              }
+              wantField.current = !open;
+              onLog?.(!open);
+            });
           }}
         >
           {words.log}
@@ -280,7 +292,10 @@ export function RecordCard({
                 readOnly={saving}
                 onChange={(event) => setNote(event.target.value)}
                 onKeyDown={(event) => {
-                  if (event.key !== 'Escape' || saving) return;
+                  // Enter that picks a word, or a held one, sends nothing.
+                  if (event.key === 'Enter' && (composing(event) || event.repeat)) event.preventDefault();
+                  // Escape first drops a word still being put together, and only then closes the note.
+                  if (event.key !== 'Escape' || saving || composing(event)) return;
                   event.preventDefault();
                   logKey.current?.focus({ preventScroll: true });
                   onLog?.(false);

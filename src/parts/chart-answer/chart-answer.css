@@ -73,14 +73,17 @@
   line-height: 36px;
   font-variant-numeric: tabular-nums;
 }
+/* A bar's name is what its figure is read by: a long one wraps, and is never cut. */
 .ca-figure-label {
   min-width: 0;
-  overflow: hidden;
   color: var(--ca-soft);
   font-size: var(--kit-type-detail);
   line-height: var(--kit-line-row);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.ca-read-line[data-room] {
+  visibility: hidden;
 }
 
 /* The chart and the table ----------------------------------------------------- */
@@ -161,7 +164,6 @@
   align-items: flex-end;
   justify-content: center;
   min-width: 0;
-  padding: 0 3px;
   -webkit-tap-highlight-color: transparent;
 }
 .ca-col::before {
@@ -180,7 +182,8 @@
    Every tone is solid, mixed onto the card, so the scale's lines never show through a bar. */
 .ca-bar {
   position: relative;
-  width: 100%;
+  /* 3px of air on each side, and less where the columns are narrow: months of days still draw bars, not only gaps. */
+  width: max(100% - 2 * var(--ca-air, 3px), 70%);
   max-width: 20px;
   height: calc(var(--ca-tall) * 100%);
   min-height: 2px;
@@ -242,11 +245,12 @@
   font-size: var(--kit-type-tiny);
   line-height: var(--kit-line-tiny);
 }
-/* A label starts at the left of its bar and may run under the next ones. */
+/* A label starts at the left of its bar and may run under the next ones. Indented, not padded: padding would keep each
+   place 3px wide, and with a year of days the labels would run past the card. */
 .ca-axis span {
   flex: 1;
   min-width: 0;
-  padding-left: 3px;
+  text-indent: 3px;
   white-space: nowrap;
 }
 
@@ -272,12 +276,17 @@
   gap: 12px;
   box-shadow: inset 0 -1px 0 var(--ca-hair);
 }
+/* A long name takes a second line inside the same row: two rows cut short at the same place would read alike. */
 .ca-row dt {
+  display: -webkit-box;
   min-width: 0;
   overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   color: var(--ca-soft);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: var(--kit-line-tiny);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 .ca-row dd {
   margin: 0;
@@ -295,12 +304,10 @@
 }
 .ca-range {
   min-width: 0;
-  overflow: hidden;
   color: var(--ca-soft);
   font-size: var(--kit-type-detail);
   line-height: var(--kit-line-row);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  text-wrap: balance;
 }
 /* Two words on a sunk track. The raised piece slides under the one in force. */
 /* The site's switch: a sunk track and one raised pill that slides under the view in force. */
@@ -462,8 +469,8 @@
   .ca-views {
     --ca-gutter: 24px;
   }
-  .ca-col {
-    padding: 0 2px;
+  .ca-bar {
+    --ca-air: 2px;
   }
   .ca-table {
     column-gap: 18px;

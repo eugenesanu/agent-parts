@@ -2,6 +2,8 @@
 
 import { useLayoutEffect, useRef, type CSSProperties } from 'react';
 
+import { holdOnce, usePress } from '@/parts/kit/ui';
+
 import './sample-first.css';
 
 export type SampleState = 'sampling' | 'review' | 'running' | 'done' | 'stopped';
@@ -30,11 +32,14 @@ export interface SampleFirstProps {
   state: SampleState;
   /** The step in hand, for example "Sending the first 5" or "Sending the other 1,195". */
   doing?: string;
-  /** Carries on with everything that is left. */
-  onRun?: () => void;
+  /**
+   * Carries on with everything that is left. Return the request, here or from the two below, and the keys take no
+   * second press until it has settled.
+   */
+  onRun?: () => void | Promise<unknown>;
   /** Asked for when something in the sample was wrong: fix it and take a new sample. */
-  onAgain?: () => void;
-  onStop?: () => void;
+  onAgain?: () => void | Promise<unknown>;
+  onStop?: () => void | Promise<unknown>;
   /** Draws one moment with no motion, for a picture or a docs page. */
   still?: boolean;
   words?: Partial<typeof WORDS>;
@@ -90,6 +95,9 @@ export function SampleFirst({
   const flagged = items.filter((item) => wrong.includes(item.id)).length;
   const over = state === 'done' || state === 'stopped';
   const listed = state === 'sampling' || review;
+  // Stop here and the main key answer the same question, so they share one guard. Marking a row changes what the main
+  // key does.
+  const press = usePress(`${state}|${flagged > 0}`);
   const keys = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const pill = useRef<HTMLSpanElement>(null);
@@ -114,7 +122,7 @@ export function SampleFirst({
           : words.stoppedLine(words.number(total - count), words.verb);
 
   return (
-    <div className="sb" data-state={state} data-still={still}>
+    <div className="sb" data-state={state} data-still={still} onKeyDown={holdOnce}>
       <div className="sb-head">
         <div>
           <div className="sb-title">{title}</div>
@@ -150,41 +158,17 @@ export function SampleFirst({
       <div className="sb-fold" data-open={listed} inert={!listed}>
         <div ref={list} className="sb-fold-in sb-fold-rows">
           <div className="sb-list">
-            {items.map((item, index) => {
-              const isWrong = wrong.includes(item.id);
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  className="sb-row"
-                  data-wrong={isWrong}
-                  data-tip={isWrong ? words.markRight : words.markWrong}
-                  aria-pressed={isWrong}
-                  disabled={!review}
-                  style={{ '--sb-i': index } as CSSProperties}
-                  onClick={() => onToggle?.(item.id)}
-                >
-                  <span className="sb-name">{item.name}</span>
-                  {item.detail && <span className="sb-what">{item.detail}</span>}
-                  <span className="sb-mark" aria-hidden>
-                    {!item.done ? (
-                      <svg className="sb-spin" viewBox="0 0 18 18">
-                        <circle cx="9" cy="9" r="6" />
-                      </svg>
-                    ) : isWrong ? (
-                      <svg className="sb-flag" viewBox="0 0 18 18">
-                        <circle cx="9" cy="9" r="6" />
-                        <circle className="sb-point" cx="9" cy="9" r="2" />
-                      </svg>
-                    ) : (
-                      <svg viewBox="0 0 18 18">
-                        <path className="sb-check" d="M4.6 9.4l2.9 2.9 5.9-6.3" />
-                      </svg>
-                    )}
-                  </span>
-                </button>
-              );
-            })}
+            {items.map((item, index) => (
+              <Row
+                key={item.id}
+                item={item}
+                index={index}
+                wrong={wrong.includes(item.id)}
+                open={review}
+                words={words}
+                onToggle={() => onToggle?.(item.id)}
+              />
+            ))}
           </div>
         </div>
       </div>
@@ -207,11 +191,16 @@ export function SampleFirst({
       <div className="sb-fold" data-open={review} inert={!review}>
         <div ref={keys} className="sb-fold-in">
           <div className="sb-actions">
-            <button type="button" className="sb-key" onClick={onStop}>
+            <button type="button" className="sb-key" onClick={(event) => press(event, () => onStop?.())}>
               {words.stop}
             </button>
             {/* With something marked wrong, the rest must not run: the main key takes a new sample instead. */}
-            <button type="button" className="sb-key" data-main="true" onClick={flagged > 0 ? onAgain : onRun}>
+            <button
+              type="button"
+              className="sb-key"
+              data-main="true"
+              onClick={(event) => press(event, () => (flagged > 0 ? onAgain?.() : onRun?.()))}
+            >
               <span key={flagged > 0 ? 'again' : 'run'} className="sb-swap">
                 {flagged > 0 ? words.again(sample) : words.run(words.number(rest))}
               </span>
@@ -220,5 +209,56 @@ export function SampleFirst({
         </div>
       </div>
     </div>
+  );
+}
+
+/** One of the sample. A press marks it wrong and the next takes that back, so each row has its own guard. */
+function Row({
+  item,
+  index,
+  wrong,
+  open,
+  words,
+  onToggle,
+}: {
+  item: SampleItem;
+  index: number;
+  wrong: boolean;
+  /** True while the sample waits for the person. */
+  open: boolean;
+  words: typeof WORDS;
+  onToggle: () => void;
+}) {
+  const press = usePress(wrong);
+  return (
+    <button
+      type="button"
+      className="sb-row"
+      data-wrong={wrong}
+      data-tip={wrong ? words.markRight : words.markWrong}
+      aria-pressed={wrong}
+      disabled={!open}
+      style={{ '--sb-i': index } as CSSProperties}
+      onClick={(event) => press(event, onToggle)}
+    >
+      <span className="sb-name">{item.name}</span>
+      {item.detail && <span className="sb-what">{item.detail}</span>}
+      <span className="sb-mark" aria-hidden>
+        {!item.done ? (
+          <svg className="sb-spin" viewBox="0 0 18 18">
+            <circle cx="9" cy="9" r="6" />
+          </svg>
+        ) : wrong ? (
+          <svg className="sb-flag" viewBox="0 0 18 18">
+            <circle cx="9" cy="9" r="6" />
+            <circle className="sb-point" cx="9" cy="9" r="2" />
+          </svg>
+        ) : (
+          <svg viewBox="0 0 18 18">
+            <path className="sb-check" d="M4.6 9.4l2.9 2.9 5.9-6.3" />
+          </svg>
+        )}
+      </span>
+    </button>
   );
 }

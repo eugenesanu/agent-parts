@@ -146,9 +146,9 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 40px;
+  min-height: 40px;
   margin: 0;
-  padding: 0 12px;
+  padding: 9px 12px;
   border: 0;
   border-radius: var(--kit-radius-key);
   /* A raised key: lit from above, a fine edge, and a soft shadow under it. */
@@ -158,7 +158,9 @@
   color: var(--df-text);
   font: inherit;
   font-weight: 500;
-  white-space: nowrap;
+  line-height: var(--kit-line-row);
+  /* A long label takes a second line, so a person reads the whole of what they press. */
+  text-wrap: balance;
   cursor: pointer;
   transition:
     background-color var(--kit-hover) ease,
@@ -224,6 +226,8 @@
   margin: 0;
   padding: 0;
   opacity: 0;
+  /* On one line, so its words do not pile up as it narrows. */
+  white-space: nowrap;
 }
 
 /* The agent's call is not on the card until the person has made theirs. Then its room opens and it rises in. */

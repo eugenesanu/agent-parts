@@ -9,14 +9,16 @@ import {
   type ChangeEvent,
   type CSSProperties,
   type DragEvent,
+  type MouseEvent,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
+  type Ref,
 } from 'react';
 import { Check } from 'lucide-react';
 
 import { ReceiptIcon } from '@/parts/kit/icons';
 
-import { Finished } from '@/parts/kit/ui';
+import { Finished, holdOnce, usePress } from '@/parts/kit/ui';
 
 import './receipt-read.css';
 
@@ -84,7 +86,11 @@ export interface ReceiptReadProps {
   dragging?: boolean;
   /** True once the form was sent. Leave out to let the part keep it. */
   sent?: boolean;
-  onSend?: (fields: ReceiptField[]) => void;
+  /**
+   * Called once with every field. Return the request and the key takes no second press until it has settled; left to
+   * the part, the card folds once it went through.
+   */
+  onSend?: (fields: ReceiptField[]) => void | Promise<unknown>;
   /** What the row says after its words once the form was sent, softer: the total. */
   sentNote?: ReactNode;
   words?: Partial<typeof WORDS>;
@@ -110,6 +116,7 @@ const WORDS = {
   missing: 'Not on the receipt. Add it yourself.',
   /** For a screen reader, after a field: where its value came from. */
   fromPhoto: 'Read from the photo',
+  /** Under a field once a person has answered its note, and for a screen reader. */
   you: 'Filled by you',
   checked: 'Checked by you',
   /** The name over a checked field's mark: a press puts the check back. */
@@ -126,7 +133,8 @@ const WORDS = {
 type Status = 'empty' | 'agent' | 'check' | 'checked' | 'missing' | 'you';
 
 function statusOf(field: ReceiptField, read: boolean): Status {
-  if (!field.value) return read && field.by !== 'you' ? 'missing' : 'empty';
+  // Emptied again, a field the receipt never had is missing as before.
+  if (!field.value) return read && (field.by !== 'you' || !field.box) ? 'missing' : 'empty';
   if (field.by === 'you') return 'you';
   if (field.check) return field.checked ? 'checked' : 'check';
   return 'agent';
@@ -265,10 +273,10 @@ function Typed({
   );
 }
 
-/** A small block that opens and closes on the drawer curve. */
+/** A small block that opens and closes on the drawer curve. Once the form is sent it goes, with the keys. */
 function Fold({ open, children }: { open: boolean; children: ReactNode }) {
   return (
-    <div className="rr-fold" data-open={open} inert={!open}>
+    <div className="rr-fold kit-finished-until" data-open={open} inert={!open}>
       <div className="rr-fold-in">{children}</div>
     </div>
   );
@@ -287,11 +295,22 @@ function Swap({ text, className }: { text: string; className?: string }) {
  * A field's mark, so its state is not told by colour alone: a ring for a value read from the photo, an amber ring with
  * a point for one to check, a dashed ring for one the receipt does not have, a filled dot for one a person gave.
  */
-function Mark({ status, label, onUncheck }: { status: Status; label: string; onUncheck: () => void }) {
+function Mark({
+  status,
+  label,
+  onUncheck,
+  ref,
+}: {
+  status: Status;
+  label: string;
+  /** Left out once the form is sent: a check can no longer be put back. */
+  onUncheck?: ((event: MouseEvent) => void) | undefined;
+  ref?: Ref<HTMLButtonElement>;
+}) {
   if (status === 'empty') return null;
-  if (status === 'checked') {
+  if (status === 'checked' && onUncheck) {
     return (
-      <button type="button" className="rr-mark-key" data-tip={label} aria-label={label} onClick={onUncheck}>
+      <button ref={ref} type="button" className="rr-mark-key" data-tip={label} aria-label={label} onClick={onUncheck}>
         <span className="rr-dot" data-kind="you" />
       </button>
     );
@@ -304,12 +323,13 @@ function Mark({ status, label, onUncheck }: { status: Status; label: string; onU
       </svg>
     );
   }
-  return <span className="rr-dot" data-kind={status} aria-hidden />;
+  return <span className="rr-dot" data-kind={status === 'checked' ? 'you' : status} aria-hidden />;
 }
 
 function Field({
   field,
   status: real,
+  read,
   loading,
   wait,
   lit,
@@ -325,6 +345,8 @@ function Field({
 }: {
   field: ReceiptField;
   status: Status;
+  /** The agent has read the photo. */
+  read: boolean;
   /** The agent is still reading: a field with no value yet shows that one is on its way. */
   loading: boolean;
   /** How long its value waits before it is typed in, when several came at once. */
@@ -359,7 +381,6 @@ function Field({
   // Why to check a value opens once the value is all there, not while it is typed.
   const why =
     status === 'check' ? (typing ? '' : (field.check ?? '')) : status === 'missing' ? (field.ask ?? words.missing) : '';
-  const picks = status === 'check' && !sent && field.options?.length ? field.options : null;
   const said =
     status === 'you'
       ? words.you
@@ -368,6 +389,35 @@ function Field({
         : field.box && field.value
           ? words.fromPhoto
           : '';
+
+  // The note under a field keeps its room once it is answered, so nothing under it moves until the form is sent: its
+  // words give way to one quiet line that says who answered it. Only a new photo takes the room back.
+  const answered = status === 'checked' || status === 'you';
+  const [kept, setKept] = useState(() => {
+    const open = Boolean(why || (answered && (field.check || (read && !field.box))));
+    return { open, why: why || (open ? (field.check ?? field.ask ?? words.missing) : '') };
+  });
+  if (why && (!kept.open || kept.why !== why)) setKept({ open: true, why });
+  if (kept.open && !why && !answered && field.by !== 'you') setKept({ ...kept, open: false });
+
+  // A field's keys and Back to check each go once pressed: a keyboard on one is handed to what takes its place.
+  const keys = useRef<HTMLDivElement>(null);
+  const backKey = useRef<HTMLButtonElement>(null);
+  const handOn = useRef(false);
+  const press = usePress(status);
+  useLayoutEffect(() => {
+    if (!handOn.current) return;
+    handOn.current = false;
+    (status === 'checked' ? backKey.current : keys.current?.querySelector('button'))?.focus({ preventScroll: true });
+  }, [status]);
+  const asks = status === 'check' && !sent;
+  // The keys stay in the page, unseen, once answered: a click that reaches one then does nothing.
+  const answer = (event: MouseEvent, run: () => void) =>
+    asks &&
+    press(event, () => {
+      handOn.current = Boolean(keys.current?.contains(document.activeElement));
+      run();
+    });
 
   return (
     <div
@@ -382,7 +432,20 @@ function Field({
         <label htmlFor={id} className="rr-label">
           {field.label}
         </label>
-        <Mark status={status} label={words.uncheck} onUncheck={() => onChecked(false)} />
+        <Mark
+          ref={backKey}
+          status={status}
+          label={words.uncheck}
+          onUncheck={
+            sent
+              ? undefined
+              : (event) =>
+                  press(event, () => {
+                    handOn.current = backKey.current === document.activeElement;
+                    onChecked(false);
+                  })
+          }
+        />
       </div>
       <div className="rr-box">
         <input
@@ -410,25 +473,36 @@ function Field({
           {said}
         </span>
       )}
-      <Fold open={Boolean(why)}>
+      <Fold open={kept.open}>
         <div className="rr-why">
-          <p id={`${id}-why`}>{why}</p>
-          {picks ? (
-            <div className="rr-picks">
-              {picks.map((option) => (
-                <button key={option} type="button" className="rr-ok rr-pick" onClick={() => onPick(option)}>
-                  {option}
+          <div className="rr-note">
+            <p id={`${id}-why`} data-on={Boolean(why) || !kept.open}>
+              {kept.why}
+            </p>
+            <p data-on={answered} aria-hidden>
+              {status === 'you' ? words.you : words.checked}
+            </p>
+          </div>
+          {field.check && (
+            <div ref={keys} className="rr-picks" data-on={asks} inert={!asks}>
+              {field.options?.length ? (
+                field.options.map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    className="rr-ok rr-pick"
+                    onClick={(event) => answer(event, () => onPick(option))}
+                  >
+                    {option}
+                  </button>
+                ))
+              ) : (
+                <button type="button" className="rr-ok" onClick={(event) => answer(event, () => onChecked(true))}>
+                  <Check aria-hidden strokeWidth={2.25} />
+                  {words.ok}
                 </button>
-              ))}
+              )}
             </div>
-          ) : (
-            status === 'check' &&
-            !sent && (
-              <button type="button" className="rr-ok" onClick={() => onChecked(true)}>
-                <Check aria-hidden strokeWidth={2.25} />
-                {words.ok}
-              </button>
-            )
           )}
         </div>
       </Fold>
@@ -595,19 +669,28 @@ export function ReceiptRead({
     chose.current = false;
   }, [photo]);
 
-  const press = () => {
-    if (sent) return;
-    if (left.length) {
-      // Goes to the next field that needs a person, after the one it went to last.
-      const order = list.map((field) => field.id);
-      const next = left.find((field) => order.indexOf(field.id) > walked.current) ?? left[0]!;
-      walked.current = order.indexOf(next.id);
-      inputs.current.get(next.id)?.focus({ preventScroll: true });
-      return;
-    }
-    setSentOwn(true);
-    onSend?.(list);
-  };
+  // Once nothing is left the same key sends, so it takes no press that was meant for what it said before.
+  const press = usePress(`${sent}|${left.length > 0}`);
+  const go = (event: MouseEvent) =>
+    press(event, () => {
+      if (sent) return;
+      if (left.length) {
+        // Goes to the next field that needs a person, after the one it went to last.
+        const order = list.map((field) => field.id);
+        const next = left.find((field) => order.indexOf(field.id) > walked.current) ?? left[0]!;
+        walked.current = order.indexOf(next.id);
+        inputs.current.get(next.id)?.focus({ preventScroll: true });
+        return;
+      }
+      const asked = onSend?.(list);
+      if (!(asked instanceof Promise)) {
+        setSentOwn(true);
+        return;
+      }
+      // The card folds once the request went through. A failed one leaves the form as it was, to be sent again.
+      return asked.then(() => setSentOwn(true));
+    });
+  const keyWords = read && left.length ? words.left(left.length) : words.send;
 
   // While the agent reads, a fine line sweeps down the receipt, again and again, until its first value comes.
   const scanOn = reading && squared && !list.some((field) => field.value && field.box && field.by !== 'you');
@@ -624,6 +707,7 @@ export function ReceiptRead({
       className="rr"
       data-still={still}
       data-sent={sent}
+      onKeyDown={holdOnce}
       onDragEnter={(event) => {
         if (!hasFiles(event)) return;
         depth.current += 1;
@@ -813,6 +897,7 @@ export function ReceiptRead({
                 key={field.id}
                 field={field}
                 status={statuses.get(field.id) ?? 'empty'}
+                read={read}
                 loading={reading}
                 wait={found.find((item) => item.id === field.id)?.wait ?? 0}
                 lit={lit === field.id}
@@ -843,9 +928,13 @@ export function ReceiptRead({
             data-gone={reading}
             tabIndex={reading ? -1 : undefined}
             aria-hidden={reading}
-            onClick={press}
+            onClick={go}
           >
-            <Swap text={read && left.length ? words.left(left.length) : words.send} />
+            <Swap text={keyWords} />
+            {/* Room for the other words, so the key keeps its width when they take turns. */}
+            <span className="rr-room" aria-hidden>
+              {keyWords === words.send ? words.left(Math.max(left.length, 1)) : words.send}
+            </span>
           </button>
         </div>
       </Finished>

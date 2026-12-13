@@ -203,11 +203,13 @@
   border-radius: var(--kit-radius-panel);
   background: rgba(255, 255, 255, 0.05);
 }
+/* Read before Retry or Skip, so a long path or name in it wraps instead of being cut. */
 .rs-reason {
   margin: 0;
   color: #ededed;
   font-size: var(--kit-type-control);
   line-height: var(--kit-line-row);
+  overflow-wrap: anywhere;
 }
 .rs-untyped {
   opacity: 0;
@@ -234,6 +236,7 @@
   color: var(--rs-soft);
   font-size: var(--kit-type-detail);
   line-height: var(--kit-line-detail);
+  overflow-wrap: anywhere;
 }
 .rs-actions {
   display: flex;

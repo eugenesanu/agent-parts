@@ -8,10 +8,13 @@ import {
   useState,
   type FocusEvent,
   type FormEvent,
+  type MouseEvent,
   type PointerEvent,
   type ReactNode,
 } from 'react';
 import { ArrowUp, Check, ChevronLeft, ChevronRight, Copy, RotateCw, ThumbsDown, ThumbsUp, X } from 'lucide-react';
+
+import { composing, holdOnce, usePress } from '@/parts/kit/ui';
 
 import './answer-actions.css';
 
@@ -22,8 +25,11 @@ export interface AnswerActionsProps {
   text?: string;
   /** Give it to do the copying yourself. */
   onCopy?: () => void;
-  /** Give it to offer another try. Leave out and the button is not drawn. */
-  onRetry?: () => void;
+  /**
+   * Give it to offer another try. Leave out and the button is not drawn. Return the request and the button takes no
+   * second press until it has settled.
+   */
+  onRetry?: () => void | Promise<unknown>;
   /** The person's verdict. Leave out to let the part keep it. */
   vote?: Vote;
   defaultVote?: Vote;
@@ -75,7 +81,7 @@ const TIP_GRACE = 90;
 /** Once the pointer has left the row, names show at once again for this long, in ms. After that the wait is back. */
 const TIP_COOL = 300;
 
-type Said = 'up' | 'down' | null;
+type Thumb = 'up' | 'down';
 type TipId = 'copy' | 'retry' | 'up' | 'down' | 'earlier' | 'later';
 
 /** Copies with the Clipboard API, and the old way where that is not allowed. Says whether it worked. */
@@ -150,15 +156,6 @@ function IconSwap({ swapKey, children }: { swapKey: unknown; children: ReactNode
   );
 }
 
-/** The word a thumb says right after it was pressed. It makes its own room, and the buttons after it glide over. */
-function Say({ on, children }: { on: boolean; children: string }) {
-  return (
-    <span className="aa-say" data-on={on} aria-hidden={!on}>
-      <span className="aa-say-in">{children}</span>
-    </span>
-  );
-}
-
 export function AnswerActions({
   text,
   onCopy,
@@ -177,7 +174,8 @@ export function AnswerActions({
 }: AnswerActionsProps) {
   const words = { ...WORDS, ...ownWords };
   const [ownVote, setOwnVote] = useState<Vote>(defaultVote);
-  const [said, setSaid] = useState<Said>(null);
+  // The thumb that has just been pressed, and where its middle is in the row: its thanks stands there.
+  const [said, setSaid] = useState<{ id: Thumb; x: number } | null>(null);
   const [copied, setCopied] = useState(false);
   const [asking, setAsking] = useState(defaultAsking);
   const [writing, setWriting] = useState(false);
@@ -186,6 +184,7 @@ export function AnswerActions({
   const copyTimer = useRef<number | undefined>(undefined);
   const panelId = useId();
   const panel = useRef<HTMLDivElement>(null);
+  const upButton = useRef<HTMLButtonElement>(null);
   const downButton = useRef<HTMLButtonElement>(null);
   // Set when the question closes from inside it: the thumbs down takes the focus back once it has folded.
   const backToDown = useRef(false);
@@ -196,6 +195,11 @@ export function AnswerActions({
   const tipTimers = useRef<{ warm?: number | undefined; hide?: number | undefined; cool?: number | undefined }>({});
 
   const now = vote === undefined ? ownVote : vote;
+  // One guard for each thing the row answers: the thumbs, the reasons, the copy key, and Try again.
+  const pressThumb = usePress(now);
+  const pressReason = usePress(`${asking}|${writing}`);
+  const pressCopy = usePress(copied);
+  const pressRetry = usePress(versions);
 
   useEffect(() => {
     if (asking || !backToDown.current) return;
@@ -259,39 +263,46 @@ export function AnswerActions({
     onBlur: unpoint,
   });
 
-  /** One thumb at a time says what it did, for a moment. */
-  const say = (which: Said) => {
+  /** One thumb at a time says what it did, for a moment. Then its name stays away until it is pointed at anew. */
+  const say = (id: Thumb) => {
     window.clearTimeout(timer.current);
-    setSaid(which);
-    timer.current = window.setTimeout(() => setSaid(null), SAY_MS);
+    const thumb = (id === 'up' ? upButton : downButton).current;
+    if (!thumb) return;
+    setSaid({ id, x: thumb.offsetLeft + thumb.offsetWidth / 2 });
+    timer.current = window.setTimeout(() => {
+      setSaid(null);
+      setPointed((on) => (on?.id === id ? null : on));
+    }, SAY_MS);
   };
 
   /** The icon turns into a check for a moment. Nothing changes when the copy fails. */
-  const copy = () => {
-    if (copied) return;
-    const show = (worked: boolean) => {
-      if (!worked) return;
-      setCopied(true);
-      copyTimer.current = window.setTimeout(() => setCopied(false), COPIED_MS);
-    };
-    if (onCopy) {
+  const copy = (event: MouseEvent) =>
+    pressCopy(event, () => {
+      if (copied) return;
+      const show = (worked: boolean) => {
+        if (!worked) return;
+        window.clearTimeout(copyTimer.current);
+        setCopied(true);
+        copyTimer.current = window.setTimeout(() => setCopied(false), COPIED_MS);
+      };
+      if (!onCopy) return copyText(text ?? '').then(show);
       onCopy();
       show(true);
-    } else {
-      copyText(text ?? '').then(show);
-    }
-  };
+    });
 
-  const choose = (next: 'up' | 'down') => {
+  const choose = (next: Thumb) => {
     const result = now === next ? null : next;
     if (vote === undefined) setOwnVote(result);
     onVote?.(result);
-    // A thumbs down asks why, right under the row. Anything else closes the question.
+    // A thumbs down asks why, right under the row. Anything else closes the question, and what was being written in
+    // it waits there for the next time it opens.
     setAsking(result === 'down');
-    setWriting(false);
-    setNote('');
+    if (!note.trim()) setWriting(false);
     if (result === 'up') say('up');
-    else setSaid(null);
+    else {
+      window.clearTimeout(timer.current);
+      setSaid(null);
+    }
   };
 
   const give = (reason: string) => {
@@ -304,24 +315,29 @@ export function AnswerActions({
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (note.trim()) give(note.trim());
+    const reason = note.trim();
+    if (reason) pressReason(null, () => give(reason));
   };
 
   const step = (by: number) => onVersion?.(((version - 1 + by + versions) % versions) + 1);
 
-  // A button that is saying something, or has its question open, needs no name over it.
+  // A thumb with its question open needs no name over it.
   const names: Record<TipId, string | undefined> = {
     copy: copied ? words.copied : words.copy,
     retry: words.retry,
-    up: said === 'up' ? undefined : words.up,
-    down: said === 'down' || asking ? undefined : words.down,
+    up: words.up,
+    down: asking ? undefined : words.down,
     earlier: words.earlier,
     later: words.later,
   };
-  const tip = warm && pointed ? names[pointed.id] : undefined;
+  const name = warm && pointed ? names[pointed.id] : undefined;
+  // One label serves the row: the thanks of the thumb just pressed, until the pointer asks for another name.
+  const thanks = said && (!name || pointed?.id === said.id) ? said : null;
+  const tip = thanks ? (thanks.id === 'up' ? words.thanks : words.noted) : name;
+  const tipX = (thanks ?? pointed)?.x ?? 0;
 
   return (
-    <div className="aa" data-still={still}>
+    <div className="aa" data-still={still} onKeyDown={holdOnce}>
       <div className="aa-row" role="toolbar" aria-label={words.label}>
         <button
           type="button"
@@ -343,7 +359,7 @@ export function AnswerActions({
             type="button"
             className="aa-btn aa-retry"
             aria-label={words.retry}
-            onClick={onRetry}
+            onClick={(event) => pressRetry(event, () => onRetry?.())}
             {...tipOn('retry')}
           >
             <span className="aa-icon">
@@ -354,17 +370,16 @@ export function AnswerActions({
 
         <button
           type="button"
+          ref={upButton}
           className="aa-btn"
           {...tipOn('up')}
-          data-said={said === 'up'}
           aria-label={words.up}
           aria-pressed={now === 'up'}
-          onClick={() => choose('up')}
+          onClick={(event) => pressThumb(event, () => choose('up'))}
         >
           <span className="aa-icon">
             <ThumbsUp />
           </span>
-          <Say on={said === 'up'}>{words.thanks}</Say>
         </button>
 
         <button
@@ -372,17 +387,15 @@ export function AnswerActions({
           ref={downButton}
           className="aa-btn"
           {...tipOn('down')}
-          data-said={said === 'down'}
           aria-label={words.down}
           aria-pressed={now === 'down'}
           aria-expanded={asking}
           aria-controls={panelId}
-          onClick={() => choose('down')}
+          onClick={(event) => pressThumb(event, () => choose('down'))}
         >
           <span className="aa-icon">
             <ThumbsDown />
           </span>
-          <Say on={said === 'down'}>{words.noted}</Say>
         </button>
 
         {versions > 1 && (
@@ -413,9 +426,12 @@ export function AnswerActions({
           </span>
         )}
 
-        {/* One label for the whole row. It rises in over the first button, then glides to whichever comes next. */}
-        {tip && pointed && (
-          <span className="aa-tip" style={{ translate: `${pointed.x}px 0` }} aria-hidden>
+        {/*
+          One label for the whole row. It rises in over the first button, then glides to whichever comes next. A thumb
+          says its thanks in it too, so the word takes no room and no button moves.
+        */}
+        {tip && (
+          <span className="aa-tip" data-said={thanks !== null} style={{ translate: `${tipX}px 0` }} aria-hidden>
             {tip}
           </span>
         )}
@@ -440,6 +456,10 @@ export function AnswerActions({
                   aria-label={words.other}
                   autoFocus
                   onChange={(event) => setNote(event.target.value)}
+                  onKeyDown={(event) => {
+                    // Enter that picks a word in Japanese, Chinese or Korean, or one held down, does not send.
+                    if (event.key === 'Enter' && (composing(event) || event.repeat)) event.preventDefault();
+                  }}
                 />
                 <button
                   type="submit"
@@ -454,7 +474,12 @@ export function AnswerActions({
             ) : (
               <div className="aa-chips">
                 {reasons.map((reason) => (
-                  <button key={reason} type="button" className="aa-chip" onClick={() => give(reason)}>
+                  <button
+                    key={reason}
+                    type="button"
+                    className="aa-chip"
+                    onClick={(event) => pressReason(event, () => give(reason))}
+                  >
                     {reason}
                   </button>
                 ))}

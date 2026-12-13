@@ -8,8 +8,11 @@ import {
   useState,
   type CSSProperties,
   type KeyboardEvent,
+  type MouseEvent,
   type ReactNode,
 } from 'react';
+
+import { holdOnce, usePress } from '@/parts/kit/ui';
 
 import './map-places.css';
 
@@ -83,7 +86,8 @@ export interface MapPlacesProps {
   /** Opens the walk in the person's maps, in a new tab. Without it, Directions calls onDirections. */
   directionsHref?: string;
   onDirections?: (id: string) => void;
-  onBook?: (id: string) => void;
+  /** Return the request, and the keys take no second press until it has settled. */
+  onBook?: (id: string) => void | Promise<unknown>;
   /**
    * Once Book a table is pressed: the keys under the picked place turn into this, and the place stays picked until it
    * is cleared. Booked once every step is done.
@@ -312,11 +316,17 @@ export function MapPlaces({
     root.current.querySelector<HTMLElement>(`.mp-place[data-id="${picked ?? was}"]`)?.focus({ preventScroll: true });
   }, [picked]);
 
+  // Picking a place slides its row up and opens its keys where the list was, so the second click of a double click
+  // would land on one of them: book a table, or undo the pick. Directions has its own guard, as it can be opened while
+  // the app is still asking for the table.
+  const press = usePress(`${picked}|${stage}`);
+  const leave = usePress(`${picked}|${stage}`);
+
   const pointAt = (id: string) => setPointed(id);
   const pointOff = (id: string) => setPointed((now) => (now === id ? null : now));
   // While a table is being booked the place stays picked.
-  const toggle = (id: string) => {
-    if (!bookingNow) onPick?.(chosen?.id === id ? null : id);
+  const toggle = (event: MouseEvent, id: string) => {
+    if (!bookingNow) press(event, () => onPick?.(chosen?.id === id ? null : id));
   };
 
   const directions = (size?: 'small') =>
@@ -327,14 +337,21 @@ export function MapPlaces({
         href={directionsHref}
         target="_blank"
         rel="noopener noreferrer"
-        onClick={() => chosen && onDirections?.(chosen.id)}
+        onClick={(event) => {
+          if (!leave(event, () => chosen && onDirections?.(chosen.id))) event.preventDefault();
+        }}
       >
         {words.directions}
         <ArrowUpRight className="mp-out" aria-hidden />
         <span className="mp-sr">{` ${words.newTab}`}</span>
       </a>
     ) : (
-      <button type="button" className="mp-key" data-size={size} onClick={() => chosen && onDirections?.(chosen.id)}>
+      <button
+        type="button"
+        className="mp-key"
+        data-size={size}
+        onClick={(event) => leave(event, () => chosen && onDirections?.(chosen.id))}
+      >
         {words.directions}
         <ArrowUpRight className="mp-out" aria-hidden />
       </button>
@@ -348,6 +365,7 @@ export function MapPlaces({
       data-booking={Boolean(bookingNow)}
       data-settled={settled}
       data-still={still}
+      onKeyDown={holdOnce}
     >
       <div className="mp-fold" data-open={!settled} inert={settled}>
         <div className="mp-fold-in">
@@ -390,7 +408,7 @@ export function MapPlaces({
                   className="mp-pin-lift"
                   onPointerEnter={() => pointAt(place.id)}
                   onPointerLeave={() => pointOff(place.id)}
-                  onClick={() => toggle(place.id)}
+                  onClick={(event) => toggle(event, place.id)}
                 >
                   <span className="mp-pin-drop">
                     <svg viewBox="0 0 26 32">
@@ -425,7 +443,7 @@ export function MapPlaces({
                       onPointerLeave={() => pointOff(place.id)}
                       onFocus={() => pointAt(place.id)}
                       onBlur={() => pointOff(place.id)}
-                      onClick={() => toggle(place.id)}
+                      onClick={(event) => toggle(event, place.id)}
                     >
                       <span className="mp-num">{index + 1}</span>
                       <span className="mp-name">{place.name}</span>
@@ -452,25 +470,30 @@ export function MapPlaces({
             })}
           </div>
 
-          {/* The way back to every place sits where the others folded away, and opens them again. */}
-          <div className="mp-fold" data-open={Boolean(chosen) && !bookingNow} inert={!chosen || Boolean(bookingNow)}>
-            <div className="mp-fold-in">
-              <button type="button" className="mp-all" onClick={() => onPick?.(null)}>
-                <ChevronDown aria-hidden />
-                <span>{words.others(places.length - 1)}</span>
-              </button>
-            </div>
-          </div>
-
           {/* Under the picked place: how to get there, and the main thing to do. */}
           <div className="mp-fold" data-open={Boolean(chosen) && !bookingNow} inert={!chosen || Boolean(bookingNow)}>
             <div className="mp-fold-in">
               <div className="mp-actions">
                 {directions()}
-                <button type="button" className="mp-key" data-main="true" onClick={() => chosen && onBook?.(chosen.id)}>
+                <button
+                  type="button"
+                  className="mp-key"
+                  data-main="true"
+                  onClick={(event) => press(event, () => chosen && onBook?.(chosen.id))}
+                >
                   {words.book}
                 </button>
               </div>
+            </div>
+          </div>
+
+          {/* The way back to every place, at the foot: it opens the others again. */}
+          <div className="mp-fold" data-open={Boolean(chosen) && !bookingNow} inert={!chosen || Boolean(bookingNow)}>
+            <div className="mp-fold-in">
+              <button type="button" className="mp-all" onClick={(event) => press(event, () => onPick?.(null))}>
+                <ChevronDown aria-hidden />
+                <span>{words.others(places.length - 1)}</span>
+              </button>
             </div>
           </div>
 

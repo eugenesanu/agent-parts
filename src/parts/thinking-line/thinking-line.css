@@ -520,10 +520,12 @@
   stroke-dashoffset: 0;
 }
 
-/* Only the live step shimmers. When it ends the band fades where it stands. */
+/* Only the live step shimmers. When it ends the band fades where it stands. A long file name or link in a step goes on
+   to the next line, so the trail never cuts it. */
 .tl-step-text {
   --tl-peak: var(--tl-soft);
   min-width: 0;
+  overflow-wrap: anywhere;
   animation: tl-shimmer 2200ms linear infinite paused;
   transition: --tl-peak 500ms ease;
 }

@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { composing } from '@/parts/kit/ui';
+
 import { TakeTheWheel, type WheelState } from './take-wheel';
 
 import './demo.css';
@@ -131,7 +133,8 @@ function Page({
                   value={'•'.repeat(form.code)}
                   onChange={(event) => onCode(event.target.value.length)}
                   onKeyDown={(event) => {
-                    if (event.key === 'Enter') onSignIn();
+                    if (event.key !== 'Enter' || event.repeat || composing(event)) return;
+                    onSignIn();
                   }}
                 />
               </label>

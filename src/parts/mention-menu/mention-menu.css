@@ -71,6 +71,13 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+/* The copy takes the field's size, or the caret would leave its words. */
+@media (pointer: coarse) {
+  .mm-mirror,
+  .mm-input {
+    font-size: var(--kit-type-touch);
+  }
+}
 .mm-mirror {
   position: relative;
   pointer-events: none;
@@ -183,9 +190,21 @@
     opacity var(--kit-fade) ease-in,
     transform var(--kit-fade) ease-in;
 }
+/* In a sent message the card takes no room until it opens, so a message at the right edge never widens the page. The
+   chip moves it back by as much as it would hang out. */
 .mm-chip > .mm-peek {
   bottom: calc(100% + 8px);
-  left: -6px;
+  left: calc(-6px - var(--mm-back, 0px));
+  display: none;
+  transform-origin: calc(12px + var(--mm-back, 0px)) 100%;
+  transition:
+    opacity var(--kit-fade) ease-in,
+    transform var(--kit-fade) ease-in,
+    display var(--kit-fade);
+  transition-behavior: allow-discrete;
+}
+.mm-chip:focus-visible > .mm-peek {
+  display: flex;
 }
 .mm-peek[data-open='true'],
 .mm-chip:focus-visible > .mm-peek {
@@ -200,11 +219,18 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .mm-chip:hover > .mm-peek {
+    display: flex;
     opacity: 1;
     transform: none;
     transition:
       opacity var(--kit-hover) var(--kit-select) var(--kit-tip-wait, 400ms),
       transform var(--kit-hover) var(--kit-select) var(--kit-tip-wait, 400ms);
+  }
+}
+@starting-style {
+  .mm-chip:is(:hover, :focus-visible) > .mm-peek {
+    opacity: 0;
+    transform: scale(0.95);
   }
 }
 .mm-peek .mm-mark {
@@ -379,13 +405,14 @@
   line-height: var(--kit-line-tiny);
 }
 
+/* A long name or place takes another line, so two rows never read alike. */
 .mm-opt {
   display: flex;
   align-items: center;
   gap: 10px;
   box-sizing: border-box;
-  height: 40px;
-  padding: 0 8px 0 6px;
+  min-height: 40px;
+  padding: 6px 8px 6px 6px;
   border-radius: var(--kit-radius-pill);
   cursor: pointer;
   transition: background-color var(--kit-hover) ease;
@@ -429,12 +456,10 @@
 }
 .mm-name {
   min-width: 0;
-  overflow: hidden;
   color: var(--mm-soft);
   font-weight: 500;
   line-height: var(--kit-line-row);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 /* The letters typed so far, lit in each name. */
 .mm-name b {
@@ -452,13 +477,16 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Where it lives gives way to its name: at most half the row. */
 .mm-aside {
   flex-shrink: 0;
+  max-width: 50%;
   margin-left: auto;
   color: var(--mm-faint);
   font-size: var(--kit-type-note);
   line-height: var(--kit-line-row);
-  white-space: nowrap;
+  text-align: right;
+  overflow-wrap: anywhere;
 }
 /* On the highlight the words brighten, so they stand at 7 to 1 on it. */
 .mm-opt[aria-selected='true'] .mm-name,
@@ -594,7 +622,8 @@
   .mm,
   .mm *,
   .mm *::before,
-  .mm *::after {
+  .mm *::after,
+  .mm-text * {
     animation-duration: 1ms !important;
     animation-delay: 0ms !important;
     transition-duration: 1ms !important;

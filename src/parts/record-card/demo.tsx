@@ -197,7 +197,7 @@ export function RecordCardDemo({
             onLog={(open) =>
               put(
                 open
-                  ? { ...now.current, state: 'logging', note: '' }
+                  ? { ...now.current, state: 'logging' }
                   : { ...now.current, state: now.current.logged ? 'logged' : 'card' },
               )
             }

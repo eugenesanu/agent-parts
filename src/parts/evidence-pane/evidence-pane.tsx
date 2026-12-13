@@ -12,7 +12,7 @@ import {
 } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 
-import { Finished } from '@/parts/kit/ui';
+import { Finished, holdOnce, usePress } from '@/parts/kit/ui';
 
 import './evidence-pane.css';
 
@@ -64,7 +64,10 @@ export interface EvidencePaneProps {
   /** The title and the line under it, on the first page. */
   docTitle?: string;
   docLede?: string;
-  /** The id of the check in view. Leave out to let the part keep it. */
+  /**
+   * The id of the check in view. Leave out to let the part keep it. On a narrow card several rules can be open: this is
+   * the one opened last, and null closes them all.
+   */
   selected?: string | null;
   defaultSelected?: string | null;
   onSelect?: (id: string | null) => void;
@@ -74,8 +77,8 @@ export interface EvidencePaneProps {
   onVerdictsChange?: (verdicts: Record<string, EvidenceVerdict>) => void;
   /** True once the review has gone. */
   sent?: boolean;
-  /** Called with the verdict of every rule. */
-  onSend?: (verdicts: Record<string, EvidenceVerdict>) => void;
+  /** Called with the verdict of every rule. It may return a promise: Send review waits until it settles. */
+  onSend?: (verdicts: Record<string, EvidenceVerdict>) => void | Promise<unknown>;
   words?: Partial<typeof WORDS>;
   /** Draws the current state with no motion, for a picture or a docs page. */
   still?: boolean;
@@ -183,15 +186,30 @@ export function EvidencePane({
   const changed = verdicts ?? own;
   const latest = useRef(changed);
   latest.current = changed;
+  const press = usePress(sent);
+
+  // On a narrow card a rule opens under its own row, and one that is open stays so until its row is pressed again, or
+  // the row just pressed would jump up by the height of the one above it. The rule opened last is the one in view.
+  const [narrow, setNarrow] = useState(false);
+  const [opened, setOpened] = useState({ at, ids: at === null ? [] : [at] });
+  const others = (id: string) =>
+    narrow ? opened.ids.filter((item) => item !== id && checks.some((check) => check.id === item)) : [];
+  if (opened.at !== at) setOpened({ at, ids: at === null ? [] : [...others(at), at] });
+  const isOpen = (id: string) => (narrow ? opened.ids.includes(id) : at === id);
+  // The rule the keyboard speaks to: the one in view, or another open one that focus has gone back to.
+  const hand = useRef(at);
+  useLayoutEffect(() => {
+    hand.current = at;
+  }, [at]);
 
   const scroller = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
   const pop = useRef<HTMLDivElement>(null);
   const side = useRef<HTMLDivElement>(null);
-  // Where the keyboard goes when the rule that holds it folds away: the rule just opened.
-  const refocus = useRef<string | null>(null);
   // Where the note about the rule in view stands on the sheet: just under the words it rests on.
-  const [spot, setSpot] = useState<{ top: number; left: number; width: number; from: number } | null>(null);
+  const [spot, setSpot] = useState<{ id: string; top: number; left: number; width: number; from: number } | null>(null);
+  // The rule the document last went to.
+  const went = useRef<string | null>(null);
   // Counts layouts of the sheet, so the note follows when the pane changes width.
   const [laid, setLaid] = useState(0);
   const root = useRef<HTMLDivElement>(null);
@@ -234,28 +252,35 @@ export function EvidencePane({
     onVerdictsChange?.(next);
   };
 
+  /** A press on a rule's row. */
+  const toggle = (id: string) => {
+    const rest = others(id);
+    const opens = !isOpen(id);
+    // Closed, the rule in view gives way to the one opened before it that is still open.
+    const next = opens ? id : id === at ? (rest[rest.length - 1] ?? null) : at;
+    setOpened({ at, ids: opens ? [...rest, id] : rest });
+    hand.current = next;
+    if (next !== at) select(next);
+  };
+
   const step = (by: 1 | -1) => {
-    const index = checks.findIndex((check) => check.id === at);
+    const index = checks.findIndex((check) => check.id === hand.current);
     const to = index < 0 ? (by === 1 ? 0 : checks.length - 1) : (index + by + checks.length) % checks.length;
     const next = checks[to];
     if (!next) return null;
+    hand.current = next.id;
     select(next.id);
     return next.id;
   };
 
   useEffect(() => {
-    const want = refocus.current;
-    const target = want && side.current?.querySelector<HTMLElement>(`[data-id="${want}"] .ev-row`);
-    if (!target) return;
-    refocus.current = null;
-    const now = document.activeElement;
-    if (!now || now === document.body || side.current?.contains(now)) target.focus({ preventScroll: true });
-  }, [at]);
-
-  useEffect(() => {
     const node = sheet.current;
     if (!node) return;
-    const watch = new ResizeObserver(() => setLaid((value) => value + 1));
+    const watch = new ResizeObserver(() => {
+      setLaid((value) => value + 1);
+      // With no room for the document beside the list, the pane is not drawn at all.
+      setNarrow(node.offsetWidth === 0);
+    });
     watch.observe(node);
     return () => watch.disconnect();
   }, []);
@@ -281,19 +306,35 @@ export function EvidencePane({
       top += node.offsetTop;
       left += node.offsetLeft;
     }
-    setSpot({
+    const next = {
+      id: current.id,
       top: top + anchor.offsetHeight + (current.looked ? 14 : 8),
       left,
       width: anchor.offsetWidth,
       from: top,
-    });
+    };
+    // Measured again at the same place, the note keeps the spot it has.
+    setSpot((was) =>
+      was &&
+      was.id === next.id &&
+      was.top === next.top &&
+      was.left === next.left &&
+      was.width === next.width &&
+      was.from === next.from
+        ? was
+        : next,
+    );
   }, [current, laid]);
 
-  // The document glides so the words and the note under them are both in view, above the bar.
+  // The document glides so the words and the note under them are both in view, above the bar. It goes there once, when
+  // the rule in view changes: after that a person may be reading another page, and it stays where they left it.
   useLayoutEffect(() => {
     const pane = scroller.current;
     const note = pop.current;
-    if (!pane || !note || !spot) return;
+    if (!spot) went.current = null;
+    // Not drawn on a narrow card, it has nowhere to go yet.
+    if (!pane || !note || !spot || spot.id === went.current || pane.clientHeight === 0) return;
+    went.current = spot.id;
     const bottom = spot.top + note.offsetHeight;
     const target = Math.max(0, Math.min(Math.max(spot.from - 44, bottom + 72 - pane.clientHeight), spot.from - 16));
     const calm = still || (!arrive && !shown.current) || reducedMotion();
@@ -310,18 +351,21 @@ export function EvidencePane({
 
   // Up and down walk the rules. 1 to 4 give the rule in view its verdict.
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    holdOnce(event);
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     const number = Number(event.key);
-    if (current && number >= 1 && number <= 4) {
+    const inHand = checks.find((check) => check.id === hand.current);
+    if (inHand && number >= 1 && number <= 4) {
       event.preventDefault();
-      give(current, VERDICTS[number - 1]!);
+      if (!event.repeat) give(inHand, VERDICTS[number - 1]!);
       return;
     }
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       const to = step(event.key === 'ArrowDown' ? 1 : -1);
-      // The open rule folds away under the keyboard, so it follows to the rule that opens.
-      if ((event.target as HTMLElement).closest('.ev-row-body')) refocus.current = to;
+      // From inside an open rule the keyboard goes along to the one that opens.
+      if ((event.target as HTMLElement).closest('.ev-row-body'))
+        side.current?.querySelector<HTMLElement>(`[data-id="${to}"] .ev-row`)?.focus({ preventScroll: true });
     }
   };
 
@@ -404,7 +448,15 @@ export function EvidencePane({
       {/* Sent, the card is one row. A press opens the rules and the document as they went. */}
       <Finished done={sent} words={words.sent} note={status.toLowerCase()} flush>
         <div className="ev-in">
-          <div ref={side} className="ev-side" onKeyDown={onKeyDown}>
+          <div
+            ref={side}
+            className="ev-side"
+            onKeyDown={onKeyDown}
+            onFocus={(event) => {
+              const id = event.target.closest<HTMLElement>('[data-id]')?.dataset.id;
+              if (id && isOpen(id)) hand.current = id;
+            }}
+          >
             <div className="ev-head">
               <div className="ev-title">{title}</div>
               <span className="ev-pill" role="status" data-clear={flagged.length === 0}>
@@ -418,22 +470,22 @@ export function EvidencePane({
             <ul className="ev-list" aria-label={words.rules}>
               {checks.map((check, index) => {
                 const verdict = verdictOf(check);
-                const isAt = at === check.id;
+                const open = isOpen(check.id);
                 const bodyId = `${base}-${check.id}`;
                 return (
                   <li
                     key={check.id}
                     className="ev-item"
                     data-id={check.id}
-                    data-at={isAt}
+                    data-at={open}
                     style={{ '--ev-i': index } as CSSProperties}
                   >
                     <button
                       type="button"
                       className="ev-row"
-                      aria-expanded={isAt}
+                      aria-expanded={open}
                       aria-controls={bodyId}
-                      onClick={() => select(isAt ? null : check.id)}
+                      onClick={() => toggle(check.id)}
                     >
                       <Mark verdict={verdict} yours={check.id in changed} />
                       <span className="ev-name">{check.name}</span>
@@ -441,7 +493,7 @@ export function EvidencePane({
                     </button>
                     {/* On a narrow card the document is gone, so the row opens on the clause, quoted. */}
                     <div className="ev-row-body">
-                      <Fold open={isAt}>
+                      <Fold open={open}>
                         <div id={bodyId} className="ev-find ev-find-inline">
                           {finding(check, quoteOf(check))}
                         </div>
@@ -456,7 +508,9 @@ export function EvidencePane({
               <button
                 type="button"
                 className="ev-key"
-                onClick={() => onSend?.(Object.fromEntries(checks.map((check) => [check.id, verdictOf(check)])))}
+                onClick={(event) =>
+                  press(event, () => onSend?.(Object.fromEntries(checks.map((check) => [check.id, verdictOf(check)]))))
+                }
               >
                 {words.send}
               </button>
@@ -541,7 +595,14 @@ export function EvidencePane({
                 <ChevronUp aria-hidden />
               </button>
               <span className="ev-where" aria-live="polite">
-                <span key={`${at}-${page}`}>
+                {/* The longest of what it can say holds its room, so the arrows either side never shift. */}
+                <span className="ev-where-room" aria-hidden>
+                  {words.nowhere}
+                </span>
+                <span className="ev-where-room" aria-hidden>
+                  {words.page(pages.length, pages.length)}
+                </span>
+                <span key={`${at}-${page}`} className="ev-where-now">
                   {!current
                     ? words.page(1, pages.length)
                     : page < 0

@@ -30,6 +30,8 @@ import {
   X,
 } from 'lucide-react';
 
+import { holdOnce, usePress } from '@/parts/kit/ui';
+
 import './data-table.css';
 
 export type Tone = 'soft' | 'green' | 'amber' | 'red';
@@ -347,6 +349,7 @@ export function DataTable(props: DataTableProps) {
   const [toast, setToast] = useState<{ text: string; turn: number } | null>(null);
   const [toastShown, toastLeaving] = usePresence(toast, 200, calm);
   const [told, setTold] = useState('');
+  const [barTall, setBarTall] = useState<number | null>(null);
 
   const say = useCallback((text: string) => setTold((now) => (now === text ? `${text} ` : text)), []);
 
@@ -505,6 +508,9 @@ export function DataTable(props: DataTableProps) {
       };
     });
 
+  // A menu hangs over the keys of the rows below it, and its key shuts it again. The second click of a double click on
+  // the key, or on an item that has just shut the menu, opens nothing.
+  const pressOpen = usePress();
   const openMenu = (kind: 'row' | 'columns', anchor: HTMLElement, row?: TableRow) => {
     setMenu((now) => (now && now.anchor === anchor ? null : { kind, row, anchor }));
   };
@@ -525,6 +531,8 @@ export function DataTable(props: DataTableProps) {
     if (open) focusAfter.current = { to: 'title', id: open };
     setOpen(null);
   };
+  // The dim comes in under the pointer that opened the row: the second click of a double click must not shut it.
+  const pressDim = usePress(open);
 
   const runBulk = (action: string) => {
     onBulk(action, picked);
@@ -533,6 +541,7 @@ export function DataTable(props: DataTableProps) {
   };
 
   const onRootKey = (event: KeyboardEvent<HTMLDivElement>) => {
+    holdOnce(event);
     if (event.key !== 'Escape' || event.defaultPrevented) return;
     if (asking) {
       event.preventDefault();
@@ -560,6 +569,7 @@ export function DataTable(props: DataTableProps) {
       leaving={panelLeaving}
       words={words}
       onClose={closePanel}
+      onDim={(event) => pressDim(event, closePanel)}
       mayFocus={mayFocus}
     />
   );
@@ -573,7 +583,7 @@ export function DataTable(props: DataTableProps) {
           type="button"
           className="dt-title"
           aria-haspopup="dialog"
-          onClick={() => openPanel(row.id)}
+          onClick={(event) => pressOpen(event, () => openPanel(row.id))}
         >
           <span className="dt-title-words">{row.cells[first.id]}</span>
           <Arrow />
@@ -591,7 +601,10 @@ export function DataTable(props: DataTableProps) {
       aria-label={words.actions(row.label)}
       aria-haspopup="menu"
       aria-expanded={menu?.kind === 'row' && menu.row?.id === row.id}
-      onClick={(event) => openMenu('row', event.currentTarget, row)}
+      onClick={(event) => {
+        const anchor = event.currentTarget;
+        pressOpen(event, () => openMenu('row', anchor, row));
+      }}
     >
       <MoreVertical aria-hidden />
     </button>
@@ -648,7 +661,10 @@ export function DataTable(props: DataTableProps) {
             data-look="quiet"
             aria-haspopup="menu"
             aria-expanded={menu?.kind === 'columns'}
-            onClick={(event) => openMenu('columns', event.currentTarget)}
+            onClick={(event) => {
+              const anchor = event.currentTarget;
+              pressOpen(event, () => openMenu('columns', anchor));
+            }}
           >
             <Columns3 aria-hidden />
             {words.columns}
@@ -705,7 +721,7 @@ export function DataTable(props: DataTableProps) {
                                 className="dt-li-title"
                                 data-bold={!view.endBold}
                                 aria-haspopup="dialog"
-                                onClick={() => openPanel(row.id)}
+                                onClick={(event) => pressOpen(event, () => openPanel(row.id))}
                               >
                                 <span className="dt-title-words">{row.cells[first.id]}</span>
                                 <Arrow />
@@ -738,7 +754,12 @@ export function DataTable(props: DataTableProps) {
           </div>
         ) : (
           <div className="dt-box">
-            <div ref={scroller} className="dt-scroll" inert={(!!panelRow && !panelLeaving) || undefined}>
+            <div
+              ref={scroller}
+              className="dt-scroll"
+              inert={(!!panelRow && !panelLeaving) || undefined}
+              style={barTall === null ? undefined : ({ '--dt-bar-h': `${barTall}px` } as CSSProperties)}
+            >
               <div
                 key={view.id}
                 role="table"
@@ -911,6 +932,7 @@ export function DataTable(props: DataTableProps) {
                     onAsk={setAsking}
                     onRun={runBulk}
                     onClear={() => onSelect([])}
+                    onTall={setBarTall}
                     onGone={() => {
                       if (mayFocus()) (selectAll.current ?? titles.current.get(ids[0] ?? ''))?.focus();
                     }}
@@ -1149,11 +1171,13 @@ function useRowDrag({
     latest.current = { scroller, calm, snap, onMove };
   });
   const stop = useRef<() => void>(() => {});
+  const settle = useRef<number>(undefined);
 
   useEffect(
     () => () => {
       const drag = now.current;
       stop.current();
+      window.clearTimeout(settle.current);
       now.current = null;
       if (!drag?.live) return;
       window.cancelAnimationFrame(drag.frame);
@@ -1257,7 +1281,8 @@ function useRowDrag({
       row.style.transition = glide;
       row.style.transform = '';
     });
-    window.setTimeout(() => drag.rows.forEach((row) => (row.style.transition = '')), GLIDE.duration);
+    window.clearTimeout(settle.current);
+    settle.current = window.setTimeout(() => drag.rows.forEach((row) => (row.style.transition = '')), GLIDE.duration);
   };
 
   const start = (event: ReactPointerEvent<HTMLButtonElement>, id: string) => {
@@ -1686,6 +1711,7 @@ function Dock({
   onAsk,
   onRun,
   onClear,
+  onTall,
   onGone,
 }: {
   count: number;
@@ -1697,6 +1723,8 @@ function Dock({
   onAsk: (id: string | null) => void;
   onRun: (id: string) => void;
   onClear: () => void;
+  /** The bar's height, whenever it changes, so the box keeps room for all of it. */
+  onTall: (height: number) => void;
   onGone: () => void;
 }) {
   const [shown, leaving] = usePresence(count > 0 ? count : null, BAR_EXIT_MS, calm);
@@ -1707,6 +1735,9 @@ function Dock({
   const [wide, setWide] = useState<number | null>(null);
   const backTo = useRef<string | null>(null);
   const ask = actions.find((action) => action.id === asking && action.confirm);
+  // The bar rises over the last rows in view, and a question takes the keys' place with its red key where another key
+  // was: the second click of a double click, or a press right after either, never acts or clears what was picked.
+  const press = usePress(ask ? ask.id : count > 0 ? 'pick' : null);
 
   // A bar that leaves with the keyboard in it hands the keyboard to the table before it goes inert. The key that was
   // pressed may already be gone, which leaves the keyboard on nothing.
@@ -1718,6 +1749,23 @@ function Dock({
     const now = document.activeElement;
     if (leaving && (bar.current?.contains(now) || !now || now === document.body)) gone.current();
   }, [leaving]);
+
+  // A question that wraps makes the bar taller than one line: the room under the rows grows with it, so the last row
+  // can still be read above the bar while it asks.
+  const tall = useRef(onTall);
+  useLayoutEffect(() => {
+    tall.current = onTall;
+  });
+  const up = shown !== null;
+  useLayoutEffect(() => {
+    const node = bar.current;
+    if (!node) return;
+    const measure = () => tall.current(node.offsetHeight);
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(node);
+    return () => watch.disconnect();
+  }, [up]);
 
   useLayoutEffect(() => {
     const node = face.current;
@@ -1781,14 +1829,21 @@ function Dock({
                     type="button"
                     className="dt-key"
                     data-look="quiet"
-                    onClick={() => {
-                      backTo.current = ask.id;
-                      onAsk(null);
-                    }}
+                    onClick={(event) =>
+                      press(event, () => {
+                        backTo.current = ask.id;
+                        onAsk(null);
+                      })
+                    }
                   >
                     {words.cancel}
                   </button>
-                  <button type="button" className="dt-key" data-look="red" onClick={() => onRun(ask.id)}>
+                  <button
+                    type="button"
+                    className="dt-key"
+                    data-look="red"
+                    onClick={(event) => press(event, () => onRun(ask.id))}
+                  >
                     {ask.icon}
                     {ask.confirm.key}
                   </button>
@@ -1800,7 +1855,7 @@ function Dock({
                   <Digits text={words.selected(shown)} />
                 </span>
                 <span className="dt-bar-keys">
-                  <button type="button" className="dt-key" data-look="quiet" onClick={onClear}>
+                  <button type="button" className="dt-key" data-look="quiet" onClick={(event) => press(event, onClear)}>
                     {words.clear}
                   </button>
                   {ordered.map((action) => (
@@ -1810,7 +1865,7 @@ function Dock({
                       type="button"
                       className="dt-key"
                       data-look={action.primary ? 'lit' : undefined}
-                      onClick={() => (action.confirm ? onAsk(action.id) : onRun(action.id))}
+                      onClick={(event) => press(event, () => (action.confirm ? onAsk(action.id) : onRun(action.id)))}
                     >
                       {action.icon}
                       {action.label}
@@ -1835,6 +1890,7 @@ function Panel({
   leaving,
   words,
   onClose,
+  onDim,
   mayFocus,
 }: {
   row: TableRow;
@@ -1844,6 +1900,8 @@ function Panel({
   leaving: boolean;
   words: Words;
   onClose: () => void;
+  /** A press on the dimmed table round the panel. */
+  onDim: (event: { detail: number }) => void;
   mayFocus: () => boolean;
 }) {
   const titleId = useId();
@@ -1857,7 +1915,7 @@ function Panel({
 
   return (
     <div className="dt-sheet" data-phone={phone} data-state={leaving ? 'closed' : 'open'} inert={leaving || undefined}>
-      <div className="dt-dim" aria-hidden onClick={onClose} />
+      <div className="dt-dim" aria-hidden onClick={onDim} />
       <div
         className="dt-panel"
         role="dialog"

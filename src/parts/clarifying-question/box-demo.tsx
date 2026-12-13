@@ -130,7 +130,8 @@ export function QuestionOnBox({
     (picked: Picked) => {
       clear();
       pinned.current = true;
-      patch({ picked, answer: picked.title, text: '' });
+      // A pick answers from the rows, so whatever was being typed in the box stays there.
+      patch({ picked, answer: picked.title });
       const shot = pictureOf(story, picked);
       // The choice holds its check for a moment, then the question leaves the box and stays in the chat.
       later(620, () => {

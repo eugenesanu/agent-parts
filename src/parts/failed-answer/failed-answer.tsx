@@ -11,6 +11,7 @@ import {
 } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
+import { holdOnce, usePress } from '@/parts/kit/ui';
 import './failed-answer.css';
 
 /** Reduced motion: the words that arrived are drawn at once instead of typed. */
@@ -32,12 +33,12 @@ export interface FailedAnswerProps {
   offline?: boolean;
   /** Limit: when the limit resets, as the app formats it, for example "18:00". */
   resetsAt?: string;
-  /** Give it to offer "Retry now" under a lost connection. */
-  onRetry?: () => void;
+  /** Give it to offer "Retry now" under a lost connection. It may return a promise: the key waits until it settles. */
+  onRetry?: () => void | Promise<unknown>;
   /** Give it to offer "Continue" under a stopped answer. Carry on after the last character of `text`. */
-  onContinue?: () => void;
+  onContinue?: () => void | Promise<unknown>;
   /** Give it to offer "Try again" under a stopped answer. Start a new version and keep this one. */
-  onTryAgain?: () => void;
+  onTryAgain?: () => void | Promise<unknown>;
   /** Give it to offer "Copy what arrived" under an answer that hit the limit. Called with the text. */
   onCopy?: (text: string) => void;
   /** Which version is shown, from 1. The switch shows once there are two. */
@@ -253,10 +254,14 @@ export function FailedAnswer({
   const line = useRef<HTMLDivElement>(null);
   // A key that goes hands focus on: Retry now to the line that takes its place, Continue and Try again to the answer.
   const landing = useRef<'line' | 'body' | null>(null);
-  const press = (run: (() => void) | undefined, land: 'line' | 'body') => (event: MouseEvent<HTMLButtonElement>) => {
-    if (document.activeElement === event.currentTarget) landing.current = land;
-    run?.();
-  };
+  // The keys stand for the line that is open and the version under it: a press is one answer, and a line that opens
+  // again under the pointer takes no press left over from the last one.
+  const press = usePress(`${phase} ${version}`);
+  const act = (run: (() => unknown) | undefined, land: 'line' | 'body') => (event: MouseEvent<HTMLButtonElement>) =>
+    press(event, () => {
+      if (document.activeElement === event.currentTarget) landing.current = land;
+      return run?.();
+    });
   // A layout effect, so focus moves before the browser drops it from a key that is gone.
   useLayoutEffect(() => {
     const land = landing.current;
@@ -326,9 +331,9 @@ export function FailedAnswer({
                     </span>
                   )}
 
-                  <span className="fa-keys">
+                  <span className="fa-keys" onKeyDown={holdOnce}>
                     {foot === 'lost' && onRetry && (
-                      <button type="button" className="fa-key" onClick={press(onRetry, 'line')}>
+                      <button type="button" className="fa-key" onClick={act(onRetry, 'line')}>
                         {words.retry}
                       </button>
                     )}
@@ -349,12 +354,12 @@ export function FailedAnswer({
                       </button>
                     )}
                     {foot === 'stopped' && onContinue && (
-                      <button type="button" className="fa-key" onClick={press(onContinue, 'body')}>
+                      <button type="button" className="fa-key" onClick={act(onContinue, 'body')}>
                         {words.continue}
                       </button>
                     )}
                     {foot === 'stopped' && onTryAgain && (
-                      <button type="button" className="fa-key" onClick={press(onTryAgain, 'body')}>
+                      <button type="button" className="fa-key" onClick={act(onTryAgain, 'body')}>
                         {words.tryAgain}
                       </button>
                     )}

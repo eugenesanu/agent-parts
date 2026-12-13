@@ -177,13 +177,13 @@ button.pa-join:focus-visible {
 /* Under the pointer the words light up and the chevron goes a little the way it points. */
 @media (hover: hover) {
   button.pa-join:hover .pa-more,
-  .pa-under-head:hover {
+  :is(.pa-call, .pa-under-head):hover {
     color: var(--pa-text);
   }
-  :is(button.pa-join, .pa-under-head):hover .pa-chevron {
+  :is(button.pa-join, .pa-call, .pa-under-head):hover .pa-chevron {
     transform: translateY(1.5px);
   }
-  :is(button.pa-join, .pa-under-head)[aria-expanded='true']:hover .pa-chevron {
+  :is(button.pa-join, .pa-call, .pa-under-head)[aria-expanded='true']:hover .pa-chevron {
     transform: rotate(180deg) translateY(1.5px);
   }
 }
@@ -309,6 +309,47 @@ button.pa-join:focus-visible {
   overflow: hidden;
   text-overflow: ellipsis;
   vertical-align: top;
+}
+/*
+  What the agents brought back, once all of them are, and why one failed while its keys wait under it, are read to
+  decide: they wrap instead. While agents run, a line keeps to one, so no row grows over the keys of another.
+*/
+.pa:not([data-state='running']) .pa-line,
+.pa-worker[data-open='true'] .pa-line {
+  white-space: normal;
+}
+/* An agent that needs the person while another one is already asking: its row says so, and a press opens it. */
+.pa-call {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-block: 0;
+  margin-right: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--kit-radius-tag);
+  overflow: visible;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--kit-hover) ease;
+}
+/* As tall as its row to press. */
+.pa-call::after {
+  content: '';
+  position: absolute;
+  inset: -11px -8px;
+}
+.pa-call:focus-visible {
+  outline: 2px solid var(--kit-focus);
+  outline-offset: 2px;
+}
+.pa-call > .pa-swap {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* One mark per agent: not started, running, has a question, back, failed, skipped. */

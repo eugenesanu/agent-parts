@@ -237,7 +237,8 @@
   transform: rotate(180deg);
 }
 
-/* What came back, at the far end of the row. It keeps its room while the tool runs, so nothing shifts when it lands. */
+/* What came back, at the far end of the row. It keeps its room while the tool runs, so nothing shifts when it lands. It
+   is read whole: a long one takes a second line. */
 .tc-detail {
   max-width: 15em;
   color: var(--tc-dim);
@@ -245,7 +246,8 @@
   font-variant-numeric: tabular-nums;
   line-height: var(--kit-line-row);
   text-align: right;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
   transition:
     opacity var(--kit-change) ease var(--kit-room-wait),
     transform var(--kit-arrive) var(--tc-out) var(--kit-room-wait);
@@ -260,7 +262,6 @@
 .tc-detail-in {
   display: block;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 /* One more try: a real button with its words on it, a raised key at the far end of the row. */
@@ -320,7 +321,7 @@
   transition: opacity var(--kit-change) var(--tc-out) var(--kit-room-wait);
 }
 
-/* Why it failed: one plain sentence, on the column of the words. */
+/* Why it failed: one plain sentence, on the column of the words. A long address in it goes on to the next line. */
 .tc-why {
   grid-row: 2;
   grid-column: 1 / -1;
@@ -331,6 +332,7 @@
   color: var(--tc-soft);
   font-size: var(--kit-type-row);
   line-height: var(--kit-line-row);
+  overflow-wrap: anywhere;
 }
 
 /* The open row: what was sent, and what came back. One quiet box, no border. */
@@ -367,7 +369,8 @@
   padding-top: 0;
 }
 /* The name of the half is its title: white and a weight up, so it stands over the grey labels under it.
-   At the far end, faint, the tool's real name or the time it took. */
+   At the far end, faint, the tool's real name or the time it took. A long name takes a second line: cut short, two
+   tools could read alike. */
 .tc-half-head {
   display: flex;
   grid-column: 1 / -1;
@@ -380,13 +383,12 @@
 }
 .tc-half-side {
   min-width: 0;
-  overflow: hidden;
   color: var(--tc-faint);
   font-size: var(--kit-type-small);
   font-variant-numeric: tabular-nums;
   font-weight: 400;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  text-align: right;
+  overflow-wrap: anywhere;
 }
 .tc-half-side[data-mono='true'] {
   font-family: var(--kit-mono);
@@ -429,7 +431,6 @@
     grid-template-rows: 0fr;
     max-width: none;
     text-align: left;
-    white-space: normal;
     transition:
       grid-template-rows var(--kit-arrive) var(--tc-drawer),
       opacity var(--kit-change) var(--tc-out) var(--kit-room-wait);

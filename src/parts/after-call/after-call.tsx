@@ -13,6 +13,8 @@ import {
 } from 'react';
 import { Check, ChevronDown, Pause, Play, Undo2 } from 'lucide-react';
 
+import { holdOnce, usePress } from '@/parts/kit/ui';
+
 import './after-call.css';
 
 /** Reduced motion: whatever this part times from code happens at once, as in a still picture. */
@@ -90,13 +92,12 @@ export interface AfterCallProps {
   /** When it was answered, as the app writes it: "14:20". */
   decidedAt?: string;
   /**
-   * May return a promise: until it settles, another press of either key is ignored. A rejected promise is never
-   * silenced, so it is reported as unhandled: an app that shows its own error for a failed save catches it inside the
-   * handler and resolves.
+   * Called once: more presses, on either key, are ignored until `decision` changes or the promise it returns settles.
+   * Return the request's promise, so a failed one can be pressed again.
    */
   onDecide?: (decision: CallDecision) => void | Promise<unknown>;
   actions?: CallAction[];
-  /** May return a promise: until it settles, another press of the same Undo is ignored. Rejecting works as onDecide. */
+  /** Called once for each Undo, as onDecide is: until the action is undone or the promise it returns settles. */
   onUndo?: (id: string) => void | Promise<unknown>;
   quotes?: CallQuote[];
   /** The lines said start folded away under their heading. Give true to start with them open. */
@@ -267,7 +268,7 @@ interface TimeKeyProps {
   playing: boolean;
   words: Words;
   /** Plays its stretch, or pauses it while it plays. */
-  onPress: () => void;
+  onPress: (event: { detail: number }) => void;
   onNear: (near: boolean) => void;
 }
 
@@ -297,9 +298,9 @@ function TimeKey({ at, lit, playing, words, onPress, onNear }: TimeKeyProps) {
 }
 
 /** A row the pointer can press anywhere to hear its moment. Its keys keep their own presses. */
-function pressRow(event: MouseEvent<HTMLDivElement>, run: () => void) {
+function pressRow(event: MouseEvent<HTMLDivElement>, run: (event: { detail: number }) => void) {
   if ((event.target as HTMLElement).closest('button') || window.getSelection()?.toString()) return;
-  run();
+  run(event);
 }
 
 interface ActionRowProps {
@@ -309,13 +310,14 @@ interface ActionRowProps {
   near: boolean;
   playing: boolean;
   words: Words;
-  onUndo: () => void;
-  onPress: () => void;
+  onUndo: () => unknown;
+  onPress: (event: { detail: number }) => void;
   onNear: (near: boolean) => void;
 }
 
 function ActionRow({ action, lit, near, playing, words, onUndo, onPress, onNear }: ActionRowProps) {
   const { undone = false } = action;
+  const press = usePress(undone);
   const slot = useRef<HTMLDivElement>(null);
   const title = useRef<HTMLSpanElement>(null);
 
@@ -361,7 +363,7 @@ function ActionRow({ action, lit, near, playing, words, onUndo, onPress, onNear 
               data-size="small"
               data-quiet
               aria-label={words.undoWhat(action.what)}
-              onClick={onUndo}
+              onClick={(event) => press(event, onUndo)}
             >
               {words.undo}
             </button>
@@ -467,23 +469,9 @@ export function AfterCall({
     if (decision && keys.current?.contains(document.activeElement)) askTitle.current?.focus({ preventScroll: true });
   }, [decision]);
 
-  // An app that saves first answers late: a second press of the same key is ignored until the first one's promise
-  // settles, so nothing is sent twice.
-  const waiting = useRef(new Set<string>());
-  const once = (key: string, run: () => unknown) => {
-    if (waiting.current.has(key)) return;
-    waiting.current.add(key);
-    const done = () => void waiting.current.delete(key);
-    try {
-      // finally, not catch: a refused save is passed on as an error, never silenced here.
-      void Promise.resolve(run()).finally(done);
-    } catch (error) {
-      done();
-      throw error;
-    }
-  };
-  const decide = (pick: CallDecision) => {
-    if (!decision) once('decide', () => onDecide?.(pick));
+  const pressAsk = usePress(decision);
+  const decide = (event: { detail: number }, pick: CallDecision) => {
+    if (!decision) pressAsk(event, () => onDecide?.(pick));
   };
 
   // The screen reader hears each change once: only the latest, never the list so far.
@@ -523,15 +511,19 @@ export function AfterCall({
     setSliderAt(line.at);
     onPlay?.(line.at, line.until);
   };
+  // Play turns into Pause under the finger: the tail of a double tap must not stop what it started.
+  const pressPlay = usePress(`${playing}|${lit}`);
   /** A line's own press: plays its stretch, or pauses it while it plays. */
-  const pressLine = (line: Line) => {
-    if (lit === line.key && playing) onPause?.();
-    else playLine(line);
-  };
-  const toggle = () => {
-    if (playing) onPause?.();
-    else onPlay?.(listening && at < length ? at : 0);
-  };
+  const pressLine = (event: { detail: number }, line: Line) =>
+    pressPlay(event, () => {
+      if (lit === line.key && playing) onPause?.();
+      else playLine(line);
+    });
+  const toggle = (event: { detail: number } | null) =>
+    pressPlay(event, () => {
+      if (playing) onPause?.();
+      else onPlay?.(listening && at < length ? at : 0);
+    });
   const seekTo = (seconds: number) => {
     const target = Math.min(length, Math.max(0, seconds));
     setSliderAt(target);
@@ -540,8 +532,10 @@ export function AfterCall({
   };
   const onStripKey = (event: KeyboardEvent<HTMLDivElement>) => {
     const moves: Record<string, number> = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5 };
-    if (event.key === ' ' || event.key === 'Enter') toggle();
-    else if (event.key in moves) seekTo(at + moves[event.key]!);
+    if (event.key === ' ' || event.key === 'Enter') {
+      // Held down, either one counts once.
+      if (!event.repeat) toggle(null);
+    } else if (event.key in moves) seekTo(at + moves[event.key]!);
     else if (event.key === 'Home') seekTo(0);
     else if (event.key === 'End') seekTo(length);
     else return;
@@ -561,7 +555,7 @@ export function AfterCall({
   ];
 
   return (
-    <div className="ac" data-still={still}>
+    <div className="ac" data-still={still} onKeyDown={holdOnce}>
       <div className="ac-head">
         <div className="ac-title">{title}</div>
         {detail && <div className="ac-sub">{detail}</div>}
@@ -654,7 +648,10 @@ export function AfterCall({
         </div>
 
         <span className="ac-now" aria-hidden>
-          <Clock text={words.clock(listening ? at : length)} />
+          <span className="ac-now-room">{words.clock(length)}</span>
+          <span>
+            <Clock text={words.clock(listening ? at : length)} />
+          </span>
         </span>
       </div>
 
@@ -669,7 +666,7 @@ export function AfterCall({
               className="ac-row"
               data-lit={lit === askLine.key}
               data-near={near === askLine.key}
-              onClick={(event) => pressRow(event, () => pressLine(askLine))}
+              onClick={(event) => pressRow(event, (press) => pressLine(press, askLine))}
               onPointerEnter={() => setNear(askLine.key)}
               onPointerLeave={() => setNear(null)}
             >
@@ -691,7 +688,7 @@ export function AfterCall({
                 lit={lit === askLine.key}
                 playing={playing}
                 words={words}
-                onPress={() => pressLine(askLine)}
+                onPress={(event) => pressLine(event, askLine)}
                 onNear={nearOf(askLine.key)}
               />
             </div>
@@ -700,12 +697,12 @@ export function AfterCall({
               <div className="ac-fold-in">
                 <div ref={keys} className="ac-keys" data-pick={decision ?? 'none'}>
                   <div className="ac-slot">
-                    <button type="button" className="ac-key" onClick={() => decide('declined')}>
+                    <button type="button" className="ac-key" onClick={(event) => decide(event, 'declined')}>
                       {ask.decline}
                     </button>
                   </div>
                   <div className="ac-slot">
-                    <button type="button" className="ac-key" onClick={() => decide('approved')}>
+                    <button type="button" className="ac-key" onClick={(event) => decide(event, 'approved')}>
                       {ask.approve}
                     </button>
                   </div>
@@ -731,8 +728,8 @@ export function AfterCall({
                 near={near === line.key}
                 playing={playing}
                 words={words}
-                onUndo={() => once(`undo:${action.id}`, () => onUndo?.(action.id))}
-                onPress={() => pressLine(line)}
+                onUndo={() => onUndo?.(action.id)}
+                onPress={(event) => pressLine(event, line)}
                 onNear={nearOf(line.key)}
               />
             );
@@ -771,7 +768,7 @@ export function AfterCall({
                     className="ac-quote"
                     data-lit={mine}
                     aria-pressed={mine && playing}
-                    onClick={() => pressLine(line)}
+                    onClick={(event) => pressLine(event, line)}
                   >
                     <span className="ac-name">{name}</span>
                     <span className="ac-said">

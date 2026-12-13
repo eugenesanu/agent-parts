@@ -3,6 +3,8 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ChevronDown, Undo2 } from 'lucide-react';
 
+import { holdOnce, usePress } from '@/parts/kit/ui';
+
 import './show-the-math.css';
 
 export interface MathLine {
@@ -32,7 +34,10 @@ export interface ShowTheMathProps {
   format?: (amount: number) => string;
   /** The lines a person moved, by id: true counts a line the agent ruled out, false leaves out one it counted. */
   defaultMoved?: Record<string, boolean>;
-  /** The id of the line that starts open. */
+  /**
+   * The id of the line that starts open. Several lines can be open: each stays so until its row is pressed again, or
+   * until it moves to the other list, where it arrives shut.
+   */
   defaultOpen?: string | null;
   /** True to start with the ruled-out lines shown. */
   defaultShowRuled?: boolean;
@@ -118,10 +123,10 @@ export function ShowTheMath({
   const words = { ...WORDS, ...ownWords };
   const base = useId();
   const [moved, setMoved] = useState<Record<string, boolean>>(defaultMoved);
-  const [open, setOpen] = useState<string | null>(defaultOpen);
+  // A line opened by hand never shuts another: the one above it would close, and the line just pressed would jump up
+  // under the pointer.
+  const [opened, setOpened] = useState<string[]>(defaultOpen === null ? [] : [defaultOpen]);
   const [showRuled, setShowRuled] = useState(defaultShowRuled);
-  const latest = useRef(moved);
-  latest.current = moved;
   const root = useRef<HTMLDivElement>(null);
   // A pressed key folds away with its line, so the keyboard follows the line to its new place, or goes to the figure.
   const refocus = useRef<{ id: string; place: 'in' | 'out' } | 'figure' | null>(null);
@@ -146,36 +151,42 @@ export function ShowTheMath({
   const changed = Object.keys(moved).length > 0;
   const ruled = lines.filter((line) => !counts(line));
 
-  const move = (line: MathLine, count: boolean) => {
-    if (holdsFocus()) refocus.current = { id: line.id, place: count ? 'in' : 'out' };
-    // From the latest map, so two quick presses both count. Moving a line back to where the agent had it is no change.
-    const next = { ...latest.current };
-    if (count === line.counted) delete next[line.id];
-    else next[line.id] = count;
-    latest.current = next;
-    setMoved(next);
-    setOpen(null);
-    const ids = lines.filter((item) => next[item.id] ?? item.counted).map((item) => item.id);
-    onChange?.(
-      ids,
-      lines.filter((item) => ids.includes(item.id)).reduce((sum, item) => sum + item.amount, 0),
-    );
-  };
+  // A moved line folds away under the pointer and the lines below slide up: the tail of the press must not move the
+  // one that took its place.
+  const press = usePress(moved);
+  // A moved line arrives in its new place shut.
+  const shut = (ids: string[]) => setOpened((now) => now.filter((id) => !ids.includes(id)));
 
-  const reset = () => {
-    if (holdsFocus()) refocus.current = 'figure';
-    latest.current = {};
-    setMoved({});
-    setOpen(null);
-    onChange?.(
-      lines.filter((line) => line.counted).map((line) => line.id),
-      agentTotal,
-    );
-  };
+  const move = (event: { detail: number }, line: MathLine, count: boolean) =>
+    press(event, () => {
+      if (holdsFocus()) refocus.current = { id: line.id, place: count ? 'in' : 'out' };
+      // Moving a line back to where the agent had it is no change.
+      const next = { ...moved };
+      if (count === line.counted) delete next[line.id];
+      else next[line.id] = count;
+      setMoved(next);
+      shut([line.id]);
+      const ids = lines.filter((item) => next[item.id] ?? item.counted).map((item) => item.id);
+      onChange?.(
+        ids,
+        lines.filter((item) => ids.includes(item.id)).reduce((sum, item) => sum + item.amount, 0),
+      );
+    });
+
+  const reset = (event: { detail: number }) =>
+    press(event, () => {
+      if (holdsFocus()) refocus.current = 'figure';
+      setMoved({});
+      shut(Object.keys(moved));
+      onChange?.(
+        lines.filter((line) => line.counted).map((line) => line.id),
+        agentTotal,
+      );
+    });
 
   /** One line of the working: what it is and what it adds, and under them how it was worked out and the rule. */
   const row = (line: MathLine, place: 'in' | 'out', index: number) => {
-    const isOpen = open === line.id;
+    const isOpen = opened.includes(line.id);
     const yours = line.id in moved;
     const bodyId = `${base}-${place}-${line.id}`;
     return (
@@ -186,7 +197,9 @@ export function ShowTheMath({
           data-place={place}
           aria-expanded={isOpen}
           aria-controls={bodyId}
-          onClick={() => setOpen(isOpen ? null : line.id)}
+          onClick={() =>
+            setOpened((now) => (now.includes(line.id) ? now.filter((id) => id !== line.id) : [...now, line.id]))
+          }
         >
           <span className="sm-label">
             {line.label}
@@ -208,7 +221,7 @@ export function ShowTheMath({
               </blockquote>
               <div className="sm-box-foot">
                 {place === 'out' && <span className="sm-would">{line.working}</span>}
-                <button type="button" className="sm-key" onClick={() => move(line, place === 'out')}>
+                <button type="button" className="sm-key" onClick={(event) => move(event, line, place === 'out')}>
                   {place === 'out' ? words.count : words.leave}
                 </button>
               </div>
@@ -220,7 +233,7 @@ export function ShowTheMath({
   };
 
   return (
-    <div ref={root} className="sm" data-still={still}>
+    <div ref={root} className="sm" data-still={still} onKeyDown={holdOnce}>
       <div className="sm-title">{title}</div>
       {subtitle && <div className="sm-sub">{subtitle}</div>}
 

@@ -96,17 +96,20 @@
   gap: 4px;
   padding-left: 10px;
 }
+/* A long name takes a second line, which the head has room for: the text under it never moves. */
 .pn-title {
+  display: -webkit-box;
   flex: 1;
   min-width: 0;
   margin: 0;
   overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   font-size: var(--kit-type-title);
   font-weight: 600;
   letter-spacing: var(--kit-track-title);
   line-height: var(--kit-line-title);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   outline: none;
 }
 
@@ -473,13 +476,12 @@
   flex-direction: column;
   min-width: 0;
 }
+/* The document's name, and its fact, are read whole: a long one wraps and the card grows. */
 .pn-card-title {
-  overflow: hidden;
   font-size: var(--kit-type-row);
   font-weight: 500;
   line-height: var(--kit-line-row);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .pn-card-line {
   align-self: flex-start;
@@ -487,7 +489,7 @@
   font-size: var(--kit-type-detail);
   line-height: var(--kit-line-detail);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   animation: pn-swap var(--kit-change) var(--pn-out) backwards;
 }
 /* What the agent is on right now: a band of light crosses the words for as long as it writes. */

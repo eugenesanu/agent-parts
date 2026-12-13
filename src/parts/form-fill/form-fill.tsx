@@ -13,6 +13,7 @@ import {
   type ChangeEvent,
   type CSSProperties,
   type DragEvent,
+  type MouseEvent,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
   type Ref,
@@ -21,7 +22,7 @@ import { Check } from 'lucide-react';
 
 import { DocIcon } from '@/parts/kit/icons';
 
-import { Finished } from '@/parts/kit/ui';
+import { Finished, holdOnce, usePress } from '@/parts/kit/ui';
 
 import './form-fill.css';
 
@@ -76,7 +77,8 @@ export interface FormFillProps {
   dragging?: boolean;
   /** True once the form was sent. Leave out to let the part keep it. */
   sent?: boolean;
-  onSend?: (fields: FormField[]) => void;
+  /** Called once with every field. Return the request and the key takes no second press until it has settled. */
+  onSend?: (fields: FormField[]) => void | Promise<unknown>;
   /** What the row says after its words once the form was sent, softer: the supplier’s name. */
   sentNote?: ReactNode;
   words?: Partial<typeof WORDS>;
@@ -102,6 +104,7 @@ const WORDS = {
   missing: 'Not in the file. Add it yourself.',
   /** For a screen reader, after a field: where its value came from. */
   fromFile: (quote: string) => `From the file: “${quote}”`,
+  /** Under a field once a person has answered its note, and for a screen reader. */
   you: 'Filled by you',
   checked: 'Checked by you',
   /** The name over a checked field's mark: a press puts the check back. */
@@ -118,7 +121,8 @@ const WORDS = {
 type Status = 'empty' | 'agent' | 'check' | 'checked' | 'missing' | 'you';
 
 function statusOf(field: FormField, read: boolean): Status {
-  if (!field.value) return read && field.by !== 'you' ? 'missing' : 'empty';
+  // Emptied again, a field the file never had is missing as before.
+  if (!field.value) return read && (field.by !== 'you' || !field.from) ? 'missing' : 'empty';
   if (field.by === 'you') return 'you';
   if (field.check) return field.checked ? 'checked' : 'check';
   return 'agent';
@@ -275,10 +279,10 @@ function Typed({ text, onDone }: { text: string; onDone: () => void }) {
   );
 }
 
-/** A small block that opens and closes on the drawer curve. */
+/** A small block that opens and closes on the drawer curve. Once the form is sent it goes, with the keys. */
 function Fold({ open, children }: { open: boolean; children: ReactNode }) {
   return (
-    <div className="fm-fold" data-open={open} inert={!open}>
+    <div className="fm-fold kit-finished-until" data-open={open} inert={!open}>
       <div className="fm-fold-in">{children}</div>
     </div>
   );
@@ -305,7 +309,7 @@ function Mark({
 }: {
   status: Status;
   label: string;
-  onUncheck: () => void;
+  onUncheck: (event: MouseEvent) => void;
   ref?: Ref<HTMLButtonElement>;
 }) {
   if (status === 'empty') return null;
@@ -330,6 +334,7 @@ function Mark({
 function Field({
   field,
   status,
+  read,
   lit,
   still,
   sent,
@@ -342,6 +347,8 @@ function Field({
 }: {
   field: FormField;
   status: Status;
+  /** The agent has read the file. */
+  read: boolean;
   lit: boolean;
   still: boolean;
   sent: boolean;
@@ -367,10 +374,21 @@ function Field({
           ? words.fromFile(field.from.quote)
           : '';
 
+  // The note under a field keeps its room once it is answered, so nothing under it moves until the form is sent: its
+  // words give way to one quiet line that says who answered it. Only a new file takes the room back.
+  const answered = status === 'checked' || status === 'you';
+  const [kept, setKept] = useState(() => {
+    const open = Boolean(why || (answered && (field.check || (read && !field.from))));
+    return { open, why: why || (open ? (field.check ?? words.missing) : '') };
+  });
+  if (why && (!kept.open || kept.why !== why)) setKept({ open: true, why });
+  if (kept.open && !why && !answered && field.by !== 'you') setKept({ ...kept, open: false });
+
   // Looks right and Back to check each go once pressed: a keyboard on one is handed to the one that takes its place.
   const okKey = useRef<HTMLButtonElement>(null);
   const backKey = useRef<HTMLButtonElement>(null);
   const handOn = useRef(false);
+  const press = usePress(status);
   useLayoutEffect(() => {
     if (!handOn.current) return;
     handOn.current = false;
@@ -394,10 +412,12 @@ function Field({
           ref={backKey}
           status={status}
           label={words.uncheck}
-          onUncheck={() => {
-            handOn.current = backKey.current === document.activeElement;
-            onChecked(false);
-          }}
+          onUncheck={(event) =>
+            press(event, () => {
+              handOn.current = backKey.current === document.activeElement;
+              onChecked(false);
+            })
+          }
         />
       </div>
       <div className="fm-box">
@@ -423,18 +443,30 @@ function Field({
           {said}
         </span>
       )}
-      <Fold open={Boolean(why)}>
+      <Fold open={kept.open}>
         <div className="fm-why">
-          <p id={`${id}-why`}>{why}</p>
-          {status === 'check' && !sent && (
+          <div className="fm-note">
+            {/* A note answered by typing and then emptied again says its words once more, so its room is never blank. */}
+            <p id={`${id}-why`} data-on={!answered}>
+              {kept.why}
+            </p>
+            <p data-on={answered} aria-hidden>
+              {status === 'you' ? words.you : words.checked}
+            </p>
+          </div>
+          {field.check && (
             <button
               ref={okKey}
               type="button"
               className="fm-ok"
-              onClick={() => {
-                handOn.current = okKey.current === document.activeElement;
-                onChecked(true);
-              }}
+              data-on={status === 'check' && !sent}
+              inert={status !== 'check' || sent}
+              onClick={(event) =>
+                press(event, () => {
+                  handOn.current = okKey.current === document.activeElement;
+                  onChecked(true);
+                })
+              }
             >
               <Check aria-hidden strokeWidth={2.25} />
               {words.ok}
@@ -729,7 +761,9 @@ export function FormFill({
       doc.current?.focus({ preventScroll: true });
   }, [file]);
 
-  const press = () => {
+  // Once nothing is left the same key sends, so it takes no press that was meant for what it said before.
+  const press = usePress(`${sent}|${left.length > 0}`);
+  const go = (event: MouseEvent) => {
     if (sent) return;
     if (left.length) {
       // Goes to the next field that needs a person, after the one it went to last.
@@ -739,9 +773,13 @@ export function FormFill({
       inputs.current.get(next.id)?.focus({ preventScroll: true });
       return;
     }
-    setSentOwn(true);
-    onSend?.(list);
+    press(event, () => {
+      setSentOwn(true);
+      return onSend?.(list);
+    });
   };
+
+  const keyWords = read && left.length ? words.left(left.length) : words.send;
 
   const scanAt = (() => {
     if (!reading) return tall;
@@ -763,6 +801,7 @@ export function FormFill({
       data-still={still}
       data-ink={inks}
       data-sent={sent}
+      onKeyDown={holdOnce}
       onDragEnter={(event) => {
         if (!hasFiles(event)) return;
         depth.current += 1;
@@ -855,6 +894,7 @@ export function FormFill({
                 key={field.id}
                 field={field}
                 status={statuses.get(field.id) ?? 'empty'}
+                read={read}
                 lit={lit === field.id}
                 still={still}
                 sent={sent}
@@ -884,9 +924,13 @@ export function FormFill({
             data-gone={reading}
             tabIndex={reading ? -1 : undefined}
             aria-hidden={reading}
-            onClick={press}
+            onClick={go}
           >
-            <Swap text={read && left.length ? words.left(left.length) : words.send} />
+            <Swap text={keyWords} />
+            {/* Room for the other words, so the key keeps its width when they take turns. */}
+            <span className="fm-room" aria-hidden>
+              {keyWords === words.send ? words.left(Math.max(left.length, 1)) : words.send}
+            </span>
           </button>
         </div>
       </Finished>

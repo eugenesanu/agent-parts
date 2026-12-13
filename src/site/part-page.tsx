@@ -134,7 +134,7 @@ export function PartPage({
         <Segmented
           tabs
           panel={panel}
-          fill
+          bleed
           label="View"
           items={tabs.map((label) => ({ id: label, label }))}
           value={tab}
@@ -218,6 +218,11 @@ export function PartPage({
             <Mono>icons.tsx</Mono>.{given && ' Then import the part from there:'}
           </p>
           {given && <CodeLine line={given.line} runs={given.runs} label="Import line" className="mt-4" />}
+          {copy.setup && (
+            <p className="mt-4 text-pretty text-sm leading-6 text-soft">
+              The prop <Mono>{copy.setup.line}</Mono> {copy.setup.does}
+            </p>
+          )}
           <p className="mt-4 text-sm leading-6 text-soft">
             <SiteLink href="/installation/" className={TEXT_LINK}>
               How installing works

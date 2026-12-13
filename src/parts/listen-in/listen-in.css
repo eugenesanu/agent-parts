@@ -39,14 +39,13 @@
 .li-who {
   min-width: 0;
 }
+/* Who is on the line is read whole: a long name wraps. */
 .li-title {
-  overflow: hidden;
   font-size: var(--kit-type-title);
   font-weight: 600;
   letter-spacing: var(--kit-track-title);
   line-height: var(--kit-line-title);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 /* What the call is about, then the time. A long topic is cut short; the time never is. */
 .li-detail {
@@ -234,15 +233,14 @@
   align-items: start;
   animation: li-in var(--kit-change) var(--li-out) backwards;
 }
+/* A name too long for its column wraps under itself, never cut. */
 .li-label {
-  overflow: hidden;
   color: var(--li-faint);
   font-size: var(--kit-type-note);
   font-weight: 500;
   /* The same line height as the words, so the name sits on the line of the first of them. */
   line-height: var(--kit-line-row);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .li-text {
   margin: 0;

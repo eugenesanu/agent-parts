@@ -14,6 +14,8 @@ import {
 } from 'react';
 import { Check, Pencil, Play, X } from 'lucide-react';
 
+import { composing, holdOnce, usePress } from '@/parts/kit/ui';
+
 import './heard-right.css';
 
 /** Reduced motion: whatever this part moves from code jumps to its end, as in a still picture. */
@@ -359,7 +361,8 @@ export function HeardRight({
   if (!checking && openId) setOpenId(null);
   const shownWord = unsure.find((word) => word.id === shownId) ?? null;
   const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState('');
+  // What was typed for each word, so going back to the choices, or closing the card, never loses it.
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [play, setPlay] = useState(0);
   const [said, setSaid] = useState('');
 
@@ -436,7 +439,11 @@ export function HeardRight({
     if (!target) return;
     refocus.current = null;
     target.focus({ preventScroll: true });
-    if (target instanceof HTMLInputElement) target.select();
+    if (!(target instanceof HTMLInputElement)) return;
+    // The reading in force is there to be typed over. What the person typed before is there to go on with.
+    const word = unsure.find((item) => item.id === want.id);
+    if (target.value === (word ? (settled[word.id] ?? word.text) : '')) target.select();
+    else target.setSelectionRange(target.value.length, target.value.length);
   });
 
   const open = useCallback((id: string, focus: boolean) => {
@@ -465,22 +472,32 @@ export function HeardRight({
     onAnswer?.(id, value);
   };
 
-  const act = () => {
-    if (!clear) {
-      const first = unsure.find((word) => settled[word.id] === undefined);
-      if (first) open(first.id, holdsFocus());
-      return;
-    }
-    if (acting.current) return;
-    acting.current = true;
-    const answered = onAct?.(Object.fromEntries(unsure.map((word) => [word.id, settled[word.id] ?? word.text])));
-    if (answered instanceof Promise) {
-      const again = () => {
-        acting.current = false;
-      };
-      answered.then(again, again);
-    }
-  };
+  // The key opens the first word that waits until none does, then it acts: a press that trails the last word settled,
+  // or the card that closed over the key, never acts.
+  const pressKey = usePress(`${state}|${keysOpen}|${clear}`);
+  const act = (event: { detail: number }) =>
+    pressKey(event, () => {
+      if (!clear) {
+        const first = unsure.find((word) => settled[word.id] === undefined);
+        if (first) open(first.id, holdsFocus());
+        return;
+      }
+      // An app that answers with nothing is asked once, until its state changes.
+      if (acting.current) return;
+      acting.current = true;
+      const answered = onAct?.(Object.fromEntries(unsure.map((word) => [word.id, settled[word.id] ?? word.text])));
+      if (answered instanceof Promise) {
+        const again = () => {
+          acting.current = false;
+        };
+        answered.then(again, again);
+      }
+      return answered;
+    });
+
+  // A word opens and shuts its card, and the card's keys swap with the field in one place: the second click of a double
+  // click, or a press that lands where the card just was, never answers what came in.
+  const pressCard = usePress(`${openId}|${editing}`);
 
   // The keys fold away once it acts: a keyboard user lands on the words it acted on.
   useLayoutEffect(() => {
@@ -495,7 +512,8 @@ export function HeardRight({
       if (!card.current?.contains(target) && !onOwnWord(target)) close(false);
     };
     const onKey = (event: globalThis.KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
+      // While a word is being put together, Escape belongs to it. Safari ends the word first, and only 229 tells.
+      if (event.key !== 'Escape' || event.isComposing || event.keyCode === 229) return;
       const active = document.activeElement;
       const ours = Boolean(root.current?.contains(active));
       if (!ours && active && active !== document.body) return;
@@ -537,6 +555,11 @@ export function HeardRight({
   };
 
   const current = shownWord ? (settled[shownWord.id] ?? shownWord.text) : '';
+  const draft = shownWord ? (drafts[shownWord.id] ?? current) : '';
+  const submit = () => {
+    const value = draft.trim();
+    if (shownWord && value) pressCard(null, () => pick(shownWord.id, value));
+  };
   const readings = shownWord ? [shownWord.text, ...(shownWord.other === undefined ? [] : [shownWord.other])] : [];
   // The word's bit of the recording, drawn twice: in grey, and in white over it, lit from left to right as it plays.
   const snipBars = (shownWord?.wave ?? FLAT).map((value, at) => <span key={at} style={{ height: tall(value) }} />);
@@ -584,9 +607,9 @@ export function HeardRight({
         onClick={(event) => {
           // While the app acts on what was settled, the words hold: a change now would not be in the request.
           if (acting.current) return;
-          if (openId === part.id) close(false);
           // A press from the keyboard takes the keyboard into the card; a click leaves it be.
-          else open(part.id, event.detail === 0 && document.activeElement === event.currentTarget);
+          const keyboard = event.detail === 0 && document.activeElement === event.currentTarget;
+          pressCard(event, () => (openId === part.id ? close(false) : open(part.id, keyboard)));
         }}
       >
         <Turn value={value} />
@@ -595,7 +618,7 @@ export function HeardRight({
   });
 
   return (
-    <div ref={root} className="hr" data-state={state} data-still={still}>
+    <div ref={root} className="hr" data-state={state} data-still={still} onKeyDown={holdOnce}>
       <div className="hr-you">
         <p ref={bubble} className="hr-bubble" data-bars={bars} data-hearing={hearing} tabIndex={-1}>
           {heardWords}
@@ -662,7 +685,7 @@ export function HeardRight({
                   type="button"
                   className="hr-pick"
                   aria-pressed={settled[shownWord.id] === option}
-                  onClick={() => pick(shownWord.id, option)}
+                  onClick={(event) => pressCard(event, () => pick(shownWord.id, option))}
                 >
                   {option}
                 </button>
@@ -672,11 +695,12 @@ export function HeardRight({
                 className="hr-pick-icon"
                 aria-label={words.type}
                 data-tip={words.type}
-                onClick={() => {
-                  setDraft(current);
-                  setEditing(true);
-                  refocus.current = { to: 'edit', id: shownWord.id };
-                }}
+                onClick={(event) =>
+                  pressCard(event, () => {
+                    setEditing(true);
+                    refocus.current = { to: 'edit', id: shownWord.id };
+                  })
+                }
               >
                 <Pencil />
               </button>
@@ -686,15 +710,20 @@ export function HeardRight({
               inert={!editing}
               onSubmit={(event: FormEvent) => {
                 event.preventDefault();
-                const value = draft.trim();
-                if (value) pick(shownWord.id, value);
+                submit();
               }}
             >
               <input
                 className="hr-input"
-                value={editing ? draft : ''}
+                value={draft}
                 aria-label={words.card(shownWord.text, shownWord.other)}
-                onChange={(event) => setDraft(event.target.value)}
+                onChange={(event) => setDrafts((now) => ({ ...now, [shownWord.id]: event.target.value }))}
+                onKeyDown={(event) => {
+                  // Enter belongs to a word still being put together, until it is done. A held one uses it once.
+                  if (event.key !== 'Enter' || composing(event)) return;
+                  event.preventDefault();
+                  if (!event.repeat) submit();
+                }}
               />
               <button type="submit" className="hr-mini" aria-label={words.confirm} data-tip={words.confirm}>
                 <Check />
@@ -704,10 +733,12 @@ export function HeardRight({
                 className="hr-mini"
                 aria-label={words.back}
                 data-tip={words.back}
-                onClick={() => {
-                  setEditing(false);
-                  refocus.current = { to: 'pencil', id: shownWord.id };
-                }}
+                onClick={(event) =>
+                  pressCard(event, () => {
+                    setEditing(false);
+                    refocus.current = { to: 'pencil', id: shownWord.id };
+                  })
+                }
               >
                 <X />
               </button>

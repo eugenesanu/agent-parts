@@ -49,6 +49,23 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* The line under a field. Where the guess came from and what is missing share one place, each with its room held while
+   it is unseen: one leaves, then the other comes. */
+.fc-hint {
+  display: grid;
+}
+.fc-hint > p {
+  grid-area: 1 / 1;
+  transition: opacity var(--kit-change) var(--kit-quint) var(--kit-fade);
+}
+.fc-hint > p[data-on='false'] {
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity var(--kit-fade) ease,
+    visibility 0s var(--kit-fade);
+}
+
 /* A count: the number at the left, two quiet keys at the right. */
 .fc-count-value {
   display: flex;
@@ -64,6 +81,12 @@
   line-height: 34px;
   white-space: nowrap;
   cursor: default;
+}
+/* As large as the text fields round it, which grow on a touch screen. */
+@media (pointer: coarse) {
+  .fc-count-value {
+    font-size: var(--kit-type-touch);
+  }
 }
 .fc-unit {
   color: var(--kit-soft);

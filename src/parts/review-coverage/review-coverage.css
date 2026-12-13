@@ -284,7 +284,7 @@
   width: 100%;
   min-height: 36px;
   margin: 0;
-  padding: 0 10px;
+  padding: 8px 10px;
   border: 0;
   border-radius: var(--kit-radius-key);
   background: none;
@@ -323,11 +323,10 @@
   background-color: var(--rc-red);
   box-shadow: none;
 }
+/* Who is paid is read whole: a long name takes another line and the row grows. */
 .rc-name {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .rc-random {
   flex-shrink: 0;
@@ -413,12 +412,11 @@
 .rc-field dt {
   color: var(--rc-soft);
 }
+/* What it was matched to is part of the call, so it wraps rather than being cut. */
 .rc-field dd {
   min-width: 0;
   margin: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 /* Pay or hold, on a sunk track. The raised piece slides under the call in force; with no call it is not there. */

@@ -159,6 +159,11 @@
 .hr-turn[data-roll='true'] {
   --hr-rise: 60%;
 }
+/* A word the person typed may be long: it wraps inside the bubble like the words round it. The one leaving keeps to
+   one line for its short way out. */
+.hr-word .hr-turn-now {
+  white-space: normal;
+}
 .hr-turn-now {
   display: inline-block;
 }
@@ -422,11 +427,16 @@
     color var(--kit-hover) ease,
     transform var(--kit-press-time) ease-out;
 }
+/* A reading is read whole before it is chosen: a long one takes more lines, and its key grows. */
 .hr-pick {
   flex: 1 1 0;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  height: auto;
+  min-height: 34px;
+  padding-block: 7px;
+  line-height: var(--kit-line-row);
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 /* The reading it is settled on, when the card is opened again. */
 .hr-pick[aria-pressed='true'] {
@@ -483,6 +493,12 @@
   font: inherit;
   font-size: var(--kit-type-row);
   font-weight: 500;
+}
+/* Under 16px a phone zooms the page when the field is tapped. */
+@media (pointer: coarse) {
+  .hr-input {
+    font-size: var(--kit-type-touch);
+  }
 }
 .hr-mini,
 .hr-play {

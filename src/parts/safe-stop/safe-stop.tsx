@@ -1,15 +1,9 @@
 'use client';
 
-import {
-  useLayoutEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type KeyboardEvent,
-  type MouseEvent,
-  type ReactNode,
-} from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import { Undo2 } from 'lucide-react';
+
+import { holdOnce, usePress } from '@/parts/kit/ui';
 
 import './safe-stop.css';
 
@@ -25,15 +19,16 @@ export interface SafeStopProps {
   /** How many are finished. */
   done: number;
   /** How far the item in hand is, from 0 to 1. Leave it out and its cell breathes instead. */
-  progress?: number;
+  progress?: number | undefined;
   /** The item in hand, in a few words: "Moving Anna Keller", and while it stops "Finishing Anna Keller first". */
-  current?: string;
-  onStop?: () => void;
-  onResume?: () => void;
+  current?: string | undefined;
+  /** Return the request and the key takes no other press until it has settled. So do onResume and onUndo. */
+  onStop?: () => void | Promise<unknown>;
+  onResume?: () => void | Promise<unknown>;
   /** Give it only if the finished items can be put back. Without it there is no undo button. */
-  onUndo?: () => void;
+  onUndo?: () => void | Promise<unknown>;
   /** How many were put back, for the undone card. Leave it out and it counts them from where the run stopped; a card that never drew Stopped says "Everything was put back." instead. */
-  putBack?: number;
+  putBack?: number | undefined;
   words?: Partial<typeof WORDS>;
   /** Draws the current state with no motion, for a picture or a docs page. */
   still?: boolean;
@@ -61,8 +56,6 @@ const WORDS = {
 
 /** Past this many items a cell would shrink to a sliver, so the cells join into one bar. */
 const CELLS = 24;
-/** A press this soon after the key changed its meaning is the end of a double press, not a new one. */
-const REPEAT = 400;
 
 /**
  * Swaps one piece of text for the next: the old one leaves upward as the new one rises in.
@@ -241,29 +234,18 @@ export function SafeStop({
   const holdsFocus = () => Boolean(root.current?.contains(document.activeElement));
 
   // One key is Stop, then Stopping, then Resume, and the stop lands by itself. The end of a double click, a second
-  // Enter or a held key must not undo what the first press asked: ignore any press this soon after the last press
-  // or after the keys changed their meaning.
-  const changedAt = useRef(-Infinity);
-  useLayoutEffect(() => {
-    changedAt.current = performance.now();
-  }, [phase]);
-  const tooSoon = (event: MouseEvent<HTMLButtonElement>) =>
-    event.detail > 1 || performance.now() - changedAt.current < REPEAT;
-  const noRepeat = (event: KeyboardEvent<HTMLButtonElement>) => {
-    if (event.repeat) event.preventDefault();
-  };
-
-  const press = (event: MouseEvent<HTMLButtonElement>) => {
-    if (tooSoon(event)) return;
+  // Enter or a held key must not undo what the first press asked.
+  const press = usePress(phase);
+  const stopOrResume = (event: MouseEvent<HTMLButtonElement>) => {
     if (phase !== 'running' && phase !== 'stopped') return;
-    changedAt.current = performance.now();
-    refocus.current = holdsFocus();
-    if (phase === 'running') onStop?.();
-    else onResume?.();
+    press(event, () => {
+      refocus.current = holdsFocus();
+      return phase === 'running' ? onStop?.() : onResume?.();
+    });
   };
 
   return (
-    <div ref={root} className="ss" data-phase={phase} data-still={still}>
+    <div ref={root} className="ss" data-phase={phase} data-still={still} onKeyDown={holdOnce}>
       <div className="ss-head">
         <div className="ss-title">{title}</div>
         <span
@@ -344,8 +326,7 @@ export function SafeStop({
             aria-disabled={phase === 'stopping'}
             aria-hidden={phase === 'undoing' || phase === 'undone'}
             tabIndex={phase === 'undoing' || phase === 'undone' ? -1 : 0}
-            onKeyDown={noRepeat}
-            onClick={press}
+            onClick={stopOrResume}
           >
             <span className="ss-icon" data-kind={paused ? 'play' : 'stop'} aria-hidden>
               <i />
@@ -364,12 +345,12 @@ export function SafeStop({
               aria-disabled={phase !== 'stopped'}
               aria-hidden={!paused || !canUndo}
               tabIndex={phase === 'stopped' && canUndo ? 0 : -1}
-              onKeyDown={noRepeat}
               onClick={(event) => {
-                if (tooSoon(event) || phase !== 'stopped') return;
-                changedAt.current = performance.now();
-                refocus.current = holdsFocus();
-                onUndo();
+                if (phase !== 'stopped') return;
+                press(event, () => {
+                  refocus.current = holdsFocus();
+                  return onUndo();
+                });
               }}
             >
               <Undo2 className="ss-undo" aria-hidden />

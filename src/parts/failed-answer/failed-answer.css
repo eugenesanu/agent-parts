@@ -27,6 +27,7 @@
 
 .fa-body p {
   margin: 0;
+  overflow-wrap: anywhere;
 }
 .fa-body p + p {
   margin-top: 12px;

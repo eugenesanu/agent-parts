@@ -12,6 +12,8 @@ import {
 } from 'react';
 import { Check, ChevronLeft, ChevronRight, Copy, Pencil } from 'lucide-react';
 
+import { composing, holdOnce, PRESS_AGAIN, usePress } from '@/parts/kit/ui';
+
 import './edit-resend.css';
 
 export type EditResendState = 'thread' | 'editing' | 'answering' | 'versions' | 'older';
@@ -172,6 +174,10 @@ export function EditResend({
   // Where focus goes when the box closes with focus in it: back to Edit after a cancel, to the message after a send.
   const focusAfter = useRef<'edit' | 'turn' | null>(null);
   const opening = useRef(false);
+  // Send opens right over the pencil, so the second click of a double click must not send the message as it was.
+  const press = usePress(editing);
+  // The chevrons come back where Cancel and Send stood. They stay quick to step, so only that moment is closed to them.
+  const closed = useRef(-Infinity);
 
   useEffect(
     () => () => {
@@ -214,6 +220,7 @@ export function EditResend({
 
   const cancel = () => {
     holdFocus('edit');
+    closed.current = performance.now();
     setEditing(false);
   };
 
@@ -230,13 +237,14 @@ export function EditResend({
       setLeaving({ from: shown, node: current.answer });
       leaveTimer.current = window.setTimeout(() => setLeaving(null), LEAVE_MS + 80);
     }
+    closed.current = performance.now();
     setArrival('settle');
     setEditing(false);
     onSend?.(message);
   };
 
   const go = (to: number) => {
-    if (to < 1 || to > count || to === shown) return;
+    if (to < 1 || to > count || to === shown || performance.now() - closed.current < PRESS_AGAIN) return;
     setArrival('swap');
     if (version === undefined) setOwn(to);
     onVersion?.(to);
@@ -248,6 +256,7 @@ export function EditResend({
       if (!worked) return;
       setCopied(true);
       setSaid(words.copied);
+      window.clearTimeout(copyTimer.current);
       copyTimer.current = window.setTimeout(() => setCopied(false), COPIED_MS);
     };
     if (onCopy) {
@@ -263,9 +272,10 @@ export function EditResend({
       event.preventDefault();
       event.stopPropagation();
       cancel();
-    } else if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+    } else if (event.key === 'Enter' && !event.shiftKey && !composing(event)) {
       event.preventDefault();
-      send();
+      // An Enter still held from the pencil is not a send.
+      if (!event.repeat) press(null, send);
     }
   };
 
@@ -290,49 +300,58 @@ export function EditResend({
   return (
     <div className="er" data-state={state} data-still={still}>
       <div ref={turn} className="er-turn" role="group" aria-label={words.label} tabIndex={-1}>
-        <div
-          key={shown}
-          ref={bubble}
-          className="er-bubble"
-          data-editing={editing}
-          data-arrival={arrival}
-          style={editing && width ? { width } : undefined}
-        >
-          {editing ? (
-            // The box grows with what is typed: a hidden copy of the words sets its height, so nothing is measured.
-            <div className="er-grow" data-value={draft}>
-              <textarea
-                ref={field}
-                className="er-field"
-                value={draft}
-                rows={1}
-                aria-label={words.field}
-                aria-invalid={missing || undefined}
-                onChange={(event) => {
-                  setDraft(event.target.value);
-                  if (missing) setMissing(false);
-                }}
-                onKeyDown={onFieldKey}
-              />
-            </div>
-          ) : (
-            current.message
-          )}
+        {/* The message's room is as tall as its tallest version, so the chevrons under it stay under the pointer. */}
+        <div className="er-room">
+          {versions.map((each, index) => (
+            <div key={`room-${index}`} className="er-ghost" data-value={each.message} aria-hidden />
+          ))}
+          <div
+            key={shown}
+            ref={bubble}
+            className="er-bubble"
+            data-editing={editing}
+            data-arrival={arrival}
+            style={editing && width ? ({ '--er-width': `${width}px` } as CSSProperties) : undefined}
+          >
+            {editing ? (
+              // The box grows with what is typed: a hidden copy of the words sets its height, so nothing is measured.
+              <div className="er-grow" data-value={draft}>
+                <textarea
+                  ref={field}
+                  className="er-field"
+                  value={draft}
+                  rows={1}
+                  aria-label={words.field}
+                  aria-invalid={missing || undefined}
+                  onChange={(event) => {
+                    setDraft(event.target.value);
+                    if (missing) setMissing(false);
+                  }}
+                  onKeyDown={onFieldKey}
+                />
+              </div>
+            ) : (
+              current.message
+            )}
+          </div>
         </div>
 
-        {/* The row under the message holds the actions or the box's keys at one height, so nothing below moves. */}
-        <div className="er-row">
+        {/*
+          The row under the message holds the actions or the box's keys at one height, so nothing below moves. The second
+          press of a double click lands on keys that have just changed, so it leaves the caret where the first put it.
+        */}
+        <div className="er-row" onMouseDown={(event) => event.detail > 1 && event.preventDefault()}>
           {editing ? (
-            <div className="er-keys">
+            <div className="er-keys" onKeyDown={holdOnce}>
               {missing && (
                 <span className="er-missing" role="alert">
                   {words.empty}
                 </span>
               )}
-              <button type="button" className="er-key" onClick={cancel}>
+              <button type="button" className="er-key" onClick={(event) => press(event, cancel)}>
                 {words.cancel}
               </button>
-              <button type="button" className="er-key" data-main="true" onClick={send}>
+              <button type="button" className="er-key" data-main="true" onClick={(event) => press(event, send)}>
                 {words.send}
               </button>
             </div>
@@ -346,7 +365,8 @@ export function EditResend({
                   data-act="edit"
                   aria-label={words.edit}
                   data-tip={words.edit}
-                  onClick={startEdit}
+                  onClick={(event) => press(event, startEdit)}
+                  onKeyDown={holdOnce}
                 >
                   <Pencil />
                 </button>

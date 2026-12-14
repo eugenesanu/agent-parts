@@ -500,6 +500,7 @@ export const PARTS: Record<string, Part> = {
       { id: 'two', label: 'Two lights' },
       { id: 'white', label: 'White' },
       { id: 'colour', label: 'Colour' },
+      { id: 'all', label: 'All' },
     ],
     tile: { view: 'working', auto: 'connect', variant: 'colour', wide: 340 },
   },

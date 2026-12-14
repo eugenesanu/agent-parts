@@ -1,10 +1,31 @@
-/* Three tools on one card, or one large tool on its own. */
+/* Tools on a card. */
 .ldd {
   display: grid;
   gap: 16px;
 }
-.ldd-alone {
+/* Every loader at once: a card for each tone, side by side where there is room. */
+.ldd-all {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  width: 100%;
+}
+.ldd-all > .ldd {
+  flex: 0 1 320px;
+  gap: 20px;
+}
+.ldd-title {
+  margin: 0;
+  color: var(--kit-text);
+  font-size: var(--kit-type-row);
+  font-weight: 500;
+  line-height: var(--kit-line-row);
+}
+/* Two large tools, one in each tone. */
+.ldd-two {
   display: grid;
+  gap: 28px;
   justify-content: center;
   width: 100%;
 }

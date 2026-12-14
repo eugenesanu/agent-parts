@@ -214,14 +214,6 @@
 .mk-shown {
   color: var(--mk-amber);
 }
-.mk-working {
-  background-image: linear-gradient(100deg, var(--mk-soft) 36%, #fff 50%, var(--mk-soft) 64%);
-  background-size: 200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: mk-shimmer 2200ms linear infinite;
-}
 .mk-swap {
   display: block;
   animation: mk-tick var(--kit-change) var(--mk-out) both;
@@ -298,14 +290,6 @@
     transform: translateY(5px);
   }
 }
-@keyframes mk-shimmer {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: -100% 0;
-  }
-}
 @keyframes mk-cover {
   from {
     clip-path: inset(-1px calc(100% + 1px) -1px -1px);
@@ -320,9 +304,6 @@
   animation: none !important;
   transition: none !important;
 }
-.mk[data-still='true'] .mk-working {
-  background-position: 50% 0;
-}
 
 @media (prefers-reduced-motion: reduce) {
   .mk,
@@ -334,9 +315,5 @@
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
     transition-delay: 0ms !important;
-  }
-  .mk-working {
-    background-image: none;
-    color: var(--mk-soft);
   }
 }

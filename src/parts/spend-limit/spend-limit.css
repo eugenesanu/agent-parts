@@ -191,14 +191,6 @@
   width: 18px;
   height: 18px;
 }
-.sl-working {
-  background-image: linear-gradient(100deg, var(--sl-soft) 36%, #fff 50%, var(--sl-soft) 64%);
-  background-size: 200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: sl-shimmer 2200ms linear infinite;
-}
 .sl-check {
   fill: none;
   stroke: var(--sl-green);
@@ -426,14 +418,6 @@
     stroke-dashoffset: 0;
   }
 }
-@keyframes sl-shimmer {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: -100% 0;
-  }
-}
 /* A picture: no motion, the band of light caught halfway. */
 .sl[data-still='true'],
 .sl[data-still='true'] *,
@@ -441,9 +425,6 @@
 .sl[data-still='true'] *::after {
   animation: none !important;
   transition: none !important;
-}
-.sl[data-still='true'] .sl-working {
-  background-position: 50% 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -456,9 +437,5 @@
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
     transition-delay: 0ms !important;
-  }
-  .sl-working {
-    background-image: none;
-    color: var(--sl-soft);
   }
 }

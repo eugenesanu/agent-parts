@@ -4,7 +4,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties
 import { ChevronDown } from 'lucide-react';
 
 import { BellIcon, BellRingIcon } from '@/parts/kit/icons';
-import { holdOnce, usePress } from '@/parts/kit/ui';
+import { holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
 
 import './long-run.css';
 
@@ -121,25 +121,20 @@ function Swap({
   return (
     <span className="lr-swap" data-fit={fit} style={fit && wide !== undefined ? { width: wide } : undefined}>
       {gone && !typing && (
-        <span
-          key={`gone-${now.turn}`}
-          className={gone.shine ? 'lr-swap-gone lr-shine' : 'lr-swap-gone'}
-          data-shine={gone.shine}
-          aria-hidden
-        >
+        <Shimmer key={`gone-${now.turn}`} on={gone.shine} className="lr-swap-gone" aria-hidden>
           {gone.value}
-        </span>
+        </Shimmer>
       )}
-      <span
+      <Shimmer
         key={now.turn}
         ref={node}
-        className={now.shine ? 'lr-swap-now lr-shine' : 'lr-swap-now'}
-        data-shine={now.shine}
+        on={now.shine}
+        className="lr-swap-now"
         data-fresh={now.turn > 0}
         data-typed={typing}
       >
         {typing ? <Keys text={now.value} /> : now.value}
-      </span>
+      </Shimmer>
     </span>
   );
 }

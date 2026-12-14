@@ -141,6 +141,8 @@ const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: t
 const tab = (method, params) => send(method, params, sessionId);
 await tab('Page.enable');
 await tab('Runtime.enable');
+// A tab behind another gets no animation frames, and a wave or an open menu is never drawn.
+await tab('Page.bringToFront');
 await tab('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
 
 const size = (width, height, deviceScaleFactor) =>
@@ -171,6 +173,8 @@ try {
   // 1. The cards on the Parts page: the picture of each part, with its name and shelf.
   await size(1440, 1100, 4);
   await open(`${BASE}/parts/`);
+  // On the dev server the page's own script takes seconds to start, and draws the waves and the open menus.
+  await sleep(8000);
   const cards =
     await run(`[...document.querySelectorAll('article')].filter((card) => card.querySelector('h2 a')).map((card, index) => {
     const link = card.querySelector('h2 a');

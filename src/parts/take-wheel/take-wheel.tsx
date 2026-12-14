@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 
 import { GlobeIcon } from '@/parts/kit/icons';
-import { holdOnce, usePress } from '@/parts/kit/ui';
+import { holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
 
 import './take-wheel.css';
 
@@ -149,7 +149,7 @@ export function TakeTheWheel({
               <path className="tw-check" d="M4.6 9.4l2.9 2.9 5.9-6.3" />
             </svg>
           )}
-          <span className={state === 'agent' ? 'tw-working' : undefined}>{line}</span>
+          <Shimmer on={state === 'agent'}>{line}</Shimmer>
         </span>
       </div>
 

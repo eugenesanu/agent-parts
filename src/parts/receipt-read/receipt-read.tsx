@@ -18,7 +18,7 @@ import { Check } from 'lucide-react';
 
 import { ReceiptIcon } from '@/parts/kit/icons';
 
-import { Finished, holdOnce, usePress } from '@/parts/kit/ui';
+import { Finished, holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
 
 import './receipt-read.css';
 
@@ -741,9 +741,9 @@ export function ReceiptRead({
           {photo && (
             <div className="rr-pill" role="status">
               {reading ? (
-                <span key="reading" className="rr-shine">
+                <Shimmer key="reading" className="rr-shine">
                   {words.reading}
-                </span>
+                </Shimmer>
               ) : (
                 <span key="photo" className="rr-swap rr-pill-file">
                   <ReceiptIcon />

@@ -1,9 +1,10 @@
 /*
   The Agent Parts kit: the values every part shares, then the pieces every part is built from (keys, links, chips,
   options, pills, segmented pickers, tabs, fields, tick boxes, radios, switches, menus, popovers, disclosures, copy
-  keys, meters, spinners, bones and their reveal, rolling numbers, windows, notes, sortable lists, the picked bar,
-  the light that confirms, the row a finished card folds into, cards). A part reads these instead of keeping its own copy, so one change here changes every
-  part. The site's code tab copies the values and pieces a part uses into its CSS.
+  keys, meters, spinners, loaders, working words, bones and their reveal, rolling numbers, windows, notes, sortable
+  lists, the picked bar, the light that confirms, the row a finished card folds into, cards). A part reads these
+  instead of keeping its own copy, so one change here changes every part. The site's code tab copies the values and
+  pieces a part uses into its CSS.
 
   Focus: every piece a person can press shows a 2px ring at half white (5.2 to 1 on the card) when the keyboard
   reaches it, never on a click. Rows inside a list or a scrolling track draw it inside their edge; a field brightens
@@ -27,6 +28,11 @@
   --kit-green: #6ee7a0;
   --kit-amber: #f5b544;
   --kit-red: #ff8a7e;
+  /* The voice's colours, tail to end: the voice itself, the wave that confirms, the loader. Never words. */
+  --kit-hue-blue: #6f9bff;
+  --kit-hue-violet: #a58bff;
+  --kit-hue-pink: #ff8fc8;
+  --kit-hue-peach: #ffb47a;
   /* Plain red on its own tint is only 6 to 1: words on a red tint are red mixed with white. */
   --kit-red-words: color-mix(in srgb, var(--kit-red) 60%, #fff);
   --kit-focus: rgba(255, 255, 255, 0.5);
@@ -145,6 +151,13 @@
   --kit-change: 320ms;
   --kit-arrive: 440ms;
   --kit-room-wait: 80ms;
+
+  /*
+    Working words: how long the band of light takes to cross them and come round, and that run as one `animation` layer,
+    for words that also arrive: `animation: xx-in var(--kit-change) backwards, var(--kit-shimmer-run)`.
+  */
+  --kit-shimmer-time: 2200ms;
+  --kit-shimmer-run: kit-shimmer var(--kit-shimmer-time) linear infinite;
 }
 
 /* How long an icon button waits before its name shows. A row that has just shown one sets it to 0 for a moment. */
@@ -2101,6 +2114,126 @@
   }
 }
 
+/* @kit loader */
+/*
+  Work under way on one thing: a light runs round the edge of its tile, from a fine tail that fades in to a round, wider
+  end, and fades once the work is over. It is the last child of a box with `position: relative`, and draws on that box's
+  edge. Its size goes with the box: small for 26px with a pill's corner, medium for 36px with a field's, large for 60px
+  with a panel's. Another corner goes in --kit-loader-corner. It is white, or the voice's colours; two lights run half a
+  turn apart, slower, each with half of the colours.
+  It is many strokes of one line that all end at the same point, each shorter and wider than the one under it.
+  With motion turned down it stands still.
+*/
+.kit-loader {
+  --kit-loader-corner: var(--kit-radius-field);
+  --kit-loader-tail: 0.75px;
+  --kit-loader-end: 2.5px;
+  --kit-loader-time: 1500ms;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* A tile that sizes the icon in it (`.tile svg`) would shrink its light too. */
+  min-width: 100%;
+  min-height: 100%;
+  overflow: visible;
+  color: var(--kit-text);
+  pointer-events: none;
+  transition: opacity var(--kit-change) ease;
+  animation: kit-loader-in var(--kit-change) ease backwards;
+}
+.kit-loader:where([data-size='small']) {
+  --kit-loader-corner: var(--kit-radius-pill);
+  --kit-loader-end: 2.25px;
+}
+.kit-loader:where([data-size='large']) {
+  --kit-loader-corner: var(--kit-radius-panel);
+  --kit-loader-tail: 1px;
+  --kit-loader-end: 3.5px;
+}
+.kit-loader:where([data-lights='2']) {
+  --kit-loader-time: var(--kit-shimmer-time);
+}
+.kit-loader:where([data-on='false']) {
+  opacity: 0;
+}
+.kit-loader rect {
+  width: 100%;
+  height: 100%;
+  rx: var(--kit-loader-corner);
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: calc(
+    var(--kit-loader-tail) + (var(--kit-loader-end) - var(--kit-loader-tail)) * var(--kit-loader-grown)
+  );
+  stroke-dashoffset: calc((var(--kit-loader-from) - 20) * 1px);
+  animation: kit-loader-run var(--kit-loader-time) linear infinite;
+}
+@keyframes kit-loader-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes kit-loader-run {
+  from {
+    stroke-dashoffset: calc(var(--kit-loader-from) * 1px);
+  }
+  to {
+    stroke-dashoffset: calc((var(--kit-loader-from) - 100) * 1px);
+  }
+}
+:where([data-still='true']) .kit-loader,
+:where([data-still='true']) .kit-loader rect {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-loader,
+  .kit-loader rect {
+    animation: none !important;
+  }
+}
+
+/* @kit shimmer */
+/*
+  Words for work under way ("Connecting", "Reading Billing"): a band of white light crosses them, then rests for as long
+  as it took. The words keep their own colour (soft, unless the part gives them another), and the band is laid over it,
+  so taking the class off leaves plain words. --kit-shimmer-peak is the band's colour; turned to the words' own, the
+  light fades where it stands. A still picture catches the band halfway; with motion turned down the words are plain.
+*/
+@property --kit-shimmer-peak {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ffffff;
+}
+.kit-shimmer {
+  background-image: linear-gradient(100deg, currentcolor 36%, var(--kit-shimmer-peak) 50%, currentcolor 64%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: var(--kit-soft);
+  -webkit-text-fill-color: transparent;
+  animation: var(--kit-shimmer-run);
+}
+@keyframes kit-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+:where([data-still='true']) .kit-shimmer {
+  background-position: 50% 0;
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-shimmer {
+    background-image: none;
+    -webkit-text-fill-color: currentcolor;
+    animation: none;
+  }
+}
+
 /* @kit skeleton */
 /*
   Room held for what is loading: bones where the words will be, with a slow light passing through them. A text bone
@@ -2934,7 +3067,9 @@ html:has(.kit-dialog[open])[data-kit-gutter] {
 /* Its middle lies far under the card, so its front is a long low curve and never a ring. */
 .kit-light {
   /* Blue, violet, pink, peach and back: the voice's colours. They drift sideways as the wave runs. */
-  --kit-light-hues: #6f9bff, #a58bff, #ff8fc8, #ffb47a, #ff8fc8, #a58bff, #6f9bff;
+  --kit-light-hues:
+    var(--kit-hue-blue), var(--kit-hue-violet), var(--kit-hue-pink), var(--kit-hue-peach), var(--kit-hue-pink),
+    var(--kit-hue-violet), var(--kit-hue-blue);
   --kit-light-x: 50%;
   --kit-light-reach: 240px;
   --kit-light-deep: 380px;

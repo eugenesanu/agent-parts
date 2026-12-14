@@ -112,20 +112,13 @@
   overflow-wrap: anywhere;
   transition: color var(--kit-change) ease;
 }
+.pl-step[data-state='running'] .pl-step-text,
 .pl-step[data-state='done'] .pl-step-text {
   color: var(--pl-soft);
 }
 .pl-step[data-state='waiting'] .pl-step-text {
   color: var(--pl-text);
   font-weight: 500;
-}
-/* The step in progress: a soft band of light crosses its words, then rests. */
-.pl-step[data-state='running'] .pl-step-text {
-  background: linear-gradient(100deg, var(--pl-soft) 36%, #fff 50%, var(--pl-soft) 64%) 0 0 / 200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: pl-shimmer 2200ms linear infinite;
 }
 
 /* One mark per step, with a face for each state. The faces share the spot and fade into each other. */
@@ -577,14 +570,6 @@
     transform: translateY(-6px);
   }
 }
-@keyframes pl-shimmer {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: -100% 0;
-  }
-}
 @keyframes pl-spin {
   to {
     rotate: 360deg;
@@ -600,9 +585,6 @@
 .pl[data-still='true'] .pl-swap-gone {
   display: none;
 }
-.pl[data-still='true'] .pl-step[data-state='running'] .pl-step-text {
-  background-position: 50% 0;
-}
 
 @media (prefers-reduced-motion: reduce) {
   .pl,
@@ -615,7 +597,6 @@
     transition-delay: 0ms !important;
   }
   .pl-step[data-state='running'] .pl-step-text {
-    background: none;
     color: var(--pl-text);
   }
 }

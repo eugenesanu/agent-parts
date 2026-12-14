@@ -7,6 +7,7 @@ import {
   useEffect,
   useId,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
@@ -1845,6 +1846,100 @@ export function Spinner({ label, size, className, style, ...rest }: SpinnerProps
       <span className="kit-sr">{said}</span>
     </span>
   );
+}
+
+/** How long the loader stays to fade once the work is over. */
+const LOADER_LEAVE = 320;
+/** The strokes that make one light: enough that it widens and changes colour as one smooth line. */
+const LOADER_STROKES = 32;
+/** The share of a light, from its tail, that fades in. The rest is solid, so the round end is one with its line. */
+const LOADER_FADE = 0.62;
+/** How far a light reaches, in hundredths of the way round: alone, and as one of two. */
+const LOADER_REACH = { 1: 54, 2: 38 } as const;
+/** Tail to end. Two lights share them, half each. */
+const LOADER_HUES = ['blue', 'violet', 'pink', 'peach'];
+
+const smooth = (t: number) => t * t * (3 - 2 * t);
+
+/** The colour part of the way through a run of the kit's hues. */
+function hueAt(hues: string[], t: number) {
+  const at = t * (hues.length - 1);
+  const from = Math.min(Math.floor(at), hues.length - 2);
+  return `color-mix(in srgb, var(--kit-hue-${hues[from + 1]}) ${Math.round((at - from) * 100)}%, var(--kit-hue-${hues[from]}))`;
+}
+
+/** The strokes of every light, tail to end. All of a light's strokes end at one point; each is shorter than the last. */
+function loaderStrokes(lights: 1 | 2, colour: boolean) {
+  return Array.from({ length: lights }, (_, light) => {
+    const hues = lights === 1 ? LOADER_HUES : LOADER_HUES.slice(light * 2, light * 2 + 2);
+    let under = 0;
+    return Array.from({ length: LOADER_STROKES }, (_, index) => {
+      const t = index / (LOADER_STROKES - 1);
+      const seen = smooth(Math.min((t + 1 / LOADER_STROKES) / LOADER_FADE, 1));
+      // What this stroke adds, so that it and those under it come to `seen` together.
+      const own = seen === 1 ? 1 : 1 - (1 - seen) / (1 - under);
+      under = seen;
+      const reach = Math.max(LOADER_REACH[lights] * (1 - t), 0.01);
+      return {
+        strokeDasharray: `${reach.toFixed(2)} ${(100 - reach).toFixed(2)}`,
+        strokeOpacity: Number(own.toFixed(3)),
+        strokeLinecap: seen === 1 ? ('round' as const) : ('butt' as const),
+        style: {
+          '--kit-loader-from': (reach - light * 50).toFixed(2),
+          '--kit-loader-grown': smooth(t).toFixed(3),
+          ...(colour ? { stroke: hueAt(hues, t) } : {}),
+        } as CSSProperties,
+      };
+    });
+  }).flat();
+}
+
+export interface LoaderProps {
+  /** True while the work runs. Turned off, the light fades and then goes from the page. */
+  on?: boolean;
+  /** white, the default, or the voice's colours. */
+  tone?: 'white' | 'colour';
+  /** One light, or two running half a turn apart. */
+  lights?: 1 | 2;
+  /** small for a 26px tile, medium for 36px, large for 60px. Its corner is the tile's. */
+  size?: 'small' | 'medium' | 'large';
+  className?: string;
+  style?: CSSProperties;
+}
+
+/**
+ * A light that runs round the edge of the box it stands in, while something is connected, looked up or made. The box
+ * needs `position: relative`. It is hidden from screen readers: the words beside it say what is under way.
+ */
+export function Loader({ on = true, tone = 'white', lights = 1, size = 'medium', className, style }: LoaderProps) {
+  const [mounted, leaving] = useLeaving(on, LOADER_LEAVE);
+  const strokes = useMemo(() => loaderStrokes(lights, tone === 'colour'), [lights, tone]);
+  if (!mounted) return null;
+  return (
+    <svg
+      aria-hidden
+      className={cx('kit-loader', className)}
+      data-on={!leaving}
+      data-size={size}
+      data-lights={lights}
+      style={style}
+    >
+      {strokes.map((stroke, index) => (
+        <rect key={index} pathLength={100} {...stroke} />
+      ))}
+    </svg>
+  );
+}
+
+export interface ShimmerProps extends HTMLAttributes<HTMLSpanElement> {
+  /** True while the work the words name runs. Turned off, they are plain words. */
+  on?: boolean;
+  ref?: Ref<HTMLSpanElement>;
+}
+
+/** Words for work under way, with a band of light crossing them. */
+export function Shimmer({ on = true, className, ...rest }: ShimmerProps) {
+  return <span className={cx(on && 'kit-shimmer', className) || undefined} {...rest} />;
 }
 
 /** The line a text bone stands in: the bone as tall as the words' letters, its box as tall as their line. */

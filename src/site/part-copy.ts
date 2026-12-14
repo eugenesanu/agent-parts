@@ -1039,6 +1039,20 @@ export const PART_COPY: Record<string, PartCopy> = {
       'A screen reader hears “Added:” or “Removed:” before each changed line, and each change of the card once.',
     ],
   },
+  loader: {
+    blurb:
+      'What a tool or a file shows while the agent waits on it: a light runs round the icon and another crosses the words. Both stop together when the answer is in.',
+    useWhen:
+      'An agent connects, reads or makes something that takes a few seconds, and you want to show which thing it is waiting on.',
+    does: [
+      'Runs one light round the edge of the icon’s tile. Its tail fades in and it widens toward the end, so you can see which way it goes.',
+      'Comes in white, or in the colours of the voice parts: blue, violet, pink and peach.',
+      'Runs one light or two. Two go slower, half a turn apart, each with half of the colours.',
+      'Fits three sizes of tile: 26, 36 and 60 pixels.',
+      'Puts what came back where “Connecting” stood, or the reason it failed, with a key to try again.',
+      'Says the name and the state to a screen reader. With motion turned down, the light stands still and the words are plain.',
+    ],
+  },
   'inline-check': {
     blurb:
       'The agent checks what you named right where it names it. Each address is a chip that shimmers while the tool runs, then turns green, red or amber, and the verdict types in after it.',

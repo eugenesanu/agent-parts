@@ -4,7 +4,7 @@
   --hr-faint: var(--kit-faint);
   --hr-amber: var(--kit-amber);
   /* The voice's colours inside the bubble, as in Talk to type: one sweep from blue to peach. */
-  --hr-sweep: #6f9bff, #a58bff, #ff8fc8, #ffb47a;
+  --hr-sweep: var(--kit-hue-blue), var(--kit-hue-violet), var(--kit-hue-pink), var(--kit-hue-peach);
   /* What arrives or settles: fast off the mark, then a long soft landing. */
   --hr-out: var(--kit-quint);
   /* Room that opens or closes. */

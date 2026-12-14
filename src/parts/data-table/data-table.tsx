@@ -30,7 +30,7 @@ import {
   X,
 } from 'lucide-react';
 
-import { holdOnce, usePress } from '@/parts/kit/ui';
+import { holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
 
 import './data-table.css';
 
@@ -984,9 +984,9 @@ export function DataTable(props: DataTableProps) {
 /** A state in coloured words, for a cell or a phone row. */
 export function StatusText({ label, tone, live = false }: Status) {
   return (
-    <span className="dt-status" data-tone={tone} data-live={live || undefined}>
+    <Shimmer on={live} className="dt-status" data-tone={tone}>
       {label}
-    </span>
+    </Shimmer>
   );
 }
 

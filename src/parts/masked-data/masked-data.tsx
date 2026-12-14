@@ -2,7 +2,7 @@
 
 import type { CSSProperties } from 'react';
 
-import { Finished, holdOnce, usePress } from '@/parts/kit/ui';
+import { Finished, holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
 
 import './masked-data.css';
 
@@ -138,7 +138,7 @@ export function MaskedData({
         <div className="mk-foot kit-finished-until">
           <div className="mk-line">
             {scanning ? (
-              <span className="mk-working">{words.looking}</span>
+              <Shimmer>{words.looking}</Shimmer>
             ) : (
               <span className="mk-swap mk-count">
                 <span key={hidden} className="mk-swap" data-none={hidden === 0}>

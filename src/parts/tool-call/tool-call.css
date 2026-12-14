@@ -1,24 +1,9 @@
-/* The bright band of the shimmer. Registered as a colour so it can fade out when the tool is back,
-   instead of the shimmer being cut off. */
-@property --tc-peak {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #ffffff;
-}
-/* How far the light has come on its way round the tile. */
-@property --tc-turn {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
-}
-
 .tc {
   --tc-text: var(--kit-text);
   --tc-soft: var(--kit-soft);
   --tc-dim: rgba(255, 255, 255, 0.46);
   --tc-faint: var(--kit-faint);
   --tc-red: var(--kit-red);
-  --tc-peak: #ffffff;
   /* What enters or settles: quick off the mark, then a long soft landing. Nothing runs past its place. */
   --tc-out: var(--kit-quint);
   /* Height: the curve of a drawer, so a row starts to open the moment it is asked to. */
@@ -127,36 +112,8 @@
   height: 14px;
   stroke-width: 1.8;
 }
-/* While the tool runs, one soft light travels round the edge of the tile. */
-.tc-tile::before {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  padding: 1.5px;
-  border-radius: calc(var(--kit-radius-pill) + 1px);
-  background: conic-gradient(
-    from var(--tc-turn),
-    rgba(255, 255, 255, 0) 0deg,
-    rgba(255, 255, 255, 0) 190deg,
-    rgba(255, 255, 255, 0.92) 340deg,
-    rgba(255, 255, 255, 0) 360deg
-  );
-  /* Only the edge is drawn: the middle is cut out. */
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  opacity: 0;
-  transition: opacity var(--kit-change) ease;
-  animation: tc-turn 1500ms linear infinite paused;
-}
 .tc[data-status='running'] .tc-tile {
   color: var(--tc-text);
-}
-.tc[data-status='running'] .tc-tile::before {
-  opacity: 1;
-  animation-play-state: running;
 }
 .tc[data-status='failed'] .tc-tile {
   background-color: color-mix(in srgb, var(--tc-red) 15%, transparent);
@@ -195,23 +152,12 @@
   display: inline-block;
 }
 
-/* A soft band of light that crosses the words, then rests for as long as it took to cross. */
-.tc-shine {
-  background-image: linear-gradient(100deg, var(--tc-soft) 36%, var(--tc-peak, #fff) 50%, var(--tc-soft) 64%);
-  background-size: 200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.tc-swap-now[data-shine='true'] {
-  animation: tc-shimmer 2200ms linear infinite;
-}
 /* A status line types its new words in, one letter after the other, and the old ones go at once. */
 .tc-swap-now[data-typed='true'] {
   animation: none;
 }
-.tc-swap-now[data-typed='true'][data-shine='true'] {
-  animation: tc-shimmer 2200ms linear infinite;
+.tc-swap-now[data-typed='true'].kit-shimmer {
+  animation: var(--kit-shimmer-run);
 }
 .tc-letter {
   animation: tc-letter 1ms linear backwards;
@@ -474,19 +420,6 @@
     visibility: hidden;
   }
 }
-@keyframes tc-shimmer {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: -100% 0;
-  }
-}
-@keyframes tc-turn {
-  to {
-    --tc-turn: 360deg;
-  }
-}
 
 /* A picture: no motion, with the shimmer caught halfway and the light caught on its way round. */
 .tc[data-still='true'],
@@ -494,12 +427,6 @@
 .tc[data-still='true'] *::before {
   animation: none !important;
   transition: none !important;
-}
-.tc[data-still='true'] .tc-shine {
-  background-position: 50% 0;
-}
-.tc[data-still='true'] .tc-tile::before {
-  --tc-turn: 40deg;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -512,12 +439,7 @@
     transition-duration: 1ms !important;
     transition-delay: 0ms !important;
   }
-  .tc-shine {
-    background-image: none;
+  .tc-swap-now.kit-shimmer {
     color: var(--tc-text);
-  }
-  /* The light stands still on the tile. */
-  .tc-tile::before {
-    --tc-turn: 40deg;
   }
 }

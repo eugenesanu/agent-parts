@@ -15,6 +15,9 @@ A size, line height, corner, timing or kit colour in a part, a flow or the site 
 - **JS timers**: a constant that waits for a CSS move, or plays one (`LEAVE_MS`, `FOLD_MS`, a sort glide), holds the move's length, and its entry in the check's `JS_TWINS` names the kit value it follows.
 - **Site**: Tailwind's theme reads the kit (`text-row`, `rounded-card`, `duration-quick`, `text-soft`). Headings above the kit's steps use the theme's ladder: `lead` 17, `subhead` 20, `heading` 24, `big` 30, `display` 36 and `hero`, each with its line, tracking `title` up to 24px and `display` above. No arbitrary `text-[…]`, `leading-[…]`, `rounded-[…]`, `tracking-[…]`, `duration-[…]` or `ease-[…]`.
 
+- **Work under way**: words that name it ("Connecting", "Reading Billing") are the kit's `<Shimmer>`, and a light round a tile is its `<Loader>`, both in `src/parts/kit/ui.tsx`. A part never draws its own band or its own light. Words that also arrive run both: `animation: xx-in var(--kit-change) backwards, var(--kit-shimmer-run)`. The voice's colours are `--kit-hue-blue`, `violet`, `pink` and `peach`.
+- **A chat reads from the top down.** Its first words stand at the top of the scene, the next follow under them, and the box stays at the foot: nobody reads from the bottom up. Once the chat is full the newest stays in view and the older words go up and fade. The six demos with a box under a chat do it in their `-thread` rules: copy one.
+
 `scripts/kit-check.mjs` holds this rule: it runs in `npm run lint` and before every build, and fails on a typed value or a JS timer that has left its CSS. A deliberate exception goes in its `KIT_EXCEPTIONS` list, with its reason. `node scripts/kit-check.mjs --report` lists everything without failing.
 
 ## Keys and fields (strict)

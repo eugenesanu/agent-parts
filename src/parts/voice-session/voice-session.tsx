@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Mic, MicOff, Phone } from 'lucide-react';
 
-import { holdOnce, usePress } from '@/parts/kit/ui';
+import { holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
 
 import './voice-session.css';
 
@@ -241,19 +241,19 @@ function Swap({ value, shine = false, roll = false }: { value: string; shine?: b
     <span className="vs-swap" data-roll={roll}>
       {gone && (
         // Once it has left it goes from the page, so a shimmer it carried does not run on unseen.
-        <span
+        <Shimmer
           key={`gone-${now.turn}`}
+          on={gone.shine}
           className="vs-swap-gone"
-          data-shine={gone.shine}
           aria-hidden
           onAnimationEnd={() => setGone(null)}
         >
           {gone.value}
-        </span>
+        </Shimmer>
       )}
-      <span key={now.turn} className="vs-swap-now" data-shine={now.shine} data-fresh={now.turn > 0}>
+      <Shimmer key={now.turn} on={now.shine} className="vs-swap-now" data-fresh={now.turn > 0}>
         {now.value}
-      </span>
+      </Shimmer>
     </span>
   );
 }

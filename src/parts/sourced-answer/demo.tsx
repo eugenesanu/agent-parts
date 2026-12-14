@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { BuildingIcon, ChartIcon, SheetIcon } from '@/parts/kit/icons';
+import { Shimmer } from '@/parts/kit/ui';
 import { SourcedAnswer, type AnswerPart, type Source } from './sourced-answer';
 
 import './demo.css';
@@ -151,7 +152,7 @@ export function SourcedAnswerDemo({
       {phase !== 'question' && (
         <div className="sad-agent">
           <div>
-            {phase === 'thinking' && <span className="sad-think">Reading 3 sources</span>}
+            {phase === 'thinking' && <Shimmer className="sad-think">Reading 3 sources</Shimmer>}
             {phase === 'answer' && (
               <SourcedAnswer
                 parts={ANSWER}
@@ -170,7 +171,7 @@ export function SourcedAnswerDemo({
       {check && (
         <div className="sad-agent">
           {check === 'thinking' ? (
-            <span className="sad-think">Reading 3 sources</span>
+            <Shimmer className="sad-think">Reading 3 sources</Shimmer>
           ) : (
             <p className="sad-reply">{CHECK_REPLY}</p>
           )}

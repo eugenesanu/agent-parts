@@ -16,7 +16,7 @@ import {
 import { ArrowLeft, Check, ChevronLeft, ChevronRight, Copy, X } from 'lucide-react';
 
 import { DocIcon } from '@/parts/kit/icons';
-import { holdOnce, usePress } from '@/parts/kit/ui';
+import { holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
 
 import './side-panel.css';
 
@@ -195,9 +195,9 @@ export function PanelCard({ version }: { version: number }) {
       </span>
       <span className="pn-card-words">
         <span className="pn-card-title">{title}</span>
-        <span key={line} className="pn-card-line" data-working={busy || undefined}>
+        <Shimmer key={line} on={busy} className="pn-card-line">
           {line}
-        </span>
+        </Shimmer>
       </span>
     </button>
   );

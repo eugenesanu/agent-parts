@@ -95,16 +95,6 @@
   animation: fl-tick var(--kit-change) var(--fl-out) backwards;
 }
 
-/* What the agent is on right now: a band of light crosses the words for as long as it works. */
-.fl-working {
-  background-image: linear-gradient(100deg, var(--fl-soft) 36%, #fff 50%, var(--fl-soft) 64%);
-  background-size: 200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: fl-shimmer 2200ms linear infinite;
-}
-
 /* Room that opens or closes: the grid row goes from 0fr to 1fr ------------------------------------------------------ */
 
 .fl-fold {
@@ -655,14 +645,6 @@
     filter: blur(2px);
   }
 }
-@keyframes fl-shimmer {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: -100% 0;
-  }
-}
 @keyframes fl-draw {
   from {
     stroke-dashoffset: 14;
@@ -692,9 +674,6 @@
   animation: none !important;
   transition: none !important;
 }
-.fl[data-still='true'] .fl-working {
-  background-position: 30% 0;
-}
 .fl[data-still='true'] .fl-roll-gone {
   display: none;
 }
@@ -709,10 +688,6 @@
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
     transition-delay: 0ms !important;
-  }
-  .fl-working {
-    background: none;
-    color: var(--fl-soft);
   }
 }
 /* Reduced motion takes the movement away, not the waits that mean something: a name still waits for a resting pointer. */

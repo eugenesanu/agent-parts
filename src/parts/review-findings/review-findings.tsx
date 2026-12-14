@@ -3,7 +3,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ChevronDown } from 'lucide-react';
 
-import { holdOnce, usePress } from '@/parts/kit/ui';
+import { holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
 
 import './review-findings.css';
 
@@ -379,7 +379,9 @@ export function ReviewFindings({
                       <span className="rf-name">
                         <span className="rf-name-in">{finding.title}</span>
                       </span>
-                      <span className="rf-file">{finding.file}</span>
+                      <Shimmer on={mark === 'fixing'} className="rf-file">
+                        {finding.file}
+                      </Shimmer>
                     </span>
                     {/* How bad it is, in its colour, until it is fixed. Then what the fix changed takes its place. */}
                     <span className="rf-end">

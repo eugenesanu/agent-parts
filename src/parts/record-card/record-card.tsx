@@ -3,7 +3,7 @@
 import { ArrowUpRight, RotateCw } from 'lucide-react';
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 
-import { composing, holdOnce, usePress } from '@/parts/kit/ui';
+import { composing, holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
 
 import './record-card.css';
 
@@ -220,9 +220,9 @@ export function RecordCard({
           <span className="rd-dot" aria-hidden>
             {'· '}
           </span>
-          <span key={reading ? 'reading' : read} className={reading ? 'rd-working' : 'rd-swap'}>
+          <Shimmer key={reading ? 'reading' : read} on={reading} className={reading ? undefined : 'rd-swap'}>
             {reading ? words.reading : words.read(read)}
-          </span>
+          </Shimmer>
         </span>
         {/* One key: a quiet icon while the record is fresh, the suggested action with its word once it is stale. */}
         <button

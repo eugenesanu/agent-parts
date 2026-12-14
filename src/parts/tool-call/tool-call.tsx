@@ -13,7 +13,7 @@ import {
 import { ChevronDown } from 'lucide-react';
 
 import { WrenchIcon } from '@/parts/kit/icons';
-import { holdOnce, usePress } from '@/parts/kit/ui';
+import { holdOnce, Loader, Shimmer, usePress } from '@/parts/kit/ui';
 
 import './tool-call.css';
 
@@ -92,15 +92,9 @@ function Swap({ value, shine = false }: { value: string; shine?: boolean }) {
 
   return (
     <span className="tc-swap" style={wide !== undefined ? { width: wide } : undefined}>
-      <span
-        key={now.turn}
-        ref={node}
-        className={now.shine ? 'tc-swap-now tc-shine' : 'tc-swap-now'}
-        data-shine={now.shine}
-        data-typed={typing}
-      >
+      <Shimmer key={now.turn} ref={node} on={now.shine} className="tc-swap-now" data-typed={typing}>
         {typing ? <Keys text={now.value} /> : now.value}
-      </span>
+      </Shimmer>
     </span>
   );
 }
@@ -230,6 +224,7 @@ export function ToolCall({
         >
           <span className="tc-tile" aria-hidden>
             {icon ?? <WrenchIcon />}
+            <Loader on={running} size="small" />
           </span>
           <span className="tc-head">
             <span className="tc-text">

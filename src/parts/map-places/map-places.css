@@ -646,15 +646,6 @@
 .mp-step[data-state='done'] .mp-step-name {
   color: var(--mp-text);
 }
-/* What it is on right now: a band of light crosses the words for as long as it waits. */
-.mp-working {
-  background-image: linear-gradient(100deg, var(--mp-soft) 36%, #fff 50%, var(--mp-soft) 64%);
-  background-size: 200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: mp-shimmer 2200ms linear infinite;
-}
 
 /* The marks, as in Step states: a ring not started, a turning arc in progress, a check drawn on a disc when done. */
 .mp-tick {
@@ -872,14 +863,6 @@
 @keyframes mp-spin {
   to {
     transform: rotate(360deg);
-  }
-}
-@keyframes mp-shimmer {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: -100% 0;
   }
 }
 

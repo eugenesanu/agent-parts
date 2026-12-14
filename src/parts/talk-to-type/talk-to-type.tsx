@@ -236,19 +236,19 @@ const Ribbon = memo(function Ribbon({
 
 /** The voice's colours, as on the bars: blue, violet, pink and peach, and back, twice over. */
 const HUES = [
-  '#6f9bff',
-  '#a58bff',
-  '#ff8fc8',
-  '#ffb47a',
-  '#ff8fc8',
-  '#a58bff',
-  '#6f9bff',
-  '#a58bff',
-  '#ff8fc8',
-  '#ffb47a',
-  '#ff8fc8',
-  '#a58bff',
-  '#6f9bff',
+  'var(--kit-hue-blue)',
+  'var(--kit-hue-violet)',
+  'var(--kit-hue-pink)',
+  'var(--kit-hue-peach)',
+  'var(--kit-hue-pink)',
+  'var(--kit-hue-violet)',
+  'var(--kit-hue-blue)',
+  'var(--kit-hue-violet)',
+  'var(--kit-hue-pink)',
+  'var(--kit-hue-peach)',
+  'var(--kit-hue-pink)',
+  'var(--kit-hue-violet)',
+  'var(--kit-hue-blue)',
 ];
 /** The wave's room at the foot of the box and its tallest crest, in px, drawn on a plan this wide. */
 const WAVE_TALL = 22;

@@ -439,16 +439,6 @@
   stroke-linejoin: round;
 }
 
-/* What the agent is on right now: a band of light crosses the words for as long as it works. */
-.sk-working {
-  background-image: linear-gradient(100deg, var(--sk-soft) 36%, #fff 50%, var(--sk-soft) 64%);
-  background-size: 200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: sk-shimmer 2200ms linear infinite;
-}
-
 /* Room that opens: the grid row goes from 0fr to 1fr, so nothing is measured ------------------------------------- */
 
 .sk-fold {
@@ -624,14 +614,6 @@
     stroke-dashoffset: 0;
   }
 }
-@keyframes sk-shimmer {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: -100% 0;
-  }
-}
 
 /* A picture: no motion, the band of light caught halfway. */
 .sk[data-still='true'],
@@ -640,9 +622,6 @@
 .sk[data-still='true'] *::after {
   animation: none !important;
   transition: none !important;
-}
-.sk[data-still='true'] .sk-working {
-  background-position: 50% 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -655,10 +634,6 @@
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
     transition-delay: 0ms !important;
-  }
-  .sk-working {
-    background-image: none;
-    color: var(--sk-soft);
   }
 }
 /* Reduced motion takes the movement away, not the waits that mean something: a name still waits for a resting pointer. */

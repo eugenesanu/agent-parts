@@ -161,17 +161,7 @@
   opacity: 1;
 }
 
-/* While the tool runs, a band of light crosses the address. Its dimmest stop is the soft grey. */
-.ic-address[data-shine='true'] {
-  background-image: linear-gradient(100deg, var(--ic-soft) 36%, #fff 50%, var(--ic-soft) 64%);
-  background-size: 200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: ic-shimmer 1800ms linear infinite;
-}
-.ic-chip[data-still='true'] .ic-address[data-shine='true'] {
-  background: none;
+.ic-chip[data-still='true'] .ic-address.kit-shimmer {
   color: var(--ic-text);
 }
 
@@ -196,10 +186,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ic-address[data-shine='true'] {
-    background: none;
+  .ic-address.kit-shimmer {
     color: var(--ic-text);
-    animation: none;
   }
   .ic-line *,
   .ic-chip,
@@ -234,13 +222,5 @@
 @keyframes ic-letter {
   from {
     visibility: hidden;
-  }
-}
-@keyframes ic-shimmer {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: -100% 0;
   }
 }

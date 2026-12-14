@@ -1,5 +1,5 @@
 /* The chat beside the panel: each ask, what the agent says, its card, and the box at the foot.
-   The scene has a fixed height and the messages stack up from the box, so the box never moves. */
+   The scene has a fixed height and the chat reads from the top down, so the box never moves. */
 .pnd {
   /* Between turns, and from the last one to the box: the same gap everywhere, so each ask stands apart. */
   --pnd-turn: 32px;
@@ -18,10 +18,14 @@
   justify-content: flex-end;
   gap: var(--pnd-turn);
   min-height: 0;
-  padding: 6px 4px var(--pnd-turn);
+  padding: 20px 4px var(--pnd-turn);
   overflow: hidden;
-  /* Older turns fade out at the top instead of being cut. */
-  mask-image: linear-gradient(180deg, transparent, #000 40px);
+  /* Full, it keeps the newest in view: the older turns go up and fade out at the top instead of being cut. */
+  mask-image: linear-gradient(180deg, transparent, #000 20px);
+}
+/* The first words stand at the top, and the rest follow under them. */
+.pnd-thread > :last-child {
+  margin-bottom: auto;
 }
 .pnd-turn {
   display: flex;

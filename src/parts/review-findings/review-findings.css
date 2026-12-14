@@ -404,14 +404,8 @@
 .rf-item[data-mark='fixed'] .rf-name {
   color: var(--rf-soft);
 }
-/* While a fix is in hand, a band of light crosses the name of its file. */
 .rf-item[data-mark='fixing'] .rf-file {
-  background-image: linear-gradient(100deg, var(--rf-soft) 36%, #fff 50%, var(--rf-soft) 64%);
-  background-size: 200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: rf-shimmer 2200ms linear infinite;
+  color: var(--rf-soft);
 }
 
 /* The end of the row, level with the finding: how bad it is, then what its fix changed. Both stand in one place,
@@ -744,14 +738,6 @@
     transform: translateY(calc(var(--rf-way) * -60%));
   }
 }
-@keyframes rf-shimmer {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: -100% 0;
-  }
-}
 @keyframes rf-spin {
   to {
     rotate: 360deg;
@@ -779,9 +765,6 @@
 .rf[data-still='true'] .rf-roll-gone {
   display: none;
 }
-.rf[data-still='true'] .rf-item[data-mark='fixing'] .rf-file {
-  background-position: 50% 0;
-}
 
 @media (prefers-reduced-motion: reduce) {
   .rf,
@@ -792,9 +775,5 @@
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
     transition-delay: 0ms !important;
-  }
-  .rf-item[data-mark='fixing'] .rf-file {
-    background-image: none;
-    color: var(--rf-soft);
   }
 }

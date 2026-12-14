@@ -2,7 +2,7 @@
 
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 
-import { holdOnce, PRESS_AGAIN, usePress } from '@/parts/kit/ui';
+import { holdOnce, PRESS_AGAIN, Shimmer, usePress } from '@/parts/kit/ui';
 
 import './parallel-agents.css';
 
@@ -259,12 +259,9 @@ function Branch({
         )}
         {line && !box?.waited && (
           <span id={lineId} className="pa-line" title={line}>
-            <span
-              key={`${worker.state}-${line}`}
-              className={worker.state === 'running' ? 'pa-swap pa-working' : 'pa-swap'}
-            >
+            <Shimmer key={`${worker.state}-${line}`} on={worker.state === 'running'} className="pa-swap">
               {line}
-            </span>
+            </Shimmer>
           </span>
         )}
       </div>
@@ -466,9 +463,9 @@ export function ParallelAgents({
           </svg>
         )}
       </span>
-      <span key={`${state}-${joinLine}`} className={state === 'merging' ? 'pa-swap pa-working' : 'pa-swap'}>
+      <Shimmer key={`${state}-${joinLine}`} on={state === 'merging'} className="pa-swap">
         {joinLine}
-      </span>
+      </Shimmer>
     </>
   );
 

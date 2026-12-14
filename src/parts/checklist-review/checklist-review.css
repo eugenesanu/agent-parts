@@ -122,26 +122,15 @@
   user-select: none;
   animation: cr-out var(--kit-fade) var(--cr-leave) forwards;
 }
-/* What the agent is on right now: a soft band of light crosses the words for as long as it works. */
-.cr-swap [data-shine='true'] {
-  background-image: linear-gradient(100deg, var(--cr-soft) 36%, #fff 50%, var(--cr-soft) 64%);
-  background-size: 200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.cr-swap-now[data-shine='true'] {
-  animation: cr-shimmer 2200ms linear infinite;
-}
-.cr-swap-now[data-shine='true'][data-fresh='true'] {
+.cr-swap-now.kit-shimmer[data-fresh='true'] {
   animation:
     cr-in var(--kit-change) var(--cr-out) 60ms backwards,
-    cr-shimmer 2200ms linear infinite;
+    var(--kit-shimmer-run);
 }
-.cr-swap-gone[data-shine='true'] {
+.cr-swap-gone.kit-shimmer {
   animation:
     cr-out var(--kit-fade) var(--cr-leave) forwards,
-    cr-shimmer 2200ms linear infinite;
+    var(--kit-shimmer-run);
 }
 /* A number that changes inside a text: only the digit moves, like a counter. */
 .cr-roll {
@@ -829,14 +818,6 @@ button.cr-source {
     transform: scale(0.7);
   }
 }
-@keyframes cr-shimmer {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: -100% 0;
-  }
-}
 
 /* A picture: no motion, with the band of light caught halfway. */
 .cr[data-still='true'],
@@ -849,9 +830,6 @@ button.cr-source {
 .cr[data-still='true'] .cr-swap-gone,
 .cr[data-still='true'] .cr-roll-gone {
   display: none;
-}
-.cr[data-still='true'] [data-shine='true'] {
-  background-position: 50% 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

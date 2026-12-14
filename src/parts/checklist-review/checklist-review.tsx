@@ -12,7 +12,7 @@ import {
 } from 'react';
 import { ChevronDown } from 'lucide-react';
 
-import { Finished, holdOnce, usePress } from '@/parts/kit/ui';
+import { Finished, holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
 
 import './checklist-review.css';
 
@@ -182,10 +182,10 @@ function Swap({
       style={fitting && wide !== undefined && !wraps ? { width: wide } : undefined}
     >
       {gone !== null && (
-        <span
+        <Shimmer
           key={`gone-${now.turn}`}
+          on={gone.shine}
           className="cr-swap-gone"
-          data-shine={gone.shine}
           aria-hidden
           // Once it has left it goes, so its band of light stops crossing words nobody sees.
           onAnimationEnd={(event) => {
@@ -193,11 +193,11 @@ function Swap({
           }}
         >
           {gone.said}
-        </span>
+        </Shimmer>
       )}
-      <span key={now.turn} ref={node} className="cr-swap-now" data-fresh={now.turn > 0} data-shine={now.shine}>
+      <Shimmer key={now.turn} ref={node} on={now.shine} className="cr-swap-now" data-fresh={now.turn > 0}>
         {children ?? said}
-      </span>
+      </Shimmer>
     </span>
   );
 }

@@ -176,16 +176,6 @@
   display: inline-block;
 }
 
-/* The words while the record is read again: a band of light, for as long as it lasts. */
-.rd-working {
-  background-image: linear-gradient(100deg, var(--rd-soft) 36%, #fff 50%, var(--rd-soft) 64%);
-  background-size: 200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: rd-shimmer 2200ms linear infinite;
-}
-
 /* Refresh: a quiet icon key with a name, or, once the record is stale, a white key with its word. The same element
    grows from its right edge into the word, so nothing beside it moves. */
 .rd-refresh {
@@ -606,14 +596,6 @@
     background-position: 0% 0;
   }
 }
-@keyframes rd-shimmer {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: -100% 0;
-  }
-}
 @keyframes rd-turn {
   to {
     transform: rotate(360deg);
@@ -628,9 +610,6 @@
   animation: none !important;
   transition: none !important;
 }
-.rd[data-still='true'] .rd-working {
-  background-position: 50% 0;
-}
 
 @media (prefers-reduced-motion: reduce) {
   .rd,
@@ -642,11 +621,6 @@
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
     transition-delay: 0ms !important;
-  }
-  /* The working words become plain soft text. */
-  .rd-working {
-    background: none;
-    color: var(--rd-soft);
   }
 }
 /* Reduced motion takes the movement away, not the waits that mean something: a name still waits for a resting pointer. */

@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ArrowRight } from 'lucide-react';
 
-import { holdOnce, usePress } from '@/parts/kit/ui';
+import { holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
 
 import './dry-run.css';
 
@@ -95,16 +95,16 @@ function Swap({ value, shine = false, typed = false }: { value: string; shine?: 
           {gone}
         </span>
       )}
-      <span
+      <Shimmer
         key={now.turn}
         ref={node}
+        on={now.shine}
         className="dr-swap-now"
-        data-shine={now.shine}
         data-fresh={now.turn > 0}
         data-typed={typing}
       >
         {typing ? <Keys text={now.value} /> : now.value}
-      </span>
+      </Shimmer>
     </span>
   );
 }

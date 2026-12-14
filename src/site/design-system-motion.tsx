@@ -2,14 +2,16 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-import { ArchiveIcon, DocIcon, MailIcon, ReceiptIcon, TrashIcon } from '@/parts/kit/icons';
+import { ArchiveIcon, DocIcon, MailIcon, PersonCardIcon, ReceiptIcon, TrashIcon } from '@/parts/kit/icons';
 import {
   Button,
   Checkbox,
   Dialog,
   Finished,
+  Loader,
   PickedBar,
   RollingNumber,
+  Shimmer,
   Skeleton,
   SkeletonReveal,
   SortableList,
@@ -131,6 +133,61 @@ export function SpinnerDemo() {
         Save
       </Button>
     </>
+  );
+}
+
+export function ShimmerDemo() {
+  const [on, setOn] = useState(true);
+  return (
+    <>
+      <Shimmer on={on} className="text-title leading-title">
+        {on ? 'Connecting' : 'Connected'}
+      </Shimmer>
+      <Shimmer on={on} className="text-detail leading-detail">
+        {on ? 'Reading Billing' : 'Read 14 invoices'}
+      </Shimmer>
+      <Button size="small" className="ml-auto" onClick={() => setOn((now) => !now)}>
+        {on ? 'Finish' : 'Start again'}
+      </Button>
+    </>
+  );
+}
+
+const TILES = [
+  { size: 'small', className: 'h-[26px] w-[26px] rounded-pill [&>svg:first-child]:h-3.5 [&>svg:first-child]:w-3.5' },
+  { size: 'medium', className: 'h-9 w-9 rounded-field [&>svg:first-child]:h-[18px] [&>svg:first-child]:w-[18px]' },
+  { size: 'large', className: 'h-[60px] w-[60px] rounded-panel [&>svg:first-child]:h-7 [&>svg:first-child]:w-7' },
+] as const;
+
+const LOOKS = [
+  { name: 'White', tone: 'white', lights: 1 },
+  { name: 'Colour', tone: 'colour', lights: 1 },
+  { name: 'Two lights', tone: 'colour', lights: 2 },
+] as const;
+
+export function LoaderDemo() {
+  const [on, setOn] = useState(true);
+  return (
+    <div className="grid w-full gap-6">
+      <div className="grid gap-6 sm:grid-cols-3">
+        {LOOKS.map(({ name, tone, lights }) => (
+          <div key={name} className="grid gap-3">
+            <span className="text-note text-faint">{name}</span>
+            <div className="flex items-center gap-4">
+              {TILES.map(({ size, className }) => (
+                <span key={size} className={`relative grid place-items-center bg-tint text-ink ${className}`}>
+                  <PersonCardIcon />
+                  <Loader on={on} tone={tone} lights={lights} size={size} />
+                </span>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <Button size="small" className="justify-self-start" onClick={() => setOn((now) => !now)}>
+        {on ? 'Finish' : 'Start again'}
+      </Button>
+    </div>
   );
 }
 

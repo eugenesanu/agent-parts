@@ -1,5 +1,5 @@
 /* The chat above the box: what was sent, who answered, and a line while it works. The scene has a fixed height,
-   tall enough for the open list over it, and the messages stack up from the box, so the box never moves. */
+   tall enough for the open list over it, and the chat reads from the top down, so the box never moves. */
 .agd {
   display: flex;
   flex-direction: column;
@@ -16,10 +16,14 @@
   /* Between turns; inside one (a name over its words) the lines hug. */
   gap: 32px;
   min-height: 0;
-  padding: 0 4px 20px;
+  padding: 20px 4px 20px;
   overflow: hidden;
-  /* Older messages fade out at the top instead of being cut. */
-  mask-image: linear-gradient(180deg, transparent, #000 36px);
+  /* Full, it keeps the newest in view: the older ones go up and fade out at the top instead of being cut. */
+  mask-image: linear-gradient(180deg, transparent, #000 20px);
+}
+/* The first words stand at the top, and the rest follow under them. */
+.agd-thread > :last-child {
+  margin-bottom: auto;
 }
 
 .agd-user {
@@ -57,14 +61,8 @@
   animation: agd-rise var(--kit-arrive) var(--kit-quint) backwards;
 }
 .agd-working {
-  background: linear-gradient(100deg, rgba(214, 214, 214, 0.62) 36%, #fff 50%, rgba(214, 214, 214, 0.62) 64%) 0 0 / 200%
-    100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
   font-size: var(--kit-type-title);
   line-height: var(--kit-line-title);
-  animation: agd-shimmer 2200ms linear infinite;
 }
 
 @keyframes agd-rise {
@@ -73,29 +71,14 @@
     transform: translateY(6px);
   }
 }
-@keyframes agd-shimmer {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: -100% 0;
-  }
-}
 
 .agd[data-still='true'] * {
   animation: none !important;
-}
-.agd[data-still='true'] .agd-working {
-  background-position: 50% 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .agd * {
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
-  }
-  .agd-working {
-    background: none;
-    color: var(--kit-soft);
   }
 }

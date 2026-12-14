@@ -143,19 +143,7 @@
   color: var(--rs-faint);
 }
 .rs-step[data-status='running'] .rs-label {
-  background: linear-gradient(
-    100deg,
-    rgba(255, 255, 255, 0.5) 0%,
-    rgba(255, 255, 255, 0.5) 40%,
-    #fff 50%,
-    rgba(255, 255, 255, 0.5) 60%,
-    rgba(255, 255, 255, 0.5) 100%
-  );
-  background-size: 250% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: rs-shimmer 2200ms linear infinite;
+  color: var(--rs-soft);
 }
 
 .rs-time {
@@ -421,14 +409,6 @@
     opacity: 0;
   }
 }
-@keyframes rs-shimmer {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: 0% 0;
-  }
-}
 @keyframes rs-spin {
   to {
     transform: rotate(360deg);
@@ -496,7 +476,6 @@
 }
 /* With the shimmer stopped, the running label reads in full white, as with reduced motion. */
 .rs[data-still='true'] .rs-step[data-status='running'] .rs-label {
-  background: none;
   color: var(--rs-text);
 }
 
@@ -509,7 +488,6 @@
     transition-duration: 1ms !important;
   }
   .rs-step[data-status='running'] .rs-label {
-    background: none;
     color: var(--rs-text);
   }
 }

@@ -14,7 +14,9 @@
   --tt-key-lit: #3a3a3a;
   --tt-key-lit-hover: #444444;
   /* The voice's colours once round, for the glow: blue, violet, pink, peach and back. */
-  --tt-hues: #6f9bff, #a58bff, #ff8fc8, #ffb47a, #ff8fc8, #a58bff, #6f9bff;
+  --tt-hues:
+    var(--kit-hue-blue), var(--kit-hue-violet), var(--kit-hue-pink), var(--kit-hue-peach), var(--kit-hue-pink),
+    var(--kit-hue-violet), var(--kit-hue-blue);
   /* A fine grain of grey noise, laid into the glow's colour so it reads as light on paper, not as a gradient. */
   --tt-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
 
@@ -615,19 +617,19 @@
   height: 14px;
   background: linear-gradient(
     90deg,
-    #6f9bff 0%,
-    #a58bff 8.33%,
-    #ff8fc8 16.67%,
-    #ffb47a 25%,
-    #ff8fc8 33.33%,
-    #a58bff 41.67%,
-    #6f9bff 50%,
-    #a58bff 58.33%,
-    #ff8fc8 66.67%,
-    #ffb47a 75%,
-    #ff8fc8 83.33%,
-    #a58bff 91.67%,
-    #6f9bff 100%
+    var(--kit-hue-blue) 0%,
+    var(--kit-hue-violet) 8.33%,
+    var(--kit-hue-pink) 16.67%,
+    var(--kit-hue-peach) 25%,
+    var(--kit-hue-pink) 33.33%,
+    var(--kit-hue-violet) 41.67%,
+    var(--kit-hue-blue) 50%,
+    var(--kit-hue-violet) 58.33%,
+    var(--kit-hue-pink) 66.67%,
+    var(--kit-hue-peach) 75%,
+    var(--kit-hue-pink) 83.33%,
+    var(--kit-hue-violet) 91.67%,
+    var(--kit-hue-blue) 100%
   );
   mix-blend-mode: darken;
   animation: tt-drift 64s linear infinite paused;

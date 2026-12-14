@@ -3,7 +3,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ArrowUp, ChevronDown } from 'lucide-react';
 
-import { composing, holdOnce, usePress } from '@/parts/kit/ui';
+import { composing, holdOnce, Loader, Shimmer, usePress } from '@/parts/kit/ui';
 import './connect-sources.css';
 
 /** Asking: the request to an admin is open in the row. Asked and reminded: it went, and the row waits for them. */
@@ -108,7 +108,7 @@ const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)'
 function Typed({ text, shine = false }: { text: string; shine?: boolean }) {
   const tick = Math.min(18, 480 / Math.max(text.length, 1));
   return (
-    <span key={text} className="cs-typed" data-shine={shine}>
+    <Shimmer key={text} on={shine} className="cs-typed">
       <span className="cs-sr">{text}</span>
       <span aria-hidden style={{ '--cs-tick': `${tick}ms` } as CSSProperties}>
         {[...text].map((char, index) => (
@@ -117,7 +117,7 @@ function Typed({ text, shine = false }: { text: string; shine?: boolean }) {
           </span>
         ))}
       </span>
-    </span>
+    </Shimmer>
   );
 }
 
@@ -323,6 +323,7 @@ function Row({ source, admin, request, open, onDetails, nudge, index, props, wor
         )}
         <span className="cs-tile" aria-hidden>
           {source.icon}
+          <Loader on={status === 'connecting'} />
         </span>
         <div className="cs-main">
           <button

@@ -22,7 +22,7 @@ import { Check } from 'lucide-react';
 
 import { DocIcon } from '@/parts/kit/icons';
 
-import { Finished, holdOnce, usePress } from '@/parts/kit/ui';
+import { Finished, holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
 
 import './form-fill.css';
 
@@ -835,9 +835,9 @@ export function FormFill({
           {file && (
             <div className="fm-pill" role="status">
               {reading ? (
-                <span key="reading" className="fm-shine">
+                <Shimmer key="reading" className="fm-shine">
                   {words.reading}
-                </span>
+                </Shimmer>
               ) : (
                 <span key="file" className="fm-swap fm-pill-file">
                   <DocIcon />

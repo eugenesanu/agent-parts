@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Volume2 } from 'lucide-react';
 
-import { Finished, holdOnce, usePress } from '@/parts/kit/ui';
+import { Finished, holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
 
 import './read-back.css';
 
@@ -398,7 +398,9 @@ export function ReadBack({
               {/* What is being done, then what came of it, in the keys' place. The status line says it. */}
               <div className="rb-outcome" aria-hidden>
                 <span className="rb-swap" data-tone="sending" data-on={shown === 'sending'}>
-                  <span className="rb-working">{words.sending}</span>
+                  <Shimmer on={shown === 'sending'} className="rb-working">
+                    {words.sending}
+                  </Shimmer>
                 </span>
                 <span className="rb-swap" data-tone={end} data-on={ended}>
                   {ending}

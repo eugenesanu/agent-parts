@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { Shimmer } from '@/parts/kit/ui';
+
 import { QuestionOnBox } from './box-demo';
 import { ClarifyingQuestion, Typed, type Picked } from './clarifying-question';
 import { CHOICES, PEOPLE } from './people';
@@ -137,7 +139,7 @@ function QuestionInChat({ view, nonce, auto, frozen = false, from }: ChatProps) 
       {phase !== 'request' && (
         <div className="cqd-agent">
           <div>
-            {phase === 'thinking' && <span className="cqd-think">Looking up Sam</span>}
+            {phase === 'thinking' && <Shimmer className="cqd-think">Looking up Sam</Shimmer>}
             {phase === 'asking' && (
               <ClarifyingQuestion
                 question={QUESTION}

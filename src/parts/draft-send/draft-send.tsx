@@ -13,7 +13,7 @@ import {
 } from 'react';
 import { Check, ChevronDown, ChevronLeft, ChevronRight, Copy, Square, Undo2 } from 'lucide-react';
 
-import { composing, holdOnce, usePress } from '@/parts/kit/ui';
+import { composing, holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
 
 import './draft-send.css';
 
@@ -625,7 +625,7 @@ export function DraftSend({
                         ))}
                       </div>
                       <div key="busy" className="ds-busy">
-                        <span className="ds-working">{working}</span>
+                        <Shimmer className="ds-working">{working}</Shimmer>
                         <button
                           ref={stopKey}
                           type="button"

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 
-import { copyText, Spinner } from '@/parts/kit/ui';
+import { copyText, Shimmer, Spinner } from '@/parts/kit/ui';
 
 import './inline-check.css';
 
@@ -117,9 +117,9 @@ export function CheckChip({ value, status, still = false, copied, words: ownWord
     >
       <Mark status={status} />
       <span className="ic-value">
-        <span className="ic-address" data-shine={status === 'checking'}>
+        <Shimmer on={status === 'checking'} className="ic-address">
           {value}
-        </span>
+        </Shimmer>
         <span className="ic-copied" aria-hidden>
           {words.copied}
         </span>

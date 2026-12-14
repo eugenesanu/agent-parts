@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { Shimmer } from '@/parts/kit/ui';
+
 import { PromptBox } from '@/parts/prompt-box/prompt-box';
 
 import { AgentPicker, type EffortLevel, type PickerModel, type PickerOpen } from './agent-picker';
@@ -183,9 +185,9 @@ export function AgentPickerDemo({
         )}
         {frame.running && (
           <div className="agd-agent">
-            <span className="agd-working">
+            <Shimmer className="agd-working">
               {frame.subagents ? `3 sub-agents on ${nameOf(frame.subagents)} are reading sources` : 'Working on it'}
-            </span>
+            </Shimmer>
           </div>
         )}
       </div>

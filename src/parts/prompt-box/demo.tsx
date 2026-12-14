@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { Shimmer } from '@/parts/kit/ui';
+
 import { PromptBox, type Attachment, type Queued } from './prompt-box';
 
 import './demo.css';
@@ -171,7 +173,7 @@ export function PromptBoxDemo({
             </div>
           ),
         )}
-        {frame.running && <div className="pbd-working">Working on it</div>}
+        {frame.running && <Shimmer className="pbd-working">Working on it</Shimmer>}
       </div>
 
       <PromptBox

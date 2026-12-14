@@ -3,7 +3,7 @@
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { ChevronDown } from 'lucide-react';
 
-import { holdOnce, usePress } from '@/parts/kit/ui';
+import { holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
 
 import './thinking-line.css';
 
@@ -114,16 +114,16 @@ function Swap({
           {gone}
         </span>
       )}
-      <span
+      <Shimmer
         key={now.turn}
         ref={node}
-        className={now.shine ? 'tl-swap-now tl-shine' : 'tl-swap-now'}
-        data-shine={now.shine}
+        on={now.shine}
+        className="tl-swap-now"
         data-fresh={now.turn > 0}
         data-typed={typing}
       >
         {typing ? <Keys text={now.value} /> : now.value}
-      </span>
+      </Shimmer>
     </span>
   );
 }
@@ -317,7 +317,7 @@ export function ThinkingLine({
                         </svg>
                         <span className="tl-mark-halt" />
                       </span>
-                      <span className="tl-step-text tl-shine">{step.text}</span>
+                      <Shimmer className="tl-step-text">{step.text}</Shimmer>
                       {step.took !== undefined && <span className="tl-took">{clock(step.took)}</span>}
                     </div>
                   </div>

@@ -45,9 +45,11 @@ import {
   DialogDemo,
   FinishedDemo,
   LightDemo,
+  LoaderDemo,
   PickedDemo,
   RevealDemo,
   RollDemo,
+  ShimmerDemo,
   SortDemo,
   SpinnerDemo,
   ToastDemo,
@@ -89,6 +91,15 @@ const COLOURS: Tokens = [
       { token: 'red', use: 'Failed, can’t be undone' },
     ],
   },
+  {
+    group: 'The voice: its bars, the light, the loader',
+    items: [
+      { token: 'hue-blue', use: 'The tail' },
+      { token: 'hue-violet', use: 'Next to it' },
+      { token: 'hue-pink', use: 'Warmer' },
+      { token: 'hue-peach', use: 'The end' },
+    ],
+  },
 ];
 
 const CORNERS: Tokens = [
@@ -127,6 +138,10 @@ const TIMING: Tokens = [
       { token: 'room-wait', use: 'How long words wait for their room' },
       { token: 'stagger', use: 'Between rows that come in turn' },
     ],
+  },
+  {
+    group: 'A loop',
+    items: [{ token: 'shimmer-time', use: 'A light across working words, and its rest' }],
   },
 ];
 
@@ -364,8 +379,8 @@ export function DesignSystemPage({ kit }: { kit: KitValues }) {
       <h2 className={HEADING}>Timing</h2>
       <p className={`mt-3 ${TEXT}`}>
         Four lengths, by what a thing does. What leaves goes first and quickest; what arrives takes longest, and its
-        words wait for the room to open. Loops, and a sequence a part times on its own, keep their own numbers. Every
-        timing is <Mono>--kit-</Mono> and its name.
+        words wait for the room to open. Other loops, and a sequence a part times on its own, keep their own numbers.
+        Every timing is <Mono>--kit-</Mono> and its name.
       </p>
       <TokenGrid groups={TIMING} kit={kit} />
 
@@ -718,6 +733,26 @@ export function DesignSystemPage({ kit }: { kit: KitValues }) {
       >
         <Stage>
           <SpinnerDemo />
+        </Stage>
+      </Piece>
+
+      <Piece
+        title="Working words"
+        use="For words that name what is under way: Connecting, Reading Billing. A band of light crosses them in their own colour, rests, and comes round again. Turned off, they are plain words. With motion turned down they are plain from the start."
+        name="<Shimmer on>"
+      >
+        <Stage>
+          <ShimmerDemo />
+        </Stage>
+      </Piece>
+
+      <Piece
+        title="Loader"
+        use="For one thing the agent waits on: a light runs round the edge of its tile, thin at the tail and wider at the end. Put it last in any box with position: relative. It comes in white or the voice’s colours, as one light or two, for tiles of 26, 36 and 60px. The words beside it say what is under way, and carry the shimmer."
+        name="<Loader on tone lights size>"
+      >
+        <Stage>
+          <LoaderDemo />
         </Stage>
       </Piece>
 

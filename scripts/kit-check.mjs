@@ -31,6 +31,13 @@ import { fileURLToPath } from 'node:url';
 // A typed value kept on purpose. Matched on file, property and whole value (spaces collapsed), and on the rule's
 // selector when one is given. Each needs its reason, and an entry that silences nothing fails the check.
 const KIT_EXCEPTIONS = [
+  // Read again: one pass over every value, ending in the words' own colour. It marks a moment, not work under way.
+  {
+    file: 'src/parts/record-card/record-card.css',
+    prop: 'background-clip',
+    value: 'text',
+    why: 'a single pass over values read again',
+  },
   // A chat bubble's tail: three round corners and one tight one where it points at its speaker.
   {
     file: 'src/flows/hire/flow.css',
@@ -594,6 +601,10 @@ function checkSheet(file, tree) {
 
     if (decl.keyframes || decl.reduced || decl.still) continue;
 
+    // Words cut out of a moving band of light are the kit's shimmer.
+    if (file !== KIT_FILE && prop === 'background-clip' && plain === 'text')
+      add({ ...at, rule: 'shimmer-copy', fix: "working words are the kit's <Shimmer>, not a band of their own" });
+
     // A part's own variable is a hook a reader overrides, so it reads the kit too wherever a size or timing reads it.
     if (prop.startsWith('--') && !prop.startsWith('--kit-')) {
       const readers = [...(readersOf.get(prop) ?? [])];
@@ -793,6 +804,7 @@ const JS_TWINS = [
   { file: 'src/parts/kit/ui.tsx', name: 'SORT_GLIDE', is: '--kit-quick', curve: '--kit-quint' },
   { file: 'src/parts/kit/ui.tsx', name: 'TOAST_LEAVE', is: '--kit-quick' },
   { file: 'src/parts/kit/ui.tsx', name: 'FINISHED_FOLD', is: '--kit-change' },
+  { file: 'src/parts/kit/ui.tsx', name: 'LOADER_LEAVE', is: '--kit-change' },
   { file: 'src/parts/pick-time/pick-time.tsx', name: 'LEAVE_MS', is: '--kit-fade' },
   { file: 'src/parts/run-steps/run-steps.tsx', name: 'FOLD_MS', is: '--kit-change' },
   { file: 'src/parts/what-changed/what-changed.tsx', name: 'HIDE_MS', is: '--kit-quick' },

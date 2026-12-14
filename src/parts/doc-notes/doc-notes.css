@@ -76,16 +76,11 @@
   display: inline-block;
   animation: dn-in var(--kit-change) var(--dn-out) backwards;
 }
-/* While the agent works, a soft band of light crosses its words. */
+/* The words while the agent works: they rise in, then shimmer. */
 .dn-shine {
-  background-image: linear-gradient(100deg, var(--dn-soft) 36%, #fff 50%, var(--dn-soft) 64%);
-  background-size: 200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
   animation:
     dn-in var(--kit-change) var(--dn-out) backwards,
-    dn-shimmer 2200ms linear infinite;
+    var(--kit-shimmer-run);
 }
 
 /* The pages --------------------------------------------------------------------- */
@@ -959,14 +954,6 @@
     clip-path: inset(-1px -1px -1px -1px round 4px);
   }
 }
-@keyframes dn-shimmer {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: -100% 0;
-  }
-}
 @keyframes dn-letter {
   from {
     visibility: hidden;
@@ -993,9 +980,6 @@
   animation: none !important;
   transition: none !important;
 }
-.dn[data-still='true'] .dn-shine {
-  background-position: 50% 0;
-}
 .dn[data-still='true'] .dn-roll-gone {
   display: none;
 }
@@ -1009,9 +993,5 @@
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
     transition-delay: 0ms !important;
-  }
-  .dn-shine {
-    background-image: none;
-    color: inherit;
   }
 }

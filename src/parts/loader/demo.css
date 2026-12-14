@@ -1,0 +1,10 @@
+/* Three tools on one card, or one large tool on its own. */
+.ldd {
+  display: grid;
+  gap: 16px;
+}
+.ldd-alone {
+  display: grid;
+  justify-content: center;
+  width: 100%;
+}

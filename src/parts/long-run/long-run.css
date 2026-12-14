@@ -204,21 +204,10 @@
   user-select: none;
   animation: lr-out var(--kit-fade) var(--lr-leave) forwards;
 }
-/* While the agent works, a soft band of light crosses the words of the phase in hand. */
-.lr-shine {
-  background-image: linear-gradient(100deg, var(--lr-soft) 36%, #fff 50%, var(--lr-soft) 64%);
-  background-size: 200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.lr-swap-now[data-shine='true'] {
-  animation: lr-shimmer 2200ms linear infinite;
-}
-.lr-swap-now[data-shine='true'][data-fresh='true'] {
+.lr-swap-now.kit-shimmer[data-fresh='true'] {
   animation:
     lr-in var(--kit-change) var(--lr-out) 60ms backwards,
-    lr-shimmer 2200ms linear infinite;
+    var(--kit-shimmer-run);
 }
 .lr-sr {
   position: absolute;
@@ -228,17 +217,17 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.lr-swap-gone[data-shine='true'] {
+.lr-swap-gone.kit-shimmer {
   animation:
     lr-out var(--kit-fade) var(--lr-leave) forwards,
-    lr-shimmer 2200ms linear infinite;
+    var(--kit-shimmer-run);
 }
 /* A status line types its new words in, one letter after the other, and the old ones go at once. */
 .lr-swap-now[data-typed='true'] {
   animation: none;
 }
-.lr-swap-now[data-typed='true'][data-shine='true'] {
-  animation: lr-shimmer 2200ms linear infinite;
+.lr-swap-now[data-typed='true'].kit-shimmer {
+  animation: var(--kit-shimmer-run);
 }
 .lr-letter {
   animation: lr-letter 1ms linear backwards;
@@ -543,14 +532,6 @@
     visibility: hidden;
   }
 }
-@keyframes lr-shimmer {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: -100% 0;
-  }
-}
 @keyframes lr-pulse {
   0%,
   100% {
@@ -581,9 +562,6 @@
 .lr[data-still='true'] .lr-swap-gone {
   display: none;
 }
-.lr[data-still='true'] .lr-shine {
-  background-position: 50% 0;
-}
 
 @media (prefers-reduced-motion: reduce) {
   .lr,
@@ -593,9 +571,5 @@
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
     transition-delay: 0ms !important;
-  }
-  .lr-shine {
-    background-image: none;
-    color: var(--lr-soft);
   }
 }

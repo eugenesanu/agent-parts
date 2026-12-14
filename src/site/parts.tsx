@@ -229,6 +229,7 @@ const CodeChangeDemo = dynamic(
 const InlineCheckDemo = dynamic(
   loader('inline-check', () => import('@/parts/inline-check/demo').then((mod) => mod.InlineCheckDemo)),
 );
+const LoaderDemo = dynamic(loader('loader', () => import('@/parts/loader/demo').then((mod) => mod.LoaderDemo)));
 const FilesEditedDemo = dynamic(
   loader('files-edited', () => import('@/parts/files-edited/demo').then((mod) => mod.FilesEditedDemo)),
 );
@@ -484,6 +485,23 @@ export const PARTS: Record<string, Part> = {
     ],
     autos: ['open', 'retry'],
     tile: { view: 'open', auto: 'open', top: true, scale: 0.9 },
+  },
+  loader: {
+    name: 'Loader',
+    Demo: LoaderDemo,
+    states: [
+      { id: 'working', label: 'Connecting' },
+      { id: 'done', label: 'Connected' },
+      { id: 'failed', label: 'Failed' },
+    ],
+    autos: ['connect', 'retry'],
+    centered: true,
+    variants: [
+      { id: 'two', label: 'Two lights' },
+      { id: 'white', label: 'White' },
+      { id: 'colour', label: 'Colour' },
+    ],
+    tile: { view: 'working', auto: 'connect', variant: 'colour', wide: 340 },
   },
   'inline-check': {
     name: 'Inline check',

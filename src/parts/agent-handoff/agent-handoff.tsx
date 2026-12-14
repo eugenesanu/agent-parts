@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, ty
 import { ChevronDown, X } from 'lucide-react';
 
 import { BotIcon } from '@/parts/kit/icons';
-import { holdOnce, usePress } from '@/parts/kit/ui';
+import { holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
 import './agent-handoff.css';
 
 /** Waiting: handed over, nobody has it yet. Picked: the person has it. Back: the agent carries out what they chose. */
@@ -80,7 +80,7 @@ const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)'
 function Typed({ text, shine = false }: { text: string; shine?: boolean }) {
   const tick = Math.min(18, 480 / Math.max(text.length, 1));
   return (
-    <span key={text} className="ah-typed" data-shine={shine}>
+    <Shimmer key={text} on={shine} className="ah-typed">
       <span aria-hidden style={{ '--ah-tick': `${tick}ms` } as CSSProperties}>
         {[...text].map((char, index) => (
           <span key={index} className="ah-letter" style={{ '--ah-k': index } as CSSProperties}>
@@ -88,7 +88,7 @@ function Typed({ text, shine = false }: { text: string; shine?: boolean }) {
           </span>
         ))}
       </span>
-    </span>
+    </Shimmer>
   );
 }
 

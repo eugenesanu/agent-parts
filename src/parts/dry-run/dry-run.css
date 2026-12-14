@@ -95,17 +95,6 @@
   user-select: none;
   animation: dr-out var(--kit-fade) var(--dr-leave) forwards;
 }
-/* While it rehearses, a soft band of light crosses the words, then rests. */
-.dr-swap [data-shine='true'] {
-  background-image: linear-gradient(100deg, var(--dr-soft) 36%, #fff 50%, var(--dr-soft) 64%);
-  background-size: 200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.dr-swap-now[data-shine='true'] {
-  animation: dr-shimmer 2200ms linear infinite;
-}
 .dr-sr {
   position: absolute;
   width: 1px;
@@ -118,8 +107,8 @@
 .dr-swap-now[data-typed='true'] {
   animation: none;
 }
-.dr-swap-now[data-typed='true'][data-shine='true'] {
-  animation: dr-shimmer 2200ms linear infinite;
+.dr-swap-now[data-typed='true'].kit-shimmer {
+  animation: var(--kit-shimmer-run);
 }
 .dr-letter {
   animation: dr-letter 1ms linear backwards;
@@ -415,14 +404,6 @@
     visibility: hidden;
   }
 }
-@keyframes dr-shimmer {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: -100% 0;
-  }
-}
 
 /* A picture: no motion, with the band of light caught halfway. */
 .dr[data-still='true'],
@@ -434,9 +415,6 @@
 .dr[data-still='true'] .dr-swap-gone {
   display: none;
 }
-.dr[data-still='true'] [data-shine='true'] {
-  background-position: 50% 0;
-}
 
 @media (prefers-reduced-motion: reduce) {
   .dr,
@@ -447,9 +425,5 @@
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
     transition-delay: 0ms !important;
-  }
-  .dr-swap [data-shine='true'] {
-    background-image: none;
-    color: inherit;
   }
 }

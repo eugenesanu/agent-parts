@@ -13,7 +13,7 @@ import {
 } from 'react';
 import { ChevronDown } from 'lucide-react';
 
-import { holdOnce, usePress } from '@/parts/kit/ui';
+import { holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
 
 import './hand-over.css';
 
@@ -663,7 +663,7 @@ export function HandOver(props: HandOverProps) {
         {/* The agent's own line while a person has the job: what it does meanwhile, then that it is listening. It stands
             above the talk, so Hand back keeps its place while the messages come in under it. */}
         <Fold open={strip}>
-          <div className="ho-strip" data-busy={step === 'waiting' && !props.worked}>
+          <div className="ho-strip">
             <Line id={step === 'joined' ? 'listening' : (props.working ?? '')} className="ho-strip-words" tabIndex={-1}>
               {step === 'joined' ? (
                 <span className="ho-listening">
@@ -675,7 +675,7 @@ export function HandOver(props: HandOverProps) {
                   {words.listening}
                 </span>
               ) : (
-                <span className="ho-working">{props.working}</span>
+                <Shimmer on={step === 'waiting' && !props.worked}>{props.working}</Shimmer>
               )}
             </Line>
             <span className="ho-strip-key" data-shown={step === 'joined'}>

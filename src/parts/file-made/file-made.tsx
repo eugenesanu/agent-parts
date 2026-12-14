@@ -4,7 +4,7 @@ import { ChevronDown, Download } from 'lucide-react';
 import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 
 import { DocIcon, SheetIcon } from '@/parts/kit/icons';
-import { holdOnce, usePress } from '@/parts/kit/ui';
+import { holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
 import './file-made.css';
 
 /** One sheet of the file, or one page of a document: its name and a table of what is on it, as the app writes it. */
@@ -178,7 +178,7 @@ export function FileMade({
           <div key={state} className="fl-detail">
             {state === 'making' ? (
               <>
-                <span className="fl-working">{words.making}</span>
+                <Shimmer>{words.making}</Shimmer>
                 {', '}
                 <Figure text={words.sheetOf(progress.at, progress.of)} />
               </>

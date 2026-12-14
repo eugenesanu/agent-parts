@@ -13,7 +13,7 @@ import {
   type ReactNode,
 } from 'react';
 
-import { holdOnce, usePress } from '@/parts/kit/ui';
+import { holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
 
 import './gen-images.css';
 
@@ -423,9 +423,9 @@ export function GenImages({
         <div ref={head} className="gi-heading" tabIndex={-1}>
           <div className="gi-title">{title}</div>
           <div className="gi-detail">
-            <span key={line.id} className={line.working ? 'gi-swap gi-working' : 'gi-swap'}>
+            <Shimmer key={line.id} on={line.working} className="gi-swap">
               {line.text}
-            </span>
+            </Shimmer>
           </div>
         </div>
         <div className="gi-corner">
@@ -664,12 +664,9 @@ export function GenImages({
           {source && (
             <>
               <div className="gi-strip-head">
-                <span
-                  key={varying ? 'making' : 'made'}
-                  className={varying ? 'gi-strip-label gi-swap gi-working' : 'gi-strip-label gi-swap'}
-                >
+                <Shimmer key={varying ? 'making' : 'made'} on={varying} className="gi-strip-label gi-swap">
                   {varying ? words.makingVariations : words.variations}
-                </span>
+                </Shimmer>
                 <div
                   className="gi-switch"
                   role="group"

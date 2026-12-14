@@ -13,7 +13,7 @@ import {
 } from 'react';
 
 import { CodeFileIcon, DocIcon } from '@/parts/kit/icons';
-import { Button, holdOnce, RollingNumber, Spinner, usePress } from '@/parts/kit/ui';
+import { Button, holdOnce, RollingNumber, Shimmer, Spinner, usePress } from '@/parts/kit/ui';
 
 import './files-edited.css';
 
@@ -273,7 +273,7 @@ export function FilesEdited({
     >
       <div className="fe-head">
         <div ref={said} className="fe-said" tabIndex={-1}>
-          <div className="fe-title" data-shine={writing || working.length > 0}>
+          <Shimmer on={writing || working.length > 0} className="fe-title">
             {allBack ? (
               <span key="undone" className="fe-swap">
                 {words.undone}
@@ -293,7 +293,7 @@ export function FilesEdited({
                 <RollingNumber value={String(live.length)} /> {words.files(live.length)}
               </>
             )}
-          </div>
+          </Shimmer>
           <div className="fe-detail">
             {allBack ? (
               <span key="back" className="fe-swap">

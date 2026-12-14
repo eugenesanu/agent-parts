@@ -3,7 +3,7 @@
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ChevronDown } from 'lucide-react';
 
-import { holdOnce, usePress } from '@/parts/kit/ui';
+import { holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
 
 import './scheduled-task.css';
 
@@ -424,7 +424,7 @@ function Event({ event, fresh, canRead, words }: { event: TaskEvent; fresh: bool
       )}
       {event.kind === 'running' && (
         <span className="sk-said">
-          <span className="sk-working">{words.reading(canRead)}</span>
+          <Shimmer>{words.reading(canRead)}</Shimmer>
         </span>
       )}
       {event.kind === 'ran' && (

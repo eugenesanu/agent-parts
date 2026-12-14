@@ -11,7 +11,7 @@ import {
 } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
-import { holdOnce, usePress } from '@/parts/kit/ui';
+import { holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
 import './failed-answer.css';
 
 /** Reduced motion: the words that arrived are drawn at once instead of typed. */
@@ -302,7 +302,7 @@ export function FailedAnswer({
             <div ref={line} key={foot} className="fa-line" data-phase={foot} tabIndex={-1}>
               {foot === 'reconnecting' ? (
                 <span className="fa-words">
-                  <span className="fa-working">{words.reconnecting}</span>
+                  <Shimmer>{words.reconnecting}</Shimmer>
                 </span>
               ) : (
                 <>

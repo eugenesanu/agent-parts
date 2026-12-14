@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { ArrowUp } from 'lucide-react';
 
-import { composing, holdOnce, usePress } from '@/parts/kit/ui';
+import { composing, holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
 
 import './plan.css';
 
@@ -353,7 +353,9 @@ export function Plan({
                   <path d="M2.5 6.4l2.3 2.3 4.7-5" pathLength={1} />
                 </svg>
               </span>
-              <span className="pl-step-text">{step.text}</span>
+              <Shimmer on={step.state === 'running'} className="pl-step-text">
+                {step.text}
+              </Shimmer>
               {/* Which question this is, on the step it holds up. */}
               {step.id === hostId && questions.length > 1 && (
                 <span className="pl-count" data-on={asking && step.state === 'waiting'}>

@@ -90,17 +90,12 @@
   height: 14px;
   color: var(--fm-soft);
 }
-/* While the agent reads, a soft band of light crosses its words. Its dimmest stop is half white. */
+/* The words while the agent reads: they rise in, then shimmer. */
 .fm-shine {
   display: inline-block;
-  background-image: linear-gradient(100deg, var(--fm-soft) 36%, #fff 50%, var(--fm-soft) 64%);
-  background-size: 200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
   animation:
     fm-in var(--kit-change) var(--fm-out) backwards,
-    fm-shimmer 2200ms linear infinite;
+    var(--kit-shimmer-run);
 }
 
 /* The body: the file on the left, the form on the right --------------------------- */
@@ -902,14 +897,6 @@
     clip-path: inset(-1px -1px -1px -1px round 4px);
   }
 }
-@keyframes fm-shimmer {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: -100% 0;
-  }
-}
 
 /* A picture: no motion. */
 .fm[data-still='true'],
@@ -918,9 +905,6 @@
 .fm[data-still='true'] *::after {
   animation: none !important;
   transition: none !important;
-}
-.fm[data-still='true'] .fm-shine {
-  background-position: 50% 0;
 }
 @media (prefers-reduced-motion: reduce) {
   .fm,
@@ -932,9 +916,5 @@
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
     transition-delay: 0ms !important;
-  }
-  .fm-shine {
-    background-image: none;
-    color: inherit;
   }
 }

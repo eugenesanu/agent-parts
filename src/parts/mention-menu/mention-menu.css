@@ -5,7 +5,7 @@
   --mm-faint: var(--kit-faint);
   --mm-hair: rgba(255, 255, 255, 0.09);
   /* A command, a tool the person hands the agent, is violet: its words stand at 7 to 1 on its own tint. */
-  --mm-command: #a58bff;
+  --mm-command: var(--kit-hue-violet);
   --mm-command-words: #cbbcff;
   /* What arrives or settles: fast off the mark, then a long soft landing. */
   --mm-out: var(--kit-quint);

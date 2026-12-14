@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef, type CSSProperties } from 'react';
 
-import { holdOnce, usePress } from '@/parts/kit/ui';
+import { holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
 
 import './spend-limit.css';
 
@@ -169,7 +169,7 @@ export function SpendLimit({
               <path className="sl-check" d="M4.6 9.4l2.9 2.9 5.9-6.3" />
             </svg>
           )}
-          <span className={state === 'running' ? 'sl-working' : undefined}>{line}</span>
+          <Shimmer on={state === 'running'}>{line}</Shimmer>
         </span>
       </div>
 

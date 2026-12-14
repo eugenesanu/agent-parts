@@ -1,5 +1,5 @@
 /* The chat above the box: what was sent, what the agent answered, and a line while it works.
-   The scene has a fixed height and the messages stack up from the box, so the box never moves. */
+   The scene has a fixed height and the chat reads from the top down, so the box never moves. */
 .pbd {
   display: flex;
   flex-direction: column;
@@ -15,10 +15,14 @@
   justify-content: flex-end;
   gap: 14px;
   min-height: 0;
-  padding: 0 4px 20px;
+  padding: 20px 4px 20px;
   overflow: hidden;
-  /* Older messages fade out at the top instead of being cut. */
-  mask-image: linear-gradient(180deg, transparent, #000 36px);
+  /* Full, it keeps the newest in view: the older ones go up and fade out at the top instead of being cut. */
+  mask-image: linear-gradient(180deg, transparent, #000 20px);
+}
+/* The first words stand at the top, and the rest follow under them. */
+.pbd-thread > :last-child {
+  margin-bottom: auto;
 }
 
 .pbd-user {
@@ -52,16 +56,11 @@
 .pbd-working {
   flex-shrink: 0;
   align-self: flex-start;
-  background: linear-gradient(100deg, rgba(214, 214, 214, 0.62) 36%, #fff 50%, rgba(214, 214, 214, 0.62) 64%) 0 0 / 200%
-    100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
   font-size: var(--kit-type-title);
   line-height: var(--kit-line-title);
   animation:
     pbd-rise var(--kit-arrive) var(--kit-quint) backwards,
-    pbd-shimmer 2200ms linear infinite;
+    var(--kit-shimmer-run);
 }
 
 @keyframes pbd-rise {
@@ -70,29 +69,14 @@
     transform: translateY(6px);
   }
 }
-@keyframes pbd-shimmer {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: -100% 0;
-  }
-}
 
 .pbd[data-still='true'] * {
   animation: none !important;
-}
-.pbd[data-still='true'] .pbd-working {
-  background-position: 50% 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .pbd * {
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
-  }
-  .pbd-working {
-    background: none;
-    color: var(--kit-soft);
   }
 }

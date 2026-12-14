@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { RotateCw } from 'lucide-react';
 
-import { holdOnce, usePress } from '@/parts/kit/ui';
+import { holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
 
 import './run-steps.css';
 
@@ -274,7 +274,9 @@ function Step({
       </div>
       <div>
         <div className="rs-row">
-          <span className="rs-label">{step.label}</span>
+          <Shimmer on={step.status === 'running'} className="rs-label">
+            {step.label}
+          </Shimmer>
           <span className="rs-sr">{words.state[step.status]}</span>
           {step.time && <span className="rs-time">{step.time}</span>}
         </div>

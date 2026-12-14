@@ -142,6 +142,10 @@
     "name": "Listen in and take over",
     "blurb": "A person listens to an agent’s live call as it is said. When the call goes past what the agent may do, one line says so, and one press takes over without the caller hearing silence."
   },
+  "loader": {
+    "name": "Loader",
+    "blurb": "What a tool or a file shows while the agent waits on it: a light runs round the icon and another crosses the words. Both stop together when the answer is in."
+  },
   "long-run-progress": {
     "name": "Long-run progress",
     "blurb": "A job that takes minutes, not seconds. One card says what it is doing, how far it is and how long still, and that it is safe to leave."

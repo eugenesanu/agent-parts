@@ -98,19 +98,19 @@ const lift = (loud: number) => Math.min(1, Math.sqrt(Math.max(0, loud - 0.03)) *
 
 /** The voice's colours, as in Talk to type: blue, violet, pink and peach, and back, twice over. */
 const HUES = [
-  '#6f9bff',
-  '#a58bff',
-  '#ff8fc8',
-  '#ffb47a',
-  '#ff8fc8',
-  '#a58bff',
-  '#6f9bff',
-  '#a58bff',
-  '#ff8fc8',
-  '#ffb47a',
-  '#ff8fc8',
-  '#a58bff',
-  '#6f9bff',
+  'var(--kit-hue-blue)',
+  'var(--kit-hue-violet)',
+  'var(--kit-hue-pink)',
+  'var(--kit-hue-peach)',
+  'var(--kit-hue-pink)',
+  'var(--kit-hue-violet)',
+  'var(--kit-hue-blue)',
+  'var(--kit-hue-violet)',
+  'var(--kit-hue-pink)',
+  'var(--kit-hue-peach)',
+  'var(--kit-hue-pink)',
+  'var(--kit-hue-violet)',
+  'var(--kit-hue-blue)',
 ];
 /** The wave's room and its tallest crest, in px, drawn on a plan this wide. */
 const WAVE_TALL = 80;
@@ -357,9 +357,11 @@ function Ripple({ svg }: { svg: RefObject<SVGSVGElement | null> }) {
           x2={KEY_R}
           y2="0"
         >
-          {['#6f9bff', '#a58bff', '#ff8fc8', '#ffb47a'].map((hue, at) => (
-            <stop key={at} offset={at / 3} stopColor={hue} />
-          ))}
+          {['var(--kit-hue-blue)', 'var(--kit-hue-violet)', 'var(--kit-hue-pink)', 'var(--kit-hue-peach)'].map(
+            (hue, at) => (
+              <stop key={at} offset={at / 3} stopColor={hue} />
+            ),
+          )}
         </linearGradient>
         <radialGradient id={`vncore${id}`} gradientUnits="userSpaceOnUse" cx="0" cy="0" r={reach}>
           <stop offset={KEY_R / reach} stopColor="#fff" stopOpacity="0.9" />

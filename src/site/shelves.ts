@@ -70,6 +70,7 @@ export const SHELVES: Shelf[] = [
     icon: PulseIcon,
     items: [
       { name: 'Thinking line', slug: 'thinking-line' },
+      { name: 'Loader', slug: 'loader' },
       { name: 'Plan that ticks off', slug: 'plan-that-ticks-off' },
       { name: 'Tool call', slug: 'tool-call' },
       { name: 'Inline check', slug: 'inline-check' },

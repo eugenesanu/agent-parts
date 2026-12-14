@@ -48,6 +48,7 @@
   outline: none;
 }
 .fe-title {
+  display: block;
   font-size: var(--kit-type-title);
   font-weight: 600;
   letter-spacing: var(--kit-track-title);
@@ -55,25 +56,17 @@
   white-space: nowrap;
 }
 /* While files are written, put back or written again, a soft band of light crosses the title. */
-.fe-title[data-shine='true'] {
+.fe-title.kit-shimmer {
   /* As wide as its words, so the band spends its whole run on them. */
   width: fit-content;
   max-width: 100%;
-  background-image: linear-gradient(100deg, var(--fe-soft) 36%, #fff 50%, var(--fe-soft) 64%);
-  background-size: 200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: fe-shimmer 2200ms linear infinite;
 }
 /* A picture, or no motion wanted: the title stands in its own colour. */
-.fe[data-still='true'] .fe-title[data-shine='true'] {
-  background: none;
+.fe[data-still='true'] .fe-title.kit-shimmer {
   color: var(--fe-text);
 }
 @media (prefers-reduced-motion: reduce) {
-  .fe-title[data-shine='true'] {
-    background: none;
+  .fe-title.kit-shimmer {
     color: var(--fe-text);
   }
 }
@@ -620,14 +613,6 @@
   from {
     opacity: 0;
     transform: translateY(6px);
-  }
-}
-@keyframes fe-shimmer {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: -100% 0;
   }
 }
 @keyframes fe-swap {

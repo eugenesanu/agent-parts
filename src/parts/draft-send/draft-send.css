@@ -320,12 +320,6 @@
   font-weight: 500;
   line-height: var(--kit-line-detail);
   white-space: nowrap;
-  background-image: linear-gradient(100deg, var(--ds-soft) 36%, #fff 50%, var(--ds-soft) 64%);
-  background-size: 200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: ds-shimmer 2200ms linear infinite;
 }
 
 /* The versions: which one is shown, and a step to either side. Pinned to the end of the row. */
@@ -891,14 +885,6 @@
     stroke-dashoffset: 0;
   }
 }
-@keyframes ds-shimmer {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: -100% 0;
-  }
-}
 @keyframes ds-roll-in {
   from {
     opacity: 0;
@@ -920,9 +906,6 @@
   animation: none !important;
   transition: none !important;
 }
-.ds[data-still='true'] .ds-working {
-  background-position: 50% 0;
-}
 .ds[data-still='true'] .ds-roll-gone,
 .ds[data-still='true'] .ds-turn-gone {
   display: none;
@@ -941,10 +924,6 @@
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
     transition-delay: 0ms !important;
-  }
-  .ds-working {
-    background-image: none;
-    color: var(--ds-soft);
   }
 }
 /* Reduced motion takes the movement away, not the waits that mean something: a name still waits for a resting pointer. */

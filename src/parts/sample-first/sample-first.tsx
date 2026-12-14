@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef, type CSSProperties } from 'react';
 
-import { holdOnce, usePress } from '@/parts/kit/ui';
+import { holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
 
 import './sample-first.css';
 
@@ -184,7 +184,7 @@ export function SampleFirst({
               <path className="sb-check sb-check-done" d="M4.6 9.4l2.9 2.9 5.9-6.3" />
             </svg>
           )}
-          <span className={state === 'sampling' || state === 'running' ? 'sb-working' : undefined}>{line}</span>
+          <Shimmer on={state === 'sampling' || state === 'running'}>{line}</Shimmer>
         </span>
       </div>
 

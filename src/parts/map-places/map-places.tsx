@@ -12,7 +12,7 @@ import {
   type ReactNode,
 } from 'react';
 
-import { holdOnce, usePress } from '@/parts/kit/ui';
+import { holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
 
 import './map-places.css';
 
@@ -523,11 +523,7 @@ export function MapPlaces({
                       >
                         <StepMark state={step.state} />
                         <span className="mp-step-name">
-                          {step.state === 'running' ? (
-                            <span className="mp-working">{step.doing ?? step.name}</span>
-                          ) : (
-                            step.name
-                          )}
+                          {step.state === 'running' ? <Shimmer>{step.doing ?? step.name}</Shimmer> : step.name}
                           <span className="mp-sr">{`: ${words.stepState[step.state]}`}</span>
                         </span>
                       </li>

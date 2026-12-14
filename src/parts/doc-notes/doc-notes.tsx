@@ -17,7 +17,7 @@ import {
 } from 'react';
 import { ArrowUp, ChevronDown, ChevronUp, MessageCircleQuestionMark, Pencil, Trash2, X } from 'lucide-react';
 
-import { composing, holdOnce, usePress } from '@/parts/kit/ui';
+import { composing, holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
 
 import './doc-notes.css';
 
@@ -321,7 +321,7 @@ function Typed({ text }: { text: string }) {
 /** The agent's answer. It is typed only if it came while the note was on the page: one that was there already just stands. */
 function Answer({ text, asking }: { text: string | null; asking: string }) {
   const [waited] = useState(text === null);
-  if (text === null) return <span className="dn-shine">{asking}</span>;
+  if (text === null) return <Shimmer className="dn-shine">{asking}</Shimmer>;
   return waited ? <Typed text={text} /> : <>{text}</>;
 }
 
@@ -1110,9 +1110,9 @@ export function DocumentNotes({
           </div>
           <span className="dn-pill" role="status">
             {isReading ? (
-              <span key="reading" className="dn-pill-words dn-shine">
+              <Shimmer key="reading" className="dn-pill-words dn-shine">
                 {words.reading}
-              </span>
+              </Shimmer>
             ) : count === 0 ? (
               <span key="none" className="dn-pill-words">
                 {words.none}

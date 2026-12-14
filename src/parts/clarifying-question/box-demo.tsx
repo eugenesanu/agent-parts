@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 
+import { Shimmer } from '@/parts/kit/ui';
+
 import { PromptBox } from '@/parts/prompt-box/prompt-box';
 import { Preview, QuestionDock, type Choice, type Picked } from './clarifying-question';
 import type { Story } from './stories';
@@ -297,7 +299,7 @@ export function QuestionOnBox({
 
           <div>
             {phase === 'working' ? (
-              <span className="cqb-working">{story.working}</span>
+              <Shimmer className="cqb-working">{story.working}</Shimmer>
             ) : (
               <button
                 type="button"
@@ -342,7 +344,7 @@ export function QuestionOnBox({
               {shot ? <Shot choice={shot} answer={answer} still={still} /> : <div className="cqb-user">{answer}</div>}
               <div>
                 {phase === 'sending' ? (
-                  <span className="cqb-working">{story.sending}</span>
+                  <Shimmer className="cqb-working">{story.sending}</Shimmer>
                 ) : (
                   <p className="cqb-say">{story.sent(picked)}</p>
                 )}

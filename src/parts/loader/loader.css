@@ -1,0 +1,145 @@
+/* One thing the agent is busy with: a light runs round its tile while the words beside it shimmer.
+   Needs kit.css loaded once in the app for the --kit-* variables, the loader, the shimmer and the key. */
+
+.ld {
+  --ld-text: var(--kit-text);
+  --ld-soft: var(--kit-soft);
+  --ld-red: var(--kit-red);
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  color: var(--ld-text);
+  font-size: var(--kit-type-row);
+  line-height: var(--kit-line-row);
+  text-align: left;
+}
+/* The row takes the keyboard from Try again, which goes with the failure. */
+.ld:focus {
+  outline: none;
+}
+.ld:focus-visible {
+  outline: 2px solid var(--kit-focus);
+  outline-offset: 4px;
+  border-radius: var(--kit-radius-field);
+}
+.ld[data-size='small'] {
+  gap: 10px;
+}
+.ld[data-size='large'] {
+  gap: 16px;
+}
+
+/* The tile: grey while it waits for an answer, lit once it has one. The kit's loader draws on its edge. */
+.ld-tile {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--kit-radius-field);
+  background: var(--kit-tint);
+  color: var(--ld-text);
+  transition:
+    color var(--kit-change) ease,
+    background-color var(--kit-change) ease;
+}
+.ld-tile svg {
+  width: 18px;
+  height: 18px;
+}
+.ld[data-size='small'] .ld-tile {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--kit-radius-pill);
+}
+.ld[data-size='small'] .ld-tile svg {
+  width: 14px;
+  height: 14px;
+}
+.ld[data-size='large'] .ld-tile {
+  width: 60px;
+  height: 60px;
+  border-radius: var(--kit-radius-panel);
+}
+.ld[data-size='large'] .ld-tile svg {
+  width: 28px;
+  height: 28px;
+}
+.ld[data-status='done'] .ld-tile {
+  background: var(--kit-key);
+}
+.ld[data-status='failed'] .ld-tile {
+  background: color-mix(in srgb, var(--ld-red) 15%, transparent);
+  color: var(--ld-red);
+}
+
+/* The name, and under it where it stands. A small row keeps both on one line. */
+.ld-words {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  justify-items: start;
+}
+.ld-name {
+  max-width: 100%;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.ld-line {
+  max-width: 100%;
+  color: var(--ld-soft);
+  font-size: var(--kit-type-detail);
+  line-height: var(--kit-line-detail);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.ld[data-size='small'] .ld-words {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+}
+.ld[data-size='large'] .ld-name {
+  font-size: var(--kit-type-title);
+  line-height: var(--kit-line-title);
+}
+.ld-line[data-fresh='true'] {
+  animation: ld-in var(--kit-change) var(--kit-quint) backwards;
+}
+.ld-line.kit-shimmer[data-fresh='true'] {
+  animation:
+    ld-in var(--kit-change) var(--kit-quint) backwards,
+    var(--kit-shimmer-run);
+}
+
+.ld-retry {
+  flex-shrink: 0;
+  animation: ld-in var(--kit-change) var(--kit-quint) backwards;
+}
+
+@keyframes ld-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* A picture: no motion. The kit catches both lights on their way. */
+.ld[data-still='true'],
+.ld[data-still='true'] * {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ld,
+  .ld * {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}

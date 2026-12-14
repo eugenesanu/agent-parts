@@ -10,8 +10,10 @@
   /* What leaves is short and starts at once. */
   --vn-leave: var(--kit-exit);
   /* The voice's colours, as in Talk to type: one sweep from blue to peach, and once round and back for what turns. */
-  --vn-sweep: #6f9bff, #a58bff, #ff8fc8, #ffb47a;
-  --vn-hues: #6f9bff, #a58bff, #ff8fc8, #ffb47a, #ff8fc8, #a58bff, #6f9bff;
+  --vn-sweep: var(--kit-hue-blue), var(--kit-hue-violet), var(--kit-hue-pink), var(--kit-hue-peach);
+  --vn-hues:
+    var(--kit-hue-blue), var(--kit-hue-violet), var(--kit-hue-pink), var(--kit-hue-peach), var(--kit-hue-pink),
+    var(--kit-hue-violet), var(--kit-hue-blue);
   /* A fine grain of grey noise, laid into the orb's colour so it reads as light on paper, not as a gradient. */
   /* Written by the script once a frame: how far the voice is on (0 to 1, eased) and how loud it is now. */
   --vn-on: 0;

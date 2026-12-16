@@ -365,6 +365,18 @@
   transform: var(--kit-press-key);
   box-shadow: var(--kit-shadow-key-down);
 }
+/* While the app answers, a spinner stands where the pressed key's words were. */
+.ap-btn[aria-busy='true'] {
+  position: relative;
+  color: transparent;
+  cursor: progress;
+}
+.ap-btn .kit-spinner {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  color: var(--ap-text);
+}
 @media (hover: hover) {
   .ap-btn:hover {
     background-color: var(--kit-key-hover);

@@ -195,8 +195,11 @@ export function PartPage({
       ) : tab === INSTALL ? (
         <div id={panel} role="tabpanel" aria-labelledby={tabId(panel, tab)} className="mt-4">
           <CodeLine line={install} label="Install command" />
-          <p className="mt-4 text-pretty text-sm leading-6 text-soft">
-            Run it in your project’s folder. It saves{' '}
+          <p className="mt-4 text-pretty text-sm leading-6 text-ink">
+            Dark only: put it on a dark page. Needs React 19.
+          </p>
+          <p className="mt-2 text-pretty text-sm leading-6 text-soft">
+            Run the line in your project’s folder. It saves{' '}
             {given ? (
               <>
                 {/* A file name breaks at its hyphen otherwise, on a phone. */}

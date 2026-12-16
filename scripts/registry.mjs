@@ -158,6 +158,8 @@ const kit = {
     'The three files the parts share: the colours, keys, chips and other pieces, the same pieces for React, and the filled icons. It comes with every part.',
   author: `${author[1]} <${author[2]}>`,
   ...(packagesOf(kitIcons + kitUi).length ? { dependencies: [...new Set(packagesOf(kitIcons + kitUi))] } : {}),
+  // Every part brings the kit, so this is said once however many parts one line adds.
+  docs: 'Dark only: put the parts on a dark page. They need React 19.',
   files: [
     file(KIT, 'kit.css', read('src/parts/kit/kit.css')),
     file(KIT, 'ui.tsx', kitUi),

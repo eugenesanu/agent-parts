@@ -71,6 +71,7 @@ export function DecideFirstDemo({
   return (
     <DecideFirst
       key={`${view}-${nonce}`}
+      id="refund-1"
       count="3 of 12"
       icon={<MoneyIcon />}
       subject="Refund request"

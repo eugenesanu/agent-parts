@@ -38,7 +38,7 @@ export function RefundNotice() {
 
 const EXPECTS = [
   'React 19. The parts rely on what it added, and break on React 18.',
-  'A dark page. The parts are drawn for a dark background.',
+  'A dark page. On a white one, many of their words cannot be read.',
   'The usual CSS reset: border-box sizing, no default margins, and buttons that take the page’s font. Tailwind’s preflight gives it, and so does any modern reset.',
   'Your font. A part uses the font of the page it is on.',
 ];
@@ -56,7 +56,7 @@ export async function InstallPage() {
       <h1 className="text-balance text-display font-medium leading-display tracking-display">Installation</h1>
       <p className="mt-4 max-w-[640px] text-pretty text-lead leading-lead text-ink">
         There are three ways to put a part in your project: one line, a prompt, or the files copied by hand. Every
-        part’s page has all three.
+        part’s page has all three. The parts are dark only, so put them on a dark page.
       </p>
 
       <h2 className={HEADING}>With one line</h2>

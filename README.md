@@ -34,7 +34,7 @@ Every part shows each of its states on its page. All of them work with a keyboar
 
 ## Use one
 
-Open a part on the site and try it. Then take it one of three ways:
+The parts are dark only, so put them on a dark page. Open a part on the site and try it. Then take it one of three ways:
 
 1. **One line**: copy the line on the part's Install tab and run it in your project's folder. This one adds the undo window:
 

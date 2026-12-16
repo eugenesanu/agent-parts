@@ -796,6 +796,13 @@
     background-color: var(--kit-main-hover);
   }
 }
+/* While the app answers, a spinner stands where the key's words were. */
+.fm-key[aria-busy='true'] {
+  cursor: progress;
+}
+.fm-key[aria-busy='true'] > .fm-swap {
+  opacity: 0;
+}
 /* While the agent reads, and once sent, the key is away and takes no press. It keeps its room. */
 .fm-key[data-gone='true'] {
   opacity: 0;

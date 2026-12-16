@@ -211,6 +211,22 @@
 .df-option:disabled {
   cursor: default;
 }
+/* Pressed, the key has nothing more to take while the app carries the call out. */
+.df-option[aria-busy='true'] {
+  pointer-events: none;
+}
+/* While the app answers, a spinner stands where the pressed key's words were. */
+.df-equal[aria-busy='true'] {
+  position: relative;
+  color: transparent;
+  cursor: progress;
+}
+.df-equal .kit-spinner {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  color: var(--df-text);
+}
 .df-option[data-on='true'] {
   background-color: var(--kit-main);
   background-image: linear-gradient(180deg, #f7f7f7, rgba(247, 247, 247, 0));

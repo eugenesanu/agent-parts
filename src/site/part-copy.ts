@@ -292,7 +292,7 @@ export const PART_COPY: Record<string, PartCopy> = {
       'Puts the question inside the step that waits, in the same card, not in a second one.',
       'Keeps colour to one small amber ring on that step. The corner says “Waiting for you” in plain white.',
       'Makes each choice its own key to press. One click answers and brings the next question.',
-      'Names the agent’s own pick in grey words, offers a way to type your own, and one way to skip.',
+      'Names the agent’s own pick in grey words, offers a way to type your own, and a way to skip when it has a pick for all that is left.',
       'Leaves your answers under the step, and goes on.',
     ],
   },

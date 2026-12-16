@@ -22,7 +22,7 @@ import { Check } from 'lucide-react';
 
 import { DocIcon } from '@/parts/kit/icons';
 
-import { CornerGlow, Finished, holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
+import { CornerGlow, Finished, holdOnce, Shimmer, Spinner, usePress } from '@/parts/kit/ui';
 
 import './form-fill.css';
 
@@ -77,7 +77,11 @@ export interface FormFillProps {
   dragging?: boolean;
   /** True once the form was sent. Leave out to let the part keep it. */
   sent?: boolean;
-  /** Called once with every field. Return the request and the key takes no second press until it has settled. */
+  /**
+   * Called once with every field. Return the request: the key and the fields wait until it has settled, and the card
+   * says it is sent only once it went through. One that fails leaves the form as it was, to be sent again. If you
+   * catch the error to say why, throw it again, or the card takes it as sent.
+   */
   onSend?: (fields: FormField[]) => void | Promise<unknown>;
   /** What the row says after its words once the form was sent, softer: the supplier’s name. */
   sentNote?: ReactNode;
@@ -115,6 +119,8 @@ const WORDS = {
   left: (count: number) => `See the ${count} left`,
   send: 'Add supplier',
   sent: 'Supplier added',
+  /** For a screen reader, while the app answers. */
+  sending: 'Sending',
   file: 'File',
 };
 
@@ -567,6 +573,9 @@ export function FormFill({
 
   const [sentOwn, setSentOwn] = useState(false);
   const sent = sentProp ?? sentOwn;
+  // What was sent is what stands: nothing on the form changes while the app answers for it, or after.
+  const [sending, setSending] = useState(false);
+  const shut = sent || sending;
 
   const [hover, setHover] = useState<{ id: string; from: 'form' | 'file' } | null>(null);
   const [focus, setFocus] = useState<string | null>(null);
@@ -586,8 +595,10 @@ export function FormFill({
     setList(next);
     onFieldsChange?.(next);
   };
-  const update = (id: string, patch: Partial<FormField>) =>
+  const update = (id: string, patch: Partial<FormField>) => {
+    if (shut) return;
     change(list.map((field) => (field.id === id ? { ...field, ...patch } : field)));
+  };
 
   // The pages, and where each field's words stand on them.
   const nodes = useRef(new Map<number, HTMLElement>());
@@ -749,7 +760,7 @@ export function FormFill({
   const chooser = useRef<HTMLInputElement>(null);
   const hasFiles = (event: DragEvent) => [...event.dataTransfer.types].includes('Files');
   const take = (picked: File | undefined) => {
-    if (picked && onFile && !reading && !sent) onFile(picked);
+    if (picked && onFile && !reading && !shut) onFile(picked);
   };
 
   // Choose a file goes with the drop zone once the file is in: the keyboard that chose it moves on to the file.
@@ -764,7 +775,7 @@ export function FormFill({
   // Once nothing is left the same key sends, so it takes no press that was meant for what it said before.
   const press = usePress(`${sent}|${left.length > 0}`);
   const go = (event: MouseEvent) => {
-    if (sent) return;
+    if (shut) return;
     if (left.length) {
       // Goes to the next field that needs a person, after the one it went to last.
       const order = list.map((field) => field.id);
@@ -774,8 +785,15 @@ export function FormFill({
       return;
     }
     press(event, () => {
-      setSentOwn(true);
-      return onSend?.(list);
+      const answer = onSend?.(list);
+      if (!(answer instanceof Promise)) {
+        setSentOwn(true);
+        return;
+      }
+      setSending(true);
+      const free = () => setSending(false);
+      answer.then(free, free);
+      return answer.then(() => setSentOwn(true));
     });
   };
 
@@ -810,7 +828,7 @@ export function FormFill({
       onDragOver={(event) => {
         if (!hasFiles(event)) return;
         event.preventDefault();
-        event.dataTransfer.dropEffect = onFile && !reading && !sent ? 'copy' : 'none';
+        event.dataTransfer.dropEffect = onFile && !reading && !shut ? 'copy' : 'none';
       }}
       onDragLeave={(event) => {
         if (!hasFiles(event)) return;
@@ -899,7 +917,7 @@ export function FormFill({
                 read={read}
                 lit={lit === field.id}
                 still={still}
-                sent={sent}
+                sent={shut}
                 words={words}
                 inputRef={(node) => {
                   if (node) inputs.current.set(field.id, node);
@@ -926,6 +944,8 @@ export function FormFill({
             data-gone={reading}
             tabIndex={reading ? -1 : undefined}
             aria-hidden={reading}
+            aria-busy={sending || undefined}
+            aria-disabled={sending || undefined}
             onClick={go}
           >
             <Swap text={keyWords} />
@@ -933,12 +953,13 @@ export function FormFill({
             <span className="fm-room" aria-hidden>
               {keyWords === words.send ? words.left(Math.max(left.length, 1)) : words.send}
             </span>
+            {sending && <Spinner />}
           </button>
         </div>
       </Finished>
 
       <span className="kit-sr" role="status">
-        {sent ? words.sent : ''}
+        {sent ? words.sent : sending ? words.sending : ''}
       </span>
     </div>
   );

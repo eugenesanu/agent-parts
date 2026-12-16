@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { ArrowUp } from 'lucide-react';
 
 import { composing, CornerGlow, holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
@@ -25,7 +25,7 @@ export interface Choice {
   label: string;
   /** What picking it means, in one line. */
   detail?: string;
-  /** The agent's own pick. One per question at most. */
+  /** The agent's own pick. One per question at most. With none on a question, the person answers it: Skip stays away. */
   recommended?: boolean;
 }
 
@@ -294,13 +294,26 @@ export function Plan({
     refocus.current = 'choice';
   };
 
+  // Skip stands only where the agent has a pick for this question and for every one still open: it never answers for the
+  // person with a choice nobody made.
+  const pickOf = (item: Question) => item.choices.find((choice) => choice.recommended);
+  const skippable = questions.every((item, at) => (at !== index && answers[item.id]) || pickOf(item));
+
+  // A follow-up without a pick takes Skip away. A keyboard on it goes to the choices.
+  const skipKey = useCallback((node: HTMLButtonElement | null) => {
+    if (!node) return;
+    return () => {
+      if (document.activeElement === node) refocus.current = 'choice';
+    };
+  }, []);
+
   // Skipping answers what is left with the agent's own picks. What the person answered before going back stands.
   const skip = () => {
     if (root.current?.contains(document.activeElement)) handOff.current = true;
     const next = { ...answers };
     for (const item of questions) {
-      if (next[item.id]) continue;
-      next[item.id] = (item.choices.find((choice) => choice.recommended) ?? item.choices[0])?.label ?? '';
+      const own = pickOf(item);
+      if (!next[item.id] && own) next[item.id] = own.label;
     }
     setAnswers(next);
     return finish(next);
@@ -449,15 +462,27 @@ export function Plan({
                       </div>
                     </div>
 
-                    <div className="pl-ask-foot">
-                      {index > 0 && (
-                        <button type="button" className="pl-back" onClick={(event) => press(event, back)}>
-                          {words.back}
-                        </button>
-                      )}
-                      <button type="button" className="pl-skip" onClick={(event) => press(event, skip)}>
-                        {words.skip}
-                      </button>
+                    {/* Shut for one question without a pick. With more it keeps its room, for the Back or the Skip to come. */}
+                    <div className="pl-fold pl-ask-end" data-open={skippable || questions.length > 1}>
+                      <div className="pl-fold-in">
+                        <div className="pl-ask-foot">
+                          {index > 0 && (
+                            <button type="button" className="pl-back" onClick={(event) => press(event, back)}>
+                              {words.back}
+                            </button>
+                          )}
+                          {skippable && (
+                            <button
+                              ref={skipKey}
+                              type="button"
+                              className="pl-skip"
+                              onClick={(event) => press(event, skip)}
+                            >
+                              {words.skip}
+                            </button>
+                          )}
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>

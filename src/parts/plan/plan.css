@@ -484,13 +484,17 @@
 
 /* Under the choices: "Back" at the left once there is a question to go back to, the skip at the right on every
    question, so a Back pressed once too often never lands on it. Their words line up with the choices' edges. */
+/* The foot comes and goes on the drawer curve. The room of Back and Skip is theirs to the card's side edges. */
+.pl-ask-end {
+  margin: 0 -6px;
+}
 .pl-ask-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   height: 36px;
-  margin: 4px -6px 0;
+  margin: 4px 0 0;
 }
 .pl-back,
 .pl-skip {

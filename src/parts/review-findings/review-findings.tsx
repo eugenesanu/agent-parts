@@ -3,7 +3,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ChevronDown } from 'lucide-react';
 
-import { holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
+import { CornerGlow, holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
 
 import './review-findings.css';
 
@@ -313,6 +313,7 @@ export function ReviewFindings({
       data-still={still}
       style={{ '--rf-n': listed.length } as CSSProperties}
     >
+      <CornerGlow on={phase === 'fixing'} />
       <div className="rf-head">
         <div className="rf-title">
           {title}

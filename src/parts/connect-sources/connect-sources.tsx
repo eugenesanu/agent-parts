@@ -3,7 +3,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ArrowUp, ChevronDown } from 'lucide-react';
 
-import { composing, holdOnce, Loader, Shimmer, usePress } from '@/parts/kit/ui';
+import { composing, CornerGlow, holdOnce, Loader, Shimmer, usePress } from '@/parts/kit/ui';
 import './connect-sources.css';
 
 /** Asking: the request to an admin is open in the row. Asked and reminded: it went, and the row waits for them. */
@@ -525,6 +525,7 @@ export function ConnectSources(props: ConnectSourcesProps) {
 
   return (
     <div className="cs" data-still={still} onKeyDown={holdOnce}>
+      <CornerGlow on={sources.some((source) => source.status === 'connecting')} />
       <div className="cs-head">
         <div className="cs-title">{title}</div>
         <span className="cs-pill" role="status">

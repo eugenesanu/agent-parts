@@ -6,6 +6,7 @@ import { ArchiveIcon, DocIcon, MailIcon, PersonCardIcon, ReceiptIcon, TrashIcon 
 import {
   Button,
   Checkbox,
+  CornerGlow,
   Dialog,
   Finished,
   Loader,
@@ -79,6 +80,7 @@ export function LightDemo() {
   };
   return (
     <div className="kit-card relative isolate">
+      <CornerGlow on={state === 'draft'} />
       <span className="kit-light" data-on={state === 'sent'} aria-hidden />
       <div className="text-title font-semibold leading-6 tracking-title">Weekly report</div>
       <p className="mt-0.5 text-detail leading-detail text-soft">To the finance team, 4 people</p>
@@ -96,6 +98,7 @@ export function FinishedDemo() {
   const [sent, setSent] = useState(false);
   return (
     <div className="kit-card relative isolate">
+      <CornerGlow on={!sent} />
       <Finished
         done={sent}
         words="Report sent"

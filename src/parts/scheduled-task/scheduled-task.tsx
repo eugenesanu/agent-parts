@@ -3,7 +3,7 @@
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ChevronDown } from 'lucide-react';
 
-import { holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
+import { CornerGlow, holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
 
 import './scheduled-task.css';
 
@@ -224,7 +224,8 @@ export function ScheduledTask({
 
   return (
     <div ref={root} className="sk" data-state={state} data-on={on} data-still={still} onKeyDown={holdOnce}>
-      {/* Scheduled, one wave of colour rises from where Schedule was: the confirmation. */}
+      {/* Its corner glows while the task waits for Schedule. Scheduled, one wave of colour rises from where Schedule was. */}
+      <CornerGlow on={state === 'confirm'} />
       <span className="kit-light" data-on={live} aria-hidden />
 
       <div className="sk-head sk-fill" style={fill(0)}>

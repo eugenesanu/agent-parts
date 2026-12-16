@@ -54,6 +54,7 @@ import {
   SpinnerDemo,
   ToastDemo,
 } from './design-system-motion';
+import { GlowMaker } from './glow-maker';
 import { Mono } from './prose';
 import { SITE_URL } from './site';
 
@@ -203,6 +204,9 @@ function shown(value = '') {
 }
 
 const px = (value = '') => value.replace(/px$/, '');
+
+/** The corner glow's own colours, in its order: CORNER_GLOW names them as kit values, and a colour field needs the hex. */
+const GLOW_VOICE = ['peach', 'pink', 'violet', 'blue'];
 
 const TIMES = ['09:30', '11:00', '14:15', '16:45'];
 const FILTERS = ['Refunds', 'Over €500', 'This week'];
@@ -757,8 +761,18 @@ export function DesignSystemPage({ kit }: { kit: KitValues }) {
       </Piece>
 
       <Piece
+        title="Corner glow"
+        use="For a card an agent is working in on its own, or one it has made ready that waits for your press. Part of the card’s edge is lit round one corner, and a grainy light comes off it in slow waves, never the same wave twice in a row. Put it in any card; one on a screen is enough. With motion turned down it holds still. Make your own here and copy it."
+        name="<CornerGlow on corner colours>"
+      >
+        <Stage>
+          <GlowMaker voice={GLOW_VOICE.map((hue) => kit[`--kit-hue-${hue}`] ?? '')} />
+        </Stage>
+      </Piece>
+
+      <Piece
         title="Light"
-        use="For the one press that sends something out or settles it: an email, a payment, a booking. Nothing is coloured while it goes. The moment it is done, one wide wave rises from the key across the card and sinks: that is the confirmation. What fails gets none, and with motion turned down there is none."
+        use="For the one press that sends something out or settles it: an email, a payment, a booking. Until the press the card may wear the corner glow. Nothing is coloured while it goes. The moment it is done, one wide wave rises from the key across the card and sinks: that is the confirmation. What fails gets none, and with motion turned down there is none."
         name="kit-light"
       >
         <Stage className="justify-center">

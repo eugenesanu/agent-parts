@@ -13,7 +13,7 @@ import {
   type MouseEvent,
 } from 'react';
 
-import { holdOnce, usePress } from '@/parts/kit/ui';
+import { CornerGlow, holdOnce, usePress } from '@/parts/kit/ui';
 
 import './order-summary.css';
 
@@ -286,7 +286,8 @@ export function OrderSummary({
       onBlur={onBlur}
       onKeyDown={holdOnce}
     >
-      {/* Paid, one wave of colour rises from where Pay was: the confirmation. */}
+      {/* Its corner glows while the order waits for Pay. Paid, one wave of colour rises from where Pay was. */}
+      <CornerGlow on={state === 'review'} />
       <span className="kit-light" data-on={paid} aria-hidden />
 
       {/* Paid, this row is the card: what was paid, and a press opens what it was for. */}

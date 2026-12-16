@@ -13,7 +13,7 @@ import {
 } from 'react';
 import { Check, ChevronDown, ChevronLeft, ChevronRight, Copy, Square, Undo2 } from 'lucide-react';
 
-import { composing, holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
+import { composing, CornerGlow, holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
 
 import './draft-send.css';
 
@@ -541,7 +541,8 @@ export function DraftSend({
       onBlur={onBlur}
       onKeyDown={holdOnce}
     >
-      {/* Sent, one wave of colour rises from where Send was: the confirmation. */}
+      {/* Its corner glows while the email waits for Send. Sent, one wave of colour rises from where Send was. */}
+      <CornerGlow on={state === 'draft'} />
       <span className="kit-light" data-on={state === 'sent'} aria-hidden />
 
       <div className="ds-fold" data-open={!away} inert={away}>

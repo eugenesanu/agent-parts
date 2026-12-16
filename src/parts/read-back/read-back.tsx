@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Volume2 } from 'lucide-react';
 
-import { Finished, holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
+import { CornerGlow, Finished, holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
 
 import './read-back.css';
 
@@ -332,6 +332,8 @@ export function ReadBack({
 
   return (
     <div ref={root} className="rb" data-state={shown} data-still={still} onKeyDown={holdOnce}>
+      {/* Its corner glows once a spoken yes leaves only the tap. */}
+      <CornerGlow on={shown === 'heard-yes'} />
       {/* Done, the card is one row. A press opens what was said, the facts and the time. */}
       <Finished done={shown === 'sent'} words={row}>
         {/* The agent's words, typed in step with its voice. The words still to come hold their room, so nothing jumps. */}

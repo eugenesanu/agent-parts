@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import { Undo2 } from 'lucide-react';
 
-import { holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
+import { CornerGlow, holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
 
 import './safe-stop.css';
 
@@ -246,6 +246,7 @@ export function SafeStop({
 
   return (
     <div ref={root} className="ss" data-phase={phase} data-still={still} onKeyDown={holdOnce}>
+      <CornerGlow on={busy} />
       <div className="ss-head">
         <div className="ss-title">{title}</div>
         <span

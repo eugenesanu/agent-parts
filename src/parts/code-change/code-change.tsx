@@ -3,7 +3,7 @@
 import { ChevronDown, Copy, Undo2 } from 'lucide-react';
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent } from 'react';
 
-import { Finished, holdOnce, usePress } from '@/parts/kit/ui';
+import { CornerGlow, Finished, holdOnce, usePress } from '@/parts/kit/ui';
 
 import './code-change.css';
 
@@ -218,6 +218,7 @@ export function CodeChange({
       onBlur={onBlur}
       onKeyDown={holdOnce}
     >
+      <CornerGlow on={state === 'proposed'} />
       <Finished
         done={state === 'applied'}
         words={words.applied}

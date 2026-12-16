@@ -115,7 +115,7 @@ const PAGE_ENTRIES: Entry[] = [
     'design-system',
     'Design system',
     'The colours and pieces every part is built from: keys, links, chips, options, pills and switches.',
-    'kit tokens colors buttons icons dialog toast fields menus',
+    'kit tokens colors buttons icons dialog toast fields menus glow gradient border',
     WrenchIcon,
   ),
   page('about', 'About', 'Who designs and builds Agent Parts.', 'author designer', PersonCardIcon),

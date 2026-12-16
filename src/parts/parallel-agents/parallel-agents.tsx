@@ -2,7 +2,7 @@
 
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 
-import { holdOnce, PRESS_AGAIN, Shimmer, usePress } from '@/parts/kit/ui';
+import { CornerGlow, holdOnce, PRESS_AGAIN, Shimmer, usePress } from '@/parts/kit/ui';
 
 import './parallel-agents.css';
 
@@ -485,6 +485,7 @@ export function ParallelAgents({
       }}
     >
       <div className="pa-card">
+        <CornerGlow on={running > 0 || state === 'merging'} />
         <div className="pa-head">
           <div className="pa-title">{title}</div>
           <span

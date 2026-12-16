@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 
 import { GlobeIcon } from '@/parts/kit/icons';
-import { holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
+import { CornerGlow, holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
 
 import './take-wheel.css';
 
@@ -97,6 +97,8 @@ export function TakeTheWheel({
 
   return (
     <div className="tw" data-state={state} data-still={still}>
+      {/* On while the agent drives, out the moment the wheel is yours. */}
+      <CornerGlow on={state === 'agent'} />
       <div className="tw-head">
         <div className="tw-title">{title}</div>
         <span ref={pill} className="tw-pill" data-tone={done ? 'done' : undefined} tabIndex={-1}>

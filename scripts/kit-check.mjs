@@ -805,6 +805,7 @@ const JS_TWINS = [
   { file: 'src/parts/kit/ui.tsx', name: 'TOAST_LEAVE', is: '--kit-quick' },
   { file: 'src/parts/kit/ui.tsx', name: 'FINISHED_FOLD', is: '--kit-change' },
   { file: 'src/parts/kit/ui.tsx', name: 'LOADER_LEAVE', is: '--kit-change' },
+  { file: 'src/parts/kit/ui.tsx', name: 'GLOW_LEAVE', is: '--kit-change' },
   { file: 'src/parts/pick-time/pick-time.tsx', name: 'LEAVE_MS', is: '--kit-fade' },
   { file: 'src/parts/run-steps/run-steps.tsx', name: 'FOLD_MS', is: '--kit-change' },
   { file: 'src/parts/what-changed/what-changed.tsx', name: 'HIDE_MS', is: '--kit-quick' },

@@ -22,7 +22,7 @@ import { Check } from 'lucide-react';
 
 import { DocIcon } from '@/parts/kit/icons';
 
-import { Finished, holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
+import { CornerGlow, Finished, holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
 
 import './form-fill.css';
 
@@ -825,6 +825,8 @@ export function FormFill({
         take(event.dataTransfer.files[0]);
       }}
     >
+      {/* Its corner glows while the agent reads, and again once nothing waits for the person and only Send is left. */}
+      <CornerGlow on={!sent && (reading || (read && left.length === 0))} />
       {/* Sent, the card is one row. A press opens the file and the form as they went. */}
       <Finished done={sent} words={words.sent} note={sentNote} flush>
         <div className="fm-head">

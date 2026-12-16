@@ -200,7 +200,17 @@ try {
       // A clip is measured from the top of the page, not of the window.
       return { x: at.left + scrollX, y: at.top + scrollY, width: at.width, height: at.height };
     })()`);
-    await sleep(150);
+    // A corner glow is drawn only once its card is in view, and the first one on the page takes longest. Each then gets
+    // a moment for its first wave to rise.
+    const glows = await run(`(async () => {
+      const card = [...document.querySelectorAll('article')].filter((card) => card.querySelector('h2 a'))[${card.index}];
+      const glow = card.querySelector('.kit-corner-glow');
+      if (!glow) return false;
+      const drawn = () => glow.getContext('2d').getImageData(0, 0, glow.width, glow.height).data.some((value) => value > 0);
+      for (let tries = 0; tries < 100 && !drawn(); tries++) await new Promise((done) => setTimeout(done, 100));
+      return drawn();
+    })()`);
+    await sleep(glows ? 1200 : 150);
     card.tile = `data:image/png;base64,${await shoot('png', box)}`;
     card.ratio = box.height / box.width;
   }

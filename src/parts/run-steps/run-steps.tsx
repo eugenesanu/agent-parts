@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { RotateCw } from 'lucide-react';
 
-import { holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
+import { CornerGlow, holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
 
 import './run-steps.css';
 
@@ -348,6 +348,7 @@ export function RunSteps({
 
   return (
     <section className="rs" data-still={still} aria-label={title}>
+      <CornerGlow on={status === 'running'} />
       <header className="rs-head">
         <div className="rs-title">{title}</div>
         <div className="rs-pill" data-status={status} aria-live="polite">

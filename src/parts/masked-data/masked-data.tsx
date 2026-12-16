@@ -2,7 +2,7 @@
 
 import type { CSSProperties } from 'react';
 
-import { Finished, holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
+import { CornerGlow, Finished, holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
 
 import './masked-data.css';
 
@@ -91,6 +91,7 @@ export function MaskedData({
 
   return (
     <div className="mk" data-state={state} data-still={still} onKeyDown={holdOnce}>
+      <CornerGlow on={!sent} />
       <Finished done={sent} words={words.sent} note={words.sentNote(hidden)}>
         <div className="mk-head">
           <div className="mk-title">

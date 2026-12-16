@@ -1931,6 +1931,430 @@ export function Loader({ on = true, tone = 'white', lights = 1, size = 'medium',
   );
 }
 
+export type GlowCorner = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+
+export interface CornerGlowLook {
+  /** The corner of the card it goes round. */
+  corner?: GlowCorner;
+  /** One to seven colours along the stroke, from the end of the upright side to the end of the level one. Any CSS colour. */
+  colours?: readonly string[];
+  /** How far the stroke runs along each side of the corner, in px. */
+  length?: number;
+  /** How far the glow comes into the card, in px. */
+  reach?: number;
+  /** 0 to 1. */
+  strength?: number;
+  /** 0 is a smooth glow, 1 a rough one. */
+  grain?: number;
+  /** How long one wave takes, in seconds. */
+  pulse?: number;
+  /** How thick the stroke is, in px. */
+  stroke?: number;
+}
+
+/** The look of a corner glow that is told nothing: the voice's colours, round the card's last corner. */
+export const CORNER_GLOW: Required<CornerGlowLook> = {
+  corner: 'bottom-right',
+  colours: ['var(--kit-hue-peach)', 'var(--kit-hue-pink)', 'var(--kit-hue-violet)', 'var(--kit-hue-blue)'],
+  length: 200,
+  reach: 70,
+  strength: 0.75,
+  grain: 0.6,
+  pulse: 7,
+  stroke: 1.5,
+};
+
+/** How long the glow stays to fade once it is turned off. */
+const GLOW_LEAVE = 320;
+/** The most crests drawn at once: two waves of three, one settling as the next rises, and room to spare. */
+const GLOW_CRESTS = 8;
+/** The colours are read into this many steps, which land on every colour of a list of two, three, four or seven. */
+const GLOW_STEPS = 7;
+
+type GlowCrest = [from: number, to: number, width: number, height: number, wait: number];
+
+/**
+ * The waves. A place on the stroke runs from -1 (the end of the upright side) through 0 (the corner) to 1 (the end of
+ * the level side). A crest goes from one place to another; its wait is a share of the wave. `way` is 1 or -1.
+ */
+const GLOW_WAVES: ((way: number) => GlowCrest[])[] = [
+  // One crest goes round the corner.
+  (way) => [[-0.8 * way, 0.75 * way, 0.3, 1, 0]],
+  // Two part at the corner.
+  () => [
+    [0, 0.72, 0.24, 0.9, 0],
+    [0, -0.72, 0.24, 0.9, 0.06],
+  ],
+  // Two meet at it.
+  () => [
+    [0.85, 0.08, 0.24, 0.85, 0],
+    [-0.85, -0.08, 0.24, 0.85, 0.08],
+  ],
+  // Three small ones follow each other.
+  (way) => [
+    [-0.5 * way, 0.45 * way, 0.13, 0.95, 0],
+    [-0.6 * way, 0.3 * way, 0.12, 0.7, 0.14],
+    [-0.7 * way, 0.1 * way, 0.11, 0.5, 0.28],
+  ],
+  // One wide one swells where it is.
+  (way) => [[0.12 * way, -0.08 * way, 0.52, 0.95, 0]],
+  // One side rises, then the other answers.
+  (way) => [
+    [-0.42 * way, -0.3 * way, 0.2, 0.75, 0],
+    [0.4 * way, 0.28 * way, 0.26, 1, 0.3],
+  ],
+];
+
+const GLOW_VERTEX = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+const GLOW_FRAGMENT = `
+precision highp float;
+uniform vec2 uView, uBox, uFlip, uLength;
+uniform float uScale, uRadius, uReach, uStrength, uGrain, uStroke, uTime;
+uniform vec4 uCrest[${GLOW_CRESTS}];
+uniform vec3 uLab[${GLOW_STEPS}];
+
+float hash(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+float noise(vec2 p){
+  vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x), f.y);
+}
+vec3 toSrgb(vec3 c){
+  float l=c.x+.3963377774*c.y+.2158037573*c.z, m=c.x-.1055613458*c.y-.0638541728*c.z, s=c.x-.0894841775*c.y-1.291485548*c.z;
+  l*=l*l; m*=m*m; s*=s*s;
+  vec3 r=clamp(vec3(4.0767416621*l-3.3077115913*m+.2309699292*s, -1.2684380046*l+2.6097574011*m-.3413193965*s, -.0041960863*l-.7034186147*m+1.707614701*s),0.,1.);
+  return mix(12.92*r, 1.055*pow(r,vec3(1./2.4))-.055, step(.0031308,r));
+}
+void main(){
+  // q: how far this pixel is from the two sides that make the corner. edge: how far outside the box it is.
+  vec2 p=gl_FragCoord.xy/uScale;
+  vec2 q=mix(p,uView-p,uFlip);
+  vec2 b=abs(q-uBox*.5)-uBox*.5+uRadius;
+  float edge=min(max(b.x,b.y),0.)+length(max(b,0.))-uRadius;
+
+  // The corner unfolded into a straight line: n is the place along the stroke, d how deep in the card.
+  float r=sqrt(dot(q,q)+uRadius*uRadius*.3);
+  float s=(q.x*q.x-q.y*q.y)/r;
+  vec2 inv=1./max(q,vec2(.5)); inv*=inv;
+  float d=pow(dot(inv*inv,vec2(1.)),-.25);
+  // A glow deep for its length opens out as it goes in, or it would be a beam across the card.
+  float fan=d*clamp(3.*uReach/max(uLength.x,uLength.y)-1.05,0.,3.);
+  float n=s/((s>0.?uLength.x:uLength.y)+fan);
+  float ends=1.-smoothstep(.1,1.,abs(n));
+
+  // The crests add up, and each widens as it leaves the edge.
+  float wave=0., tint=0., spread=d*1.3/max(uLength.x,uLength.y);
+  for(int i=0;i<${GLOW_CRESTS};i++){
+    float w=uCrest[i].y+spread, x=(n-uCrest[i].x)/w, e=uCrest[i].z*sqrt(uCrest[i].y/w)*exp(-x*x);
+    wave+=e; tint+=e*uCrest[i].w;
+  }
+  wave*=.75+.5*noise(vec2(n*3.5,uTime*.22));
+  wave=1.-exp(-1.5*wave);
+
+  // The grain throws the glow about, further the deeper it is, so it breaks up as it fades.
+  vec2 cell=floor(gl_FragCoord.xy/max(1.,floor(uScale*.75)));
+  float g1=hash(cell), g2=hash(cell+71.7);
+  float far=d+(g1-.5)*uGrain*(3.+d*1.1);
+  float h=uReach*(.14+.86*wave)*(.35+.65*ends);
+  float glow=exp(-pow(max(far,0.)/h,1.15)*2.6)*ends*(.16+.74*wave);
+  glow*=1.+(g2-.5)*uGrain*.9;
+  // It is gone before the canvas ends, so it is never cut.
+  vec2 rest=uView-q;
+  glow*=smoothstep(0.,.15,min(rest.x/uView.x,rest.y/uView.y));
+
+  float aa=.6/uScale;
+  float line=1.-smoothstep(uStroke*.5-aa,uStroke*.5+aa,abs(edge+uStroke*.5));
+  line*=step(min(q.x,q.y),min(uBox.x-q.x,uBox.y-q.y))*sqrt(ends)*(.55+.45*wave);
+
+  float at=${GLOW_STEPS - 1}.*clamp(.5+.6*n+tint*.16+(noise(vec2(n*2.,9.+uTime*.12))-.5)*.3-d/uReach*.12,0.,1.);
+  vec3 lab=vec3(0.);
+  for(int i=0;i<${GLOW_STEPS};i++) lab+=uLab[i]*max(0.,1.-abs(at-float(i)));
+  float a=(1.-(1.-clamp(glow,0.,1.))*(1.-line))*uStrength*(1.-smoothstep(-aa,aa,edge));
+  gl_FragColor=vec4(toSrgb(lab)*a,a);
+}`;
+
+interface GlowPainter {
+  gl: WebGLRenderingContext;
+  at: (name: string) => WebGLUniformLocation | null;
+}
+/** A browser gives a page only a few WebGL canvases, so every glow is painted on this one and copied to its own. */
+let glowPainter: GlowPainter | null | undefined;
+
+function getGlowPainter() {
+  if (glowPainter !== undefined) return glowPainter;
+  glowPainter = null;
+  const gl = document.createElement('canvas').getContext('webgl', { premultipliedAlpha: true, antialias: false });
+  const program = gl?.createProgram();
+  if (!gl || !program) return glowPainter;
+  for (const [type, source] of [
+    [gl.VERTEX_SHADER, GLOW_VERTEX],
+    [gl.FRAGMENT_SHADER, GLOW_FRAGMENT],
+  ] as const) {
+    const shader = gl.createShader(type);
+    if (!shader) return glowPainter;
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    gl.attachShader(program, shader);
+  }
+  gl.bindAttribLocation(program, 0, 'a');
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return glowPainter;
+  gl.useProgram(program);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  // The browser may take the canvas back, after a sleep for one. The next glow to paint makes a new one.
+  gl.canvas.addEventListener('webglcontextlost', () => (glowPainter = undefined), { once: true });
+  const found = new Map<string, WebGLUniformLocation | null>();
+  const at = (name: string) => {
+    if (!found.has(name)) found.set(name, gl.getUniformLocation(program, name));
+    return found.get(name) ?? null;
+  };
+  glowPainter = { gl, at };
+  return glowPainter;
+}
+
+/** The colours as the browser reads them on this element, a kit value included, in even steps of OKLab. */
+function glowColours(on: HTMLElement, colours: readonly string[]) {
+  const ink = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  const labs = (colours.length ? colours : CORNER_GLOW.colours).map((colour) => {
+    on.style.color = '';
+    on.style.color = colour;
+    if (!ink) return [0, 0, 0];
+    ink.fillStyle = getComputedStyle(on).color;
+    ink.fillRect(0, 0, 1, 1);
+    const [r = 0, g = 0, b = 0] = Array.from(ink.getImageData(0, 0, 1, 1).data, (part) =>
+      part <= 10 ? part / 3294.6 : ((part / 255 + 0.055) / 1.055) ** 2.4,
+    );
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+    const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+    const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    return [
+      0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+      1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+      0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+    ];
+  });
+  on.style.color = '';
+  return Array.from({ length: GLOW_STEPS }, (_, step) => {
+    const place = (step / (GLOW_STEPS - 1)) * (labs.length - 1);
+    const from = labs[Math.floor(place)] ?? [];
+    const to = labs[Math.ceil(place)] ?? [];
+    return [0, 1, 2].map((part) => (from[part] ?? 0) + ((to[part] ?? 0) - (from[part] ?? 0)) * (place % 1));
+  }).flat();
+}
+
+const around = (value: number, share: number) => value * (1 + (Math.random() * 2 - 1) * share);
+
+/** Keeps one canvas painted, on the card it stands in: while it is on screen, about 30 times a second. */
+function startGlow(canvas: HTMLCanvasElement) {
+  const card = canvas.parentElement;
+  const own = canvas.getContext('2d');
+  if (!card || !own) return { look: () => {}, stop: () => {} };
+
+  let look = CORNER_GLOW;
+  let colours: number[] = [];
+  let box = { width: 0, height: 0, radius: 0, scale: 1 };
+  let waves: { start: number; lasts: number; tint: number; crests: GlowCrest[] }[] = [];
+  let last = -1;
+  let next = 0;
+  let clock = 0;
+  let painted = 0;
+  let frame = 0;
+  let seen = false;
+
+  /** The reach as it is drawn: never past most of the card. */
+  const reachOf = (width: number, height: number) => Math.max(1, Math.min(look.reach, width * 0.8, height * 0.8));
+
+  const measure = () => {
+    const css = getComputedStyle(card);
+    const [upright = 'bottom', level = 'right'] = look.corner.split('-');
+    const border = parseFloat(css.getPropertyValue(`border-${upright}-width`)) || 0;
+    // A card with no border has its hairline as a 1px ring round the outside: the stroke goes over that.
+    const ring = border ? 0 : 1;
+    const width = card.offsetWidth + ring * 2;
+    const height = card.offsetHeight + ring * 2;
+    const corner = parseFloat(css.getPropertyValue(`border-${upright}-${level}-radius`)) || 0;
+    const scale = Math.min(window.devicePixelRatio || 1, 2);
+    box = { width, height, radius: Math.min(corner + ring, width / 2, height / 2), scale };
+    // Room for the stroke, and for the glow until nothing of it is left: the deeper and the rougher, the further it gets.
+    const deep = ((reachOf(width, height) * 1.95 + look.grain * 1.5) / (1 - look.grain * 0.55)) * 1.2;
+    const room = Math.ceil(Math.max(look.length * 1.15, deep));
+    const size = [Math.min(width, room), Math.min(height, room)] as const;
+    const pixels = [Math.round(size[0] * scale), Math.round(size[1] * scale)] as const;
+    // Setting a canvas's size wipes it, so it is only set when it changes.
+    if (canvas.width !== pixels[0]) canvas.width = pixels[0];
+    if (canvas.height !== pixels[1]) canvas.height = pixels[1];
+    const out = `${-(border || 1)}px`;
+    Object.assign(canvas.style, { width: `${size[0]}px`, height: `${size[1]}px` });
+    for (const side of ['top', 'right', 'bottom', 'left'])
+      canvas.style.setProperty(side, side === upright || side === level ? out : 'auto');
+  };
+
+  /** The crests as they stand now: place, width, height and tint, four numbers each. */
+  const crestsNow = () => {
+    const data = new Float32Array(GLOW_CRESTS * 4).map((_, index) => (index % 4 === 1 ? 1 : 0));
+    let at = 0;
+    for (const wave of waves)
+      for (const [from, to, width, height, wait] of wave.crests) {
+        const t = ((clock - wave.start) / wave.lasts - wait) / (1 - wait);
+        if (t <= 0 || t >= 1 || at >= GLOW_CRESTS) continue;
+        data.set([from + (to - from) * smooth(t), width, height * Math.sin(Math.PI * t) ** 2, wave.tint], at++ * 4);
+      }
+    return data;
+  };
+
+  const paint = (crests: Float32Array) => {
+    const painter = getGlowPainter();
+    const { width, height } = canvas;
+    if (!painter || !width || !height || !colours.length) return;
+    const { gl, at } = painter;
+    if (gl.canvas.width < width) gl.canvas.width = width;
+    if (gl.canvas.height < height) gl.canvas.height = height;
+    gl.viewport(0, 0, width, height);
+    gl.uniform2f(at('uView'), width / box.scale, height / box.scale);
+    gl.uniform2f(at('uBox'), box.width, box.height);
+    gl.uniform2f(at('uFlip'), look.corner.endsWith('right') ? 1 : 0, look.corner.startsWith('top') ? 1 : 0);
+    gl.uniform2f(at('uLength'), Math.min(look.length, box.width * 0.9), Math.min(look.length, box.height * 0.9));
+    gl.uniform1f(at('uScale'), box.scale);
+    gl.uniform1f(at('uRadius'), box.radius);
+    gl.uniform1f(at('uReach'), reachOf(box.width, box.height));
+    gl.uniform1f(at('uStrength'), look.strength);
+    gl.uniform1f(at('uGrain'), look.grain);
+    gl.uniform1f(at('uStroke'), look.stroke);
+    gl.uniform1f(at('uTime'), clock);
+    gl.uniform4fv(at('uCrest[0]'), crests);
+    gl.uniform3fv(at('uLab[0]'), colours);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    own.clearRect(0, 0, width, height);
+    own.drawImage(gl.canvas, 0, gl.canvas.height - height, width, height, 0, 0, width, height);
+  };
+
+  const startWave = () => {
+    const pick = Math.floor(Math.random() * (GLOW_WAVES.length - (last < 0 ? 0 : 1)));
+    // Never the same wave twice in a row.
+    last = last >= 0 && pick >= last ? pick + 1 : pick;
+    const lasts = around(Math.max(look.pulse, 0.5), 0.15);
+    // The first one is already on its way up, so a card that just came in is not bare.
+    const start = clock > 0 ? clock : -lasts * 0.2;
+    const crests = (GLOW_WAVES[last]?.(Math.random() < 0.5 ? -1 : 1) ?? []).map(
+      ([from, to, width, height, wait]): GlowCrest => [
+        around(from, 0.15),
+        around(to, 0.15),
+        around(width, 0.25),
+        around(height, 0.15),
+        wait,
+      ],
+    );
+    waves.push({ start, lasts, tint: Math.random() * 2 - 1, crests });
+    // The next rises as this one settles.
+    next = start + lasts * 0.8;
+  };
+
+  const step = (now: number) => {
+    frame = requestAnimationFrame(step);
+    const gone = (now - painted) / 1000;
+    if (gone < 0.03) return;
+    painted = now;
+    if (clock >= next) startWave();
+    clock += Math.min(gone, 0.1);
+    waves = waves.filter((wave) => clock < wave.start + wave.lasts);
+    paint(crestsNow());
+  };
+
+  // With motion turned down, or in a picture that is held still, it is one calm swell that does not move.
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const stage = card.closest('[data-still]');
+  const isStill = () => calm.matches || Boolean(card.closest('[data-still="true"]'));
+  const paintStill = () => {
+    const crests = new Float32Array(GLOW_CRESTS * 4).map((_, index) => (index % 4 === 1 ? 1 : 0));
+    crests.set([0.05, 0.45, 0.6, 0]);
+    paint(crests);
+  };
+  const run = () => {
+    cancelAnimationFrame(frame);
+    if (!seen || !colours.length) return;
+    if (isStill()) paintStill();
+    else frame = requestAnimationFrame(step);
+  };
+
+  // A card that grows or folds is painted again in the same frame, so the glow never blinks.
+  const resized = new ResizeObserver(() => {
+    measure();
+    if (!seen) return;
+    if (isStill()) paintStill();
+    else paint(crestsNow());
+  });
+  const onScreen = new IntersectionObserver((entries) => {
+    seen = entries.at(-1)?.isIntersecting ?? false;
+    run();
+  });
+  const stilled = new MutationObserver(run);
+  resized.observe(card);
+  onScreen.observe(card);
+  if (stage) stilled.observe(stage, { attributes: true, attributeFilter: ['data-still'] });
+  calm.addEventListener('change', run);
+
+  return {
+    look: (given: CornerGlowLook) => {
+      look = { ...CORNER_GLOW, ...given };
+      colours = glowColours(canvas, look.colours);
+      // A quicker pulse is felt at once, not after the slow wave under way.
+      next = Math.min(next, clock + look.pulse * 0.8);
+      measure();
+      run();
+    },
+    stop: () => {
+      cancelAnimationFrame(frame);
+      resized.disconnect();
+      onScreen.disconnect();
+      stilled.disconnect();
+      calm.removeEventListener('change', run);
+    },
+  };
+}
+
+export interface CornerGlowProps extends CornerGlowLook {
+  /** True while the agent works in the card, or while what it made ready waits for one press. Off, it fades and goes. */
+  on?: boolean;
+  className?: string;
+  style?: CSSProperties;
+}
+
+/**
+ * A glow round one corner of the card it is put in, while an agent works there on its own or has something ready for one
+ * press: part of the card's edge is lit, and a grainy light comes off it in slow waves, never the same one twice in a
+ * row. Turn it off on the press, and `.kit-light` confirms what came of it. The card must not cut off what stands over
+ * its edge (`overflow: hidden`). It is hidden from screen readers: words in the card say what is under way.
+ */
+export function CornerGlow({ on = true, className, style, ...look }: CornerGlowProps) {
+  const [mounted, leaving] = useLeaving(on, GLOW_LEAVE);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const glow = useRef<ReturnType<typeof startGlow> | null>(null);
+  // Read by value: a new list of the same colours is the same look, and the wave goes on.
+  const given = JSON.stringify(look);
+
+  useEffect(() => {
+    if (!mounted || !canvas.current) return;
+    const started = startGlow(canvas.current);
+    glow.current = started;
+    return () => {
+      started.stop();
+      glow.current = null;
+    };
+  }, [mounted]);
+  useEffect(() => {
+    glow.current?.look(JSON.parse(given) as CornerGlowLook);
+  }, [mounted, given]);
+
+  if (!mounted) return null;
+  return (
+    <canvas ref={canvas} aria-hidden className={cx('kit-corner-glow', className)} data-on={!leaving} style={style} />
+  );
+}
+
 export interface ShimmerProps extends HTMLAttributes<HTMLSpanElement> {
   /** True while the work the words name runs. Turned off, they are plain words. */
   on?: boolean;

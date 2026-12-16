@@ -2627,6 +2627,7 @@ const PIECES_OF: Record<string, string[]> = {
   Meter: ['meter'],
   Spinner: ['spinner', 'sr'],
   Loader: ['loader'],
+  CornerGlow: ['corner-glow'],
   Shimmer: ['shimmer'],
   Skeleton: ['skeleton'],
   SkeletonReveal: ['skeleton', 'sr'],

@@ -729,30 +729,41 @@
   animation: cs-roll-out var(--kit-fade) var(--cs-leave) forwards;
 }
 
-/* A phone, or any narrow card: a smaller tile, and a long line breaks rather than being cut. Every row holds two lines
-   from the start, so nothing under it moves when its words change. */
+/* A phone, or any narrow card: a smaller tile, the key under the words, and a long line breaks rather than being cut. */
 @container (max-width: 340px) {
   .cs-row {
-    gap: 10px;
+    flex-wrap: wrap;
+    gap: 8px 10px;
   }
   .cs-tile {
     width: 32px;
     height: 32px;
     border-radius: var(--kit-radius-field);
   }
-  .cs-line {
-    min-height: 36px;
-  }
   .cs-line-now,
   .cs-line-gone {
     white-space: normal;
     text-wrap: balance;
   }
+  /* The key stands under the words, in line with them, so they get the whole width. */
   .cs-end {
-    margin-top: 2px;
+    flex-basis: calc(100% - 42px);
+    justify-items: start;
+    margin: 0 0 0 42px;
+  }
+  .cs-key[data-look='quiet'] {
+    margin-right: 0;
+    margin-left: -8px;
   }
   .cs-facts {
     column-gap: 16px;
+  }
+}
+/* Narrower still, some lines take two rows. Every line then holds two from the start, so no key moves when its words
+   change. */
+@container (max-width: 260px) {
+  .cs-line {
+    min-height: 36px;
   }
 }
 @media (pointer: coarse) {

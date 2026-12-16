@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ArrowRight } from 'lucide-react';
 
-import { holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
+import { CornerGlow, holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
 
 import './dry-run.css';
 
@@ -223,6 +223,7 @@ export function DryRun({
 
   return (
     <div ref={root} className="dr" data-phase={phase} data-still={still} onKeyDown={holdOnce}>
+      <CornerGlow on={loading || phase === 'running'} />
       <div className="dr-head">
         <div className="dr-title">{title}</div>
         <span ref={pill} className="dr-pill" role="status" tabIndex={-1}>

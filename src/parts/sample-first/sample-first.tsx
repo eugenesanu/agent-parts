@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef, type CSSProperties } from 'react';
 
-import { holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
+import { CornerGlow, holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
 
 import './sample-first.css';
 
@@ -123,6 +123,7 @@ export function SampleFirst({
 
   return (
     <div className="sb" data-state={state} data-still={still} onKeyDown={holdOnce}>
+      <CornerGlow on={state === 'sampling' || state === 'running'} />
       <div className="sb-head">
         <div>
           <div className="sb-title">{title}</div>

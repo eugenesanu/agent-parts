@@ -13,7 +13,7 @@ import {
 } from 'react';
 
 import { CodeFileIcon, DocIcon } from '@/parts/kit/icons';
-import { Button, holdOnce, RollingNumber, Shimmer, Spinner, usePress } from '@/parts/kit/ui';
+import { Button, CornerGlow, holdOnce, RollingNumber, Shimmer, Spinner, usePress } from '@/parts/kit/ui';
 
 import './files-edited.css';
 
@@ -271,6 +271,7 @@ export function FilesEdited({
       onBlur={onBlur}
       onKeyDown={holdOnce}
     >
+      <CornerGlow on={writing} />
       <div className="fe-head">
         <div ref={said} className="fe-said" tabIndex={-1}>
           <Shimmer on={writing || working.length > 0} className="fe-title">

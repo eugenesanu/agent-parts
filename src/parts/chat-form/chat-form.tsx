@@ -3,7 +3,7 @@
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { Minus, Plus } from 'lucide-react';
 
-import { Button, Chip, Finished, holdOnce, IconButton, ToolRow, usePress } from '@/parts/kit/ui';
+import { Button, Chip, CornerGlow, Finished, holdOnce, IconButton, ToolRow, usePress } from '@/parts/kit/ui';
 
 import './chat-form.css';
 
@@ -433,6 +433,8 @@ export function ChatForm({
 
   return (
     <div ref={root} className="kit-card fc" data-state={state} data-still={still} onKeyDown={holdOnce}>
+      {/* Its corner glows once nothing is missing and only Send is left. */}
+      <CornerGlow on={!sent && !fields.some((field) => field.required && emptyValue(field.value))} />
       {/* Sent, the card is one row with Change. A press opens the answers. */}
       <Finished
         done={sent}

@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { ArrowUp } from 'lucide-react';
 
-import { composing, holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
+import { composing, CornerGlow, holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
 
 import './plan.css';
 
@@ -329,6 +329,8 @@ export function Plan({
 
   return (
     <div ref={root} className="pl" data-still={still} onKeyDown={holdOnce}>
+      {/* Out while a step waits for the person: then nothing on the card is under way. */}
+      <CornerGlow on={!waiting && steps.some((step) => step.state === 'running')} />
       <div className="pl-head">
         <div className="pl-title">{title}</div>
         <span

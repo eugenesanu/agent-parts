@@ -1,10 +1,10 @@
 /*
   The Agent Parts kit: the values every part shares, then the pieces every part is built from (keys, links, chips,
   options, pills, segmented pickers, tabs, fields, tick boxes, radios, switches, menus, popovers, disclosures, copy
-  keys, meters, spinners, loaders, working words, bones and their reveal, rolling numbers, windows, notes, sortable
-  lists, the picked bar, the light that confirms, the row a finished card folds into, cards). A part reads these
-  instead of keeping its own copy, so one change here changes every part. The site's code tab copies the values and
-  pieces a part uses into its CSS.
+  keys, meters, spinners, loaders, the corner glow, working words, bones and their reveal, rolling numbers, windows,
+  notes, sortable lists, the picked bar, the light that confirms, the row a finished card folds into, cards). A part
+  reads these instead of keeping its own copy, so one change here changes every part. The site's code tab copies the
+  values and pieces a part uses into its CSS.
 
   Focus: every piece a person can press shows a 2px ring at half white (5.2 to 1 on the card) when the keyboard
   reaches it, never on a click. Rows inside a list or a scrolling track draw it inside their edge; a field brightens
@@ -2189,6 +2189,48 @@
 @media (prefers-reduced-motion: reduce) {
   .kit-loader,
   .kit-loader rect {
+    animation: none !important;
+  }
+}
+
+/* @kit corner-glow */
+/*
+  An agent at work in a card on its own, or what it made ready waiting for one press: a stretch of the card's edge is
+  lit round one corner, and a grainy light comes off it in slow waves. The canvas is painted by the CornerGlow piece in
+  ui.tsx, which puts it in its corner, over the card's border or over the 1px ring a kit card has for one. It sits behind
+  the words and in front of the card, so the card is made the box it stands in; a card that is placed some other way
+  keeps its own position. A grey key is see-through, so the light would show in it as if it lay on top: while the glow is
+  there, the same grey is mixed solid.
+*/
+:where(:has(> .kit-corner-glow)) {
+  --kit-key: color-mix(in srgb, #ffffff 8%, var(--kit-surface));
+  --kit-key-hover: color-mix(in srgb, #ffffff 13%, var(--kit-surface));
+
+  position: relative;
+  isolation: isolate;
+}
+.kit-corner-glow {
+  position: absolute;
+  z-index: -1;
+  display: block;
+  max-width: none;
+  pointer-events: none;
+  transition: opacity var(--kit-change) ease;
+  animation: kit-corner-glow-in var(--kit-arrive) ease backwards;
+}
+.kit-corner-glow:where([data-on='false']) {
+  opacity: 0;
+}
+@keyframes kit-corner-glow-in {
+  from {
+    opacity: 0;
+  }
+}
+:where([data-still='true']) .kit-corner-glow {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-corner-glow {
     animation: none !important;
   }
 }

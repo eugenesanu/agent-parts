@@ -4,7 +4,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties
 import { ChevronDown } from 'lucide-react';
 
 import { BellIcon, BellRingIcon } from '@/parts/kit/icons';
-import { holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
+import { CornerGlow, holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
 
 import './long-run.css';
 
@@ -265,6 +265,7 @@ export function LongRun({
   return (
     <div ref={root} className="lr" data-status={status} data-still={still}>
       <div className="lr-card">
+        <CornerGlow on={!done} />
         <div className="lr-head">
           <div className="lr-title">{title}</div>
           <span className="lr-pill">

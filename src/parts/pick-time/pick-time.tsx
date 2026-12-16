@@ -11,7 +11,7 @@ import {
   type MouseEvent,
 } from 'react';
 
-import { Button, holdOnce, IconButton, Option, Pill, ToolRow, usePress } from '@/parts/kit/ui';
+import { Button, CornerGlow, holdOnce, IconButton, Option, Pill, ToolRow, usePress } from '@/parts/kit/ui';
 
 import './pick-time.css';
 
@@ -275,7 +275,8 @@ export function PickTime({
 
   return (
     <div ref={root} className="kit-card pt" data-state={state} data-still={still} style={room} onKeyDown={holdOnce}>
-      {/* Booked, one wave of colour rises from where Book was: the confirmation. */}
+      {/* Its corner glows once a time is picked and only Book is left. Booked, one wave of colour rises from where Book was. */}
+      <CornerGlow on={state === 'choosing' && Boolean(slot)} />
       <span className="kit-light" data-on={booked} aria-hidden />
 
       <div className="pt-head">

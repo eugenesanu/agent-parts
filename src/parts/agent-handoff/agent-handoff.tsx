@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, ty
 import { ChevronDown, X } from 'lucide-react';
 
 import { BotIcon } from '@/parts/kit/icons';
-import { holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
+import { CornerGlow, holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
 import './agent-handoff.css';
 
 /** Waiting: handed over, nobody has it yet. Picked: the person has it. Back: the agent carries out what they chose. */
@@ -191,6 +191,8 @@ export function AgentHandoff({
       data-still={still}
       onKeyDown={holdOnce}
     >
+      {/* It comes on when the agent has the job back. */}
+      <CornerGlow on={phase === 'back'} />
       <Fold open={done}>
         {outcome && (
           <div ref={endRef} className="ah-end" role="status" tabIndex={-1} onKeyDown={quietSpace}>

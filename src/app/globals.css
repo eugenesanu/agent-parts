@@ -177,6 +177,121 @@ body {
   }
 }
 
+/*
+  A slider: the meter's track and a round knob, white up to the knob. --at is how far along it is, 0 to 1. The knob
+  grows a little under the pointer inside a soft ring, and more while it is held, when the hand stays closed wherever
+  the pointer goes.
+*/
+.site-range {
+  --knob-ring: 0 0 0 0 rgba(255, 255, 255, 0);
+  --knob-size: 1;
+  --filled: calc(8px + (100% - 16px) * var(--at, 0));
+  --track: linear-gradient(90deg, var(--kit-text) var(--filled), var(--kit-key-hover) var(--filled));
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border-radius: var(--kit-radius-tag);
+  background: transparent;
+  cursor: pointer;
+}
+.site-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--track);
+}
+.site-range::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--track);
+}
+.site-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: var(--kit-main);
+  box-shadow: var(--knob-ring), var(--kit-shadow-main);
+  transform: scale(var(--knob-size));
+  cursor: grab;
+  transition:
+    transform var(--kit-hover) var(--kit-quint),
+    box-shadow var(--kit-hover) var(--kit-quint);
+}
+.site-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--kit-main);
+  box-shadow: var(--knob-ring), var(--kit-shadow-main);
+  transform: scale(var(--knob-size));
+  cursor: grab;
+  transition:
+    transform var(--kit-hover) var(--kit-quint),
+    box-shadow var(--kit-hover) var(--kit-quint);
+}
+@media (hover: hover) {
+  .site-range:not(:active)::-webkit-slider-thumb:hover {
+    --knob-ring: 0 0 0 6px rgba(255, 255, 255, 0.1);
+    --knob-size: 1.1;
+  }
+  .site-range:not(:active)::-moz-range-thumb:hover {
+    --knob-ring: 0 0 0 6px rgba(255, 255, 255, 0.1);
+    --knob-size: 1.1;
+  }
+}
+.site-range:active {
+  --knob-ring: 0 0 0 8px rgba(255, 255, 255, 0.16);
+  --knob-size: 1.2;
+}
+:root:has(.site-range:active),
+:root:has(.site-range:active) *,
+.site-range:active::-webkit-slider-thumb {
+  cursor: grabbing;
+}
+.site-range:active::-moz-range-thumb {
+  cursor: grabbing;
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-range::-webkit-slider-thumb {
+    transition-duration: 1ms;
+  }
+  .site-range::-moz-range-thumb {
+    transition-duration: 1ms;
+  }
+}
+/* A colour to change: the whole tile is the colour. */
+.site-swatch {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--kit-radius-field);
+  background: none;
+  cursor: pointer;
+}
+.site-swatch::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.site-swatch::-webkit-color-swatch {
+  border: 0;
+}
+.site-swatch::-moz-color-swatch {
+  border: 0;
+}
+.site-range:focus-visible,
+.site-swatch:focus-visible {
+  outline: 2px solid var(--kit-focus);
+  outline-offset: 2px;
+}
+
 /* The search over the parts: sunk into the page like the tabs under it, its edge lighting while the caret is in it. */
 .site-search {
   position: relative;

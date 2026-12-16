@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic';
 import { useRef, useState, type ReactNode } from 'react';
 
+import { CardGlow } from './card-glow';
 import { FLOWS, flowHref } from './flows';
 import { SiteLink } from './shell';
 import { useNear } from './use-near';
@@ -75,6 +76,8 @@ export function FlowCard({ slug, bare = false, eager = false }: { slug: string; 
         {/* On a phone the app runs past the card's foot and fades out there. */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#151515] to-transparent sm:hidden" />
         <div className="pointer-events-none absolute inset-0 rounded-card shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)] transition-shadow duration-quick group-hover:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12)]" />
+        {/* The app fills the card to its edges, so the light is laid over it. */}
+        <CardGlow card={card} />
       </div>
 
       <div className={bare ? undefined : 'mt-3.5 flex items-baseline justify-between gap-3 px-1'}>

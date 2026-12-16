@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 
+import { CardGlow } from './card-glow';
 import { PARTS, type Part } from './parts';
 import { SHELVES } from './shelves';
 import { SiteLink } from './shell';
@@ -249,6 +250,7 @@ export function PartCard({
         className="relative overflow-hidden rounded-card bg-stage [content-visibility:auto] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.03)] transition-shadow duration-quick group-hover:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)]"
         style={{ aspectRatio: `${CANVAS_WIDE} / ${CANVAS_TALL}`, containerType: 'inline-size' }}
       >
+        <CardGlow card={card} />
         {near &&
           layers.map((layer) => (
             <div

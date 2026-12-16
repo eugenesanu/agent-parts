@@ -525,7 +525,10 @@ export function ConnectSources(props: ConnectSourcesProps) {
 
   return (
     <div className="cs" data-still={still} onKeyDown={holdOnce}>
-      <CornerGlow on={sources.some((source) => source.status === 'connecting')} />
+      {/* Its corner glows while a source connects, and once one is in and Continue is ready. Continue puts it out. */}
+      <CornerGlow
+        on={!continued && (connected.length > 0 || sources.some((source) => source.status === 'connecting'))}
+      />
       <div className="cs-head">
         <div className="cs-title">{title}</div>
         <span className="cs-pill" role="status">

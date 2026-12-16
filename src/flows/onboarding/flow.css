@@ -160,6 +160,10 @@
   box-shadow: none;
   animation: none;
 }
+/* No card, so no corner to light. */
+.of-plan .pl > .kit-corner-glow {
+  display: none;
+}
 .of-plan .pl-head {
   margin: 0 0 6px;
   padding: 0 8px;

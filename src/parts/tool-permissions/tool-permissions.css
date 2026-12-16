@@ -10,6 +10,7 @@
   /* Height: the curve of a drawer. */
   --tp-drawer: var(--kit-drawer);
 
+  position: relative;
   width: 100%;
   max-width: 420px;
   padding: 20px 20px 10px;
@@ -22,6 +23,14 @@
   text-align: left;
   animation: tp-in var(--kit-arrive) var(--tp-out) backwards;
   container-type: inline-size;
+  /* The light sits behind the words but in front of the card. */
+  isolation: isolate;
+}
+
+/* Allow once is the last key on the right, and the light comes from it. */
+.tp .kit-light {
+  --kit-light-x: 84%;
+  --kit-light-reach: 170px;
 }
 
 .tp-head {

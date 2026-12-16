@@ -62,6 +62,9 @@ const WORDS = {
 
 const LEVELS: Level[] = ['allow', 'ask', 'off'];
 
+/** A request is told apart by its words: an app may hand in the same one as a new object each time it draws. */
+const wordsOf = (ask: ToolAsk | null) => ask && [ask.tool, ask.title, ask.detail].join('\n');
+
 function Fold({ open, children }: { open: boolean; children: ReactNode }) {
   return (
     <div className="tp-fold" data-open={open}>
@@ -74,8 +77,8 @@ function Fold({ open, children }: { open: boolean; children: ReactNode }) {
 
 /**
  * What an agent may do, one row per tool, each set to Allow, Ask or Off. When the agent asks to use a tool that is
- * set to Ask, the request opens under the list, so no switch moves: allow it once, always allow it (which slides that
- * row to Allow), or deny it.
+ * set to Ask, the request opens under the list, so no switch moves: allow it once (one wave of colour confirms it),
+ * always allow it (which slides that row to Allow), or deny it.
  */
 export function ToolPermissions({
   title,
@@ -95,13 +98,30 @@ export function ToolPermissions({
   // An answer folds its keys away, so the keyboard goes to the switch of the tool that asked.
   const refocus = useRef<string | null>(null);
 
-  // Told apart by its words: an app may hand in the same request as a new object each time it draws.
-  const press = usePress(ask && [ask.tool, ask.title, ask.detail].join('\n'));
+  const request = wordsOf(ask);
+  const press = usePress(request);
+
+  // Allow once changes no row, so the light confirms it, once the app has carried it out and the request is gone. Here is
+  // the request it was said to; the next one to come up puts the light out, so it can be sent again.
+  const [granted, setGranted] = useState<string | null>(null);
+  const [seen, setSeen] = useState(request);
+  if (request !== seen) {
+    setSeen(request);
+    if (request) setGranted(null);
+  }
 
   const reply = (event: { detail: number }, answer: Answer) =>
     press(event, () => {
       if (shown && root.current?.contains(document.activeElement)) refocus.current = shown.tool;
-      return onAnswer?.(answer);
+      const done = onAnswer?.(answer);
+      if (answer !== 'once') setGranted(null);
+      else if (done instanceof Promise) {
+        done.then(
+          () => setGranted(request),
+          () => {},
+        );
+      } else setGranted(request);
+      return done;
     });
 
   useEffect(() => {
@@ -122,6 +142,7 @@ export function ToolPermissions({
 
   return (
     <div ref={root} className="tp" data-still={still} onKeyDown={holdOnce}>
+      <span className="kit-light" data-on={!ask && granted !== null && granted === wordsOf(shown)} aria-hidden />
       <div className="tp-head">
         <div className="tp-title">{title}</div>
         <span className="tp-pill" role="status" data-asking={Boolean(ask)}>

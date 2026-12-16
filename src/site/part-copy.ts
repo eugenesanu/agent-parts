@@ -508,6 +508,7 @@ export const PART_COPY: Record<string, PartCopy> = {
       'Gives every tool the same three-way switch, so the panel reads down one column.',
       "Opens the agent's request under the list, with the thing it wants to send, so no switch moves.",
       'Makes Allow once the light key, the safe pick, and keeps Always allow one step away.',
+      'Confirms Allow once with one wave of colour from the key, as the request folds away.',
       "Shows what Always allow changed: the row's switch slides and the row lights up for a moment.",
     ],
   },

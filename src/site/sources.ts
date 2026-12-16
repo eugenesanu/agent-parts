@@ -1022,6 +1022,7 @@ A person sets what an agent may do on its own, tool by tool. Each tool is Allow,
 - Three answers in one row: "Deny" as a quiet text button at the left, and at the right two small raised keys, "Always allow" (dark) and "Allow once" (light, the safe pick). Where the three do not fit, the two keys share the row and Deny stands centred under them.
 - Each request is answered once. The second click of a double click, a held Enter, any press within 400ms of the last one or of a new request coming up, and any press while the app still works on the answer are ignored, so nobody allows a request they have not read.
 - Always allow: the request folds away, the email row's switch slides from Ask to Allow, the row lights up softly for a moment, and the pill counts one more ("3 of 6 allowed"). Allow once and Deny only fold the request away; nothing in the panel changes.
+- ${lightOf('Allowed once', { climb: 170, from: "the card's foot, where Allow once was" })} Always allow has its lit row instead, and Deny has none.
 
 Motion:
 - The request makes its own room on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms), then rises 6px into it. Leaving, it fades in 140ms while the room closes in 320ms.

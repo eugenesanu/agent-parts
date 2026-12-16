@@ -214,16 +214,18 @@ export const PART_COPY: Record<string, PartCopy> = {
     ],
   },
   'tool-call': {
-    blurb: 'One row for each tool the agent uses. It says in plain words what the tool is doing, then what came back.',
+    blurb:
+      'One line for every tool the agent uses. It says in plain words what each is doing, and opens to what came back.',
     useWhen: 'The agent looks things up or acts in other systems, and people want to see what it touched.',
     does: [
       'Says what each tool does as a sentence, in the tense of its state: “Checking stock”, then “Checked stock”.',
-      'Gives each tool its own small tile. While the tool runs, a light travels round the tile and across the words.',
-      'Puts the one thing that came back at the end of the row: “All in stock”.',
-      'Opens to what was sent and what came back, as plain labels and values, not raw code.',
+      'Lets the tools take turns on one line, so the chat under it stays where it is. Then it sums up: “Used 3 tools”.',
+      'Opens to a row for each tool, with the one thing that came back at its end: “All in stock”.',
+      'Gives each tool its own small icon. While the tool runs, a light travels round it and across the words.',
+      'Opens each row to what was sent and what came back, as plain labels and values, not raw code.',
       'Keeps the tool’s real name and the time it took in small type, for the people who build with it.',
-      'A failed call says why in one sentence under its row, and offers one more try.',
-      'On a phone or a narrow card the result drops under the words.',
+      'A failed call keeps the line, says why in one sentence under it, and offers one more try.',
+      'On a phone or a narrow card the result drops under the words of its row.',
     ],
   },
   'checklist-review': {

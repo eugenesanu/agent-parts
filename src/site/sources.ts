@@ -512,7 +512,7 @@ The usual way is a chart dropped into the chat with a legend and a rainbow of co
 - The card's head: what is counted in white ("Refunds per week"), and at the far end a small switch, "Chart" and "Table": a sunk track (4px inside, radius 12) with a raised pill (radius 8, lit from above) that slides under the one in force. The other word turns white on a soft tint under the pointer.
 - Under the head one figure with a few grey words after it, on one baseline: "601 refunds in 12 weeks". It is the only readout on the card. While a bar is picked the same place shows that bar: "38 Week of 16 Nov". The line that leaves fades quickly, the one that comes rises in. No floating tooltip.
 - The chart is bars, one colour only. The bars the answer is about are near white, the rest a dim grey, so the eye lands where the words point. While a bar is picked it turns full white, the other lit bars step back to half, and a soft band stands behind its column. The whole column takes the pointer, not just the bar. A bar is at most 20px wide with 3px of air at each side; with many points the air gives way first and a bar keeps 70% of its column, so three months of days still draw bars and nothing runs past the card.
-- The scale starts at zero. Three faint lines cross the plot with their numbers in small faint type in a gutter at the left, at round values (25, 50, 75). A slightly stronger line is the floor. Under the bars only a few labels: the months, each under its first week.
+- The scale starts at zero. Three faint lines cross the plot with their numbers in small faint type in a gutter at the left, at round values (25, 50, 75). A slightly stronger line is the floor. Under the bars only a few labels: the months, each centred under the bar of its first week. A label wider than its column starts at the column's left.
 - One mark: a fine dashed line in the gap between two bars, with a few grey words at its top that run away from it: "Sizing guide live". It says what happened, where the bars change.
 - A point that is not complete yet (the week still running) is drawn striped with a fine outline, and its name says so: "Week of 30 Nov, so far". Say it in the words above too.
 - The table shows the same numbers in two columns that fill downward, each row a name in grey and its value in white with a hairline under it, 32px tall. A long name takes a second line (16px) inside its row instead of being cut. It takes exactly the room of the chart, so the card does not move.
@@ -659,23 +659,25 @@ Motion:
       { label: 'React', file: 'tool-call.tsx' },
       { label: 'CSS', file: 'tool-call.css' },
     ],
-    prompt: `Build a "tool call" row for an AI chat: the row that shows each time the agent uses a tool.
+    prompt: `Build a "tool call" line for an AI chat: the line that shows the tools the agent uses.
 
-The usual way is a grey box with a function name ("inventory_check") and a block of raw JSON. That reads as a debug log. Make it a calm row a person can read, with the detail one click away.
+The usual way is a grey box with a function name ("inventory_check") and a block of raw JSON. That reads as a debug log. Make it a calm line a person can read, with the detail one click away.
 
-- One row for each call, in the agent's place in the chat. Not a card, no border. Several calls stack with a little air between them.
-- At the left a small tile, 26px with rounded corners, a touch raised and lit from above, with the tool's own icon in it (a parcel for orders, a warehouse for stock, a truck for couriers).
+- One line for all the calls of one piece of work, in the agent's place in the chat. Not a card, no border. Each call takes its turn on the line, so nothing under it moves while the agent works. A sentence stays 700ms at least, so a quick tool can still be read; one that came and went in that time is skipped.
+- When the agent is done the line sums up: "Used 3 tools", with a wrench in the tile.
+- The whole line is one button. A press opens a row for each call under it, all of them at once, 10px apart, on the column of the line's words. While it is open the line says only "Using tools", then "Used 3 tools", and the rows do the rest.
+- The line and the rows are drawn the same. At the left a small tile, 26px with rounded corners, a touch raised and lit from above, with the tool's own icon in it (a parcel for orders, a warehouse for stock, a truck for couriers).
 - Then a sentence in the tense of its state: "Checking stock in Rotterdam" while it runs, "Checked stock in Rotterdam" once it is back, "Could not check stock in Rotterdam" when it fails. Never the function name.
 - While it runs, one soft light travels round the edge of the tile and a band of light crosses the words. No spinner.
-- Once it is back, the one thing that came back stands at the far end of the row in small grey text: "All in stock", "3 rates". It keeps its room while the tool runs, so nothing shifts when it lands.
-- The whole row is one button. A small chevron right after the words says the row opens: it points down, is always there on a row that opens, and turns over while it is open.
-- Open, one quiet grey box with no border sits under the words, in two halves. "Sent": what the agent gave the tool, as labels and values in two columns, with the tool's real name in small monospace at the far end of that line ("inventory.check"). "Got back": what the tool returned, the same way, with the time it took at the far end ("0.6s"). Plain labels and values, not JSON. While the tool still runs only "Sent" is there, and "Got back" folds in when it lands.
-- Failed: the tile and its icon turn a quiet red, the sentence turns white, and one grey sentence under the row says why ("The courier service did not answer within 10 seconds."). At the far end of the row a small raised key: "Try again". A press sets the row running again.
-- On a row narrower than 400px (a phone, a side panel) the result drops under the words, "Try again" goes under the reason as a taller key, and the open box takes the full width. Size it by the width of the row, with a container query, not by the screen.
+- Once it is back, the one thing that came back stands at the far end in small grey text: "All in stock", "3 rates". It keeps its room while the tool runs, so nothing shifts when it lands.
+- A small chevron right after the words says a line or a row opens: it points down, is always there on one that opens, and turns over while it is open.
+- Each row is one button too. Open, one quiet grey box with no border sits under the words, in two halves. "Sent": what the agent gave the tool, as labels and values in two columns, with the tool's real name in small monospace at the far end of that line ("inventory.check"). "Got back": what the tool returned, the same way, with the time it took at the far end ("0.6s"). Plain labels and values, not JSON. While the tool still runs only "Sent" is there, and "Got back" folds in when it lands.
+- Failed: the tile and its icon turn a quiet red, the sentence turns white, and one grey sentence under it says why ("The courier service did not answer within 10 seconds."). At the far end a small raised key: "Try again". A press sets the call running again. A failed call keeps the shared line until it has worked.
+- On a row narrower than 400px (a phone, a side panel) the result drops under the words of its row and is left out of the shared line, which keeps its one height. The rows start at the left edge, "Try again" goes under the reason as a taller key, and the open box takes the full width. Size it by the width of the row, with a container query, not by the screen.
 
 Motion:
 - What arrives eases out: fast off the mark, a long soft landing (cubic-bezier(0.23, 1, 0.32, 1), 320 to 440ms). Nothing bounces.
-- A new row fades in with a 6px rise. When the sentence changes, the old words go at once and the new ones type in, one letter after the other, in half a second at most, while the line eases to the new width so the chevron glides.
+- The line fades in with a 6px rise. When the sentence changes, the new tool's icon fades in on the same tile, the old words go at once and the new ones type in, one letter after the other, in half a second at most, while the line eases to the new width so the chevron glides.
 - The light takes 1.5s for one turn round the tile and fades out in 320ms when the tool is back. The result rises in 5px, 80ms later.
 - The row opens on a drawer curve (cubic-bezier(0.32, 0.72, 0, 1), 440ms) and its words fade in after the room. Closing takes 320ms and the words go first.
 - A press answers at once: the row dips a little for as long as it is held. Hover effects only on devices that hover.
@@ -829,7 +831,7 @@ Keyboard and screen reader:
 - The key is a menu button: Enter or Space opens the list with the head's model focused, Up and Down open it on the last or first row. A click with a pointer opens it with the list itself focused, so no row looks lit.
 - In the list, Up, Down, Home and End move; a number key picks that model; Right, Enter or Space on the Effort or Sub-agents row opens its list with the picked choice focused; Left or Escape there goes back to the row that opened it; Escape in the models closes the list and gives the focus back to the key; Tab closes it and moves on. A press outside closes it.
 - Every choice is a radio menu item with its checked state; the two rows that open lists say they open a menu. The key is named by what it shows ("Model: Kestrel 5.2, effort Medium, sub-agents on Heron 5.5 1M"). One status line says each pick once: "Wren 5.5 picked", "Effort set to High", "Sub-agents run on Heron 5.5 1M", "Sub-agents off".
-- Under a mouse a list beside opens once the pointer rests on its row for 50ms, and closes once it rests on another row for 120ms, so a pointer crossing a row on its way into the open list keeps it.
+- Under a mouse a list beside opens once the pointer rests on its row for 50ms, and closes once it rests on another row for 120ms, so a pointer crossing a row on its way into the open list, or back to the row that opened it, keeps it. A mouse press on that row does not shut the list; a tap on a touch screen does.
 
 Motion, the part that matters here:
 - Each list grows from the corner nearest what opened it: scale 0.95 to 1 with a fade, 150ms on cubic-bezier(0.16, 1, 0.3, 1). It leaves the same way in 140ms on cubic-bezier(0.4, 0, 1, 1).
@@ -1392,6 +1394,7 @@ The agent has just done something on its own. The bar says so and gives the pers
 - The clock stops while a mouse pointer or the keyboard focus is on the bar. A tap on a phone does not stop it.
 - "Undo" is the only button: a small raised key (28px, radius 8) with an undo icon. Pressing it swaps the words to "Refund undone" and "Nothing left the account", the dial to an undo icon, and the key to "Redo" with a redo icon, which opens a new window. The key turns under the pointer, so the second click of a double click, a held Enter and a press within 400ms of it turning are ignored.
 - When the window runs out, the dial becomes a green check, the second line reads "Can no longer be undone", and the button's column closes so the words take the room. Never leave an Undo button that no longer works.
+- On a narrow bar (366px or less, as on a phone) the dial is 28px with its number in 12px, and Undo and Redo drop their icons, so the words keep the room.
 
 ${MOTION}`,
   },

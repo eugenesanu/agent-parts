@@ -366,16 +366,22 @@ body {
     display: none;
   }
 }
-/* On a phone the bar holds the mark and three keys, so the keys sit closer and slimmer to leave the mark its room. */
+/* On a phone the bar holds the mark, the search and the menu. The pages are in the menu. */
+@media (min-width: 640px) {
+  .site-bar .site-menu-key {
+    display: none;
+  }
+}
 @media (max-width: 639px) {
   .site-bar nav {
     gap: 6px;
   }
-  .site-bar .kit-button {
-    padding: 0 10px;
+  .site-bar .site-bar-page {
+    display: none;
   }
-  .site-bar .site-find-key {
-    width: 38px;
+  .site-bar .site-find-key,
+  .site-bar .site-menu-key {
+    width: 40px;
     padding: 0;
   }
   .site-find-key-word,
@@ -383,14 +389,221 @@ body {
     display: none;
   }
 }
-/* Under 360px the name does not fit beside the three keys: the mark stands alone and the name stays for screen readers. */
+
+/* The menu's two lines, as heavy as the lens beside them. */
+.site-burger {
+  position: relative;
+  width: 16px;
+  height: 8px;
+}
+.site-burger i {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  border-radius: 1px;
+  background: rgba(226, 226, 226, 0.88);
+  transition: transform var(--kit-change) var(--kit-quint);
+}
+.site-burger i:first-child {
+  top: 0;
+}
+.site-burger i:last-child {
+  bottom: 0;
+}
+
+/* The phone's menu (site/site-menu.tsx). The page is a card that shrinks and slides left; the drawer is cut open from
+   the right along the card's edge. Both move in one time on one curve, so the one seems to uncover the other. */
+:root {
+  --site-menu-width: min(78vw, 352px);
+  --site-menu-scale: 0.88;
+  --site-menu-corner: 28px;
+  --site-menu-move: 600ms var(--kit-drawer);
+}
+html[data-menu='still'],
+html[data-menu='open'] {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+/* The ground the card leaves behind is the drawer's own. */
+html[data-menu]::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--kit-float);
+}
+/* The card's edge: page and drawer are both dark. A frame the size of the screen, moving exactly as the card does. */
+html[data-menu]::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  border-radius: var(--site-menu-corner);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  pointer-events: none;
+}
+html[data-menu] .site-page {
+  background: var(--kit-page);
+}
+html[data-menu] .site-page,
+html[data-menu]::after {
+  transform: translateX(0) scale(1);
+  transition: transform var(--site-menu-move);
+}
+/* Shrunk about the middle of the screen, then left until the card's right edge meets the drawer. */
+html[data-menu='open'] .site-page,
+html[data-menu='open']::after {
+  transform: translateX(calc(100% * (1 - var(--site-menu-scale)) / 2 - var(--site-menu-width)))
+    scale(var(--site-menu-scale));
+}
+/* The page's keys fade as they leave: the drawer has the same two in the same place. */
+html[data-menu] .site-page .site-bar nav {
+  transition: opacity var(--kit-quick) ease;
+}
+html[data-menu='open'] .site-page .site-bar nav {
+  opacity: 0;
+}
+
+.site-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  overflow: clip;
+}
+.site-menu::backdrop {
+  background: transparent;
+}
+/* Shut already, but drawn until the page is back over it. */
+html[data-menu='leaving'] .site-menu {
+  display: block;
+  pointer-events: none;
+}
+.site-menu-panel {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  width: var(--site-menu-width);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  background: var(--kit-float);
+  clip-path: inset(0 0 0 100%);
+  transition: clip-path var(--site-menu-move);
+}
+html[data-menu='open'] .site-menu-panel {
+  clip-path: inset(0 0 0 0%);
+}
+.site-menu-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  padding: 0 20px;
+  background: var(--kit-float);
+}
+html[data-menu='open'] .site-menu .site-burger i:first-child {
+  transform: translateY(3px) rotate(45deg);
+}
+html[data-menu='open'] .site-menu .site-burger i:last-child {
+  transform: translateY(-3px) rotate(-45deg);
+}
+.site-menu-list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 32px 20px;
+}
+.site-menu-link {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  font-size: 34px;
+  font-weight: 500;
+  line-height: 40px;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  text-decoration: underline 2px transparent;
+  text-underline-offset: 7px;
+}
+.site-menu-link[aria-current] {
+  text-decoration-color: rgba(255, 255, 255, 0.36);
+}
+.site-menu-link:active {
+  color: var(--kit-soft);
+}
+.site-menu-foot {
+  margin: 0 20px;
+  padding: 8px 0 max(20px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--kit-hair);
+}
+.site-menu-foot a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--kit-soft);
+  font-size: var(--kit-type-title);
+}
+.site-menu-foot svg {
+  width: 15px;
+  height: 15px;
+}
+/* The lines come in from the right one after another, a little behind the page. They leave together. */
+.site-menu-link,
+.site-menu-foot {
+  opacity: 0;
+  transform: translateX(40px);
+  transition:
+    opacity var(--kit-arrive) var(--kit-quint),
+    transform 600ms var(--kit-quint);
+}
+html[data-menu='open'] :is(.site-menu-link, .site-menu-foot) {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(var(--kit-fade) + var(--site-menu-at, 0) * var(--kit-stagger));
+}
+.site-menu-link:nth-child(2) {
+  --site-menu-at: 1;
+}
+.site-menu-link:nth-child(3) {
+  --site-menu-at: 2;
+}
+.site-menu-link:nth-child(4) {
+  --site-menu-at: 3;
+}
+.site-menu-link:nth-child(5) {
+  --site-menu-at: 4;
+}
+.site-menu-foot {
+  --site-menu-at: 5;
+}
+/* On the smallest phones the drawer has room for the mark without its name, which stays for screen readers. */
 @media (max-width: 359px) {
-  .site-bar-word {
+  .site-menu .site-bar-word {
     position: absolute;
     width: 1px;
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
+  }
+  .site-menu-link {
+    font-size: 28px;
   }
 }
 

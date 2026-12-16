@@ -28,7 +28,7 @@ import { BoltIcon, ChatsIcon, HandIcon, UndoIcon } from '@/parts/kit/icons';
 import { Plan, type StepState } from '@/parts/plan/plan';
 import { SourcedAnswer } from '@/parts/sourced-answer/sourced-answer';
 import { ThinkingLine, type Status as ThinkStatus } from '@/parts/thinking-line/thinking-line';
-import { ToolCall, type Status as CallStatus } from '@/parts/tool-call/tool-call';
+import { ToolCalls, type Status as CallStatus } from '@/parts/tool-call/tool-call';
 import { WhileAway, type AwayTier, type AwayDecision } from '@/parts/while-away/while-away';
 import { Segmented } from '@/site/segmented';
 import {
@@ -1243,26 +1243,16 @@ export function OnboardingFlow({
             seconds={world.think.seconds}
             still={still}
           />
-          <div className="of-calls">
-            {CALLS.map((call, index) => {
-              const status = world.calls[index];
-              if (!status) return null;
-              return (
-                <ToolCall
-                  key={call.id}
-                  status={status}
-                  icon={call.icon}
-                  says={call.says}
-                  detail={call.detail}
-                  sent={call.sent}
-                  got={call.got}
-                  tool={call.tool}
-                  took={call.took}
-                  still={still}
-                />
-              );
-            })}
-          </div>
+          {world.calls[0] && (
+            <ToolCalls
+              calls={CALLS.flatMap((call, index) => {
+                const status = world.calls[index];
+                return status ? { ...call, status } : [];
+              })}
+              done={world.calls.every((status) => status === 'done')}
+              still={still}
+            />
+          )}
         </div>
       );
     }

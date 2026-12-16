@@ -2,7 +2,7 @@
 .tcd {
   display: flex;
   flex-direction: column;
-  gap: 36px;
+  gap: 32px;
   width: 100%;
   max-width: 456px;
   text-align: left;
@@ -24,15 +24,8 @@
   min-width: 0;
 }
 
-/* One row for each tool, a little air between them. */
-.tcd-calls {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
 .tcd-answer {
-  margin: 18px 0 0;
+  margin: 10px 0 0;
   color: var(--kit-text);
   font-size: var(--kit-type-title);
   line-height: 26px;

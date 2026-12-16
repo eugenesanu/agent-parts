@@ -299,13 +299,8 @@
 }
 
 .of-work {
-  gap: 20px;
+  gap: 10px;
   padding-top: 8px;
-}
-.of-calls {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
 }
 
 /* The question the first answer is about, as a person would have asked it. */
@@ -321,8 +316,15 @@
   line-height: var(--kit-line-read);
   overflow-wrap: anywhere;
 }
+/* The answer follows its thinking line closely. The question keeps the room of a turn. */
 .of-answer {
-  gap: 18px;
+  gap: 10px;
+}
+.of-answer > .of-ask {
+  margin-bottom: 12px;
+}
+.of-answer > .tl + * ~ * {
+  margin-top: 8px;
 }
 
 /* The agent's one line after an answer. */

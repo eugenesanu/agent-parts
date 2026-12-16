@@ -4,11 +4,12 @@ import home from './boards/agent-parts-home.webp';
 import homeSmall from './boards/agent-parts-home-1920.webp';
 import parts from './boards/agent-parts-parts.webp';
 import partsSmall from './boards/agent-parts-parts-1920.webp';
+import { FilmKey } from './film';
 import { FLOWS, flowHref } from './flows';
 import { Mono, TEXT_LINK } from './prose';
 import { KeyLink, SiteLink } from './shell';
 import { SHELVES } from './shelves';
-import { AUTHOR } from './site';
+import { AUTHOR, REPO_URL } from './site';
 
 const TEXT = 'text-pretty text-base leading-body text-soft';
 const HEADING = 'mt-14 text-heading font-medium leading-heading tracking-title text-ink';
@@ -97,8 +98,16 @@ export function IntroPage() {
         </p>
         <p className={`mt-4 ${TEXT}`}>
           There are {count} parts today. Each one comes with all its states, its code, and a prompt you can give to a
-          coding agent.
+          coding agent. All the code is on{' '}
+          <a href={REPO_URL} target="_blank" rel="noreferrer" className={TEXT_LINK}>
+            GitHub
+          </a>
+          .
         </p>
+        {/* As wide as the text on a phone, like the keys on the home page. */}
+        <div className="mt-6 flex flex-col sm:flex-row">
+          <FilmKey />
+        </div>
       </div>
 
       <Board

@@ -81,7 +81,7 @@ export function UndoWindowDemo({
 
   return (
     <div className="uwd">
-      <div className="uwd-slot">
+      <div>
         {!shown && (
           // Unseen, the bar as it will arrive holds its room: its words may take two lines on a phone.
           <div className="uwd-room" aria-hidden inert>

@@ -245,12 +245,13 @@
   font-size: var(--kit-type-tiny);
   line-height: var(--kit-line-tiny);
 }
-/* A label starts at the left of its bar and may run under the next ones. Indented, not padded: padding would keep each
-   place 3px wide, and with a year of days the labels would run past the card. */
+/* A label stands centred under its bar. One wider than its column starts at the column's left and runs under the next
+   ones. */
 .ca-axis span {
+  display: flex;
   flex: 1;
+  justify-content: safe center;
   min-width: 0;
-  text-indent: 3px;
   white-space: nowrap;
 }
 

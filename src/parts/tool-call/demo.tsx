@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { PackageIcon, TruckIcon, WarehouseIcon } from '@/parts/kit/icons';
-import { ToolCall, type Field, type Status } from './tool-call';
+import { ToolCalls, type Field, type Status } from './tool-call';
 
 import './demo.css';
 
@@ -100,8 +100,10 @@ interface Frame {
   /** Where each call stands. Null until it has started. */
   calls: (Status | null)[];
   answered: boolean;
-  /** The call that starts open. */
-  open?: string;
+  /** The line starts open, with a row for each call. */
+  all?: boolean;
+  /** The row that starts open. */
+  row?: string;
 }
 
 const START: Frame = { calls: [null, null, null], answered: false };
@@ -109,7 +111,8 @@ const START: Frame = { calls: [null, null, null], answered: false };
 const STATES: Record<string, Frame> = {
   running: { calls: ['done', 'running', null], answered: false },
   done: { calls: ['done', 'done', 'done'], answered: true },
-  open: { calls: ['done', 'done', 'done'], answered: true, open: 'stock' },
+  open: { calls: ['done', 'done', 'done'], answered: true, all: true },
+  row: { calls: ['done', 'done', 'done'], answered: true, all: true, row: 'stock' },
   failed: { calls: ['done', 'done', 'failed'], answered: false },
 };
 
@@ -142,11 +145,11 @@ export function ToolCallDemo({
   frozen = false,
   from,
 }: {
-  /** "play", or one state: "running", "done", "open", "failed". */
+  /** "play", or one state: "running", "done", "open", "row", "failed". */
   view: string;
   /** Change it to play again from the start. */
   nonce: number;
-  /** "open" opens the second row by itself. "retry" lets the last tool fail, then presses Try again. For a recording. */
+  /** "open" opens the line by itself, then one of its rows. "retry" lets the last tool fail, then presses Try again. For a recording. */
   auto?: string;
   /** True when the state came from ?state=: draw it with no motion, for a picture. A state picked on the stage stays alive. */
   frozen?: boolean;
@@ -207,11 +210,10 @@ export function ToolCallDemo({
     const press = (selector: string, index = 0) =>
       stage.current?.querySelectorAll<HTMLButtonElement>(selector)[index]?.click();
     if (start?.answered) {
-      // Picked up with every call back and one open: the recording closes it and opens the next.
-      const open = CALLS.findIndex((call) => call.id === start.open);
-      if (auto === 'open' && open >= 0 && open < LAST) {
-        later(1300, () => press('.tc-line', open));
-        later(2100, () => press('.tc-line', open + 1));
+      // Picked up with every call back and the line open: the recording folds the rows into the line and out again.
+      if (auto === 'open') {
+        later(1300, () => press('.tc-line'));
+        later(3300, () => press('.tc-line'));
       }
       return clear;
     }
@@ -223,7 +225,11 @@ export function ToolCallDemo({
     const end = LEAD + CALLS[LAST].to;
     if (fails) later(end + 1900, () => press('.tc-retry'));
     else later(end + 300, answer);
-    if (auto === 'open') later(LEAD + CALLS[1].to + 500, () => press('.tc-line', 1));
+    if (auto === 'open') {
+      later(end + 2400, () => press('.tc-line'));
+      // The line itself is the first, so the second call's row is the third.
+      later(end + 3600, () => press('.tc-line', 2));
+    }
     return clear;
   }, [first, start, state, nonce, auto, clear, later, put, set, answer]);
 
@@ -235,29 +241,15 @@ export function ToolCallDemo({
 
       {frame.calls[0] && (
         <div className="tcd-body">
-          <div className="tcd-calls">
-            {CALLS.map((call, index) => {
+          <ToolCalls
+            calls={CALLS.flatMap((call, index) => {
               const status = frame.calls[index];
-              if (!status) return null;
-              return (
-                <ToolCall
-                  key={call.id}
-                  status={status}
-                  icon={call.icon}
-                  says={call.says}
-                  detail={call.detail}
-                  reason={call.reason}
-                  sent={call.sent}
-                  got={call.got}
-                  tool={call.tool}
-                  took={call.took}
-                  defaultOpen={first.open === call.id}
-                  onRetry={retry}
-                  still={still}
-                />
-              );
+              return status ? { ...call, status, defaultOpen: first.row === call.id, onRetry: retry } : [];
             })}
-          </div>
+            done={frame.answered}
+            defaultOpen={first.all ?? false}
+            still={still}
+          />
           {frame.answered && <Typed text={ANSWER} instant={Boolean(state) || Boolean(start?.answered)} />}
         </div>
       )}

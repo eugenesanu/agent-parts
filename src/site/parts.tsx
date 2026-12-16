@@ -480,7 +480,8 @@ export const PARTS: Record<string, Part> = {
     states: [
       { id: 'running', label: 'Running' },
       { id: 'done', label: 'Done' },
-      { id: 'open', label: 'Row open' },
+      { id: 'open', label: 'Open' },
+      { id: 'row', label: 'Row open' },
       { id: 'failed', label: 'Failed' },
     ],
     autos: ['open', 'retry'],

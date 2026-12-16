@@ -112,10 +112,15 @@
   height: 14px;
   stroke-width: 1.8;
 }
-.tc[data-status='running'] .tc-tile {
+.tc-mark {
+  display: block;
+  animation: tc-mark var(--kit-change) var(--tc-out);
+}
+/* Each state reaches its own line only: the line of several calls holds the rows of those calls. */
+.tc[data-status='running'] > .tc-grid > .tc-line .tc-tile {
   color: var(--tc-text);
 }
-.tc[data-status='failed'] .tc-tile {
+.tc[data-status='failed'] > .tc-grid > .tc-line .tc-tile {
   background-color: color-mix(in srgb, var(--tc-red) 15%, transparent);
   color: var(--tc-red);
 }
@@ -137,7 +142,7 @@
   white-space: nowrap;
   transition: color var(--kit-quick) ease;
 }
-.tc[data-status='failed'] .tc-text {
+.tc[data-status='failed'] > .tc-grid > .tc-line .tc-text {
   color: var(--tc-text);
 }
 
@@ -307,6 +312,18 @@
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
 }
+/* The calls of a shared line, each on a row of its own, on the column of the line's words. The room at the sides lets a
+   row's tint and its focus ring show past the clip of the fold. */
+.tc-more > .tc-fold-in:has(> .tc-rows) {
+  margin: 0 -12px;
+  padding: 0 12px;
+}
+.tc-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 0 6px var(--tc-inset);
+}
 /* Air between the two halves, no line: the titles do the dividing. */
 .tc-got {
   padding-top: 18px;
@@ -407,12 +424,25 @@
   .tc-panel {
     margin-left: 0;
   }
+  .tc-rows {
+    padding-left: 0;
+  }
+  /* A shared line keeps its one height while the calls take turns on it: what came back is in the rows. */
+  .tc[data-shared='true'] > .tc-grid > .tc-line .tc-detail {
+    display: none;
+  }
 }
 
 @keyframes tc-in {
   from {
     opacity: 0;
     transform: translateY(6px);
+  }
+}
+@keyframes tc-mark {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
   }
 }
 @keyframes tc-letter {

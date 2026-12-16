@@ -286,7 +286,7 @@
   },
   "tool-call": {
     "name": "Tool call",
-    "blurb": "One row for each tool the agent uses. It says in plain words what the tool is doing, then what came back."
+    "blurb": "One line for every tool the agent uses. It says in plain words what each is doing, and opens to what came back."
   },
   "tool-permissions": {
     "name": "Tool permissions",

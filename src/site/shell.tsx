@@ -20,6 +20,7 @@ import { preloadPart } from './preload';
 import { TEXT_LINK } from './prose';
 import { shelfHref, SHELVES, type Shelf } from './shelves';
 import { AUTHOR } from './site';
+import { MenuDrawer, MenuKey, useSiteMenu } from './site-menu';
 
 // True after a press on a link inside the site, so the next page starts at its top. Back and forward keep their place.
 let fromLink = false;
@@ -90,7 +91,7 @@ export function GitHubMark({ size = 16 }: { size?: number }) {
   );
 }
 
-function Wordmark() {
+export function Wordmark() {
   return (
     <SiteLink
       href="/"
@@ -250,17 +251,20 @@ function SkipLink() {
   );
 }
 
-/** `current` is "page" on the key's own page, and "true" on the other pages of the section it leads to. */
+/**
+ * A page's key in the top bar; on a phone the menu has it instead. `current` is "page" on the key's own page, and "true"
+ * on the other pages of the section it leads to.
+ */
 function NavKey({ href, current, children }: { href: string; current?: 'page' | 'true'; children: ReactNode }) {
   return (
-    <SiteLink href={href} aria-current={current} {...buttonLook()}>
+    <SiteLink href={href} aria-current={current} {...buttonLook({}, 'site-bar-page')}>
       {children}
     </SiteLink>
   );
 }
 
 /** The key in the top bar that opens the search. Its key cap says the shortcut of the machine it is on. */
-function FindKey({ onOpen }: { onOpen: () => void }) {
+export function FindKey({ onOpen }: { onOpen: () => void }) {
   const [mac, setMac] = useState<boolean | null>(null);
   useEffect(() => setMac(onMac()), []);
   return (
@@ -345,6 +349,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const [Find, setFindView] = useState<FindView | null>(null);
   const ready = useRef(false);
   const openFind = () => setFind('open');
+  const menu = useSiteMenu(path);
 
   // Asked for before its code is here: it opens as soon as the code lands. A failed load leaves it off, to try again.
   useEffect(() => {
@@ -427,40 +432,54 @@ export function Shell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <SkipLink />
-      {/* See-through over the top of the page; once the page scrolls it gets its own ground and a line under it. */}
-      <header data-scrolled={scrolled} className="site-bar sticky top-0 z-10 flex-shrink-0">
-        <div className="mx-auto flex h-16 max-w-[1296px] items-center justify-between px-5 sm:px-7">
-          <Wordmark />
-          <nav aria-label="Site" className="flex items-center gap-2">
-            <FindKey onOpen={openFind} />
-            <NavKey href="/parts/" current={path === '/parts' ? 'page' : shelf ? 'true' : undefined}>
-              See parts
-            </NavKey>
-            <NavKey href="/about/" current={about ? 'page' : undefined}>
-              About
-            </NavKey>
-          </nav>
-        </div>
-      </header>
+    <>
+      <div ref={menu.page} className="site-page flex min-h-screen flex-col">
+        <SkipLink />
+        {/* See-through over the top of the page; once the page scrolls it gets its own ground and a line under it. */}
+        <header data-scrolled={scrolled} className="site-bar sticky top-0 z-10 flex-shrink-0">
+          <div className="mx-auto flex h-16 max-w-[1296px] items-center justify-between px-5 sm:px-7">
+            <Wordmark />
+            <nav aria-label="Site" className="flex items-center gap-2">
+              <FindKey onOpen={openFind} />
+              <NavKey href="/parts/" current={path === '/parts' ? 'page' : shelf ? 'true' : undefined}>
+                See parts
+              </NavKey>
+              <NavKey href="/about/" current={about ? 'page' : undefined}>
+                About
+              </NavKey>
+              <MenuKey onOpen={menu.open} />
+            </nav>
+          </div>
+        </header>
 
-      {library ? (
-        <div className="mx-auto flex w-full max-w-[1296px]">
-          <Sidebar path={pathname} />
-          <main id="main" className="min-w-0 flex-1 scroll-mt-16 px-7 pb-24 pt-8 lg:pl-6 lg:pr-10">
-            {children}
-          </main>
-        </div>
-      ) : (
-        <>
-          <main id="main" className="min-w-0 flex-1 scroll-mt-16 px-5 pb-24 sm:px-7">
-            {children}
-          </main>
-          <Footer />
-        </>
-      )}
+        {library ? (
+          <div className="mx-auto flex w-full max-w-[1296px]">
+            <Sidebar path={pathname} />
+            <main id="main" className="min-w-0 flex-1 scroll-mt-16 px-7 pb-24 pt-8 lg:pl-6 lg:pr-10">
+              {children}
+            </main>
+          </div>
+        ) : (
+          <>
+            <main id="main" className="min-w-0 flex-1 scroll-mt-16 px-5 pb-24 sm:px-7">
+              {children}
+            </main>
+            <Footer />
+          </>
+        )}
+      </div>
+      <MenuDrawer
+        drawer={menu.drawer}
+        panel={menu.panel}
+        path={path}
+        inParts={path.startsWith('/parts/') || PART_SLUGS.has(path.slice(1))}
+        onClose={menu.close}
+        onSearch={() => {
+          menu.close();
+          openFind();
+        }}
+      />
       {finder}
-    </div>
+    </>
   );
 }

@@ -35,8 +35,8 @@ export function FlowStage({ slug, playing }: { slug: string; playing: boolean })
   );
 }
 
-/** A card for a flow: the app itself as a picture, still on one step, playing while the pointer is on it. */
-export function FlowCard({ slug }: { slug: string }) {
+/** A card for a flow: the app itself as a picture, still on one step, playing while the pointer is on it. `bare` as on a part's card. */
+export function FlowCard({ slug, bare = false }: { slug: string; bare?: boolean }) {
   const flow = FLOWS.find((item) => item.slug === slug);
   const [playing, setPlaying] = useState(false);
 
@@ -67,16 +67,16 @@ export function FlowCard({ slug }: { slug: string }) {
         <div className="pointer-events-none absolute inset-0 rounded-card shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)] transition-shadow duration-quick group-hover:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12)]" />
       </div>
 
-      <div className="mt-3.5 flex items-baseline justify-between gap-3 px-1">
+      <div className={bare ? undefined : 'mt-3.5 flex items-baseline justify-between gap-3 px-1'}>
         <h2 className="text-title font-medium tracking-title text-ink">
           <SiteLink
             href={flowHref(slug)}
             className="outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:shadow-focus"
           >
-            {flow.name}
+            <span className={bare ? 'sr-only' : undefined}>{flow.name}</span>
           </SiteLink>
         </h2>
-        <span className="flex-shrink-0 text-xs text-faint">Flow</span>
+        {!bare && <span className="flex-shrink-0 text-xs text-faint">Flow</span>}
       </div>
     </article>
   );

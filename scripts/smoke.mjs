@@ -201,7 +201,7 @@ try {
     if (fault) problems.push(`${where}${label}: ${fault}`);
   };
 
-  // The film on the home page: its key in the page (the top bar's search key opens a window too) opens the player, the
+  // The film on the Introduction page: its key in the page (the top bar's search key opens a window too) opens the player, the
   // file it plays is there, and the cross closes it.
   const FILM = `document.querySelector('dialog:has(video)')`;
   const checkFilm = async () => {
@@ -223,6 +223,37 @@ try {
     if (!shut) problems.push(`${where}: the film did not close`);
   };
 
+  // The phone's menu: opened half way down a page, the page's edge meets the drawer's; opened again on its way out it
+  // stays; a line in it leads to its page, and the page is back in place with the keyboard on the menu's key.
+  const checkMenu = async () => {
+    await tab('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+    await run('window.scrollTo(0, 600)');
+    await sleep(200);
+    const key = `document.querySelector('.site-page .site-menu-key')`;
+    const state = `(document.documentElement.dataset.menu ?? 'shut')`;
+    const gap = `Math.abs(document.querySelector('.site-page').getBoundingClientRect().right - document.querySelector('.site-menu-panel').getBoundingClientRect().left)`;
+    const expect = async (check, fault) => {
+      if (!(await run(check))) problems.push(`${where}: the menu ${fault}`);
+    };
+    await run(`${key}.click()`);
+    await sleep(1000);
+    await expect(`${state} === 'open' && document.querySelector('.site-menu').open`, 'did not open');
+    await expect(`${gap} < 1`, 'and the page do not meet');
+    await expect('Math.round(window.scrollY) === 600', 'moved the page under it');
+    await run(`document.querySelector('.site-menu').click()`);
+    await sleep(200);
+    await run(`${key}.click()`);
+    await sleep(1000);
+    await expect(`${state} === 'open'`, 'did not open again on its way out');
+    await run(`document.querySelector('.site-menu-link[href="/about/"]').click()`);
+    for (let tries = 0; tries < 100 && (await run(`location.pathname !== '/about/'`)); tries++) await sleep(100);
+    await sleep(1000);
+    await expect(`location.pathname === '/about/' && window.scrollY === 0`, 'did not lead to its page');
+    await expect(`${state} === 'shut' && !document.querySelector('.site-page').style.clipPath`, 'did not shut');
+    await expect(`document.activeElement === ${key}`, 'did not give the keyboard back');
+    await tab('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
+  };
+
   // 1. Every part and flow, as the Parts page lists them.
   await open(`${BASE}/parts/`, `document.querySelector('article h2 a')`);
   const links = await run(
@@ -241,7 +272,8 @@ try {
     if (!(await open(`${BASE}${page}`, `document.querySelector('main')?.innerText.trim()`))) {
       problems.push(`${where}: empty page`);
     }
-    if (page === '/') await checkFilm();
+    if (page === '/') await checkMenu();
+    if (page === '/introduction/') await checkFilm();
   }
 
   // 2b. The design system's pieces, from the keyboard alone: what a keyboard or screen reader user leans on.

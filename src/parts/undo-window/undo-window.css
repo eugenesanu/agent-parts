@@ -11,6 +11,7 @@
   color: var(--kit-text);
   font-size: var(--kit-type-row);
   text-align: left;
+  container-type: inline-size;
   animation: uw-rise var(--kit-arrive) var(--kit-quint) both;
 }
 
@@ -97,6 +98,7 @@
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
+  text-wrap: pretty;
 }
 .uw-title {
   font-weight: 500;
@@ -169,6 +171,37 @@
 }
 .uw[data-quiet='true'] .uw-check {
   stroke: var(--kit-faint);
+}
+
+/* A narrow bar, as on a phone: a smaller dial and a key without its icon, so the words keep the room. The dial and the
+   key stand on the middle of two lines of words, and stay there when the words take more. */
+@container (max-width: 340px) {
+  .uw-dial,
+  .uw-ring,
+  .uw-disc {
+    width: 28px;
+    height: 28px;
+  }
+  .uw-dial,
+  .uw-act {
+    margin-top: 5px;
+  }
+  .uw-ring circle {
+    stroke-width: 3;
+  }
+  .uw-num {
+    font-size: var(--kit-type-small);
+  }
+  .uw-disc svg {
+    width: 14px;
+    height: 14px;
+  }
+  .uw-act-in svg {
+    display: none;
+  }
+  .uw-note {
+    padding-right: 0;
+  }
 }
 
 @keyframes uw-rise {

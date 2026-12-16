@@ -8,9 +8,6 @@
 }
 
 /* The live bar's place is held from the start, so the older rows never jump when it arrives. */
-.uwd-slot {
-  min-height: 64px;
-}
 .uwd-room {
   visibility: hidden;
 }

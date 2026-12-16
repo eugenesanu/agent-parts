@@ -251,7 +251,13 @@
 
 /* The brief once it is sent, as the person said it, and what the agent makes of it under it. */
 .hi-read {
-  gap: 18px;
+  gap: 10px;
+}
+.hi-read > .hi-ask {
+  margin-bottom: 12px;
+}
+.hi-read > .tl + * ~ * {
+  margin-top: 8px;
 }
 .hi-col > .hi-ask {
   align-self: flex-end;

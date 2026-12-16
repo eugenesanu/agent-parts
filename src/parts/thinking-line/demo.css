@@ -3,7 +3,7 @@
 .tld {
   display: flex;
   flex-direction: column;
-  gap: 36px;
+  gap: 32px;
   width: 100%;
   max-width: 456px;
   text-align: left;

@@ -177,6 +177,7 @@ export function AgentPicker({
   const effortRow = useRef<HTMLButtonElement>(null);
   const subagentsRow = useRef<HTMLButtonElement>(null);
   const hover = useRef(0);
+  const mouse = useRef(false);
   // Where the focus goes once a list has opened or closed. Only a person's own press sets it: a list a film opens
   // leaves the focus where it is.
   const focusTo = useRef<'menu' | 'model' | 'first' | 'last' | 'side' | 'opener' | 'key' | null>(null);
@@ -303,8 +304,8 @@ export function AgentPicker({
   };
 
   // The key opens and shuts the lists, and a row beside the models opens and shuts its own: the second click of a
-  // double click does not undo the first. A row's list the pointer opened by resting there is not shut by the press
-  // that came for it.
+  // double click does not undo the first. Under a mouse a press on the row never shuts its list: the pointer still rests
+  // there, and resting there is what opens it.
   const keyPress = usePress(open === null);
   const sidePress = usePress(open);
 
@@ -337,6 +338,7 @@ export function AgentPicker({
 
   const openSide = (which: Side, fromKeyboard: boolean) => {
     backTo.current = which;
+    if (open === which && !fromKeyboard && mouse.current) return;
     if (open === which) show('models', fromKeyboard ? 'opener' : null);
     else show(which, fromKeyboard ? 'side' : null);
   };
@@ -391,10 +393,12 @@ export function AgentPicker({
     if (open === 'effort' || open === 'subagents') move(event, rowsIn(listOf(open).current));
   };
 
-  // Under a mouse a list beside opens while the pointer rests on its row, and closes once it rests on another.
+  // Under a mouse a list beside opens while the pointer rests on its row, and closes once it rests on another. Back on
+  // the row of the open list, the close that a row on the way asked for is off.
   const rest = (event: PointerEvent, next: PickerOpen) => {
-    if (event.pointerType !== 'mouse' || open === null || open === next) return;
+    if (event.pointerType !== 'mouse' || open === null) return;
     window.clearTimeout(hover.current);
+    if (open === next) return;
     hover.current = window.setTimeout(() => setOpen(next), next === 'models' ? CLOSE_MS : OPEN_MS);
   };
 
@@ -425,6 +429,9 @@ export function AgentPicker({
     className: 'ag-row ag-opener',
     'data-lit': point === which,
     onClick: (event: MouseEvent) => sidePress(event, () => openSide(which, event.detail === 0)),
+    onPointerDown: (event: PointerEvent) => {
+      mouse.current = event.pointerType === 'mouse';
+    },
     onPointerEnter: (event: PointerEvent) => rest(event, which),
   });
 

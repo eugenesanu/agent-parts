@@ -197,6 +197,7 @@ function useLoop(card: RefObject<HTMLElement | null>, every: number | undefined,
  * `view` stands a card still in another state than the part's own pick, `variant` stages it another way and `auto`
  * plays another film, and `scale` draws it at another size. Under the pointer it plays the same. With `loop`, the card plays by itself instead, every `loop.every` ms, while it is on screen.
  * `showShelf={false}` leaves out the shelf's name, on a shelf's own page where the heading already says it.
+ * `bare` is the picture alone, for the home page: the name is still there for a screen reader.
  */
 export function PartCard({
   slug,
@@ -206,6 +207,7 @@ export function PartCard({
   scale,
   loop,
   showShelf = true,
+  bare = false,
 }: {
   slug: string;
   view?: string;
@@ -214,6 +216,7 @@ export function PartCard({
   scale?: number | undefined;
   loop?: { every: number; after: number };
   showShelf?: boolean;
+  bare?: boolean;
 }) {
   const card = useRef<HTMLElement>(null);
   const [hovered, setHovered] = useState(false);
@@ -263,16 +266,16 @@ export function PartCard({
         ))}
       </div>
 
-      <div className="mt-3.5 flex items-baseline justify-between gap-3 px-1">
+      <div className={bare ? undefined : 'mt-3.5 flex items-baseline justify-between gap-3 px-1'}>
         <h2 className="text-title font-medium tracking-title text-ink">
           <SiteLink
             href={`/${slug}/`}
             className="outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:shadow-focus"
           >
-            {PARTS[slug].name}
+            <span className={bare ? 'sr-only' : undefined}>{PARTS[slug].name}</span>
           </SiteLink>
         </h2>
-        {showShelf && <span className="flex-shrink-0 text-xs text-faint">{SHELF_OF[slug]}</span>}
+        {showShelf && !bare && <span className="flex-shrink-0 text-xs text-faint">{SHELF_OF[slug]}</span>}
       </div>
     </article>
   );

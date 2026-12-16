@@ -63,6 +63,30 @@ const WORDS = {
   retry: 'Try again',
 };
 
+export interface ToolCallsProps {
+  /** The calls so far, oldest first. Each takes its turn on the one line, and is a row of its own once the line is open. */
+  calls: (ToolCallProps & { id: string })[];
+  /** The agent needs no more tools: the line sums up what it used. A failed call keeps the line until it has worked. */
+  done: boolean;
+  /** Whether the rows are open. Leave out to let the part keep it. */
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** The line's own words, while the rows are open and once the agent is done. */
+  words?: Partial<typeof ALL_WORDS>;
+  /** Draws the current state with no motion, for a picture or a docs page. */
+  still?: boolean;
+}
+
+const ALL_WORDS = {
+  using: 'Using tools',
+  used: (count: number) => (count === 1 ? 'Used 1 tool' : `Used ${count} tools`),
+  retry: WORDS.retry,
+};
+
+/** Each sentence on the shared line stays this long at least, so a quick tool can still be read. */
+const READ_MS = 700;
+
 /**
  * An agent's status line: new words type in, one letter after the other, and the old ones go at once. The box eases to
  * the new width, so what stands after it glides instead of jumping.
@@ -150,44 +174,53 @@ function Half({
   );
 }
 
-export function ToolCall({
+interface RowProps {
+  status: Status;
+  /** The sentence on the line. */
+  say: string;
+  icon: ReactNode;
+  /** Whose icon it is: a new one fades in on the same tile. */
+  mark?: string;
+  detail?: string | undefined;
+  reason?: string | undefined;
+  opens: boolean;
+  isOpen: boolean;
+  onToggle: (open: boolean) => void;
+  onRetry?: (() => void | Promise<unknown>) | undefined;
+  retryWord: string;
+  /** The line of several calls: its result is never put under the words, so the line keeps its height. */
+  shared?: boolean;
+  still: boolean;
+  /** What folds open under the line. */
+  children: ReactNode;
+}
+
+/** The line with its tile, and what folds open under it: one call's values, or the rows of several calls. */
+function Row({
   status,
-  says,
+  say,
   icon,
+  mark,
   detail,
   reason,
-  sent,
-  got,
-  tool,
-  took,
-  open,
-  defaultOpen = false,
-  onOpenChange,
+  opens,
+  isOpen,
+  onToggle,
   onRetry,
-  words: ownWords,
-  still = false,
-}: ToolCallProps) {
-  const words = { ...WORDS, ...ownWords };
-  const [ownOpen, setOwnOpen] = useState(defaultOpen);
-  const panelId = useId();
-
+  retryWord,
+  shared = false,
+  still,
+  children,
+}: RowProps) {
+  const foldId = useId();
   const running = status === 'running';
   const done = status === 'done';
   const failed = status === 'failed';
-  const hasSent = Boolean(sent?.length);
-  const hasGot = Boolean(got?.length);
-  const opens = hasSent || hasGot;
-  const isOpen = (open ?? ownOpen) && opens;
 
   // Try again leaves once pressed and the row grows into its place, so the second click of a double click lands on the
   // row, or on the next call's row: the row has a guard of its own, and it does not open on that click.
   const flip = usePress();
-  const toggle = (event: MouseEvent<HTMLButtonElement>) =>
-    flip(event, () => {
-      const next = !isOpen;
-      if (open === undefined) setOwnOpen(next);
-      onOpenChange?.(next);
-    });
+  const toggle = (event: MouseEvent<HTMLButtonElement>) => flip(event, () => onToggle(!isOpen));
 
   const root = useRef<HTMLDivElement>(null);
   // Try again leaves once it has worked, so a keyboard press hands focus to the line.
@@ -212,23 +245,32 @@ export function ToolCall({
   }, [failed]);
 
   return (
-    <div ref={root} className="tc" data-status={status} data-still={still} onKeyDown={holdOnce}>
+    <div ref={root} className="tc" data-status={status} data-shared={shared} data-still={still} onKeyDown={holdOnce}>
+      {/* Said when it starts and again when it ends, with what came back or why it failed. */}
+      <span className="tc-sr" role="status" tabIndex={-1}>
+        {say}
+        {done && detail ? `. ${detail}` : ''}
+        {failed && reason ? `. ${reason}` : ''}
+      </span>
+
       <div className="tc-grid">
         <button
           type="button"
           className="tc-line"
           aria-expanded={isOpen}
-          aria-controls={panelId}
+          aria-controls={foldId}
           disabled={!opens}
           onClick={toggle}
         >
           <span className="tc-tile" aria-hidden>
-            {icon ?? <WrenchIcon />}
+            <span key={mark} className="tc-mark">
+              {icon}
+            </span>
             <Loader on={running} size="small" />
           </span>
           <span className="tc-head">
             <span className="tc-text">
-              <Swap value={says[status]} shine={running} />
+              <Swap value={say} shine={running} />
             </span>
             <ChevronDown className="tc-chev" data-on={opens} data-open={isOpen} />
           </span>
@@ -239,7 +281,7 @@ export function ToolCall({
 
         {failed && onRetry && (
           <button type="button" className="tc-retry" onClick={retry}>
-            {words.retry}
+            {retryWord}
           </button>
         )}
 
@@ -250,27 +292,176 @@ export function ToolCall({
         </div>
 
         <div className="tc-fold tc-more" data-open={isOpen}>
-          <div className="tc-fold-in" inert={!isOpen}>
-            <div id={panelId} className="tc-panel">
-              {hasSent && <Half name={words.sent} side={tool} mono fields={sent ?? []} />}
-              <div className="tc-fold" data-open={done && hasGot}>
-                <div className="tc-fold-in">
-                  <div className="tc-got" data-first={!hasSent}>
-                    <Half name={words.got} side={took === undefined ? undefined : `${took}s`} fields={got ?? []} />
-                  </div>
-                </div>
-              </div>
+          <div id={foldId} className="tc-fold-in" inert={!isOpen}>
+            {children}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** One call, on a row of its own. */
+export function ToolCall({
+  status,
+  says,
+  icon,
+  detail,
+  reason,
+  sent,
+  got,
+  tool,
+  took,
+  open,
+  defaultOpen = false,
+  onOpenChange,
+  onRetry,
+  words: ownWords,
+  still = false,
+}: ToolCallProps) {
+  const words = { ...WORDS, ...ownWords };
+  const [ownOpen, setOwnOpen] = useState(defaultOpen);
+  const hasSent = Boolean(sent?.length);
+  const hasGot = Boolean(got?.length);
+  const opens = hasSent || hasGot;
+
+  return (
+    <Row
+      status={status}
+      say={says[status]}
+      icon={icon ?? <WrenchIcon />}
+      detail={detail}
+      reason={reason}
+      opens={opens}
+      isOpen={(open ?? ownOpen) && opens}
+      onToggle={(next) => {
+        if (open === undefined) setOwnOpen(next);
+        onOpenChange?.(next);
+      }}
+      onRetry={onRetry}
+      retryWord={words.retry}
+      still={still}
+    >
+      <div className="tc-panel">
+        {hasSent && <Half name={words.sent} side={tool} mono fields={sent ?? []} />}
+        <div className="tc-fold" data-open={status === 'done' && hasGot}>
+          <div className="tc-fold-in">
+            <div className="tc-got" data-first={!hasSent}>
+              <Half name={words.got} side={took === undefined ? undefined : `${took}s`} fields={got ?? []} />
             </div>
           </div>
         </div>
       </div>
+    </Row>
+  );
+}
 
-      {/* Said when it starts and again when it ends, with what came back or why it failed. */}
-      <span className="tc-sr" role="status" tabIndex={-1}>
-        {says[status]}
-        {done && detail ? `. ${detail}` : ''}
-        {failed && reason ? `. ${reason}` : ''}
-      </span>
-    </div>
+/** What the shared line says at one moment. */
+interface Turn {
+  /** The call and its status: a new one is a new sentence. */
+  id: string;
+  status: Status;
+  say: string;
+  icon: ReactNode;
+  mark: string;
+  detail?: string | undefined;
+  reason?: string | undefined;
+  onRetry?: (() => void | Promise<unknown>) | undefined;
+}
+
+/** The turn on the line, held until it has been read. Turns that came and went in the meantime are skipped. */
+function useHeld(next: Turn, still: boolean) {
+  const [shown, setShown] = useState(next);
+  const since = useRef<number | null>(null);
+
+  useEffect(() => {
+    since.current ??= performance.now();
+    if (next.id === shown.id) return;
+    // A press on Try again is answered at once.
+    const held = still || shown.status === 'failed' ? 0 : since.current + READ_MS - performance.now();
+    const timer = window.setTimeout(
+      () => {
+        since.current = performance.now();
+        setShown(next);
+      },
+      Math.max(0, held),
+    );
+    return () => window.clearTimeout(timer);
+  }, [next, shown, still]);
+
+  return still || next.id === shown.id ? next : shown;
+}
+
+/**
+ * Several calls on one line, so the chat under it stays where it is while the agent works: each call takes its turn on
+ * the line, then the line sums up. A press opens every call as a row of its own.
+ */
+export function ToolCalls({
+  calls,
+  done,
+  open,
+  defaultOpen = false,
+  onOpenChange,
+  words: ownWords,
+  still = false,
+}: ToolCallsProps) {
+  const words = { ...ALL_WORDS, ...ownWords };
+  const [ownOpen, setOwnOpen] = useState(defaultOpen);
+  const isOpen = open ?? ownOpen;
+
+  const running = calls.findLast((call) => call.status === 'running');
+  const failed = calls.findLast((call) => call.status === 'failed');
+  const call = running ?? failed ?? (done ? undefined : calls[calls.length - 1]);
+
+  // A failed call waits for the person, so nothing is under way then.
+  const working = Boolean(running) || (!done && !failed);
+  const sum: Turn = {
+    id: working ? 'using' : `used-${calls.length}`,
+    status: working ? 'running' : 'done',
+    say: working ? words.using : words.used(calls.length),
+    icon: <WrenchIcon />,
+    mark: 'all',
+  };
+  const turn: Turn = call
+    ? {
+        id: `${call.id}-${call.status}`,
+        status: call.status,
+        say: call.says[call.status],
+        icon: call.icon ?? <WrenchIcon />,
+        mark: call.id,
+        detail: call.detail,
+        reason: call.reason,
+        onRetry: call.onRetry,
+      }
+    : sum;
+  const held = useHeld(turn, still);
+  // Open, the rows say what each tool did, so the line only names them.
+  const line = isOpen ? sum : held;
+
+  return (
+    <Row
+      status={line.status}
+      say={line.say}
+      icon={line.icon}
+      mark={line.mark}
+      detail={line.detail}
+      reason={line.reason}
+      onRetry={line.onRetry}
+      opens={calls.length > 0}
+      isOpen={isOpen}
+      onToggle={(next) => {
+        if (open === undefined) setOwnOpen(next);
+        onOpenChange?.(next);
+      }}
+      retryWord={words.retry}
+      shared
+      still={still}
+    >
+      <div className="tc-rows">
+        {calls.map(({ id, ...one }) => (
+          <ToolCall key={id} {...one} still={still} />
+        ))}
+      </div>
+    </Row>
   );
 }

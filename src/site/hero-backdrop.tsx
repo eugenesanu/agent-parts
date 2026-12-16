@@ -224,6 +224,8 @@ export function HeroBackdrop() {
     const draw = () => {
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       ctx.clearRect(0, 0, wide, tall);
+      // Shorter than the top bar, as in paintPlate: there is no knob to draw, and a dot of less than no size is an error.
+      if (knob.body <= 0) return;
       ctx.globalAlpha = knob.dim;
       paintKnob(angle[0], wake[0]);
       ctx.translate(wide, 0);

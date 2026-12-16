@@ -1,0 +1,31 @@
+# The checks AGENTS.md asks for before a push, all but the smoke test, which needs the site running.
+name: Check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    # A pull request from a branch of this repo was already checked by its push.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.fork
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Next writes the types for images and routes; they are not in the repo, and typecheck needs them.
+      - run: npx next typegen
+      # Each one runs even when the one before it failed, so one push shows every fault.
+      - run: npm run typecheck
+      - if: ${{ !cancelled() }}
+        run: npm run lint
+      - if: ${{ !cancelled() }}
+        run: npm run format:check

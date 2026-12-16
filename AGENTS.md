@@ -33,6 +33,11 @@ Three faults kept coming back in part after part. The kit holds the cure for eac
 
 What a person is about to press stays where it is. Room that will be needed is held from the start, a new thing opens below the keys and never above them, and a row opened by hand does not shut another one above it. A card may fold once its work is done, or because the person asked. Text a person approves wraps and is never cut.
 
+## Lint
+
+- **A part passes a new Next.js project's lint**, so it stays green for whoever installs it. The files that do not yet are in `scripts/lint-debt.mjs`, and the install line turns lint off in them. Fix one and take it off the list; never add one.
+- **Three rules warn for now**, and become errors once the code they name is fixed: a handler's answer that is dropped (`eslint.config.mjs`), hidden text with no `top` or `left`, and a text field under 16px on touch (`WARNED` in `scripts/kit-check.mjs`). New code adds none.
+
 ## Before a push
 
-`npm run typecheck`, `npm run lint`, `npm run format:check` and `npm run smoke` (against the dev server) all pass.
+`npm run typecheck`, `npm run lint`, `npm run format:check` and `npm run smoke` (against the dev server) all pass. GitHub runs the first three on every push.

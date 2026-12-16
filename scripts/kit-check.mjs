@@ -5,7 +5,7 @@
 //
 //   node scripts/kit-check.mjs               each problem by file and line, with its fix; exits 1 if there is one
 //   node scripts/kit-check.mjs --report      the same list, always exits 0
-//   node scripts/kit-check.mjs --json        { errors, warnings, exceptions, summary } for a script to read; exits
+//   node scripts/kit-check.mjs --json        { errors, toFix, warnings, exceptions, summary } for a script to read; exits
 //                                            as the plain run does (add --report for 0)
 //   node scripts/kit-check.mjs --root <dir>  another copy of the repo (default: the one this file sits in)
 //
@@ -23,6 +23,10 @@
 //   - In the site's TS and TSX (not the parts): Tailwind's arbitrary text-[size], leading-[…], rounded-[…],
 //     tracking-[…], duration-[…] and ease-[…], a kit colour as text-[var(…)] or bg-[var(…)], and the focus ring
 //     written out.
+// What warns, until every place it names is fixed (WARNED, below; take a rule out of it and the rule fails):
+//   - Text hidden for screen readers alone with no top or left: it stays where it was written and adds blank scroll
+//     to the chat that holds it.
+//   - A text field with no 16px rule for touch screens: an iPhone zooms the page when it is tapped.
 // A demo file (a name with "demo" in it) only draws the site's stage, so its typed values are counted, not failed.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -326,11 +330,12 @@ function declarations(tree) {
           keyframes: where.keyframes || node.name.endsWith('keyframes'),
           reduced:
             where.reduced || (node.name === 'media' && /prefers-reduced-motion\s*:\s*reduce/i.test(node.prelude)),
+          touch: where.touch || (node.name === 'media' && /pointer\s*:\s*coarse/i.test(node.prelude)),
         });
       }
     }
   };
-  walk(tree.children, { rule: null, selector: '', still: false, keyframes: false, reduced: false });
+  walk(tree.children, { rule: null, selector: '', still: false, keyframes: false, reduced: false, touch: false });
   return found;
 }
 
@@ -398,6 +403,8 @@ const read = (file) => readFileSync(path.join(ROOT, file), 'utf8');
 const sheets = new Map(files.filter((file) => file.endsWith('.css')).map((file) => [file, parseCss(read(file))]));
 const tsTexts = new Map(files.filter((file) => /\.tsx?$/.test(file)).map((file) => [file, read(file)]));
 const isDemo = (file) => path.basename(file).includes('demo');
+/** Rules newer than the code they read: said on every run, failing nothing yet. */
+const WARNED = ['hidden-text', 'touch-field'];
 
 const kitTree = sheets.get(KIT_FILE);
 const firstRoot = (function find(nodes) {
@@ -941,6 +948,76 @@ for (const [file, text] of tsTexts) {
   });
 }
 
+// --- Text hidden for screen readers, and text fields on a touch screen.
+
+const PLACED = /^(top|bottom|left|right|inset(-.+)?)$/;
+// The thing a selector draws, whatever state it is in: a place given to .skip holds for .skip:not(:focus) too.
+const thing = (selector) => spaced(selector.replace(NOT_GROUP, '').replace(/\[[^\]]*\]|:[\w-]+/g, ''));
+for (const [file, tree] of sheets) {
+  const all = declarations(tree);
+  const placed = new Set(all.filter(({ prop }) => PLACED.test(prop)).map(({ selector }) => thing(selector)));
+  for (const { prop, value, line, selector } of all) {
+    if (prop !== 'clip-path' || spaced(value) !== 'inset(50%)' || placed.has(thing(selector))) continue;
+    const fix = 'hidden text with no place of its own can add blank scroll: give it top: 0 and left: 0';
+    add({ file, line, selector, prop, value: spaced(value), rule: 'hidden-text', fix });
+  }
+}
+
+const NOT_TYPED_IN = /^(button|checkbox|color|file|hidden|image|radio|range|reset|submit)$/;
+// Each <input> and <textarea> in a file: its attributes, read up to the > that closes the tag.
+function fieldsIn(text) {
+  return [...text.matchAll(/<(input|textarea)\s/g)].map(({ 0: open, 1: tag, index }) => {
+    let depth = 0;
+    let end = index + open.length;
+    for (; end < text.length && (depth || text[end] !== '>'); end++) {
+      if (text[end] === '{') depth++;
+      else if (text[end] === '}') depth--;
+    }
+    const attributes = text.slice(index, end);
+    return {
+      tag,
+      line: text.slice(0, index).split('\n').length,
+      type: attributes.match(/\stype="([^"]+)"/)?.[1] ?? 'text',
+      classes:
+        attributes
+          .match(/\sclassName=(?:"([^"]*)"|\{([^}]*)\})/)
+          ?.slice(1)
+          .join(' ')
+          .match(/[a-z][\w-]*/gi) ?? [],
+    };
+  });
+}
+const bigOnTouch = (value) => value === 'var(--kit-type-touch)' || pxOf(value) >= 16;
+for (const [file, text] of tsTexts) {
+  const fields = fieldsIn(text).filter(({ type }) => !NOT_TYPED_IN.test(type));
+  if (!fields.length) continue;
+  // A part's or a flow's own folder holds its CSS; the site's stands in src/app.
+  const folder = /^src\/(parts|flows)\//.test(file) ? path.dirname(file) : 'src/app';
+  const sizes = [...sheets]
+    .filter(([sheet]) => path.dirname(sheet) === folder)
+    .flatMap(([, tree]) => declarations(tree))
+    .filter(({ prop }) => prop === 'font-size' || prop === 'font');
+  for (const { tag, line, classes } of fields) {
+    const names = new RegExp(`(^|[\\s>+~.])(${[tag, ...classes].join('|')})(?![\\w-])`);
+    const own = sizes.filter(({ selector }) => names.test(selector) && !selector.includes('::'));
+    const onTouch = sizes.filter(({ prop, value, touch }) => touch && prop === 'font-size' && bigOnTouch(value));
+    const typed = own.filter(({ value }) => value !== 'inherit');
+    // Big on touch by its own rule, big everywhere, or big on the box it takes its type from.
+    if (onTouch.some((decl) => own.includes(decl))) continue;
+    if (typed.length ? typed.every(({ value }) => bigOnTouch(value)) : onTouch.length) continue;
+    const fix = 'a text field under 16px on touch: font-size: var(--kit-type-touch) under @media (pointer: coarse)';
+    add({
+      file,
+      line,
+      selector: classes[0] ? `.${classes[0]}` : tag,
+      prop: 'font-size',
+      value: tag,
+      rule: 'touch-field',
+      fix,
+    });
+  }
+}
+
 // --- Exceptions, then the list.
 
 const silenced = KIT_EXCEPTIONS.map(() => 0);
@@ -992,11 +1069,14 @@ const RULES = [
   ...COUNTED_IN_DEMOS,
   'skeleton-lines',
   'site-class',
+  ...WARNED,
   'stale-exception',
 ];
 const counted = (problem) => isDemo(problem.file) && COUNTED_IN_DEMOS.includes(problem.rule);
 const byPlace = (a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : a.line - b.line);
-const errors = kept.filter((problem) => !counted(problem)).sort(byPlace);
+const warned = (problem) => WARNED.includes(problem.rule);
+const errors = kept.filter((problem) => !counted(problem) && !warned(problem)).sort(byPlace);
+const toFix = kept.filter(warned).sort(byPlace);
 const demoProblems = kept.filter(counted).sort(byPlace);
 const countRules = (list) =>
   Object.fromEntries(
@@ -1023,8 +1103,10 @@ if (AS_JSON) {
     rules: countRules(items),
     items: items.map(shape),
   }));
-  const summary = { errors: countRules(errors), warnings: countRules(demoProblems) };
-  console.log(JSON.stringify({ errors: errors.map(shape), warnings, exceptions, summary }, null, 2));
+  const summary = { errors: countRules(errors), toFix: countRules(toFix), warnings: countRules(demoProblems) };
+  console.log(
+    JSON.stringify({ errors: errors.map(shape), toFix: toFix.map(shape), warnings, exceptions, summary }, null, 2),
+  );
 } else {
   const grouped = byFile(errors);
   for (const [file, items] of grouped) {
@@ -1038,6 +1120,12 @@ if (AS_JSON) {
       ? `kit-check: ${plural(errors.length, 'problem')} in ${plural(grouped.size, 'file')} (${saidCounts(errors)})`
       : 'kit-check: every value reads the kit',
   );
+  for (const rule of WARNED) {
+    const found = toFix.filter((problem) => problem.rule === rule);
+    if (!found.length) continue;
+    console.log(`To fix, not failing yet: ${rule} ${found.length}. ${found[0].fix}`);
+    for (const [file, items] of byFile(found)) console.log(`  ${file}:${items.map(({ line }) => line).join(', ')}`);
+  }
   if (demos.length) {
     console.log(`Demo files, counted and never failed: ${plural(demoProblems.length, 'typed value')}`);
     for (const [file, items] of demos) console.log(`  ${file}  ${items.length} (${saidCounts(items)})`);

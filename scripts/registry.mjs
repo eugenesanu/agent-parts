@@ -13,6 +13,7 @@
 //   REGISTRY_BASE_URL=http://localhost:4000 node scripts/registry.mjs   for a local or preview copy
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { LINT_DEBT } from './lint-debt.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const OUT = path.join(ROOT, 'public/r');
@@ -87,12 +88,23 @@ const packagesOf = (code) =>
         .join('/'),
     );
 
-const file = (folder, name, content) => ({
-  path: `src/parts/${folder}/${name}`,
-  type: 'registry:file',
-  target: `${FOLDER}/${name}`,
-  content,
-});
+/** On a file that still breaks a new project's lint. It names no rule: a project without that rule would fail on the name. */
+const LINT_OFF = '/* eslint-disable */\n';
+/** The notes inside such a file that turn one rule off for one line: with the whole file off they only warn. */
+const LINT_NOTE = /^[ \t]*(?:\/\/|\{\/\*) eslint-disable-next-line .*\n/gm;
+
+const file = (folder, name, content) => {
+  const from = `src/parts/${folder}/${name}`;
+  return {
+    path: from,
+    type: 'registry:file',
+    target: `${FOLDER}/${name}`,
+    content: LINT_DEBT.includes(from) ? LINT_OFF + content.replace(LINT_NOTE, '') : content,
+  };
+};
+for (const owed of LINT_DEBT) {
+  if (!existsSync(path.join(ROOT, owed))) fail(`${owed}: in scripts/lint-debt.mjs but not in the repo`);
+}
 
 function partItem({ slug, name, blurb, setup }) {
   const folder = folders.get(slug);

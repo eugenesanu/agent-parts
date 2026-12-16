@@ -69,6 +69,7 @@ export function HomePage() {
               auto={auto}
               scale={scale}
               loop={{ every, after: (index % 3) * STAGGER_MS }}
+              eager={index < 3}
               bare
             />
           </div>

@@ -64,8 +64,8 @@ export function ShelfPage({ slug }: { slug: string }) {
       </div>
 
       <div className="mt-12 grid gap-x-5 gap-y-9 sm:grid-cols-2">
-        {parts.map((item) => (
-          <PartCard key={item.slug} slug={item.slug} showShelf={false} />
+        {parts.map((item, at) => (
+          <PartCard key={item.slug} slug={item.slug} eager={at < 4} showShelf={false} />
         ))}
       </div>
 

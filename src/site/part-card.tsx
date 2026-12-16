@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { PARTS, type Part } from './parts';
 import { SHELVES } from './shelves';
 import { SiteLink } from './shell';
+import { useNear } from './use-near';
 
 // Every card draws its part on the same canvas, then the canvas shrinks or grows to the card's width.
 export const CANVAS_WIDE = 488;
@@ -196,6 +197,7 @@ function useLoop(card: RefObject<HTMLElement | null>, every: number | undefined,
 /**
  * `view` stands a card still in another state than the part's own pick, `variant` stages it another way and `auto`
  * plays another film, and `scale` draws it at another size. Under the pointer it plays the same. With `loop`, the card plays by itself instead, every `loop.every` ms, while it is on screen.
+ * `eager` draws it at once, for the cards a page opens on; the rest wait until they are near.
  * `showShelf={false}` leaves out the shelf's name, on a shelf's own page where the heading already says it.
  * `bare` is the picture alone, for the home page: the name is still there for a screen reader.
  */
@@ -206,6 +208,7 @@ export function PartCard({
   auto,
   scale,
   loop,
+  eager = false,
   showShelf = true,
   bare = false,
 }: {
@@ -215,10 +218,12 @@ export function PartCard({
   auto?: string;
   scale?: number | undefined;
   loop?: { every: number; after: number };
+  eager?: boolean;
   showShelf?: boolean;
   bare?: boolean;
 }) {
   const card = useRef<HTMLElement>(null);
+  const near = useNear(card, eager);
   const [hovered, setHovered] = useState(false);
   const [nonce, setNonce] = useState(0);
   const round = useLoop(card, loop?.every, loop?.after ?? 0);
@@ -241,29 +246,30 @@ export function PartCard({
       onMouseLeave={loop ? undefined : () => setHovered(false)}
     >
       <div
-        className="relative overflow-hidden rounded-card bg-stage shadow-[inset_0_0_0_1px_rgba(255,255,255,0.03)] transition-shadow duration-quick group-hover:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)]"
+        className="relative overflow-hidden rounded-card bg-stage [content-visibility:auto] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.03)] transition-shadow duration-quick group-hover:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)]"
         style={{ aspectRatio: `${CANVAS_WIDE} / ${CANVAS_TALL}`, containerType: 'inline-size' }}
       >
-        {layers.map((layer) => (
-          <div
-            key={layer}
-            className="site-loop absolute inset-0"
-            data-loop={layers.length > 1 ? (layer === round ? 'in' : 'out') : undefined}
-            onAnimationEnd={(event) => {
-              if (event.target === event.currentTarget && layer !== round) setLayers([round]);
-            }}
-          >
-            <PartCanvas
-              slug={slug}
-              view={view}
-              variant={variant}
-              auto={auto}
-              scale={scale}
-              playing={loop ? layer > 0 : hovered}
-              nonce={loop ? layer : nonce}
-            />
-          </div>
-        ))}
+        {near &&
+          layers.map((layer) => (
+            <div
+              key={layer}
+              className="site-loop absolute inset-0"
+              data-loop={layers.length > 1 ? (layer === round ? 'in' : 'out') : undefined}
+              onAnimationEnd={(event) => {
+                if (event.target === event.currentTarget && layer !== round) setLayers([round]);
+              }}
+            >
+              <PartCanvas
+                slug={slug}
+                view={view}
+                variant={variant}
+                auto={auto}
+                scale={scale}
+                playing={loop ? layer > 0 : hovered}
+                nonce={loop ? layer : nonce}
+              />
+            </div>
+          ))}
       </div>
 
       <div className={bare ? undefined : 'mt-3.5 flex items-baseline justify-between gap-3 px-1'}>

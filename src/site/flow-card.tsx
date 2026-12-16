@@ -1,12 +1,15 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import dynamic from 'next/dynamic';
+import { useRef, useState, type ReactNode } from 'react';
 
-import { HireFlow } from '@/flows/hire/flow';
-import { OnboardingFlow } from '@/flows/onboarding/flow';
-import { PlanCheckFlow } from '@/flows/plan-check/flow';
 import { FLOWS, flowHref } from './flows';
 import { SiteLink } from './shell';
+import { useNear } from './use-near';
+
+const HireFlow = dynamic(() => import('@/flows/hire/flow').then((mod) => mod.HireFlow));
+const OnboardingFlow = dynamic(() => import('@/flows/onboarding/flow').then((mod) => mod.OnboardingFlow));
+const PlanCheckFlow = dynamic(() => import('@/flows/plan-check/flow').then((mod) => mod.PlanCheckFlow));
 
 // A flow is a whole app, so its card is as wide as the grid and draws the app on a wide canvas, 1200 by 500. On a
 // phone the card is the size of a part's card and the app draws in its narrow layout, on a canvas of 488 by 366.
@@ -35,17 +38,24 @@ export function FlowStage({ slug, playing }: { slug: string; playing: boolean })
   );
 }
 
-/** A card for a flow: the app itself as a picture, still on one step, playing while the pointer is on it. `bare` as on a part's card. */
-export function FlowCard({ slug, bare = false }: { slug: string; bare?: boolean }) {
+/** A card for a flow: the app itself as a picture, still on one step, playing while the pointer is on it. `bare` and `eager` as on a part's card. */
+export function FlowCard({ slug, bare = false, eager = false }: { slug: string; bare?: boolean; eager?: boolean }) {
+  const card = useRef<HTMLElement>(null);
+  const near = useNear(card, eager);
   const flow = FLOWS.find((item) => item.slug === slug);
   const [playing, setPlaying] = useState(false);
 
   if (!flow) return null;
 
   return (
-    <article className="group relative" onMouseEnter={() => setPlaying(true)} onMouseLeave={() => setPlaying(false)}>
+    <article
+      ref={card}
+      className="group relative"
+      onMouseEnter={() => setPlaying(true)}
+      onMouseLeave={() => setPlaying(false)}
+    >
       <div
-        className="relative aspect-[488/366] overflow-hidden rounded-card bg-[#151515] sm:aspect-[12/5]"
+        className="relative aspect-[488/366] overflow-hidden rounded-card bg-[#151515] [content-visibility:auto] sm:aspect-[12/5]"
         style={{ containerType: 'inline-size' }}
       >
         {/* The app is a picture here: the card is the link, so nothing inside takes the pointer or the keyboard. */}
@@ -60,7 +70,7 @@ export function FlowCard({ slug, bare = false }: { slug: string; bare?: boolean 
             containerType: 'inline-size',
           }}
         >
-          {TILES[slug]?.(playing)}
+          {near && TILES[slug]?.(playing)}
         </div>
         {/* On a phone the app runs past the card's foot and fades out there. */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#151515] to-transparent sm:hidden" />

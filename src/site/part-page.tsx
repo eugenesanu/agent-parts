@@ -1,21 +1,18 @@
 'use client';
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import dynamic from 'next/dynamic';
 import { RotateCcw } from 'lucide-react';
 
 import { CodeLine } from './code-box';
 import { CopyButton } from './copy-button';
 import type { Run } from './highlight';
+import { FlowCard } from './flow-card';
 import type { PartCopy } from './part-copy';
 import { PARTS } from './parts';
 import { Segmented, tabId } from './segmented';
 import { Mono, TEXT_LINK } from './prose';
 import { SiteLink } from './shell';
 import { INSTALL_FOLDER, partImport } from './site';
-
-// Only a part with a flow draws its card, so the flow's app loads on that page alone.
-const FlowCard = dynamic(() => import('./flow-card').then((mod) => mod.FlowCard));
 
 const PREVIEW = 'Preview';
 const PROMPT = 'Prompt';

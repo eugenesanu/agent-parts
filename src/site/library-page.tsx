@@ -55,7 +55,10 @@ export function LibraryPage() {
 
   // The cards are drawn once and only hidden or moved after that, so typing never draws a part again.
   const partCards = useMemo(() => PART_ORDER.map((slug) => <PartCard key={slug} slug={slug} />), []);
-  const flowCards = useMemo(() => FLOWS.map((flow) => <FlowCard key={flow.slug} slug={flow.slug} />), []);
+  const flowCards = useMemo(
+    () => FLOWS.map((flow, at) => <FlowCard key={flow.slug} slug={flow.slug} eager={at === 0} />),
+    [],
+  );
 
   // A link can carry a search: /parts/?q=voice. The address follows what is typed, without a new history step.
   useEffect(() => {

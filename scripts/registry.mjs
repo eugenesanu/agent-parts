@@ -159,7 +159,7 @@ const kit = {
   author: `${author[1]} <${author[2]}>`,
   ...(packagesOf(kitIcons + kitUi).length ? { dependencies: [...new Set(packagesOf(kitIcons + kitUi))] } : {}),
   // Every part brings the kit, so this is said once however many parts one line adds.
-  docs: 'Dark only: put the parts on a dark page. They need React 19.',
+  docs: 'Dark only: put the parts on a dark page. They need React 19. In the Next.js Pages Router, delete the two CSS imports at the top of each part file and import those files in your _app.tsx by their full path, kit.css first.',
   files: [
     file(KIT, 'kit.css', read('src/parts/kit/kit.css')),
     file(KIT, 'ui.tsx', kitUi),

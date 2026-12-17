@@ -42,7 +42,7 @@ The parts are dark only, so put them on a dark page. Open a part on the site and
    npx shadcn@latest add https://agentsparts.com/r/undo-window.json
    ```
 
-   It copies the part's React file and CSS file into `components/agent-parts` (inside `src` if your project has one), with three shared files, `kit.css`, `ui.tsx` and `icons.tsx`. The line uses the shadcn CLI only to copy files: your project does not need shadcn or Tailwind.
+   It copies the part's React file and CSS file into `components/agent-parts` (inside `src` if your project has one), with three shared files, `kit.css`, `ui.tsx` and `icons.tsx`. The line uses the shadcn CLI only to copy files: your project does not need shadcn or Tailwind. In the Next.js Pages Router, which takes global CSS only in `_app.tsx`, delete the two CSS import lines at the top of each part file and import those files in `_app.tsx` instead, by their full path, such as `@/components/agent-parts/kit.css`: `kit.css` first, then the CSS file beside each part.
 
 2. **Prompt**: copy the prompt and paste it into your coding agent. It describes the part in plain words, with every state and how it moves, so the agent can build it in your own stack.
 3. **Code**: copy every code tab into your project and import the part. That is the React file, the CSS file and, for most parts, the kit file (`ui.tsx`) and the icons file (`icons.tsx`). Each CSS file opens with a block every part shares: with two parts or more, keep it once, in a file loaded before them.
@@ -57,7 +57,7 @@ import { UndoWindow } from '@/components/agent-parts/undo-window';
 
 The path starts with `@/`, which a Next.js project sets up. In a project without it, write the path from your own file. A part's file is not always named like its page (the failed step is `RunSteps` in `run-steps.tsx`), so take the import line from the part's Install tab.
 
-A part needs React 19 and `lucide-react`, and nothing else. It does not use Tailwind: its styles are plain CSS in its own file, every class carries the part's prefix, and its accent colours are variables at the top of that file. It does expect the usual CSS reset (border-box sizing, no default margins, buttons that take the page's font), which Tailwind's preflight or any modern reset gives. The text of a part is a `words` prop, so you can translate it or change one label.
+A part needs React 19 and `lucide-react`, and nothing else. It works in Chrome 117, Safari 16.4 and Firefox 128, or newer. It does not use Tailwind: its styles are plain CSS in its own file, every class carries the part's prefix, and its accent colours are variables at the top of that file. It does expect the usual CSS reset (border-box sizing, no default margins, buttons that take the page's font), which Tailwind's preflight or any modern reset gives. The text of a part is a `words` prop, so you can translate it or change one label.
 
 A coding agent can also install parts by name, through shadcn's MCP server. The [Installation page](https://agentsparts.com/installation/) has the two lines that set it up.
 

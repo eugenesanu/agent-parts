@@ -41,6 +41,7 @@ const EXPECTS = [
   'A dark page. On a white one, many of their words cannot be read.',
   'The usual CSS reset: border-box sizing, no default margins, and buttons that take the page’s font. Tailwind’s preflight gives it, and so does any modern reset.',
   'Your font. A part uses the font of the page it is on.',
+  'A place with a width. A part fills the width of what holds it. A holder that only fits its content, such as a chat bubble or a toast with no width of its own, gives most parts nothing to fill, and they shrink to 40px or less, some to nothing. Give that holder a width.',
 ];
 
 export async function InstallPage() {
@@ -79,7 +80,15 @@ export async function InstallPage() {
       </p>
       <p className={`mt-4 ${TEXT}`}>
         The line uses the shadcn CLI only to copy the files. Your project does not need shadcn or Tailwind. It was
-        tested in a Next.js project with both, and in a plain Vite project with neither.
+        tested in a Next.js App Router project with both, and in a plain Vite project with neither.
+      </p>
+      <p className={`mt-4 ${TEXT}`}>
+        The Next.js Pages Router needs one more step, because it takes global CSS only in <Mono>pages/_app.tsx</Mono>,
+        or <Mono>src/pages/_app.tsx</Mono> in a project with a <Mono>src</Mono> folder. Delete the two CSS import lines
+        at the top of each part file. Then import those files in <Mono>_app.tsx</Mono> by their full path, such as{' '}
+        <Mono>@/components/agent-parts/kit.css</Mono>: <Mono>kit.css</Mono> first, then the CSS file beside each part.
+        Until then the build stops with “Global CSS cannot be imported from files other than your Custom {'<App>'}”.
+        Installing a part again puts the two lines back.
       </p>
 
       <h2 className={HEADING}>With a prompt</h2>
@@ -130,19 +139,25 @@ export async function InstallPage() {
           <CodeLine line={given.line} runs={given.runs} label="Import line" className="mt-4" />
         </>
       )}
-      <p className={`mt-4 ${TEXT}`}>A part expects four things from your project:</p>
+      <p className={`mt-4 ${TEXT}`}>A part expects five things from your project:</p>
       <ul className={`mt-3 list-disc space-y-2 pl-5 marker:text-faint ${TEXT}`}>
         {EXPECTS.map((line) => (
           <li key={line}>{line}</li>
         ))}
       </ul>
       <p className={`mt-4 ${TEXT}`}>
+        The parts work in Chrome 117, Safari 16.4 and Firefox 128, or newer. A few small touches need a newer browser
+        still, such as a note field that grows as you type. A part works without them.
+      </p>
+      <p className={`mt-4 ${TEXT}`}>
         The files are yours, so change anything. The words on a part come from its <Mono>words</Mono> prop. Its accent
         colours are variables at the top of its CSS file.
       </p>
       <p className={`mt-4 ${TEXT}`}>
         To get a newer version of a part, run its line again with <Mono>--overwrite</Mono> at the end. This replaces the
-        files, and your edits with them.
+        part’s files and the three shared files, and every edit you made to them is lost. To see what would change
+        first, end the line with <Mono>--diff</Mono> instead. That writes nothing. It works in a project that has a{' '}
+        <Mono>components.json</Mono>. Without one, it asks to set up shadcn: answer no.
       </p>
 
       <h2 className={HEADING}>Let your coding agent install parts</h2>

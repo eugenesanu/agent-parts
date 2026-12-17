@@ -96,6 +96,17 @@ file into `components/agent-parts` (inside `src` when the project has one), with
 questions in a project that has a `package.json`. A second part says it skipped those three shared files. That is
 right: leave them as they are.
 
+In a Next.js Pages Router project a part does not build as it comes, because Next takes global CSS only in
+`pages/_app.tsx` (`src/pages/_app.tsx` when the project has a `src` folder). Delete the two CSS import lines at the top
+of each part file, then import those files in `_app.tsx` by their full path: `kit.css` first, then the CSS file beside
+each part. Installing a part again puts the two lines back.
+
+A part fills the width of what holds it. A holder that only fits its content, such as a chat bubble or a toast with no
+width of its own, gives most parts nothing to fill, and they shrink to 40px or less, some to nothing. Give that holder
+a width.
+
+The parts work in Chrome 117, Safari 16.4 and Firefox 128, or newer.
+
 **Anything else: build it from the part's description.** That means React 18 or older, Vue, Svelte, plain HTML, a
 native app, a light theme, or a product with its own design system. Read `references/prompts/<slug>.md` and build the
 part in the project's stack, with the project's own components and tokens. Keep every state and every rule in the
@@ -127,7 +138,9 @@ description instead of installing.
 - A part's accent colours are variables at the top of its CSS file.
 - A part expects the usual CSS reset: border-box sizing, no default margins, buttons that take the page's font.
 - The files belong to the project now, so change anything. Running the line again with `--overwrite` brings a newer
-  version and replaces those changes.
+  version. It replaces those changes, in the part's files and in the three shared files every part uses. End the line
+  with `--diff` instead to see what would change first: that writes nothing, and works in a project that has a
+  `components.json`. Skip it in a project without one: it stops at a shadcn setup question.
 
 Run the project's type check or build afterwards. If you can open the screen, press through every state.
 

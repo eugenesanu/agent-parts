@@ -44,7 +44,7 @@ export interface VoiceNoteProps {
   /** How loud the voice is right now, from 0 to 1, read once a frame while it plays. Without it the voice lies still. */
   level?: () => number;
   /** What is said, word by word: the orb look shows the sentence being said and lights each word as it comes. */
-  words?: VoiceWord[];
+  transcript?: VoiceWord[];
   /** What it is: "Today’s summary". Shown at the top of the wave and orb cards. */
   title?: string;
   /** Put away: the chat and pill looks fold to their play key. A press on it calls onPlay. */
@@ -61,10 +61,11 @@ export interface VoiceNoteProps {
   onSpeed?: (speed: number) => void;
   /** Give it to show a close key in the chat and pill looks. */
   onClose?: () => void;
-  copy?: Partial<typeof COPY>;
+  /** The words on the keys, the clock and for screen readers. */
+  words?: Partial<typeof WORDS>;
 }
 
-const COPY = {
+const WORDS = {
   play: 'Play',
   pause: 'Pause',
   again: 'Play again',
@@ -569,7 +570,7 @@ export function VoiceNote({
   playing,
   speed = 1,
   level,
-  words: said,
+  transcript: said,
   title,
   closed = false,
   scrubbing = false,
@@ -579,9 +580,9 @@ export function VoiceNote({
   onSeek,
   onSpeed,
   onClose,
-  copy: ownCopy,
+  words: ownWords,
 }: VoiceNoteProps) {
-  const copy = { ...COPY, ...ownCopy };
+  const words = { ...WORDS, ...ownWords };
   const length = duration > 0 ? duration : 1;
   const at = clamp(time, 0, length);
   const ended = !playing && at >= length;
@@ -674,7 +675,7 @@ export function VoiceNote({
   const [heard, setHeard] = useState('');
   const nextSpeed = () => {
     const next = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length] ?? 1;
-    setHeard(copy.speedSaid(next));
+    setHeard(words.speedSaid(next));
     onSpeed?.(next);
   };
 
@@ -682,7 +683,7 @@ export function VoiceNote({
   // The end always reads the full length, so a note that is not a whole number of seconds long ends where it says.
   const clockAt = (seconds: number) => (seconds >= length ? total : Math.floor(seconds));
   const whole = clockAt(at);
-  const keyLabel = shut ? copy.play : playing ? copy.pause : ended ? copy.again : copy.play;
+  const keyLabel = shut ? words.play : playing ? words.pause : ended ? words.again : words.play;
   const [face, setFace] = useState({ now: keyFace, turn: 0 });
   if (face.now !== keyFace) setFace({ now: keyFace, turn: face.turn + 1 });
   const playButton = (
@@ -711,8 +712,8 @@ export function VoiceNote({
       time={at}
       playing={playing}
       held={scrubbing}
-      label={copy.line}
-      text={(seconds) => copy.of(copy.clock(clockAt(seconds)), copy.clock(total))}
+      label={words.line}
+      text={(seconds) => words.of(words.clock(clockAt(seconds)), words.clock(total))}
       onSeek={onSeek}
       onToggle={() => toggle(null)}
     >
@@ -721,17 +722,17 @@ export function VoiceNote({
   );
 
   const chip = onSpeed && (
-    <Chip className="vn-speed" aria-label={copy.speedKey(speed)} onClick={nextSpeed}>
-      <RollingNumber value={copy.rate(speed)} />
+    <Chip className="vn-speed" aria-label={words.speedKey(speed)} onClick={nextSpeed}>
+      <RollingNumber value={words.rate(speed)} />
     </Chip>
   );
   const close = onClose && (
-    <IconButton label={copy.close} className="vn-close" onClick={onClose}>
+    <IconButton label={words.close} className="vn-close" onClick={onClose}>
       <X />
     </IconButton>
   );
   // At rest at the start or at the end, the time says how long it is; once it plays, how far it has got.
-  const shown = copy.clock(at > 0 && at < length ? whole : total);
+  const shown = words.clock(at > 0 && at < length ? whole : total);
   const clock = (seconds: string) => (
     <span className="vn-time" aria-hidden>
       {seconds}
@@ -741,7 +742,7 @@ export function VoiceNote({
   const style = { '--vn-share': share } as CSSProperties;
   // With no peaks handed in, the bubble still shows how far it has got, on even bars.
   const bars = peaks.length ? peaks : EVEN_PEAKS;
-  const status = ended ? copy.ended : heard;
+  const status = ended ? words.ended : heard;
 
   let body: ReactNode;
   if (look === 'chat') {
@@ -805,8 +806,8 @@ export function VoiceNote({
         {/* The controls together under the line: where it is and how long, the play key in the middle, the speed. */}
         <div className="vn-row">
           <span className="vn-time" aria-hidden>
-            {copy.clock(whole)}
-            <span className="vn-length">/ {copy.clock(total)}</span>
+            {words.clock(whole)}
+            <span className="vn-length">/ {words.clock(total)}</span>
           </span>
           {playButton}
           {chip}

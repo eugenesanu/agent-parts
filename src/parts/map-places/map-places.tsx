@@ -95,7 +95,7 @@ export interface MapPlacesProps {
   booking?: MapBooking | null;
   /** Draws one moment with no motion, for a picture or a docs page. */
   still?: boolean;
-  words?: Partial<typeof WORDS>;
+  words?: Partial<Omit<typeof WORDS, 'stepState'>> & { stepState?: Partial<typeof WORDS.stepState> };
 }
 
 const WORDS = {
@@ -271,7 +271,7 @@ export function MapPlaces({
   still = false,
   words: ownWords,
 }: MapPlacesProps) {
-  const words = { ...WORDS, ...ownWords };
+  const words = { ...WORDS, ...ownWords, stepState: { ...WORDS.stepState, ...ownWords?.stepState } };
   // Mask ids go into url(#…), which takes no colons or guillemets.
   const uid = `mp${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const chosen = places.find((place) => place.id === picked) ?? null;

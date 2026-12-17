@@ -38,6 +38,7 @@ export interface Question {
 }
 
 export interface PlanProps {
+  /** Without it, `words.title`. */
   title?: string;
   steps: Step[];
   /**
@@ -58,6 +59,7 @@ export interface PlanProps {
 }
 
 const WORDS = {
+  title: 'Plan',
   step: (at: number, of: number) => `Step ${at} of ${of}`,
   waiting: 'Waiting for you',
   done: 'Done',
@@ -117,7 +119,7 @@ function Swap({ value }: { value: string }) {
 }
 
 export function Plan({
-  title = 'Plan',
+  title: ownTitle,
   steps,
   questions = [],
   defaultAnswers,
@@ -126,6 +128,7 @@ export function Plan({
   still = false,
 }: PlanProps) {
   const words = { ...WORDS, ...ownWords };
+  const title = ownTitle ?? words.title;
   const [answers, setAnswers] = useState<Record<string, string>>(defaultAnswers ?? {});
   const [index, setIndex] = useState(() => openAt(questions, defaultAnswers ?? {}));
   // The row just picked. It keeps its check for a moment, so the click is seen to land before the next question comes.

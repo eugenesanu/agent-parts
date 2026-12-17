@@ -16,7 +16,7 @@ export interface UndoWindowProps {
   /** Shown after an undo, for example "Refund undone". Leave out for the words' `undone`. */
   undoneTitle?: string;
   undoneDetail?: string;
-  /** Shown once the window has run out. */
+  /** Shown once the window has run out. Leave out for the words' `keptDetail`. */
   keptDetail?: string;
   /** Short words at the right once the action is kept, for example "2 min ago". */
   keptNote?: string;
@@ -44,6 +44,7 @@ const WORDS = {
   undo: 'Undo',
   redo: 'Redo',
   undone: 'Undone',
+  keptDetail: 'Can no longer be undone',
   /** Read once by screen readers when a window opens, in place of the ticking number. */
   window: (seconds: number) => `Undo available for ${seconds} seconds`,
 };
@@ -57,7 +58,7 @@ export function UndoWindow({
   detail,
   undoneTitle,
   undoneDetail,
-  keptDetail = 'Can no longer be undone',
+  keptDetail: ownKeptDetail,
   keptNote,
   seconds = 10,
   state,
@@ -71,6 +72,7 @@ export function UndoWindow({
   words: ownWords,
 }: UndoWindowProps) {
   const words = { ...WORDS, ...ownWords };
+  const keptDetail = ownKeptDetail ?? words.keptDetail;
   const full = seconds * 1000;
   const [left, setLeft] = useState(
     still && stillAt !== undefined ? stillAt * 1000 : !still && startAt !== undefined ? startAt * 1000 : full,

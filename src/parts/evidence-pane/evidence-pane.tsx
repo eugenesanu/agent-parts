@@ -53,6 +53,7 @@ export interface DocPage {
 }
 
 export interface EvidencePaneProps {
+  /** Without it, `words.title`. */
   title?: string;
   /** What is being checked: "Supply agreement, Halden Freight". */
   subtitle?: string;
@@ -90,6 +91,7 @@ export interface EvidencePaneProps {
 const VERDICTS: EvidenceVerdict[] = ['pass', 'fail', 'ask', 'na'];
 
 const WORDS = {
+  title: 'Checklist',
   pass: 'Pass',
   fail: 'Fail',
   ask: 'Ask',
@@ -100,6 +102,8 @@ const WORDS = {
   send: 'Send review',
   /** The row the card folds into once the review has gone. How many rules were flagged stands after it. */
   sent: 'Review sent',
+  /** After it, softer: the corner's words, `flagged` or `allClear`. */
+  sentNote: (status: string) => status.toLowerCase(),
   /** Beside the rule's name, once a person has changed the agent's verdict. */
   agentSaid: (verdict: string) => `Agent said ${verdict}`,
   page: (page: number, of: number) => `Page ${page} of ${of}`,
@@ -159,7 +163,7 @@ function Mark({ verdict, yours }: { verdict: EvidenceVerdict; yours: boolean }) 
 }
 
 export function EvidencePane({
-  title = 'Checklist',
+  title: ownTitle,
   subtitle,
   checks,
   pages,
@@ -179,6 +183,7 @@ export function EvidencePane({
   arrive = true,
 }: EvidencePaneProps) {
   const words = { ...WORDS, ...ownWords };
+  const title = ownTitle ?? words.title;
   const base = useId();
   const [ownSelected, setOwnSelected] = useState<string | null>(defaultSelected);
   const [own, setOwn] = useState<Record<string, EvidenceVerdict>>(() => defaultVerdicts ?? {});
@@ -446,7 +451,7 @@ export function EvidencePane({
   return (
     <div ref={root} className="ev" data-still={still} data-sent={sent}>
       {/* Sent, the card is one row. A press opens the rules and the document as they went. */}
-      <Finished done={sent} words={words.sent} note={status.toLowerCase()} flush>
+      <Finished done={sent} words={words.sent} note={words.sentNote(status)} flush>
         <div className="ev-in">
           <div
             ref={side}
@@ -625,7 +630,7 @@ export function EvidencePane({
       </Finished>
 
       <span className="kit-sr" role="status">
-        {sent ? `${words.sent}, ${status.toLowerCase()}` : ''}
+        {sent ? `${words.sent}, ${words.sentNote(status)}` : ''}
       </span>
     </div>
   );

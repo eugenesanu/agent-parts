@@ -62,6 +62,7 @@ export interface ReceiptPhoto {
 }
 
 export interface ReceiptReadProps {
+  /** Without it, `words.title`. */
   title?: string;
   /** What the form is for: "To claim it back". */
   subtitle?: string;
@@ -104,6 +105,7 @@ export interface ReceiptReadProps {
 }
 
 const WORDS = {
+  title: 'New expense',
   /** Where to drop a photo, before there is one. */
   drop: 'Drop a photo of the receipt',
   dropSub: 'Or take one with your phone. The agent fills the expense from it.',
@@ -511,7 +513,7 @@ function Field({
 }
 
 export function ReceiptRead({
-  title = 'New expense',
+  title: ownTitle,
   subtitle,
   fields,
   onFieldsChange,
@@ -530,6 +532,7 @@ export function ReceiptRead({
   children,
 }: ReceiptReadProps) {
   const words = { ...WORDS, ...wordsProp };
+  const title = ownTitle ?? words.title;
   const read = Boolean(photo) && !reading;
 
   // The fields as last given, and as a person has changed them since.

@@ -10,6 +10,7 @@ import './safe-stop.css';
 export type Phase = 'running' | 'stopping' | 'stopped' | 'undoing' | 'undone' | 'done';
 
 export interface SafeStopProps {
+  /** Without it, `words.title`. */
   title?: string;
   /** What the run does: "Moving customers to Pro annual". */
   action: string;
@@ -35,6 +36,7 @@ export interface SafeStopProps {
 }
 
 const WORDS = {
+  title: 'Run',
   running: 'Running',
   stopping: 'Stopping',
   stopped: 'Stopped',
@@ -160,7 +162,7 @@ function Fold({ open, wide = false, children }: { open: boolean; wide?: boolean;
 }
 
 export function SafeStop({
-  title = 'Run',
+  title: ownTitle,
   action,
   phase,
   total,
@@ -175,6 +177,7 @@ export function SafeStop({
   still = false,
 }: SafeStopProps) {
   const words = { ...WORDS, ...ownWords };
+  const title = ownTitle ?? words.title;
   // The agent has something in hand while it runs, while it finishes that one, and while it puts things back.
   const busy = phase === 'running' || phase === 'stopping' || phase === 'undoing';
   const paused = phase === 'stopped' || phase === 'undoing' || phase === 'undone';

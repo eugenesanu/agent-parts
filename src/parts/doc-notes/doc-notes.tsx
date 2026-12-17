@@ -54,6 +54,7 @@ export interface NoteDraft {
 }
 
 export interface DocumentNotesProps {
+  /** Without it, `words.title`. */
   title?: string;
   /** What the document is: "Unit 3, 14 Calder Street". */
   subtitle?: string;
@@ -87,13 +88,14 @@ export interface DocumentNotesProps {
 }
 
 const WORDS = {
+  title: 'Notes',
   agent: 'Agent',
   you: 'You',
   asked: 'You asked',
   /** The corner, while the agent reads. */
   reading: 'Reading',
   /** The corner, after the count: "4 notes". */
-  notes: (count: number) => (count === 1 ? 'note' : 'notes'),
+  notes: (count: number): string => (count === 1 ? 'note' : 'notes'),
   none: 'No notes',
   /** The two keys over the words a person picked. */
   addNote: 'Add note',
@@ -401,7 +403,7 @@ export function DocPage({ number, children }: { number: number; children: ReactN
 }
 
 export function DocumentNotes({
-  title = 'Notes',
+  title: ownTitle,
   subtitle,
   notes,
   onNotesChange,
@@ -421,6 +423,7 @@ export function DocumentNotes({
   children,
 }: DocumentNotesProps) {
   const words = { ...WORDS, ...ownWords };
+  const title = ownTitle ?? words.title;
   const [ownOpen, setOwnOpen] = useState<string | null>(defaultOpen);
   const [ownPicked, setOwnPicked] = useState<NoteAnchor | null>(null);
   const [ownDraft, setOwnDraft] = useState<NoteDraft | null>(null);

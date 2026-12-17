@@ -107,6 +107,8 @@ const WORDS = {
   notUsed: ', not used',
   skipped: ', skipped for now',
   change: 'Change',
+  /** The name of the Change key, for a screen reader: "Change pricing". */
+  changeLabel: (change: string, kind: string) => `${change} ${kind.toLowerCase()}`,
 };
 type Words = typeof WORDS;
 type Press = ReturnType<typeof usePress>;
@@ -704,7 +706,7 @@ function Item({ finding, props, words, still, fresh, engaged }: ItemProps) {
           <button
             type="button"
             className="ff-redo"
-            aria-label={`${words.change} ${finding.kind.toLowerCase()}`}
+            aria-label={words.changeLabel(words.change, finding.kind)}
             onClick={(event) => press(event, () => props.onChange(id))}
           >
             {words.change}

@@ -63,6 +63,12 @@ const WORDS = {
   changes: (count: number) => `${count} ${count === 1 ? 'change' : 'changes'}`,
   close: 'Close',
   fix: 'Fix',
+  /** The key while changes are picked: the word, then how many. */
+  fixLine: (fix: string, count: ReactNode): ReactNode => (
+    <>
+      {fix} {count}
+    </>
+  ),
   none: 'Pick what to fix',
   done: 'Done',
   undo: 'Undo',
@@ -481,15 +487,11 @@ export function WhatChanged({
             onClick={(event) => press(event, act)}
             onKeyDown={holdOnce}
           >
-            {mode === 'applied' ? (
-              words.done
-            ) : counted.length > 0 ? (
-              <>
-                {words.fix} <Digits text={String(counted.length)} />
-              </>
-            ) : (
-              words.none
-            )}
+            {mode === 'applied'
+              ? words.done
+              : counted.length > 0
+                ? words.fixLine(words.fix, <Digits text={String(counted.length)} />)
+                : words.none}
           </button>
         </div>
       </div>

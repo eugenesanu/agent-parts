@@ -24,6 +24,7 @@ export interface ApprovalDecision {
 }
 
 export interface ApprovalInboxProps {
+  /** Without it, `words.title`. */
   title?: string;
   /** Every request in the order it arrived, the decided ones too. */
   requests: ApprovalRequest[];
@@ -65,6 +66,9 @@ const WORDS = {
   stack: 'Stack',
   clear: 'All clear',
   clearNote: 'Nothing waits for you',
+  title: 'Waiting for you',
+  /** For a screen reader, after a decision: the verdict's word, the request's title and how many still wait. */
+  status: (verdict: string, title: string, count: number) => `${verdict}: ${title}. ${count} waiting.`,
 };
 
 /** The words of a card whose title and reason each take one line, in px: two lines of the CSS. */
@@ -169,7 +173,7 @@ function Keys({
 }
 
 export function ApprovalInbox({
-  title = 'Waiting for you',
+  title: ownTitle,
   requests,
   decided,
   onDecide,
@@ -181,6 +185,7 @@ export function ApprovalInbox({
   still = false,
 }: ApprovalInboxProps) {
   const words = { ...WORDS, ...ownWords };
+  const title = ownTitle ?? words.title;
   const [ownDecided, setOwnDecided] = useState<ApprovalDecision[]>([]);
   const [ownOpen, setOwnOpen] = useState(defaultOpen);
   const root = useRef<HTMLDivElement>(null);
@@ -544,7 +549,7 @@ export function ApprovalInbox({
         {takingBack
           ? words.working
           : last && lastTitle !== undefined
-            ? `${words[last.verdict]}: ${lastTitle}. ${waiting.length} waiting.`
+            ? words.status(words[last.verdict], lastTitle, waiting.length)
             : ''}
       </span>
     </div>

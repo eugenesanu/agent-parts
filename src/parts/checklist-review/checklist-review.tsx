@@ -33,6 +33,7 @@ export interface ChecklistItem {
 }
 
 export interface ChecklistReviewProps {
+  /** Without it, `words.title`. */
   title?: string;
   /** What is being checked: "Supply agreement, Halden Freight". */
   subtitle?: string;
@@ -93,6 +94,7 @@ const WORDS = {
   verdict: 'Verdict',
   note: 'Note to the supplier',
   notePlaceholder: 'Say what needs to change',
+  title: 'Checklist',
 };
 
 /** One small drawing for each verdict, on a 12 by 12 grid. */
@@ -273,7 +275,7 @@ function Mark({ verdict, yours }: { verdict: ChecklistVerdict; yours: boolean })
 }
 
 export function ChecklistReview({
-  title = 'Checklist',
+  title: ownTitle,
   subtitle,
   checks,
   checking,
@@ -291,6 +293,7 @@ export function ChecklistReview({
   still = false,
 }: ChecklistReviewProps) {
   const words = { ...WORDS, ...ownWords };
+  const title = ownTitle ?? words.title;
   const base = useId();
   const live = checking || null;
   const [own, setOwn] = useState<Record<string, ChecklistVerdict>>(() => defaultVerdicts ?? {});

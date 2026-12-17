@@ -44,7 +44,7 @@ export interface StreamedAnswerProps {
 export interface FollowScrollProps {
   children: ReactNode;
   className?: string;
-  /** What the area is, for a screen reader. */
+  /** What the area is, for a screen reader. Without it, `words.label`. */
   label?: string;
   words?: Partial<typeof WORDS>;
   still?: boolean;
@@ -56,6 +56,8 @@ const WORDS = {
   failed: 'The connection dropped.',
   retry: 'Try again',
   latest: 'Jump to latest',
+  /** What a FollowScroll area is, for a screen reader. */
+  label: 'Conversation',
 };
 
 /** Words a second at the least, so the last words of a burst do not crawl. */
@@ -337,11 +339,12 @@ export function StreamedAnswer({
 export function FollowScroll({
   children,
   className,
-  label = 'Conversation',
+  label: ownLabel,
   words: ownWords,
   still = false,
 }: FollowScrollProps) {
   const words = { ...WORDS, ...ownWords };
+  const label = ownLabel ?? words.label;
   const view = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const following = useRef(true);

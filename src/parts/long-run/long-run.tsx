@@ -68,6 +68,8 @@ const WORDS = {
   notify: 'Tell me when it is done',
   notified: 'I will tell you',
   result: 'Open the result',
+  /** Every time on the card, the ones in `in`, `left` and `took` too. 130 is "2 min". */
+  time: span,
 };
 
 /** 40 is "40 s", 130 is "2 min", 4000 is "1 h 7 min". Rounded: an estimate does not need seconds. */
@@ -225,7 +227,7 @@ export function LongRun({
   // The line under the title: the phase in hand while it runs, what there is now once it is done.
   const now = done ? (result ?? phases.at(-1)?.says.done ?? '') : (live?.says.running ?? '');
   // Under the bar, at the left: where the phase in hand stands. At the right: how long still.
-  const stands = live?.detail ?? words.in(span(elapsed));
+  const stands = live?.detail ?? words.in(words.time(elapsed));
   const ahead = done
     ? ''
     : status === 'slow'
@@ -234,7 +236,7 @@ export function LongRun({
         ? ''
         : left < 60
           ? words.soon
-          : words.left(span(left));
+          : words.left(words.time(left));
 
   // The key stays for as long as it has something to do: asking to be told, then opening the result.
   const keyOn = !done || Boolean(onOpenResult);
@@ -284,7 +286,7 @@ export function LongRun({
             <ChevronDown className="lr-chev" data-open={isOpen} />
           </button>
           <span className="lr-total" data-on={done} aria-hidden={!done || undefined}>
-            {words.took(span(elapsed))}
+            {words.took(words.time(elapsed))}
           </span>
         </div>
 
@@ -304,7 +306,7 @@ export function LongRun({
                   </span>
                   <span className="lr-phase-text">{phase.says[phase.status]}</span>
                   {phase.status === 'done' && phase.took !== undefined && (
-                    <span className="lr-took">{span(phase.took)}</span>
+                    <span className="lr-took">{words.time(phase.took)}</span>
                   )}
                 </li>
               ))}

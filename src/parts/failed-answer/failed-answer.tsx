@@ -8,6 +8,7 @@ import {
   type CSSProperties,
   type KeyboardEvent,
   type MouseEvent,
+  type ReactNode,
 } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
@@ -65,6 +66,12 @@ const WORDS = {
   continue: 'Continue',
   tryAgain: 'Try again',
   of: 'of',
+  /** The counter between the chevrons: "2 of 3". */
+  counter: (version: ReactNode, versions: ReactNode, of: string): ReactNode => (
+    <>
+      {version} {of} {versions}
+    </>
+  ),
   earlier: 'Earlier version',
   later: 'Later version',
   first: 'No earlier version',
@@ -385,7 +392,7 @@ export function FailedAnswer({
             <ChevronLeft />
           </button>
           <span className="fa-count" aria-hidden>
-            <Roll text={String(at)} /> {words.of} <Roll text={String(count)} />
+            {words.counter(<Roll text={String(at)} />, <Roll text={String(count)} />, words.of)}
           </span>
           <button
             type="button"

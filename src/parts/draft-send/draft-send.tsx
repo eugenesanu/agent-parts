@@ -10,6 +10,7 @@ import {
   type FocusEvent,
   type KeyboardEvent,
   type MouseEvent,
+  type ReactNode,
 } from 'react';
 import { Check, ChevronDown, ChevronLeft, ChevronRight, Copy, Square, Undo2 } from 'lucide-react';
 
@@ -113,6 +114,12 @@ const WORDS = {
   first: 'No earlier version',
   last: 'No later version',
   of: 'of',
+  /** The counter between the chevrons: "2 of 3". */
+  counter: (version: ReactNode, versions: ReactNode, of: string): ReactNode => (
+    <>
+      {version} {of} {versions}
+    </>
+  ),
   version: (version: number, versions: number) => `Version ${version} of ${versions}`,
   sentTo: (name: string) => `Sent to ${name}`,
   /** Read once by screen readers when the window opens, in place of a ticking clock. */
@@ -692,7 +699,7 @@ export function DraftSend({
                       <ChevronLeft />
                     </button>
                     <span className="ds-count" aria-hidden>
-                      <Roll value={shown} /> {words.of} <Roll value={count} />
+                      {words.counter(<Roll value={shown} />, <Roll value={count} />, words.of)}
                     </span>
                     <button
                       type="button"

@@ -38,9 +38,13 @@ export interface Finding {
 }
 
 export interface ReviewFindingsProps {
+  /** Without it, `words.title`. */
   title?: string;
   findings: Finding[];
-  /** The scale, worst first. Findings are listed in this order, each with its level's name in its colour. */
+  /**
+   * The scale, worst first. Findings are listed in this order, each with its level's name in its colour. Without it,
+   * critical, bug and nit, named by `words.levels`.
+   */
   levels?: SeverityLevel[];
   phase: Phase;
   /** The ids picked to be fixed. Leave out to let the part keep them. It starts with all of them picked. */
@@ -58,18 +62,15 @@ export interface ReviewFindingsProps {
   onStop?: () => void | Promise<unknown>;
   /** Give it to show the second button, which opens the findings or the changes in your own diff view. */
   onReview?: () => void;
-  words?: Partial<typeof WORDS>;
+  words?: Partial<Omit<typeof WORDS, 'levels'>> & { levels?: Partial<typeof WORDS.levels> };
   /** Draws the current state with no motion, for a picture or a docs page. */
   still?: boolean;
 }
 
-const LEVELS: SeverityLevel[] = [
-  { id: 'critical', name: 'Critical' },
-  { id: 'bug', name: 'Bug' },
-  { id: 'nit', name: 'Nit' },
-];
-
 const WORDS = {
+  title: 'Code review',
+  /** The names of the levels used when no `levels` are given. */
+  levels: { critical: 'Critical', bug: 'Bug', nit: 'Nit' },
   findings: (count: number) => `${count} ${count === 1 ? 'finding' : 'findings'}`,
   fixing: (at: number, total: number) => `Fixing ${at} of ${total}`,
   stopping: 'Stopping',
@@ -78,6 +79,8 @@ const WORDS = {
   /** The main button reads "Fix all 5", or "Fix 4" once something is left out. The number comes last. */
   fix: 'Fix',
   all: 'all',
+  /** Puts that button's pieces in order: the word, " all" or nothing, a space, the number. */
+  fixLine: (fix: ReactNode, all: ReactNode, count: ReactNode): ReactNode[] => [fix, all, ' ', count],
   none: 'Pick what to fix',
   rest: (count: number) => (count === 1 ? 'Fix the last one' : `Fix the other ${count}`),
   stop: 'Stop',
@@ -191,9 +194,9 @@ function Fold({ open, wide = false, children }: { open: boolean; wide?: boolean;
 }
 
 export function ReviewFindings({
-  title = 'Code review',
+  title: ownTitle,
   findings,
-  levels = LEVELS,
+  levels: ownLevels,
   phase,
   selected,
   defaultSelected,
@@ -205,7 +208,13 @@ export function ReviewFindings({
   words: ownWords,
   still = false,
 }: ReviewFindingsProps) {
-  const words = { ...WORDS, ...ownWords };
+  const words = { ...WORDS, ...ownWords, levels: { ...WORDS.levels, ...ownWords?.levels } };
+  const title = ownTitle ?? words.title;
+  const levels = ownLevels ?? [
+    { id: 'critical', name: words.levels.critical },
+    { id: 'bug', name: words.levels.bug },
+    { id: 'nit', name: words.levels.nit },
+  ];
   const ids = findings.map((finding) => finding.id);
   // The part keeps only what the person changed, so findings that arrive later start as the first ones did.
   const [changed, setChanged] = useState<string[]>([]);
@@ -269,7 +278,12 @@ export function ReviewFindings({
   const counting = choosing && picked.length > 0;
   const all = picked.length === findings.length && picked.length > 1;
   const main = counting
-    ? { kind: 'fix', text: `${words.fix}${all ? ` ${words.all}` : ''} ${picked.length}`, count: picked.length, all }
+    ? {
+        kind: 'fix',
+        text: words.fixLine(words.fix, all ? ` ${words.all}` : '', String(picked.length)).join(''),
+        count: picked.length,
+        all,
+      }
     : choosing
       ? { kind: 'none', text: words.none }
       : phase === 'stopping'
@@ -467,18 +481,16 @@ export function ReviewFindings({
         >
           <i className="rf-key-icon" data-on={working} />
           <Swap value={shown.kind} text={shown.text}>
-            {shown.count !== undefined ? (
-              // "Fix" stays put. The word "all" folds in and out, and only the number rolls.
-              <>
-                {words.fix}
-                <span className="rf-word" data-on={Boolean(shown.all)} aria-hidden={!shown.all}>
-                  <span>{` ${words.all}`}</span>
-                </span>{' '}
-                <Digits text={String(shown.count)} />
-              </>
-            ) : (
-              shown.text
-            )}
+            {shown.count !== undefined
+              ? // "Fix" stays put. The word "all" folds in and out, and only the number rolls.
+                words.fixLine(
+                  words.fix,
+                  <span key="all" className="rf-word" data-on={Boolean(shown.all)} aria-hidden={!shown.all}>
+                    <span>{` ${words.all}`}</span>
+                  </span>,
+                  <Digits key="count" text={String(shown.count)} />,
+                )
+              : shown.text}
           </Swap>
         </button>
         {onReview && (

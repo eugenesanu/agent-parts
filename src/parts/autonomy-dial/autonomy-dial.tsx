@@ -47,6 +47,7 @@ export interface Action {
 }
 
 export interface AutonomyDialProps {
+  /** Without it, `words.title`. */
   title?: string;
   /** Quiet words at the right of the title, for example the agent's name. */
   note?: string;
@@ -66,8 +67,9 @@ export interface AutonomyDialProps {
   onPick?: (actionId: string, mode: Mode | null) => void;
   /** Opens this action's menu from the start, for a picture or a docs page. */
   defaultOpen?: string;
+  /** Without it, `words.modeNames`. */
   modeNames?: Partial<Record<Mode, string>>;
-  words?: Partial<typeof WORDS>;
+  words?: Partial<Omit<typeof WORDS, 'modeNames'>> & { modeNames?: Partial<typeof WORDS.modeNames> };
   /** Draws the current state with no motion, for a picture or a docs page. */
   still?: boolean;
   /** Turns the knob up from the first stop as the dial appears, so the ring fills. Off, it stands on its level from the
@@ -99,13 +101,13 @@ const WORDS = {
   cap: 'Level',
   /** Under the number in the knob's face. */
   of: (count: number): ReactNode => <>of {count}</>,
-};
-
-const MODE_NAMES: Record<Mode, string> = {
-  you: 'You do it',
-  ask: 'Asks you first',
-  tell: 'Tells you after',
-  own: 'On its own',
+  title: 'Autonomy',
+  modeNames: {
+    you: 'You do it',
+    ask: 'Asks you first',
+    tell: 'Tells you after',
+    own: 'On its own',
+  },
 };
 
 const MODE_ICONS: Record<Mode, ReactNode> = {
@@ -360,7 +362,7 @@ function ModePicker({
 }
 
 export function AutonomyDial({
-  title = 'Autonomy',
+  title: ownTitle,
   note,
   levels,
   actions,
@@ -398,8 +400,9 @@ export function AutonomyDial({
   const [catching, setCatching] = useState(false);
   const catchTimer = useRef<number | undefined>(undefined);
   const maskId = `au-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
-  const names = { ...MODE_NAMES, ...modeNames };
-  const words = { ...WORDS, ...ownWords };
+  const words = { ...WORDS, ...ownWords, modeNames: { ...WORDS.modeNames, ...ownWords?.modeNames } };
+  const title = ownTitle ?? words.title;
+  const names = { ...words.modeNames, ...modeNames };
 
   const hold = (next: number | null) => {
     heldNow.current = next;

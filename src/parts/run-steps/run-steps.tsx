@@ -42,7 +42,7 @@ export interface RunStepsProps {
   onRetry?: (stepId: string) => void | Promise<unknown>;
   /** Leave it out and the Skip key is not drawn. It may return a promise: the keys wait until it settles. */
   onSkip?: (stepId: string) => void | Promise<unknown>;
-  words?: Partial<typeof WORDS>;
+  words?: Partial<Omit<typeof WORDS, 'state'>> & { state?: Partial<typeof WORDS.state> };
   /** Draws the current state with no motion, for a picture or a docs page. */
   still?: boolean;
   /** Shows a reason at once instead of typing it. */
@@ -321,7 +321,7 @@ export function RunSteps({
   still = false,
   instant = false,
 }: RunStepsProps) {
-  const words = { ...WORDS, ...ownWords };
+  const words = { ...WORDS, ...ownWords, state: { ...WORDS.state, ...ownWords?.state } };
   const over = status === 'failed' || status === 'stopped';
   // One guard for every key of the card. The keys stand for the steps that failed: when another one fails, or the
   // same one fails again, they are new keys.

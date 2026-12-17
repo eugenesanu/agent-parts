@@ -217,7 +217,7 @@ export function VoiceNoteDemo({
       playing={frame.playing}
       speed={frame.speed}
       level={level}
-      words={WORDS}
+      transcript={WORDS}
       title={TITLE}
       closed={frame.closed}
       scrubbing={frame.scrubbing}

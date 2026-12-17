@@ -34,7 +34,7 @@ export interface AnswerActionsProps {
   vote?: Vote;
   defaultVote?: Vote;
   onVote?: (vote: Vote) => void;
-  /** The short reasons offered after a thumbs down. One press sends one. */
+  /** The short reasons offered after a thumbs down. One press sends one. Without them, `words.reasons`. */
   reasons?: string[];
   /** Called with the reason picked, or with what the person typed. */
   onReason?: (reason: string) => void;
@@ -66,9 +66,9 @@ const WORDS = {
   earlier: 'Earlier version',
   later: 'Later version',
   count: (version: number, versions: number) => `${version} of ${versions}`,
+  reasons: ['Not correct', 'Not what I asked', 'Too long'],
 };
 
-const REASONS = ['Not correct', 'Not what I asked', 'Too long'];
 /** How long a thumb keeps saying what it just did, in ms. */
 const SAY_MS = 1700;
 /** How long the check stands in for the copy icon, in ms. */
@@ -163,7 +163,7 @@ export function AnswerActions({
   vote,
   defaultVote = null,
   onVote,
-  reasons = REASONS,
+  reasons: ownReasons,
   onReason,
   defaultAsking = false,
   version = 1,
@@ -173,6 +173,7 @@ export function AnswerActions({
   still = false,
 }: AnswerActionsProps) {
   const words = { ...WORDS, ...ownWords };
+  const reasons = ownReasons ?? words.reasons;
   // Each try keeps its own verdict.
   const [ownVotes, setOwnVotes] = useState<Record<number, Vote>>({ [version]: defaultVote });
   // The thumb that has just been pressed, and where its middle is in the row: its thanks stands there.

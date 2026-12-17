@@ -59,6 +59,7 @@ export interface DecideFirstProps {
    * In a real product, hold it back on the server until then: what the browser was sent can be read.
    */
   agent: AgentCall;
+  /** Without it, `words.agentName`. */
   agentName?: string;
   /**
    * The person's own call. Leave out to let the part keep it. Kept by you, set it at once, and put it back to null when
@@ -80,9 +81,9 @@ export interface DecideFirstProps {
    * agree, the person presses their key once more.
    */
   onSettle?: (id: string) => void | Promise<unknown>;
-  /** The line under the outcome when the two calls differed, for each way that can end. */
-  notes?: { kept: string; switched: string };
-  words?: Partial<typeof WORDS>;
+  /** The line under the outcome when the two calls differed, for each way that can end. Without one, `words.notes`. */
+  notes?: { kept?: string; switched?: string };
+  words?: Partial<Omit<typeof WORDS, 'notes'>> & { notes?: Partial<typeof WORDS.notes> };
   /** Draws the current state with no motion, for a picture or a docs page. */
   still?: boolean;
 }
@@ -97,11 +98,11 @@ const WORDS = {
   switchTo: (label: string) => `Switch to ${label}`,
   /** For a screen reader, while the app answers. */
   working: 'Working',
-};
-
-const NOTES = {
-  kept: 'Your call, against the agent’s. Logged for review.',
-  switched: 'You switched to the agent’s call',
+  agentName: 'Agent',
+  notes: {
+    kept: 'Your call, against the agent’s. Logged for review.',
+    switched: 'You switched to the agent’s call',
+  },
 };
 
 export function DecideFirst({
@@ -112,16 +113,18 @@ export function DecideFirst({
   facts,
   options,
   agent,
-  agentName = 'Agent',
+  agentName: ownAgentName,
   pick,
   final,
   onPick,
   onSettle,
-  notes = NOTES,
+  notes: ownNotes,
   words: ownWords,
   still = false,
 }: DecideFirstProps) {
-  const words = { ...WORDS, ...ownWords };
+  const words = { ...WORDS, ...ownWords, notes: { ...WORDS.notes, ...ownWords?.notes } };
+  const agentName = ownAgentName ?? words.agentName;
+  const notes = { ...words.notes, ...ownNotes };
   // Kept by request, so the next one in this one's place starts with nothing decided, and an answer that comes in late
   // lands on the request it was for.
   const [kept, setKept] = useState<Record<string, Kept | undefined>>({});

@@ -37,6 +37,8 @@ const WORDS = {
   ok: 'Deliverable',
   bad: 'Not deliverable',
   unsure: 'Can’t tell',
+  /** The chip's name with `copy`, and the line while it checks with `checking`: "Copy maya@ferngrove.example". */
+  action: (word: string, value: string) => `${word} ${value}`,
 };
 
 const VERDICTS: Verdict[] = ['ok', 'bad', 'unsure'];
@@ -112,7 +114,7 @@ export function CheckChip({ value, status, still = false, copied, words: ownWord
       data-still={still}
       data-copied={shown}
       data-tip={shown ? undefined : words.copy}
-      aria-label={`${words.copy} ${value}`}
+      aria-label={words.action(words.copy, value)}
       onClick={copy}
     >
       <Mark status={status} />
@@ -188,7 +190,7 @@ export function CheckLine({ says, ...chip }: CheckLineProps) {
       ))}
       {/* Said when the check starts and again when it is back. */}
       <span className="ic-sr" role="status">
-        {verdict ? `${value}: ${words[verdict]}` : `${words.checking} ${value}`}
+        {verdict ? `${value}: ${words[verdict]}` : words.action(words.checking, value)}
       </span>
     </p>
   );

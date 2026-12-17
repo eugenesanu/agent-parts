@@ -40,9 +40,11 @@ export type AnswerPart = string | Claim;
 export interface SourcedAnswerProps {
   parts: AnswerPart[];
   sources: Source[];
-  /** Words in the card of a line with no source. */
+  /** Words in the card of a line with no source. Without it, `words.guessName`. */
   guessName?: string;
+  /** Without it, `words.guessWhere`. */
   guessWhere?: string;
+  /** Without it, `words.guessText`. */
   guessText?: string;
   /** Opens this claim's card from the start, pinned. */
   defaultOpen?: string;
@@ -56,6 +58,9 @@ export interface SourcedAnswerProps {
 }
 
 const WORDS = {
+  guessName: 'No source',
+  guessWhere: 'The agent’s own guess',
+  guessText: 'Nothing it read says this. Treat it as an opinion until it is checked.',
   checked: (count: number): ReactNode => (
     <>
       Checked against {count} {count === 1 ? 'source' : 'sources'}
@@ -96,9 +101,9 @@ function Quote({ source }: { source: Source }) {
 export function SourcedAnswer({
   parts,
   sources,
-  guessName = 'No source',
-  guessWhere = 'The agent’s own guess',
-  guessText = 'Nothing it read says this. Treat it as an opinion until it is checked.',
+  guessName: ownGuessName,
+  guessWhere: ownGuessWhere,
+  guessText: ownGuessText,
   defaultOpen,
   instant = false,
   onCheck,
@@ -106,6 +111,9 @@ export function SourcedAnswer({
   still = false,
 }: SourcedAnswerProps) {
   const words = { ...WORDS, ...ownWords };
+  const guessName = ownGuessName ?? words.guessName;
+  const guessWhere = ownGuessWhere ?? words.guessWhere;
+  const guessText = ownGuessText ?? words.guessText;
   const whole = instant || still;
   const total = parts.reduce((sum, part) => sum + lengthOf(part), 0);
   const [count, setCount] = useState(whole ? total : 0);

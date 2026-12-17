@@ -1,6 +1,15 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+} from 'react';
 
 import './confidence-fader.css';
 
@@ -38,6 +47,8 @@ const WORDS = {
   valueText: (value: number, alone: number, you: number, wrong: number) =>
     `${value}% sure or more. ${alone} on its own, ${you} to you, ${wrong} would be wrong.`,
   tag: (value: number) => `${value}%`,
+  /** The numbers under the fader. */
+  mark: (value: number): ReactNode => <>{value}%</>,
 };
 
 /** Rows of dots stack this far apart, in px. */
@@ -254,7 +265,7 @@ export function ConfidenceFader({
         <div className="cf-marks" aria-hidden>
           {marks.map((mark) => (
             <span key={mark} style={{ '--cf-m': (mark - min) / span } as CSSProperties}>
-              {mark}%
+              {words.mark(mark)}
             </span>
           ))}
         </div>

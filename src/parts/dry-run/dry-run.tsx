@@ -20,6 +20,7 @@ export interface Sample {
 }
 
 export interface DryRunProps {
+  /** Without it, `words.title`. */
   title?: string;
   /** What the agent was asked to do: "Archive tickets older than 90 days". */
   action: string;
@@ -47,6 +48,9 @@ export interface DryRunProps {
 }
 
 const WORDS = {
+  title: 'Dry run',
+  /** The app knows the locale: hand in its own way of writing a count. */
+  number: (count: number) => count.toLocaleString('en-US'),
   rehearsing: 'Rehearsing',
   ready: 'Nothing changed yet',
   running: 'Running for real',
@@ -127,7 +131,17 @@ function Keys({ text }: { text: string }) {
 }
 
 /** A number that counts to its new value instead of jumping there: fast at first, slow at the end. */
-function Ticker({ value, from, still }: { value: number; from: number; still: boolean }) {
+function Ticker({
+  value,
+  from,
+  still,
+  number,
+}: {
+  value: number;
+  from: number;
+  still: boolean;
+  number: (count: number) => string;
+}) {
   const [shown, setShown] = useState(still ? value : from);
   const at = useRef(shown);
 
@@ -153,7 +167,7 @@ function Ticker({ value, from, still }: { value: number; from: number; still: bo
     return () => window.clearInterval(timer);
   }, [value, still]);
 
-  return <>{shown.toLocaleString('en-US')}</>;
+  return <>{number(shown)}</>;
 }
 
 function Fold({ open, children }: { open: boolean; children: ReactNode }) {
@@ -167,7 +181,7 @@ function Fold({ open, children }: { open: boolean; children: ReactNode }) {
 }
 
 export function DryRun({
-  title = 'Dry run',
+  title: ownTitle,
   action,
   phase,
   count,
@@ -183,6 +197,7 @@ export function DryRun({
   still = false,
 }: DryRunProps) {
   const words = { ...WORDS, ...ownWords };
+  const title = ownTitle ?? words.title;
   const mounted = useRef(false);
   useEffect(() => {
     mounted.current = true;
@@ -235,7 +250,7 @@ export function DryRun({
       <Fold open={phase !== 'cancelled'}>
         <div className="dr-figure">
           <div className="dr-number">
-            <Ticker key={real ? 'real' : 'dry'} value={figure} from={from} still={still} />
+            <Ticker key={real ? 'real' : 'dry'} value={figure} from={from} still={still} number={words.number} />
           </div>
           <div className="dr-line">
             <Swap value={line} shine={phase === 'rehearsing'} typed />

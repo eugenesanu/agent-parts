@@ -61,6 +61,8 @@ const WORDS = {
   sent: 'Sent',
   got: 'Got back',
   retry: 'Try again',
+  /** How long it took, at the far end of what came back. */
+  took: (seconds: number) => `${seconds}s`,
 };
 
 export interface ToolCallsProps {
@@ -72,8 +74,11 @@ export interface ToolCallsProps {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
-  /** The line's own words, while the rows are open and once the agent is done. */
-  words?: Partial<typeof ALL_WORDS>;
+  /**
+   * The line's own words, while the rows are open and once the agent is done. `row` gives every call's words, and a
+   * call's own words win over it.
+   */
+  words?: Partial<typeof ALL_WORDS> & { row?: Partial<typeof WORDS> };
   /** Draws the current state with no motion, for a picture or a docs page. */
   still?: boolean;
 }
@@ -347,7 +352,7 @@ export function ToolCall({
         <div className="tc-fold" data-open={status === 'done' && hasGot}>
           <div className="tc-fold-in">
             <div className="tc-got" data-first={!hasSent}>
-              <Half name={words.got} side={took === undefined ? undefined : `${took}s`} fields={got ?? []} />
+              <Half name={words.got} side={took === undefined ? undefined : words.took(took)} fields={got ?? []} />
             </div>
           </div>
         </div>
@@ -459,7 +464,7 @@ export function ToolCalls({
     >
       <div className="tc-rows">
         {calls.map(({ id, ...one }) => (
-          <ToolCall key={id} {...one} still={still} />
+          <ToolCall key={id} {...one} words={{ ...ownWords?.row, ...one.words }} still={still} />
         ))}
       </div>
     </Row>

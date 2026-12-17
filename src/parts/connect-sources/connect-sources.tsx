@@ -75,6 +75,8 @@ const WORDS = {
   connected: (count: number, total: number) => `${count} of ${total}`,
   /** Read after the count by a screen reader. */
   connectedWord: 'connected',
+  /** For a screen reader, on the check of a connected source. */
+  sourceConnected: (name: string) => `${name} connected`,
   connect: 'Connect',
   cancel: 'Cancel',
   ask: 'Ask an admin',
@@ -360,7 +362,7 @@ function Row({ source, admin, request, open, onDetails, nudge, index, props, wor
             className="cs-done"
             data-on={status === 'connected'}
             role={status === 'connected' ? 'img' : undefined}
-            aria-label={status === 'connected' ? `${source.name} connected` : undefined}
+            aria-label={status === 'connected' ? words.sourceConnected(source.name) : undefined}
             aria-hidden={status === 'connected' ? undefined : true}
           >
             <svg viewBox="0 0 20 20" aria-hidden>

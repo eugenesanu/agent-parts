@@ -23,7 +23,7 @@ export interface ThinkingLineProps {
   steps: Step[];
   /** Seconds since it started. */
   seconds: number;
-  /** The words while no step has a name yet, and while the trail is open. */
+  /** The words while no step has a name yet, and while the trail is open. Without it, `words.label`. */
   label?: string;
   /** Whether the trail is open. Leave out to let the part keep it. */
   open?: boolean;
@@ -47,6 +47,13 @@ const WORDS = {
   stopped: (time: string) => `Stopped after ${time}`,
   stop: 'Stop',
   earlier: (count: number) => `${count} earlier ${count === 1 ? 'step' : 'steps'}`,
+  label: 'Thinking',
+  /** 7 is "7s", 64 is "1m 4s". The ticking clock pads the seconds so its digits keep their place. */
+  clock: (seconds: number, pad = false) => {
+    if (seconds < 60) return `${seconds}s`;
+    const rest = seconds % 60;
+    return `${Math.floor(seconds / 60)}m ${pad ? String(rest).padStart(2, '0') : rest}s`;
+  },
 };
 
 /**
@@ -59,13 +66,6 @@ const BRAIN = [
   'M6.4 8.2C8 7 9.8 7.6 10.4 9.2C11 10.8 12.8 11.2 14.2 10.2',
   'M15.4 6.4C16.8 6.8 17.8 8.2 17.4 9.8',
 ];
-
-/** 7 is "7s", 64 is "1m 4s". The ticking clock pads the seconds so its digits keep their place. */
-function clock(seconds: number, pad = false) {
-  if (seconds < 60) return `${seconds}s`;
-  const rest = seconds % 60;
-  return `${Math.floor(seconds / 60)}m ${pad ? String(rest).padStart(2, '0') : rest}s`;
-}
 
 /**
  * Swaps one piece of text for the next: the old one leaves upward as the new one rises in.
@@ -146,7 +146,7 @@ function Keys({ text }: { text: string }) {
 }
 
 /** The seconds, where only the digit that changed moves. */
-function Clock({ seconds }: { seconds: number }) {
+function Clock({ seconds, clock }: { seconds: number; clock: (seconds: number, pad?: boolean) => string }) {
   const chars = [...clock(seconds, true)];
   return (
     <>
@@ -163,7 +163,7 @@ export function ThinkingLine({
   status,
   steps,
   seconds,
-  label = 'Thinking',
+  label: ownLabel,
   open,
   defaultOpen = false,
   onOpenChange,
@@ -173,6 +173,7 @@ export function ThinkingLine({
   still = false,
 }: ThinkingLineProps) {
   const words = { ...WORDS, ...ownWords };
+  const label = ownLabel ?? words.label;
   const [ownOpen, setOwnOpen] = useState(defaultOpen);
   // Whether the person asked to see the earlier steps too.
   const [all, setAll] = useState(false);
@@ -185,7 +186,7 @@ export function ThinkingLine({
   const isOpen = (open ?? ownOpen) && steps.length > 0;
   const last = steps.at(-1);
   const live = thinking && last && last.took === undefined ? last : undefined;
-  const time = clock(seconds);
+  const time = words.clock(seconds);
   // Closed, the line names the step in progress. Open, the trail does that, so the line steps back to its label.
   const text = thinking
     ? isOpen || !live
@@ -262,7 +263,7 @@ export function ThinkingLine({
           </span>
           <span className="tl-time" data-on={thinking} aria-hidden>
             <span className="tl-time-in">
-              <Clock seconds={seconds} />
+              <Clock seconds={seconds} clock={words.clock} />
             </span>
           </span>
           <ChevronDown className="tl-chev" data-on={steps.length > 0} data-open={isOpen} />
@@ -318,7 +319,7 @@ export function ThinkingLine({
                         <span className="tl-mark-halt" />
                       </span>
                       <Shimmer className="tl-step-text">{step.text}</Shimmer>
-                      {step.took !== undefined && <span className="tl-took">{clock(step.took)}</span>}
+                      {step.took !== undefined && <span className="tl-took">{words.clock(step.took)}</span>}
                     </div>
                   </div>
                 </li>

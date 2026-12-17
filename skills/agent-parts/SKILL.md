@@ -131,8 +131,9 @@ description instead of installing.
   can back: an Undo after sending, a Redo, buttons that rewrite a draft. A control with nothing behind it breaks rule 8.
   Leave its handler out, pass an empty list, or skip that state. If a sent email cannot be recalled, go from sending
   straight to done.
-- Most labels come from the `words` prop: translate or change one there, without touching the file. A few are props of
-  their own with a default. Read the defaults, and make sure each says something true about this action.
+- Every label comes from the `words` prop: translate or change one there, without touching the file. A few, such as a
+  title, are also props of their own: given, the prop wins, and without it the part takes the label from `words`. Read
+  the defaults, and make sure each says something true about this action.
 - The kit's `ui.tsx` exports `usePress` and `holdOnce`, the guard behind rule 5. Use them on the project's own
   buttons that start the agent's work, too.
 - A part's accent colours are variables at the top of its CSS file.

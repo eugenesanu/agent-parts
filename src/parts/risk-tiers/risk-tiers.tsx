@@ -52,6 +52,15 @@ export interface RiskTiersProps {
 const WORDS = {
   /** After the heading: "Today, 41 actions". */
   actions: 'actions',
+  /** The heading line, with the count that rolls. The total is there to pick the word for one. */
+  line: (heading: string, count: ReactNode, total: number, actions: string): ReactNode => (
+    <>
+      {heading}, {count}
+      {` ${actions}`}
+    </>
+  ),
+  /** The same line, for a screen reader. */
+  label: (heading: string, total: number, actions: string) => `${heading}, ${total} ${actions}`,
   running: 'Running',
   done: 'Done',
   waits: 'Waits for you',
@@ -165,14 +174,11 @@ export function RiskTiers({
       ref={root}
       className="ra"
       data-still={still}
-      aria-label={`${heading}, ${total} ${words.actions}`}
+      aria-label={words.label(heading, total, words.actions)}
       onKeyDown={holdOnce}
     >
       <header className="ra-head">
-        <div className="ra-title">
-          {heading}, <Count value={total} />
-          {` ${words.actions}`}
-        </div>
+        <div className="ra-title">{words.line(heading, <Count value={total} />, total, words.actions)}</div>
         <div className="ra-pill" data-status={status} aria-hidden={waiting} aria-live="polite">
           {pill}
         </div>

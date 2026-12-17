@@ -30,6 +30,7 @@ export interface CoverageItem {
 }
 
 export interface ReviewCoverageProps {
+  /** Without it, `words.title`. */
   title?: string;
   /** "November · €41,280.00, matched to orders by the agent" */
   subtitle?: string;
@@ -59,6 +60,7 @@ export interface ReviewCoverageProps {
 }
 
 const WORDS = {
+  title: 'Review',
   opened: (seen: number, of: number) => `You opened ${seen} of ${of}`,
   /** The main key while a flagged item has no call. A press opens them and brings the first into view. */
   seeFlagged: (count: number) => (count === 1 ? 'See the flagged one' : `See the ${count} flagged`),
@@ -190,7 +192,7 @@ function Fold({ open, children }: { open: boolean; children: ReactNode }) {
 }
 
 export function ReviewCoverage({
-  title = 'Review',
+  title: ownTitle,
   subtitle,
   items,
   defaultSeen = [],
@@ -205,6 +207,7 @@ export function ReviewCoverage({
   still = false,
 }: ReviewCoverageProps) {
   const words = { ...WORDS, ...ownWords };
+  const title = ownTitle ?? words.title;
   const base = useId();
   const [seen, setSeen] = useState(() => new Set([...defaultSeen, ...defaultOpen]));
   const [open, setOpen] = useState(() => new Set(defaultOpen));

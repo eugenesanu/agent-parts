@@ -10,6 +10,7 @@ import {
   type CSSProperties,
   type FocusEvent,
   type MouseEvent,
+  type ReactNode,
 } from 'react';
 
 import { CodeFileIcon, DocIcon } from '@/parts/kit/icons';
@@ -81,7 +82,13 @@ const WORDS = {
   /** While files are put back or written again, the count is the files still to do. */
   undoing: 'Undoing',
   redoing: 'Redoing',
-  files: (count: number) => (count === 1 ? 'file' : 'files'),
+  files: (count: number): string => (count === 1 ? 'file' : 'files'),
+  /** The three put together, in the order the language wants. */
+  line: (verb: ReactNode, count: ReactNode, noun: string): ReactNode => (
+    <>
+      {verb} {count} {noun}
+    </>
+  ),
   undone: 'Undone',
   allBack: (count: number) => (count === 1 ? 'The file is back as it was' : `All ${count} files are back as they were`),
   added: (count: number) => `+${count}`,
@@ -280,19 +287,21 @@ export function FilesEdited({
                 {words.undone}
               </span>
             ) : working.length ? (
-              <>
+              words.line(
                 <span key={redoing ? 'redoing' : 'undoing'} className="fe-swap">
                   {redoing ? words.redoing : words.undoing}
-                </span>{' '}
-                <RollingNumber value={String(working.length)} /> {words.files(working.length)}
-              </>
+                </span>,
+                <RollingNumber value={String(working.length)} />,
+                words.files(working.length),
+              )
             ) : (
-              <>
+              words.line(
                 <span key={writing ? 'editing' : 'edited'} className="fe-swap">
                   {writing ? words.editing : words.edited}
-                </span>{' '}
-                <RollingNumber value={String(live.length)} /> {words.files(live.length)}
-              </>
+                </span>,
+                <RollingNumber value={String(live.length)} />,
+                words.files(live.length),
+              )
             )}
           </Shimmer>
           <div className="fe-detail">

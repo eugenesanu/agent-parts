@@ -58,6 +58,7 @@ export interface FormField {
 }
 
 export interface FormFillProps {
+  /** Without it, `words.title`. */
   title?: string;
   /** What the form is for: "Bank and tax details, to pay them". */
   subtitle?: string;
@@ -96,6 +97,7 @@ export interface FormFillProps {
 }
 
 const WORDS = {
+  title: 'Form',
   /** Where to drop a file, before there is one. */
   drop: 'Drop their invoice here',
   dropSub: 'PDF, PNG or JPG. The agent fills the form from it.',
@@ -535,7 +537,7 @@ export function FilePage({ number, children }: { number: number; children: React
 }
 
 export function FormFill({
-  title = 'Form',
+  title: ownTitle,
   subtitle,
   fields,
   onFieldsChange,
@@ -554,6 +556,7 @@ export function FormFill({
   children,
 }: FormFillProps) {
   const words = { ...WORDS, ...wordsProp };
+  const title = ownTitle ?? words.title;
   const read = Boolean(file) && !reading;
 
   // The fields as last given, and as a person has changed them since.

@@ -60,6 +60,12 @@ const WORDS = {
   first: 'No earlier version',
   last: 'No later version',
   of: 'of',
+  /** The counter between the chevrons: "2 of 3". */
+  counter: (version: ReactNode, versions: ReactNode, of: string): ReactNode => (
+    <>
+      {version} {of} {versions}
+    </>
+  ),
   /** Read once by screen readers each time the version changes, and the name of the switch. */
   said: (version: number, versions: number) => `Version ${version} of ${versions}`,
 };
@@ -400,7 +406,7 @@ export function EditResend({
                     <ChevronLeft />
                   </button>
                   <span className="er-count" aria-hidden>
-                    <Roll value={shown} /> {words.of} <Roll value={count} />
+                    {words.counter(<Roll value={shown} />, <Roll value={count} />, words.of)}
                   </span>
                   <button
                     type="button"

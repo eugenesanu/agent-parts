@@ -26,11 +26,12 @@ export interface MathLine {
 }
 
 export interface ShowTheMathProps {
+  /** Without it, `words.title`. */
   title?: string;
   /** "November · invoice HF-1182" */
   subtitle?: string;
   lines: MathLine[];
-  /** Writes an amount as it should read. */
+  /** Writes an amount as it should read. Without it, `words.format`. */
   format?: (amount: number) => string;
   /** The lines a person moved, by id: true counts a line the agent ruled out, false leaves out one it counted. */
   defaultMoved?: Record<string, boolean>;
@@ -48,6 +49,10 @@ export interface ShowTheMathProps {
 }
 
 const WORDS = {
+  title: 'Figure',
+  /** Writes an amount: two decimals, a minus sign in front of a credit. */
+  format: (amount: number) =>
+    `${amount < 0 ? '−' : ''}${Math.abs(amount).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
   ruledOut: 'Ruled out',
   agentSaid: (figure: string) => `Agent said ${figure}`,
   reset: 'Reset',
@@ -56,9 +61,6 @@ const WORDS = {
   added: 'Added by you',
   left: 'Left out by you',
 };
-
-const plain = (amount: number) =>
-  `${amount < 0 ? '−' : ''}${Math.abs(amount).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 /** One digit that rolls to the next: in from above when the number falls, in from below when it rises. */
 function Digit({ value }: { value: string }) {
@@ -109,10 +111,10 @@ function Fold({ open, className, children }: { open: boolean; className?: string
 }
 
 export function ShowTheMath({
-  title = 'Figure',
+  title: ownTitle,
   subtitle,
   lines,
-  format = plain,
+  format: ownFormat,
   defaultMoved = {},
   defaultOpen = null,
   defaultShowRuled = false,
@@ -121,6 +123,8 @@ export function ShowTheMath({
   still = false,
 }: ShowTheMathProps) {
   const words = { ...WORDS, ...ownWords };
+  const title = ownTitle ?? words.title;
+  const format = ownFormat ?? words.format;
   const base = useId();
   const [moved, setMoved] = useState<Record<string, boolean>>(defaultMoved);
   // A line opened by hand never shuts another: the one above it would close, and the line just pressed would jump up

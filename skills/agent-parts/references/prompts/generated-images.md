@@ -18,7 +18,7 @@ The agent made four images. Take one large with variations under it, or put two 
 - Writes “From 2” under every variation, and on the large image once a variation is chosen, so nothing loses where it came from.
 - Shows the chosen one pressed into the card with a small check in its corner, and the large image is always that one. Pressed again, a variation goes back to the image it came from.
 - Compare marks two images, then lays them under one line that the pointer drags or the arrow keys move.
-- Use this says where the image went, with a green Used pill; Download’s arrow turns into a check for a moment.
+- Use this says where the image went, with a green Used pill; Download’s arrow turns into a check for a moment, once the download is done.
 - Moves focus to the card’s head when the control under it goes, and says each change once to a screen reader.
 
 ## Prompt
@@ -49,7 +49,7 @@ Use and Vary:
 - Each view puts other keys where the last ones stood, so the second click of a double click, a held Enter and a press within 400ms of the view changing are ignored, and so is any press while the last request is still open.
 - 10px down, five equal squares, 8px apart, radius 10: the image itself first, captioned "Image 2", then the four variations, each captioned "From 2" (12px soft, left-aligned, white when chosen). While they are being made, the label reads "Making variations" under the moving light, and each square waits like the grid did.
 - Choosing a variation crossfades the large image to it (320ms), and its corner tag reads "From 2". Pressing the chosen variation again goes back to the image it came from; its name says so: "Back to 2".
-- 16px down, two keys side by side at the same width, 40px tall, radius 12: "Download" (raised, 8% white; its arrow turns into a check for 1.6s) and white "Use this" (#ececec, words #121212, hover #d2d2d2), both shaded a little lighter at the top.
+- 16px down, two keys side by side at the same width, 40px tall, radius 12: "Download" (raised, 8% white; once the download is done its arrow turns into a check for 1.6s) and white "Use this" (#ececec, words #121212, hover #d2d2d2), both shaded a little lighter at the top.
 - Use this: the keys and the variations fold away, the line under the title swaps to where it went, "Added to the open day post", and the corner key gives its place to a green "Used" pill (24px, radius 8, green #6ee7a0 at 13%) whose check draws itself. The large image keeps its "From 2".
 
 Chosen:

@@ -17,7 +17,7 @@ import {
 } from 'react';
 import { ArrowUp, ChevronDown, ChevronUp, MessageCircleQuestionMark, Pencil, Trash2, X } from 'lucide-react';
 
-import { composing, holdOnce, Shimmer, usePress } from '@/parts/kit/ui';
+import { composing, holdOnce, PRESS_AGAIN, Shimmer, usePress } from '@/parts/kit/ui';
 
 import './doc-notes.css';
 
@@ -935,6 +935,8 @@ export function DocumentNotes({
   // Undo and the keys that walk the notes take turns in one place under the pages, so a press on one must not land on
   // the other.
   const pressBar = usePress(gone?.note.id);
+  // The walk keys take every press, however quick, except the tail of the one on Undo.
+  const undoneAt = useRef(-Infinity);
 
   const begin = (kind: NoteDraft['kind']) => {
     const anchor = live.current.pick;
@@ -991,6 +993,7 @@ export function DocumentNotes({
     const next = [...live.current.notes];
     next.splice(Math.min(gone.index, next.length), 0, gone.note);
     if (root.current?.contains(document.activeElement)) refocus.current = gone.note.id;
+    undoneAt.current = performance.now();
     change(next);
     setOpen(gone.note.id);
     setGone(null);
@@ -998,7 +1001,7 @@ export function DocumentNotes({
   };
 
   const step = (by: 1 | -1) => {
-    if (!walk.length) return null;
+    if (!walk.length || performance.now() - undoneAt.current < PRESS_AGAIN) return null;
     const index = walk.findIndex((note) => note.id === at);
     const to = index < 0 ? (by === 1 ? 0 : walk.length - 1) : (index + by + walk.length) % walk.length;
     setOpen(walk[to]!.id);
@@ -1374,7 +1377,7 @@ export function DocumentNotes({
                   className="dn-icon"
                   aria-label={words.previous}
                   data-tip={words.previous}
-                  onClick={(event) => pressBar(event, () => step(-1))}
+                  onClick={() => step(-1)}
                 >
                   <ChevronUp aria-hidden />
                 </button>
@@ -1386,7 +1389,7 @@ export function DocumentNotes({
                   className="dn-icon"
                   aria-label={words.next}
                   data-tip={words.next}
-                  onClick={(event) => pressBar(event, () => step(1))}
+                  onClick={() => step(1)}
                 >
                   <ChevronDown aria-hidden />
                 </button>

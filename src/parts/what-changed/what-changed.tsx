@@ -181,7 +181,8 @@ export function WhatChanged({
   still = false,
 }: WhatChangedProps) {
   const words = { ...WORDS, ...ownWords };
-  const [ownPicked, setOwnPicked] = useState(() => changes.map((change) => change.id));
+  // The part keeps what was unticked, so changes that load later come ticked, as the first ones did.
+  const [ownSkipped, setOwnSkipped] = useState<string[]>([]);
   const [ownUndone, setOwnUndone] = useState<string[]>([]);
   // The change that is being read. The arrows at the foot move it.
   const [at, setAt] = useState(0);
@@ -201,7 +202,7 @@ export function WhatChanged({
   const placeNow = useRef(0);
   const refocus = useRef<string | null>(null);
 
-  const pickedIds = picked ?? ownPicked;
+  const pickedIds = picked ?? changes.map((change) => change.id).filter((id) => !ownSkipped.includes(id));
   const undoneIds = undone ?? ownUndone;
   const isOff = (id: string) => (mode === 'proposed' ? !pickedIds.includes(id) : undoneIds.includes(id));
   const counted = changes.filter((change) => !isOff(change.id));
@@ -264,7 +265,7 @@ export function WhatChanged({
   const toggle = (id: string) => {
     if (!open) return;
     if (mode === 'proposed') {
-      if (picked === undefined) setOwnPicked((ids) => flip(ids, id));
+      if (picked === undefined) setOwnSkipped((ids) => flip(ids, id));
       onPickedChange?.(flip(pickedIds, id));
     } else {
       if (undone === undefined) setOwnUndone((ids) => flip(ids, id));

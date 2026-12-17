@@ -12,7 +12,7 @@ import {
 } from 'react';
 import { Check, ChevronDown, Undo2, X } from 'lucide-react';
 
-import { holdOnce, usePress } from '@/parts/kit/ui';
+import { holdOnce, Spinner, usePress } from '@/parts/kit/ui';
 
 import './while-away.css';
 
@@ -213,10 +213,13 @@ function viewOf(tier: AwayTier, beats: string[], words: Words): TierView {
 /** Two keys of the same weight. The pressed one takes the row while the other gives its room up. */
 function Answer({
   pick,
+  asking,
   words,
   onPick,
 }: {
   pick: AwayDecision | null;
+  /** The key whose request is still open. */
+  asking: AwayDecision | null;
   words: Words;
   onPick: (event: MouseEvent, decision: AwayDecision) => void;
 }) {
@@ -229,9 +232,12 @@ function Answer({
           data-verdict="approved"
           tabIndex={pick === 'declined' ? -1 : undefined}
           aria-hidden={pick === 'declined' || undefined}
+          aria-busy={asking === 'approved' || undefined}
+          aria-disabled={asking !== null || undefined}
           onClick={(event) => onPick(event, 'approved')}
         >
           {words.approve}
+          {asking === 'approved' && <Spinner />}
         </button>
       </div>
       <div className="wa-slot">
@@ -241,9 +247,12 @@ function Answer({
           data-verdict="declined"
           tabIndex={pick === 'approved' ? -1 : undefined}
           aria-hidden={pick === 'approved' || undefined}
+          aria-busy={asking === 'declined' || undefined}
+          aria-disabled={asking !== null || undefined}
           onClick={(event) => onPick(event, 'declined')}
         >
           {words.decline}
+          {asking === 'declined' && <Spinner />}
         </button>
       </div>
     </div>
@@ -266,6 +275,7 @@ interface ChangeRowProps {
 function ChangeRow({ change, kind, shared, line, beat, words, onUndo, onDecide }: ChangeRowProps) {
   const { id, undone = false, decision } = change;
   const press = usePress(decision ?? undone);
+  const [asking, setAsking] = useState<AwayDecision | null>(null);
   const answered = Boolean(decision) && !beat;
   const said = answered && shared ? (decision === 'approved' ? words.approved : words.declined) : null;
   return (
@@ -297,10 +307,19 @@ function ChangeRow({ change, kind, shared, line, beat, words, onUndo, onDecide }
         <Fold open={!answered}>
           <Answer
             pick={beat ? (decision ?? null) : null}
+            asking={asking}
             words={words}
             onPick={(event, picked) => {
               // Answered, the pressed key only holds the row for its beat: there is nothing more to send.
-              if (!decision) press(event, () => onDecide(id, picked));
+              if (!decision)
+                press(event, () => {
+                  const answer = onDecide(id, picked);
+                  if (!(answer instanceof Promise)) return;
+                  setAsking(picked);
+                  const free = () => setAsking(null);
+                  answer.then(free, free);
+                  return answer;
+                });
             }}
           />
         </Fold>

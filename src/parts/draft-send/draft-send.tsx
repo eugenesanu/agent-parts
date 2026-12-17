@@ -51,7 +51,10 @@ export interface DraftSendProps {
   /** Which version is shown, counted from 1. Leave out to let the part keep it: a new version is then shown at once. */
   version?: number;
   onVersion?: (version: number) => void;
-  /** The person changed the words of a version. Without it the part keeps their changes. */
+  /**
+   * The person changed the words of a version. Without it the part keeps their changes, and drops them when `to`
+   * changes. For the next email to the same person, give the card a new `key`.
+   */
   onBodyChange?: (version: number, body: string) => void;
   /** The quick rewrites offered under the words. */
   tweaks?: DraftTweak[];
@@ -218,6 +221,14 @@ export function DraftSend({
 
   const [edits, setEdits] = useState<Record<number, string>>({});
   const [ownSubject, setOwnSubject] = useState(subject);
+  // A new email starts from its own words, not the changes made to the last one.
+  const email = onSubjectChange ? to.address : `${to.address}\n${subject}`;
+  const [lastEmail, setLastEmail] = useState(email);
+  if (lastEmail !== email) {
+    setLastEmail(email);
+    setEdits({});
+    setOwnSubject(subject);
+  }
   const bodyOf = (at: number) => (onBodyChange ? undefined : edits[at]) ?? versions[at - 1] ?? '';
   const text = bodyOf(shown);
   const subjectShown = onSubjectChange ? subject : ownSubject;

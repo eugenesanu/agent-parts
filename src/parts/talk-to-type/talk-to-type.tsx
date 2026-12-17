@@ -72,8 +72,11 @@ export interface TalkToTypeProps {
    * take already under way when the part was first drawn, it can't know them, and that is left to the app.
    */
   onDiscard?: () => void;
-  /** Pressed while it listens, it stops first and sends once the last words have settled into `value`. */
-  onSend?: (text: string) => void;
+  /**
+   * Pressed while it listens, it stops first and sends once the last words have settled into `value`. Return the
+   * request, and Send takes no second press until it has settled.
+   */
+  onSend?: (text: string) => void | Promise<unknown>;
   /** How loud the mic is now, 0 to 1: read each frame while it listens, once for a still. Leave out: it lies flat. */
   level?: () => number;
   /** How the voice is drawn. Bars when left out. */
@@ -672,6 +675,7 @@ export function TalkToType({
   const toText = useRef(false);
   /** Send was pressed while speech still had words to settle: it sends once they have. */
   const sendOnSettle = useRef(false);
+  const sending = useRef<Promise<unknown> | null>(null);
   // Enter stops a take and Enter sends: the tail of the press that stopped it must not send words nobody has read.
   const press = usePress(drawing);
   // The mic turns from Hold to talk into Stop listening under the finger, and Discard opens beside it: the second tap
@@ -902,10 +906,11 @@ export function TalkToType({
   const deliver = () => {
     const out = text.trim();
     if (!out) return;
-    onSend?.(out);
+    const answer = onSend?.(out);
     setTake((now) => ({ ...now, said: '' }));
     if (value === undefined) setOwn('');
     field.current?.focus();
+    return answer;
   };
   const send = (event: { detail: number } | null) => {
     if (!ready) {
@@ -913,10 +918,8 @@ export function TalkToType({
       return;
     }
     press(event, () => {
-      if (!drawing) {
-        deliver();
-        return;
-      }
+      if (sending.current) return;
+      if (!drawing) return deliver();
       // Speech still has words it is unsure of: stop it, and send once they have settled, never the guess.
       sendOnSettle.current = true;
       if (live) {
@@ -930,7 +933,14 @@ export function TalkToType({
   useLayoutEffect(() => {
     if (!sendOnSettle.current || drawing) return;
     sendOnSettle.current = false;
-    deliver();
+    // This send is outside the press, so its request is held here: Send takes no other until it has settled.
+    const answer = deliver();
+    if (!(answer instanceof Promise)) return;
+    sending.current = answer;
+    const free = () => {
+      sending.current = null;
+    };
+    answer.then(free, free);
   });
 
   const onFieldKey = (event: KeyboardEvent<HTMLTextAreaElement>) => {

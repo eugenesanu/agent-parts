@@ -77,8 +77,11 @@ export interface MentionMenuProps {
   people: MentionPerson[];
   /** What "@" offers after the people. */
   files: MentionFile[];
-  /** Enter, or the Send button. Without it there is no Send button and Enter makes a new line. */
-  onSend?: (value: MentionValue) => void;
+  /**
+   * Enter, or the Send button. Without it there is no Send button and Enter makes a new line. Return the request, and
+   * Send takes no second press until it has settled.
+   */
+  onSend?: (value: MentionValue) => void | Promise<unknown>;
   /** Where the menu opens. "auto" hangs it from the "/" or "@", or puts it above the box when there is no room below. */
   side?: 'auto' | 'above' | 'below';
   placeholder?: string;
@@ -501,7 +504,7 @@ export function MentionMenu({
   const press = usePress(tokens.length);
   const send = (event: { detail: number } | null) => {
     if (!text.trim()) field.current?.focus();
-    else press(event, () => void onSend?.(value));
+    else press(event, () => onSend?.(value));
   };
 
   /** What a key does, from the keyboard or from a recording. True when it was used. */

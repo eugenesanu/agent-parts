@@ -538,7 +538,8 @@ export function ReceiptRead({
   // What the agent found in this read, with each one's turn to land: they keep their corners on the photo until the
   // read is over.
   const [found, setFound] = useState<{ id: string; wait: number }[]>([]);
-  if (given !== fields) {
+  // Compared by what they say: an app that builds the array anew on every draw must not wipe what a person typed.
+  if (given !== fields && JSON.stringify(given) !== JSON.stringify(fields)) {
     const arrived = fields.filter(
       (field) =>
         field.value && field.box && field.by !== 'you' && given.find((item) => item.id === field.id)?.value === '',

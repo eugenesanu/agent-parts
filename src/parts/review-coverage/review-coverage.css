@@ -578,6 +578,18 @@
     background-color: var(--kit-main-hover);
   }
 }
+/* While the payment is on its way, a spinner stands where the main key's words were, and the calls wait. */
+.rc-key-main[aria-busy='true'] {
+  position: relative;
+  color: transparent;
+  cursor: progress;
+}
+.rc-key-main .kit-spinner {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  color: var(--kit-on-main);
+}
 .rc-key:active {
   --kit-press-time: 75ms;
   transform: var(--kit-press-key);

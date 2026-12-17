@@ -173,11 +173,17 @@ export function AnswerActions({
   still = false,
 }: AnswerActionsProps) {
   const words = { ...WORDS, ...ownWords };
-  const [ownVote, setOwnVote] = useState<Vote>(defaultVote);
+  // Each try keeps its own verdict.
+  const [ownVotes, setOwnVotes] = useState<Record<number, Vote>>({ [version]: defaultVote });
   // The thumb that has just been pressed, and where its middle is in the row: its thanks stands there.
   const [said, setSaid] = useState<{ id: Thumb; x: number } | null>(null);
   const [copied, setCopied] = useState(false);
   const [asking, setAsking] = useState(defaultAsking);
+  const [askedOn, setAskedOn] = useState(version);
+  if (askedOn !== version) {
+    setAskedOn(version);
+    setAsking(false);
+  }
   const [writing, setWriting] = useState(false);
   const [note, setNote] = useState('');
   const timer = useRef<number | undefined>(undefined);
@@ -194,7 +200,7 @@ export function AnswerActions({
   const [warm, setWarm] = useState(false);
   const tipTimers = useRef<{ warm?: number | undefined; hide?: number | undefined; cool?: number | undefined }>({});
 
-  const now = vote === undefined ? ownVote : vote;
+  const now = vote === undefined ? (ownVotes[version] ?? null) : vote;
   // One guard for each thing the row answers: the thumbs, the reasons, the copy key, and Try again.
   const pressThumb = usePress(now);
   const pressReason = usePress(`${asking}|${writing}`);
@@ -292,7 +298,7 @@ export function AnswerActions({
 
   const choose = (next: Thumb) => {
     const result = now === next ? null : next;
-    if (vote === undefined) setOwnVote(result);
+    if (vote === undefined) setOwnVotes((votes) => ({ ...votes, [version]: result }));
     onVote?.(result);
     // A thumbs down asks why, right under the row. Anything else closes the question, and what was being written in
     // it waits there for the next time it opens.

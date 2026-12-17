@@ -257,8 +257,6 @@ export function PickTime({
 
   // Book, then Change and Add to calendar in its place: a press meant for one never lands on the next.
   const press = usePress(state);
-  // A picked time unpicks when pressed again, so the second click of a double click must not take it back.
-  const pressSlot = usePress(slot);
   const book = (event: MouseEvent) => {
     if (busy) return;
     if (!slot) {
@@ -365,11 +363,10 @@ export function PickTime({
                     data-tip={mine ? words.unpick : undefined}
                     style={{ '--pt-i': index } as CSSProperties}
                     onClick={(event) => {
-                      if (busy) return;
-                      pressSlot(event, () => {
-                        setMissing(false);
-                        onSlot?.(mine ? null : time);
-                      });
+                      // A picked time unpicks when pressed again, so the second click of a double click is dropped.
+                      if (busy || event.detail > 1) return;
+                      setMissing(false);
+                      onSlot?.(mine ? null : time);
                     }}
                   >
                     {time}

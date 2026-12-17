@@ -321,12 +321,15 @@ export function GenImages({
   }, [view, expanded, keysOpen]);
 
   // One guard for what changes the view or makes images: each view puts other keys where the last ones were. The closer
-  // look has its own, and so has Download: they work while the app is still busy with the rest.
+  // look has its own, and so have Download and the strength switch: they work while the app is still busy with the rest.
   const press = usePress(view);
   const zoom = usePress(view);
   const take = usePress(`${view}|${bigId}`);
-  // A marked image, and a chosen variation, take the next press as a way back: a double press must not undo itself.
-  const pick = usePress(`${view}|${strength}`);
+  const tune = usePress(`${view}|${strength}`);
+  // A marked image, and a chosen variation, take the next press as a way back: a double click must not undo itself.
+  const once = (event: MouseEvent<HTMLButtonElement>, run: () => void) => {
+    if (event.detail < 2) run();
+  };
 
   const open = (id: string) => {
     move.current = 'shrink';
@@ -490,7 +493,7 @@ export function GenImages({
                     aria-pressed={on}
                     aria-label={words.markLabel(item.label, item.alt)}
                     data-tip={on ? words.unmark : undefined}
-                    onClick={(event) => pick(event, () => mark(item.id))}
+                    onClick={(event) => once(event, () => mark(item.id))}
                   >
                     <Picture image={item.image} />
                     <span className="gi-tag">{item.label}</span>
@@ -680,7 +683,7 @@ export function GenImages({
                       type="button"
                       aria-pressed={strength === value}
                       // It comes in under the pointer that pressed Use, and each change makes the images again.
-                      onClick={(event) => strength !== value && press(event, () => onStrength?.(value))}
+                      onClick={(event) => strength !== value && tune(event, () => onStrength?.(value))}
                     >
                       {words[value]}
                     </button>
@@ -693,7 +696,7 @@ export function GenImages({
                   on={chosenAt < 0}
                   image={source.image}
                   alt={source.alt}
-                  onPress={(event) => pick(event, () => choose(source.id))}
+                  onPress={(event) => once(event, () => choose(source.id))}
                 />
                 {variations.map((item) =>
                   item.ready ? (
@@ -705,7 +708,7 @@ export function GenImages({
                       image={item.image}
                       alt={item.alt}
                       fresh
-                      onPress={(event) => pick(event, () => choose(item.id))}
+                      onPress={(event) => once(event, () => choose(item.id))}
                     />
                   ) : (
                     <div key={item.id} className="gi-cell">
@@ -741,10 +744,8 @@ export function GenImages({
                   className="gi-key"
                   onClick={(event) => {
                     if (!bigId) return;
-                    take(event, () => {
-                      setDownloaded(true);
-                      return onDownload?.(bigId);
-                    });
+                    // The check waits for the download: one that fails never shows it.
+                    take(event, () => Promise.resolve(onDownload?.(bigId)).then(() => setDownloaded(true)));
                   }}
                 >
                   <span key={downloaded ? 'done' : 'ready'} className="gi-key-icon">

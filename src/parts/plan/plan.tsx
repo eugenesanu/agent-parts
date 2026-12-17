@@ -187,7 +187,7 @@ export function Plan({
   const write = (text: string) => {
     if (question) setDrafts((all) => ({ ...all, [question.id]: text }));
   };
-  const allDone = steps.every((step) => step.state === 'done');
+  const allDone = steps.length > 0 && steps.every((step) => step.state === 'done');
   const at = Math.max(1, steps.findIndex((step) => step.state === 'running' || step.state === 'waiting') + 1);
   const status = allDone ? words.done : waiting ? words.waiting : words.step(at, steps.length);
 
@@ -352,6 +352,8 @@ export function Plan({
           data-tone={allDone ? 'done' : waiting ? 'wait' : 'run'}
           role="status"
           tabIndex={-1}
+          // With no steps yet there is nothing to count.
+          hidden={steps.length === 0}
         >
           <Swap value={status} />
         </span>

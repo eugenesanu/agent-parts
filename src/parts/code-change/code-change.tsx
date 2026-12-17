@@ -40,8 +40,11 @@ export interface CodeChangeProps {
   /** True for a moment once the change is copied: the key says so, then the page sets it back. */
   copied?: boolean;
   onCopy?: () => void;
-  /** Writes every file. Nothing is written before it is pressed. */
-  onApply?: () => void;
+  /**
+   * Writes every file. Nothing is written before it is pressed. Return the request, and Apply takes no second press
+   * until it has settled.
+   */
+  onApply?: () => void | Promise<unknown>;
   onUndo?: () => void;
   /** Opens the file as it stands now, when the state is conflict. */
   onShowFile?: (name: string) => void;
@@ -201,7 +204,7 @@ export function CodeChange({
   const press = usePress(state);
   const apply = (event: { detail: number }) =>
     press(event, () => {
-      if (state === 'proposed') onApply?.();
+      if (state === 'proposed') return onApply?.();
     });
 
   const fill = (index: number) => ({ '--cd-i': index }) as CSSProperties;

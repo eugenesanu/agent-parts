@@ -47,7 +47,8 @@ export interface CriticalAlertProps {
   /** The clock ran out: page the next person. */
   onPage?: () => void;
   onSafe?: () => void;
-  onRisky?: () => void;
+  /** Return the request: if it fails, the key can be held again. */
+  onRisky?: () => void | Promise<unknown>;
   words?: Partial<typeof WORDS>;
   /** Draws one moment with no motion and no clock, for a picture or a docs page. */
   still?: boolean;
@@ -136,7 +137,7 @@ function HoldKey({
   more: string;
   again: string;
   ms: number;
-  onDone?: (() => void) | undefined;
+  onDone?: (() => void | Promise<unknown>) | undefined;
   heldAt?: number | undefined;
 }) {
   const [phase, setPhase] = useState<Hold>('idle');
@@ -157,7 +158,8 @@ function HoldKey({
   };
   const finish = () => {
     go('done');
-    done.current?.();
+    const answer = done.current?.();
+    if (answer instanceof Promise) answer.catch(() => go('idle'));
   };
   const start = () => {
     if (at.current === 'holding' || at.current === 'done') return;
@@ -257,11 +259,12 @@ export function CriticalAlert({
 
   // A clock that starts later starts full, as does one a picture comes back to life in, or one given a new length.
   const live = counting && !still;
-  const was = useRef({ live, full });
-  useEffect(() => {
-    if (live && (!was.current.live || was.current.full !== full)) setLeft(full);
-    was.current = { live, full };
-  }, [live, full]);
+  // Set while rendering, so the clock of an alert raised again is full before anything reads it.
+  const [was, setWas] = useState({ live, full });
+  if (was.live !== live || was.full !== full) {
+    setWas({ live, full });
+    if (live) setLeft(full);
+  }
 
   // The clock does not stop for a pointer that rests on the card: reading an alert is not answering it.
   useEffect(() => {
@@ -296,6 +299,9 @@ export function CriticalAlert({
   if (outcome) ended.current = outcome;
   const took = useRef({ owner, ownerAt });
   if (owner) took.current = { owner, ownerAt };
+  // Each time the keys to decide come back, the held key starts fresh.
+  const [round, setRound] = useState({ mine, n: 0 });
+  if (round.mine !== mine) setRound({ mine, n: round.n + (mine ? 1 : 0) });
 
   const root = useRef<HTMLElement>(null);
   const status = useRef<HTMLSpanElement>(null);
@@ -439,6 +445,7 @@ export function CriticalAlert({
               {safe}
             </button>
             <HoldKey
+              key={round.n}
               label={risky}
               more={words.pressAndHold}
               again={words.pressAgain}

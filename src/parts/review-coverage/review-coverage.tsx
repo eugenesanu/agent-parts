@@ -3,7 +3,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
 
-import { holdOnce, usePress } from '@/parts/kit/ui';
+import { holdOnce, Spinner, usePress } from '@/parts/kit/ui';
 
 import './review-coverage.css';
 
@@ -232,7 +232,7 @@ export function ReviewCoverage({
   const press = usePress([paid, items.length, pending.length, held.length, unseen.length === 0].join('|'));
   const pressSpot = usePress(Math.min(sample, unseen.length));
   // While the payment is on its way, the calls it was sent with stand: one changed now would not be in it.
-  const paying = useRef<Promise<unknown> | null>(null);
+  const [paying, setPaying] = useState<Promise<unknown> | null>(null);
 
   const openRows = (ids: string[]) => {
     if (ids.length === 0) return;
@@ -273,7 +273,7 @@ export function ReviewCoverage({
   };
 
   const decide = (item: CoverageItem, call: Call) => {
-    if (paid || paying.current) return;
+    if (paid || paying) return;
     setCalls((now) => ({ ...now, [item.id]: call }));
   };
 
@@ -300,11 +300,9 @@ export function ReviewCoverage({
       { seen: seen.size, picked: picked.size },
     );
     if (answer instanceof Promise) {
-      paying.current = answer;
+      setPaying(answer);
       // A payment that failed hands the calls back, so they can be changed before it is tried again.
-      const free = () => {
-        if (paying.current === answer) paying.current = null;
-      };
+      const free = () => setPaying((now) => (now === answer ? null : now));
       answer.then(free, free);
     }
     return answer;
@@ -507,6 +505,7 @@ export function ReviewCoverage({
                           key={option}
                           type="button"
                           aria-pressed={call === option}
+                          aria-disabled={paying !== null || undefined}
                           data-option={option}
                           onClick={() => decide(item, option)}
                         >
@@ -538,11 +537,13 @@ export function ReviewCoverage({
           type="button"
           className="rc-key rc-key-main"
           data-kind={mainWords.kind}
+          aria-busy={paying !== null || undefined}
           onClick={(event) => press(event, main)}
         >
           <Swap value={mainWords.kind} text={mainWords.text}>
             <Digits text={mainWords.text} />
           </Swap>
+          {paying && <Spinner />}
         </button>
       </div>
     </div>

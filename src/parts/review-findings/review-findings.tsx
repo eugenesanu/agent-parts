@@ -206,7 +206,9 @@ export function ReviewFindings({
   still = false,
 }: ReviewFindingsProps) {
   const words = { ...WORDS, ...ownWords };
-  const [own, setOwn] = useState(() => defaultSelected ?? findings.map((finding) => finding.id));
+  const ids = findings.map((finding) => finding.id);
+  // The part keeps only what the person changed, so findings that arrive later start as the first ones did.
+  const [changed, setChanged] = useState<string[]>([]);
   // The findings whose detail is open. Opening one leaves the others as they are, so no row above it shuts and moves it.
   const [open, setOpen] = useState<string[]>(() => (defaultOpen ? [defaultOpen] : []));
   // Whether the findings that were left out are open to read.
@@ -216,7 +218,10 @@ export function ReviewFindings({
   const base = useId();
 
   const choosing = phase === 'choosing';
-  const picked = selected ?? own;
+  // Only ids still in the list count, so a refreshed list never leaves a key that fixes nothing.
+  const picked =
+    selected?.filter((id) => ids.includes(id)) ??
+    ids.filter((id) => (defaultSelected?.includes(id) ?? true) !== changed.includes(id));
   const working = phase === 'fixing' || phase === 'stopping';
 
   // Worst first. A finding that names no level, or one that is not on the scale, comes last and carries no word.
@@ -245,7 +250,7 @@ export function ReviewFindings({
   const flip = (ids: string[], id: string) => (ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id]);
   const toggle = (id: string) => {
     // From the latest list, so two quick presses both count.
-    if (selected === undefined) setOwn((ids) => flip(ids, id));
+    if (selected === undefined) setChanged((out) => flip(out, id));
     onSelectedChange?.(flip(picked, id));
   };
 

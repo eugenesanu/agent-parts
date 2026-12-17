@@ -282,7 +282,7 @@ export function MapPlaces({
   const root = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const bookingNow = chosen ? booking : null;
-  const booked = Boolean(bookingNow && bookingNow.steps.every((step) => step.state === 'done'));
+  const booked = Boolean(bookingNow?.steps.length && bookingNow.steps.every((step) => step.state === 'done'));
   // Settled, the card is only the booking: the search, the map and the list fold away.
   const settled = Boolean(booked && bookingNow?.done);
   const summary = useRef<HTMLDivElement>(null);

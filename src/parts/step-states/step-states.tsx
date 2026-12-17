@@ -238,8 +238,10 @@ export function StepStates({
     then?: (runId: string) => void | Promise<unknown>,
   ) =>
     press(event, () => {
+      const sent = then?.(run.id);
+      // Said once the app has carried it out, never before.
+      if (sent instanceof Promise) return sent.then(() => setTold(said));
       setTold(said);
-      return then?.(run.id);
     });
 
   // Each run's chain is one Tab stop; the arrow keys walk its marks.

@@ -138,6 +138,12 @@ export function AgentHandoff({
   const words = { ...WORDS, ...ownWords };
   const [expanded, setExpanded] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  // A new hand-off shown in the same place comes back in sight.
+  const [shown, setShown] = useState(phase);
+  if (shown !== phase) {
+    setShown(phase);
+    setLeaving(false);
+  }
   const leaveTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(leaveTimer.current), []);
   const root = useRef<HTMLDivElement>(null);

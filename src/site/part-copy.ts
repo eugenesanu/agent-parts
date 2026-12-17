@@ -1006,7 +1006,7 @@ export const PART_COPY: Record<string, PartCopy> = {
       'Writes “From 2” under every variation, and on the large image once a variation is chosen, so nothing loses where it came from.',
       'Shows the chosen one pressed into the card with a small check in its corner, and the large image is always that one. Pressed again, a variation goes back to the image it came from.',
       'Compare marks two images, then lays them under one line that the pointer drags or the arrow keys move.',
-      'Use this says where the image went, with a green Used pill; Download’s arrow turns into a check for a moment.',
+      'Use this says where the image went, with a green Used pill; Download’s arrow turns into a check for a moment, once the download is done.',
       'Moves focus to the card’s head when the control under it goes, and says each change once to a screen reader.',
     ],
   },

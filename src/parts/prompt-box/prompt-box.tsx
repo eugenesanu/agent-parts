@@ -115,8 +115,8 @@ export function PromptBox({
   // Send turns into Stop under the pointer, and Stop comes and goes beside it: one press, one answer.
   const press = usePress(halts ? 'stop' : running ? 'later' : 'send');
   // Enter has a guard of its own. The round key changes as the first letter is typed, and a quick "yes" and Enter must
-  // still send.
-  const enter = usePress();
+  // still send. Once the agent starts, Enter is free again, so a follow-up can wait its turn.
+  const enter = usePress(running);
   // An x that is pressed takes its file or message away, and the next one's x comes under the pointer.
   const unqueue = usePress(queued.map((item) => item.id).join('\n'));
   const unattach = usePress(
@@ -167,7 +167,11 @@ export function PromptBox({
       return;
     }
     const answer = onSend?.(text.trim());
-    if (value === undefined) setOwn('');
+    if (value === undefined) {
+      setOwn('');
+      // A send that fails gives its words back, unless new ones were typed.
+      if (answer instanceof Promise) answer.catch(() => setOwn((now) => now || text));
+    }
     field.current?.focus();
     return answer;
   };

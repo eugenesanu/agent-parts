@@ -430,6 +430,18 @@
   --kit-press-time: 75ms;
   transform: var(--kit-press-key);
 }
+/* While the app answers, a spinner stands where the pressed key's words were. */
+.wa-key[aria-busy='true'] {
+  position: relative;
+  color: transparent;
+  cursor: progress;
+}
+.wa-key .kit-spinner {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  color: var(--wa-text);
+}
 /* The answer holds the row for a beat before the pair folds. */
 .wa-change > .wa-fold[data-open='false'] {
   transition-delay: 380ms;

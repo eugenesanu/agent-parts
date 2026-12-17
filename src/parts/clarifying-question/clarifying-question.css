@@ -122,6 +122,11 @@
   outline: 2px solid var(--kit-focus);
   outline-offset: -2px;
 }
+/* The row with the field is not a key: the field in it takes the focus, so the row wears the ring for it. */
+.cq-row-form:has(.cq-input:focus-visible) {
+  outline: 2px solid var(--kit-focus);
+  outline-offset: -2px;
+}
 .cq-row-form {
   cursor: text;
 }

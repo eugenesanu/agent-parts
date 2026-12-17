@@ -61,6 +61,28 @@ A part needs React 19 and `lucide-react`, and nothing else. It does not use Tail
 
 A coding agent can also install parts by name, through shadcn's MCP server. The [Installation page](https://agentsparts.com/installation/) has the two lines that set it up.
 
+## Give your coding agent the skill
+
+The repo also carries an agent skill, in `skills/agent-parts`. It gives a coding agent the list of parts, the full description of each one and the rules they share. With it the agent can do two things:
+
+- **Build**: work out what a moment needs, pick the part, and install it or build it in your own stack. It also says when the agent should not ask at all.
+- **Audit**: review an agent UI you already have against a checklist, and report what to fix first.
+
+Add it with the skills CLI, which installs it for the coding agent you use:
+
+```bash
+npx skills add eugenesanu/agent-parts
+```
+
+Or as a Claude Code plugin:
+
+```bash
+claude plugin marketplace add eugenesanu/agent-parts
+claude plugin install agent-parts@agent-parts
+```
+
+Then ask in your own words: “add an approval step before the refund goes out”, or “audit our agent’s UI”. The [Skill page](https://agentsparts.com/skill/) shows what it does, with part of an audit report.
+
 ## The shelves in pictures
 
 <img src=".github/readme/board-asks.webp" width="100%" alt="Parts where the agent asks: a clarifying question, an autonomy rail, an approval inbox, a workspace move that offers a person, and an undo window">

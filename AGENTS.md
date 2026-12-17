@@ -38,6 +38,10 @@ What a person is about to press stays where it is. Room that will be needed is h
 - **A part passes a new Next.js project's lint**, so it stays green for whoever installs it. The files that do not yet are in `scripts/lint-debt.mjs`, and the install line turns lint off in them. Fix one and take it off the list; never add one.
 - **Three rules warn for now**, and become errors once the code they name is fixed: a handler's answer that is dropped (`eslint.config.mjs`), hidden text with no `top` or `left`, and a text field under 16px on touch (`WARNED` in `scripts/kit-check.mjs`). New code adds none.
 
+## The skill
+
+`skills/agent-parts` is the agent skill people install from this repo. `SKILL.md` and `references/audit.md` are written by hand. `references/parts.md` and `references/prompts/` are written by `npm run skill` from the shelves, the parts' words and their prompts, and they stay in the repo: after a change to any of those, run it and commit what it writes. It also runs before the dev server starts. `npm run lint` fails when those files no longer match the site, or when a file written by hand names a part that is gone.
+
 ## Before a push
 
 `npm run typecheck`, `npm run lint`, `npm run format:check` and `npm run smoke` (against the dev server) all pass. GitHub runs the first three on every push.

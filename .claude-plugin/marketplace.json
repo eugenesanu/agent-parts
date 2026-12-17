@@ -1,0 +1,29 @@
+{
+  "name": "agent-parts",
+  "description": "The Agent Parts skill: design, build and audit the screens where a person works with an AI agent.",
+  "metadata": {
+    "description": "The Agent Parts skill: design, build and audit the screens where a person works with an AI agent."
+  },
+  "owner": {
+    "name": "Eugen Eşanu",
+    "url": "https://eugenesanu.com"
+  },
+  "plugins": [
+    {
+      "name": "agent-parts",
+      "source": "./",
+      "description": "Picks the right part for the moment an agent asks, acts, fails or answers, installs it or builds it in your own stack, and audits an agent UI you already have.",
+      "homepage": "https://agentsparts.com",
+      "repository": "https://github.com/eugenesanu/agent-parts",
+      "license": "MIT",
+      "keywords": [
+        "ai-agents",
+        "human-in-the-loop",
+        "ui",
+        "ux",
+        "design",
+        "react"
+      ]
+    }
+  ]
+}

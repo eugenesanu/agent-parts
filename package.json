@@ -4,13 +4,14 @@
   "private": true,
   "license": "MIT",
   "scripts": {
-    "predev": "npm run registry",
+    "predev": "npm run registry && npm run skill",
     "dev": "next dev -p 3470",
     "prebuild": "npm run registry && node scripts/kit-check.mjs",
     "build": "next build",
     "registry": "node scripts/registry.mjs",
+    "skill": "node scripts/skill.mjs",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.install.json",
-    "lint": "eslint src scripts && node scripts/kit-check.mjs",
+    "lint": "eslint src scripts && node scripts/kit-check.mjs && node scripts/skill.mjs --check",
     "format": "prettier --write src scripts",
     "format:check": "prettier --check src scripts",
     "smoke": "node scripts/smoke.mjs"

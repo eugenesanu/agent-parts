@@ -15,7 +15,7 @@ import {
 } from 'react';
 import dynamic from 'next/dynamic';
 
-import { DocIcon, PackageIcon, PersonCardIcon, PlayIcon, SearchNoneIcon, WrenchIcon } from '@/parts/kit/icons';
+import { BotIcon, DocIcon, PackageIcon, PersonCardIcon, PlayIcon, SearchNoneIcon, WrenchIcon } from '@/parts/kit/icons';
 import { buttonLook, ClearMirror, Dialog, useClearMirror } from '@/parts/kit/ui';
 
 import { CopyButton } from './copy-button';
@@ -110,6 +110,13 @@ const PAGE_ENTRIES: Entry[] = [
     'Add a part to a project with one line, or copy its files.',
     'install setup shadcn cli npx registry mcp copy files react',
     PackageIcon,
+  ),
+  page(
+    'skill',
+    'Skill',
+    'Agent Parts inside your coding agent: it picks the part, puts it in, and audits a screen you have.',
+    'agent skill skills claude code cursor codex plugin audit review checklist human in the loop npx',
+    BotIcon,
   ),
   page(
     'design-system',

@@ -177,6 +177,14 @@ export async function InstallPage() {
         className="mt-4"
       />
 
+      <p className={`mt-4 ${TEXT}`}>
+        The{' '}
+        <SiteLink href="/skill/" className={TEXT_LINK}>
+          skill
+        </SiteLink>{' '}
+        does more than install. It picks the part for the moment, and reviews the agent screens you already have.
+      </p>
+
       <div className="mt-10 flex flex-wrap items-center gap-3">
         <KeyLink href="/parts/" look={{ variant: 'primary', size: 'large' }}>
           See all {count} parts

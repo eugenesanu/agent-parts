@@ -12,6 +12,7 @@ const PAGES = [
   { href: '/parts/', name: 'Parts' },
   { href: '/introduction/', name: 'Introduction' },
   { href: '/installation/', name: 'Installation' },
+  { href: '/skill/', name: 'Skill' },
   { href: '/design-system/', name: 'Design system' },
   { href: '/about/', name: 'About' },
 ];

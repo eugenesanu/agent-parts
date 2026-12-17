@@ -214,6 +214,9 @@ function Sidebar({ path }: { path: string }) {
       <GuideLink href="/installation/" path={path}>
         Installation
       </GuideLink>
+      <GuideLink href="/skill/" path={path}>
+        Skill
+      </GuideLink>
       <GuideLink href="/design-system/" path={path}>
         Design system
       </GuideLink>
@@ -341,6 +344,7 @@ export function Shell({ children }: { children: ReactNode }) {
     path.startsWith('/parts/') ||
     path === '/introduction' ||
     path === '/installation' ||
+    path === '/skill' ||
     path === '/design-system' ||
     PART_SLUGS.has(path.slice(1));
   const scrolled = useScrolled();

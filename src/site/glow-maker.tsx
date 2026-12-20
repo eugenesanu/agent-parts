@@ -1,7 +1,7 @@
 'use client';
 
 import { Minus, Plus, RotateCcw, Shuffle } from 'lucide-react';
-import { useState, type CSSProperties } from 'react';
+import { useState, type CSSProperties, type PointerEvent } from 'react';
 
 import {
   Button,
@@ -148,6 +148,19 @@ const STEPS = [
   { name: 'Matched 11 to a refund', time: '08:04' },
 ];
 
+/** The hand stays closed wherever the pointer goes, until the knob is let go. */
+function holdKnob(event: PointerEvent) {
+  if (event.button !== 0) return;
+  const root = document.documentElement;
+  const held = new AbortController();
+  const drop = () => {
+    root.removeAttribute('data-grabbing');
+    held.abort();
+  };
+  root.setAttribute('data-grabbing', '');
+  for (const end of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(end, drop, { signal: held.signal });
+}
+
 /** The corner glow on a card, the controls that shape it, and the code for what is on screen. */
 export function GlowMaker({ voice }: { voice: string[] }) {
   const plain: Look = { ...CORNER_GLOW, colours: voice };
@@ -256,6 +269,7 @@ export function GlowMaker({ voice }: { voice: string[] }) {
                 value={look[name]}
                 aria-valuetext={say(look[name])}
                 style={{ '--at': (look[name] - min) / (max - min) } as CSSProperties}
+                onPointerDown={holdKnob}
                 onChange={(event) => change({ [name]: Number(event.target.value) })}
               />
               <span className="text-right tabular-nums text-ink">{say(look[name])}</span>

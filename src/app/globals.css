@@ -248,8 +248,10 @@ body {
   --knob-ring: 0 0 0 8px rgba(255, 255, 255, 0.16);
   --knob-size: 1.2;
 }
-:root:has(.site-range:active),
-:root:has(.site-range:active) *,
+/* GlowMaker sets data-grabbing while a knob is held. Never ask the root with :has() here: the browser then styles the
+   whole page again each time anything on it changes, which is ten times a second where the demos play. */
+:root[data-grabbing],
+:root[data-grabbing] *,
 .site-range:active::-webkit-slider-thumb {
   cursor: grabbing;
 }

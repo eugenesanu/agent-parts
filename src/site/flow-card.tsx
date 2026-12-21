@@ -12,6 +12,15 @@ const HireFlow = dynamic(() => import('@/flows/hire/flow').then((mod) => mod.Hir
 const OnboardingFlow = dynamic(() => import('@/flows/onboarding/flow').then((mod) => mod.OnboardingFlow));
 const PlanCheckFlow = dynamic(() => import('@/flows/plan-check/flow').then((mod) => mod.PlanCheckFlow));
 
+const LOADERS: Record<string, () => Promise<unknown>> = {
+  'onboarding-that-fills-itself': () => import('@/flows/onboarding/flow'),
+  'plan-check-beside-the-drawing': () => import('@/flows/plan-check/flow'),
+  'hire-an-agent': () => import('@/flows/hire/flow'),
+};
+async function loadFlow(slug: string) {
+  await LOADERS[slug]?.();
+}
+
 // A flow is a whole app, so its card is as wide as the grid and draws the app on a wide canvas, 1200 by 500. On a
 // phone the card is the size of a part's card and the app draws in its narrow layout, on a canvas of 488 by 366.
 
@@ -42,7 +51,7 @@ export function FlowStage({ slug, playing }: { slug: string; playing: boolean })
 /** A card for a flow: the app itself as a picture, still on one step, playing while the pointer is on it. `bare` and `eager` as on a part's card. */
 export function FlowCard({ slug, bare = false, eager = false }: { slug: string; bare?: boolean; eager?: boolean }) {
   const card = useRef<HTMLElement>(null);
-  const near = useNear(card, eager);
+  const near = useNear(card, eager, slug, loadFlow);
   const flow = FLOWS.find((item) => item.slug === slug);
   const [playing, setPlaying] = useState(false);
 

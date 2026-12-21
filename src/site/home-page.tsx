@@ -8,6 +8,7 @@ import { HeroBackdrop } from './hero-backdrop';
 import { HomeBento } from './home-bento';
 import { HomeShelves } from './home-shelves';
 import { PartCard } from './part-card';
+import { preloadPart } from './parts';
 import { SiteLink } from './shell';
 
 /**
@@ -30,6 +31,12 @@ const HOME_PARTS: { slug: string; every: number; view?: string; variant?: string
 ];
 /** The cards start one after another, not all on the same beat. */
 const STAGGER_MS = 700;
+
+// A large screen shows the second row at once, so its code is asked for here, before the page has come alive. On a
+// phone and a tablet two of its cards are never drawn.
+if (typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches) {
+  for (const { slug } of HOME_PARTS.slice(3, 6)) preloadPart(slug);
+}
 
 export function HomePage() {
   return (

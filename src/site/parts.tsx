@@ -240,10 +240,15 @@ const ScheduledTaskDemo = dynamic(
   loader('scheduled-task', () => import('@/parts/scheduled-task/demo').then((mod) => mod.ScheduledTaskDemo)),
 );
 
+/** Loads a part's demo, and says when it is here. */
+export async function loadPart(slug: string) {
+  await LOADERS[slug]?.();
+}
+
 /** Starts loading a part's demo before its page opens, so following a link to it draws at once. */
 export function preloadPart(slug: string) {
   // A load that fails here is tried again when the part is drawn.
-  LOADERS[slug]?.().catch(() => {});
+  loadPart(slug).catch(() => {});
 }
 
 setPreloadPart(preloadPart);

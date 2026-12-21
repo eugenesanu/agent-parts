@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 
 import { CardGlow } from './card-glow';
-import { PARTS, type Part } from './parts';
+import { loadPart, PARTS, type Part } from './parts';
 import { SHELVES } from './shelves';
 import { SiteLink } from './shell';
 import { useNear } from './use-near';
@@ -224,7 +224,7 @@ export function PartCard({
   bare?: boolean;
 }) {
   const card = useRef<HTMLElement>(null);
-  const near = useNear(card, eager);
+  const near = useNear(card, eager, slug, loadPart);
   const [hovered, setHovered] = useState(false);
   const [nonce, setNonce] = useState(0);
   const round = useLoop(card, loop?.every, loop?.after ?? 0);

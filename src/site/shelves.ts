@@ -74,6 +74,7 @@ export const SHELVES: Shelf[] = [
       { name: 'Plan that ticks off', slug: 'plan-that-ticks-off' },
       { name: 'Tool call', slug: 'tool-call' },
       { name: 'Inline check', slug: 'inline-check' },
+      { name: 'Wait with a limit', slug: 'wait-with-a-limit' },
       { name: 'Long-run progress', slug: 'long-run-progress' },
     ],
   },

@@ -2,7 +2,7 @@
 
 <!-- Written by scripts/skill.mjs from the site. Change the part there, then run `npm run skill`. -->
 
-76 parts on 9 shelves. Each line is a part, its slug, and the moment it is for.
+77 parts on 9 shelves. Each line is a part, its slug, and the moment it is for.
 
 With a part's slug you have the rest:
 
@@ -48,6 +48,7 @@ What an agent shows while it thinks, plans and calls its tools.
 - **Plan that ticks off** (`plan-that-ticks-off`): An agent works through several steps and sometimes cannot go on without a decision from you.
 - **Tool call** (`tool-call`): The agent looks things up or acts in other systems, and people want to see what it touched.
 - **Inline check** (`inline-check`): An agent runs a few things a person gave it (email addresses, links, phone numbers, order numbers) through a tool, and each answer belongs next to the thing it is about.
+- **Wait with a limit** (`wait-with-a-limit`): A step waits for things the agent does not control: checks, quotes, other agents. One of them is slow, and people cannot tell a wait from a stall.
 - **Long-run progress** (`long-run-progress`): An agent runs a job long enough that people will switch to something else while it works.
 
 ## Answers

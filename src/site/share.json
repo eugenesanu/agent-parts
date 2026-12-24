@@ -304,6 +304,10 @@
     "name": "Voice session",
     "blurb": "A live voice call with an agent. One figure shows who is talking, one word says whether it listens, thinks or speaks, and Mute and End never leave their place."
   },
+  "wait-with-a-limit": {
+    "name": "Wait with a limit",
+    "blurb": "What the agent is doing in one line, and its steps under it. When a step waits for something slow, it says for how long, and goes on without it when the time is up."
+  },
   "what-changed": {
     "name": "What changed",
     "blurb": "A side panel with every change the agent made, a few lines each. Read them, step through them, undo the one you do not want."

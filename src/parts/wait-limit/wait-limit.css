@@ -1,0 +1,447 @@
+/* What the agent is doing, in one line, and its steps under it. The step in hand has a light round its tile, and can
+   wait for so long and no longer: the line down to the next step is the clock.
+   Needs kit.css loaded once in the app for the --kit-* variables, the loader, the shimmer, the glow and the key. */
+
+.wl {
+  --wl-surface: var(--kit-surface);
+  --wl-text: var(--kit-text);
+  --wl-soft: var(--kit-soft);
+  --wl-faint: var(--kit-faint);
+  /* What arrives or settles: quick off the mark, then a long soft landing. */
+  --wl-out: var(--kit-quint);
+  /* Room that opens or closes. */
+  --wl-drawer: var(--kit-drawer);
+  /* A step's tile, and the room between two steps. */
+  --wl-tile: 26px;
+  --wl-gap: 16px;
+
+  position: relative;
+  container-type: inline-size;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 420px;
+  padding: 20px;
+  border-radius: var(--kit-radius-card);
+  background: var(--wl-surface);
+  box-shadow: var(--kit-shadow-card);
+  color: var(--wl-text);
+  font-size: var(--kit-type-row);
+  line-height: var(--kit-line-row);
+  text-align: start;
+  animation: wl-in var(--kit-arrive) var(--wl-out) backwards;
+}
+.wl-title {
+  display: grid;
+  margin: 0 0 18px;
+  font-size: var(--kit-type-title);
+  font-weight: 500;
+  letter-spacing: var(--kit-track-title);
+  line-height: var(--kit-line-title);
+  overflow-wrap: anywhere;
+}
+.wl-title-words,
+.wl-title-room {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.wl-title-words {
+  animation: wl-in var(--kit-change) var(--wl-out) backwards;
+}
+.wl-title-room {
+  visibility: hidden;
+}
+
+/* The steps ----------------------------------------------------------------- */
+
+.wl-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wl-step {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  padding-bottom: var(--wl-gap);
+}
+.wl-step:last-child {
+  padding-bottom: 0;
+}
+
+/* The tile: faint until its step comes, lit while it is in hand and after. The kit's loader draws on its edge. */
+.wl-tile {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: var(--wl-tile);
+  height: var(--wl-tile);
+  border-radius: var(--kit-radius-pill);
+  background: var(--kit-tint);
+  color: var(--wl-faint);
+  transition:
+    background-color var(--kit-change) ease,
+    color var(--kit-change) ease;
+}
+.wl-step[data-state='running'] .wl-tile {
+  background: var(--kit-key);
+  color: var(--wl-text);
+}
+.wl-step[data-state='done'] .wl-tile {
+  color: var(--wl-soft);
+}
+/* Two faces in one spot: the icon, and the check that takes its place. */
+.wl-icon,
+.wl-check {
+  grid-area: 1 / 1;
+  transition:
+    opacity var(--kit-quick) ease,
+    transform var(--kit-change) var(--wl-out);
+}
+.wl-icon svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+.wl-check {
+  width: 14px;
+  height: 14px;
+  opacity: 0;
+  transform: scale(0.6);
+}
+.wl-check path {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0s var(--kit-quick);
+}
+.wl-step[data-state='done'] .wl-icon {
+  opacity: 0;
+  transform: scale(0.6);
+}
+.wl-step[data-state='done'] .wl-check {
+  opacity: 1;
+  transform: none;
+}
+.wl-step[data-state='done'] .wl-check path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset var(--kit-arrive) var(--wl-out) 120ms;
+}
+
+/* The line from a step that waits down to the next one is the clock: it fills, and once it is full the agent goes on. */
+.wl-track {
+  position: absolute;
+  top: calc(var(--wl-tile) + 5px);
+  bottom: 5px;
+  inset-inline-start: calc(var(--wl-tile) / 2 - 1px);
+  width: 2px;
+  overflow: hidden;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.1);
+}
+/* The last step before "more steps": the line reaches down to it. */
+.wl-step:last-child > .wl-track {
+  bottom: -14px;
+}
+.wl-track i {
+  display: block;
+  height: 100%;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.24);
+  transform: scaleY(var(--wl-fill));
+  transform-origin: top;
+  transition:
+    transform var(--kit-arrive) var(--wl-out),
+    background-color var(--kit-change) ease;
+}
+.wl-track[data-clock='true'] i {
+  background: var(--wl-text);
+}
+
+.wl-body {
+  flex: 1;
+  min-width: 0;
+}
+/* One line of words stands level with the tile. */
+.wl-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.wl-words {
+  display: grid;
+  min-width: 0;
+  justify-items: start;
+  padding: 3px 0;
+}
+.wl-text {
+  color: var(--wl-soft);
+  overflow-wrap: anywhere;
+  animation: wl-in var(--kit-change) var(--wl-out) backwards;
+}
+.wl-text.kit-shimmer {
+  font-weight: 500;
+  animation:
+    wl-in var(--kit-change) var(--wl-out) backwards,
+    var(--kit-shimmer-run);
+}
+.wl-under {
+  margin-top: 2px;
+  color: var(--wl-soft);
+  font-size: var(--kit-type-detail);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--kit-line-detail);
+  overflow-wrap: anywhere;
+}
+/* What was left out is said a step brighter: the result has a hole in it. */
+.wl-step[data-left='true'] .wl-line {
+  color: var(--wl-text);
+}
+
+/* The line under a step that waits is a key: a press opens what it waits for. */
+.wl-line {
+  position: relative;
+  padding: 0;
+  border: 0;
+  border-radius: var(--kit-radius-tag);
+  background: none;
+  font-family: inherit;
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--kit-hover) ease;
+}
+/* Taller to press than its words. */
+.wl-line::after {
+  content: '';
+  position: absolute;
+  inset: -4px -8px -7px;
+}
+.wl-line:focus-visible {
+  outline: 2px solid var(--kit-focus);
+  outline-offset: 2px;
+}
+/* Inside its edge: the fold would cut a ring round a row. */
+.wl-item-row:focus-visible {
+  outline: 2px solid var(--kit-focus);
+  outline-offset: -2px;
+}
+.wl-chev {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  transition: transform var(--kit-change) var(--wl-out);
+}
+.wl-line-words {
+  display: block;
+}
+.wl-end {
+  white-space: nowrap;
+}
+.wl-line .wl-chev {
+  display: inline-block;
+  vertical-align: -3px;
+}
+.wl-line[aria-expanded='true'] .wl-chev,
+.wl-item-row[aria-expanded='true'] .wl-chev {
+  transform: rotate(180deg);
+}
+.wl-more {
+  margin-top: 14px;
+  margin-inline-start: calc(var(--wl-tile) + 12px);
+}
+.wl-rest {
+  padding-top: 14px;
+}
+
+.wl-key {
+  /* Level with the tile. */
+  margin-top: -1px;
+}
+.wl-key-words {
+  animation: wl-in var(--kit-change) var(--wl-out) backwards;
+}
+
+.wl-key-icon {
+  display: none;
+}
+
+/* A small phone: each line says one thing, so nothing wraps beside the key. The rest is one press away. */
+@container (max-width: 270px) {
+  .wl-extra {
+    display: none;
+  }
+  .wl-line-words::first-letter {
+    text-transform: uppercase;
+  }
+}
+/* The smallest phones: the key is its icon. Its name still says the word. */
+@container (max-width: 250px) {
+  .wl-key {
+    width: 28px;
+    padding: 0;
+  }
+  .wl-key-words {
+    display: none;
+  }
+  .wl-key-icon {
+    display: grid;
+  }
+}
+
+/* What the step waits for ---------------------------------------------------- */
+
+.wl-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--kit-change) var(--wl-drawer);
+}
+.wl-fold[data-open='true'] {
+  grid-template-rows: 1fr;
+  transition-duration: var(--kit-arrive);
+}
+/* Spare room at the sides, so a row's tint and focus ring are not cut by the fold. */
+.wl-fold-in {
+  min-height: 0;
+  margin: 0 -8px;
+  padding: 0 8px;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity var(--kit-fade) ease;
+}
+.wl-fold[data-open='true'] > .wl-fold-in {
+  opacity: 1;
+  transition: opacity var(--kit-change) var(--wl-out) var(--kit-room-wait);
+}
+.wl-items {
+  margin: 0;
+  padding: 7px 0 4px;
+  list-style: none;
+  font-size: var(--kit-type-detail);
+}
+/* Out of sight, the light on the rows stands still: with many things out it would restyle every one of them, each frame. */
+.wl-fold[data-open='false'] .wl-item-line {
+  animation-play-state: paused;
+}
+.wl-item {
+  color: var(--wl-text);
+}
+.wl-item[data-state='done'] {
+  color: var(--wl-soft);
+}
+.wl-item-row {
+  display: flex;
+  align-items: baseline;
+  box-sizing: border-box;
+  width: calc(100% + 16px);
+  min-height: 28px;
+  margin: 0 -8px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: var(--kit-radius-pill);
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: var(--kit-line-detail);
+  text-align: start;
+}
+.wl-item-name {
+  flex: 1;
+  min-width: 0;
+  padding-inline-end: 12px;
+  overflow-wrap: anywhere;
+}
+.wl-item-line {
+  max-width: 60%;
+  color: var(--wl-soft);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+.wl-item[data-state='found'] .wl-item-line,
+.wl-item[data-state='left'] .wl-item-line {
+  color: var(--wl-text);
+}
+button.wl-item-row {
+  position: relative;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--kit-hover) ease,
+    transform var(--kit-press-time) ease-out;
+}
+button.wl-item-row:active {
+  --kit-press-time: 75ms;
+  transform: var(--kit-press-row);
+}
+/* Before the words, so every line ends on one edge: the key's. */
+.wl-item-row .wl-chev {
+  align-self: center;
+  margin-inline-end: 4px;
+  color: var(--wl-faint);
+}
+.wl-found {
+  margin: 0;
+  padding: 0 0 6px;
+  color: var(--wl-soft);
+  line-height: var(--kit-line-detail);
+  list-style: none;
+}
+.wl-found li + li {
+  margin-top: 4px;
+}
+@media (hover: hover) {
+  .wl-line:hover {
+    color: var(--wl-text);
+  }
+  button.wl-item-row:hover {
+    background: var(--kit-tint);
+  }
+}
+/* A little more room on a touch screen. A row that opens is taller to press than it looks. */
+@media (pointer: coarse) {
+  .wl-item-row {
+    min-height: 32px;
+    padding-top: 7px;
+    padding-bottom: 7px;
+  }
+  button.wl-item-row::after {
+    content: '';
+    position: absolute;
+    inset: -4px 0;
+  }
+  /* Two that open, one under the other: the edge between them belongs to the row it is drawn on. */
+  .wl-item[data-state='found'] + .wl-item[data-state='found'] > button.wl-item-row::after {
+    top: 0;
+  }
+}
+
+@keyframes wl-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* A picture: no motion. The kit catches both lights on their way. */
+.wl[data-still='true'],
+.wl[data-still='true'] * {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wl,
+  .wl * {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}

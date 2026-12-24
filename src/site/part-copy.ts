@@ -185,6 +185,23 @@ export const PART_COPY: Record<string, PartCopy> = {
       'Ends on what there is now, how long it took under the green “Done”, and one lit key to the result. The bar is gone: a finished run needs none.',
     ],
   },
+  'wait-with-a-limit': {
+    blurb:
+      'What the agent is doing in one line, and its steps under it. When a step waits for something slow, it says for how long, and goes on without it when the time is up.',
+    useWhen:
+      'A step waits for things the agent does not control: checks, quotes, other agents. One of them is slow, and people cannot tell a wait from a stall.',
+    does: [
+      'Says what the agent is doing in one line, in its own words.',
+      'Gives each step an icon on a small tile. A light runs round the tile of the one in hand, and a check takes the icon’s place when it is done.',
+      'Counts what is back and says how long it will wait: “8 of 9 back, 3 min left”.',
+      'Draws the wait as the line down to the next step. It fills as the time runs, and when it is full the agent goes on.',
+      'Offers one key, Skip, to go on now without what is still out.',
+      'Says what it left out, “1 left out”, a step brighter than the rest, and offers Try again. The steps after it go on meanwhile.',
+      'Opens to everything it waits for: the slow one first, then what found something, then what is fine. A press on “2 issues” says which.',
+      'Says less on a small phone: one thing on each line, and the rest a press away.',
+      'Keeps the end of a long plan behind one line, “4 more steps”, which opens when the work gets there.',
+    ],
+  },
   'answer-actions': {
     blurb:
       'The few things to do with an answer, in one quiet row under it. Each button says what it did, right where you pressed.',

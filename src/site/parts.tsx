@@ -230,6 +230,9 @@ const InlineCheckDemo = dynamic(
   loader('inline-check', () => import('@/parts/inline-check/demo').then((mod) => mod.InlineCheckDemo)),
 );
 const LoaderDemo = dynamic(loader('loader', () => import('@/parts/loader/demo').then((mod) => mod.LoaderDemo)));
+const WaitLimitDemo = dynamic(
+  loader('wait-with-a-limit', () => import('@/parts/wait-limit/demo').then((mod) => mod.WaitLimitDemo)),
+);
 const FilesEditedDemo = dynamic(
   loader('files-edited', () => import('@/parts/files-edited/demo').then((mod) => mod.FilesEditedDemo)),
 );
@@ -453,6 +456,20 @@ export const PARTS: Record<string, Part> = {
     autos: ['open', 'notify'],
     centered: true,
     tile: { view: 'running', auto: 'open', scale: 0.88 },
+  },
+  'wait-with-a-limit': {
+    name: 'Wait with a limit',
+    Demo: WaitLimitDemo,
+    states: [
+      { id: 'waiting', label: 'Waiting' },
+      { id: 'open', label: 'Checks open' },
+      { id: 'left', label: 'Time is up' },
+      { id: 'back', label: 'All back' },
+      { id: 'done', label: 'Done' },
+      { id: 'long', label: 'A long plan' },
+    ],
+    autos: ['open', 'skip'],
+    tile: { view: 'waiting', auto: 'skip', scale: 0.88, wide: 420 },
   },
   'answer-actions': {
     name: 'Answer actions',

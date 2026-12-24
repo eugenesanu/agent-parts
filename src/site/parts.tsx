@@ -538,7 +538,6 @@ export const PARTS: Record<string, Part> = {
       { id: 'copied', label: 'Copied' },
     ],
     autos: ['check', 'copy'],
-    centered: true,
     tile: { view: 'done', auto: 'check', scale: 0.9 },
   },
   'checklist-review': {
